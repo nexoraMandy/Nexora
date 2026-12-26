@@ -32,4 +32,14 @@ def apply(html: str) -> str:
     if html.count(at) != 1 or html.count('</head>') != 1:
         raise SystemExit('token_logo: ponto de inserção inválido')
     html = html.replace('</head>', '<style id="nxlg-css">' + css_source('token_logo.css') + '</style></head>')
+    # o mapa do terminal da Mandy: a imagem dentro da bolha (o aro continua com a cor do momento); no centro, o nome vai para baixo
+    if 'function nxTMdraw(S, now) {' in html:
+        for old, new in [
+            ('c.drawImage(spr, n.x - r, n.y - r, 2 * r, 2 * r);\n', 'c.drawImage(spr, n.x - r, n.y - r, 2 * r, 2 * r);\nconst dc = tk && r > 5 && n.ring < 3 ? nxLgDisc(tk) : null, dq = r * .84;\ndc && c.drawImage(dc, n.x - dq, n.y - dq, 2 * dq, 2 * dq);\n'),
+            ('nxTMtxt(c, s, n.x, n.y + fs * .36, "center", "#fff", n.a);\n', 'const dc = tk && nxLgDisc(tk); dc && (c.font = `500 20px ${S.f1}`);\nnxTMtxt(c, s, n.x, dc ? n.y + n.r + 28 : n.y + fs * .36, "center", "#fff", n.a);\n'),
+            ('nxTMtxt(c, sub, n.x, n.y + n.r + 22, "center",', 'nxTMtxt(c, sub, n.x, n.y + n.r + (dc ? 43 : 22), "center",'),
+        ]:
+            if html.count(old) != 1:
+                raise SystemExit(f'token_logo: ponto de inserção inválido no mapa do terminal ({html.count(old)}x): {old[:80]}')
+            html = html.replace(old, new)
     return html.replace(at, js_source('token_logo.js') + '\n' + at)

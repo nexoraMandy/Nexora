@@ -41,6 +41,15 @@ function nxLgCol(p) {
     p.col = [r, g, b].map(v => Math.min(255, Math.round(v / n * f / 16) * 16));
   } catch (e) {}
 }
+// the picture already round, for the map of the terminal (mandy_map.js); the rim of the sphere, with the colour of the moment, stays around it
+function nxLgDisc(t) {
+  const p = nxLgPic(t);
+  if (!p || p.rd) return p && p.rd;
+  const q = p.rd = document.createElement("canvas"), n = q.width = q.height = 160, c = q.getContext("2d"), g = c.createRadialGradient(n * .34, n * .22, 0, n * .34, n * .22, n * .62);
+  c.beginPath(); c.arc(n / 2, n / 2, n / 2 - 1, 0, 6.2832); c.clip(); c.fillStyle = "#0a1030"; c.fillRect(0, 0, n, n); c.drawImage(p.img, 0, 0, n, n);
+  g.addColorStop(0, "rgba(255,255,255,.3)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, n, n);
+  return q;
+}
 // the picture in a list or a card: the letters are under it, and stay if it does not come
 function nxLgImg(t, cls = "") {
   const u = nxLgSrc(t);

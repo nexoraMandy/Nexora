@@ -8,7 +8,7 @@ function nxPxOn() { return NXPX.on && ut.view === "token" }
 function nxPxShow(v) {
   NXPX.on = v ? 1 : 0;
   nxPxSync();
-  NXCV.on && (NXCV.dirty = 1, nxCvKick());
+  typeof NXCV !== "undefined" && NXCV.on && (NXCV.dirty = 1, nxCvKick());
 }
 // called at every drawing of the page (R): the switch exists only with a token open
 function nxPxSync() {
