@@ -2828,9 +2828,11 @@ fechando 2 casos (pesquisar o caso, fechar, depois postar no site os casos fecha
 ### Duas quadrilhas achadas na Pons (26/12/2026; estudo pronto, ainda não é caso)
 Pedido do dono: "Busque agora uma quadrilha, um grupo de pessoas que fazem lançamentos fraudulentos". Tudo em `data/research/rings-2026-12-26.json` (cada lançamento, carteira, transação e o caminho do dinheiro).
 - **Como achar:** na fábrica nova da Pons, quem lança escreve na transação as carteiras liberadas da taxa contra robôs (os convidados). Lançamentos de carteiras diferentes com 3+ convidados em comum = mesmo grupo.
-- **A primeira:** 48 empresas de mentira, 48 carteiras novas, de 26/11 a 24/12. 228 convidados fizeram 76% das compras e venderam tudo; o dinheiro dos 48 termina em `0xa8fae085b582e479a8476da3c74defca8af3aad7`.
+- **A primeira:** 48 empresas de mentira, 48 carteiras novas, de 22/11 a 23/12. 228 convidados fizeram 76% das compras e venderam tudo; o dinheiro dos 48 termina em `0xa8fae085b582e479a8476da3c74defca8af3aad7`.
 - **A segunda:** ~114 lançamentos, ligados a `0xd76db7cff78c299b4f47cc3dead547dd5fbc8859`; copiou a lista de convidados da primeira (nenhum convidado comprou) e 108 das 115 contas no X sumiram.
 - **Cuidados que evitaram acusar errado:** lista de convidados pode ser copiada (só vale o lançamento em que eles negociaram de verdade); muitas curvas não são em ETH (a 1ª palavra do evento de criação diz a moeda); token que saiu da curva não entra na conta de perdas; sempre testar lançadores de fora (0 de 134 caem na carteira da primeira).
+- **Nenhum token das duas é conhecido:** o maior da primeira foi o $LOTLAB (~US$ 28 mil no topo) e o da segunda, o $RING (~US$ 4 mil). Os maiores vêm da pista (`lead`, o grupo de 18 carteiras): $ORBZ, $OATH e $TENET (~US$ 39 a 55 mil). O $NODAL da primeira não é o do caso 002.
+- **Hora de bloco nunca é bloco × 0,1 s:** a 1ª versão do estudo fez isso e errou as datas em até cinco dias e meio. Corrigido no mesmo dia com a hora do próprio bloco (`case_files.py` já fazia certo).
 - A quadrilha de julho a setembro (Wazz e Bitquery, 53 a 56 moedas) é outra história: em 26/12, 13 das 14 carteiras publicadas tinham o mesmo saldo de 28/09 na Robinhood.
 
 ### Caso 008 em destaque no MANDY FILES: "Four Signatures" / "Quatro Assinaturas" (24/12/2026)

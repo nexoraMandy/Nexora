@@ -3,11 +3,12 @@
  "block": 147278557,
  "chain": "robinhood",
  "how": [
-  "Read every launch of the newer Pons factory since 16/09/2026 (352,949) and took from each launch transaction the wallets the launcher excused from the anti-snipe tax (the guests).",
+  "Read every launch of the newer Pons factory since 11/09/2026 (352,949) and took from each launch transaction the wallets the launcher excused from the anti-snipe tax (the guests).",
   "Tied launches that share 3 or more guests; kept as group one only those where 5 or more guests really traded.",
   "ETH in and out from the buy and sell events of each curve, given to the last holder of the bag in the transaction.",
   "Followed the last payment of each launcher, wallet by wallet, until a wallet common to all.",
-  "Control: 60 random new launchers of the week, 34 launchers of another bundle and the 40 copies: none reaches the collector of group one."
+  "Control: 60 random new launchers of the week, 34 launchers of another bundle and the 40 copies: none reaches the collector of group one.",
+  "Corrected on 26/12/2026: every time here is now the timestamp of the block. The first version counted 0.1 s per block and was wrong by up to five and a half days."
  ],
  "limits": [
   "An address is not a person: who holds the keys is unknown.",
@@ -34,7 +35,7 @@
     "s": "BIDRA",
     "token": "0xacd2ee8e5c8d98e83f96d863bd26ca49d99daf01",
     "launcher": "0x95318cb6f0a91734f98f5c3669d0998dffeeaa13",
-    "at": "2026-11-26 08:19",
+    "at": "2026-11-22 21:07",
     "tx": "0x06f6a13870b4ff90c837bd879851eef2abf8805ca695c1ca91abf2e58b73e146",
     "x": "bidrafinance",
     "xStatus": 200,
@@ -45,7 +46,7 @@
     "othersIn": 1.0604,
     "othersOut": 0.7503,
     "groupPeakPct": 41.1,
-    "groupOutAfterS": 768.3,
+    "groupOutAfterS": 869,
     "moneyPath": [
      [
       "0x95318cb6f0a91734f98f5c3669d0998dffeeaa13",
@@ -64,7 +65,7 @@
     "s": "LOTLAB",
     "token": "0x4402b49acd04780c8e62e72579a0f292e246ed49",
     "launcher": "0xc55419c5384f911a2b8f1812e50059506bd25e32",
-    "at": "2026-11-27 08:12",
+    "at": "2026-11-23 22:33",
     "tx": "0xc57fd96c6a1a33742bd6892c2149f2ded0603ae44b5b0148d239fe1b7324f82e",
     "x": "lotlabfinance",
     "xStatus": 200,
@@ -75,7 +76,7 @@
     "othersIn": 2.3066,
     "othersOut": 2.6765,
     "groupPeakPct": 63.4,
-    "groupOutAfterS": 192051.7,
+    "groupOutAfterS": 242994,
     "moneyPath": [
      [
       "0xc55419c5384f911a2b8f1812e50059506bd25e32",
@@ -102,7 +103,7 @@
     "s": "RIVAGE",
     "token": "0xd5847bebd23d8d5171cdfc6dc202f023f9005d2f",
     "launcher": "0xa1d5220881996bd82729c5cf7c44828aa7378eba",
-    "at": "2026-12-06 19:57",
+    "at": "2026-12-04 16:21",
     "tx": "0x77af5200f77700fcd5056fafd1229054ac05846f9cde6036ea7d97f015074657",
     "x": "rivagefinance",
     "xStatus": 200,
@@ -113,7 +114,7 @@
     "othersIn": 0.6933,
     "othersOut": 0.671,
     "groupPeakPct": 48.8,
-    "groupOutAfterS": 1245.6,
+    "groupOutAfterS": 1256,
     "moneyPath": [
      [
       "0xa1d5220881996bd82729c5cf7c44828aa7378eba",
@@ -140,7 +141,7 @@
     "s": "QDAY",
     "token": "0xd284bb50cb3d93d075ce438eeedb4f4d7637c42a",
     "launcher": "0xfedc76c02e99155fed4853a873666a0054258957",
-    "at": "2026-12-06 22:05",
+    "at": "2026-12-04 18:31",
     "tx": "0xcb59418f8d542670281e8f8c116af1aef91c340f519ce12a6f49545167f0992a",
     "x": "playqday",
     "xStatus": 200,
@@ -151,7 +152,7 @@
     "othersIn": 1.2564,
     "othersOut": 1.5156,
     "groupPeakPct": 63.2,
-    "groupOutAfterS": 1270.8,
+    "groupOutAfterS": 1299,
     "moneyPath": [
      [
       "0xfedc76c02e99155fed4853a873666a0054258957",
@@ -178,7 +179,7 @@
     "s": "FOLIUS",
     "token": "0x545433a7e5f978e425847089016c313dffa49179",
     "launcher": "0x63526d600e21e3148dfa3073c10521de149aab01",
-    "at": "2026-12-10 14:46",
+    "at": "2026-12-08 17:05",
     "tx": "0x3a8f721322887c281a2b1d22237a25ff64b37c2edbacffcb9914653c93bb4108",
     "x": "foliusfinance",
     "xStatus": 200,
@@ -189,7 +190,7 @@
     "othersIn": 1.291,
     "othersOut": 1.0706,
     "groupPeakPct": 18.2,
-    "groupOutAfterS": 128.0,
+    "groupOutAfterS": 130,
     "moneyPath": [
      [
       "0x63526d600e21e3148dfa3073c10521de149aab01",
@@ -216,7 +217,7 @@
     "s": "ROSTRA",
     "token": "0xec650fbee6c2d5cb1abf3a744df42e64e5351033",
     "launcher": "0x2a2ec7ac691609ad21851618e3841ae06f1f4909",
-    "at": "2026-12-10 15:19",
+    "at": "2026-12-08 17:39",
     "tx": "0xca2e12bff9cb18015a2338cb27b94ab329d699326e5f5486cd0d6ab9d308fb1c",
     "x": "rostrafinance",
     "xStatus": 200,
@@ -227,7 +228,7 @@
     "othersIn": 0.4383,
     "othersOut": 0.4193,
     "groupPeakPct": 21.4,
-    "groupOutAfterS": 557.2,
+    "groupOutAfterS": 564,
     "moneyPath": [
      [
       "0x2a2ec7ac691609ad21851618e3841ae06f1f4909",
@@ -246,7 +247,7 @@
     "s": "PAUTA",
     "token": "0xa52f143419110053fddd720c7d9122d0800d5cca",
     "launcher": "0x59909c98882945a7b9cb25550e152f965b8dcc51",
-    "at": "2026-12-10 17:02",
+    "at": "2026-12-08 19:25",
     "tx": "0xe82648c033b31bb608420ed4de5706f9754d611f9fd8a68d5e2ad6b60a33b4c6",
     "x": "pautamarket",
     "xStatus": 200,
@@ -257,7 +258,7 @@
     "othersIn": 0.7096,
     "othersOut": 0.548,
     "groupPeakPct": 41.1,
-    "groupOutAfterS": 288.2,
+    "groupOutAfterS": 300,
     "moneyPath": [
      [
       "0x59909c98882945a7b9cb25550e152f965b8dcc51",
@@ -276,7 +277,7 @@
     "s": "NIMBO",
     "token": "0xd716832fbba1c2920eeda9a64f7196f6968e46be",
     "launcher": "0x3739761561b061b39ba3446d11f20f24e8da39cb",
-    "at": "2026-12-11 10:36",
+    "at": "2026-12-09 14:01",
     "tx": "0x9b77a28c0ba7e7f77e92319d4bbf386c425fde886090ab84e5299b0a6d6a9637",
     "x": "runnimbo",
     "xStatus": 200,
@@ -287,7 +288,7 @@
     "othersIn": 0.3824,
     "othersOut": 0.36,
     "groupPeakPct": 54.9,
-    "groupOutAfterS": 1866.5,
+    "groupOutAfterS": 1907,
     "moneyPath": [
      [
       "0x3739761561b061b39ba3446d11f20f24e8da39cb",
@@ -306,7 +307,7 @@
     "s": "QUANTY",
     "token": "0x85a21af15d5a50bce7a7e9d9c9f2418700f19b88",
     "launcher": "0x148e3130edf7b104bf232a50a2852e4c93edd197",
-    "at": "2026-12-11 12:04",
+    "at": "2026-12-09 15:30",
     "tx": "0x00e6839a258447f0a000b56c5c63171305670b6bee0a94ba1185198d5039bc78",
     "x": "justquanty",
     "xStatus": 200,
@@ -317,7 +318,7 @@
     "othersIn": 0.6352,
     "othersOut": 0.3604,
     "groupPeakPct": 54.3,
-    "groupOutAfterS": 297.9,
+    "groupOutAfterS": 300,
     "moneyPath": [
      [
       "0x148e3130edf7b104bf232a50a2852e4c93edd197",
@@ -336,7 +337,7 @@
     "s": "ALVION",
     "token": "0xb83228a73adba64b5d502d293e3b68ecff7034f3",
     "launcher": "0xf590a588467eac3eaf394c2514f7f3be12ce017f",
-    "at": "2026-12-12 06:00",
+    "at": "2026-12-10 10:31",
     "tx": "0x2715caec4b513d04957b1dfb7379c2c5663644817ba84b140364d234c698defa",
     "x": "alvionfinance",
     "xStatus": 200,
@@ -347,7 +348,7 @@
     "othersIn": 1.9007,
     "othersOut": 1.9392,
     "groupPeakPct": 52.7,
-    "groupOutAfterS": 3718.5,
+    "groupOutAfterS": 4097,
     "moneyPath": [
      [
       "0xf590a588467eac3eaf394c2514f7f3be12ce017f",
@@ -366,7 +367,7 @@
     "s": "SIGNET",
     "token": "0xc8210ce66ab04902e5ba51d1f88bc4a4fb21a9f2",
     "launcher": "0x91997c1aa728a9a4269e79090d29c39dfaca96d8",
-    "at": "2026-12-12 08:29",
+    "at": "2026-12-10 13:14",
     "tx": "0xcdf643d0d7ebb0708142c9892bee57e9ff6f2bbe031d3fa296978e74bffc2a88",
     "x": "runsignet",
     "xStatus": 200,
@@ -377,7 +378,7 @@
     "othersIn": 5.4007,
     "othersOut": 4.5715,
     "groupPeakPct": 28.2,
-    "groupOutAfterS": 895.2,
+    "groupOutAfterS": 945,
     "moneyPath": [
      [
       "0x91997c1aa728a9a4269e79090d29c39dfaca96d8",
@@ -396,7 +397,7 @@
     "s": "TIRAL",
     "token": "0xf8959e621fbac72d32e574372ccf63da3652bb7d",
     "launcher": "0x8d916692c4a7c39be4d0e0cc112af81b3f2243e4",
-    "at": "2026-12-12 10:40",
+    "at": "2026-12-10 15:29",
     "tx": "0xdf3b30d1692c007593c3f84c91ec8636451b267e4ae19425dd97cbfca9536093",
     "x": "tiralapp",
     "xStatus": 200,
@@ -407,7 +408,7 @@
     "othersIn": 1.9463,
     "othersOut": 1.7725,
     "groupPeakPct": 45.9,
-    "groupOutAfterS": 1206.2,
+    "groupOutAfterS": 1217,
     "moneyPath": [
      [
       "0x8d916692c4a7c39be4d0e0cc112af81b3f2243e4",
@@ -426,7 +427,7 @@
     "s": "NUMINA",
     "token": "0x54c9423bc02b5edeefea9d9e335330fae466936e",
     "launcher": "0x20d8f87cc9da9ec06b6daa1a5fc87c147aee8f4a",
-    "at": "2026-12-13 07:41",
+    "at": "2026-12-11 13:44",
     "tx": "0x7431c11bccc7a987213ddeac72074d9ce8f79e9ecb4e0dff29cf64acb4068dd7",
     "x": "numinafinance",
     "xStatus": 404,
@@ -437,7 +438,7 @@
     "othersIn": 0.7201,
     "othersOut": 0.5274,
     "groupPeakPct": 48.8,
-    "groupOutAfterS": 849.7,
+    "groupOutAfterS": 878,
     "moneyPath": [
      [
       "0x20d8f87cc9da9ec06b6daa1a5fc87c147aee8f4a",
@@ -456,7 +457,7 @@
     "s": "PRAXIS",
     "token": "0x951ed97961fe364782d0a2cebd7b22442ad98c8f",
     "launcher": "0x91fe8697e297c0fc1ad8702d5adb72b28a561127",
-    "at": "2026-12-13 09:35",
+    "at": "2026-12-11 15:41",
     "tx": "0xe8b05ba8506aae438fab95710cee2a310878c3cce0eec7249f17a7d451e9740c",
     "x": "tradepraxis",
     "xStatus": 404,
@@ -467,7 +468,7 @@
     "othersIn": 1.46,
     "othersOut": 1.1485,
     "groupPeakPct": 28.5,
-    "groupOutAfterS": 410.7,
+    "groupOutAfterS": 419,
     "moneyPath": [
      [
       "0x91fe8697e297c0fc1ad8702d5adb72b28a561127",
@@ -486,7 +487,7 @@
     "s": "BRUME",
     "token": "0x264339c77daf42baeaf48aac88b06a40d0b1bb33",
     "launcher": "0x2b28b4632851e8f4608ebf2977808f4527b13fdf",
-    "at": "2026-12-13 11:15",
+    "at": "2026-12-11 17:23",
     "tx": "0x460f23f405a48ac521b9343fa3ab7332050cda0d8c57e843377d9fbe5472036b",
     "x": "brumefinance",
     "xStatus": 200,
@@ -497,7 +498,7 @@
     "othersIn": 1.0317,
     "othersOut": 0.9123,
     "groupPeakPct": 47.7,
-    "groupOutAfterS": 900.5,
+    "groupOutAfterS": 916,
     "moneyPath": [
      [
       "0x2b28b4632851e8f4608ebf2977808f4527b13fdf",
@@ -516,7 +517,7 @@
     "s": "SOVRA",
     "token": "0x43df0346ab6a80c6185096c49f10e7bb00d92eac",
     "launcher": "0x4cd1b6bc2af54646961613e633a204e5203cb9d2",
-    "at": "2026-12-14 05:46",
+    "at": "2026-12-12 13:47",
     "tx": "0x00dfe7716728c452b7d2a33c3333279c75e09ebc4853d4153c3bb9e21a58f299",
     "x": "sovralabs",
     "xStatus": 200,
@@ -527,7 +528,7 @@
     "othersIn": 1.0277,
     "othersOut": 0.8495,
     "groupPeakPct": 20.7,
-    "groupOutAfterS": 994.0,
+    "groupOutAfterS": 1124,
     "moneyPath": [
      [
       "0x4cd1b6bc2af54646961613e633a204e5203cb9d2",
@@ -546,7 +547,7 @@
     "s": "DIOTRA",
     "token": "0x6533ea9d3f92fc3d5ae36c5d4f593e964a93de86",
     "launcher": "0xc38d8bac78329b8f92bc8c70238f7ca04c938cba",
-    "at": "2026-12-14 07:17",
+    "at": "2026-12-12 15:27",
     "tx": "0x6dbef8603ac4665418f1d6ccf7e9cdd572b5c53eb6d6c81e800590d8643a1268",
     "x": "rundiotra",
     "xStatus": 200,
@@ -557,7 +558,7 @@
     "othersIn": 0.5718,
     "othersOut": 0.4611,
     "groupPeakPct": 25.8,
-    "groupOutAfterS": 764.3,
+    "groupOutAfterS": 822,
     "moneyPath": [
      [
       "0xc38d8bac78329b8f92bc8c70238f7ca04c938cba",
@@ -576,7 +577,7 @@
     "s": "GEFURCE",
     "token": "0x52a02bf695aaed55207843e2d6d02907823c714c",
     "launcher": "0xf572f03084818c8b140af8a61244c901d9d08eb2",
-    "at": "2026-12-15 01:04",
+    "at": "2026-12-13 12:01",
     "tx": "0xaaa622ea978ee448913288be574453e5ca216b042b0b97b0a26ee101486e2495",
     "x": "gefurcecat",
     "xStatus": 200,
@@ -587,7 +588,7 @@
     "othersIn": 0.7167,
     "othersOut": 0.5681,
     "groupPeakPct": 30.0,
-    "groupOutAfterS": 760.9,
+    "groupOutAfterS": 856,
     "moneyPath": [
      [
       "0xf572f03084818c8b140af8a61244c901d9d08eb2",
@@ -606,7 +607,7 @@
     "s": "ZORYX",
     "token": "0x3fdde7a532c388794cbc554e5447d3f28efb522b",
     "launcher": "0xfc4c32e8276a0d3aa280a1ac012f1216af32e216",
-    "at": "2026-12-15 01:36",
+    "at": "2026-12-13 12:38",
     "tx": "0x73d12569fcd9a3f3f9d85a64d464ce57dd82008733c71a5e31af9d2292b9940b",
     "x": "ZoryxFinance",
     "xStatus": 200,
@@ -617,7 +618,7 @@
     "othersIn": 0.3919,
     "othersOut": 0.3674,
     "groupPeakPct": 45.2,
-    "groupOutAfterS": 1655.0,
+    "groupOutAfterS": 1933,
     "moneyPath": [
      [
       "0xfc4c32e8276a0d3aa280a1ac012f1216af32e216",
@@ -640,7 +641,7 @@
     "s": "CAPTRA",
     "token": "0xff0c5df7db18f93f5a365d636f83bc04e6be7645",
     "launcher": "0x9038df960601b3bfc25d4a330d531c43c4539f7a",
-    "at": "2026-12-15 02:28",
+    "at": "2026-12-13 13:39",
     "tx": "0xc4a4a921fd28d8b436c695b02cc4faed9bac54aa610999639ec7f8f8ca962822",
     "x": "captrahook",
     "xStatus": 200,
@@ -651,7 +652,7 @@
     "othersIn": 0.6279,
     "othersOut": 0.4866,
     "groupPeakPct": 18.7,
-    "groupOutAfterS": 235.4,
+    "groupOutAfterS": 274,
     "moneyPath": [
      [
       "0x9038df960601b3bfc25d4a330d531c43c4539f7a",
@@ -670,7 +671,7 @@
     "s": "LUMIO",
     "token": "0x901469d5d62be49cb1ff8abfd148ab9c47a61c77",
     "launcher": "0x1d2b8e967496372b8cbde6b5b6691185e3c30423",
-    "at": "2026-12-15 07:54",
+    "at": "2026-12-13 19:48",
     "tx": "0xcfd54736a331a04b15b3270a1a3bc31a609e3d7bad3db166a8898a2a55c85667",
     "x": "runlumioapp",
     "xStatus": 200,
@@ -681,7 +682,7 @@
     "othersIn": 0.5101,
     "othersOut": 0.4087,
     "groupPeakPct": 16.4,
-    "groupOutAfterS": 210.4,
+    "groupOutAfterS": 236,
     "moneyPath": [
      [
       "0x1d2b8e967496372b8cbde6b5b6691185e3c30423",
@@ -704,7 +705,7 @@
     "s": "KELVOS",
     "token": "0x27ccd154ba59acf2eb62222f158b86acc9eda93c",
     "launcher": "0x40af8c42b0498b0f8e5aee79848971cabb76bdd7",
-    "at": "2026-12-15 08:18",
+    "at": "2026-12-13 20:17",
     "tx": "0x5d4eb44c00fabeb179e5daab782be24d61442c4b11afccd1cc5dc1874c7d9c17",
     "x": "kelvostech",
     "xStatus": 200,
@@ -715,7 +716,7 @@
     "othersIn": 0.4468,
     "othersOut": 0.389,
     "groupPeakPct": 25.7,
-    "groupOutAfterS": 1212.2,
+    "groupOutAfterS": 1472,
     "moneyPath": [
      [
       "0x40af8c42b0498b0f8e5aee79848971cabb76bdd7",
@@ -734,7 +735,7 @@
     "s": "FORTIS",
     "token": "0xe75539c7c4aaf356b9f4d0169cb33e0deec92454",
     "launcher": "0x55825d47c804dec664f2f1dcf396205847e5fcc1",
-    "at": "2026-12-15 22:50",
+    "at": "2026-12-14 12:09",
     "tx": "0xdbb5a826f0739d5f1a13b3e77c22e1ebbc75af0ba2115b8367a0404c2794c0dd",
     "x": "fortisapp",
     "xStatus": 200,
@@ -745,7 +746,7 @@
     "othersIn": 0.869,
     "othersOut": 0.7443,
     "groupPeakPct": 23.5,
-    "groupOutAfterS": 720.5,
+    "groupOutAfterS": 756,
     "moneyPath": [
      [
       "0x55825d47c804dec664f2f1dcf396205847e5fcc1",
@@ -764,7 +765,7 @@
     "s": "LYVOX",
     "token": "0x510231f3a13c4e85d2f99a2bc964deb18022f707",
     "launcher": "0x1c9f60505722225228be49129b68b15cbac834cb",
-    "at": "2026-12-15 23:33",
+    "at": "2026-12-14 12:55",
     "tx": "0xc4290b9442420e0c2894bcb9931cd1d74fd869f039bb6e729f7b5d96edb10a8d",
     "x": "Lyvoxtech",
     "xStatus": 200,
@@ -775,7 +776,7 @@
     "othersIn": 0.7582,
     "othersOut": 0.6259,
     "groupPeakPct": 14.6,
-    "groupOutAfterS": 404.5,
+    "groupOutAfterS": 420,
     "moneyPath": [
      [
       "0x1c9f60505722225228be49129b68b15cbac834cb",
@@ -794,7 +795,7 @@
     "s": "NODAL",
     "token": "0xd4b0f76951da45bcb63b654b72ddf6f1fa701c3d",
     "launcher": "0xe6341e43ed88310930373d10eccf3be5fca5229d",
-    "at": "2026-12-15 23:59",
+    "at": "2026-12-14 13:22",
     "tx": "0x410e13d66c0e5627c420be34d2d5f6d61c5db1061109c9884fcd4e0d4092aaf7",
     "x": "nodalprivacy",
     "xStatus": 200,
@@ -805,7 +806,7 @@
     "othersIn": 0.6167,
     "othersOut": 0.4855,
     "groupPeakPct": 19.6,
-    "groupOutAfterS": 466.8,
+    "groupOutAfterS": 483,
     "moneyPath": [
      [
       "0xe6341e43ed88310930373d10eccf3be5fca5229d",
@@ -824,7 +825,7 @@
     "s": "SKYNET",
     "token": "0x61bc26b97f1261b29a3aadd8921e8c40c3c2f488",
     "launcher": "0xfa0818a432b8c9a3b5a12d5052464dc0e5ede891",
-    "at": "2026-12-16 03:31",
+    "at": "2026-12-14 16:59",
     "tx": "0x3dd8a5d24af6f3884cf4dcbe46dd541ce30211c23d6b6925eafea5b28e02109e",
     "x": "Skynetonsol",
     "xStatus": 200,
@@ -835,7 +836,7 @@
     "othersIn": 0.1619,
     "othersOut": 0.1301,
     "groupPeakPct": 20.5,
-    "groupOutAfterS": 628.9,
+    "groupOutAfterS": 642,
     "moneyPath": [
      [
       "0xfa0818a432b8c9a3b5a12d5052464dc0e5ede891",
@@ -858,7 +859,7 @@
     "s": "AVELY",
     "token": "0x05ac6afe08bb724c50553f304c05f4dd661406cc",
     "launcher": "0x757e865d3c4e33784391ad299acfe20ee6e6ab44",
-    "at": "2026-12-16 04:21",
+    "at": "2026-12-14 17:50",
     "tx": "0xad69343d31aed83dec00754420b17b7b20e984f8461d8855c6262fc00a0d941a",
     "x": "avelytech",
     "xStatus": 200,
@@ -869,7 +870,7 @@
     "othersIn": 0.3578,
     "othersOut": 0.275,
     "groupPeakPct": 20.9,
-    "groupOutAfterS": 822.8,
+    "groupOutAfterS": 843,
     "moneyPath": [
      [
       "0x757e865d3c4e33784391ad299acfe20ee6e6ab44",
@@ -892,7 +893,7 @@
     "s": "VIREN",
     "token": "0xe2d52c6f1bef625986871ad043edc278370051ce",
     "launcher": "0xdd6cd49916b03462b280c0cf2a1ea587a7fb0f9b",
-    "at": "2026-12-16 21:31",
+    "at": "2026-12-15 12:05",
     "tx": "0x70dd47644135359213c1cec237c96211bb5cd4ee4129e8832534ef5f7d4e95fe",
     "x": "virenmarket",
     "xStatus": 200,
@@ -903,7 +904,7 @@
     "othersIn": 0.4023,
     "othersOut": 0.3575,
     "groupPeakPct": 15.0,
-    "groupOutAfterS": 818.1,
+    "groupOutAfterS": 853,
     "moneyPath": [
      [
       "0xdd6cd49916b03462b280c0cf2a1ea587a7fb0f9b",
@@ -930,7 +931,7 @@
     "s": "LENSOR",
     "token": "0xfc219e9cb28817a5651f6541b650097f7ebddcb7",
     "launcher": "0x278c3b6dc35e149f27f8836cf8c235abc51689bd",
-    "at": "2026-12-16 22:52",
+    "at": "2026-12-15 13:29",
     "tx": "0xfc04837b856f7156e1145fa437d648b664a05db030a351f7592d6390bc59bf0e",
     "x": "Lensortech",
     "xStatus": 200,
@@ -941,7 +942,7 @@
     "othersIn": 0.4808,
     "othersOut": 0.3806,
     "groupPeakPct": 19.1,
-    "groupOutAfterS": 659.1,
+    "groupOutAfterS": 673,
     "moneyPath": [
      [
       "0x278c3b6dc35e149f27f8836cf8c235abc51689bd",
@@ -968,7 +969,7 @@
     "s": "AVENOR",
     "token": "0xccfafdf2a35fb9ea1f887377bc0a73aa857728f0",
     "launcher": "0xbdedfe65cc4fae441f40335d6d0e59009efeb4d6",
-    "at": "2026-12-16 23:17",
+    "at": "2026-12-15 13:54",
     "tx": "0x0483392f9b13f451e64d086b500be3d37ee48031887963db182ec373afd78209",
     "x": "avenorfinance",
     "xStatus": 200,
@@ -979,7 +980,7 @@
     "othersIn": 0.609,
     "othersOut": 0.4719,
     "groupPeakPct": 17.8,
-    "groupOutAfterS": 621.6,
+    "groupOutAfterS": 642,
     "moneyPath": [
      [
       "0xbdedfe65cc4fae441f40335d6d0e59009efeb4d6",
@@ -1006,7 +1007,7 @@
     "s": "VETROS",
     "token": "0x7434e545b068cd29702a8d71267cb193aef39407",
     "launcher": "0xb002d8ae4e3f75df29b44b535c81117b42ef85dc",
-    "at": "2026-12-17 04:26",
+    "at": "2026-12-15 19:08",
     "tx": "0xe179eeb2dc786e26b087c32522cca12dd220a8f982c7483fd8673bef717ff70a",
     "x": "vetrostech",
     "xStatus": 200,
@@ -1017,7 +1018,7 @@
     "othersIn": 0.6791,
     "othersOut": 0.546,
     "groupPeakPct": 19.6,
-    "groupOutAfterS": 721.2,
+    "groupOutAfterS": 741,
     "moneyPath": [
      [
       "0xb002d8ae4e3f75df29b44b535c81117b42ef85dc",
@@ -1044,7 +1045,7 @@
     "s": "SECTO",
     "token": "0x0c42f631d8fff353b8b3417fb6214d5a737fd0da",
     "launcher": "0x5634a490a9be09b481312a842e9d0af752ded980",
-    "at": "2026-12-17 06:13",
+    "at": "2026-12-15 20:58",
     "tx": "0x8882472a224e373c35769ea1d705226d9e64604a98a57a25ec94941a2b67f0a4",
     "x": "sectotech",
     "xStatus": 200,
@@ -1055,7 +1056,7 @@
     "othersIn": 0.0977,
     "othersOut": 0.0832,
     "groupPeakPct": 21.7,
-    "groupOutAfterS": 1252.6,
+    "groupOutAfterS": 1311,
     "moneyPath": [
      [
       "0x5634a490a9be09b481312a842e9d0af752ded980",
@@ -1082,7 +1083,7 @@
     "s": "Temos",
     "token": "0xdd82a965a103a1c55c55d6d9c1614b8a45429890",
     "launcher": "0x8e1f5b47f175deb9ed2da73dfe700074238f518f",
-    "at": "2026-12-18 02:12",
+    "at": "2026-12-16 17:59",
     "tx": "0xcdb8bea54fdcfbc869929a583c620988fd5393d73c1b5780afe5b7cca1d75d31",
     "x": "temosaitech",
     "xStatus": 200,
@@ -1093,7 +1094,7 @@
     "othersIn": 0.4648,
     "othersOut": 0.3901,
     "groupPeakPct": 14.4,
-    "groupOutAfterS": 1165.7,
+    "groupOutAfterS": 1214,
     "moneyPath": [
      [
       "0x8e1f5b47f175deb9ed2da73dfe700074238f518f",
@@ -1112,7 +1113,7 @@
     "s": "AXERA",
     "token": "0x39f0956d0d963bbce8d729fab44707ee9ddc388e",
     "launcher": "0x6f56a70b75c81219ec02e7c16c77ed277930b32c",
-    "at": "2026-12-18 03:08",
+    "at": "2026-12-16 18:56",
     "tx": "0xeabec305cce903bfd07b5512907448a30b83de490874b3458e1daf7027a3e56e",
     "x": "axerafinance",
     "xStatus": 200,
@@ -1123,7 +1124,7 @@
     "othersIn": 0.7231,
     "othersOut": 0.6079,
     "groupPeakPct": 19.2,
-    "groupOutAfterS": 647.6,
+    "groupOutAfterS": 663,
     "moneyPath": [
      [
       "0x6f56a70b75c81219ec02e7c16c77ed277930b32c",
@@ -1146,7 +1147,7 @@
     "s": "LODYX",
     "token": "0x08ebcc21b026f68c822bc204774a0081b070859d",
     "launcher": "0x5b3927eb3835cab27a51c15eee708a461c3e5f76",
-    "at": "2026-12-18 04:20",
+    "at": "2026-12-16 20:11",
     "tx": "0xe5d2af0ef2e4072e932229507e794df988468abd13a8cfc885a15dada8012339",
     "x": "lodyxtech",
     "xStatus": 200,
@@ -1157,7 +1158,7 @@
     "othersIn": 0.55,
     "othersOut": 0.4406,
     "groupPeakPct": 19.6,
-    "groupOutAfterS": 1170.2,
+    "groupOutAfterS": 1200,
     "moneyPath": [
      [
       "0x5b3927eb3835cab27a51c15eee708a461c3e5f76",
@@ -1184,7 +1185,7 @@
     "s": "AVENT",
     "token": "0x335db812441e29428c7eb803b666ecb6475e371d",
     "launcher": "0x76ef66856f552590299fd900ff922d450baf0066",
-    "at": "2026-12-18 18:35",
+    "at": "2026-12-17 11:39",
     "tx": "0x4dfa1a99220ff07314d241a69ede17cbd6eabe2d0412442851b7c80789f0fdfd",
     "x": "aventagents",
     "xStatus": 200,
@@ -1195,7 +1196,7 @@
     "othersIn": 1.393,
     "othersOut": 1.2649,
     "groupPeakPct": 8.5,
-    "groupOutAfterS": 492.8,
+    "groupOutAfterS": 535,
     "moneyPath": [
      [
       "0x76ef66856f552590299fd900ff922d450baf0066",
@@ -1218,7 +1219,7 @@
     "s": "SODEN",
     "token": "0xbdaee440a9dd75cbb74eef7cf1f5495809f5b6fe",
     "launcher": "0xf2e6f1cfc5ebf11654163119931aa75545bd1638",
-    "at": "2026-12-18 19:34",
+    "at": "2026-12-17 12:41",
     "tx": "0x1d4db57ce004d25350c4652ed8c5ee892b12ad4c88e74f3a0d1b3277c73a61a5",
     "x": "sodentech",
     "xStatus": 200,
@@ -1229,7 +1230,7 @@
     "othersIn": 0.6838,
     "othersOut": 0.5592,
     "groupPeakPct": 15.3,
-    "groupOutAfterS": 563.7,
+    "groupOutAfterS": 597,
     "moneyPath": [
      [
       "0xf2e6f1cfc5ebf11654163119931aa75545bd1638",
@@ -1252,7 +1253,7 @@
     "s": "DREVIS",
     "token": "0x1e2ee064f212aaebc9394a3eb2d5d0f5c97c6a35",
     "launcher": "0x6aa3504b1a3d543e0268f9de151de876c68a09b2",
-    "at": "2026-12-18 20:27",
+    "at": "2026-12-17 13:36",
     "tx": "0xfd773f36cbd6709c15128dd465746911e750a6ad60bdaff1f7eb2797de3e2a95",
     "x": "drevistech",
     "xStatus": 200,
@@ -1263,7 +1264,7 @@
     "othersIn": 0.0601,
     "othersOut": 0.0463,
     "groupPeakPct": 17.3,
-    "groupOutAfterS": 660.0,
+    "groupOutAfterS": 680,
     "moneyPath": [
      [
       "0x6aa3504b1a3d543e0268f9de151de876c68a09b2",
@@ -1286,7 +1287,7 @@
     "s": "SCOPEX",
     "token": "0x4a3884a4d08d113ce29dc7d082ea166ef4229fcd",
     "launcher": "0x7477a5451dcc5b55d3acc3d61e4b4ad16dbd805a",
-    "at": "2026-12-19 15:54",
+    "at": "2026-12-18 10:11",
     "tx": "0xf1ff75955f498c7f88fd3dca530933e774d25bff35f868821142b6573f092ce1",
     "x": "thescopextech",
     "xStatus": 200,
@@ -1297,7 +1298,7 @@
     "othersIn": 0.4274,
     "othersOut": 0.368,
     "groupPeakPct": 13.9,
-    "groupOutAfterS": 1146.0,
+    "groupOutAfterS": 1262,
     "moneyPath": [
      [
       "0x7477a5451dcc5b55d3acc3d61e4b4ad16dbd805a",
@@ -1320,7 +1321,7 @@
     "s": "OVERTAS",
     "token": "0xbecbd4f762f0f0e9d0cf7709f38fb7615ae58d45",
     "launcher": "0x720619d50644a85d84476a8baccf7bb7bb8be776",
-    "at": "2026-12-20 14:57",
+    "at": "2026-12-19 11:27",
     "tx": "0x326bf4158cb0349e0eede0b480c0df361b459045b7c74948083f669695ca0ad5",
     "x": "Overtastech",
     "xStatus": 200,
@@ -1331,7 +1332,7 @@
     "othersIn": 0.2211,
     "othersOut": 0.1901,
     "groupPeakPct": 23.0,
-    "groupOutAfterS": 967.4,
+    "groupOutAfterS": 1224,
     "moneyPath": [
      [
       "0x720619d50644a85d84476a8baccf7bb7bb8be776",
@@ -1350,7 +1351,7 @@
     "s": "FOLTER",
     "token": "0x71a85418ad0c6820ca1f5f77263a90ad693ab8e6",
     "launcher": "0x4d24cf4fa06974a218ae51ba62964e230012dcd6",
-    "at": "2026-12-20 19:46",
+    "at": "2026-12-19 17:08",
     "tx": "0x28734cc17244354668630bfcf4b5cad000d79018a15594a6a4ef595f6ae14172",
     "x": "foltertech",
     "xStatus": 200,
@@ -1361,7 +1362,7 @@
     "othersIn": 0.401,
     "othersOut": 0.367,
     "groupPeakPct": 23.3,
-    "groupOutAfterS": 994.9,
+    "groupOutAfterS": 1143,
     "moneyPath": [
      [
       "0x4d24cf4fa06974a218ae51ba62964e230012dcd6",
@@ -1384,7 +1385,7 @@
     "s": "VOLENT",
     "token": "0xe122105752ab8aee1ad52b8357c4afe29a277c75",
     "launcher": "0x945259ce9fb460ea3888d072de1be4f5efa67bd6",
-    "at": "2026-12-21 09:46",
+    "at": "2026-12-20 10:56",
     "tx": "0xda44dfef28d2ecf42579221f683e9b1a79d0ccc619228d8f71bfe23d2176efcb",
     "x": "volentfinance",
     "xStatus": 200,
@@ -1395,7 +1396,7 @@
     "othersIn": 0.1562,
     "othersOut": 0.1196,
     "groupPeakPct": 20.2,
-    "groupOutAfterS": 999.0,
+    "groupOutAfterS": 1279,
     "moneyPath": [
      [
       "0x945259ce9fb460ea3888d072de1be4f5efa67bd6",
@@ -1414,7 +1415,7 @@
     "s": "ROVION",
     "token": "0x9bbf7fbbfbbff41fd6c9ba9527fe925bb09176c1",
     "launcher": "0xcbcde3f8de86a94d8e7067d55dc88ac741d08aeb",
-    "at": "2026-12-21 11:26",
+    "at": "2026-12-20 13:06",
     "tx": "0xf0ae311bf51af218d46a9ea77f7a6396f41658ba7c4ce5d1e800a3f652568269",
     "x": "RovionFinance",
     "xStatus": 200,
@@ -1425,7 +1426,7 @@
     "othersIn": 0.8265,
     "othersOut": 0.7123,
     "groupPeakPct": 10.6,
-    "groupOutAfterS": 414.8,
+    "groupOutAfterS": 455,
     "moneyPath": [
      [
       "0xcbcde3f8de86a94d8e7067d55dc88ac741d08aeb",
@@ -1444,7 +1445,7 @@
     "s": "SORDEN",
     "token": "0xa87d9a607c680ebb87b2b6b451e6fe146b8febc4",
     "launcher": "0x3729278e8877aa70e53c810c611b02bb5a53b7f9",
-    "at": "2026-12-21 12:48",
+    "at": "2026-12-20 14:38",
     "tx": "0x3dc3d928a2e42dc138b2ec74fb40d17514d4514663d6c49097173ad3aeb63ed3",
     "x": "Sordentech",
     "xStatus": 200,
@@ -1455,7 +1456,7 @@
     "othersIn": 0.0307,
     "othersOut": 0.0286,
     "groupPeakPct": 24.4,
-    "groupOutAfterS": 1028.4,
+    "groupOutAfterS": 1176,
     "moneyPath": [
      [
       "0x3729278e8877aa70e53c810c611b02bb5a53b7f9",
@@ -1478,7 +1479,7 @@
     "s": "ROADEX",
     "token": "0xaef2457d53bb17f6e39b7a232d6378d597d6455b",
     "launcher": "0x4b5a38efaf93acf6f11aff2ac25eca8adc49d2fb",
-    "at": "2026-12-22 08:07",
+    "at": "2026-12-21 13:33",
     "tx": "0xf3aa43b8c12b5f588b374709817015fa713cd96574c6af8264e57261d66489c2",
     "x": "Roadexfinance",
     "xStatus": 200,
@@ -1489,7 +1490,7 @@
     "othersIn": 0.1322,
     "othersOut": 0.1056,
     "groupPeakPct": 28.6,
-    "groupOutAfterS": 1580.8,
+    "groupOutAfterS": 1708,
     "moneyPath": [
      [
       "0x4b5a38efaf93acf6f11aff2ac25eca8adc49d2fb",
@@ -1512,7 +1513,7 @@
     "s": "COSTRA",
     "token": "0x0c2332f7c854be181b447936b6b8f3cb056519a9",
     "launcher": "0xb4171fd9cb801ee2e9a6bd11d1bec07bed185b29",
-    "at": "2026-12-23 05:22",
+    "at": "2026-12-22 13:15",
     "tx": "0xfe93c477e6b84723d9028af33aa3938ae24ffa954e27795e0a364a84ceaec65b",
     "x": "costraprotocol",
     "xStatus": 200,
@@ -1523,7 +1524,7 @@
     "othersIn": 0.0006,
     "othersOut": 0.0005,
     "groupPeakPct": 45.3,
-    "groupOutAfterS": 757.8,
+    "groupOutAfterS": 787,
     "moneyPath": [
      [
       "0xb4171fd9cb801ee2e9a6bd11d1bec07bed185b29",
@@ -1542,7 +1543,7 @@
     "s": "ORTYX",
     "token": "0x23a30163e284a513a5384e18d6dc96192871ed3d",
     "launcher": "0x162d583588ffaff425344e71d31d90c2bf399634",
-    "at": "2026-12-24 04:38",
+    "at": "2026-12-23 15:11",
     "tx": "0xe7ad178d92a4d7fa40cfe490d24881b88cb2d59f6f3458ac49aa0f850fbc4ce9",
     "x": "getortyx",
     "xStatus": 200,
@@ -1553,7 +1554,7 @@
     "othersIn": 0.3979,
     "othersOut": 0.2765,
     "groupPeakPct": 28.5,
-    "groupOutAfterS": 740.4,
+    "groupOutAfterS": 758,
     "moneyPath": [
      [
       "0x162d583588ffaff425344e71d31d90c2bf399634",
@@ -1576,7 +1577,7 @@
     "s": "NOTRYX",
     "token": "0x5987f3a1738e007d9a558a08c75ce5e1c1806e1e",
     "launcher": "0x4ce2f1af75b571b1e278ab5dc9153a56f2afd1e3",
-    "at": "2026-12-24 06:50",
+    "at": "2026-12-23 17:32",
     "tx": "0x97fad4047b767bd00bcd1252279475621fd273d18b855cdc95d1bb6dc6da85bc",
     "x": "notryxtech",
     "xStatus": 200,
@@ -1587,7 +1588,7 @@
     "othersIn": 0.0248,
     "othersOut": 0.028,
     "groupPeakPct": 34.9,
-    "groupOutAfterS": 1321.4,
+    "groupOutAfterS": 1414,
     "moneyPath": [
      [
       "0x4ce2f1af75b571b1e278ab5dc9153a56f2afd1e3",
@@ -1841,7 +1842,7 @@
  "two": {
   "collector": "0xd76db7cff78c299b4f47cc3dead547dd5fbc8859",
   "collectorTx": 381,
-  "collectorLastTx": "2026-12-26 17:54 UTC",
+  "collectorLastTx": "2026-12-26 17:00 UTC",
   "launches": 115,
   "note": "copied the guest list of group one in 40 launches (no guest traded); 39 of those 40 end in this wallet, which also paid 85 launchers directly (10 are in both counts); the one launch without a money link is kept in the rows and counted apart",
   "xGone": 108,
@@ -1857,7 +1858,7 @@
     "s": "LASS",
     "token": "0x7a0efb1db53a81af4b13ba1157b6f39042facb25",
     "launcher": "0xa40f90678c66af406b7459dad7b9988e8ecbc219",
-    "at": "2026-11-27 12:18",
+    "at": "2026-11-24 02:54",
     "tx": "0xfc1316b418d142cae3b61ce3033054c9b610793f3cfee4df798a2af699ec4d21",
     "paidTx": "0x72004750bf52817e646259eb8d0668bcbe1eb7c54f412d67bae121c373dad1b4",
     "x": "LowpassDeskUse",
@@ -1867,13 +1868,13 @@
     "creatorFee": 0.01315,
     "othersIn": 0.29356,
     "othersOut": 0.26151,
-    "groupOutAfterS": 54953.9
+    "groupOutAfterS": 58347
    },
    {
     "s": "PALO",
     "token": "0x436a7fa4f6759860590ce7d37b16d6509e33707d",
     "launcher": "0x0b483b95be97fc69e0dabb344c4ff60eaf393df9",
-    "at": "2026-12-05 02:06",
+    "at": "2026-12-02 21:00",
     "tx": "0x68e41acd74947ce4dcdd25c6094db6fc24ec53c39e5b16159f16b11f50b1f521",
     "paidTx": "0x00e8c7ef96b48614838549807338f83e3b23cbe691fa33e26abd0034f071b5b7",
     "x": "PalomaApps",
@@ -1883,13 +1884,13 @@
     "creatorFee": 0.00772,
     "othersIn": 0.16973,
     "othersOut": 0.1502,
-    "groupOutAfterS": 13511.2
+    "groupOutAfterS": 14522
    },
    {
     "s": "DOLL",
     "token": "0xe6164050ce6a5c343c592d4afa616f4674404576",
     "launcher": "0x9ed0074ac982bd7410dcfc91467d0bcd6422c179",
-    "at": "2026-12-06 10:03",
+    "at": "2026-12-04 06:10",
     "tx": "0xd7161dfd547a2a75f2c6707941506c2d2008c5868d31ad3182236def8d7b02e0",
     "paidTx": "0xa6e95c7505f76e591ce6f79f81b6391dbbbea9c8c4d8415f4a478f022ceee49b",
     "x": "DoppelApps",
@@ -1899,13 +1900,13 @@
     "creatorFee": 0.00102,
     "othersIn": 0.00188,
     "othersOut": 0.0017,
-    "groupOutAfterS": 230.7
+    "groupOutAfterS": 241
    },
    {
     "s": "KILO",
     "token": "0x5e6c0e91500b3770c333f64db8fd3b0f4e5e4dfe",
     "launcher": "0xb6c64b8d648c56029867bee6d49676be7c5f91d8",
-    "at": "2026-12-06 23:29",
+    "at": "2026-12-04 19:57",
     "tx": "0x915a9bd3c79a766258d36a1fcc1adaa2bb7bcecc3b4ca48be4af0c07b9d8c073",
     "paidTx": "0x19f57ff3fa76e03d5a144db5812844e162c36ee477914f62554dc47ca2710c3d",
     "x": "",
@@ -1915,13 +1916,13 @@
     "creatorFee": 0.00622,
     "othersIn": 0.105,
     "othersOut": 0.09267,
-    "groupOutAfterS": 46.9
+    "groupOutAfterS": 47
    },
    {
     "s": "OSTI",
     "token": "0x89ce56808a0426eefb849c597d6715b1cef3d27a",
     "launcher": "0x31b5cbfb24d1e78582a2a586127d819ca5451c66",
-    "at": "2026-12-07 00:20",
+    "at": "2026-12-04 20:48",
     "tx": "0x8266c42300c35e0a60ea183f775a5e60a2f86778eb40593008ace42661c0f253",
     "paidTx": "0x30ec3eb4d0645e3e8d1ab320d7bc99cb3c7f6d85925a1d79f58d22e46ca0a003",
     "x": "OstiAgent",
@@ -1931,13 +1932,13 @@
     "creatorFee": 0.02304,
     "othersIn": 0.36688,
     "othersOut": 0.31579,
-    "groupOutAfterS": 9061.2
+    "groupOutAfterS": 9299
    },
    {
     "s": "LURK",
     "token": "0x92de22001edbf787f07bb1249f05b72d673a43a2",
     "launcher": "0x0ba8ecb4c7347cdaf71ea67061c691db3b34494d",
-    "at": "2026-12-07 00:49",
+    "at": "2026-12-04 21:18",
     "tx": "0x55fb1f33d02852ec9bcf991c2a7f3c193f982c151ae0cc94c95dc2078583fdb5",
     "paidTx": "0x00254d0075e9d37eac478a72c82802139a93f4eef962e9c66f58e791dbee91a3",
     "x": "LurkAgents",
@@ -1947,13 +1948,13 @@
     "creatorFee": 0.01269,
     "othersIn": 0.18549,
     "othersOut": 0.16075,
-    "groupOutAfterS": 7450.4
+    "groupOutAfterS": 7664
    },
    {
     "s": "RING",
     "token": "0x1b291cc35759f4a38b7c4b2e551a67903e9aae6c",
     "launcher": "0xfe4b8a70f3f36a13409892e5a7a1e790bf9ba82b",
-    "at": "2026-12-07 02:05",
+    "at": "2026-12-04 22:35",
     "tx": "0xb2d7c443e4fd9681d95288279d67fd5e6df375bbd1f8d2ce9e374c74be836083",
     "paidTx": null,
     "x": "KeyringApps",
@@ -1963,13 +1964,13 @@
     "creatorFee": 0.03887,
     "othersIn": 0.62613,
     "othersOut": 0.54854,
-    "groupOutAfterS": 58459.8
+    "groupOutAfterS": 61762
    },
    {
     "s": "OBUS",
     "token": "0x78b3c09c1c87b4d190a76856a40be8d9ae091a30",
     "launcher": "0x6b32b0c428d0dd8f2899db04b220f9273982f839",
-    "at": "2026-12-07 04:12",
+    "at": "2026-12-05 00:45",
     "tx": "0x2e69939fc7b38a328eedbbca07aa1904a4262dae8be88b3acf36a4eab70ebc43",
     "paidTx": null,
     "x": "ProbusApp",
@@ -1979,13 +1980,13 @@
     "creatorFee": 0.02675,
     "othersIn": 0.41178,
     "othersOut": 0.36654,
-    "groupOutAfterS": 53057.2
+    "groupOutAfterS": 56242
    },
    {
     "s": "AEGI",
     "token": "0x1a84b2463f1ffb05710edc908a234474b64ae082",
     "launcher": "0x75a9e4b7f1d0080997c8f1bafd8230abed30b79a",
-    "at": "2026-12-07 04:22",
+    "at": "2026-12-05 00:55",
     "tx": "0x2e2005ef9198b5a26499ef8b818673803df3ab4a4eeab00a701707b854bfe065",
     "paidTx": "0xeaa7072bec1ca05ed5d097faad3ba5d2247f9aac7fc8112214455d288739edd9",
     "x": "AegisAppTo",
@@ -1995,13 +1996,13 @@
     "creatorFee": 0.00691,
     "othersIn": 0.09225,
     "othersOut": 0.081,
-    "groupOutAfterS": 48.9
+    "groupOutAfterS": 50
    },
    {
     "s": "ZERK",
     "token": "0x81c41b5045a99e2349284b0df67032f7c117ad9e",
     "launcher": "0xa27570c8c9f6f890261b8c986fdff9238feaafe4",
-    "at": "2026-12-07 04:44",
+    "at": "2026-12-05 01:17",
     "tx": "0x96e72e4e70733797c88b4e3806504105f1b8d562faaed115a27f3a8854d4b012",
     "paidTx": null,
     "x": "ZerkApps",
@@ -2011,13 +2012,13 @@
     "creatorFee": 0.02057,
     "othersIn": 0.30869,
     "othersOut": 0.26784,
-    "groupOutAfterS": 56858.9
+    "groupOutAfterS": 60152
    },
    {
     "s": "KINX",
     "token": "0x9adc426d90b320e26c0956146a608bc85c7b28e2",
     "launcher": "0xa8c831fc8c5175d7d712348b38d604a15782e496",
-    "at": "2026-12-07 06:33",
+    "at": "2026-12-05 03:07",
     "tx": "0x114011553a260e9978529ed872e62fbfb0a12f628101daff4e84eae5daae5da6",
     "paidTx": null,
     "x": "KinnexApps",
@@ -2027,13 +2028,13 @@
     "creatorFee": 0.00354,
     "othersIn": 0.01023,
     "othersOut": 0.00943,
-    "groupOutAfterS": 6970.1
+    "groupOutAfterS": 7398
    },
    {
     "s": "GUTT",
     "token": "0xe73799c1a94caa10b74221b998ab46e6f88febf4",
     "launcher": "0xc0e0ba277e33c93d036306ad9cd9064571eefb5c",
-    "at": "2026-12-07 08:41",
+    "at": "2026-12-05 05:23",
     "tx": "0x7c733465b3db000cc7c692996d298df472b413181332cd5b2385b45192204b37",
     "paidTx": null,
     "x": "GuttezDex",
@@ -2043,13 +2044,13 @@
     "creatorFee": 0.00303,
     "othersIn": 0.00028,
     "othersOut": 0.00026,
-    "groupOutAfterS": 40.2
+    "groupOutAfterS": 42
    },
    {
     "s": "BORO",
     "token": "0x32689f8c250d5454bc071eb291f800b1b2c6e93f",
     "launcher": "0xdd8f76d1cebfc23bc8146ab1a385ac3e4931ac9a",
-    "at": "2026-12-07 08:49",
+    "at": "2026-12-05 05:32",
     "tx": "0x8274f9f1e51fd20c6b5e4d7cdb8aaa5d5cd0b5803086515af670f365a8c614c2",
     "paidTx": "0x23c7f3ff79b1c7aa5e5f87621912bb467d8a02ba10042e5b0b4e9c4ecc6ebb46",
     "x": "BoroughAI",
@@ -2059,13 +2060,13 @@
     "creatorFee": 0.00381,
     "othersIn": 0.03,
     "othersOut": 0.02587,
-    "groupOutAfterS": 44.3
+    "groupOutAfterS": 48
    },
    {
     "s": "MITE",
     "token": "0x3703cdd840ca57281ee28d437c1f7e7b0a58fd7e",
     "launcher": "0x97b2d4f541148d8dad6cc4bb0aa9d49432e6dcf9",
-    "at": "2026-12-07 18:27",
+    "at": "2026-12-05 15:52",
     "tx": "0x862e2b8b04f6f8fb9fadf375e3d91ae66d55e3319053acb6c85358d9de1634c6",
     "paidTx": "0xfbd2eea4ab3058411414153a4b0c52dedd1eab2ec27133861ee1edacf2e8e5e5",
     "x": "kumiteApp",
@@ -2075,13 +2076,13 @@
     "creatorFee": 0.00201,
     "othersIn": 0.00393,
     "othersOut": 0.00366,
-    "groupOutAfterS": 71.2
+    "groupOutAfterS": 72
    },
    {
     "s": "TRK",
     "token": "0xfb05a57ee785925eb44fc45c930ff85227c55cc2",
     "launcher": "0xdbe6c630b549193386e03c0b4743e4abb2c7f6fa",
-    "at": "2026-12-07 18:37",
+    "at": "2026-12-05 16:02",
     "tx": "0xe5218fcd7e5aca8d39d11ff70a1ef61151303d86f074c392a9fc09e9e707ddb8",
     "paidTx": "0xf068ab31967226bb446e02906263a8b071e38167fdd43001899d4e4056c6370d",
     "x": "TrickleTool",
@@ -2091,13 +2092,13 @@
     "creatorFee": 0.00213,
     "othersIn": 0.01194,
     "othersOut": 0.01123,
-    "groupOutAfterS": 39.1
+    "groupOutAfterS": 40
    },
    {
     "s": "TRUT",
     "token": "0x43bf19c1eca6c5486ec369e3e77290120bed80d1",
     "launcher": "0xd525ce12caa76fbfa34fdf221ca33682c326d6ba",
-    "at": "2026-12-07 18:55",
+    "at": "2026-12-05 16:20",
     "tx": "0x521f962fe9a39e16a8dfa9511b48aa8b727b29ab546f30df98de81923a3725d8",
     "paidTx": "0x05cb3e9e66951fb2cf7088f4c997f68d3f8983b90f5bc6cf0cd677b3e0fe4a79",
     "x": "TrutinaApp",
@@ -2107,13 +2108,13 @@
     "creatorFee": 0.00025,
     "othersIn": 0.00141,
     "othersOut": 0.00133,
-    "groupOutAfterS": 42.9
+    "groupOutAfterS": 44
    },
    {
     "s": "ECHO",
     "token": "0x503fafe487da57963bf053af44961d5a6c11e034",
     "launcher": "0x65406db67a494a194b135a31503c39fc0796e5f2",
-    "at": "2026-12-07 20:29",
+    "at": "2026-12-05 17:56",
     "tx": "0x0a3354e450f0975938db01abc6753d8a28bb0c9bf62d0cf82e0dc8210349d6a6",
     "paidTx": null,
     "x": "EchooApps",
@@ -2123,13 +2124,13 @@
     "creatorFee": 0.01596,
     "othersIn": 0.36293,
     "othersOut": 0.32589,
-    "groupOutAfterS": 11770.4
+    "groupOutAfterS": 12549
    },
    {
     "s": "VRAM",
     "token": "0xd9a1c4755a93a33607f8995c7b66e6193fd584a5",
     "launcher": "0xf4770b8fc736d79a11e62e42a43986f6f424dc0c",
-    "at": "2026-12-07 21:13",
+    "at": "2026-12-05 18:42",
     "tx": "0xe3914d79de6e528104df0377e780bd112a6db38d8626a2b0d0aff441a29a5cd8",
     "paidTx": null,
     "x": "Vrambleuse",
@@ -2139,13 +2140,13 @@
     "creatorFee": 0.01125,
     "othersIn": 0.14334,
     "othersOut": 0.12436,
-    "groupOutAfterS": 9225.6
+    "groupOutAfterS": 9911
    },
    {
     "s": "CATU",
     "token": "0x095a79079651f790e0044ada58de37e1ba06935e",
     "launcher": "0x71afea3f6f71940849498f577b410bfa3bacfcd7",
-    "at": "2026-12-07 22:01",
+    "at": "2026-12-05 19:34",
     "tx": "0x79cf21b642e3d551968188ff19ba19aa6bd9bcd47ca2c15867e512e407492969",
     "paidTx": "0xbdb4cb41552df9bf38d7fc891c10063284cdd08e7d0a0e85b091800f82977b64",
     "x": "CatulusApp",
@@ -2155,13 +2156,13 @@
     "creatorFee": 0.00518,
     "othersIn": 0.11007,
     "othersOut": 0.10085,
-    "groupOutAfterS": 86.6
+    "groupOutAfterS": 89
    },
    {
     "s": "SPOL",
     "token": "0xe95a7f0687ead4dd8c5a937fcfa5f392323200d3",
     "launcher": "0x1bb76655d111ad98bfbe3df834c7239c1d4ad345",
-    "at": "2026-12-07 22:16",
+    "at": "2026-12-05 19:50",
     "tx": "0x0f69bb7c459797eb9c99edf3f548c8b63078e3433c953f4324b8d30232dac1ea",
     "paidTx": null,
     "x": "SpoliaApp",
@@ -2171,13 +2172,13 @@
     "creatorFee": 0.00878,
     "othersIn": 0.17585,
     "othersOut": 0.15957,
-    "groupOutAfterS": 5870.1
+    "groupOutAfterS": 6321
    },
    {
     "s": "VITX",
     "token": "0xa4e959c7bdb37fb2612282bc6e83ef1ee319c2d1",
     "launcher": "0x94044ebdda23d9a3108e21a52ba8b4d31d14557c",
-    "at": "2026-12-07 23:05",
+    "at": "2026-12-05 20:43",
     "tx": "0x2d22a85eb3e308644e7b77f6c4d8483dd617c9530e69f5cee8cdbd4d406c2672",
     "paidTx": "0x0a3d66b26d9f53dcc9810a35e46492012bf06e45a4adf5179685a96521514fb2",
     "x": "VictrixApp",
@@ -2187,13 +2188,13 @@
     "creatorFee": 0.01748,
     "othersIn": 0.41353,
     "othersOut": 0.36786,
-    "groupOutAfterS": 25207.9
+    "groupOutAfterS": 27800
    },
    {
     "s": "FABU",
     "token": "0xcad55d6a79932021e488e2f81cfc9d5d772cd3ea",
     "launcher": "0x655c4e297b064be2cb74fe9fba98d5000e65a794",
-    "at": "2026-12-07 23:34",
+    "at": "2026-12-05 21:13",
     "tx": "0xfab02f6a9e6c0b099e03f42bb21728c25a4ab326ce05029db420ee7babba6870",
     "paidTx": "0x0fbb3c7f59853cc825da3ccd04873538280c54d97c6c3a05321fa224fb054693",
     "x": "FabulaApps",
@@ -2203,13 +2204,13 @@
     "creatorFee": 0.00564,
     "othersIn": 0.05752,
     "othersOut": 0.04991,
-    "groupOutAfterS": 83.4
+    "groupOutAfterS": 89
    },
    {
     "s": "DONU",
     "token": "0xa1b878c27bd3255fb83bc93a28e73d036587bc8d",
     "launcher": "0x021a3da95ef463e8826b5f3cc3649f810eebe1e8",
-    "at": "2026-12-08 00:50",
+    "at": "2026-12-05 22:36",
     "tx": "0x269ccfcda1f687dcc89ae9f8a78f5afc70465d7907177bb2d1900038e34c99ec",
     "paidTx": "0x6c7ef0997f132e1d25b3890cf1cde22e0d5839e941cfa7d2ae894b959ed05d32",
     "x": "usedonum",
@@ -2219,13 +2220,13 @@
     "creatorFee": 0.01088,
     "othersIn": 0.24815,
     "othersOut": 0.22142,
-    "groupOutAfterS": 18764.8
+    "groupOutAfterS": 20838
    },
    {
     "s": "LUST",
     "token": "0xf893989662d5f2fc634776c0e2e05fc05cc485f5",
     "launcher": "0x1bd16d72e802020497cdeea532e4e51d1054779c",
-    "at": "2026-12-08 01:30",
+    "at": "2026-12-05 23:21",
     "tx": "0xb286233e6ca6ca070690b4d36f9bc578d70c641ca3dd399e1101683b95414354",
     "paidTx": "0xf8c5997572d9732bf6afeef6ff2d7c8427836063942b0df8c87146ac85b2d111",
     "x": "LustrumApp",
@@ -2235,13 +2236,13 @@
     "creatorFee": 0.00511,
     "othersIn": 0.10804,
     "othersOut": 0.09864,
-    "groupOutAfterS": 69.1
+    "groupOutAfterS": 80
    },
    {
     "s": "RASU",
     "token": "0x88620980ddd5c92d561cd0edfa145511f2aefe64",
     "launcher": "0x75c2b7e58f1d888dee901ee3c13aba50fd98666c",
-    "at": "2026-12-08 01:45",
+    "at": "2026-12-05 23:38",
     "tx": "0x0b89052e14b37061fd39421eb73caaa5c59290f884e3dbdf2c6ff5797727363d",
     "paidTx": "0x5505d2ad00c1c685e3a6765f1b30da1f29a75ddb597e16ab31c5d6c47fc65b4f",
     "x": "UseGrasum",
@@ -2251,13 +2252,13 @@
     "creatorFee": 0.0036,
     "othersIn": 0.07851,
     "othersOut": 0.07376,
-    "groupOutAfterS": 49.8
+    "groupOutAfterS": 57
    },
    {
     "s": "DEFE",
     "token": "0xb7047bf6c503f03e392fd06f752a558e2240b769",
     "launcher": "0xa1aced1b76e2a0c57ed51890a7236cd1a1d99e49",
-    "at": "2026-12-08 01:57",
+    "at": "2026-12-05 23:51",
     "tx": "0xa32e650d43aaf295de541d8eec46a4bb53e21c408968759b47e3a84b2ac8d596",
     "paidTx": "0x26cbfe4a3fed284021f240ff04ec9b033b03786bcd66499b255f79544cdcd3d0",
     "x": "DefemaApp",
@@ -2267,13 +2268,13 @@
     "creatorFee": 0.00216,
     "othersIn": 0.01507,
     "othersOut": 0.01349,
-    "groupOutAfterS": 37.4
+    "groupOutAfterS": 43
    },
    {
     "s": "CLARUS",
     "token": "0x4506c974d613abfc20fa5c20ecaa0305b45caf1c",
     "launcher": "0x1585315093fbf12ff635f73fa1668032db355415",
-    "at": "2026-12-08 03:12",
+    "at": "2026-12-06 01:14",
     "tx": "0x302b5cd2545b69905a19e1ff826b7b4f67f5c42c33c09c2afd5579af62ac5be6",
     "paidTx": null,
     "x": "Useclarus",
@@ -2283,13 +2284,13 @@
     "creatorFee": 0.01107,
     "othersIn": 0.25135,
     "othersOut": 0.22737,
-    "groupOutAfterS": 86.7
+    "groupOutAfterS": 100
    },
    {
     "s": "MAG",
     "token": "0x7ab73ca16002e2adf0f35a605d52de2192d3ebed",
     "launcher": "0xb1cf79ab3f21080b14f48f4c6ae53e84ae9d0792",
-    "at": "2026-12-08 03:46",
+    "at": "2026-12-06 01:52",
     "tx": "0xdc003633a1b87e4106ae11af7ef0e5974ec6d1d0b3e83e060d661781e06a6bce",
     "paidTx": "0x3c513c799e0bed022e6997bff2e2d384eea09e393a4ab8a3ec82daacc63e205c",
     "x": "usemagnit",
@@ -2299,13 +2300,13 @@
     "creatorFee": 0.00129,
     "othersIn": 0.00278,
     "othersOut": 0.00262,
-    "groupOutAfterS": 35.8
+    "groupOutAfterS": 40
    },
    {
     "s": "ORCA",
     "token": "0xa47af275c2ed2f41e720376f3b6447c5ed3b60c8",
     "launcher": "0xe3a07f9195d64a0cdbaa71a7a2f3cf04d4355761",
-    "at": "2026-12-08 04:47",
+    "at": "2026-12-06 03:00",
     "tx": "0x3797fd7e704cc45a22e4d6d9f176efe8fb7c625d4bf930d3e033b1eb54c24140",
     "paidTx": "0x4faea7b4af47263c50cb7de87142665c59f614d128f4094c26cb39dabcbb156d",
     "x": "orcauseto",
@@ -2315,13 +2316,13 @@
     "creatorFee": 0.00313,
     "othersIn": 0.01974,
     "othersOut": 0.01737,
-    "groupOutAfterS": 77.1
+    "groupOutAfterS": 83
    },
    {
     "s": "ALEA",
     "token": "0xb8e762e1406f2ff8401c0d6bdc856db19bb9778e",
     "launcher": "0x4598f3e7ba0a6e9b6dde9cdfc7b666a3c2ee2700",
-    "at": "2026-12-08 05:17",
+    "at": "2026-12-06 03:31",
     "tx": "0x4aeea39c68b87493d520c10bb21771bdbd7ccdc76dfa5be001b9a600051f76a4",
     "paidTx": "0xf64a5673719e4e856865e90c7d12f9fc7355be8ba368ef79b58cb32a6675503c",
     "x": "usealeato",
@@ -2331,13 +2332,13 @@
     "creatorFee": 0.00135,
     "othersIn": 0.00139,
     "othersOut": 0.00131,
-    "groupOutAfterS": 42.7
+    "groupOutAfterS": 47
    },
    {
     "s": "Symf",
     "token": "0xcdbb8e69af16239b61e2a4d96eb321e6b79c44d0",
     "launcher": "0xc6522ab07f059a4794d2c8e599aa73ec7fab3037",
-    "at": "2026-12-08 06:18",
+    "at": "2026-12-06 04:41",
     "tx": "0x82dc83c42ccdcdf3965bf01f82d766a6af24640b4656941ae75839d969491bd7",
     "paidTx": "0x4f0511cb00066da9a5fdb19d35c611cacae216f27d2c3d55278446df0aa11817",
     "x": "Symfapp",
@@ -2347,13 +2348,13 @@
     "creatorFee": 0.00392,
     "othersIn": 0.05589,
     "othersOut": 0.04951,
-    "groupOutAfterS": 62828.1
+    "groupOutAfterS": 69209
    },
    {
     "s": "PART",
     "token": "0x46577accca672e62d03ce92b7b2e0956e8a1c942",
     "launcher": "0x3c50977e8a10f0adf2604ccecbbf2f6bbbff4637",
-    "at": "2026-12-08 06:51",
+    "at": "2026-12-06 05:19",
     "tx": "0x2565873e7818a6970459a66b54de448cb5a2c9531a6708a72e5246003125b114",
     "paidTx": "0xcd73c6a6382fe508fc5308fb37fa6d682a4dac5003b11b6d828398d8caa2fdd0",
     "x": "SpartacusApps",
@@ -2363,13 +2364,13 @@
     "creatorFee": 0.00191,
     "othersIn": 0.03193,
     "othersOut": 0.02825,
-    "groupOutAfterS": 45.2
+    "groupOutAfterS": 46
    },
    {
     "s": "VICUS",
     "token": "0xfbd8e5c996d6c6fe99c91cd4f3ceff43ec7e7777",
     "launcher": "0x3ec6dddae09bae5164054176ea770b442716b725",
-    "at": "2026-12-08 16:25",
+    "at": "2026-12-06 15:48",
     "tx": "0x22585a45d48f553029324e4d656ce17629729d2ed845388266521a774f172a17",
     "paidTx": "0xa29f568dbe76577c564e7bf368c8e95377b4de4ba013e03cbfec086e5fbdd1d0",
     "x": "UseVicus",
@@ -2379,13 +2380,13 @@
     "creatorFee": 0.01203,
     "othersIn": 0.29127,
     "othersOut": 0.26293,
-    "groupOutAfterS": 26547.2
+    "groupOutAfterS": 29278
    },
    {
     "s": "Wast",
     "token": "0xb9f5574566dc9de20d763f5715bfb835599e16a7",
     "launcher": "0xd8eecf7f93305e9bb36cba8a6aca1e706d238efb",
-    "at": "2026-12-08 16:36",
+    "at": "2026-12-06 16:00",
     "tx": "0xdf839efb1d5488f8f3f23b012ab70fb7e48f6fa8c3a96a13b73b54df2f57218d",
     "paidTx": "0x8867512f910c41d301b4491fee6e96bb90f490ffcc9248956e6d7ec5652c6152",
     "x": "UseWastoApp",
@@ -2395,13 +2396,13 @@
     "creatorFee": 0.00175,
     "othersIn": 0.0016,
     "othersOut": 0.0015,
-    "groupOutAfterS": 40.4
+    "groupOutAfterS": 42
    },
    {
     "s": "AGON",
     "token": "0x7a55185e3bd9d75f9bd645c38ac04c5778ca36f9",
     "launcher": "0x7e99617daa6e979b4372012e086765b7dba56b1c",
-    "at": "2026-12-08 17:57",
+    "at": "2026-12-06 17:26",
     "tx": "0x694768e581bdb5468b59119c48083c05cca4e729790176c94440b8529d041779",
     "paidTx": "0xdede6dc5248cdcb58825245f75b3dfd1f27a041dfdaf33f0d19564fbcd00a0d4",
     "x": "AgonApps",
@@ -2411,13 +2412,13 @@
     "creatorFee": 0.00076,
     "othersIn": 0.0019,
     "othersOut": 0.00179,
-    "groupOutAfterS": 33.5
+    "groupOutAfterS": 38
    },
    {
     "s": "FAVI",
     "token": "0x4bb9a97390437cae21939f93826f5b1a27b170cb",
     "launcher": "0x25d24c6b5476be973664b5a9b97012b819548b48",
-    "at": "2026-12-08 18:03",
+    "at": "2026-12-06 17:33",
     "tx": "0x076d9d257e878bc09bfa8957fda8b9509b40521639cbca156ffb805339666215",
     "paidTx": "0x7abd6c784895a8f322aa8f2a36463b51cee9363e69c2e4809d71350e92fb8bfe",
     "x": "FavillaApp",
@@ -2427,13 +2428,13 @@
     "creatorFee": 0.00136,
     "othersIn": 0.00162,
     "othersOut": 0.00152,
-    "groupOutAfterS": 33.3
+    "groupOutAfterS": 37
    },
    {
     "s": "VITR",
     "token": "0xc36aa9eecab45d0cd0a6c38ae145fbb84b43761f",
     "launcher": "0xafd7c73a98baf9ea7dd2049e9b81889579bffd55",
-    "at": "2026-12-08 20:53",
+    "at": "2026-12-06 20:42",
     "tx": "0xe4d7cf58f7c7822ef1e6f501fc51b9c2d948d26edc135f48276b904a69046131",
     "paidTx": null,
     "x": "VitrumApps",
@@ -2443,13 +2444,13 @@
     "creatorFee": 0.00234,
     "othersIn": 0.05098,
     "othersOut": 0.04497,
-    "groupOutAfterS": 77.1
+    "groupOutAfterS": 77
    },
    {
     "s": "AGEZ",
     "token": "0x16ef7357494980b6108fc4870724f602fc660dfc",
     "launcher": "0x3df6635f79427eb58e6278319487f65c9cac9d3b",
-    "at": "2026-12-08 21:05",
+    "at": "2026-12-06 20:54",
     "tx": "0x9ea74ebf763dcd22d8f8ad1e2ffd81dde207007debc1160da300ea239ddaf64f",
     "paidTx": "0x481bbe846f9284219d776b795828933f0febfa96cbf0534b0c87f32e4ca52e91",
     "x": "AgentZeroApp",
@@ -2459,13 +2460,13 @@
     "creatorFee": 0.0032,
     "othersIn": 0.0546,
     "othersOut": 0.04795,
-    "groupOutAfterS": 60.5
+    "groupOutAfterS": 68
    },
    {
     "s": "MIRR",
     "token": "0x214f82416d7b8c56e8f83141617cb0c5efe78425",
     "launcher": "0x560eda1a019d1efde75decaabc7b973b00de75ab",
-    "at": "2026-12-08 21:18",
+    "at": "2026-12-06 21:08",
     "tx": "0x5ad15ca3282ec74d45a425684d6613648c2ac6698deae3caa22125202cf127f8",
     "paidTx": "0x4286bbdafd76f338bcd7c8d9fb35fd2036821e9ecf5e01d1db46930307e92029",
     "x": "MirrinApp",
@@ -2475,13 +2476,13 @@
     "creatorFee": 0.00151,
     "othersIn": 0.0069,
     "othersOut": 0.00579,
-    "groupOutAfterS": 39.4
+    "groupOutAfterS": 40
    },
    {
     "s": "GALL",
     "token": "0x557cfab105bc4ac5cd22c66ab47722dfa4298feb",
     "launcher": "0x461c3ae02dedf1d6fc32507cae0a97e777bef775",
-    "at": "2026-12-08 21:25",
+    "at": "2026-12-06 21:16",
     "tx": "0x7f9519f6b71664caad9efd80288963ca154c35e4c0c09b66d03d4e3eef1c84d5",
     "paidTx": "0xfa0ac101a6c18f6c47341aa9b682ae00ab5819251c92f33e0285a89e61ab991a",
     "x": "GallusApps",
@@ -2491,13 +2492,13 @@
     "creatorFee": 0.00168,
     "othersIn": 0.00354,
     "othersOut": 0.00256,
-    "groupOutAfterS": 28.7
+    "groupOutAfterS": 34
    },
    {
     "s": "POARD",
     "token": "0x3d807317daf6ff346d7f57ce5fa7bd37bc1b6e57",
     "launcher": "0x0c87dacb4566e3ceb9fd70304c28858469353ddb",
-    "at": "2026-12-08 23:05",
+    "at": "2026-12-06 23:09",
     "tx": "0x75514f6a22c8b1ea1acaa5fc0f9c84affe64d63fd64e308607caac2b8034d3cf",
     "paidTx": "0x5a6e85731373006787b87357cdfa77d0b159152434074693a1d028a74eb647df",
     "x": "PonsBoard",
@@ -2507,13 +2508,13 @@
     "creatorFee": 0.00181,
     "othersIn": 0.00461,
     "othersOut": 0.00366,
-    "groupOutAfterS": 46.8
+    "groupOutAfterS": 47
    },
    {
     "s": "GOLM",
     "token": "0xedd408179c372478d1af5d5d4b8eb695c467e12a",
     "launcher": "0x5fb01598055f99beb754a97664397c1f492c829b",
-    "at": "2026-12-08 23:13",
+    "at": "2026-12-06 23:17",
     "tx": "0x71ecef01ac6b65647a056686b08ca34faa02101d0a9f1a8dcea9b57cd92154df",
     "paidTx": "0x13a16f0b20bed711701dcc75bb3ab2a00f48d3f4b216a2385e50c72ceea399bc",
     "x": "UseGolem",
@@ -2523,13 +2524,13 @@
     "creatorFee": 0.00396,
     "othersIn": 0.07186,
     "othersOut": 0.0631,
-    "groupOutAfterS": 1885.4
+    "groupOutAfterS": 2125
    },
    {
     "s": "FLAPP",
     "token": "0x8f1e057e37b71cb1d27990d24bcebe8a9847e611",
     "launcher": "0x56f2700d3a99cd3ccb8da59f74fbbbb957825d25",
-    "at": "2026-12-08 23:26",
+    "at": "2026-12-06 23:32",
     "tx": "0xff8b0b54a7a53aee2bb3f6b72331380df29ae240e90062a15e200edc35b3b8f1",
     "paidTx": "0xca53819ab58dc422278dcbb0bc3bf4ea26f31fd50d7ac3fc3e83c755d4401a5c",
     "x": "UseFlapps",
@@ -2539,13 +2540,13 @@
     "creatorFee": 0.00397,
     "othersIn": 0.07235,
     "othersOut": 0.06326,
-    "groupOutAfterS": 1054.1
+    "groupOutAfterS": 1217
    },
    {
     "s": "MORRO",
     "token": "0xe553f53d8d5d699a41f0414ab30e60a82c87f8ea",
     "launcher": "0x3b840cf5eb3103e871abb1d3ecf310d0ad38f606",
-    "at": "2026-12-08 23:30",
+    "at": "2026-12-06 23:37",
     "tx": "0x648461cbe780e6b8f8b2a05d3e5f819e70ff3c2c12acdb07a58c096ebf4149e5",
     "paidTx": "0xfe97ee7dfbef6de1e748a6f85f949b8c7ad165eda4025c0535c23a585cb3b985",
     "x": "UseMorrows",
@@ -2555,13 +2556,13 @@
     "creatorFee": 0.00248,
     "othersIn": 0.03316,
     "othersOut": 0.02899,
-    "groupOutAfterS": 705.4
+    "groupOutAfterS": 796
    },
    {
     "s": "ARTO",
     "token": "0x8a3983d89413e863e12f54aad6804473d61799a6",
     "launcher": "0x77da48c527f48de0bd4d4e1b3354cc0114125c22",
-    "at": "2026-12-08 23:35",
+    "at": "2026-12-06 23:43",
     "tx": "0xf2b95f7b41d8e10d09b5e1c7b407642e60cbdf027aa7b5ad0a24beadaa67bafe",
     "paidTx": "0xe3bb697cf418228a226a40bbfa177dfad5e768fd20a442073711b9b2397f3dac",
     "x": "ArcatoApp",
@@ -2571,13 +2572,13 @@
     "creatorFee": 0.00174,
     "othersIn": 0.00336,
     "othersOut": 0.00272,
-    "groupOutAfterS": 30.2
+    "groupOutAfterS": 36
    },
    {
     "s": "PLIN",
     "token": "0xed5a56b28db6a6de43ae661609ee0c14a02ded05",
     "launcher": "0x7c53943f20855249f041d69c54b82ce4ed3d1dd6",
-    "at": "2026-12-08 23:39",
+    "at": "2026-12-06 23:47",
     "tx": "0xab055f61b59fa6792ba7ebac8261baebff26db1a6c23b78d3933757c1cc40c8a",
     "paidTx": "0xb29785e1bb0017c2cd021cd47e508384684c6245650a14fbf3c308943ca32c84",
     "x": "Useplinkapp",
@@ -2587,13 +2588,13 @@
     "creatorFee": 0.00141,
     "othersIn": 0.00417,
     "othersOut": 0.00336,
-    "groupOutAfterS": 39.9
+    "groupOutAfterS": 43
    },
    {
     "s": "xolo",
     "token": "0x2dda7cf38aee20a12c9091eb3017ff25a8908a90",
     "launcher": "0x3233d17f9c1def6e73a9d4202d881f0f970d907e",
-    "at": "2026-12-09 00:45",
+    "at": "2026-12-07 00:58",
     "tx": "0xb92abef99724c2413bce1ebe8e9d9f72fe83bed4adbe2944b74429382d4ed5fc",
     "paidTx": "0xdd16811ea2a94f13dd0305091c95790d191c18ed1ad79f74a04e14a4e8e01d8d",
     "x": "AxolotApps",
@@ -2603,13 +2604,13 @@
     "creatorFee": 0.00162,
     "othersIn": 0.0021,
     "othersOut": 0.00156,
-    "groupOutAfterS": 37.2
+    "groupOutAfterS": 39
    },
    {
     "s": "VELLU",
     "token": "0x0c69fa04a091c43c6eaccd5407a7295d1d5b23a2",
     "launcher": "0x3550b203427a262b592080a5c8c900319b7fea74",
-    "at": "2026-12-09 00:50",
+    "at": "2026-12-07 01:03",
     "tx": "0xc62466240deef2dadc16b93e4a501e8dd7cd5304e491a54be1851aa296a1a302",
     "paidTx": "0x3f6911887fe7492f268e674f1915fa829532e0ba874c911a5a3967df4e79d813",
     "x": "Vellumapps",
@@ -2619,13 +2620,13 @@
     "creatorFee": 0.00254,
     "othersIn": 0.03483,
     "othersOut": 0.03029,
-    "groupOutAfterS": 45.0
+    "groupOutAfterS": 45
    },
    {
     "s": "LOWP",
     "token": "0x690d7fdac01b52bec7103b3d290a5b67a68cc2d1",
     "launcher": "0x4123ba8d40e00a73eda7116e6eba370e84b352c0",
-    "at": "2026-12-09 00:55",
+    "at": "2026-12-07 01:08",
     "tx": "0xd5c762c7766f8d25d9f8a0788174afa01a4d379867d8dde50cc011864378428b",
     "paidTx": "0x14ee5786fb85013991f387479acbdc737f0674b84990cef0d8b68726b8af9a92",
     "x": "LowpassDesk",
@@ -2635,13 +2636,13 @@
     "creatorFee": 0.00139,
     "othersIn": 0.00446,
     "othersOut": 0.00368,
-    "groupOutAfterS": 43.2
+    "groupOutAfterS": 44
    },
    {
     "s": "GATI",
     "token": "0x1ccad4c3ed2259abed8ad462d73afca75219c89d",
     "launcher": "0x11b750117003d1a8921f098b9a21f594d76d5add",
-    "at": "2026-12-09 01:00",
+    "at": "2026-12-07 01:13",
     "tx": "0xe83d7afb33a5346bb6c5a27363f61970d15c443bacc32330e13b1724d6354765",
     "paidTx": "0xeaddf2ff4d004a3512a9182c2d652ce162250c112ed8fa6828708c01df195c0e",
     "x": "Gatioapps",
@@ -2651,13 +2652,13 @@
     "creatorFee": 0.00138,
     "othersIn": 0.00411,
     "othersOut": 0.00376,
-    "groupOutAfterS": 35.1
+    "groupOutAfterS": 37
    },
    {
     "s": "DOST",
     "token": "0xd139e9dee71e3164754b7643368742cb1fb1bbfb",
     "launcher": "0xf9edf2b4c75deb92d79b00e53d3d349b9663cdd2",
-    "at": "2026-12-09 03:49",
+    "at": "2026-12-07 04:11",
     "tx": "0x15f2cb22284668b7c2040fce1d7a17cd595e14fb5fc403e56b091649a4d7c955",
     "paidTx": null,
     "x": "DostraApp",
@@ -2667,13 +2668,13 @@
     "creatorFee": 0.00227,
     "othersIn": 0.00194,
     "othersOut": 0.00182,
-    "groupOutAfterS": 58.0
+    "groupOutAfterS": 61
    },
    {
     "s": "BARRO",
     "token": "0x4f8ce8bb20de73388afb45555a4601c622ff765b",
     "launcher": "0xa9274c5549eb809c2db55f7a152b6f3b84cb42b9",
-    "at": "2026-12-09 14:34",
+    "at": "2026-12-07 15:29",
     "tx": "0xe8a1c08c046923f78b197a7f38f3a4f4a7c3b008d1a4a67e5e9de258a1392625",
     "paidTx": "0xba6c30078c35813bcef6f3c643ae49332347fa51218d6c3a82104dad7e02c37c",
     "x": "BarroApps",
@@ -2683,13 +2684,13 @@
     "creatorFee": 0.00167,
     "othersIn": 0.00259,
     "othersOut": 0.00228,
-    "groupOutAfterS": 57.8
+    "groupOutAfterS": 59
    },
    {
     "s": "LUCA",
     "token": "0xf076c96fdab291f67babbc0cdc2ca0eff171b5d8",
     "launcher": "0x8c76104c8c01972fc4d45ef66093614ae73d1323",
-    "at": "2026-12-09 17:16",
+    "at": "2026-12-07 18:15",
     "tx": "0x0503d8292ba4eba31f18cbbd1156e39ae478567d2b65b485c6c9dce2cf664545",
     "paidTx": "0xfaca587b71a5eb6fbd42bd2c2e9ce7d85f22194730ef009b2bec49a4b1ba5c0d",
     "x": "LucarneAppTo",
@@ -2699,13 +2700,13 @@
     "creatorFee": 0.00057,
     "othersIn": 0.00494,
     "othersOut": 0.00315,
-    "groupOutAfterS": 83.9
+    "groupOutAfterS": 86
    },
    {
     "s": "RUDI",
     "token": "0xfe3dea2857cc19c70cb354a94d650eade08016af",
     "launcher": "0x2cd46f7fb628f549ac2eb1130a8f5215e3f4767b",
-    "at": "2026-12-09 20:56",
+    "at": "2026-12-07 22:04",
     "tx": "0x49b086434a0e4c528955fe3d16044ca79283ce38f18cbe2738072c4b0be2d40a",
     "paidTx": null,
     "x": "RudisApp",
@@ -2715,13 +2716,13 @@
     "creatorFee": 0.00083,
     "othersIn": 0.00118,
     "othersOut": 0.00111,
-    "groupOutAfterS": 48.8
+    "groupOutAfterS": 52
    },
    {
     "s": "FUSE",
     "token": "0xac02189c39f20b040dabc55079a6766c9afbd63b",
     "launcher": "0xbe5845a61fb4524718fc7bfc047fb547b0999736",
-    "at": "2026-12-09 22:14",
+    "at": "2026-12-07 23:28",
     "tx": "0xf845a38834a037b5b632f87b1282a696e6b9eb4cd399c51cd03f119fd122eafb",
     "paidTx": "0xac4990ccf233a96b231e91c71e41b181de4fe6f39110c2876475dd682a10ac4f",
     "x": "UseFuseApp",
@@ -2731,13 +2732,13 @@
     "creatorFee": 0.00086,
     "othersIn": 0.01379,
     "othersOut": 0.01298,
-    "groupOutAfterS": 46.3
+    "groupOutAfterS": 52
    },
    {
     "s": "SAGA",
     "token": "0xfde9c5dea76d9da8a3c98657c950282c74d230cd",
     "launcher": "0xd99db0e3a9c2109868f2ed7cd69fc67379c0be1d",
-    "at": "2026-12-10 01:25",
+    "at": "2026-12-08 02:51",
     "tx": "0x5e7d9f94f1da69f4873f4f686170f93bb7216278fae1af599762086cc81fabfc",
     "paidTx": "0x2c56cfbeca5ccd4d7d45d683348f1e5f42c9c4825f6aaf1369688ebb8d5764b0",
     "x": "SagaxApps",
@@ -2747,13 +2748,13 @@
     "creatorFee": 0.00236,
     "othersIn": 0.00113,
     "othersOut": 0.00104,
-    "groupOutAfterS": 33.0
+    "groupOutAfterS": 37
    },
    {
     "s": "FORMI",
     "token": "0xe295ce05b39588baa0bc68f1325efdd61778e873",
     "launcher": "0xb7a68868718762d6396f86fec10916dcd4144d60",
-    "at": "2026-12-10 15:32",
+    "at": "2026-12-08 17:53",
     "tx": "0x1d913f779b2771c8f6498ed3d281c323ebe02cbf864b60e845415e93fe91965e",
     "paidTx": "0xb5715558fac6c07455c068b70ea12fb7f8ba928a36f2f8daa0c79105dba9be70",
     "x": "FormicatoApps",
@@ -2763,13 +2764,13 @@
     "creatorFee": 0.0044,
     "othersIn": 0.0718,
     "othersOut": 0.06756,
-    "groupOutAfterS": 37.5
+    "groupOutAfterS": 38
    },
    {
     "s": "ARRH",
     "token": "0x85337df1c0a4e361ff31fffc847751140e1a7bf5",
     "launcher": "0x2438ab565d3e90486a20ff370301c526fef2f35d",
-    "at": "2026-12-10 17:47",
+    "at": "2026-12-08 20:11",
     "tx": "0x1e43e87c29a52aaca1e78cad26f5204531bbbb7ff4a1ec79910e1a21fc277ca6",
     "paidTx": "0x88e497ad672de7228a179a1227743d25e415e742aade69b6d549e39d38b379f8",
     "x": "ArrhaApp",
@@ -2779,13 +2780,13 @@
     "creatorFee": 0.00323,
     "othersIn": 0.00491,
     "othersOut": 0.00453,
-    "groupOutAfterS": 76.9
+    "groupOutAfterS": 80
    },
    {
     "s": "PEEK",
     "token": "0x4276b7f980646f9b8749c65779ee8dbda8e666a3",
     "launcher": "0x8651f7ff41ac93a4ae412638c723c953749ce307",
-    "at": "2026-12-10 18:45",
+    "at": "2026-12-08 21:11",
     "tx": "0xd0f8887085dc821e34ec847ae53e938114ddc285ef90268255be858e38c1adaf",
     "paidTx": null,
     "x": "PeekoAppTo",
@@ -2795,13 +2796,13 @@
     "creatorFee": 0.00321,
     "othersIn": 0.03239,
     "othersOut": 0.02865,
-    "groupOutAfterS": 112.8
+    "groupOutAfterS": 120
    },
    {
     "s": "NANO",
     "token": "0x96d16e115b6308d010f8a5f3255ebebfa946d418",
     "launcher": "0x675c3d8a7408c4af876b94f883161c8e661690e1",
-    "at": "2026-12-10 22:02",
+    "at": "2026-12-09 00:40",
     "tx": "0x6e8f7d055b0dc2234b93c95da4bf63441c15a57fc5c6c4d5753038bfa734a3ce",
     "paidTx": null,
     "x": "NanoClawUse",
@@ -2811,13 +2812,13 @@
     "creatorFee": 0.00157,
     "othersIn": 0.00701,
     "othersOut": 0.0063,
-    "groupOutAfterS": 51.9
+    "groupOutAfterS": 54
    },
    {
     "s": "TOBIRA",
     "token": "0xbab914d696bcb7745f320d9889cdd3c86942017f",
     "launcher": "0xfa8b7f5396272ced8ccc38214f78a9e26db3e28e",
-    "at": "2026-12-10 22:59",
+    "at": "2026-12-09 01:40",
     "tx": "0xa44701a3e7c61d1e234b5b0cb63c5f41b9f6b217a3a79c637eb921cfec4e676e",
     "paidTx": "0x1350bb79dc2ab7bfb832b13272cb433768389b4c35852900f1894f415097ca97",
     "x": "TobiraUseApp",
@@ -2827,13 +2828,13 @@
     "creatorFee": 0.00161,
     "othersIn": 0.00197,
     "othersOut": 0.00186,
-    "groupOutAfterS": 44.6
+    "groupOutAfterS": 46
    },
    {
     "s": "ORIX",
     "token": "0x904349051f880c5ac6f6e2cb448e9a928e9d3f84",
     "launcher": "0x77ffd1467e550140379194c13c3966a2b3288ee9",
-    "at": "2026-12-10 23:24",
+    "at": "2026-12-09 02:06",
     "tx": "0xb6cf4312ea5d3a5256168348ab5674b9a97d8f438f3ea8e4ab1f8cc0a7704c59",
     "paidTx": null,
     "x": "OrixAiUse",
@@ -2843,13 +2844,13 @@
     "creatorFee": 0.00316,
     "othersIn": 0.00073,
     "othersOut": 0.00068,
-    "groupOutAfterS": 42.3
+    "groupOutAfterS": 44
    },
    {
     "s": "VEST",
     "token": "0x166748bedb01544680139413373e85334c1f0f27",
     "launcher": "0x42f8da35c469e9583d9a64a7cde2efa7b2775dce",
-    "at": "2026-12-11 10:50",
+    "at": "2026-12-09 14:15",
     "tx": "0xa644683876098bbcdd231c13136b05c5cb6380fee636c5cf51ce95c451a844da",
     "paidTx": "0xb6110d44f764c1686d4042b2f0ef057decdcce4cde8fe3d6c04b2357d43fb5d6",
     "x": "VestigRH",
@@ -2859,13 +2860,13 @@
     "creatorFee": 0.00178,
     "othersIn": 0.00311,
     "othersOut": 0.00293,
-    "groupOutAfterS": 48.3
+    "groupOutAfterS": 49
    },
    {
     "s": "VERUS",
     "token": "0x2e3304ef977b8691e195e6b75c206551f93d4c1a",
     "launcher": "0x06411370a7c3c92f936ef6c67f864ebee29d8cc7",
-    "at": "2026-12-11 13:00",
+    "at": "2026-12-09 16:26",
     "tx": "0x07c59bf85ae0ccc5393ce7170e62cc5922c5876e352fc9c57ef9a62b8dac186c",
     "paidTx": "0x2eeb07ef2f212b07ee2e55d13c4bc6313cb663b8ce6d85bccbdf6474b8b353d9",
     "x": "VerusApps",
@@ -2875,13 +2876,13 @@
     "creatorFee": 0.03211,
     "othersIn": 0.51277,
     "othersOut": 0.46176,
-    "groupOutAfterS": 47661.6
+    "groupOutAfterS": 50292
    },
    {
     "s": "CUSTOS",
     "token": "0x90e1e9171cdbeea1a0fb4371ccd5919256f24b1b",
     "launcher": "0xb562ab377021d57efa935be784ba1778c21642a8",
-    "at": "2026-12-11 15:35",
+    "at": "2026-12-09 19:06",
     "tx": "0x35de6bf32b7ccd12007bf497adae749fda1de5666f7424cca8a27cbb9c5daf40",
     "paidTx": "0xbedf312156146cc9c56715fd716fa3f06354fb9abad87d0c51d6bedff665436b",
     "x": "CustosUse",
@@ -2891,13 +2892,13 @@
     "creatorFee": 0.00186,
     "othersIn": 0.00461,
     "othersOut": 0.00413,
-    "groupOutAfterS": 65.9
+    "groupOutAfterS": 67
    },
    {
     "s": "SQUD",
     "token": "0x2ac38b42b4f8f47cc1f1f410a0c5894d17043a2b",
     "launcher": "0x111868b970ed41cd0353a9f9bf22deaa6c82b27c",
-    "at": "2026-12-11 15:47",
+    "at": "2026-12-09 19:18",
     "tx": "0x0015ec46fe741132fbd5faeec1318cdc57fa5fb1117c9669e3af257baee712e5",
     "paidTx": "0x109e0877488dd3cae2f89668fae0970bda934cc1dc2ba2b8c4bdb33a903a133d",
     "x": "SquadoApps",
@@ -2907,13 +2908,13 @@
     "creatorFee": 0.00063,
     "othersIn": 0.00231,
     "othersOut": 0.00217,
-    "groupOutAfterS": 50.7
+    "groupOutAfterS": 51
    },
    {
     "s": "LAU",
     "token": "0xd75f3bdccc2dee160d9c942bdb4ef0b16d7276df",
     "launcher": "0x36c807eed36da5ae297ff6f92e217f39661db623",
-    "at": "2026-12-11 18:55",
+    "at": "2026-12-09 22:32",
     "tx": "0x03ec59156e9e750f6f32782311681757b90583b81610cdaee2eb9e4c64f49834",
     "paidTx": "0x957545df34dd6f4f3a451daf25599fb647d6ec6a501e6d55b06d12c91ad0fa10",
     "x": "LaureRHApp",
@@ -2923,13 +2924,13 @@
     "creatorFee": 0.00084,
     "othersIn": 0.00828,
     "othersOut": 0.00659,
-    "groupOutAfterS": 88.7
+    "groupOutAfterS": 100
    },
    {
     "s": "STA",
     "token": "0xe4cee9dbb760ca28ebba87e0d805a9da09b677ce",
     "launcher": "0xc5f19f0ef4d96e35105123d119f61ce872022130",
-    "at": "2026-12-12 01:35",
+    "at": "2026-12-10 05:41",
     "tx": "0x933c3be43e83edddfa009039260dd44f8f23678b57291a31ac828f75dcaec859",
     "paidTx": "0xf1006606736787fdbb6ac7e64c66b1b01e7ddb16f87fd2c544e8e17f0f2d0563",
     "x": "StateraApps",
@@ -2939,13 +2940,13 @@
     "creatorFee": 0.00347,
     "othersIn": 0.07978,
     "othersOut": 0.07421,
-    "groupOutAfterS": 80.3
+    "groupOutAfterS": 93
    },
    {
     "s": "CETU",
     "token": "0xf0fb1701708b45d21e8331c492c0cd9b96d2e8da",
     "launcher": "0xa8155b62a5d44a5ff2be4a1068e3f0ce90152534",
-    "at": "2026-12-12 02:10",
+    "at": "2026-12-10 06:21",
     "tx": "0x9f30af5770ce116c420fbca497806a6da4767ffbfe44ff75a6745339672479a9",
     "paidTx": "0x6379dbe8eee3a48999540ccd02115dc00708be0328e2a0b183df9c4a6fc92e28",
     "x": "CetusApp",
@@ -2955,13 +2956,13 @@
     "creatorFee": 0.00188,
     "othersIn": 0.00862,
     "othersOut": 0.00811,
-    "groupOutAfterS": 93.3
+    "groupOutAfterS": 95
    },
    {
     "s": "SQUA",
     "token": "0xb0c94300ccf173791605bf666de47c971561e897",
     "launcher": "0x1b8dbcde5bbd89dda4c85bfb05ea9daabefee411",
-    "at": "2026-12-12 11:17",
+    "at": "2026-12-10 16:06",
     "tx": "0x2b6f111070b38bd7a526b778fba4ac99c75063e6036559d50f872d377a15e95c",
     "paidTx": "0x4e519789381fe27c9a973e13d6d5f9a0a6c91b41393f7e65bffd29c6cc284992",
     "x": "SquaApps",
@@ -2971,13 +2972,13 @@
     "creatorFee": 0.00476,
     "othersIn": 0.10616,
     "othersOut": 0.09901,
-    "groupOutAfterS": 199.3
+    "groupOutAfterS": 201
    },
    {
     "s": "SELI",
     "token": "0xdd728224140fa912d8f108ed1ee990b7575d8aa0",
     "launcher": "0xc2d5013f940f2124c75ffc717a71b61e9d32979c",
-    "at": "2026-12-12 13:58",
+    "at": "2026-12-10 18:51",
     "tx": "0x9b6c02349c4ad62e16ca701b58490b89b0bce665c6f2e45983f919b75371c77f",
     "paidTx": "0xb9a803d28c83a418e106d3e84e5e95022d74419c89a4421135ab00f63d2b09f0",
     "x": "SelkieApps",
@@ -2987,13 +2988,13 @@
     "creatorFee": 0.00029,
     "othersIn": 0.00025,
     "othersOut": 0.00023,
-    "groupOutAfterS": 197.5
+    "groupOutAfterS": 203
    },
    {
     "s": "LAR",
     "token": "0xb61aba65d56b6f4456da599aabe2d373a0f7ac1d",
     "launcher": "0xed3f49919f152a03fba750c675af5112bdc59090",
-    "at": "2026-12-12 18:32",
+    "at": "2026-12-10 23:38",
     "tx": "0xcb3cbb1a0cc8feb77736b2196198adfc30d0609cf94ac49b8e53c18a6628ca32",
     "paidTx": "0x8486c608dee54f181b32dcb21eb29e1077b2b22191e2ae2c69e804d80636059e",
     "x": "UseLaros",
@@ -3003,13 +3004,13 @@
     "creatorFee": 0.00081,
     "othersIn": 0.00262,
     "othersOut": 0.00247,
-    "groupOutAfterS": 33.1
+    "groupOutAfterS": 36
    },
    {
     "s": "MONE",
     "token": "0x53601781cbeaf3cc0f4b128fbd67e88a8a15f7ab",
     "launcher": "0x6c489a70a503f8a87f4335fbf9be5905dfbae86c",
-    "at": "2026-12-12 18:43",
+    "at": "2026-12-10 23:50",
     "tx": "0xbc35b6b9e216a0eb138e4cbc6ea8a8bc746e333bd19e4f139534676b3d57c388",
     "paidTx": "0x6a3916edcebb0924b5257f429dc492556fdc9be4ef2b69b2b84be125e04948b9",
     "x": "MoneAppsto",
@@ -3019,13 +3020,13 @@
     "creatorFee": 0.00107,
     "othersIn": 0.0027,
     "othersOut": 0.00254,
-    "groupOutAfterS": 33.8
+    "groupOutAfterS": 36
    },
    {
     "s": "REW",
     "token": "0x64b6c8d2d48cbea8e94391d4ad2eb638a4747a31",
     "launcher": "0xb9015b6dca21f237750513bb28d0d7e57c6caef7",
-    "at": "2026-12-12 19:12",
+    "at": "2026-12-11 00:21",
     "tx": "0xb42fd004ace76127bc774d082c953aba896077efa6357ab57c243e605bd075ed",
     "paidTx": "0x892411c7b829e381380c51b6ccee8ce46e98fcf17fb747c737a97e3eee5313fd",
     "x": "rewinapp",
@@ -3035,13 +3036,13 @@
     "creatorFee": 0.00069,
     "othersIn": 6e-05,
     "othersOut": 6e-05,
-    "groupOutAfterS": 4408.4
+    "groupOutAfterS": 4681
    },
    {
     "s": "VOUC",
     "token": "0x35e3d1613b93d12c07b96825afbac3f6c2859b2a",
     "launcher": "0xeabc37e9b6daceb02d5fa5089b00c2a6db52b41f",
-    "at": "2026-12-12 19:50",
+    "at": "2026-12-11 01:00",
     "tx": "0xfc82e8fe22b38799ffb0b4cc178fae30d7fc04d35ee6399ea7112882ff3021ef",
     "paidTx": "0x64ebdf494813cdb0ca304021b176056d2e8c85b77fec1f50261706c730323ea1",
     "x": "VouchAppd",
@@ -3051,13 +3052,13 @@
     "creatorFee": 0.00836,
     "othersIn": 0.20339,
     "othersOut": 0.18332,
-    "groupOutAfterS": 45.3
+    "groupOutAfterS": 46
    },
    {
     "s": "KINN",
     "token": "0x6ee27fcfeb74f5f81c6a44b2a92add4736948e6a",
     "launcher": "0x0983eed43e081138b847c2547c85c9914fb4e6a7",
-    "at": "2026-12-12 21:15",
+    "at": "2026-12-11 02:31",
     "tx": "0xea7875d2ef8e025cd77b1598ba57d3213e63834f64b48f44b18fbbd53b7dcdf1",
     "paidTx": "0xfc1b286ef4114d64b8fd9db05f0173ca4bc988224a8e17774b856cd61de3ffaf",
     "x": "KinnuAppe",
@@ -3067,13 +3068,13 @@
     "creatorFee": 0.00177,
     "othersIn": 0.01,
     "othersOut": 0.00941,
-    "groupOutAfterS": 51.1
+    "groupOutAfterS": 55
    },
    {
     "s": "FIRMITA",
     "token": "0x19eb35b593f6d33807f950c5d222b2fe9b61283d",
     "launcher": "0xb5ab9f5778d5f0ba3e33d3ef4bea72c5d6cb88c5",
-    "at": "2026-12-13 12:20",
+    "at": "2026-12-11 18:29",
     "tx": "0x7c23050c0f963e3f6596b6e408473c5af0bd95c1338bf2f11528f32b617541bc",
     "paidTx": "0xf233a83fa21a9d48a4b05f0d3d0d5030c10544d870ac1c7db578bfb0a997a29a",
     "x": "FirmitaVault",
@@ -3083,13 +3084,13 @@
     "creatorFee": 0.00206,
     "othersIn": 0.005,
     "othersOut": 0.00445,
-    "groupOutAfterS": 125.7
+    "groupOutAfterS": 129
    },
    {
     "s": "MAGNIF",
     "token": "0xd5d3d2d5748c5bd5d5ca80bdbe170a02d0a149ce",
     "launcher": "0x0b2971f22146c2e2c06598399bf20b1db4151f2f",
-    "at": "2026-12-13 12:30",
+    "at": "2026-12-11 18:39",
     "tx": "0x776f830b5b089778c2877a8e2adf0f4953c60fced069a89aa708ba15fb18d33d",
     "paidTx": "0xa97e97c0dfe80425bc60b4b72efdac373b477b36896dd720dab5b26859680687",
     "x": "MagnifunApp",
@@ -3099,13 +3100,13 @@
     "creatorFee": 0.00496,
     "othersIn": 0.15478,
     "othersOut": 0.14433,
-    "groupOutAfterS": 55.7
+    "groupOutAfterS": 58
    },
    {
     "s": "EFFEC",
     "token": "0x03299f94ec4f304d1528ba32435cdc1c583d787c",
     "launcher": "0xc4f7e03e4a13de286fed7ebc7bb43312feaf8d5d",
-    "at": "2026-12-13 12:43",
+    "at": "2026-12-11 18:54",
     "tx": "0xca15a82ae92b31dc6e0c29ef592abcaed1685641cc6e303c0ee03598422e1b25",
     "paidTx": "0x61592683534054431f5f4361bbcc6a7ed14a1d2ab6a5e5e5e43cefa46f40c95f",
     "x": "EffecAgent",
@@ -3115,13 +3116,13 @@
     "creatorFee": 0.00688,
     "othersIn": 0.22238,
     "othersOut": 0.20521,
-    "groupOutAfterS": 907.6
+    "groupOutAfterS": 948
    },
    {
     "s": "symfos",
     "token": "0x563c7e85d4c03bec66194a3e0217045e29b2ae50",
     "launcher": "0x22eef2b24fc33e7c15feacb68c66b1ca0d360d73",
-    "at": "2026-12-13 12:53",
+    "at": "2026-12-11 19:04",
     "tx": "0xb451cdac05de9bd73f6120f000d09e5edb973364f9c69bfac27628671d0904d5",
     "paidTx": "0xda9a841e925d2c507b7e6bfb5c02bc03d3b83f536563464854de1c97365e58d3",
     "x": "SymfosKeep",
@@ -3131,13 +3132,13 @@
     "creatorFee": 0.00053,
     "othersIn": 0.005,
     "othersOut": 0.00468,
-    "groupOutAfterS": 153.3
+    "groupOutAfterS": 162
    },
    {
     "s": "ORCAON",
     "token": "0x072011c4da2e2e99864fe559577e71506c43f060",
     "launcher": "0xb17da1ed35d85f3cedd6a4917498c0c8e4f24ef5",
-    "at": "2026-12-13 13:44",
+    "at": "2026-12-11 19:58",
     "tx": "0x759b96281cdc0eaa1ca6e2e79fc75bf6a7fccfa6f7bb8e20d28e8314d91042ae",
     "paidTx": "0x603aa04d13421b0eb0ce060e425d7083f303010d01a3a9a0e555115cb21f0b44",
     "x": "OrcaonAgents",
@@ -3147,13 +3148,13 @@
     "creatorFee": 0.00331,
     "othersIn": 0.1014,
     "othersOut": 0.09028,
-    "groupOutAfterS": 504.3
+    "groupOutAfterS": 524
    },
    {
     "s": "NESTPA",
     "token": "0xee19e88e876b9ecc7ed5b0176c24a4962362bada",
     "launcher": "0x1cf74c5fbff19df82da9bea08c251fb59c1df7ef",
-    "at": "2026-12-13 14:21",
+    "at": "2026-12-11 20:35",
     "tx": "0xb9819ed155d3345c9431030aa1a25d87f46518310abd5370040e294411ead4f6",
     "paidTx": "0xa6eb4fa455289b2ae92401f932a2e418eef7c5545f1840e1e4df703a59f69aa2",
     "x": "NestpaVault",
@@ -3163,13 +3164,13 @@
     "creatorFee": 0.00062,
     "othersIn": 0,
     "othersOut": 0,
-    "groupOutAfterS": 2614.3
+    "groupOutAfterS": 2655
    },
    {
     "s": "KUMI",
     "token": "0x4325434787d1f272c9166f5df33fd14ee3a42024",
     "launcher": "0x8bc4c2b37566cfeff365d32a20415800d62de947",
-    "at": "2026-12-13 16:28",
+    "at": "2026-12-11 22:48",
     "tx": "0x749e5d84a770a4d1ad2a239514208311d7f75156b5a28daa7b0508ac27520a80",
     "paidTx": "0xd3f8f4d063c3ad2cfc794933651d1e41c265808564484889e7f86c8065764da3",
     "x": "KumiVault",
@@ -3179,13 +3180,13 @@
     "creatorFee": 0.00061,
     "othersIn": 0.0025,
     "othersOut": 0.00236,
-    "groupOutAfterS": 187.1
+    "groupOutAfterS": 202
    },
    {
     "s": "HORIS",
     "token": "0x26a618a7d8287044ca1ab47d4fe7938796872b6a",
     "launcher": "0x90438740699823ef75319e872787c3b4a7515680",
-    "at": "2026-12-14 07:11",
+    "at": "2026-12-12 15:21",
     "tx": "0x49f3c90c269a0109fe1d7a694880c7e163b84bc97fa629c52c33c9c6eb90bd75",
     "paidTx": "0x950dea3e4ff9f3c8b71bf772584eb90d80965178b92e06fb3aa9e247d6db173d",
     "x": "HorisApp",
@@ -3195,13 +3196,13 @@
     "creatorFee": 0.00142,
     "othersIn": 0.00615,
     "othersOut": 0.00561,
-    "groupOutAfterS": 128.1
+    "groupOutAfterS": 134
    },
    {
     "s": "SCULPO",
     "token": "0x891d63c75ba5e4611978b2f4603fee2cd5cf86e0",
     "launcher": "0x8829bf7300ea6a113050417597c46d26071f1905",
-    "at": "2026-12-14 07:26",
+    "at": "2026-12-12 15:38",
     "tx": "0x8e2bfcfca1c0aabc6a61b5dbc27f88d7ff83840ae8a4dadd432b47b78bf5c87e",
     "paidTx": "0xe4d32651d817132469bc26a62b43026dc9e9f85a140595daf9b48df83b2bbda2",
     "x": "SculpoUse",
@@ -3211,13 +3212,13 @@
     "creatorFee": 0.00071,
     "othersIn": 0.0053,
     "othersOut": 0.00492,
-    "groupOutAfterS": 40.4
+    "groupOutAfterS": 44
    },
    {
     "s": "CATENA",
     "token": "0x2637e9c2443da996cd453f7f84d5352689339bed",
     "launcher": "0x6c1f34a11f66b28146d34c1a4cef35f75e6ce6d6",
-    "at": "2026-12-14 07:35",
+    "at": "2026-12-12 15:48",
     "tx": "0xd04b675dbf253969013983b22be5999e02b2b9f2d6de77b08eab1e5e5b2b5afa",
     "paidTx": "0x07a8ba3e24b6df80203f844b7b7c0f6603c9eeba6ea8edafdf7558a546a96b16",
     "x": "UseCatena",
@@ -3227,13 +3228,13 @@
     "creatorFee": 0.00102,
     "othersIn": 0.00085,
     "othersOut": 0.0008,
-    "groupOutAfterS": 55.9
+    "groupOutAfterS": 56
    },
    {
     "s": "HIATUS",
     "token": "0x417a05d5866b9abff94b3f7ecb4df7de6c3f0f22",
     "launcher": "0x85aca097177a2172903ae3a81afa608ad662673b",
-    "at": "2026-12-14 07:54",
+    "at": "2026-12-12 16:08",
     "tx": "0xc623e8b248648977908def6574d5cbcebdc258c427d8e14ce91b2b00ce0e7d80",
     "paidTx": null,
     "x": "HiatusVault",
@@ -3243,13 +3244,13 @@
     "creatorFee": 0.00082,
     "othersIn": 0.00085,
     "othersOut": 0.0008,
-    "groupOutAfterS": 32.3
+    "groupOutAfterS": 35
    },
    {
     "s": "RAMUS",
     "token": "0x08051db4d7339f11935350b0daff42a45c991d7c",
     "launcher": "0x6c9e44daeff19041614e7d338b44dadeeddd2f94",
-    "at": "2026-12-14 08:26",
+    "at": "2026-12-12 16:43",
     "tx": "0x50bd27c1fd334ba871932fe1af73913f536f485d7697eda625425f2693797337",
     "paidTx": null,
     "x": "runramus",
@@ -3259,13 +3260,13 @@
     "creatorFee": 0.01264,
     "othersIn": 0.28841,
     "othersOut": 0.25698,
-    "groupOutAfterS": 2192.0
+    "groupOutAfterS": 2348
    },
    {
     "s": "ZENBU",
     "token": "0xf5023d5895c5dd74e4f55d9cd2bb3ee900ba82ad",
     "launcher": "0x1202113e7652159aff58120e333fb8eb062faa76",
-    "at": "2026-12-14 10:34",
+    "at": "2026-12-12 18:59",
     "tx": "0xef28b1593236577198dda3628f923d99953b64dc980dcfcc54b2020ebedf2b18",
     "paidTx": null,
     "x": "runzembu",
@@ -3275,13 +3276,13 @@
     "creatorFee": 0.00122,
     "othersIn": 0.00087,
     "othersOut": 0.00081,
-    "groupOutAfterS": 64.9
+    "groupOutAfterS": 70
    },
    {
     "s": "FRENUM",
     "token": "0x589686f15083b1a21e991ab94eb9e361349ba569",
     "launcher": "0x079af6fdc9062fc188655b477f59892e5b1dc2e4",
-    "at": "2026-12-14 10:54",
+    "at": "2026-12-12 19:21",
     "tx": "0x2b0444066f516e28bdbb8b36fdc8a883fdeef7200f30e445695c6e320287df6b",
     "paidTx": null,
     "x": "FrenumRun",
@@ -3291,13 +3292,13 @@
     "creatorFee": 0.00234,
     "othersIn": 0.02006,
     "othersOut": 0.01767,
-    "groupOutAfterS": 60.1
+    "groupOutAfterS": 69
    },
    {
     "s": "Cora",
     "token": "0x60cf3fbe0d0ee928b724e669f0e75b008aed0ec7",
     "launcher": "0x86d484bb2b671f91c05f3f0c28f3d00c1da2805d",
-    "at": "2026-12-14 11:04",
+    "at": "2026-12-12 19:31",
     "tx": "0x12f515708d8d8fa58af3fdaa90d4628d232b2ad486ec606d9053d2add45cb5ba",
     "paidTx": "0x9f757ad05848d6c6c232debe5e7d79a7ae1c728c3fbb8e433f9c91a6298602ba",
     "x": "CoraAgents",
@@ -3307,13 +3308,13 @@
     "creatorFee": 0.00079,
     "othersIn": 0.00994,
     "othersOut": 0.00922,
-    "groupOutAfterS": 31.5
+    "groupOutAfterS": 37
    },
    {
     "s": "PETTOS",
     "token": "0x74a38bed5b03906d78633cd556b0075eb0531efb",
     "launcher": "0x46aaa97266450f2371a0d9d8a7b8a2e20e540345",
-    "at": "2026-12-14 11:28",
+    "at": "2026-12-12 20:00",
     "tx": "0xa260e1ca054d5a7e0d877d263a11646001d40c67a1f47eff793c238bebc4af00",
     "paidTx": null,
     "x": "PettoSpa",
@@ -3323,13 +3324,13 @@
     "creatorFee": 0.00124,
     "othersIn": 0,
     "othersOut": 0,
-    "groupOutAfterS": 23.3
+    "groupOutAfterS": 25
    },
    {
     "s": "PERSPI",
     "token": "0x1171e262bf8a5560e6b1dd71f9c34b9eb23c0b3f",
     "launcher": "0x4861e061e35729801ea309c8237315f06840f976",
-    "at": "2026-12-14 11:39",
+    "at": "2026-12-12 20:12",
     "tx": "0x0091987dce1d3fb8b7e3412486964fc9298a6265a1d22f738120a99dcb70a4a9",
     "paidTx": null,
     "x": "PerspiRun",
@@ -3339,13 +3340,13 @@
     "creatorFee": 0.00082,
     "othersIn": 0.00087,
     "othersOut": 0.00082,
-    "groupOutAfterS": 67.7
+    "groupOutAfterS": 68
    },
    {
     "s": "VELUN",
     "token": "0x12d26bcd05962ed077db97cc0400ba2bef541b01",
     "launcher": "0x8f81b7d44243302e255b03a15e61d44f3a8091e1",
-    "at": "2026-12-14 12:03",
+    "at": "2026-12-12 20:39",
     "tx": "0x4ec2b1bdb155ca6fa2f7778aabb824b69b01e1c8584788f995d7539d76ddba4a",
     "paidTx": null,
     "x": "UseVelun",
@@ -3355,13 +3356,13 @@
     "creatorFee": 0.00053,
     "othersIn": 0.0008,
     "othersOut": 0.00074,
-    "groupOutAfterS": 48.0
+    "groupOutAfterS": 52
    },
    {
     "s": "SHIFU",
     "token": "0x0f4eaa0e135d50c4b09e618a1f63abe3815dc3be",
     "launcher": "0x0be257257455b1a67bb3f4344ea6ddfc233e0c0d",
-    "at": "2026-12-15 07:57",
+    "at": "2026-12-13 19:51",
     "tx": "0xf76309d754b4da6a4913a07a54b8cb5c37ed1b766b92c6fab6134f08b105c6d2",
     "paidTx": null,
     "x": "shifuyutailin",
@@ -3371,13 +3372,13 @@
     "creatorFee": 0.00026,
     "othersIn": 0,
     "othersOut": 0,
-    "groupOutAfterS": 568.9
+    "groupOutAfterS": 696
    },
    {
     "s": "HARUS",
     "token": "0xd1540946ef9da52a0ba83cfd828a49a8aa711e92",
     "launcher": "0xd5540989e103f765c0c9ff8ca5316a0fd4364fc1",
-    "at": "2026-12-15 10:56",
+    "at": "2026-12-13 23:17",
     "tx": "0x567606b60bfdce1bead8cc52b60ccc8b5b918ccf9dff20baca1205815cb69c90",
     "paidTx": "0x0545d04b11f971e884cfd738f2be8f4881cc9ef39e728485f1eb3599ad35265c",
     "x": "HarusSpex_Tools",
@@ -3387,13 +3388,13 @@
     "creatorFee": 0.01767,
     "othersIn": 0.43768,
     "othersOut": 0.39083,
-    "groupOutAfterS": 1405.4
+    "groupOutAfterS": 1599
    },
    {
     "s": "PROBAT",
     "token": "0x01a187695fa11f529ec751df06fbfdee1c63279e",
     "launcher": "0x207adbeb9c34ce5525f3b37e99ed4332224c4f86",
-    "at": "2026-12-15 11:45",
+    "at": "2026-12-14 00:11",
     "tx": "0x7f7b099b194760bcbda4f84dcc59584da0cde7a45528617eb29fbaabcd4cc500",
     "paidTx": "0xcbd520ee8b6076940153f3cf26765d5373ae0ed822aec84eb3cf3b69c39c05f4",
     "x": "ProbatiVault",
@@ -3403,13 +3404,13 @@
     "creatorFee": 0.0004,
     "othersIn": 0.00074,
     "othersOut": 0.0007,
-    "groupOutAfterS": 67.9
+    "groupOutAfterS": 71
    },
    {
     "s": "CONSO",
     "token": "0x2071b2fa5f97efa97bdbcd236f91eafcaf22694d",
     "launcher": "0x25a95294e035568a39252ead744e92cebb940cf3",
-    "at": "2026-12-16 09:16",
+    "at": "2026-12-14 22:58",
     "tx": "0xc6a59cec144a53b32de3ea14186b24aade411e2f9ed16de82f104e21ca1c15ec",
     "paidTx": "0xbc5f2a4ecd248089e2f6e56f4348f1acce491d3e1cd6a286b9b87498460d15e3",
     "x": "Consortio_Tools",
@@ -3419,13 +3420,13 @@
     "creatorFee": 0.01104,
     "othersIn": 0.13635,
     "othersOut": 0.11858,
-    "groupOutAfterS": 150.8
+    "groupOutAfterS": 155
    },
    {
     "s": "FORCE",
     "token": "0xc3fa06c27eb1244e8fcae8756cb2a6e606054cf1",
     "launcher": "0x51abdbf32c8778c39d7f5fc30c30a10cddebdbe9",
-    "at": "2026-12-16 10:01",
+    "at": "2026-12-14 23:45",
     "tx": "0x785294782d6fb4d2ab736d301d2b1c3cfb1692ddba8acd7d6fe42204b55e6a5d",
     "paidTx": "0xd822d9f31e287a6b95e4fcbaba19a041d67c2c5105c91d76a34cb54d9ebbf882",
     "x": "ForcepsApp",
@@ -3435,13 +3436,13 @@
     "creatorFee": 0.00494,
     "othersIn": 0.07364,
     "othersOut": 0.06922,
-    "groupOutAfterS": 89.7
+    "groupOutAfterS": 95
    },
    {
     "s": "CAMBIU",
     "token": "0xad6ecc1ae7b1db74282bbe1af68c7905543a8f4e",
     "launcher": "0xbd4cffa1ca73a984cf928e254c7cb9a16502f344",
-    "at": "2026-12-16 10:18",
+    "at": "2026-12-15 00:02",
     "tx": "0x70ccde461f5c2e9f6283bc9d38193b34330c69b88226b9d690d7a5ec8b46e66d",
     "paidTx": "0x4510e30455b893262388d80e949b725a0a2af085d5a6c3a92e0f3ebdda508550",
     "x": "CambiuTools",
@@ -3451,13 +3452,13 @@
     "creatorFee": 0.00755,
     "othersIn": 0.07344,
     "othersOut": 0.06348,
-    "groupOutAfterS": 46.2
+    "groupOutAfterS": 47
    },
    {
     "s": "AGENTSU",
     "token": "0xeed15b5bc7cbb61153605057e5f72b113353f2ed",
     "launcher": "0x750ca1bf5d6076c4b732d78ba12703d8dff89ba4",
-    "at": "2026-12-17 07:14",
+    "at": "2026-12-15 22:03",
     "tx": "0xadaaa22ca477e3b378434cc936ec891c4c7d320f96994a3d367ea74f4fa48a64",
     "paidTx": "0x6b9f23abe48420b49f8f2ffe48c4266e9f490c6f55b0a8f954a209d189024a92",
     "x": "Agentsur_xyz",
@@ -3467,13 +3468,13 @@
     "creatorFee": 0.00405,
     "othersIn": 0.01194,
     "othersOut": 0.01032,
-    "groupOutAfterS": 65.4
+    "groupOutAfterS": 68
    },
    {
     "s": "KAIT",
     "token": "0x1b583788c634b1be25f24d01251c2954e803fee6",
     "launcher": "0x269120f1674b52d34de06e7a87c5df07a50a9e6b",
-    "at": "2026-12-17 09:39",
+    "at": "2026-12-16 00:35",
     "tx": "0xe1d6540df453dfbe47c7704c7cb736d1c4ec8f731fa8be9d002337d34dc12acd",
     "paidTx": "0xda1cf5a907edd6ad7b4a990e444e26a8a3ecd8c1972eadfdc010c89f747d5f07",
     "x": "KaibenteX",
@@ -3483,13 +3484,13 @@
     "creatorFee": 0.00311,
     "othersIn": 0.00092,
     "othersOut": 0.00085,
-    "groupOutAfterS": 69.2
+    "groupOutAfterS": 71
    },
    {
     "s": "NUBN",
     "token": "0x5a1da0016b83513bb21ec46f11a266f91eb722f2",
     "launcher": "0xd22677581eefed90a79652d7483ed186b65fab07",
-    "at": "2026-12-17 09:47",
+    "at": "2026-12-16 00:43",
     "tx": "0x4837865f7024c4fe370a4a377d2b245f816f0a1a2c5fbc64c2f6b6a3e727ccff",
     "paidTx": "0x6f3a91e9e884c32c83472633416411b7a0c48dde70ddac0387de4a4ce3301526",
     "x": "NubbinaX",
@@ -3499,13 +3500,13 @@
     "creatorFee": 0.00313,
     "othersIn": 0.00117,
     "othersOut": 0.00108,
-    "groupOutAfterS": 42.9
+    "groupOutAfterS": 47
    },
    {
     "s": "CLART",
     "token": "0xe301b352b91d514f6989a349cc602f594f9c4eb2",
     "launcher": "0x369a773c33188364cf4aef8128097a2487d64b1c",
-    "at": "2026-12-17 09:58",
+    "at": "2026-12-16 00:55",
     "tx": "0xac78b2e70a4e92ebb24d4bff648c3627512cee0c20abc56bf2eb111d39660190",
     "paidTx": "0x1532c2a8058a2103190d20f81500ec78869cb7aacf66d02e2752b8d79d15020c",
     "x": "Claruste",
@@ -3515,13 +3516,13 @@
     "creatorFee": 0.00375,
     "othersIn": 0.00181,
     "othersOut": 0.00167,
-    "groupOutAfterS": 63.9
+    "groupOutAfterS": 65
    },
    {
     "s": "MOCT",
     "token": "0xb5d24b7b35980bcff98b21785d70f49d36b97ebe",
     "launcher": "0xe609c6bb1a16b49dd197fda588bdc7af9a346fa5",
-    "at": "2026-12-17 12:38",
+    "at": "2026-12-16 03:48",
     "tx": "0x731042b332efc605f878bf293fb02bdb44d87683ca46fe636fe25406e16e4455",
     "paidTx": "0xf04882472afd4aa23d62db27e68ee99f1101db2679b7aee6f4622381b68905fa",
     "x": "mochistex",
@@ -3531,13 +3532,13 @@
     "creatorFee": 0.00452,
     "othersIn": 0.01194,
     "othersOut": 0.011,
-    "groupOutAfterS": 50.0
+    "groupOutAfterS": 56
    },
    {
     "s": "DON",
     "token": "0x56657803c8878b5a36719b7c3b93128543330ab6",
     "launcher": "0x6d9a100cff90f4a0257091d8142269a59d75cff1",
-    "at": "2026-12-17 12:49",
+    "at": "2026-12-16 04:01",
     "tx": "0x45c2010365ad8bcc563e4b5c639beb7eb27f78e97eb2625850e4feef7f9a519d",
     "paidTx": "0x4be06e51b07d3af9c2ed316fe71172ef97f245c4c0a62fa3035d9b27773a59eb",
     "x": "DonupX_",
@@ -3547,13 +3548,13 @@
     "creatorFee": 0.00333,
     "othersIn": 0.00167,
     "othersOut": 0.00153,
-    "groupOutAfterS": 59.5
+    "groupOutAfterS": 65
    },
    {
     "s": "VIGI",
     "token": "0x68db77606a42ac0aa02e8507c27ef02e1992a7a0",
     "launcher": "0xe30bd60f93c30e0978cecb92e8977e96eadd6894",
-    "at": "2026-12-17 13:02",
+    "at": "2026-12-16 04:15",
     "tx": "0x8149fd741c79c5dfaab2aa5bfa71d0d3ea48e49ecab529fa60b002650bda5e88",
     "paidTx": null,
     "x": "Vigilapx",
@@ -3563,13 +3564,13 @@
     "creatorFee": 0.01623,
     "othersIn": 0.21165,
     "othersOut": 0.17604,
-    "groupOutAfterS": 38.0
+    "groupOutAfterS": 41
    },
    {
     "s": "ASCEN",
     "token": "0x5ee707d11ea436639c40836830d139abf6467fa5",
     "launcher": "0x6011f22d9cd225891cf847b74357dcc4c7760221",
-    "at": "2026-12-19 03:04",
+    "at": "2026-12-17 20:22",
     "tx": "0xdb74156a4d89e8d239d74beb60a83cfc82477276038afdb6c5b9b68663b49b9d",
     "paidTx": null,
     "x": "AscensusHQ",
@@ -3579,13 +3580,13 @@
     "creatorFee": 0.01931,
     "othersIn": 0.2767,
     "othersOut": 0.23945,
-    "groupOutAfterS": 196.4
+    "groupOutAfterS": 209
    },
    {
     "s": "PENSUM",
     "token": "0x16418f4d14d7f7e972fdcff5e79f2c68b1209d10",
     "launcher": "0x733a649b88f8b8c6468ca5aba63b44be8d2e29d5",
-    "at": "2026-12-19 04:09",
+    "at": "2026-12-17 21:29",
     "tx": "0x46b38291894f63dc601cf50d9b3a1ed57bb4bdd0761e4775672c11462d51f593",
     "paidTx": null,
     "x": "PensumHQ",
@@ -3595,13 +3596,13 @@
     "creatorFee": 0.00412,
     "othersIn": 0,
     "othersOut": 0,
-    "groupOutAfterS": 34.4
+    "groupOutAfterS": 35
    },
    {
     "s": "TIDERA",
     "token": "0xc507558f4f61ea6545cb310a58120e5f2359db90",
     "launcher": "0xd399a63ca0e9626c84cfa22f8a20495e283b1abf",
-    "at": "2026-12-19 04:31",
+    "at": "2026-12-17 21:51",
     "tx": "0x3dc8d4aec1674b2b5285c1f04bb6a5f579717c83d652bbfa1422c5dd337304fa",
     "paidTx": null,
     "x": "TideraHQ",
@@ -3611,13 +3612,13 @@
     "creatorFee": 0.00353,
     "othersIn": 0,
     "othersOut": 0,
-    "groupOutAfterS": 34.2
+    "groupOutAfterS": 35
    },
    {
     "s": "BALAE",
     "token": "0x0644950fcf0a031e971d10d713ff16137263cbcb",
     "launcher": "0x7ffbc1a20b1bc82c85479e9242c20c02bc7def45",
-    "at": "2026-12-19 05:47",
+    "at": "2026-12-17 23:10",
     "tx": "0x8b6fb8e1b90b1eb01a1454efd193082200a489d230bc5b9c4187a9d9b2eb000d",
     "paidTx": "0xeeb281b9d298cc28009f47106f85cd8ca7d0f940901e4a60d450c98ded9226f4",
     "x": "Balaenus_xy",
@@ -3627,13 +3628,13 @@
     "creatorFee": 0.00294,
     "othersIn": 0,
     "othersOut": 0,
-    "groupOutAfterS": 56.4
+    "groupOutAfterS": 57
    },
    {
     "s": "MIKAAG",
     "token": "0x093f41082cbf13ebf006837ea6830a366ec579ae",
     "launcher": "0x12e4ef9c7c127a973f3dddee15d270b1b434972d",
-    "at": "2026-12-19 10:45",
+    "at": "2026-12-18 04:30",
     "tx": "0x9ef4f78038efb213ac4e74bc1c5a07771424328861acececfe95fafdeeb48270",
     "paidTx": null,
     "x": "Mikkag_xxx",
@@ -3643,13 +3644,13 @@
     "creatorFee": 0.00412,
     "othersIn": 0,
     "othersOut": 0,
-    "groupOutAfterS": 62.1
+    "groupOutAfterS": 69
    },
    {
     "s": "HIA",
     "token": "0x01e65b646abe1d8ef58ccfce3ba95fd929445cca",
     "launcher": "0x821a82157d5c14c2281e908423de68e8f0a3dc0e",
-    "at": "2026-12-20 19:31",
+    "at": "2026-12-19 16:50",
     "tx": "0x7518d482d051e4559e5d54bdf402ac0c235bf9137ed63818e6bfa3b2509fce23",
     "paidTx": null,
     "x": "HiaXZY",
@@ -3659,13 +3660,13 @@
     "creatorFee": 0.00359,
     "othersIn": 0,
     "othersOut": 0,
-    "groupOutAfterS": 131.2
+    "groupOutAfterS": 159
    },
    {
     "s": "FREN",
     "token": "0x985670962a8ccd1924f89719119c684dac6612de",
     "launcher": "0x7e1d5d813db09e482b7a2ebe6d2e7c0998efdae2",
-    "at": "2026-12-20 20:29",
+    "at": "2026-12-19 17:58",
     "tx": "0x1f6953ae5e6df281a5fb195d2344cd5054206487ad8efea6a0d4df32b789405e",
     "paidTx": null,
     "x": "FrenuXYZ",
@@ -3675,13 +3676,13 @@
     "creatorFee": 0.00252,
     "othersIn": 0.00135,
     "othersOut": 0.00125,
-    "groupOutAfterS": 41.7
+    "groupOutAfterS": 54
    },
    {
     "s": "ZECLA",
     "token": "0xc9d0932b5d65c7731f704813876efb90877a13f6",
     "launcher": "0x557731ee9ba5e4ca1128941946bab9fbafa67bc9",
-    "at": "2026-12-22 15:34",
+    "at": "2026-12-21 21:29",
     "tx": "0x6bf6c4bee0402dd9f1ac6c7f616ae2c5afb3e39c0a5e83db8512f9ab9ec7a331",
     "paidTx": "0xc5cfb8c99ce1076c84f9b487948229b829e1e48b18a28de0f06a9eb9fa059b4f",
     "x": "ZeClaXYZ",
@@ -3691,47 +3692,372 @@
     "creatorFee": 0.00133,
     "othersIn": 0.00483,
     "othersOut": 0.0046,
-    "groupOutAfterS": 99.2
+    "groupOutAfterS": 112
    }
   ]
  },
  "lead": {
-  "what": "34 launches by 34 wallets with the same bundle of 18 wallets (READ, AROSWEN, KEPTIA, BORDOX...), about 28% of the supply in the first second; still launching on 2026-12-26 08:03 UTC. No common money wallet found yet.",
-  "tokens": [
-   "0x6a043193d37872a958aabbc0c7221541f5661bd0",
-   "0xbf4521446d159d155111e369975bd57382fb5f86",
-   "0x23e554173dca86574f7042fe38d5cd7791a344c6",
-   "0x3c4721b3dde3eb28b3cb8f1bf9064b39ce39e0ca",
-   "0x8304428dcc51d538ec9de2f0cf774e1b571aa2a5",
-   "0x56c3ade5cffa520c479519319f98a9f350b3ea62",
-   "0x100222ba50a92046cf678fb7b8c8461c4c128f93",
-   "0x29bb788a7d278aee665ad9eed4bc503912131ffb",
-   "0xac15616ea8fe59f54fc49618e7457d86ca329227",
-   "0xace24c175460b2f6f5b8b26af5fbb98d87ec6b5a",
-   "0x10e5ee75b812f890c26116eaaabed257e9d67b70",
-   "0xe4cf8418a6ee2dd37ac39f22ae33a84bfcbf987f",
-   "0x3ee38076c5933a09907c964082f3e21c0865b670",
-   "0x6514ca8d85b7c87f316b5622e3adb66fc94b6167",
-   "0x85f40fd84351bd9798b77255c3b7e15bdd4cf44c",
-   "0xde3fb3b65c1b53ca9030c5a4902356cf03810939",
-   "0xde97752448fd7d958caa7749dae91a6fe14a3133",
-   "0xb15adebf190571fd08a6c848092c88318df88fdc",
-   "0x7f0d7ac6488c9b6b7845860f654e6fd153192aed",
-   "0x31df893768dea71edbb5530f6bf83891f5c8f3f3",
-   "0x4dac94ffea2a862806d34a6262f989578d93bee9",
-   "0x916ed2c16496cbdaa31658121620ad60d217687c",
-   "0xb05b0265fde3fc54b224ac413258ff42bbecf9e9",
-   "0x3f4b91f5467d160647b623c820f10acca8e728b0",
-   "0xb0a4bad0c69b4a8cfd5ce0b31e6a2616cb9ed58b",
-   "0xcfb3cd663dc751c591631237ecf412aed1eab891",
-   "0x77367246a124f3305141540364b770fa17eb3be1",
-   "0x72ff67d429d70a561581ac2dfd0ffb61a9b3df9d",
-   "0xe518b724284f29b7dbf338287a6d9ac6243e611c",
-   "0x19f2e7d103b589f452dd46237de67ff3db148fd8",
-   "0xecfba1ead1ffc667832cfba5164c161d3c94079a",
-   "0x539f603a2f979fa4e5a57f2ef7a8ba5e5c83b565",
-   "0x47ae08b6fb6a44031e1d82db24722babd8530317",
-   "0xa0564485d77a627de39c5a2118ad88a902ec4821"
+  "what": "34 launches by 34 wallets with the same bundle of 18 wallets (READ, AROSWEN, KEPTIA, BORDOX...), about 28% of the supply in the first second; still launching on 2026-12-26 03:57 UTC. No common money wallet found yet.",
+  "rows": [
+   {
+    "s": "ORBZ",
+    "token": "0x6a043193d37872a958aabbc0c7221541f5661bd0",
+    "at": "2026-10-01 17:51",
+    "tx": "0x8107adadf2b4af91727458f7fb7ecc342015101965c56abac14ca15da61c84ce",
+    "otherWallets": 520,
+    "othersIn": 25.8478,
+    "othersOut": 20.1171,
+    "graduated": true
+   },
+   {
+    "s": "ORBZ",
+    "token": "0xbf4521446d159d155111e369975bd57382fb5f86",
+    "at": "2026-10-02 06:31",
+    "tx": "0x72b19b3da6999f5bde0966f915ecbaa8fb4fc788906ec4d10beb12f75132c794",
+    "otherWallets": 4,
+    "othersIn": 0.325,
+    "othersOut": 0.2737,
+    "graduated": false
+   },
+   {
+    "s": "MANIFEST",
+    "token": "0x23e554173dca86574f7042fe38d5cd7791a344c6",
+    "at": "2026-10-02 07:52",
+    "tx": "0x4db0861b57c2674a95ea35773cae248bfc378b5db6a8cd38dd2e5ba227cc39ea",
+    "otherWallets": 2,
+    "othersIn": 0.0057,
+    "othersOut": 0.0047,
+    "graduated": false
+   },
+   {
+    "s": "BOSS",
+    "token": "0x3c4721b3dde3eb28b3cb8f1bf9064b39ce39e0ca",
+    "at": "2026-10-02 13:02",
+    "tx": "0xd98563db66b48bf265d1a05e022b250a023a5c909b766de70ea515c88d8b6e6f",
+    "otherWallets": 2,
+    "othersIn": 0.0058,
+    "othersOut": 0.0047,
+    "graduated": false
+   },
+   {
+    "s": "TENET",
+    "token": "0x8304428dcc51d538ec9de2f0cf774e1b571aa2a5",
+    "at": "2026-10-06 14:17",
+    "tx": "0x81bdfadf318d7f1fba112eb384ac5a74984f9fe40a4463d1a40404d2ec124638",
+    "otherWallets": 652,
+    "othersIn": 27.0083,
+    "othersOut": 25.2847,
+    "graduated": false
+   },
+   {
+    "s": "ORBZ",
+    "token": "0x56c3ade5cffa520c479519319f98a9f350b3ea62",
+    "at": "2026-10-07 19:14",
+    "tx": "0x88f5dd5342af1ae0a682f9e7f6dd1656feeff32863759f1168356496957451f7",
+    "otherWallets": 2,
+    "othersIn": 0.0508,
+    "othersOut": 0.0443,
+    "graduated": false
+   },
+   {
+    "s": "TENET",
+    "token": "0x100222ba50a92046cf678fb7b8c8461c4c128f93",
+    "at": "2026-10-07 20:16",
+    "tx": "0xe6f376fbf286cb1568a9f511d67fa4fdca43f6bf3e18e8e631b006e676ed3de9",
+    "otherWallets": 2,
+    "othersIn": 0.0058,
+    "othersOut": 0.0053,
+    "graduated": false
+   },
+   {
+    "s": "TENET",
+    "token": "0x29bb788a7d278aee665ad9eed4bc503912131ffb",
+    "at": "2026-10-07 22:21",
+    "tx": "0xc7d410d406e82cb64b55fb33061f801efb215c83f914ef73c8bdf559034de747",
+    "otherWallets": 1,
+    "othersIn": 0.0009,
+    "othersOut": 0.0009,
+    "graduated": false
+   },
+   {
+    "s": "TENET",
+    "token": "0xac15616ea8fe59f54fc49618e7457d86ca329227",
+    "at": "2026-10-08 00:57",
+    "tx": "0x657e11c1b41ad0e89006be2764881252b26d9800c5023de554c48b03702df82f",
+    "otherWallets": 2,
+    "othersIn": 0.0017,
+    "othersOut": 0.0015,
+    "graduated": false
+   },
+   {
+    "s": "TENET",
+    "token": "0xace24c175460b2f6f5b8b26af5fbb98d87ec6b5a",
+    "at": "2026-10-08 05:34",
+    "tx": "0xe3ccd6e8e72c9ce9c4ff4fb8fed5b81fff3ff503bc39d8848330d55bcf668dbd",
+    "otherWallets": 0,
+    "othersIn": 0,
+    "othersOut": 0,
+    "graduated": false
+   },
+   {
+    "s": "MILLI",
+    "token": "0x10e5ee75b812f890c26116eaaabed257e9d67b70",
+    "at": "2026-10-08 13:28",
+    "tx": "0x95b4b7a5c4391126a7c455ea560181355dd83686fd060194b45c9454ec1e99ee",
+    "otherWallets": 0,
+    "othersIn": 0,
+    "othersOut": 0,
+    "graduated": false
+   },
+   {
+    "s": "LOCKED",
+    "token": "0xe4cf8418a6ee2dd37ac39f22ae33a84bfcbf987f",
+    "at": "2026-10-08 14:34",
+    "tx": "0x21e242f55ec71244a8c16feb74625f20dcfef4226e262dbd48753f4e478812bc",
+    "otherWallets": 213,
+    "othersIn": 7.2568,
+    "othersOut": 6.3658,
+    "graduated": false
+   },
+   {
+    "s": "SHERWOOD",
+    "token": "0x3ee38076c5933a09907c964082f3e21c0865b670",
+    "at": "2026-10-09 00:21",
+    "tx": "0x9f72786b7f11be98d27510b90ebdb7d3a61cdd202c28ca88844f7ea623d253cd",
+    "otherWallets": 2,
+    "othersIn": 0.0041,
+    "othersOut": 0.0038,
+    "graduated": false
+   },
+   {
+    "s": "KITTEN",
+    "token": "0x6514ca8d85b7c87f316b5622e3adb66fc94b6167",
+    "at": "2026-10-09 01:09",
+    "tx": "0x0294d7644ffd25dc37aff33a4287583f457746b90ab885c8668e3550722a3b17",
+    "otherWallets": 3,
+    "othersIn": 0.0006,
+    "othersOut": 0.0005,
+    "graduated": false
+   },
+   {
+    "s": "AEROBUD",
+    "token": "0x85f40fd84351bd9798b77255c3b7e15bdd4cf44c",
+    "at": "2026-10-09 12:25",
+    "tx": "0xe858a304f3801eaf0d5cf1a34b6d15cc3615bdab00f98e2f287b9fe8a1ad4632",
+    "otherWallets": 1,
+    "othersIn": 0.0005,
+    "othersOut": 0.0005,
+    "graduated": false
+   },
+   {
+    "s": "TENET",
+    "token": "0xde3fb3b65c1b53ca9030c5a4902356cf03810939",
+    "at": "2026-10-09 21:01",
+    "tx": "0xa44052af29686789c120981937c0f80a6b1997e9535c9cf25383b277d67e4365",
+    "otherWallets": 1,
+    "othersIn": 0.005,
+    "othersOut": 0.0042,
+    "graduated": false
+   },
+   {
+    "s": "OATH",
+    "token": "0xde97752448fd7d958caa7749dae91a6fe14a3133",
+    "at": "2026-10-16 14:32",
+    "tx": "0xce25a13621ab7ad2c51abf2a4b3c7d921046adc37741b6b1adee5f1b602cee05",
+    "otherWallets": 379,
+    "othersIn": 18.7777,
+    "othersOut": 12.9565,
+    "graduated": true
+   },
+   {
+    "s": "OATH",
+    "token": "0xb15adebf190571fd08a6c848092c88318df88fdc",
+    "at": "2026-10-17 15:18",
+    "tx": "0xf567c3ed56cce3fa4ac10e71eb4e8e9fe6e9c3deee38f12b3e33ef80e8ad7d6d",
+    "otherWallets": 7,
+    "othersIn": 0.1326,
+    "othersOut": 0.1114,
+    "graduated": false
+   },
+   {
+    "s": "OATH",
+    "token": "0x7f0d7ac6488c9b6b7845860f654e6fd153192aed",
+    "at": "2026-10-18 03:35",
+    "tx": "0x64d1d4031f9d92d097f6a0f1f95fa49fdc978423fecf458626f2e03990268a9c",
+    "otherWallets": 1,
+    "othersIn": 0.0023,
+    "othersOut": 0.0022,
+    "graduated": false
+   },
+   {
+    "s": "LITMUS",
+    "token": "0x31df893768dea71edbb5530f6bf83891f5c8f3f3",
+    "at": "2026-10-22 07:46",
+    "tx": "0x38f4965ce9b649a13c75b750e4a65af559574ae702351417888a8fbc51e4cc3b",
+    "otherWallets": 17,
+    "othersIn": 0.5607,
+    "othersOut": 0.433,
+    "graduated": false
+   },
+   {
+    "s": "OKIRO",
+    "token": "0x4dac94ffea2a862806d34a6262f989578d93bee9",
+    "at": "2026-10-22 23:36",
+    "tx": "0xa34f5958aa69a05ca8e77080d80b1bde7c938b14ca12ece3aa7863c2473b7c23",
+    "otherWallets": 15,
+    "othersIn": 0.4068,
+    "othersOut": 0.2984,
+    "graduated": false
+   },
+   {
+    "s": "FORGORA",
+    "token": "0x916ed2c16496cbdaa31658121620ad60d217687c",
+    "at": "2026-10-23 16:18",
+    "tx": "0x8f0f0e8fa1947ee1076165cb4b616f04091361c7be6186bd42c9414062c46b12",
+    "otherWallets": 14,
+    "othersIn": 0.5313,
+    "othersOut": 0.3332,
+    "graduated": false
+   },
+   {
+    "s": "LITMUS",
+    "token": "0xb05b0265fde3fc54b224ac413258ff42bbecf9e9",
+    "at": "2026-10-24 14:47",
+    "tx": "0x392cf15b89a43f1ee8f9ceee28fa6d07dddce40fb0051bf682d3a57a471fb251",
+    "otherWallets": 56,
+    "othersIn": 1.5766,
+    "othersOut": 1.2122,
+    "graduated": false
+   },
+   {
+    "s": "FORGORA",
+    "token": "0x3f4b91f5467d160647b623c820f10acca8e728b0",
+    "at": "2026-10-25 11:19",
+    "tx": "0x958dee40547c8d05b7f3665a8f0a0eac75e6615611e319adfe9728355cf47ced",
+    "otherWallets": 7,
+    "othersIn": 0.1445,
+    "othersOut": 0.132,
+    "graduated": false
+   },
+   {
+    "s": "BUSKER",
+    "token": "0xb0a4bad0c69b4a8cfd5ce0b31e6a2616cb9ed58b",
+    "at": "2026-10-26 17:19",
+    "tx": "0x59764ba972386144f0e00551bbf98d645266d88a35dc5cb620dc56ccea3f7344",
+    "otherWallets": 23,
+    "othersIn": 0.7705,
+    "othersOut": 0.5176,
+    "graduated": false
+   },
+   {
+    "s": "ANGLER",
+    "token": "0xcfb3cd663dc751c591631237ecf412aed1eab891",
+    "at": "2026-10-28 17:33",
+    "tx": "0xc85cec9483e5bbb55bc8f3f4d809482c0f287c3f9ca2f72d963dd78c8b957e59",
+    "otherWallets": 9,
+    "othersIn": 0.042,
+    "othersOut": 0.0373,
+    "graduated": false
+   },
+   {
+    "s": "ANGLER",
+    "token": "0x77367246a124f3305141540364b770fa17eb3be1",
+    "at": "2026-10-29 16:37",
+    "tx": "0x77c1ee7f4d4acffc0e835e68b4447578259c0da91871bf919ff74142223d86b2",
+    "otherWallets": 166,
+    "othersIn": 4.8006,
+    "othersOut": 4.3604,
+    "graduated": false
+   },
+   {
+    "s": "BLIND",
+    "token": "0x72ff67d429d70a561581ac2dfd0ffb61a9b3df9d",
+    "at": "2026-11-05 16:32",
+    "tx": "0x3f5bb4561286a85c65771db02ca98d8ad740ae78d172d1b64e038894b790ad3b",
+    "otherWallets": 4,
+    "othersIn": 0.0173,
+    "othersOut": 0.0154,
+    "graduated": false
+   },
+   {
+    "s": "ZKBLANK",
+    "token": "0xe518b724284f29b7dbf338287a6d9ac6243e611c",
+    "at": "2026-11-05 17:27",
+    "tx": "0x41fcc560e8d392fd11880918dd5efd47f1b3daff25c5716313bcdf38b8b47484",
+    "otherWallets": 6,
+    "othersIn": 0.0335,
+    "othersOut": 0.0311,
+    "graduated": false
+   },
+   {
+    "s": "RAITO",
+    "token": "0x19f2e7d103b589f452dd46237de67ff3db148fd8",
+    "at": "2026-11-10 16:04",
+    "tx": "0xa2ac92863458f1d414251db7f2c632c28a622885177f1122d65c3fa150fe1749",
+    "otherWallets": 5,
+    "othersIn": 0.0744,
+    "othersOut": 0.0448,
+    "graduated": false
+   },
+   {
+    "s": "READ",
+    "token": "0xecfba1ead1ffc667832cfba5164c161d3c94079a",
+    "at": "2026-12-22 16:37",
+    "tx": "0x633695b100a47c2709b14b27a25f563dd928147c20fbcde9e05fb5fac65163db",
+    "otherWallets": 24,
+    "othersIn": 0.869,
+    "othersOut": 0.6298,
+    "graduated": false
+   },
+   {
+    "s": "AROSWEN",
+    "token": "0x539f603a2f979fa4e5a57f2ef7a8ba5e5c83b565",
+    "at": "2026-12-25 18:36",
+    "tx": "0x4a183a0cfe6317ad6eff7d2131b4f7b1400c54ddae4e19bb73eb71681d1e054f",
+    "otherWallets": 34,
+    "othersIn": 1.5125,
+    "othersOut": 1.1987,
+    "graduated": false
+   },
+   {
+    "s": "KEPTIA",
+    "token": "0x47ae08b6fb6a44031e1d82db24722babd8530317",
+    "at": "2026-12-25 22:06",
+    "tx": "0x19b05185db73111047462f8b0527a153099ce89655078d4b963ebab647a1959b",
+    "otherWallets": 1,
+    "othersIn": 0.07,
+    "othersOut": 0.0617,
+    "graduated": false
+   },
+   {
+    "s": "BORDOX",
+    "token": "0xa0564485d77a627de39c5a2118ad88a902ec4821",
+    "at": "2026-12-26 03:57",
+    "tx": "0x881cf55de8346df58df9911e7219ff8b952b336c7f7aadc419edb249cc616985",
+    "otherWallets": 1,
+    "othersIn": 0.0324,
+    "othersOut": 0.0308,
+    "graduated": false
+   }
   ]
+ },
+ "known": {
+  "what": "Best market value each group reached on the Pons curve, from sells and from buys after the first ten minutes (early buys pay a tax that inflates the price). US$ at the day price of ETH, rounded.",
+  "one": {
+   "LOTLAB": 28000,
+   "QDAY": 20000,
+   "ALVION": 15000,
+   "SIGNET": 13000
+  },
+  "two": {
+   "RING": 4000
+  },
+  "lead": {
+   "ORBZ": 55000,
+   "OATH": 51000,
+   "TENET": 39000
+  },
+  "olderRing": "Bitquery crew (56 launches, 10/07 to 23/09/2026): CRUMBS, LEGS, PINK, WAIFU, DEED. No shared address found in the 48 launch transactions of theirs that could be read.",
+  "nodal": "NODAL of group one (@nodalprivacy, 14/12) is not the NODAL of case 002 (Nodal Trace, 21/12)."
  }
 }
