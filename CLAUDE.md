@@ -2825,6 +2825,14 @@ fechando 2 casos (pesquisar o caso, fechar, depois postar no site os casos fecha
 - **Vídeos de 10 s:** `out/promo-10s/` (inglês, sem voz, música do rádio do site): canal do Telegram (`t.me/nexoraaipons`), Altcoinist (TRADE → CA copiado → colar no bot) e FOMO (`@nexora_pons`). Os links com código de indicação não
   aparecem na tela. O do FOMO usa o nome e o logo deles: vale o aviso de "Marca do FOMO" (autorização por escrito para material promocional ligado a indicação).
 
+### Duas quadrilhas achadas na Pons (26/12/2026; estudo pronto, ainda não é caso)
+Pedido do dono: "Busque agora uma quadrilha, um grupo de pessoas que fazem lançamentos fraudulentos". Tudo em `data/research/rings-2026-12-26.json` (cada lançamento, carteira, transação e o caminho do dinheiro).
+- **Como achar:** na fábrica nova da Pons, quem lança escreve na transação as carteiras liberadas da taxa contra robôs (os convidados). Lançamentos de carteiras diferentes com 3+ convidados em comum = mesmo grupo.
+- **A primeira:** 48 empresas de mentira, 48 carteiras novas, de 26/11 a 24/12. 228 convidados fizeram 76% das compras e venderam tudo; o dinheiro dos 48 termina em `0xa8fae085b582e479a8476da3c74defca8af3aad7`.
+- **A segunda:** ~114 lançamentos, ligados a `0xd76db7cff78c299b4f47cc3dead547dd5fbc8859`; copiou a lista de convidados da primeira (nenhum convidado comprou) e 108 das 115 contas no X sumiram.
+- **Cuidados que evitaram acusar errado:** lista de convidados pode ser copiada (só vale o lançamento em que eles negociaram de verdade); muitas curvas não são em ETH (a 1ª palavra do evento de criação diz a moeda); token que saiu da curva não entra na conta de perdas; sempre testar lançadores de fora (0 de 134 caem na carteira da primeira).
+- A quadrilha de julho a setembro (Wazz e Bitquery, 53 a 56 moedas) é outra história: em 26/12, 13 das 14 carteiras publicadas tinham o mesmo saldo de 28/09 na Robinhood.
+
 ### Caso 008 em destaque no MANDY FILES: "Four Signatures" / "Quatro Assinaturas" (24/12/2026)
 Pedido do dono: "esse video servira para divulgar, e ja aproveita e deixe o caso da o1 dentro do mandy files em destaque". É um caso à parte dos 7 jogáveis:
 tem **filme** (3:28, em inglês) e **dossiê** no lugar da cena, está ABERTO, é grátis e não conta no placar do visitante.
