@@ -142,3 +142,9 @@ test('a preview reads the live lists of the site and falls back to its own branc
   assert.deepEqual(branches('top10.json', 'preview'), ['nexora-radar-state', 'nexora-radar-state-preview']);
   assert.equal(branches('wallets.json', 'preview')[0], 'nexora-radar-state-preview');
 });
+
+test('the chart: the price when it entered and the highest since pass only as numbers', () => {
+  const x = cleanTop(doc({list: [{token: A, sym: '$X', in: now - 9, ip: 2e-5, mp: 5e-5, ma: now - 4}]})).list[0];
+  assert.deepEqual([x.in, x.ip, x.mp, x.ma], [now - 9, 2e-5, 5e-5, now - 4]);
+  for (const bad of [{ip: '2', mp: 5}, {ip: 0, mp: 5}, {ip: 2}, {ip: -1, mp: 2}]) assert.equal('ip' in cleanTop(doc({list: [{token: A, sym: '$X', in: now, ...bad}]})).list[0], false);
+});

@@ -1,12 +1,12 @@
 // GET /api/card?k=t|w&a=0x…&d=<hour>: the picture of a shared link of a token or a wallet of the site (1200 × 630, PNG). It carries the time of its numbers,
 // because X and Telegram keep a picture for days. d only makes the address change with the hour.
 const fs = require('fs'), path = require('path');
-const {Resvg, initWasm} = require('@resvg/resvg-wasm');
+const resvg = () => require('@resvg/resvg-wasm');          // (asked only when a picture is drawn: the tests of the drawing run without the package)
 const {info, usd, STYLE, ADDR} = require('./_share.cjs');
 const {picture} = require('./logo.js');
 const fonts = ['barlow-300', 'barlow-600', 'plexmono-400'].map(f => fs.readFileSync(path.join(__dirname, '_fonts', f + '.ttf')));
 let ready = null;
-const wasm = () => ready || (ready = initWasm(fs.readFileSync(require.resolve('@resvg/resvg-wasm/index_bg.wasm'))).catch(e => { if (!/already/i.test(String(e))) { ready = null; throw e; } }));
+const wasm = () => ready || (ready = resvg().initWasm(fs.readFileSync(require.resolve('@resvg/resvg-wasm/index_bg.wasm'))).catch(e => { if (!/already/i.test(String(e))) { ready = null; throw e; } }));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const L = 'font-family="Barlow Condensed Light" font-weight="300"', B = 'font-family="Barlow Condensed SemiBold" font-weight="600"', M = 'font-family="IBM Plex Mono" font-weight="400"';
 const TONE = {ok: ['#6fe7ad', 'rgba(63,208,143,.14)', '#3fd08f'], no: ['#ff9ca5', 'rgba(255,77,94,.16)', '#ff4d5e'], wt: ['#ffd58a', 'rgba(240,180,80,.16)', '#f0b450'], nd: ['#cfdcff', 'rgba(79,109,255,.2)', '#8fa3ff']};
@@ -56,7 +56,7 @@ async function render(d) {
   let pic = null;
   if (d.k === 't') { const p = await picture(d.a, 256, 'png').catch(() => null); if (p) pic = 'data:' + p.kind + ';base64,' + p.body.toString('base64'); }
   await wasm();
-  const r = new Resvg(svg(d, pic), {fitTo: {mode: 'width', value: 1200}, font: {fontBuffers: fonts, defaultFontFamily: 'IBM Plex Mono'}}), img = r.render(), png = Buffer.from(img.asPng());
+  const r = new (resvg().Resvg)(svg(d, pic), {fitTo: {mode: 'width', value: 1200}, font: {fontBuffers: fonts, defaultFontFamily: 'IBM Plex Mono'}}), img = r.render(), png = Buffer.from(img.asPng());
   img.free(); r.free();
   return png;
 }

@@ -84,9 +84,10 @@ def absorb(work, rows, entries, places, now):
             reject(work, tok, w, why, now)
             continue
         if w['st'] != 'CLEAN':
-            w['in'] = int(now)
+            w.setdefault('in', int(now))                    # the first time: one that left for a weak market and came back keeps it
             event(work, 'in', tok, w, now)
         w.update(st='CLEAN', why=[], ok=int(now), g=r.get('gate') or {}, o=places.get(tok))
+        top10.track_price(w, w['row'].get('priceUsd'), now)
         w.pop('rj', None)
 
 

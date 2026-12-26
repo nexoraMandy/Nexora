@@ -34,8 +34,11 @@ function nxInScan() {
     const h = s.querySelector("h3"), key = ut.view + ":" + (h ? h.textContent : i);
     s.dataset.nxin = key;
     if (NXIN.seen.has(key)) return;
+    // what waits to be seen is the list with the cards; what comes before it (the state of the live list, the case of the day) is there from the start,
+    // so the foot of the first screen is never an empty box
+    // (the list itself is drawn again at every quote: what is watched is the body of the part, which stays)
     const b = s.querySelector(".sb"); if (!b) return;
-    b.nxSec = s; s.classList.add("nxin-w"); NXIN.io.observe(b);
+    b.nxSec = s; s.querySelector(".nxrd") && s.classList.add("nxin-c"); s.classList.add("nxin-w"); NXIN.io.observe(b);
   });
   nxInSide();
 }
@@ -49,7 +52,15 @@ function nxInBoot() {
   if (j || typeof IntersectionObserver !== "function") return;
   NXIN.io = new IntersectionObserver(L => L.forEach(e => {
     if (!e.isIntersecting || document.documentElement.classList.contains("intro-on")) return;
-    const s = e.target.nxSec; NXIN.io.unobserve(e.target); NXIN.seen.add(s.dataset.nxin); nxInShow(s);
+    const s = e.target.nxSec, go = () => {
+      const l = s.isConnected && s.classList.contains("nxin-c") && s.querySelector(".nxrd");
+      if (l && l.getBoundingClientRect().top > innerHeight - 24) return;                    // the body came in, the cards did not yet
+      removeEventListener("scroll", go); ro.disconnect();
+      if (s.isConnected && s.classList.contains("nxin-w")) { NXIN.seen.add(s.dataset.nxin); nxInShow(s); }
+    };
+    // (a part out of the screen has no real height until it is drawn: after a jump to it the cards take their place without any scroll)
+    const ro = new ResizeObserver(go);
+    NXIN.io.unobserve(e.target); addEventListener("scroll", go, {passive: true}); ro.observe(e.target);
   }), {rootMargin: "0px 0px -24px 0px"});
   new MutationObserver(nxInScan).observe(X("#secs"), {childList: true});
   nxInScan();

@@ -28,7 +28,7 @@ function nxShSend() {
   fetch(`/api/card?k=${ut.view === "token" ? "t" : "w"}&a=${o.full}&d=${new Date().toISOString().slice(0, 13).replace(/\D/g, "")}`).catch(() => {});      // drawn now, so it is ready when the other side asks
   if (navigator.share && matchMedia("(pointer: coarse)").matches) navigator.share({title: name + " · NEXORA", url: u}).catch(e => { e.name !== "AbortError" && copy(); }); else copy();
 }
-function nxShOpen(k, a) { const o = (k === "t" ? te : ee).find(x => x.full === a); o && P(k, o.id); return !!o; }
+function nxShOpen(k, a) { const o = (k === "t" ? te : ee).find(x => x.full === a); if (o) { if (k === "t" && ut.view === "wallets") ut.list = "tokens"; P(k, o.id); } return !!o; }
 function nxShBoot() {
   const [k, a] = nxShAt();
   if (!k) return;

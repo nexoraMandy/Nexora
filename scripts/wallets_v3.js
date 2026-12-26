@@ -472,7 +472,7 @@ function nxV3ApplyTop() {
     const t = by[x.token] || nxV3Inject(x, "base");
     if (!t) continue;
     by[x.token] = t;
-    Object.assign(t, {bl: 1, kth: x.th, bo: x.o ?? t.bo ?? 1e3, br: t.br ?? x.o ?? 1e3, dpb: 1, krf: x.rf, kin: x.in, kmc: x.mc});
+    Object.assign(t, {bl: 1, kth: x.th, bo: x.o ?? t.bo ?? 1e3, br: t.br ?? x.o ?? 1e3, dpb: 1, krf: x.rf, kin: x.in, kip: x.ip || 0, kmp: x.mp || 0, kma: x.ma || 0, kmc: x.mc});
     facts(t, x);
   }
   for (const x of (nxV3.rejOn && bt && bt.rejected) || []) {
@@ -499,7 +499,7 @@ function nxV3ApplyTop() {
   for (const x of top.list) {
     const t = by[x.token] || nxV3Inject(x);
     if (!t || t.kl === 2) continue;
-    Object.assign(t, {kl: 1, kth: x.th, ko: x.o, km: x.mk, ksc: x.sc, krf: x.rf, kin: x.in, dp: 1});
+    Object.assign(t, {kl: 1, kth: x.th, ko: x.o, km: x.mk, ksc: x.sc, krf: x.rf, kin: x.in, kip: x.ip || 0, kmp: x.mp || 0, kma: x.ma || 0, dp: 1});
     facts(t, x);
   }
   // the live scan found a sale (it rejected a token that was clean): out for good on this page too

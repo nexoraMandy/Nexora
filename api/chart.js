@@ -28,8 +28,8 @@ async function load(token, chain) {
   if (!q || !POOL.test(q.pairAddress || '')) return null;
   const age = q.pairCreatedAt ? (Date.now() - q.pairCreatedAt) / 3600e3 : 200, [step, kind] = age < 36 ? [900, 'minute?aggregate=15&limit=144'] : age < 288 ? [3600, 'hour?aggregate=1&limit=288'] : [14400, 'hour?aggregate=4&limit=184'];
   const url = `https://api.geckoterminal.com/api/v2/networks/${chain}/pools/${q.pairAddress}/ohlcv/${kind}&currency=usd&token=${token}`;
-  const get = () => json(url, 7000);
-  const d = await get().catch(e => /HTTP (429|5\d\d)/.test(e.message) ? new Promise(ok => setTimeout(ok, 1500)).then(get) : Promise.reject(e));
+  // GeckoTerminal refuses when many ask at the same time: it is asked again three times, a little later each time
+  let d; for (const wait of [1500, 3000, 5000, 0]) try { d = await json(url, 6000); break; } catch (e) { if (!wait || !/HTTP (429|5\d\d)/.test(e.message)) throw e; await new Promise(ok => setTimeout(ok, wait + Math.random() * 700)); }
   return {token, chain, pool: q.pairAddress, step, o: rows(d), at: new Date().toISOString()};
 }
 async function chart(token, chain) {

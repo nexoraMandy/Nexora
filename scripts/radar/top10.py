@@ -674,6 +674,20 @@ def scan_token(tok, row, work, policy, now, head, cache):
 
 
 # ------------------------------------------------------------------ outputs
+def track_price(w, px, now):
+    """What the chart of the page tells (26/12/2026): the price of the token when it entered the list (ip) and the highest one the
+    robot saw while it was there (mp, at ma). Only from the real moment: a token that entered before this existed has none, and the
+    page reads that from the candles."""
+    if not w.get('in') or not isinstance(px, (int, float)) or not px > 0:
+        return
+    if not w.get('ip'):
+        if now - w['in'] > 900:
+            return
+        w['ip'] = px
+    if px > (w.get('mp') or 0):
+        w['mp'], w['ma'] = px, int(now)
+
+
 def public_token(tok, w, m, launchpads):
     g, e = w.get('g') or {}, w.get('e') or {}
     deep = e.get('deep') or {}
@@ -690,6 +704,8 @@ def public_token(tok, w, m, launchpads):
               'dl': deep.get('linked'), 'dh': deep.get('holdPct')},
         'sc': w.get('sc'), 'rf': w.get('rf') or w.get('sc'), 'in': w.get('in'),
     }
+    if w.get('ip'):                                        # the price when it entered and the highest since (track_price)
+        out.update(ip=w['ip'], mp=w['mp'], ma=w['ma'])
     pj = w.get('pj') or {}
     if pj.get('at') and not pj.get('n'):                   # the X and the website were there at the last daily reading
         out['pj'] = {'at': pj['at'], 'x': 1 if pj.get('x') else 0, 'w': 1 if pj.get('web') else 0}
@@ -761,7 +777,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
             if now - w['ob'] > OBS_S:                      # the volume did not come back: discarded
                 dropped.append(t)
                 w.update(st='REJECTED', why=['NO_VOLUME_48H'], sc=int(now))
-                for k in ('was', 'rj', 'rk', 'ob', 'in', 'fn', 'fa', 'fe', 'ft'):
+                for k in ('was', 'rj', 'rk', 'ob', 'in', 'ip', 'mp', 'ma', 'fn', 'fa', 'fe', 'ft'):
                     w.pop(k, None)
                 continue
         elif kind == 'perm':
@@ -812,6 +828,8 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
     for t in top_now:
         if not work['tokens'][t].get('in'):
             work['tokens'][t]['in'] = int(now)
+    for t in on:
+        track_price(work['tokens'][t], (market.get(t) or {}).get('priceUsd'), now)
     queue = [{'token': t, 'sym': wallets_v3.symbol((market.get(t) or {}).get('symbol') or (work['tokens'].get(t) or {}).get('sym')),
               'o': order.get(t), 'k': k} for k, t, slot in todo if k == 'scan'][:4]
     cases = case_files(work, now, load_json(ROOT / 'data/nexora_dev_cases.json', {}).get('cases', []))

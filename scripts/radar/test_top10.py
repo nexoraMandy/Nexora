@@ -290,6 +290,35 @@ class LaunchRobot(unittest.TestCase):
             self.assertEqual(logs.call_args[0][1], G.PONS_START + 11)
 
 
+class SinceItEntered(unittest.TestCase):
+    """The chart of the page: the price when a token entered the list and the highest one after that."""
+
+    def test_price_kept_from_the_real_moment(self):
+        w = {'in': NOW}
+        top10.track_price(w, 2.0, NOW)
+        top10.track_price(w, 5.0, NOW + 600)
+        top10.track_price(w, 3.0, NOW + 1200)
+        self.assertEqual((w['ip'], w['mp'], w['ma']), (2.0, 5.0, NOW + 600))
+        old = {'in': NOW - 86400}                                      # entered before the robot kept it: never made up later
+        top10.track_price(old, 2.0, NOW)
+        self.assertNotIn('ip', old)
+        for px in (None, 0, float('nan'), '2'):
+            w = {'in': NOW}
+            top10.track_price(w, px, NOW)
+            self.assertNotIn('ip', w)
+        w = {}
+        top10.track_price(w, 2.0, NOW)                                 # not on the top yet
+        self.assertEqual(w, {})
+
+    def test_goes_out_with_the_list(self):
+        import tempfile
+        work = {'tokens': {tok(4): {'st': 'CLEAN', 'sym': 'D', 'o': 4, 'sc': NOW - 60}}, 'events': []}
+        with tempfile.TemporaryDirectory() as d:
+            out = top10.write_outputs(d, {}, [], work, {tok(4): good(4)}, [tok(4)], [], NOW, 1, None, POLICY, {})
+        x = out['list'][0]
+        self.assertEqual((x['in'], x['ip'], x['mp']), (NOW, good(4)['priceUsd'], good(4)['priceUsd']))
+
+
 class Rejected(unittest.TestCase):
     """TOKENS REJEITADOS: only tokens that were on the list; perm (out for good) and mkt (weak market, comes back)."""
 
