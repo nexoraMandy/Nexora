@@ -22,6 +22,8 @@ def apply(html: str) -> str:
     once(at, js_source('share_link.js') + '\n' + at)
     a = html.index('function W(){')                     # a barra de cima do mapa, escrita a cada vista
     html = html[:a] + 'function W(){nxShSync();' + html[a + len('function W(){'):]
+    # who arrives by the link has no opening: the background that follows the mouse looked for its layers before they were drawn, and stopped for good
+    once("xt&&xt[0].isConnected||", "xt&&xt[0]&&xt[0].isConnected||")
     once('"wallets"===ut.view?location.pathname:"tokens"===ut.view?"#top-tokens":"#"+ut.view+"-"+ut.id', 'nxShTo()')
     a = html.index('new IntersectionObserver(e=>{Je=e[0].isIntersecting')
     html = html[:a] + 'setTimeout(nxShBoot,0),' + html[a:]

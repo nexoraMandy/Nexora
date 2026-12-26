@@ -50,7 +50,7 @@ function nxInBoot() {
   NXIN.io = new IntersectionObserver(L => L.forEach(e => {
     if (!e.isIntersecting || document.documentElement.classList.contains("intro-on")) return;
     const s = e.target.nxSec; NXIN.io.unobserve(e.target); NXIN.seen.add(s.dataset.nxin); nxInShow(s);
-  }), {rootMargin: "0px 0px -9% 0px"});
+  }), {rootMargin: "0px 0px -24px 0px"});
   new MutationObserver(nxInScan).observe(X("#secs"), {childList: true});
   nxInScan();
   // after the opening: the panel by the map, the TVs one after the other
