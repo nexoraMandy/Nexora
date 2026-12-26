@@ -121,7 +121,8 @@ function nxLkGal(again, snap) {
   L.W = W; L.H = H; L.sx = Math.max(0, (W / k - 1e3) / 2); L.sy = Math.max(0, (H / k - 560) / 2);
   NXPH.dg = NXPH.cand = null; NXPH.on = 0; NXPH.L = [C, ...B.map(b => b[0])];
   for (const id in je) { const e = je[id]; e.px = e.py = e.vx = e.vy = 0; }
-  const H2 = H - low, r0 = Math.max(slim ? 27 : 32, Math.min(62, .095 * Math.sqrt(W * H2))) * (n > 24 ? .8 : 1), by = new Map(Qe.map(e => [e.n, nxLkTxt(e)])),
+  // (the MAP | PRICE switch of a token sits at the top left)
+  const up = X("#nxpxs") && ut.view === "token" ? 40 : 0, H2 = H - low - up, r0 = Math.max(slim ? 27 : 32, Math.min(62, .095 * Math.sqrt(W * H2))) * (n > 24 ? .8 : 1), by = new Map(Qe.map(e => [e.n, nxLkTxt(e)])),
     mx = Math.max(1, ...B.map(b => Math.abs(b[1]))), my = Math.max(1, ...B.map(b => Math.abs(b[2]))), cx = W / 2, cy = H2 / 2 - (n ? 4 : 14);
   const A = [{i: 0, r: r0, lw: 104, lh: 2.35 * f + 6 + r0 * (C.k === "w" ? .16 : .42), x: cx, y: cy}];
   B.forEach((b, i) => { const e = by.get(b[0]); A.push({i: i + 1, r: Math.max(slim ? 9 : 10, r0 * Math.min(.74, b[3] * (n <= 8 ? 1.1 : 1))), lw: (e ? e.wa : 5) * f + 6, lh: 1.95 * f + 5, x: 0, y: 0}); });
@@ -133,7 +134,8 @@ function nxLkGal(again, snap) {
     a.x = cx + Math.cos(t) * d * ax; a.y = cy + Math.sin(t) * d * ay - a.lh * .3;
   });
   nxLkPush(A, W, H2, cx, cy, slim ? 7 : 12, 1, 0, 0);
-  L.gr = [ax / k, ay / k, 500 + (cx - W / 2) / k, 280 + (cy - H / 2) / k];
+  L.gr = [ax / k, ay / k, 500 + (cx - W / 2) / k, 280 + (cy + up - H / 2) / k];
+  A.forEach(a => { a.y += up; });
   [C, ...B.map(b => b[0])].forEach((e, i) => {
     const a = A[i]; e.tx = 500 + (a.x - W / 2) / k; e.ty = 280 + (a.y - H / 2) / k; e.ts = a.r / (k * e.r * (e.k === "w" ? 1 : .8));
     if (snap) { e.x = e.tx; e.y = e.ty; e.s = e.ts; e.wx = null; }

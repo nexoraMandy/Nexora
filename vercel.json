@@ -24,6 +24,9 @@
   "functions": {
     "api/scan.js": {
       "maxDuration": 60
+    },
+    "api/chart.js": {
+      "maxDuration": 30
     }
   },
   "git": {
