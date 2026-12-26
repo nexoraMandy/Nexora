@@ -2366,6 +2366,16 @@ renderizar uma vez ao abrir o site e ficarem pré renderizados, aprimore isso e 
   | Computador, arrasto (0,6 s) | 28 ms, 6.838 | 19 ms, 4.909 | 9 ms, 2.095 |
   | Computador, o mapa sai da tela na rolagem | 36 ms, 4.853 | 20 ms, 3.958 | 7 ms, 1.136 |
 
+  CPU de todos os processos do navegador (ms por segundo; duas rodadas alternadas). Desenhar o dobro de quadros custa 15 a 25% a mais que a
+  1ª versão durante um gesto, e ainda fica 40 a 60% abaixo do SVG; parado, igual:
+
+  | Situação | Site de hoje (SVG) | 1ª versão do canvas | Agora |
+  |---|---|---|---|
+  | Celular, parado | 102 a 117 | 107 | 110 a 120 |
+  | Celular, arrastar / pinça | 565 / 820 | 290 / 340 | 335 / 415 |
+  | Computador LEVE, parado | 287 a 377 | 242 | 250 a 262 |
+  | Computador LEVE, mouse passando / arrastar / roda | 750 / 1.460 / 1.030 | 505 / 500 / 485 | 625 / 600 / 595 |
+
   - **No motor do Safari** (WebKitGTK com composição, sem placa, janela da largura de um celular, com mouse): arrastando, tela 59 e mapa 59
     por segundo; mouse nas bolhas, 58; trocando de vista, mapa ~44. Com a janela de 1440 px esse WebKit sem placa não passa de ~20 a 30 quadros
     por segundo nem com o mapa parado: ali quem pesa é a página inteira, não o mapa.
