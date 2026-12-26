@@ -15,9 +15,11 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MARK = '/*nx-dgw*/'
-# funções do site cujo tempo o relatório mostra (só as que existem na página, uma vez, e não são async)
+# funções do site cujo tempo o relatório mostra (só as que existem na página, uma vez, e não são async). Nenhuma função
+# pequena chamada milhares de vezes por segundo (nxV3Quote: 2.900 chamadas por segundo com os dados ao vivo): medir custa mais
+# que a função.
 NAMES = ['R', 'P', 'G', 'T', 'nxRelax', 'nxRelax0', 'nxCtl', 'nxIV', 'nxSetVB', 'nxLbPlace', 'nxResearchSections', 'nxResearchSidebar', 'nxV3Sections',
-         'nxV3OnMarket', 'nxV3ApplyTop', 'nxV3ApplyWallets', 'nxV3MapDraw', 'nxV3RenderFeed', 'nxV3RadarList', 'nxV3Quote', 'nxV3Inject',
+         'nxV3OnMarket', 'nxV3ApplyTop', 'nxV3ApplyWallets', 'nxV3MapDraw', 'nxV3RenderFeed', 'nxV3RadarList', 'nxV3Inject',
          'nxCvDraw', 'nxCvLayout', 'nxCvFit', 'nxCvInit', 'nxCvStrip', 'nxCvNavSize', 'nxV3P2Draw', 'nxV3RejMap', 'nxV3AccSync', 'nxV3Swap',
          'nxTMdraw', 'nxTMstep']
 

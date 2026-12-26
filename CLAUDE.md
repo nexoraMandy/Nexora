@@ -2424,11 +2424,15 @@ O dono, depois do canvas: "Ainda trava". Daqui não dá para ver o aparelho dele
 endereço** aparece um painel pequeno no alto da página que mede, no aparelho de quem abre, e monta um relatório em texto para colar no chat.
 - **Como pedir ao dono:** abrir a prévia (ou o site, depois de publicado) com `?diag=1`, usar o site por um minuto do jeito que trava, tocar em
   TESTE DE 6 s, depois em COPIAR RELATÓRIO e colar no chat. **Nada é enviado para lugar nenhum**; sem o `?diag` nada roda (~6 KB comprimidos de código parado).
-- **O que o relatório traz:** aparelho, tela, placa de vídeo, modo de efeitos, se o portão de 30 por segundo do celular está ligado; o estado do
-  mapa (canvas ligado, tamanho, nitidez, custo de cada desenho, ritmo e se a nitidez foi baixada); **quadros da tela e desenhos do mapa por
-  segundo em cada situação** (abrindo o site, parado, rolando a página, mouse no mapa, arrastando, pinça, trocando de vista) com quantos quadros
-  passaram de 34, 50 e 100 ms; cada travada acima de 80 ms com o que veio antes e a função do site que demorou; o tempo das funções pesadas;
-  tarefas longas (só o Chrome mede); erros da página e arquivos que não carregaram.
+- **O que o relatório traz:** o endereço e a versão da página (para saber se a pessoa testou a prévia ou o site), aparelho, tela e quantas vezes
+  por segundo ela atualiza (**~30 Hz = o aparelho está economizando bateria**: nesse modo o navegador só faz 30 quadros por segundo e tudo
+  parece travado, sem que o site possa fazer nada), placa de vídeo, modo de efeitos, se o portão de 30 por segundo do celular está ligado; o
+  estado do mapa (canvas ligado, tamanho, nitidez, custo de cada desenho, ritmo e se a nitidez foi baixada); **quadros da tela, desenhos do
+  mapa e toques recebidos por segundo em cada situação** (abrindo o site, parado, rolando a página, mouse no mapa, arrastando, pinça, trocando
+  de vista) com quantos quadros passaram de 34, 50 e 100 ms; cada travada acima de 80 ms com o que veio antes e a função do site que demorou;
+  o tempo das funções pesadas; tarefas longas (só o Chrome mede); erros da página e arquivos que não carregaram.
+- **Como ler:** tela baixa também com o mapa parado = a página (ou o aparelho), não o mapa; tela alta e mapa baixo num arrasto = o mapa não
+  está sendo pedido a cada quadro (olhar "ritmo" e os toques por segundo); travadas com nome de função = aquela função.
 - **TESTE DE 6 s:** o custo de um desenho do mapa, a tela sem desenhar o mapa, a tela com o mapa pedido em todo quadro e a página rolando
   sozinha. Se a tela cai quando o mapa é desenhado em todo quadro, o gargalo é o canvas naquele aparelho; se já é baixa sem o mapa, é a página.
 - **Os quadros da tela são medidos com o `requestAnimationFrame` de verdade** (guardado antes do portão do celular): a 1ª versão do painel

@@ -9,8 +9,8 @@
   // (o pedido de quadro de antes do portão do celular: no celular o requestAnimationFrame do site vira ~30 por segundo, e
   // o painel mediria o portão, não a tela)
   const raf = requestAnimationFrame.bind(self);
-  const D = self.NXDG = {v: 3, t0: now(), fn: {}, b: {}, hit: [], err: [], ev: "", evT: -1e9, lt: [0, 0, 0], cur: "", dt: 0, hz: {a: 0, b: 0, c: 0}, sec: 0, fps: 0, mps: 0, sl: "", hold: 0, test: null};
-  const B = k => D.b[k] || (D.b[k] = {n: 0, s: 0, a: 0, b: 0, c: 0, mx: 0, d: 0});
+  const D = self.NXDG = {v: 4, t0: now(), fn: {}, b: {}, hit: [], err: [], ev: "", evT: -1e9, lt: [0, 0, 0], cur: "", dt: 0, hz: {a: 0, b: 0, c: 0, d: 0}, sec: 0, fps: 0, mps: 0, sl: "", hold: 0, test: null};
+  const B = k => D.b[k] || (D.b[k] = {n: 0, s: 0, a: 0, b: 0, c: 0, mx: 0, d: 0, m: 0});
   // erros da página (um erro só do Safari, por exemplo, aparece aqui); um arquivo que não carregou diz qual
   addEventListener("error", e => {
     if (D.err.length > 7) return;
@@ -29,7 +29,8 @@
   addEventListener("pointerdown", e => { note(e); onMap = fig(e); down = 1; }, true);
   addEventListener("pointerup", () => { down = 0; }, true);
   addEventListener("pointercancel", () => { down = 0; }, true);
-  addEventListener("pointermove", e => { fig(e) && (mvT = now()); }, {passive: true, capture: true});
+  let moves = 0;
+  addEventListener("pointermove", e => { fig(e) && (mvT = now(), moves++); }, {passive: true, capture: true});
   for (const t of ["touchstart", "touchend", "touchcancel"]) addEventListener(t, e => { touches = e.touches.length; t === "touchstart" && (onMap = fig(e)); }, {passive: true, capture: true});
   for (const t of ["click", "keydown", "hashchange", "popstate", "resize", "wheel"]) addEventListener(t, note, {passive: true, capture: true});
   // as funções pesadas do site avisam quando demoram (remendo do diag.py)
@@ -47,12 +48,12 @@
       v !== view && (view && (vwT = n), view = v);
       const k = D.hold ? "teste" : n - D.t0 < 7000 ? "abrindo o site" : n - vwT < 1600 ? "trocando de vista" : touches > 1 && onMap ? "pinça no mapa" : (down || touches === 1) && onMap ? "arrastando o mapa" : n - scT < 180 ? "rolando a página" : n - mvT < 180 ? "mouse no mapa" : "parado";
       const o = B(k); o.n++; o.s += dt; dt > 34 && o.a++; dt > 50 && o.b++; dt > 100 && o.c++; dt > o.mx && (o.mx = dt);
-      m >= m0 && (o.d += m - m0);
-      dt < 10 ? D.hz.a++ : dt < 14 ? D.hz.b++ : dt < 20 && D.hz.c++;
+      m >= m0 && (o.d += m - m0); o.m += moves;
+      dt < 10 ? D.hz.a++ : dt < 14 ? D.hz.b++ : dt < 20 ? D.hz.c++ : dt > 28 && dt < 40 && D.hz.d++;
       D.cur = k; D.dt = dt;
       if (dt > 80 && k !== "teste") { D.hit.push([Math.round((n - D.t0) / 100) / 10, Math.round(dt), k, n - D.evT < 1500 ? D.ev : "", D.sl]); D.hit.length > 24 && D.hit.shift(); }
     }
-    m0 = m; D.sl = ""; last = t; cnt++;
+    m0 = m; moves = 0; D.sl = ""; last = t; cnt++;
     if (n - secT >= 1000) { D.fps = Math.round(cnt * 1000 / (n - secT)); D.mps = Math.round((m - mSec) * 1000 / (n - secT)); mSec = m; cnt = 0; secT = n; }
   };
   raf(tick);
@@ -65,11 +66,12 @@
   const f1 = x => (Math.round(x * 10) / 10).toString();
   // O RELATÓRIO, em texto
   const report = () => {
-    const L = [], de = document.documentElement, nv = navigator, hz = D.hz.a > D.hz.b && D.hz.a > D.hz.c ? 120 : D.hz.b > D.hz.c ? 90 : 60;
+    const L = [], de = document.documentElement, nv = navigator, H = D.hz, top = Math.max(H.a, H.b, H.c, H.d),
+      hz = !top ? "?" : top === H.d ? "30 Hz (o aparelho está economizando bateria? nesse modo o navegador só faz 30 quadros por segundo)" : top === H.a ? "120 Hz" : top === H.b ? "90 Hz" : "60 Hz";
     const ver = (document.querySelector('meta[name="nx-v"]') || {}).content || "local";
-    L.push("NEXORA DIAG " + D.v + " · " + new Date().toISOString().slice(0, 16) + "Z · versão " + ver + " · " + Math.round((now() - D.t0) / 1000) + " s de uso");
+    L.push("NEXORA DIAG " + D.v + " · " + new Date().toISOString().slice(0, 16) + "Z · " + location.host + " · versão " + ver + " · " + Math.round((now() - D.t0) / 1000) + " s de uso");
     L.push("aparelho: " + nv.userAgent);
-    L.push("tela " + screen.width + "x" + screen.height + " dpr " + f1(devicePixelRatio || 1) + " · janela " + innerWidth + "x" + innerHeight + " · núcleos " + (nv.hardwareConcurrency || "?") + " · memória " + (nv.deviceMemory || "?") + " GB · toque " + (nv.maxTouchPoints || 0) + " · tela de ~" + hz + " Hz");
+    L.push("tela " + screen.width + "x" + screen.height + " dpr " + f1(devicePixelRatio || 1) + " · janela " + innerWidth + "x" + innerHeight + " · núcleos " + (nv.hardwareConcurrency || "?") + " · memória " + (nv.deviceMemory || "?") + " GB · toque " + (nv.maxTouchPoints || 0) + " · tela de ~" + hz);
     let fx = ""; try { fx = localStorage.getItem("nx_fx2") || "auto"; } catch (e) {}
     let pc = ""; try { const p = self.nxPcDbg && nxPcDbg(); p && (pc = " · pontos " + p.score + (p.why ? " · motivo " + p.why : "")); } catch (e) {}
     L.push("placa: " + gpu());
@@ -81,10 +83,10 @@
         : "mapa: SVG (sem o canvas) · " + document.querySelectorAll("#g *").length + " elementos");
     } catch (e) { L.push("mapa: erro ao ler (" + e.message + ")"); }
     L.push("página: " + document.getElementsByTagName("*").length + " elementos (" + document.querySelectorAll("#g *").length + " no mapa) · altura " + de.scrollHeight + " px" + (performance.memory ? " · memória JS " + Math.round(performance.memory.usedJSHeapSize / 1048576) + " MB" : ""));
-    L.push("QUADROS DA TELA por segundo · DESENHOS DO MAPA por segundo · quadros acima de 34 / 50 / 100 ms · pior · tempo:");
+    L.push("QUADROS DA TELA por segundo · DESENHOS DO MAPA por segundo · (toques ou passos do mouse no mapa por segundo) · quadros acima de 34 / 50 / 100 ms · pior · tempo:");
     for (const k of ["abrindo o site", "parado", "rolando a página", "mouse no mapa", "arrastando o mapa", "pinça no mapa", "trocando de vista"]) {
       const o = D.b[k]; if (!o || !o.n) continue;
-      L.push("  " + (k + "                  ").slice(0, 19) + f1(o.n * 1000 / o.s) + " · mapa " + f1(o.d * 1000 / o.s) + " · " + o.a + " / " + o.b + " / " + o.c + " · " + Math.round(o.mx) + " ms · " + f1(o.s / 1000) + " s");
+      L.push("  " + (k + "                  ").slice(0, 19) + f1(o.n * 1000 / o.s) + " · mapa " + f1(o.d * 1000 / o.s) + (o.m ? " · (" + f1(o.m * 1000 / o.s) + ")" : "") + " · " + o.a + " / " + o.b + " / " + o.c + " · " + Math.round(o.mx) + " ms · " + f1(o.s / 1000) + " s");
     }
     D.lt && L.push("tarefas longas: " + D.lt[0] + " · soma " + Math.round(D.lt[1]) + " ms · pior " + Math.round(D.lt[2]) + " ms");
     if (D.hit.length) { L.push("TRAVADAS (quando · quanto · situação · depois de · função):"); for (const h of D.hit) L.push("  +" + h[0] + "s " + h[1] + "ms · " + h[2] + (h[3] ? " · " + h[3] : "") + (h[4] ? " · " + h[4] : "")); }
