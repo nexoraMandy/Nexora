@@ -7,7 +7,7 @@ import numpy as np, soundfile as sf
 from concurrent.futures import ThreadPoolExecutor
 from scipy.signal import butter, sosfilt, fftconvolve
 SR = 48000; HERE = os.path.dirname(os.path.abspath(__file__)); A = HERE + '/audio'; os.makedirs(A, exist_ok=True); CACHE = os.path.join(os.environ.get('NXV_WORK', tempfile.gettempdir()), 'stems'); os.makedirs(CACHE, exist_ok=True)
-PROG = dict(piano=0, celesta=8, glock=9, box=10, vibes=11, marimba=12, bells=14, bass=32, violin=40, cello=42, trem=44, pizz=45, harp=46, timp=47, str=48, slow=49, choir=52, horn=60, brass=61, oboe=68, clar=71, flute=73, mute=59, upright=32, tenor=66)
+PROG = dict(piano=0, celesta=8, glock=9, box=10, vibes=11, marimba=12, bells=14, bass=32, violin=40, cello=42, trem=44, pizz=45, harp=46, timp=47, str=48, slow=49, choir=52, horn=60, brass=61, oboe=68, clar=71, flute=73, mute=59, muted=59, upright=32, tenor=66, ep=4)
 hz = lambda m: 440 * 2 ** ((m - 69) / 12); T = lambda d: np.arange(int(d * SR)) / SR
 filt = lambda x, kind, f, o=2: sosfilt(butter(o, f, kind, fs=SR, output='sos'), x, axis=0)
 NOTE = {n: i for i, n in enumerate(['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'])} | {'Db': 1, 'Eb': 3, 'Gb': 6, 'Ab': 8, 'Bb': 10}
@@ -354,6 +354,75 @@ def v8():
     # 122 the end: the tune once more, and the clock goes on alone
     o.n('timp', 122, m('D3'), 2, 78); o.n('bells', 122, m('D4'), 6, 66); bed(122, ('D', 'G'), 66, 62); kit(122, 7, k=84, c=60, h=40); o.line('str', 122, 'F#5:1 D5:.5 E5:.5 F#5:1 A5:1 G5:1 E5:1 D5:5', 80); o.line('celesta', 122, 'F#5:1 D5:.5 E5:.5 F#5:1 A5:1 G5:1 E5:1 D5:4', 74); o.line('glock', 122, 'F#5:1 D5:.5 E5:.5 F#5:1 A5:1 G5:1 E5:1 D5:4', 48, up=12); o.line('horn', 122, 'D4:4 B3:2 A3:4', 56); o.n('str', 128, ms('A3 D4 F#4'), 5.6, 54); o.n('cello', 128, m('D3'), 5.6, 58); run(128, 'D3 A3 D4 F#4 A4 D5 F#5 A5', d=.14, v=50); clock(128, 133, 54); o.n('bells', 128, m('D3'), 5, 50)
     o.mix({**dict(celesta=(.064, -.2, .35), harp=(.044, .35, .4), glock=(.024, .3, .55), slow=(.050, 0, .7, 3800), str=(.064, -.1, .55, 6500), violin=(.048, -.15, .5, 6000), cello=(.050, .3, .5, 3000), pizz=(.060, -.3, .35), marimba=(.054, .3, .3), bass=(.054, 0, .1), timp=(.056, .1, .6), horn=(.046, .35, .75, 3600), bells=(.036, -.3, .8), clar=(.052, .25, .4), trem=(.044, .1, .6, 5000), piano=(.060, -.05, .4, 7000), kit=(.034, .12, .22)), 'kit.25': (.066, 0, .12)}, room=1.6, wet=.28)
+
+
+# ---- 9 · the inverted pyramid. D dorian, because its white keys mirror each other around D: the tune of the wallets goes up; when the pyramid turns, every step up becomes the same step down, and it is still in key.
+# The band is the pyramid: the bass is the dev, chords and drums are the tokens, the tune is the wallets. The bass comes back alone, then the chords, and the tune only when the ground holds; at the end the tune and its mirror play together
+def v9():
+    o = Band('v9'); inv = lambda p, a=74: 2 * a - p
+    H = dict(Dm=('D2', 'F3 A3 C4 E4'), G=('G2', 'F3 B3 D4 E4'), C=('C2', 'E3 G3 B3 D4'), F=('F2', 'E3 A3 C4 D4'), Em=('E2', 'D3 G3 B3 D4'), Am=('A2', 'E3 G3 C4 E4'), Bb=('Bb1', 'F3 A3 D4 F4'), A7=('A1', 'G3 C#4 F4 Bb4'), Gm=('G1', 'F3 Bb3 D4 A4'))
+    TUNE = [('D5', 0, .5), ('F5', .5, .5), ('A5', 1, .75), ('C6', 1.75, .25), ('A5', 2, 1), ('G5', 3, .5), ('E5', 3.5, .5)]; TAIL = [('D5', 0, .5), ('E5', .5, .5), ('G5', 1, .75), ('A5', 1.75, .25), ('D5', 2, 1.8)]
+    def tune(b, ins, v, t=TUNE, up=0, mir=0, d=.92): [o.n(i, b + a, (inv(m(p)) if mir else m(p)) + up, l * d, v + (6 if a % 1 == 0 else 0)) for i in ins.split() for p, a, l in t]
+    def riff(b, c, v=78, n=4, busy=1):                                              # the bass: root, a push, the octave, a walk to the next bar
+        r = m(H[c][0]); r += 12 if r < 28 else 0; P = [(0, 0, .8), (.75, 0, .2), (1.5, 12, .4), (2, 0, .4), (2.75, 7, .2), (3, 10, .4), (3.5, 7, .4)] if busy else [(0, 0, 1.6), (2, 7, .8), (3.5, 10, .4)]
+        for a, k, l in P: a < n and o.n('bass', b + a, r + k, l, v + (6 if a == 0 else -2))
+    def beat(b, n, k=96, s=86, h=46, ride=0, ghost=1):                              # the drums, swung a little
+        for q in range(int(n * 4)):
+            a = b + q * .25 + (.035 if q % 2 else 0); z = q % 16
+            if z in (0, 6, 10): o.n('kit.8', a, 36, .2, k if z == 0 else k - 14)
+            if z in (4, 12): o.n('kit.8', a, 38, .2, s); o.n('kit.8', a, 39, .2, s - 34)
+            elif ghost and z in (7, 9, 15): o.n('kit.8', a, 38, .1, 26)
+            if h: o.n('kit.8', a, 42 if z != 14 else 46, .12, h + (12 if z % 4 == 0 else 0) - (10 if z % 2 else 0))
+            if ride and z % 4 == 0: o.n('kit.8', a, 51, .5, ride)
+    snap = lambda b, n, v=58, step=2: [o.n('kit.8', b + 1 + step * i, 39, .1, v) for i in range(int(n / step))]
+    def ch(b, c, v=54, ins='ep', at=((0, .5), (1.5, .4), (2.5, .9))): [o.n(ins, b + a, ms(H[c][1]), l, v + (5 if a == 0 else 0)) for a, l in at]
+    stab = lambda b, c, v=92, d=.3: (o.n('brass', b, [p + 12 for p in ms(H[c][1])], d, v), o.n('brass', b, m(H[c][0]) + 24, d, v - 8))
+    fill = lambda b, v=70: [o.n('kit.8', b + .25 * i, p, .2, v + 5 * i) for i, p in enumerate((48, 47, 45, 43))]
+    # 0 the cover: the whole band; the turn of the word is answered by the mirror. 6 scissors: two hats, and the cut
+    o.sfx(0, 'swell', .7); [riff(4 * i, c) for i, c in enumerate(('Dm', 'G'))]; beat(0, 6); [ch(4 * i, c) for i, c in enumerate(('Dm', 'G'))]; tune(0, 'vibes flute', 84, TUNE[:5]); stab(0, 'Dm'); tune(4, 'vibes flute', 82, TAIL); stab(2, 'Dm', 98); o.sfx(2, 'swoosh', .8); o.sfx(3.5, 'tick', .8); stab(4, 'G', 84)
+    [o.n('kit.8', 6 + .5 * i, 46 if i % 2 else 42, .2, 84) for i in range(4)]; o.n('kit.8', 7.9, 49, 2, 84); o.sfx(7.9, 'swoosh', .9); fill(6.9, 56)
+    # 10 the wallets: the tune, alone · 12.5 the tokens: chords under it · 15 the dev: at last a bass note, and it is the wrong one
+    o.n('bass', 8, m('D2'), 1.6, 60); snap(8, 12, 54); tune(10, 'vibes', 86, TUNE[:4]); o.sfx(10, 'wallet', .8); [o.n('glock', 10.5 + .11 * i, p, .3, 44) for i, p in enumerate(ms('D6 E6 G6 A6 C7'))]; o.n('kit.8', 10, 36, .3, 92); [o.n('kit.8', 10 + .5 * i, 42, .1, 40 + 8 * (i % 2 == 0)) for i in range(20)]
+    ch(12.5, 'F', 60, at=((0, 1.),)); ch(14, 'G', 56, at=((0, .8),)); tune(12.5, 'vibes', 80, TAIL[:4]); o.sfx(12.5, 'token', .8); o.n('kit.8', 12.5, 36, .3, 92); o.n('pizz', 12.5, ms('F3 A3'), .3, 60); o.n('pizz', 14, ms('G3 B3'), .3, 56)
+    o.n('kit.8', 15, 36, .3, 96); o.n('bass', 15, m('Bb1') + 12, 1.4, 74); ch(15, 'Bb', 58, at=((0, 1.4),)); o.sfx(15, 'pulse', .8); o.n('bass', 16.5, m('A1') + 12, 2.6, 70); ch(16.5, 'A7', 52, at=((0, 2.4),)); tune(16.6, 'clar', 60, [('F5', 0, .5), ('E5', .5, .5), ('C#5', 1, 1.6)]); fill(19, 60)
+    # 20 the token: seventeen notes, one for each wallet. 26 clean
+    riff(20, 'Dm', 74, busy=0); stab(20.5, 'Dm', 80, .25); stab(21, 'F', 74, .25); beat(20, 6, 84, 66, 40); [o.n('vibes', 21.6 + .2 * i, p, .5, 60 + 2 * i) for i, p in enumerate(ms('D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 D6 E6 F6'))]; [o.sfx(21.6 + .2 * i, 'token', .34) for i in range(0, 17, 2)]; riff(24, 'G', 76, 2, busy=0); ch(22, 'Dm', 46, at=((0, 1.6),)); ch(24, 'G', 48, at=((0, 1.6),))
+    ch(26, 'C', 70, at=((0, 1.8),)); o.n('kit.8', 26, 36, .3, 100); o.n('kit.8', 26, 38, .3, 92); o.n('bass', 26, m('C2') + 12, 1.8, 74); o.sfx(26, 'chime', .8); o.n('glock', 26, ms('E6 G6 C7'), 1.4, 50)
+    # 28 under it: the band is gone; the bass, a snap, and low strings. 33 sold
+    o.sfx(28, 'rev', .8); o.n('timp', 28, m('D2') + 12, 2, 72); o.n('cello', 28, m('D2') + 12, 5, 50); o.n('trem', 29, ms('D3 F3 A3'), 4, 40); snap(28, 8, 50); [o.n('pizz', 28.8 + .5 * i, m(p), .3, 58) for i, p in enumerate('D3 F3 A3 G#3'.split())]
+    for i, p in enumerate(ms('D4 F4 A4')): o.n('vibes', 30.5 + .5 * i, p, 1.4, 62); o.n('bass', 30.5 + .5 * i, m('D2') + 12, .3, 62); o.sfx(30.5 + .5 * i, 'wallet', .5)
+    o.n('trem', 31.4, ms('G#3 B3 D4'), 1.6, 52); [o.n('kit.8', 32 + .25 * i, 42, .1, 40 + 10 * i) for i in range(4)]
+    o.n('kit.8', 33, 36, .4, 112); o.n('kit.8', 33, 38, .4, 104); o.n('timp', 33, m('G#2'), 2, 92); stab(33, 'Bb', 100, .5); o.n('bass', 33, m('Bb1') + 12, 1.2, 88); o.sfx(33, 'tick', 1.); o.n('cello', 33, m('Bb1') + 12, 1.4, 60); o.n('clar', 34.2, m('D5'), .45, 58); o.n('clar', 34.7, m('C5'), .45, 56); o.n('clar', 35.2, m('A4'), .8, 54); o.n('bass', 34.5, m('A1') + 12, 1.2, 70); o.n('slow', 34.5, ms('G3 C#4 F4'), 1.5, 44)
+    # 36 from the wrong end: a word, a hit
+    for b, c in ((36, 'Dm'), (36.9, 'Gm'), (38, 'A7')): stab(b, c, 96, .4); o.n('bass', b, m(H[c][0]) + 12, .5, 88); o.n('kit.8', b, 36, .3, 104); o.n('kit.8', b, 49 if b == 36 else 38, .5, 84)
+    [o.n('marimba', 38 + .045 * i * 2, p, .15, 60 + i) for i, p in enumerate(ms('D6 C6 B5 A5 G5 F5 E5 D5'))]; [o.n('kit.8', 38.8 + .1 * i, 38, .1, 34 + 6 * i) for i in range(12)]; o.sfx(38, 'swoosh', .6)
+    # 40 the tune goes up… 44 …the pyramid turns, and the same tune comes down
+    [riff(40, 'Dm', 80, 3)]; beat(40, 3, 92, 80, 44); ch(40, 'Dm', 56, at=((0, .5), (1.5, .4))); tune(40, 'vibes flute', 86, TUNE[:5]); o.sfx(42.6, 'rise', .8); [o.n('harp', 43 + .083 * i, p, .8, 46 + 2 * i) for i, p in enumerate(ms('D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5'))]; [o.n('kit.8', 43 + .125 * i, 38, .1, 40 + 7 * i) for i in range(8)]
+    o.n('kit.8', 44, 49, 3, 104); o.n('kit.8', 44, 36, .4, 112); o.sfx(44, 'swoosh', 1.); o.n('timp', 44, m('D2') + 12, 2, 90); [o.n('harp', 44 + .083 * i, p, .8, 66 - 2 * i) for i, p in enumerate(ms('D6 C6 B5 A5 G5 F5 E5 D5 C5 B4 A4 G4'))]; stab(44.6, 'G', 100, .5); o.n('bass', 44.6, m('G2') - 12 + 12, 1, 88)
+    riff(45, 'G', 80, 3); beat(45, 3, 92, 80, 44); tune(45, 'vibes flute', 84, [(p, a, l) for p, a, l in TUNE[:5]], mir=1); ch(45, 'G', 54, at=((.5, .4), (2, .6))); [o.sfx(46.4 + .4 * i, 'blip', .6) for i in range(3)]
+    # 48 it stands on one wallet: everything stops but the bass
+    stab(48, 'Dm', 90, .3); o.n('kit.8', 48, 36, .3, 104); stab(48.4, 'Dm', 84, .3); o.n('kit.8', 49, 36, .4, 110); o.n('timp', 49, m('D2') + 12, 2, 84); o.n('bass', 49, m('D2') + 12, 1.6, 100); o.sfx(49, 'pulse', 1.); [o.n('bass', 50.5 + a, m(p), l, 88) for p, a, l in (('D3', 0, .2), ('C3', .25, .2), ('A2', .5, .2), ('F2', .75, .2), ('D2', 1, .4))]
+    # 52 the dev: a bass solo, a kick and a snap
+    for i, c in enumerate(('Dm', 'Dm', 'G')): riff(52 + 4 * i, c, 94); [o.n('kit.8', 52 + 4 * i + a, 36, .3, 92) for a in (0, 1.5, 2.5)]; o.n('kit.8', 52 + 4 * i + 3.75, 42, .1, 50)
+    snap(52, 12, 66); [o.n('kit.8', 52 + .5 * i, 42, .08, 30 + 8 * (i % 2 == 0)) for i in range(24)]; o.n('kit.8', 52, 49, 2, 80); o.sfx(52, 'swoosh', .8); [o.sfx(a, 'blip', .8) for a in (55, 57, 59)]; [o.n('muted', a, m(p), .3, 70) for a, p in ((55, 'A4'), (57, 'C5'), (59, 'D5'))]; [o.n('muted', 60.6 + .25 * i, m(p), .2, 72) for i, p in enumerate('D5 C5 A4 G4'.split())]; o.sfx(60.6, 'tick', .8); fill(63, 74)
+    # 64 the tokens: chords and the drums
+    for i, c in enumerate(('Dm', 'G', 'C')): riff(64 + 4 * i, c, 86); ch(64 + 4 * i, c, 64); o.n('pizz', 64 + 4 * i + 3, ms(H[c][1])[1:3], .3, 54)
+    beat(64, 11.5, 98, 90, 50, ride=30); o.n('kit.8', 64, 49, 2, 92); stab(64, 'Dm', 88); o.sfx(64, 'swoosh', .8)
+    for a in (67.2, 68.7, 70.2): stab(a, 'Bb' if a < 70 else 'F', 86, .22); o.sfx(a, 'tick', .9)
+    [o.n('clar', 72 + .5 * i, m(p), .45, 64) for i, p in enumerate('G4 A4 B4 D5 E5 D5'.split())]; o.sfx(74.8, 'rise', .7); [o.n('kit.8', 75 + .125 * i, 38, .1, 44 + 7 * i) for i in range(8)]
+    # 76 the ground holds: three hits · 78 and the tune is back
+    for b, c in ((76, 'Dm'), (76.4, 'Dm'), (76.9, 'G')): stab(b, c, 92, .28); o.n('kit.8', b, 36, .3, 104); o.n('bass', b, m(H[c][0]) + 12, .3, 90)
+    o.n('kit.8', 78, 49, 3, 106); o.n('timp', 78, m('D2') + 12, 2, 84); o.sfx(78, 'chime', .9)
+    for i, c in enumerate(('Dm', 'G')): b = 78 + 4 * i; k = 4 if i == 0 else 2; riff(b, c, 88, k); ch(b, c, 60, at=((0, .5), (1.5, .4))); o.n('str', b, [p + 12 for p in ms(H[c][1])], k - .2, 60)
+    beat(78, 6, 100, 92, 52, ride=36); tune(78, 'vibes flute tenor', 90); tune(82, 'vibes flute tenor', 88, TAIL[:4]); [o.sfx(79.4 + .315 * i, 'token', .4) for i in range(9)]
+    # 84 the next days: the tune, then its mirror as an answer, then both at once
+    for i, c in enumerate(('Dm', 'G', 'C', 'G')): b = 84 + 4 * i; riff(b, c, 88); ch(b, c, 60); o.n('str', b, [p + 12 for p in ms(H[c][1])], 3.8, 52)
+    beat(84, 15, 100, 92, 52, ride=36); o.n('kit.8', 84, 49, 2, 92); o.n('kit.8', 92, 49, 2, 88); tune(84, 'vibes flute', 88); stab(87, 'Dm', 84, .25); tune(88, 'vibes tenor', 86, mir=1, up=0); tune(92, 'vibes flute tenor', 86); tune(92, 'muted', 66, mir=1); tune(96, 'vibes flute', 86, TAIL); tune(96, 'muted tenor', 64, TAIL, mir=1); o.sfx(84.6, 'swoosh', .7); o.sfx(86.6, 'tick', .8); o.sfx(88, 'swoosh', .7); o.sfx(92, 'swoosh', .7); o.sfx(95.6, 'chime', .6); fill(99, 78)
+    # 100 the next cover: the whole band, the tune and the mirror meeting on D
+    for i, c in enumerate(('Dm', 'G')): b = 100 + 4 * i; riff(b, c, 90); ch(b, c, 62); o.n('str', b, [p + 12 for p in ms(H[c][1])], 3.9, 60)
+    beat(100, 8, 102, 94, 54, ride=38); o.n('kit.8', 100, 49, 3, 104); stab(100, 'Dm', 96); stab(102, 'Dm', 92, .25); stab(103, 'F', 90, .25); tune(100, 'vibes flute tenor', 92); tune(100, 'muted', 70, mir=1); tune(104, 'vibes flute tenor', 88, TAIL); tune(104, 'muted', 68, TAIL, mir=1); o.sfx(100.5, 'swoosh', .8)
+    stab(108, 'Dm', 98, .5); o.n('kit.8', 108, 36, .4, 110); o.n('kit.8', 108, 49, 4, 100); o.n('bass', 108, m('D2') + 12, 3.4, 92); ch(108, 'Dm', 58, at=((0, 3.6),)); o.n('str', 108, ms('D4 A4 D5'), 3.6, 54); o.n('vibes', 108, ms('D5 F5 A5 D6'), 3.4, 66); [o.n('harp', 108.1 + .1 * i, p, 2, 50) for i, p in enumerate(ms('D3 A3 D4 F4 A4 C5 E5 A5 D6'))]
+    o.mix({**dict(bass=(.082, 0, .04), ep=(.046, -.28, .18, 5200), vibes=(.060, .18, .30), flute=(.034, -.2, .4), tenor=(.040, .28, .3, 5200), muted=(.040, -.35, .35), brass=(.050, .1, .3, 6500), clar=(.044, -.25, .35), pizz=(.040, .3, .3), harp=(.034, .4, .4), str=(.040, 0, .55, 5600), slow=(.036, 0, .6, 3800), trem=(.040, .1, .55, 4600), cello=(.044, .2, .5, 2600), timp=(.052, .1, .5), glock=(.018, .3, .5), marimba=(.046, .3, .3)), 'kit.8': (.092, 0, .10)}, room=1.1, wet=.20, fade=1.8)
 
 
 if __name__ == '__main__':

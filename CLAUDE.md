@@ -2733,7 +2733,7 @@ Pedidos do dono: "O mapa pode cair" (menos carteiras, desde que melhores) e "Mos
 - Código: `scripts/wallet_inside.js` + `.css` + `.py` (prefixo `nxWi`; `nxWiDbg()` para testes). Mudou a régua: `export_watchlist.py` + build; o quadro da rotação diz O MAPA AGORA PEDE MAIS. **Os saldos só aparecem no ar depois de
   publicado no `main`** (é lá que a vigia roda); sem eles a página fica como antes, com os estilos.
 - Testes: `Bar` no `test_rotation.py`, `StillIn` no `test_watch.py`, `risk-intelligence/wallet-inside.test.cjs`. **Achado antigo:** com a `fisica_bolhas` desligada o build para, a não ser que a `computador_leve` também esteja.
-- **Vídeos (`out/next-week-videos/`):** o 7, `NEXORA-Working-On-It.mp4` (69 s: o que falta anunciar, "We are working on it", sem data), e o 8, `NEXORA-See-Who-Stays.mp4` (67 s: esta atualização; postar só depois de publicada).
+- **Vídeos (`out/next-week-videos/`):** o 7, `NEXORA-Working-On-It.mp4` (69 s: o que falta anunciar, "We are working on it", sem data), e o 8, `NEXORA-See-Who-Stays.mp4` (67 s: esta atualização, publicada em 26/12), e o 9, `NEXORA-The-Inverted-Pyramid.mp4` (56 s: por que o foco foi para o dev e os tokens e agora volta às smart wallets; recortes de revista com as cores do site, sem Natal).
 - [ ] Depois: repetir a medição toda semana (as carteiras escolhidas continuaram ganhando?) e procurar carteiras a partir dos devs limpos.
 
 ### Vídeo "Today's Top 10. Reviewed." (24/12/2026)
