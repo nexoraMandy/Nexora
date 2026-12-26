@@ -3825,22 +3825,23 @@ self.nxCvBench = n => { const S = NXCV, t0 = performance.now(); for (let i = 0; 
 self.nxCvHold = v => { NXCV.hold = v ? 1 : 0; v || (NXCV.dirty = 1, nxCvKick()); };
 self.nxCvSet = (k, v) => { (k in NXCVR ? NXCVR : NXCV)[k] = v; NXCV.dirty = 1; nxCvKick(); return v; };
 /*nx-lg*/
-const NXLG = {by: new Map()};
+const NXLG = {by: new Map(), id: new Map(), last: new Map()};
 function nxLgSrc(t) {
 if (!t || !t.full) return "";
 const q = typeof nxMarket === "object" && nxMarket.quotes[nxMarketKey(t)];
-if (q && "logo" in q) t.lg = q.logo || "";
-if (!t.lg) return "";
+if (q && "logo" in q) NXLG.id.set(t.full, q.logo || "");
+const id = NXLG.id.get(t.full);
+if (!id && (id === "" || typeof nxMarket !== "object" || !nxMarket.attempted)) return "";
 const r = typeof nxV3Rej === "function" ? nxV3Rej(t) : null;
-return r && r.k !== "obs" ? "" : "/api/logo?t=" + t.full + "&v=" + t.lg;
+return r && r.k !== "obs" ? "" : "/api/logo?t=" + t.full + (id ? "&v=" + id : "");
 }
 function nxLgIni(t) { return String(t.sym || "?").replace(/^\$/, "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase() || "?" }
 function nxLgPic(t) {
-const u = nxLgSrc(t);
+const u = nxLgSrc(t), had = NXLG.last.get(t.full) || null;
 if (!u) return null;
 let p = NXLG.by.get(u);
-if (p && !(p.bad && performance.now() - p.bad > 6e4)) return p.ok ? p : null;
-p = {ok: 0, bad: 0, img: new Image(), col: [120, 140, 255], u};
+if (p && !(p.bad && performance.now() - p.bad > Math.min(5, p.n) * 12e3)) return p.ok ? (p !== had && NXLG.last.set(t.full, p), p) : had;
+p = {ok: 0, bad: 0, n: (p ? p.n : 0) + 1, img: new Image(), col: [120, 140, 255], u};
 NXLG.by.set(u, p);
 p.img.decoding = "async";
 p.img.onload = () => {
@@ -3849,7 +3850,7 @@ p.img.decode ? p.img.decode().then(go, go) : go();
 };
 p.img.onerror = () => { p.bad = performance.now(); };
 p.img.src = u;
-return null;
+return had;
 }
 function nxLgCol(p) {
 try {

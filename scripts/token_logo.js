@@ -1,24 +1,29 @@
 /*nx-lg*/
 // THE PICTURE OF EACH TOKEN (26/12/2026, idea 1 of the owner's choice). The project chooses it on DEX Screener; our own server serves it
 // (api/logo.js) and can refuse one (api/_logo_block.json). A rejected token has no picture: it is a red sphere, as always.
-const NXLG = {by: new Map()};
+// What is known of a picture is kept here, by address, never in the token: a token that enters the live list is made from the shape of another one
+// (nxV3Inject), and what was kept in that one came along, empty.
+const NXLG = {by: new Map(), id: new Map(), last: new Map()};
 function nxLgSrc(t) {
   if (!t || !t.full) return "";
   const q = typeof nxMarket === "object" && nxMarket.quotes[nxMarketKey(t)];
-  if (q && "logo" in q) t.lg = q.logo || "";
-  if (!t.lg) return "";
+  if (q && "logo" in q) NXLG.id.set(t.full, q.logo || "");
+  const id = NXLG.id.get(t.full);
+  // a token that entered a moment ago has no quote yet: its picture is asked for by the address, and the quote says later which one it is
+  if (!id && (id === "" || typeof nxMarket !== "object" || !nxMarket.attempted)) return "";
   const r = typeof nxV3Rej === "function" ? nxV3Rej(t) : null;
-  return r && r.k !== "obs" ? "" : "/api/logo?t=" + t.full + "&v=" + t.lg;
+  return r && r.k !== "obs" ? "" : "/api/logo?t=" + t.full + (id ? "&v=" + id : "");
 }
 // two letters for a token without a picture
 function nxLgIni(t) { return String(t.sym || "?").replace(/^\$/, "").replace(/[^\p{L}\p{N}]/gu, "").slice(0, 2).toUpperCase() || "?" }
 // the picture for the canvas: {ok, img, col: the colour of its halo}. Asked for once; a failure is tried again after a minute
 function nxLgPic(t) {
-  const u = nxLgSrc(t);
+  const u = nxLgSrc(t), had = NXLG.last.get(t.full) || null;
   if (!u) return null;
   let p = NXLG.by.get(u);
-  if (p && !(p.bad && performance.now() - p.bad > 6e4)) return p.ok ? p : null;
-  p = {ok: 0, bad: 0, img: new Image(), col: [120, 140, 255], u};
+  // not there yet: asked for again after 12 s, 24 s, 36 s… at most once a minute; meanwhile the one it had, if any, stays
+  if (p && !(p.bad && performance.now() - p.bad > Math.min(5, p.n) * 12e3)) return p.ok ? (p !== had && NXLG.last.set(t.full, p), p) : had;
+  p = {ok: 0, bad: 0, n: (p ? p.n : 0) + 1, img: new Image(), col: [120, 140, 255], u};
   NXLG.by.set(u, p);
   p.img.decoding = "async";
   p.img.onload = () => {
@@ -27,7 +32,7 @@ function nxLgPic(t) {
   };
   p.img.onerror = () => { p.bad = performance.now(); };
   p.img.src = u;
-  return null;
+  return had;
 }
 // the colour of the halo: the mean of the picture, where strong colours count more than greys
 function nxLgCol(p) {

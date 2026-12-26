@@ -7,6 +7,16 @@ const ADDR = /^0x[0-9a-f]{40}$/, MAX = 200 * 1024;
 const known = new Map(tokens.map(t => [String(t.address).toLowerCase(), t.chain]));
 const readState = createStateReader(60000);
 const ids = new Map();                         // token → {id, at}
+// the tokens that just passed the scan queue: they are on the map before the robot of the TOP 10 writes them in its list (26/12/2026, the owner: "os tokens entram primeiro e logo você já coloca a foto")
+const PASSED = 'https://nexorapons.app/api/scan?passed=1';
+let acc = {at: 0, set: new Set()};
+async function accepted(token) {
+  if (Date.now() - acc.at > 20000) {
+    const d = await fetch(PASSED, {headers: {Accept: 'application/json'}, redirect: 'error', signal: AbortSignal.timeout(4000)}).then(r => r.ok ? r.json() : null).catch(() => null);
+    acc = {at: Date.now(), set: d && Array.isArray(d.tokens) ? new Set(d.tokens.map(x => x && x.token).filter(a => ADDR.test(a))) : acc.set};
+  }
+  return acc.set.has(token);
+}
 
 // the network of a token of the site, or null (never a token from outside: this is not an open door to anybody's pictures)
 async function chainOf(token) {
@@ -15,11 +25,12 @@ async function chainOf(token) {
     const d = await readState(file).catch(() => null);
     for (const k of ['list', 'phase2', 'rejected']) if (d && Array.isArray(d[k]) && d[k].some(x => x && x.token === token)) return chain;
   }
-  return null;
+  return await accepted(token) ? 'robinhood' : null;
 }
-async function idOf(token, chain) {
+// want: the picture the quotes speak of. A token without a picture, or with another one, is looked at again after a few seconds, not after ten minutes
+async function idOf(token, chain, want) {
   const hit = ids.get(token);
-  if (hit && Date.now() - hit.at < 600000) return hit.id;
+  if (hit && Date.now() - hit.at < (!hit.id || want && want !== hit.id ? 15000 : 600000)) return hit.id;
   const r = await fetch('https://api.dexscreener.com/tokens/v1/' + chain + '/' + token, {headers: {Accept: 'application/json'}, redirect: 'error', signal: AbortSignal.timeout(5000)});
   if (!r.ok) throw Error('HTTP ' + r.status);
   const pairs = await r.json(), p = (Array.isArray(pairs) ? pairs : []).find(p => p && p.info && String(p.baseToken && p.baseToken.address).toLowerCase() === token && logoId(p.info.imageUrl, token));
@@ -28,9 +39,9 @@ async function idOf(token, chain) {
   ids.set(token, {id, at: Date.now()});
   return id;
 }
-async function picture(token, px, type) {
+async function picture(token, px, type, want) {
   const chain = await chainOf(token);
-  const id = chain && await idOf(token, chain);
+  const id = chain && await idOf(token, chain, want);
   if (!id) return null;
   const r = await fetch(logoUrl(id, px, type), {headers: {Accept: 'image/' + type}, redirect: 'error', signal: AbortSignal.timeout(6000)});
   if (r.status === 404) return null;
@@ -45,10 +56,11 @@ module.exports = async (req, res) => {
   const q = req.query || {}, token = String(q.t || '').toLowerCase();
   if (!ADDR.test(token) || Object.keys(q).some(k => !['t', 'v', '_vercel_share'].includes(k)) || q.v && !ID.test(String(q.v))) return res.status(400).json({error: 'bad_request'});
   try {
-    const p = await picture(token, 256, 'webp');
+    const p = await picture(token, 256, 'webp', q.v && String(q.v));
     if (!p) {
-      res.setHeader('Cache-Control', 'public, max-age=600');
-      res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=3600');
+      // a token enters first and its picture comes right after: "no picture" is never kept for long
+      res.setHeader('Cache-Control', 'public, max-age=10');
+      res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=20');
       return res.status(404).json({error: 'no_picture'});
     }
     const keep = q.v === p.id;                 // an address with an old id shows the new picture, and is not kept

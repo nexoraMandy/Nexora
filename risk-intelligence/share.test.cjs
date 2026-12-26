@@ -40,6 +40,17 @@ test('what is not on the site has no picture, no chart and no card', async () =>
     assert.ok(!w.asked.some(u => /dexscreener|geckoterminal/.test(u)), 'nobody was asked about a token from outside');
   } finally { w.back(); }
 });
+test('a token that just passed the scan has its picture at once, and "no picture" is never kept for long', async () => {
+  const pair = img => ({chainId: 'robinhood', baseToken: {address: TOK, symbol: 'NEW'}, info: img ? {imageUrl: 'https://cdn.dexscreener.com/cms/images/' + img + '?width=64'} : {}});
+  let img = null, passed = [], t = Date.now(); const w = world([]), was = global.fetch, now = Date.now; Date.now = () => t;
+  global.fetch = async u => /passed=1/.test(u) ? answer({tokens: passed}) : /dexscreener\.com\/tokens/.test(u) ? answer([pair(img)]) : /cms\/images/.test(u) ? {ok: true, status: 200, headers: new Map([['content-type', 'image/webp']]), arrayBuffer: async () => new Uint8Array([1, 2, 3]).buffer} : was(u);
+  try {
+    let r = await call('../api/logo.js', {t: TOK}); assert.equal(r.code, 404); assert.match(r.h['Vercel-CDN-Cache-Control'], /s-maxage=20$/); assert.match(r.h['Cache-Control'], /max-age=10$/);
+    passed = [{token: TOK}]; t += 21000; r = await call('../api/logo.js', {t: TOK}); assert.equal(r.code, 404, 'on the map, and the project has no picture yet');
+    img = 'AbCdEf123'; t += 16000; r = await call('../api/logo.js', {t: TOK}); assert.equal(r.code, 200, 'the picture came');
+    img = 'Other98765'; t += 16000; r = await call('../api/logo.js', {t: TOK, v: 'Other98765'}); assert.equal(r.code, 200); assert.match(r.h['Cache-Control'], /max-age=604800/, 'the new picture, not the old one');
+  } finally { Date.now = now; global.fetch = was; w.back(); }
+});
 test('a wrong request is refused', async () => {
   for (const q of [{t: 'x'}, {}, {t: TOK, url: 'https://evil.example'}]) { assert.equal((await call('../api/logo.js', q)).code, 400); assert.equal((await call('../api/chart.js', q)).code, 400); }
   for (const q of [{k: 'x', a: TOK}, {k: 't', a: '0x1'}, {k: 't', a: TOK, d: '<svg>'}, {k: 't', a: TOK, u: '1'}]) assert.equal((await call('../api/card.js', q)).code, 400);
