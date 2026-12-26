@@ -31,11 +31,13 @@
   #app { padding-top: calc(var(--nxat) + 10px); padding-bottom: calc(var(--nxab) + 34px); }
   html .tbar { flex-wrap: nowrap; gap: 10px; padding: 12px 14px 10px; } .tbar > div:first-child { min-width: 0; } html .tbar h2 { font-size: 25px; letter-spacing: .14em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } html .tbar .sub, html .tbar .live:not([data-nx-live]) { display: none; }
   html .tbar .r { flex-wrap: nowrap; gap: 8px; } html .tbar .back { min-height: 38px; } .tbar .demo { white-space: nowrap; font-size: 10px; }
+  html[lang^="pt"]:not(.nxap-d) .tbar h2 { font-size: clamp(17px, 5.5vw, 22px); letter-spacing: .06em; } #secs .sh .demo { flex: none; white-space: nowrap; }
   .nxap-d .tbar { flex-direction: row-reverse; justify-content: flex-end; } .nxap-d .tbar .r { margin: 0; } .nxap-d .tbar .demo { display: none; }
   #nxwib > * { flex: none; white-space: nowrap; } #nxwib > .nx-wi-ch { flex: 1 1 auto; } #nxwib .nx-wi-d { flex-wrap: nowrap; }
   #ttl[data-s] { font-size: 0; } #ttl[data-s]::after { content: attr(data-s); font-size: 25px; letter-spacing: .08em; }
   html #nxwib { flex-wrap: nowrap; min-height: 0; padding: 8px 12px; overflow-x: auto; scrollbar-width: none; } #nxwib::-webkit-scrollbar { display: none; }
   html #nxwib .nx-wi-ch { display: flex; flex-wrap: nowrap; gap: 6px; width: 100%; } #nxwib .nx-wi-ch button { flex: 1 1 0; justify-content: center; min-height: 38px; padding: 0 8px; border-radius: 8px; } #nxwib .nx-wi-ch small { display: none; } #nxwib b:has(+ .nx-wi-ch) { display: none; }
+  @media (max-width: 380px) { html #nxwib .nx-wi-ch button { flex: 1 1 auto; gap: 5px; padding: 0 5px; font-size: 13px; letter-spacing: .02em; } }
   html .gwrap .fig:has(#g) { height: var(--nxaph); aspect-ratio: auto; } html .gwrap .fig #g[data-v] { height: 100%; }
   html:not(.nxap-d) #side { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; } html:not(.nxap-d) #side > :not(.kv) { grid-column: 1 / -1; } html:not(.nxap-d) #side .kv { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 5px; padding: 10px 0; } html:not(.nxap-d) #side .kv > :last-child { text-align: left; }
   .legend span { white-space: normal; }

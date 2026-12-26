@@ -67,14 +67,14 @@ function nxLkPlace(snap) {
     });
     // too many for the frame: all of them a little smaller
     let area = 0; for (const a of A) area += Math.PI * (a.r + 7) * (a.r + 7) + a.lh * 40;
-    const f = Math.min(1, Math.sqrt(.74 * W * H / area)); if (f < 1) for (const a of A) a.r *= f;
+    const f = Math.min(1, Math.sqrt((slim && v === "tokens" ? .6 : .74) * W * H / area)); if (f < 1) for (const a of A) a.r *= f;
     const cx = W / 2, cy = H / 2 - (slim ? 4 : 8), gap = slim ? 7 : 11;
     if (v === "tokens") {
       const m1 = Math.min(9, n - 1), m2 = n - 1 - m1;
       A.forEach((a, i) => {
         if (!i) { a.x = cx; a.y = cy; return; }
-        if (i <= m1) { const t = -1.2 + (i - 1) / m1 * 6.2832; a.x = cx + Math.cos(t) * W * .2; a.y = cy + Math.sin(t) * H * .215; return; }
-        const j = i - 1 - m1, o = j % 2, t = j / m2 * 6.2832 + .3; a.x = cx + Math.cos(t) * W * (o ? .42 : .335); a.y = cy + Math.sin(t) * H * (o ? .4 : .345);
+        if (i <= m1) { const t = -1.2 + (i - 1) / m1 * 6.2832; a.x = cx + Math.cos(t) * W * (slim ? .245 : .2); a.y = cy + Math.sin(t) * H * (slim ? .25 : .215); return; }
+        const j = i - 1 - m1, o = j % 2, t = j / m2 * 6.2832 + .3; a.x = cx + Math.cos(t) * W * (o ? .42 : slim ? .37 : .335); a.y = cy + Math.sin(t) * H * (o ? slim ? .43 : .4 : slim ? .385 : .345);
       });
     } else {
       // the first in the middle, four around it, five further out, and the rest like the seeds of a sunflower, outwards by score
