@@ -72,6 +72,8 @@ def apply(html: str) -> str:
     once('f.style.height = H + "px"; f.classList.add("nxgs");', 'f.style.height = "calc(var(--nxaph) + " + h + "px)"; f.classList.add("nxgs");')
     if 'function nxrtQ(sel) {' in html:
         once('function nxrtQ(sel) {', 'function nxrtQ(sel) {\nconst ap = nxApFor(sel); if (ap) return ap;')
+    # o toque na aba RÁDIO abre as estações; o toque "fora" que fecha o menu não pode ser esse mesmo toque
+    once('!m.hidden&&!ev.target.closest("#nxrm,#nxradio .nxr-n")&&nxRMenu(!1)', '!m.hidden&&!ev.target.closest("#nxrm,#nxradio .nxr-n,#nxab")&&nxRMenu(!1)')
     return html
 
 
