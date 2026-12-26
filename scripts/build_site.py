@@ -343,10 +343,13 @@ import audio_wake
 if features.on('audio_volta'): s=audio_wake.apply(s)  # o som volta depois de sair do site (o iPhone deixava o som "interrupted")
 import perf_pc
 if features.on('computador_leve'): s=perf_pc.apply(s)  # telas de carregamento escondidas e animações infinitas a ~15 qps (21/12/2026)
+if features.on('mapa_canvas') and not features.on('identidade_wallets'): s=map_canvas.apply_late(s)  # o mapa em movimento segue a taxa da tela, também no celular (26/12/2026)
 import analytics
 if features.on('analytics'): s=analytics.apply(s)  # Vercel Web Analytics: visitas e pessoas diferentes (20/12/2026)
 import fresh
 if features.on('pagina_nova'): s=fresh.apply(s)  # a aba aberta antes de uma publicação percebe e se atualiza (24/12/2026)
+import diag
+if features.on('diagnostico'): s=diag.apply(s)  # ?diag no endereço: painel que mede o aparelho de quem abre e monta um relatório (26/12/2026)
 if v3_meta and v3_meta.get('mf'): s=mandy_files.head(s)  # quem chega por /mandyfiles não vê o logo do site antes
 import paths
 s=paths.apply(s)  # /assets/… a partir da raiz: o site também abre em /mandyfiles e /mandyfiles/001 (24/12/2026)

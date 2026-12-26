@@ -98,6 +98,10 @@ FEATURES = {
     # pintado num canvas, com as bolhas e os nomes desenhados uma vez e só o que está à vista copiado em cada quadro; o SVG fica
     # invisível recebendo o mouse (scripts/map_canvas.py). Desligada, volta o SVG pintando, como antes.
     'mapa_canvas': True,
+    # 26/12/2026, o dono, depois do mapa no canvas: "Ainda trava". Com ?diag no endereço, um painel mede no aparelho de quem
+    # abre os quadros por segundo em cada situação, as travadas, o custo do mapa, a placa de vídeo e os erros, e monta um
+    # relatório para colar no chat (scripts/diag.py). Sem o ?diag nada roda. Desligada, o código sai da página.
+    'diagnostico': True,
 }
 
 NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fm_visuais': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'caso_008': 'mandy_files', 'abertura_files': 'mandy_files', 'top10_vivo': 'carteiras_v3', 'rotacao_carteiras': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real', 'mapa_canvas': 'bolhas_novas', 'fisica_bolhas': 'bolhas_novas'}

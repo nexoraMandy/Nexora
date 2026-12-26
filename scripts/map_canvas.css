@@ -1,21 +1,28 @@
 /* nx-cv: the bubble map of the page painted on a canvas (scripts/map_canvas.js). The SVG stays for the mouse, unpainted. */
 #nxcv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; display: none; }
 .fig.nxcv #nxcv { display: block; }
-/* the bubbles of the SVG are not painted, but they still feel the mouse (their pointer-events is "all", set in the script) */
-.fig.nxcv #g .node { visibility: hidden; }
+/* the bubbles of the SVG are not painted, but they still feel the mouse. (Said here, once: written on each bubble by the
+   script, every change of view made the browser work out the style of each bubble and of everything inside it.) */
+.fig.nxcv #g .node { visibility: hidden; pointer-events: all; }
 /* ...and nothing in them moves or fades by itself any more (the site grew and recoloured the body under the mouse over .25 s:
    on a drawing that nobody sees, that was style and layout work at every frame of every hover) */
 .fig.nxcv #g .node .body, .fig.nxcv #g .node .ring1 { transition: none !important; transform: none !important; stroke: none !important; stroke-width: 0 !important; }
 /* while the map is being dragged (and while it slides on after the drag) the bubbles do not answer the mouse: no card and
-   no highlight flashing under a drag */
-.fig.nxcv #g.nxdrag .node, .fig.nxcv #g.nxglide .node { pointer-events: none !important; }
+   no highlight flashing under a drag. A sheet over them takes the mouse (one element changes; switching the bubbles off
+   one by one was the style of 2,000 elements at the start and at the end of every drag) */
+#nxsh { pointer-events: none; }
+.fig.nxcv #g.nxdrag #nxsh, .fig.nxcv #g.nxglide #nxsh { pointer-events: all; }
+/* ...and the closed hand of a drag is the sheet's cursor. On the map itself the cursor stays the open hand: a cursor is
+   inherited, and changing it there made the browser work out the style of the whole drawing (2,600 elements) at the first
+   step of every drag and again when it ended */
+.fig.nxcv #g.nxpan.nxdrag { cursor: grab; }
+.fig.nxcv #g.nxdrag #nxsh { cursor: grabbing; }
 /* a click on a bubble used to give the focus to the bubble (no outline); a bubble that is not painted cannot take it, so
    it goes to the map itself: no frame around the whole map for that (the keyboard's focus ring stays) */
 .fig.nxcv #g:focus:not(:focus-visible) { outline: 0; }
 /* narrow screens, one wallet or one token open: the buttons get a strip of their own under the drawing (nxCvStrip sets the
-   height of the frame and --nxgs, the height of the strip) */
+   height of the frame and of the drawing) */
 .fig.nxcv.nxgs { aspect-ratio: auto; }
-.fig.nxcv.nxgs #g { height: calc(100% - var(--nxgs, 0px)); }
 /* what the SVG only had for the eyes is not laid out any more: texts, rings, arcs, lines, labels */
 .fig.nxcv #g text, .fig.nxcv #g .sel, .fig.nxcv #g .spin, .fig.nxcv #g .ring1, .fig.nxcv #g .spin + circle,
 .fig.nxcv #edges, .fig.nxcv #elabs, .fig.nxcv #nxrg, .fig.nxcv #nxhov { display: none !important; }
