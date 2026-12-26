@@ -1,0 +1,13 @@
+@media (prefers-reduced-motion: no-preference) {
+  .nxin-w .sb { opacity: 0; }
+  .nxin .sb { animation: nxinUp .45s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .nxin .nxrd-k { animation: nxinUp .5s cubic-bezier(.2, .7, .2, 1) backwards; } .nxin .nxrd-k:nth-child(1) { animation-delay: .12s; } .nxin .nxrd-k:nth-child(2) { animation-delay: .21s; } .nxin .nxrd-k:nth-child(3) { animation-delay: .3s; }
+  .nxin .nxrd-l { animation: nxinWipe .75s .3s cubic-bezier(.4, 0, .2, 1) backwards; }
+  .nxin :is(.nxrd-t tr, .nxfd li):nth-child(-n+8) { animation: nxinUp .42s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .nxin :is(.nxrd-t tr, .nxfd li):nth-child(1) { animation-delay: .2s; } .nxin :is(.nxrd-t tr, .nxfd li):nth-child(2) { animation-delay: .25s; } .nxin :is(.nxrd-t tr, .nxfd li):nth-child(3) { animation-delay: .3s; } .nxin :is(.nxrd-t tr, .nxfd li):nth-child(4) { animation-delay: .35s; } .nxin :is(.nxrd-t tr, .nxfd li):nth-child(5) { animation-delay: .4s; } .nxin :is(.nxrd-t tr, .nxfd li):nth-child(6) { animation-delay: .45s; } .nxin :is(.nxrd-t tr, .nxfd li):nth-child(7) { animation-delay: .5s; } .nxin :is(.nxrd-t tr, .nxfd li):nth-child(8) { animation-delay: .55s; }
+  #side.nxin .kv { animation: nxinUp .4s cubic-bezier(.2, .7, .2, 1) backwards; } #side.nxin .kv:nth-child(3n+1) { animation-delay: .06s; } #side.nxin .kv:nth-child(3n+2) { animation-delay: .13s; } #side.nxin .kv:nth-child(3n) { animation-delay: .2s; }
+  .nxin-go #crt .tv { animation: nxinTv .5s cubic-bezier(.2, .7, .2, 1) backwards; } .nxin-go #crt .tv:nth-child(2) { animation-delay: .09s; } .nxin-go #crt .tv:nth-child(3) { animation-delay: .18s; } .nxin-go #crt .tv:nth-child(4) { animation-delay: .27s; } .nxin-go #crt .tv:nth-child(5) { animation-delay: .36s; }
+}
+@keyframes nxinUp { from { opacity: 0; transform: translateY(14px); } }
+@keyframes nxinTv { from { opacity: 0; } }
+@keyframes nxinWipe { from { clip-path: inset(-8px 100% -8px 0); } to { clip-path: inset(-8px -8px -8px 0); } }
