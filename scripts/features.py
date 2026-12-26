@@ -117,9 +117,10 @@ FEATURES = {
     'grafico_preco': True,    # 5: MAPA | PREÇO na ficha do token, com as compras e vendas das carteiras do mapa (price_chart.py, api/chart.js)
     'atividade_resumida': True,  # 7: a atividade ao vivo em uma linha por carteira e token (feed_short.py)
     'entrada_secoes': True,   # 10: cada parte da página entra em sequência, uma vez, e os números contam até o valor (enter.py)
+    'link_cartao': True,      # 9: compartilhar um token ou uma carteira com a imagem dele no link (share_link.py, api/share.js, api/card.js)
 }
 
-NEEDS = {'logos_tokens': 'carteiras_v3', 'mapa_podio': 'mapa_canvas', 'radar_novo': 'carteiras_v3', 'celular_app': 'mapa_podio', 'grafico_preco': 'carteiras_v3', 'atividade_resumida': 'carteiras_v3', 'entrada_secoes': 'carteiras_v3', 'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fm_visuais': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'caso_008': 'mandy_files', 'abertura_files': 'mandy_files', 'top10_vivo': 'carteiras_v3', 'rotacao_carteiras': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real', 'mapa_canvas': 'bolhas_novas', 'fisica_bolhas': 'bolhas_novas'}
+NEEDS = {'logos_tokens': 'carteiras_v3', 'mapa_podio': 'mapa_canvas', 'radar_novo': 'carteiras_v3', 'celular_app': 'mapa_podio', 'grafico_preco': 'carteiras_v3', 'atividade_resumida': 'carteiras_v3', 'entrada_secoes': 'carteiras_v3', 'link_cartao': 'carteiras_v3', 'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fm_visuais': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'caso_008': 'mandy_files', 'abertura_files': 'mandy_files', 'top10_vivo': 'carteiras_v3', 'rotacao_carteiras': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real', 'mapa_canvas': 'bolhas_novas', 'fisica_bolhas': 'bolhas_novas'}
 # 'bolhas_vidro' troca a mesma parte que a 'bolhas_novas': só funciona com a 'bolhas_novas' desligada (o build avisa).
 
 _OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}

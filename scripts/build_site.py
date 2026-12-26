@@ -200,6 +200,11 @@ if os.path.abspath(OUT) == os.path.join(project_root, 'index.html'):
                   [{'chain': token['chain'], 'address': token['full'], **({'pool': token['pool']} if token.get('pool') else {})} for token in te
                    if research and token['chain'] in ('robinhood','base')], market_file, indent=2)
         market_file.write('\n')
+    if v3_meta:        # o que o cartão de compartilhar diz de cada carteira do mapa (api/_share.cjs, 26/12/2026)
+        with open(os.path.join(project_root, 'api', '_share_wallets.json'), 'w') as share_file:
+            json.dump({'scoresAt': v3_meta['scoresAt'], 'styles': list(v3_meta['styles']),
+                       'list': [[w['full'], w['s'], w['net'], w.get('hd'), w['closed'], w['wr'], w['rpnl']] for w in ee]}, share_file, separators=(',', ':'))
+            share_file.write('\n')
 J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
 def jsobj(d): return '{'+','.join(f'{k}:{J(v)}' for k,v in d.items())+'}'
 ee_js='['+','.join(jsobj(e) for e in ee)+']'
@@ -322,7 +327,7 @@ if v3_meta and features.on('carteiras_por_dentro'): s=wallet_inside.apply(s)  # 
 import map_canvas
 # o mapa de bolhas pintado num canvas: bolhas e nomes desenhados uma vez, só o que está à vista em cada quadro (26/12/2026)
 if features.on('mapa_canvas') and not features.on('identidade_wallets'): s=map_canvas.apply(s)
-import token_logo, map_look, radar_new, look_new, app_phone, price_chart, feed_short, enter
+import token_logo, map_look, radar_new, look_new, app_phone, price_chart, feed_short, enter, share_link
 if v3_meta and features.on('logos_tokens'): s=token_logo.apply(s)  # o logo de cada token (26/12/2026)
 if v3_meta and features.on('mapa_canvas') and not features.on('identidade_wallets') and (features.on('logos_tokens') or features.on('mapa_podio')):
     s=map_look.apply(s,features.on('logos_tokens'),features.on('mapa_podio'))  # logos nas bolhas e o pódio do TOP WALLETS (26/12/2026)
@@ -353,6 +358,7 @@ if features.on('audio_volta'): s=audio_wake.apply(s)  # o som volta depois de sa
 if features.on('visual_novo'): s=look_new.apply(s)  # a Mandy acesa e calada, o topo limpo, as TVs com o resultado grande (26/12/2026)
 if v3_meta and features.on('celular_app') and features.on('visual_novo'): s=app_phone.apply(s)  # o celular como aplicativo (26/12/2026)
 if v3_meta and features.on('entrada_secoes'): s=enter.apply(s)  # as partes da página entram em sequência, uma vez (26/12/2026)
+if v3_meta and features.on('link_cartao'): s=share_link.apply(s)  # compartilhar um token ou uma carteira, com a imagem dele (26/12/2026)
 import perf_pc
 if features.on('computador_leve'): s=perf_pc.apply(s)  # telas de carregamento escondidas e animações infinitas a ~15 qps (21/12/2026)
 if features.on('mapa_canvas') and not features.on('identidade_wallets'): s=map_canvas.apply_late(s)  # o mapa em movimento segue a taxa da tela, também no celular (26/12/2026)
