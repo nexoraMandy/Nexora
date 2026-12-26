@@ -108,9 +108,13 @@ FEATURES = {
     # abre os quadros por segundo em cada situação, as travadas, o custo do mapa, a placa de vídeo e os erros, e monta um
     # relatório para colar no chat (scripts/diag.py). Sem o ?diag nada roda. Desligada, o código sai da página.
     'diagnostico': True,
+    # 26/12/2026, o dono escolheu as dez ideias de visual ("Quero as ideias 1, 2, 3, 4, 5, 6, 7, 8, 9 e 10"), cada uma com a sua chave:
+    'logos_tokens': True,     # 1: o logo de cada token dentro da bolha e nas listas (token_logo.py, map_look.py, api/logo.js)
+    'mapa_podio': True,       # 3: TOP WALLETS com as melhores notas no meio, as dez primeiras numeradas, e a bolha que pulsa na compra (map_look.py)
+    'radar_novo': True,       # 2 e 8: os três primeiros tokens em cartões e o resto em linhas; a tabela do TOP TOKENS que cabe na tela (radar_new.py)
 }
 
-NEEDS = {'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fm_visuais': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'caso_008': 'mandy_files', 'abertura_files': 'mandy_files', 'top10_vivo': 'carteiras_v3', 'rotacao_carteiras': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real', 'mapa_canvas': 'bolhas_novas', 'fisica_bolhas': 'bolhas_novas'}
+NEEDS = {'logos_tokens': 'carteiras_v3', 'mapa_podio': 'mapa_canvas', 'radar_novo': 'carteiras_v3', 'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fm_visuais': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'caso_008': 'mandy_files', 'abertura_files': 'mandy_files', 'top10_vivo': 'carteiras_v3', 'rotacao_carteiras': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real', 'mapa_canvas': 'bolhas_novas', 'fisica_bolhas': 'bolhas_novas'}
 # 'bolhas_vidro' troca a mesma parte que a 'bolhas_novas': só funciona com a 'bolhas_novas' desligada (o build avisa).
 
 _OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}
