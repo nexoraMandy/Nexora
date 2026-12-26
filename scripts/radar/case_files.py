@@ -46,12 +46,15 @@ DEAD = '0x000000000000000000000000000000000000dead'
 # folders by itself. A closed case (no next) stays on the desk for 3 days and then goes to ARQUIVADOS (owner's rule, 24/12/2026); shut = when
 # it was closed (UTC, like up), for a case that came out open; filed = already in the archive
 # free = opens for everybody; the others ask for the premium balance (owner's rule, 23/12/2026: some files are free, most are not)
+# 26/12/2026, the owner: "fechando 2 casos [por vídeo] (pesquisar o caso, fechar, depois postar no site os casos fechados)": 001 + 005 and 003 + 004 closed with the
+# last reading of case_shut.py (days: 11 = the whole life of the farm, so that no launch falls out of the window of the last reading). SHUT = the hour they were closed on the official site
+SHUT, END = '2026-12-26T05:12Z', 'cases-close-2026-12-26.json'
 CASES = [
-    {'id': '001', 'kind': 'hub', 'wallet': '0xe0e22a70c23260421ff87c931fd6258b909eb81b', 'days': 8, 'day': '2026-12-22', 'next': 1},
+    {'id': '001', 'kind': 'hub', 'wallet': '0xe0e22a70c23260421ff87c931fd6258b909eb81b', 'days': 11, 'day': '2026-12-22', 'shut': SHUT, 'end': END},
     {'id': '002', 'kind': 'clones', 'token': '0xe49dd7c4bfbcc0a76290fed98b1dc3ca36997ec4', 'symbol': 'NODAL', 'hours': 4, 'day': '2026-12-22', 'free': 1, 'filed': 1},
-    {'id': '003', 'kind': 'serial', 'wallet': '0xdf2237114d595e0bf4d35cbcdebcdf43c55c4669', 'day': '2026-12-22', 'next': 1},
-    {'id': '004', 'kind': 'spread', 'token': '0x42e4c3f264f6c75c07df2e0cc816eb4feeb69da1', 'day': '2026-12-22', 'next': 1},
-    {'id': '005', 'kind': 'second', 'wallet': '0xfa02d07b17e9e6fea8bf116d27645f76b4a412dd', 'of': '001', 'days': 8, 'day': '2026-12-22', 'next': 1},
+    {'id': '003', 'kind': 'serial', 'wallet': '0xdf2237114d595e0bf4d35cbcdebcdf43c55c4669', 'day': '2026-12-22', 'shut': SHUT, 'end': END},
+    {'id': '004', 'kind': 'spread', 'token': '0x42e4c3f264f6c75c07df2e0cc816eb4feeb69da1', 'day': '2026-12-22', 'shut': SHUT, 'end': END},
+    {'id': '005', 'kind': 'second', 'wallet': '0xfa02d07b17e9e6fea8bf116d27645f76b4a412dd', 'of': '001', 'days': 11, 'day': '2026-12-22', 'shut': SHUT, 'end': END},
     {'id': '006', 'kind': 'wheel', 'token': '0x656532550a4dd078572aa1923147d8b85576bf6b', 'pool': '0x6a339a8e84576f66960fad7cd223d94b74b47aace948fb9831c7a2219697ce5c', 'from': 143861718, 'day': '2026-12-23', 'filed': 1},
     {'id': '007', 'kind': 'burn', 'token': '0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6', 'day': '2026-12-23', 'free': 1, 'filed': 1},
     {'id': '009', 'kind': 'suitcase', 'wallet': '0x015810204645a126c9a928c61d3384d6efe6d22b', 'born': 68896818, 'bornTs': 1796969739, 'sizes': [7.513421, 3.248413, 3.513421, 3.211342], 'aside': 2.511342, 'show': 42, 'day': '2026-12-24', 'up': '2026-12-24T13:07Z', 'next': 1},
@@ -59,7 +62,8 @@ CASES = [
     {'id': '011', 'kind': 'twins', 'token': '0x42e4c3f264f6c75c07df2e0cc816eb4feeb69da1', 'names': ['SHAREHOLDER', 'TENEV', 'PONTE'], 'alive': 10_000, 'day': '2026-12-24', 'up': '2026-12-24T13:07Z', 'free': 1},
     # post = the public post the names of that night came from, and when it went out (UTC): it names no token
     {'id': '012', 'kind': 'bread', 'wallet': '0xea1a19ed166097b3574a68f363292ef006700c90', 'token': '0x402c2a9d5a97b89381c5159006113735c9b7e9b3', 'post': ['https://x.com/vladtenev/status/2136160980409459071', 1798135440], 'show': 42,
-     'day': '2026-12-24', 'up': '2026-12-24T20:58Z', 'next': 1, 'look': 'parichka-holders-2026-12-24.json'},      # look = the study of the holders (data/research/)
+     'day': '2026-12-24', 'up': '2026-12-24T20:58Z', 'shut': '2026-12-26T02:55Z', 'look': 'parichka-holders-2026-12-24.json', 'end': 'parichka-close-2026-12-26.json'},
+     # look = the study of the holders (data/research/); end = the reading that closed the case (case_close.py), 26/12/2026, the owner: "feche o caso"
 ]
 
 
@@ -393,6 +397,9 @@ def run(only):
             v.pop('look', None)
             if meta[k].get('look'):
                 v['look'] = case_more.look(meta[k]['look'])
+            v.pop('end', None)
+            if meta[k].get('end'):
+                v['end'] = case_more.end(meta[k]['end'], k)
         days = [d for v in old.values() for d in [v['day'], *(x['d'] for x in v['log'])]]
         OUT.write_text(json.dumps({'version': 1, 'chain': C, 'day': max(days), 'cases': [old[k] for k in sorted(old)]}, ensure_ascii=False, separators=(',', ':')) + '\n')
 
