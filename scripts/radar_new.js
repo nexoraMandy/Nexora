@@ -24,6 +24,9 @@ function nxRdSub(t, net = 1) {
     : cat ? `<i class="${cat}">${nxV3T(...{GRADUATED: ["graduated", "graduou"], NEW: ["just launched", "recém-lançado"], SUPPORT: ["at support", "no suporte"], VOLUME: ["high volume", "volume alto"]}[cat])}</i>` : "";
   return `<small>${[_(nxV3Age(t.born)), net ? t.chain === "base" ? "Base" : "Robinhood" : "", say].filter(Boolean).join(" · ")}</small>`;
 }
+// the volume of the day beside the value (the owner, 26/12/2026: "não aparece volume naquela lista… é importante mostrar o volume do token também"):
+// a column of its own where there is room, under the value where there is not (on a phone: value, change of the day and volume, one under the other)
+function nxRdVol(t) { const none = nxV3VolLevel(t) === 0; return none ? `<i class="q">${nxV3T("no volume", "sem volume")}</i>` : nxV3Usd(t.vol24); }
 function nxRdLogo(t, cls) { return typeof nxLgImg === "function" ? nxLgImg(t, cls) : ""; }
 function nxRdDev(t) {
   if (typeof nxDvOk !== "function" || !nxDvOk(t)) return "";
@@ -39,18 +42,18 @@ function nxRdCard(t, i) {
   return `<article class="nxrd-k k${i + 1}" data-hl="${t.id}">
     <button class="nxrd-h" data-open="t:${t.id}" data-nav type="button">${nxRdLogo(t, i ? "" : "g")}<span><strong>${_(t.sym)}</strong>${nxRdSub(t)}</span><em>#${i + 1}</em></button>
     ${nxRdLine(t, 260, 56, 1)}
-    <dl><div><dt>24H</dt><dd>${nxRdChg(t)}</dd></div><div><dt>${nxV3T("VALUE", "VALOR")}</dt><dd>${nxV3Usd(nxV3Value(t))}</dd></div><div><dt>${nxV3T("LIQUIDITY", "LIQUIDEZ")}</dt><dd>${nxV3Usd(t.liq || null)}</dd></div></dl>
+    <dl><div><dt>24H</dt><dd>${nxRdChg(t)}</dd></div><div><dt>${nxV3T("VALUE", "VALOR")}</dt><dd>${nxV3Usd(nxV3Value(t))}</dd></div><div><dt>${nxV3T("LIQUIDITY", "LIQUIDEZ")}</dt><dd>${nxV3Usd(t.liq || null)}</dd></div><div><dt>${nxV3T("VOLUME 24H", "VOLUME 24H")}</dt><dd>${nxRdVol(t)}</dd></div></dl>
     <div class="nxrd-a"><button class="nxrd-b p" data-open="t:${t.id}" data-nav type="button">${nxV3T("OPEN MAP", "ABRIR MAPA")}</button>${nxRdDev(t)}${nxRdBuy(t)}</div>
     <footer>${nxV3Links(t)}<span>${t.e.length ? `${t.e.length} ${t.e.length === 1 ? nxV3T("wallet", "carteira") : nxV3T("wallets", "carteiras")}${wi ? " ·" + wi : ""}` : ""}</span></footer></article>`;
 }
 // lines from..to of the list; cut = the line that says where the TOP 10 ends
 function nxRdRows(list, from, cut) {
   const acc = new Set(nxV3P2List().map(x => x.token)), T = nxV3T, cols = 9;
-  return `<div class="nxrd-w"><table class="nxrd-t"><thead><tr><th>#</th><th>TOKEN</th><th class="cv">${T("LAST 24 HOURS", "ÚLTIMAS 24 HORAS")}</th><th class="n">24H</th><th class="n">${T("VALUE", "VALOR")}</th><th class="n l">${T("LIQUIDITY", "LIQUIDEZ")}</th><th class="n v">${T("VOLUME 24H", "VOLUME 24H")}</th><th class="n w">${T("WALLETS", "CARTEIRAS")}</th><th class="a"><span class="sr">${T("ACTIONS", "AÇÕES")}</span></th></tr></thead><tbody>${list.slice(from).map((t, k) => {
+  return `<div class="nxrd-w"><table class="nxrd-t"><thead><tr><th>#</th><th>TOKEN</th><th class="cv">${T("LAST 24 HOURS", "ÚLTIMAS 24 HORAS")}</th><th class="n">24H</th><th class="n">${T("VALUE", "VALOR")}<small class="vo"><i class="ph">24h · </i>volume</small></th><th class="n l">${T("LIQUIDITY", "LIQUIDEZ")}</th><th class="n v">${T("VOLUME 24H", "VOLUME 24H")}</th><th class="n w">${T("WALLETS", "CARTEIRAS")}</th><th class="a"><span class="sr">${T("ACTIONS", "AÇÕES")}</span></th></tr></thead><tbody>${list.slice(from).map((t, k) => {
     const i = from + k;
     return `${cut && i === 10 ? `<tr class="nxrd-x"><td colspan="${cols}">${T("OUTSIDE THE TOP 10 · clean too: they move up when they gain strength or when one of the ten leaves", "FORA DO TOP 10 · limpos também: sobem quando ganham força ou quando um dos dez sai")}</td></tr>` : ""}<tr data-open="t:${t.id}" data-hl="${t.id}" data-nav tabindex="0"><td class="i">${i + 1}</td>
       <td class="s"><span>${nxRdLogo(t, i < 10 ? "g" : "")}<span><strong>${_(t.sym)}${acc.has(t.full) ? ` <span class="nx-v3-p2k">${T("PHASE 2", "FASE 2")}</span>` : ""}</strong>${nxRdSub(t)}</span></span></td>
-      <td class="cv">${nxRdLine(t, 90, 30)}</td><td class="n">${nxRdChg(t)}</td><td class="n">${nxV3Usd(nxV3Value(t))}</td><td class="n l">${nxV3Usd(t.liq || null)}</td><td class="n v">${nxV3Vol(t)}</td>
+      <td class="cv">${nxRdLine(t, 90, 30)}</td><td class="n">${nxRdChg(t)}</td><td class="n p">${nxV3Usd(nxV3Value(t))}<span class="ph">${nxRdChg(t)}</span><small class="vo">vol ${nxRdVol(t)}</small></td><td class="n l">${nxV3Usd(t.liq || null)}</td><td class="n v">${nxRdVol(t)}</td>
       <td class="n w">${t.e.length || "—"}${typeof nxWiToken === "function" && nxWiToken(t).i ? `<small class="in">${nxWiWords(nxWiToken(t))}</small>` : ""}</td>
       <td class="a"><span><button class="nxrd-b" data-open="t:${t.id}" data-nav type="button">${T("MAP", "MAPA")}</button>${nxRdDev(t)}${nxRdBuy(t)}</span></td></tr>`;
   }).join("")}</tbody></table></div>`;

@@ -45,6 +45,7 @@ function nxApBoot() {
   const top = X("#nxat"), tab = X("#nxab");
   if (!top || !tab) return;
   X("#nxat .mn").addEventListener("click", () => nxApMenu(!NXAP.open));
+  X("#nxat .lg").addEventListener("click", () => nxSet(NXI.lang === "en" ? "pt" : "en"));
   X("#nxat .nm").addEventListener("click", () => nxApTab("wallets"));
   tab.addEventListener("click", e => { const b = e.target.closest("[data-ap]"); b && nxApTab(b.dataset.ap); });
   // a place chosen in the menu closes it; the switches (language, music, sound) do not

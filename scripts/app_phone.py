@@ -51,7 +51,9 @@ def apply(html: str) -> str:
     wallet = m.group(0) if m else ''
     if m: html = html[:m.start()] + html[m.end():]
     files = 'nxmfm' in html
-    top = ('<div id="nxat"><button type="button" class="nm" aria-label="NEXORA">NEXORA</button>' + wallet +
+    top = ('<div id="nxat"><button type="button" class="nm" aria-label="NEXORA">NEXORA</button>' +
+           # o idioma à vista, ao lado da carteira (o dono, 26/12/2026: "para a pessoa saber que tem mudança de língua, coloca um atalho na parte de cima do telefone")
+           '<button type="button" class="lg" data-noi18n aria-label="Language: English / Português" title="English / Português"><b>EN</b><b>PT</b></button>' + wallet +
            '<button type="button" class="mn" aria-expanded="false" aria-label="Open the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h16"/></svg></button></div>')
     tab = ('<nav id="nxab" aria-label="NEXORA">'
            f'<button type="button" data-ap="wallets">{svg("w")}<span>WALLETS</span></button><button type="button" data-ap="tokens">{svg("t")}<span>TOKENS</span></button>'
@@ -64,6 +66,9 @@ def apply(html: str) -> str:
     once('nxLnBoot(),new IntersectionObserver', 'nxLnBoot(),nxApBoot(),new IntersectionObserver')
     # o nome do que está aberto no alto do mapa; e a barra de baixo acompanha a página
     once('n+" / "+e.toUpperCase()+" / "+("wallet"===e?ae[ut.id].a:se[ut.id].sym)}', 'n+" / "+e.toUpperCase()+" / "+("wallet"===e?ae[ut.id].a:se[ut.id].sym),nxApSync()}')
+    # o globo da troca de idioma sai do botão que a pessoa tocou
+    if 'const b=X("#nxlang"),r=b&&b.getBoundingClientRect();return r&&r.width?r:' in html:
+        once('const b=X("#nxlang"),r=b&&b.getBoundingClientRect();return r&&r.width?r:', 'const b=X("#nxlang"),r=[X("#nxat .lg"),b].map(e=>e&&e.getBoundingClientRect()).find(r=>r&&r.width);return r?r:')
     # calada fora do terminal: no telefone não há mais o painel com o que ela diz
     once('function m(e,t=!0){if(Oe.hush)return void nxHush(e);', 'function m(e,t=!0){if(Oe.hush||nxApOn()&&!Ht.open)return void nxHush(e);')
     once('if (Oe.hush && ("lite" === Ie.tier || innerWidth <= 860)) return;', 'if (Oe.hush && "lite" === Ie.tier || nxApOn()) return;')
