@@ -4,10 +4,10 @@
 //    colour. On TOP TOKENS the ten first are bigger, with a gold ring and their place in a badge; the others are around them.
 //  - NXLK.pd (key mapa_podio): on TOP WALLETS the best scores are in the middle (before: the wallets with more tokens), the ten first with their
 //    place inside the sphere and a gold ring, every wallet in view when the map opens, names only for the ten (the others under the mouse or with
-//    zoom). When a wallet of the map buys, its bubble sends out rings and says what it bought, how much and how long ago.
+//    zoom). A wallet or a token that is open fills the frame too (nxLkGal), with its names under the bubbles, in a size one can read. When a wallet of the map buys, its bubble sends out rings and says what it bought, how much and how long ago.
 // THE PLACES ARE WORKED OUT IN PIXELS OF THE FRAME (nxLkPlace), so the map fills a wide frame and the tall frame of a phone alike; the same list in the
 // same frame always gives the same map. A new list or a new size of the frame makes the bubbles glide to their new places.
-const NXLK = {lg: /*lg*/0, pd: /*pd*/0, sx: 0, sy: 0, sig: "", keep: new Map(), order: [], gl: new Map(), q: [], pl: null, seen: null, at: 0, W: 0, H: 0, to: 0};
+const NXLK = {lg: /*lg*/0, pd: /*pd*/0, gx: /*lg*/0 || /*pd*/0, gr: null, base: null, sx: 0, sy: 0, sig: "", keep: new Map(), order: [], gl: new Map(), q: [], pl: null, seen: null, at: 0, W: 0, H: 0, to: 0};
 function nxLkOn(v) { return NXCV.on ? v === "wallets" ? NXLK.pd : v === "tokens" ? NXLK.lg : 0 : 0 }
 // how big a bubble is by its place, in px of a frame of 631 × 500
 function nxLkSize(v, i, n, obs) {
@@ -17,6 +17,39 @@ function nxLkSize(v, i, n, obs) {
 function nxLkList(v) {
   if (v === "tokens") return nxV3MapList().map(t => je[t.id]).filter(n => n && n.to > 0);
   return ee.map(w => je[w.id]).filter(n => n && n.to > 0).sort((a, b) => a.d.rank - b.d.rank);
+}
+// pushed apart until no two touch, each one keeping free the room of its name, inside the frame and off the zoom buttons. A[0] keeps the middle; the
+// first tp hold their ground against the others
+function nxLkPush(A, W, H, cx, cy, gap, tp, bx, by) {
+  const n = A.length;
+  for (let z = 0; z < 460; z++) {
+    let hit = 0;
+    for (let i = 0; i < n; i++) {
+      const a = A[i];
+      for (let j = i + 1; j < n; j++) {
+        const b = A[j];
+        let dx = b.x - a.x, dy = b.y - a.y, need = a.r + b.r + gap;
+        if (Math.abs(dx) < need + 60 && Math.abs(dy) < need + 60) {
+          let d = Math.hypot(dx, dy) || .01;
+          if (d < need) { const m = (need - d) / d, wa = i < tp && j >= tp ? .16 : .5; a.x -= dx * m * wa; a.y -= dy * m * wa; b.x += dx * m * (1 - wa); b.y += dy * m * (1 - wa); hit = 1; }
+          // the name of one (a box under it) against the sphere of the other
+          for (const [p, q] of [[a, b], [b, a]]) {
+            if (!p.lh) continue;
+            const ty = p.y + p.r + p.lh / 2, ox = Math.max(0, Math.abs(q.x - p.x) - p.lw / 2), oy = Math.max(0, Math.abs(q.y - ty) - p.lh / 2), dd = Math.hypot(ox, oy), nd = q.r + 4;
+            if (dd < nd) { const m = (nd - dd) * .3, sx = Math.sign(q.x - p.x) || 1, sy = Math.sign(q.y - ty) || 1; const wp = p.i < tp && q.i >= tp ? .3 : 1, wq = 2 - wp; ox > oy ? (q.x += sx * m * wq, p.x -= sx * m * wp) : (q.y += sy * m * wq, p.y -= sy * m * wp); hit = 1; }
+            // and against its name
+            if (q.lh && p === a) { const uy = q.y + q.r + q.lh / 2, hx = (p.lw + q.lw) / 2 + 4 - Math.abs(q.x - p.x), hy = (p.lh + q.lh) / 2 + 1 - Math.abs(uy - ty);
+              if (hx > 0 && hy > 0) { hit = 1; if (hx < hy) { const s = Math.sign(q.x - p.x) || 1; q.x += s * hx * .25; p.x -= s * hx * .25; } else { const s = Math.sign(uy - ty) || 1; q.y += s * hy * .25; p.y -= s * hy * .25; } } }
+          }
+        }
+      }
+      if (!i) { a.x += (cx - a.x) * .3; a.y += (cy - a.y) * .3; }
+      const sd = Math.max(a.r, a.lw / 2) + 5;
+      a.x = Math.min(W - sd, Math.max(sd, a.x)); a.y = Math.min(H - a.r - a.lh - 6, Math.max(a.r + 8, a.y));
+      if (bx) { const nx = Math.min(a.x, bx), ny = Math.max(a.y + a.lh * .7, by), d = Math.hypot(a.x - nx, a.y + a.lh * .7 - ny); if (d < a.r + 4) { a.x > bx - 30 ? a.x += (a.r + 4 - d) * .6 : a.y -= (a.r + 4 - d) * .6; hit = 1; } }
+    }
+    if (!hit && z > 2) break;
+  }
 }
 function nxLkPlace(snap) {
   const S = NXCV, L = NXLK, v = ut.view, W = S.gw || 631, H = S.gh || 500, k = Math.min(W / 1e3, H / 560), N = nxLkList(v), n = N.length, slim = W < 520;
@@ -55,36 +88,7 @@ function nxLkPlace(snap) {
         a.x = cx + Math.cos(t) * q * W * w1; a.y = cy + Math.sin(t) * q * H * w1 * y;
       });
     }
-    // pushed apart until no two touch, each one keeping free the room of its name, inside the frame and off the zoom buttons
-    const bx = slim ? 0 : 172, by = H - (slim ? 0 : 52);
-    for (let z = 0; z < 460; z++) {
-      let hit = 0;
-      for (let i = 0; i < n; i++) {
-        const a = A[i];
-        for (let j = i + 1; j < n; j++) {
-          const b = A[j];
-          let dx = b.x - a.x, dy = b.y - a.y, need = a.r + b.r + gap;
-          if (Math.abs(dx) < need + 60 && Math.abs(dy) < need + 60) {
-            let d = Math.hypot(dx, dy) || .01;
-            if (d < need) { const m = (need - d) / d, wa = i < 10 && j >= 10 ? .16 : .5; a.x -= dx * m * wa; a.y -= dy * m * wa; b.x += dx * m * (1 - wa); b.y += dy * m * (1 - wa); hit = 1; }
-            // the name of one (a box under it) against the sphere of the other
-            for (const [p, q] of [[a, b], [b, a]]) {
-              if (!p.lh) continue;
-              const ty = p.y + p.r + p.lh / 2, ox = Math.max(0, Math.abs(q.x - p.x) - p.lw / 2), oy = Math.max(0, Math.abs(q.y - ty) - p.lh / 2), dd = Math.hypot(ox, oy), nd = q.r + 4;
-              if (dd < nd) { const m = (nd - dd) * .3, sx = Math.sign(q.x - p.x) || 1, sy = Math.sign(q.y - ty) || 1; const wp = p.i < 10 && q.i >= 10 ? .3 : 1, wq = 2 - wp; ox > oy ? (q.x += sx * m * wq, p.x -= sx * m * wp) : (q.y += sy * m * wq, p.y -= sy * m * wp); hit = 1; }
-              // and against its name
-              if (q.lh && p === a) { const uy = q.y + q.r + q.lh / 2, hx = (p.lw + q.lw) / 2 + 4 - Math.abs(q.x - p.x), hy = (p.lh + q.lh) / 2 + 1 - Math.abs(uy - ty);
-                if (hx > 0 && hy > 0) { hit = 1; if (hx < hy) { const s = Math.sign(q.x - p.x) || 1; q.x += s * hx * .25; p.x -= s * hx * .25; } else { const s = Math.sign(uy - ty) || 1; q.y += s * hy * .25; p.y -= s * hy * .25; } } }
-            }
-          }
-        }
-        if (!i) { a.x += (cx - a.x) * .3; a.y += (cy - a.y) * .3; }
-        const sd = Math.max(a.r, a.lw / 2) + 5;
-        a.x = Math.min(W - sd, Math.max(sd, a.x)); a.y = Math.min(H - a.r - a.lh - 6, Math.max(a.r + 8, a.y));
-        if (bx) { const nx = Math.min(a.x, bx), ny = Math.max(a.y + a.lh * .7, by), d = Math.hypot(a.x - nx, a.y + a.lh * .7 - ny); if (d < a.r + 4) { a.x > bx - 30 ? a.x += (a.r + 4 - d) * .6 : a.y -= (a.r + 4 - d) * .6; hit = 1; } }
-      }
-      if (!hit && z > 2) break;
-    }
+    nxLkPush(A, W, H, cx, cy, gap, 10, slim ? H > W ? 178 : 0 : 172, H - (slim ? H > W ? 42 : 0 : 52));
     P = A.map(a => [a.x, a.y, a.r]);
     L.keep.size > 14 && L.keep.delete(L.keep.keys().next().value);
     L.keep.set(sig, P);
@@ -97,19 +101,71 @@ function nxLkPlace(snap) {
   });
   L.sig = sig; S.lbQ = 1;
 }
+// ONE WALLET OR ONE TOKEN OPEN: the same bubbles, with the angle the site gave each one, on a ring as big as the frame allows. In a frame taller than
+// it is wide (a phone, the tall panel of a token) the ring turns: what was at the sides goes up and down.
+function nxLkTxt(e) {
+  if (e.t1 == null) {
+    const ch = e.g && e.g.children, tx = el => el ? el.textContent.replace(/\s+/g, " ").trim() : "";
+    e.t1 = tx(ch && ch[0]); e.t2 = tx(ch && ch[1]); e.al = e.g && e.g.classList.contains("al") ? 1 : 0;
+  }
+  if (e.tw == null || e.tg !== NXCV.gen) { e.tw = Math.max(nxCvMeas(e.t1, 1, 500, .05) * 16, nxCvMeas(e.t2, 2, 400, .1) * 11); e.wa = Math.max(nxCvMeas(e.t1, 1, 500, .05), nxCvMeas(e.t2, 2, 400, .04) * .8); e.tg = NXCV.gen; }
+  return e;
+}
+function nxLkF() { return (NXCV.gw || 631) < 520 ? 12 : 13.5 }
+function nxLkGal(again, snap) {
+  const S = NXCV, L = NXLK, C = je[ut.id], W = S.gw || 631, H = S.gh || 500;
+  if (!L.gx || !C || !(C.to > 0)) return false;
+  if (!again) { const o = []; for (const id in je) { const e = je[id]; if (e !== C && e.to > 0) o.push([e, e.tx - C.tx, e.ty - C.ty, e.r * e.ts / (C.r * C.ts)]); } L.base = {id: C.id, v: ut.view, o}; }
+  if (!L.base || L.base.id !== C.id || L.base.v !== ut.view) return false;
+  const B = L.base.o, n = B.length, k = Math.min(W / 1e3, H / 560), slim = W < 520, tall = H > W * .92, f = nxLkF(), bar = X("#nxgal"), low = slim ? 6 : bar && bar.offsetHeight ? bar.offsetHeight + 12 : 52;
+  L.W = W; L.H = H; L.sx = Math.max(0, (W / k - 1e3) / 2); L.sy = Math.max(0, (H / k - 560) / 2);
+  NXPH.dg = NXPH.cand = null; NXPH.on = 0; NXPH.L = [C, ...B.map(b => b[0])];
+  for (const id in je) { const e = je[id]; e.px = e.py = e.vx = e.vy = 0; }
+  const H2 = H - low, r0 = Math.max(slim ? 27 : 32, Math.min(62, .095 * Math.sqrt(W * H2))) * (n > 24 ? .8 : 1), by = new Map(Qe.map(e => [e.n, nxLkTxt(e)])),
+    mx = Math.max(1, ...B.map(b => Math.abs(b[1]))), my = Math.max(1, ...B.map(b => Math.abs(b[2]))), cx = W / 2, cy = H2 / 2 - (n ? 4 : 14);
+  const A = [{i: 0, r: r0, lw: 104, lh: 2.35 * f + 6 + r0 * (C.k === "w" ? .16 : .42), x: cx, y: cy}];
+  B.forEach((b, i) => { const e = by.get(b[0]); A.push({i: i + 1, r: Math.max(slim ? 9 : 10, r0 * Math.min(.74, b[3] * (n <= 8 ? 1.1 : 1))), lw: (e ? e.wa : 5) * f + 6, lh: 1.95 * f + 5, x: 0, y: 0}); });
+  let area = 0; for (const a of A) area += Math.PI * (a.r + 8) * (a.r + 8) + a.lh * a.lw;
+  const q = Math.min(1, Math.sqrt(.8 * W * H2 / area)); if (q < 1) A.forEach((a, i) => { a.r *= i ? Math.max(.6, q) : Math.max(.75, q); });
+  const w1 = n < 4 ? .74 : n < 9 ? .86 : 1, lwm = Math.max(40, ...A.slice(1).map(a => Math.max(a.lw / 2, a.r))), ax = (W / 2 - lwm - 8) * w1, ay = (H2 / 2 - 44) * w1;
+  B.forEach((b, i) => {
+    const u = b[1] / mx, v = b[2] / my, d = Math.min(1, Math.hypot(u, v) / (Math.abs(b[1]) >= mx * .999 || Math.abs(b[2]) >= my * .999 ? Math.max(1, Math.hypot(u, v)) : 1)), t = n < 2 ? (tall ? 1.5708 : 0) : Math.atan2(v, u) + (tall ? 1.5708 : 0), a = A[i + 1];
+    a.x = cx + Math.cos(t) * d * ax; a.y = cy + Math.sin(t) * d * ay - a.lh * .3;
+  });
+  nxLkPush(A, W, H2, cx, cy, slim ? 7 : 12, 1, 0, 0);
+  L.gr = [ax / k, ay / k, 500 + (cx - W / 2) / k, 280 + (cy - H / 2) / k];
+  [C, ...B.map(b => b[0])].forEach((e, i) => {
+    const a = A[i]; e.tx = 500 + (a.x - W / 2) / k; e.ty = 280 + (a.y - H / 2) / k; e.ts = a.r / (k * e.r * (e.k === "w" ? 1 : .8));
+    if (snap) { e.x = e.tx; e.y = e.ty; e.s = e.ts; e.wx = null; }
+  });
+  return true;
+}
+// the name of a bubble of the ring, under it, and what it does there (how much of the wallet, only traded, already left…)
+function nxLkTag(c, e, k, ox, oy, al, lit, still, qf) {
+  const S = NXCV, n = e.n, f = nxLkF(), R = n.r * n.s * k * (n.k === "t" ? .8 : 1) * (n.ch || 1), w = nxLkTxt(e).wa * f, x = Math.max(w / 2 + 4, Math.min(S.W - w / 2 - 4, ox + n.dx * k)), y = oy + n.dy * k + R + f * .82, hc = "rgba(3,5,16,.88)";
+  let tu = 1, busy = 0;
+  if (!lit) for (const u of S.ui) if (x - w / 2 < u[2] && x + w / 2 > u[0] && y - f * .6 < u[3] && y + f * 1.4 > u[1]) { tu = 0; break; }
+  e.cu == null && (e.cu = tu);
+  if (e.cu !== tu) { e.cu += (tu - e.cu) * qf; Math.abs(tu - e.cu) > .02 ? busy = 1 : e.cu = tu; }
+  if (e.cu < .03) return busy;
+  nxCvSay(c, e.t1, 1, 500, f, .05, lit ? "#fff" : "#eef2ff", hc, 3.2, x, y, .5, al * e.cu, still);
+  nxCvSay(c, e.t2, 2, 400, f * .8, .04, e.al ? "#ffd8ac" : "rgba(176,192,236,.95)", hc, 3, x, y + f * 1.04, .5, al * e.cu, still);
+  return busy;
+}
 // the frame has another size (the window, a phone turned, the first measure of the page)
 function nxLkFit() {
   const S = NXCV, L = NXLK;
-  if (!nxLkOn(ut.view) || Math.abs(S.gw - L.W) < 2 && Math.abs(S.gh - L.H) < 2) return;
+  const gal = !nxLkOn(ut.view) && L.gx && S.on && !dt(ut.view);
+  if (!gal && !nxLkOn(ut.view) || Math.abs(S.gw - L.W) < 2 && Math.abs(S.gh - L.H) < 2) return;
   const first = !L.n0; L.n0 = 1;
   // (the first drawing of the page came before the canvas: the map opens with everything in view, and with its own legend)
   if (first) { NXvb = [0, 0, 1000, 560]; nxSetVB(); typeof H === "function" && H(); }
   clearTimeout(L.to);
-  const go = () => { if (!nxLkOn(ut.view)) return; nxLkPlace(first || j); nxCvWake(400); S.dirty = 1; nxCvKick(); };
+  const go = () => { if (nxLkOn(ut.view)) nxLkPlace(first || j); else if (!nxLkGal(1, first || j)) return; nxCvWake(400); S.dirty = 1; nxCvKick(); };
   first || !L.at || performance.now() - L.at > 250 ? (L.at = performance.now(), go()) : L.to = setTimeout(() => { L.at = performance.now(); go(); }, 160);
 }
 // how far the map goes beyond the drawing area of the site (1000 × 560) in a frame of another shape: the drag and the zoom reach it (nxClampV)
-function nxLkOver(i) { return nxLkOn(ut.view) ? i ? NXLK.sy : NXLK.sx : 0 }
+function nxLkOver(i) { return NXCV.on && (nxLkOn(ut.view) || NXLK.gx && !dt(ut.view)) ? i ? NXLK.sy : NXLK.sx : 0 }
 // ---- pictures
 function nxLkPic(n) { return NXLK.lg && n.k === "t" ? nxLgPic(n.d) : null }
 // the picture of a token as a sphere: light from the top left, a darker edge. Drawn once per size, like every sphere (nxCvSpr)
@@ -146,7 +202,13 @@ function nxLkRim(c, m, b, id) {
 // ---- what the ten first have over the sphere, and the letters of a token without a picture. x, y, R in px; al = how much of the bubble shows
 function nxLkOver10(c, n, x, y, R, al, v, k, rest, lg) {
   const w = n.k === "w", pk = n.pk && nxLkOn(v) ? n.pk : 0;
-  if (!w && NXLK.lg && !lg && n.id !== ut.id && R > 7) nxCvSay(c, nxLgIni(n.d), 1, 500, R * .82, .02, "#cfe0ff", "", 0, x, y + R * .04, .5, al * .95 * (1 - (n.ct || 0)), rest);
+  if (NXLK.gx && n.id === ut.id && !dt(v) && al > .02) {
+    // the one in the middle: a wallet with its place inside, a token with its picture; the name under it, bigger than the others
+    const f = nxLkF() * 1.3, yy = y + R + (w ? R * .16 : R * .42) + f * .78, o = n.cv, hc = "rgba(3,5,16,.88)";
+    if (w) { nxCvSay(c, String(n.d.rank), 1, 500, R * .92, 0, "#fff", "rgba(3,5,16,.55)", R * .1, x, y + R * .05, .5, al, rest); nxCvSay(c, n.d.s.toFixed(1), 2, 400, f * .78, .06, "#ffd6a6", hc, 3, x, yy + f * 1.04, .5, al, rest); }
+    nxCvSay(c, o.t1, 1, 500, f, .05, !w && o.st !== NXCVK.tok ? o.st.tx : "#fff", hc, 3.4, x, yy, .5, al, rest);
+  }
+  if (!w && NXLK.lg && !lg && R > 7) nxCvSay(c, nxLgIni(n.d), 1, 500, R * .82, .02, "#cfe0ff", "", 0, x, y + R * .04, .5, al * .95 * (1 - (n.ct || 0)), rest);
   if (!pk || al < .02) return;
   if (w) {
     c.globalAlpha = al; c.strokeStyle = "rgba(255,214,166,.95)"; c.lineWidth = Math.max(1.1, R * (pk < 4 ? .066 : .055));

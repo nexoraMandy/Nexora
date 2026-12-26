@@ -1,0 +1,25 @@
+/* the bar on top: one solid strip, so that nothing of the page mixes with the buttons when it scrolls */
+@media (min-width: 861px) {
+  #topr { left: var(--lw); right: 0; top: 0; height: 62px; padding: 0 14px; align-items: center; justify-content: flex-end; gap: 2px; background: linear-gradient(180deg, #060a1e, #050818); border-bottom: 1px solid rgba(143, 163, 255, .15); box-shadow: 0 12px 30px rgba(0, 0, 0, .42); }
+  html #topr .tbtn { height: 38px; padding: 0 11px; border-color: transparent; background: none; box-shadow: none; color: #b9c6ee; letter-spacing: .16em; border-radius: 8px; }
+  html #topr .tbtn:is(:hover, :focus-visible, :focus-within) { border-color: rgba(143, 163, 255, .34); background: rgba(79, 109, 255, .16); color: #fff; box-shadow: none; }
+  #crt { top: 74px; }
+}
+@media (min-width: 861px) and (max-width: 1239px) { #topr .tbtn:not(#nxradio) .tx, #topr .tbtn .nxl-t { display: none; } }
+/* four colours, each with one meaning: blue = the site, gold = Mandy and what to press, green = good or live, red = bad */
+html .tbar .live:not([data-nx-live]) { color: #9fb2ea; text-shadow: none; } html .tbar .live:not([data-nx-live]) i { background: #8fa3ff; box-shadow: none; }
+html .tbar .crumb { display: none; }
+html .tbar .sub { color: #93a4d2; } html .tbar .demo:not([data-nx-live]), html .sh .demo:not([data-nx-live]) { border-color: rgba(143, 163, 255, .22); color: #8fa0cf; }
+html .kv span:first-child { color: #9aa9d6; }
+/* Mandy's panel: she is there from the start */
+@media (min-width: 861px) { html #plinth { background: linear-gradient(180deg, rgba(20, 28, 74, .9), rgba(8, 12, 34, .95)); border-color: rgba(255, 214, 166, .32); border-radius: 10px; } }
+.nxln-hush #plinth .nm i { animation: none; } .nxln-hush #mvoice { display: none; }
+@media (min-width: 861px) { html .logo p { letter-spacing: .34em; white-space: nowrap; } html[lang^=pt] .logo p { letter-spacing: .17em; } }
+@media (min-width: 861px) and (max-width: 1340px) { #nxtok { gap: 5px; } }
+/* the TVs: the result, big */
+.nxtv-tv:not(.nxtv-s-run) .nxtv { gap: 6px; } .nxtv-tv:not(.nxtv-s-run) .nxtv-k { display: none; }
+.nxtv-tv:not(.nxtv-s-run) .nxtv-nm b { font: 500 19px/1.05 var(--f1); letter-spacing: .05em; }
+.nxtv-tv:not(.nxtv-s-run) .nxtv-v { order: 3; margin: auto 0 2px; gap: 9px; font: 500 17px/1 var(--f1); letter-spacing: .12em; white-space: nowrap; }
+.nxtv-tv:not(.nxtv-s-run) .nxtv-ic { display: grid; place-items: center; flex: none; width: 27px; height: 27px; border: 1.5px solid currentColor; border-radius: 50%; background: rgba(255, 255, 255, .04); box-shadow: 0 0 16px -4px currentColor; font-size: 14px; letter-spacing: 0; }
+.nxtv-tv:not(.nxtv-s-run) .nxtv-ph { order: 4; margin-top: auto; } .nxtv-tv:not(.nxtv-s-run) .nxtv-v ~ .nxtv-go { display: none; }
+@media (max-height: 820px) and (min-width: 1241px) { .nxtv-tv:not(.nxtv-s-run) .nxtv-v { font-size: 15px; } .nxtv-tv:not(.nxtv-s-run) .nxtv-ic { width: 22px; height: 22px; font-size: 12px; } }

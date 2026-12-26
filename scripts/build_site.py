@@ -322,7 +322,7 @@ if v3_meta and features.on('carteiras_por_dentro'): s=wallet_inside.apply(s)  # 
 import map_canvas
 # o mapa de bolhas pintado num canvas: bolhas e nomes desenhados uma vez, só o que está à vista em cada quadro (26/12/2026)
 if features.on('mapa_canvas') and not features.on('identidade_wallets'): s=map_canvas.apply(s)
-import token_logo, map_look, radar_new
+import token_logo, map_look, radar_new, look_new, app_phone
 if v3_meta and features.on('logos_tokens'): s=token_logo.apply(s)  # o logo de cada token (26/12/2026)
 if v3_meta and features.on('mapa_canvas') and not features.on('identidade_wallets') and (features.on('logos_tokens') or features.on('mapa_podio')):
     s=map_look.apply(s,features.on('logos_tokens'),features.on('mapa_podio'))  # logos nas bolhas e o pódio do TOP WALLETS (26/12/2026)
@@ -348,6 +348,8 @@ premium.write_server(features.on('premium'))  # api/_premium.json: o servidor da
 if features.on('premium'): s=premium.apply(s)  # PREMIUM: 250 mil $NEXORA para digitar no terminal, abrir os mapas do dev e usar a fila
 import audio_wake
 if features.on('audio_volta'): s=audio_wake.apply(s)  # o som volta depois de sair do site (o iPhone deixava o som "interrupted")
+if features.on('visual_novo'): s=look_new.apply(s)  # a Mandy acesa e calada, o topo limpo, as TVs com o resultado grande (26/12/2026)
+if v3_meta and features.on('celular_app') and features.on('visual_novo'): s=app_phone.apply(s)  # o celular como aplicativo (26/12/2026)
 import perf_pc
 if features.on('computador_leve'): s=perf_pc.apply(s)  # telas de carregamento escondidas e animações infinitas a ~15 qps (21/12/2026)
 if features.on('mapa_canvas') and not features.on('identidade_wallets'): s=map_canvas.apply_late(s)  # o mapa em movimento segue a taxa da tela, também no celular (26/12/2026)

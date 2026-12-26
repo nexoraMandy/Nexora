@@ -26,7 +26,7 @@ def apply(html: str, logos: bool, podium: bool) -> str:
     once(at, js + '\n' + at)
 
     # O LUGAR DAS BOLHAS: nas visões gerais quem arruma é o nxLkPlace, em pixels do quadro
-    once('if (!S.on || typeof je === "undefined") return nxRelax0();', 'if (!S.on || typeof je === "undefined") return nxRelax0();\nif (nxLkOn(ut.view)) return nxLkPlace();\nfor (const k in je) { const e = je[k]; e.pk = 0; e.nm = 0; e.fm = 1; e.fa = 1; }')
+    once('if (!S.on || typeof je === "undefined") return nxRelax0();', 'if (!S.on || typeof je === "undefined") return nxRelax0();\nif (nxLkOn(ut.view)) return nxLkPlace();\nfor (const k in je) { const e = je[k]; e.pk = 0; e.nm = 0; e.fm = 1; e.fa = 1; }\nif (nxLkGal()) return;')
     once('if (ch) { NXfw = gr.w; S.lbQ = 1; S.lbV++; nxCvNavSize(); }', 'if (ch) { NXfw = gr.w; S.lbQ = 1; S.lbV++; nxCvNavSize(); }\nif (ch || !NXLK.n0) nxLkFit();')
     # todas à vista ao abrir
     once('function nxIV(v){', 'function nxIV(v){if(nxLkOn(v))return[0,0,1000,560];')
@@ -51,15 +51,22 @@ def apply(html: str, logos: bool, podium: bool) -> str:
     # o aro do token: dourado e mais grosso nos dez primeiros, discreto nos outros; a cor de estado (aceito, em observação, rejeitado) continua
     once('c.lineWidth = Math.max(.7, st.rw * sk); c.strokeStyle = isHl ? st.ringH : st.ring;',
          'const lk = NXLK.lg && ov, pl = lk && st === NXCVK.tok;\n'
-         'c.lineWidth = lk ? Math.max(1, Rd * (n.pk ? .062 : .075)) : Math.max(.7, st.rw * sk); c.strokeStyle = isHl ? st.ringH : pl ? n.pk ? "rgba(255,214,166,.95)" : "rgba(190,206,255,.42)" : st.ring;')
+         'c.lineWidth = lk ? Math.max(1, Rd * (n.pk ? .062 : .075)) : Math.min(NXLK.gx ? 2.2 : 99, Math.max(.7, st.rw * sk)); c.strokeStyle = isHl ? st.ringH : pl ? n.pk ? "rgba(255,214,166,.95)" : "rgba(190,206,255,.42)" : st.ring;')
     once('st.dash && c.setLineDash([st.dash[0] * sk, st.dash[1] * sk]);', 'st.dash && c.setLineDash(lk ? [5, 4] : [st.dash[0] * sk, st.dash[1] * sk]);')
     once('if (rn > 3.5) {', 'if (rn > 3.5 && !lk) {')
+    once('c.lineWidth = Math.max(.6, (gold ? 1.5 : 1.3) * sk);', 'c.lineWidth = Math.min(NXLK.gx ? 1.6 : 99, Math.max(.6, (gold ? 1.5 : 1.3) * sk));')
+    once('c.lineWidth = Math.max(.5, .8 * sk); c.strokeStyle = st.out;', 'c.lineWidth = Math.min(NXLK.gx ? 1 : 99, Math.max(.5, .8 * sk)); c.strokeStyle = st.out;')
     # as palavras dentro da esfera: com o logo, o nome do centro fica embaixo dele
-    once('let tg = !ov && (isC || n.id === hid || det) ? 1 : 0;', 'let tg = !ov && (isC || n.id === hid || det) ? 1 : 0;\nif (lg && !isC) tg = 0;')
+    once('let tg = !ov && (isC || n.id === hid || det) ? 1 : 0;', 'let tg = !ov && (isC || n.id === hid || det) ? 1 : 0;\nif (NXLK.gx) tg = 0;')
     once('nxCvSay(c, o.t1, 1, 500, p1, .04, o.st.tx, hc, .16 * p1, x, y, .5, ta, rest);',
          'lg ? nxCvSay(c, o.t1, 1, 500, 19 * k, .06, o.st === NXCVK.tok ? "#fff" : o.st.tx, "rgba(3,5,16,.88)", 3.4 * k, x, y + Rd + 17 * k, .5, ta, rest) : nxCvSay(c, o.t1, 1, 500, p1, .04, o.st.tx, hc, .16 * p1, x, y, .5, ta, rest);')
     once('if (w && o.wi) {', 'nxLkOver10(c, n, x, y, Rd, al, v, k, still && Math.abs(n.ts - n.s) < .004 * n.ts, lg);\nif (w && o.wi) {')
     once('const tb = v !== "wallets" || S.lbl ? 1 : 0;', 'const tb = v !== "wallets" || S.lbl || n.nm ? 1 : 0;')
+
+    # uma carteira ou um token aberto: o anel do tamanho do quadro e os nomes embaixo das bolhas
+    once('const R = v === "token" ? [335, 192] : [300, 195];', 'const R = NXLK.gx && NXLK.gr || (v === "token" ? [335, 192, 500, 280] : [300, 195, 500, 280]);')
+    once('c.ellipse(ox + 500 * k, oy + 280 * k, R[0] * m * k, R[1] * m * k, 0, 0, 6.2832);', 'c.ellipse(ox + R[2] * k, oy + R[3] * k, R[0] * m * k, R[1] * m * k, 0, 0, 6.2832);')
+    once('if (al < .03 || n.dx == null) continue;\nif (e.t1 == null) {', 'if (al < .03 || n.dx == null) continue;\nif (NXLK.gx) { nxLkTag(c, e, k, ox, oy, al, !!(hl && hl.has(n.id)), still, qf) && (busy = 1); continue; }\nif (e.t1 == null) {')
 
     # OS NOMES: os dez primeiros sempre (maiores); a segunda linha deles é a nota, em dourado (o número já está na bolha)
     once('L = v === "wallets" ? ee : te.slice(0, 100), C = [];', 'L = nxLkOn(v) ? NXLK.order.map(n => n.d) : v === "wallets" ? ee : te.slice(0, 100), C = [];')
