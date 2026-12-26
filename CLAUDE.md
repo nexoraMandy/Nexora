@@ -2463,7 +2463,7 @@ chave; com as nove desligadas a página volta à de antes (conferido trecho a tr
 - **Corrigido junto:** o ROADMAP acende a lista das carteiras em "Posso usar a lista de carteiras?" (acendia o radar dos tokens); a etiqueta PREMIUM não sai mais do painel em português.
 - **Testado:** computador (1280 a 1920), iPhone 13, iPhone SE, Pixel 5 e iPad Mini, inglês e português; as 36 perguntas do ROADMAP; as abas e o menu do celular; um token novo entrando com a página aberta; 21 builds com uma chave desligada; a prévia da
   Vercel (página minificada e as funções novas); `node --test` (196) e os testes do robô. CPU com a página parada e rolando igual à de antes. Página: 603 → 630 KB comprimidos no repositório.
-- **Ainda não visto num aparelho de verdade** nem no motor do Safari depois destas mudanças. O cartão no X só dá para conferir depois de publicado (o endereço da imagem é o do site oficial).
+- **No motor do Safari** (WebKitGTK, larguras de celular e de computador): mapa, tokens, token aberto, gráfico e cartões, sem erro. **Ainda não visto num aparelho de verdade.** O cartão no X só dá para conferir depois de publicado (o endereço da imagem é o do site oficial).
 
 ### DIAGNÓSTICO NO APARELHO: `?diag` (26/12/2026; no branch `claude/zen-tesla-o5v9h9`, ainda NÃO publicado)
 O dono, depois do canvas: "Ainda trava". Daqui não dá para ver o aparelho dele (sem placa de vídeo, sem iPhone). Com **`?diag=1` no fim do
