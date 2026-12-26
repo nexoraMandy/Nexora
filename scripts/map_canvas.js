@@ -49,6 +49,9 @@
 //     moves a bubble more than 3 units. "Reduce motion" stops every loop, the glide and the slide.
 //  6. Links: gold and solid = holds now (with dots running towards the token), blue and dashed = only traded. Width says
 //     how much, from 1.2 to 4.6 units.
+//  7. The small mark at the top right of a wallet says how long it usually stays in a token (wallet_inside.js: flash, fast,
+//     patient); in the overview it shows together with the names. Around a token, a wallet that already left it is only an
+//     outline. Colours of the marks: NXCVW.
 const NXCVR = {min: 2.2, ease: 90, fade: 140, hl: 1.08, dim: .4, dimE: .2, dimO: .62, hold: 90, focus: 260, calm: 70, glide: 170, slide: 280, txq: 12};
 const NXCVK = {
   tok: {ring: "rgba(255,214,166,.85)", ringH: "#ffe2bf", rw: 1.3, spin: "rgba(143,163,255,.55)", out: "rgba(143,163,255,.16)", tx: "#eef2ff", lb: "#f6e9da", lb2: "rgba(170,186,230,.95)", pop: "#ffe8cc"},
@@ -56,10 +59,11 @@ const NXCVK = {
   obs: {fill: "gOb", gf: "gObG", ga: .5, ring: "#f0b450", ringH: "#ffd58a", rw: 2, dash: [5, 4], spin: "rgba(240,180,80,.6)", out: "rgba(240,180,80,.22)", tx: "#ffe6b8", lb: "#ffe6b8", lb2: "rgba(170,186,230,.95)", pop: "#ffe6b8"},
   acc: {fill: "gAc", gf: "gAcG", ga: .7, ring: "#5dffa8", ringH: "#b6ffd6", rw: 2, spin: "rgba(93,255,168,.75)", out: "rgba(93,255,168,.25)", tx: "#d6ffe7", lb: "#d6ffe7", lb2: "rgba(170,186,230,.95)", pop: "#d6ffe7"}
 };
+const NXCVW = {f: {ink: "#ffcf6b", fill: 1}, q: {ink: "#cfe0ff"}, p: {ink: "#1a1206", disc: "#ffd6a6", rim: "#fff1dc"}};
 const NXCV = {on: 0, cv: null, c: null, mc: null, fig: null, g: null, W: 0, H: 0, dpr: 1, gx: 0, gy: 0, gw: 0, gh: 0, k: 1, ox: 0, oy: 0,
   dirty: 1, want: 0, last: -1, lt: -1e9, until: 0, kq: 0, tt0: null, spr: new Map(), glw: new Map(), tx: new Map(), mw: new Map(), gen: 0, gr: {}, f1: "sans-serif", f2: "monospace", f0: "sans-serif", ls: 0,
   hl: null, hlE: null, hid: null, hov: null, hlAt: 0, hlOff: -1e9, fo: 0, lbl: 0, lbQ: 1, lbP: 0, lbT: 0, lf: 11, lf2: 8.58, ga: 0, vbT: 0, vw: 0, zm: 0, soft: 0, cap: 0, pace: 0, kT: -1e9, ft: -1e9, fn: -1e9, mvT: -1e9, pc: {base: 16.7, lo: 0, L: 1, run: 0, avg: 0, mn: 1e9, mc: 0, at: -1e9, fail: 0, skip: 0},
-  pin: 0, ppx: 0, ppy: 0, cr: null, crT: 0, tip: null, off: 0, ui: [], uiT: -1e9, ro: null, bar: null, gs: 0, gH: 0, nar: null, szQ: 1, stQ: 1, mmQ: 0, fq: 0, wOk: 1, wB: -1e9, tq: 0, more: 0, tb: new Map(), rx: new Map(), lsig: "", lbV: 0, sh: null, cut: [], zt: null, zTick: -1e9, fl: {q: [], multi: 0, run: 0, to: 0}, mm: null, mmD: 0, wq: null, wi: 0, n: 0, ms: 0, mx: 0, vis: 0, wr: 0, hold: 0, err: ""};
+  pin: 0, ppx: 0, ppy: 0, ax: -1e4, ay: -1e4, cr: null, crT: 0, tip: null, off: 0, ui: [], uiT: -1e9, ro: null, bar: null, gs: 0, gH: 0, nar: null, szQ: 1, stQ: 1, mmQ: 0, fq: 0, wOk: 1, wB: -1e9, tq: 0, more: 0, tb: new Map(), rx: new Map(), lsig: "", lbV: 0, sh: null, cut: [], zt: null, zTick: -1e9, fl: {q: [], multi: 0, run: 0, to: 0}, mm: null, mmD: 0, wq: null, wi: 0, n: 0, ms: 0, mx: 0, vis: 0, wr: 0, hold: 0, err: ""};
 
 function nxCvLite() { return document.documentElement.classList.contains("lite") }
 function nxCvAmb(ms) { return self.nxAmb ? nxAmb(ms) : ms }
@@ -108,6 +112,26 @@ function nxCvGlow(id) {
   }
   return s;
 }
+// The mark of a wallet's style, drawn once per style and size like the spheres: the drawing itself is the site's
+// (NXWI_K, in units where the disc has a radius of 9.5). rpx = radius of the disc in device pixels.
+function nxCvMark(k, rpx) {
+  let b = 8; while (b < rpx && b < 256) b *= 2;
+  const key = "wi" + k + ":" + b; let s = NXCV.spr.get(key);
+  if (!s) {
+    const W = NXCVW[k], u = b / 9.5, Z = Math.ceil(21 * u) + 2, cv = document.createElement("canvas"), src = NXWI_K[k].i, r = /<circle r="([\d.]+)"/.exec(src);
+    cv.width = cv.height = Z;
+    const c = cv.getContext("2d");
+    c.setTransform(u, 0, 0, u, Z / 2, Z / 2); c.lineCap = c.lineJoin = "round";
+    c.beginPath(); c.arc(0, 0, 9.5, 0, 6.2832); c.fillStyle = W.disc || "#0a1030"; c.fill(); c.lineWidth = 1; c.strokeStyle = W.rim || "rgba(200,214,255,.55)"; c.stroke();
+    c.strokeStyle = c.fillStyle = W.ink; c.lineWidth = W.fill ? .8 : 1.5;
+    if (r) { c.beginPath(); c.arc(0, 0, +r[1], 0, 6.2832); c.stroke(); }
+    for (const m of src.matchAll(/ d="([^"]+)"/g)) { const q = new Path2D(m[1]); W.fill && c.fill(q); c.stroke(q); }
+    s = {cv, f: Z / 2 / b}; NXCV.spr.set(key, s);
+  }
+  return s;
+}
+// a style of wallet is chosen over the map (wallet_inside.js): only its wallets are there, and all their names show
+function nxCvPick() { return typeof nxWiF === "function" && nxWiF() ? 1 : 0; }
 // fam: 1 = the site's display font, 2 = its mono font, 0 = the page's own font
 function nxCvFont(fam, wt, px) { return `${wt} ${px}px ${fam === 1 ? NXCV.f1 : fam === 2 ? NXCV.f2 : NXCV.f0}` }
 // width of a text and its drawing, with tracking (a browser without canvas letterSpacing gets it letter by letter)
@@ -184,7 +208,7 @@ function nxCvSay(c, str, fam, wt, px, ls, fill, halo, hw, x, y, ax, al, rest) {
 function nxCvInfo(n) {
   const g = n.g, cl = g.classList, b = g.querySelector(".body"), gl = g.querySelector(".glow"), id = v => { const m = /#([\w-]+)/.exec(v || ""); return m ? m[1] : "" }, tx = q => { const e = g.querySelector(q); return e ? e.textContent.replace(/\s+/g, " ").trim() : "" };
   const o = n.cv = {fill: id(b && b.getAttribute("fill")) || (n.k === "w" ? "gW" : "gT"), gf: id(gl && gl.getAttribute("fill")) || (n.k === "w" ? "gG" : "gGt"), ga: gl ? +gl.getAttribute("opacity") || 0 : 0, st: NXCVK.tok, t1: "", t2: "", t3: "", q: 1};
-  if (n.k === "w") { o.t1 = tx(".addr"); o.t2 = tx(".sc"); o.t3 = tx(".nxd"); }
+  if (n.k === "w") { o.t1 = tx(".addr"); o.t2 = tx(".sc"); o.t3 = tx(".nxd"); o.wi = n.wi && NXCVW[n.wi] ? n.wi : ""; o.left = cl.contains("nx-left") ? 1 : 0; }
   else {
     const st = cl.contains("nx-acc") ? NXCVK.acc : cl.contains("nx-obs") ? NXCVK.obs : cl.contains("nx-rej") ? NXCVK.rej : null;
     if (st) { o.st = st; o.fill = st.fill; o.gf = st.gf; o.ga = st.ga; }
@@ -224,7 +248,7 @@ function nxCvInit() {
     // of the tokens, 1,350 of its 2,600 elements, half of the elements of the whole page. Nothing reads them, but every
     // change that reaches the whole drawing made the browser work out their style too (the first drag of each view, which
     // switches the touch-action of the map; the mouse coming in or out; a new view). nxCvFail puts them back.
-    for (const el of g.querySelectorAll("#nodes .sel, #nodes .ring1, #nodes .spin, #nodes .spin + circle")) S.cut.push([el, el.parentNode, el.nextSibling]);
+    for (const el of g.querySelectorAll("#nodes .sel, #nodes .ring1, #nodes .spin, #nodes .spin + circle, #nodes .nx-wi-b")) S.cut.push([el, el.parentNode, el.nextSibling]);
     for (const c of S.cut) c[0].remove();
     // a class or a text of a bubble changed outside the loop (rejected, observation, a wallet swapped in): read it again
     new MutationObserver(rs => {
@@ -246,6 +270,10 @@ function nxCvInit() {
       if (e.pointerType === "touch") return;
       if (!S.cr || e.timeStamp - S.crT > 250) { const r = S.cv.getBoundingClientRect(); S.cr = {l: r.left, t: r.top, sx: r.width / S.W || 1, sy: r.height / S.H || 1}; S.crT = e.timeStamp; }
       S.ppx = (e.clientX - S.cr.l) / S.cr.sx; S.ppy = (e.clientY - S.cr.t) / S.cr.sy; S.pin || (S.pin = 1, nxCvKick(1));
+      // the mouse is still travelling: the wait for the focus (NXCVR.hold) starts again at every 10 px, so a pass over big
+      // bubbles, however slow, dims nothing until the mouse rests
+      const n0 = performance.now();
+      if (Math.abs(S.ppx - S.ax) + Math.abs(S.ppy - S.ay) > 10) { S.ax = S.ppx; S.ay = S.ppy; S.fo < .15 && (S.hlAt = n0); }
     }, {passive: true});
     fig.addEventListener("pointerleave", () => { S.pin = 0; }, {passive: true});
     fig.addEventListener("pointerenter", () => { S.cr = null; }, {passive: true});
@@ -274,6 +302,7 @@ function nxCvFail(e) {
     S.sh && S.sh.remove();
     for (let i = S.cut.length - 1; i >= 0; i--) { const [el, p, nx] = S.cut[i]; try { p.insertBefore(el, nx && nx.parentNode === p ? nx : null); } catch (x) {} }
     S.cut = [];
+    if (typeof nxWiPaint === "function") { for (const n of et) n.wi = null; nxWiPaint(); }
     // (the site's loop shows again the bubbles that were still fading when they left the drawing)
     for (const n of et) { n.lo = null; n.wx = null; n.g.style.pointerEvents = n.to > 0 ? "auto" : "none"; }
     S.g && S.g.classList.toggle("paused", !Je);
@@ -420,7 +449,7 @@ function nxCvFlingEnd() {
 function nxCvZoom() {
   const S = NXCV, g = S.g, v = ut.view;
   if (!NXfw && S.gw) NXfw = S.gw;
-  const k = Math.min(S.gw / NXvb[2], S.gh / NXvb[3]) || 1, on = v === "tokens" || k >= .1 * nxLbF();
+  const k = Math.min(S.gw / NXvb[2], S.gh / NXvb[3]) || 1, on = v === "tokens" || nxCvPick() || k >= .1 * nxLbF();
   if (on !== !!S.lbl) { S.lbl = on ? 1 : 0; g.classList.toggle("nxlbl", on); S.dirty = 1; }
   if (!(Math.abs(S.lbP / k - 1) <= .05)) { clearTimeout(S.lbT); S.lbT = setTimeout(nxCvLb, 90); }
 }
@@ -448,7 +477,7 @@ function nxCvLayout() {
   const S = NXCV, v = ut.view;
   S.lbQ = 0;
   if (v !== "wallets" && v !== "tokens") return;
-  const P = S.k, f = nxLbF(), f2 = +(.78 * f).toFixed(2), on = v === "tokens" || P >= .1 * f, gp = 3, kind = v === "wallets" ? "w" : "t", L = v === "wallets" ? ee : te.slice(0, 100), C = [];
+  const P = S.k, f = nxLbF(), f2 = +(.78 * f).toFixed(2), on = v === "tokens" || nxCvPick() || P >= .1 * f, gp = 3, kind = v === "wallets" ? "w" : "t", L = v === "wallets" ? ee : te.slice(0, 100), C = [];
   S.lbP = P; S.lf = f; S.lf2 = f2;
   if (on !== !!S.lbl) { S.lbl = on ? 1 : 0; S.g.classList.toggle("nxlbl", on); }
   const x0 = NXvb[0] * P, x1 = (NXvb[0] + NXvb[2]) * P;
@@ -843,7 +872,12 @@ function nxCvDraw(t) {
         if (ga > .03) { const g2 = n.r * sk * (w ? 1.75 : 1.8); c.globalAlpha = ga; c.drawImage(nxCvGlow(o.gf), x - g2, y - g2, 2 * g2, 2 * g2); }
         // the sphere
         const Rd = Math.max(R, NXCVR.min), sp = nxCvSpr(o.fill, Rd * d), sz = Rd * sp.f;
-        c.globalAlpha = al; c.drawImage(sp.cv, x - sz, y - sz, 2 * sz, 2 * sz);
+        // (around a token, a wallet that already left it: only its outline)
+        const tl = w && o.left && v === "token" ? 1 : 0;
+        n.lf == null && (n.lf = tl);
+        if (n.lf !== tl) { n.lf += (tl - n.lf) * qf; Math.abs(tl - n.lf) > .01 ? busy = 1 : n.lf = tl; }
+        c.globalAlpha = al * (1 - .87 * n.lf); c.drawImage(sp.cv, x - sz, y - sz, 2 * sz, 2 * sz);
+        if (n.lf > .02) { c.globalAlpha = al * n.lf; c.lineWidth = Math.max(.8, sk); c.strokeStyle = "rgba(190,206,250,.5)"; c.setLineDash([3 * sk, 3 * sk]); c.beginPath(); c.arc(x, y, Rd, 0, 6.2832); c.stroke(); c.setLineDash([]); }
         if (w) {
           // highlighted: a white rim over the soft one of the picture
           if (n.ch > 1.002) { c.globalAlpha = al * Math.min(1, (n.ch - 1) / (NXCVR.hl - 1)); c.lineWidth = Math.max(.8, 1.3 * sk); c.strokeStyle = "rgba(255,255,255,.85)"; c.beginPath(); c.arc(x, y, Rd, 0, 6.2832); c.stroke(); }
@@ -892,6 +926,14 @@ function nxCvDraw(t) {
             const p1 = Math.max(te.length > 12 ? 7 : 12, .38 * n.r) * sk;
             nxCvSay(c, o.t1, 1, 500, p1, .04, o.st.tx, hc, .16 * p1, x, y, .5, ta, rest);
           }
+        }
+        // the mark of its style, at the top right (in the overview it comes and goes with the names)
+        if (w && o.wi) {
+          const tb = v !== "wallets" || S.lbl ? 1 : 0;
+          n.wb == null && (n.wb = tb);
+          if (n.wb !== tb) { n.wb += (tb - n.wb) * qf; Math.abs(tb - n.wb) > .01 ? busy = 1 : n.wb = tb; }
+          const rm = 9.5 * n.r / 22 * sk, wa = al * n.wb * (1 - .55 * n.lf);
+          if (rm > 1.5 && wa > .02) { const m = nxCvMark(o.wi, rm * d), h = rm * m.f; c.globalAlpha = wa; c.drawImage(m.cv, x + .74 * n.r * sk - h, y - .74 * n.r * sk - h, 2 * h, 2 * h); }
         }
       }
     }

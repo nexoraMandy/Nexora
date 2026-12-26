@@ -132,6 +132,12 @@ def apply(html: str) -> str:
     if 'const pt=e=>{const m=g.getScreenCTM();' in html:
         once('const pt=e=>{const m=g.getScreenCTM();', 'const pt=e=>{if(NXCV.on)return nxCvPt(e.clientX,e.clientY);const m=g.getScreenCTM();')
 
+    # O SELO DE ESTILO de cada carteira (wallet_inside.js, aplicado antes deste): quem o desenha é o canvas (nxCvMark); no SVG,
+    # que não é mais pintado, ele nem é criado
+    if 'function nxWiPaint() {' in html:
+        once('n.wi = k;\n    n.g.querySelectorAll(".nx-wi-b")',
+             'n.wi = k;\n    if (NXCV.on) { n.cv = null; NXCV.dirty = 1; nxCvKick(); continue; }\n    n.g.querySelectorAll(".nx-wi-b")')
+
     # O MAPA DO TERMINAL DA MANDY (mandy_map.js) segue a mesma regra de ritmo. Parado, o laço dele pedia um quadro a cada
     # atualização da tela (60 por segundo) para desenhar 30: cada pedido é um quadro da página inteira montado de novo.
     # Agora, parado, ele desenha e dorme (~28 quadros por segundo; ~14 no modo leve) e qualquer toque, mouse, roda ou tecla

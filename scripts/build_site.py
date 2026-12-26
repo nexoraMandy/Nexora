@@ -317,6 +317,8 @@ if research:
     s = research_snapshot.apply(s, research, v3_meta)
 import galaxy_physics
 if features.on('fisica_bolhas'): s=galaxy_physics.apply(s)  # física e espaçamento das bolhas, roda do mouse dá zoom (19/12/2026)
+import wallet_inside
+if v3_meta and features.on('carteiras_por_dentro'): s=wallet_inside.apply(s)  # estilo de cada carteira e quem ainda está dentro de cada token (25/12/2026)
 import map_canvas
 # o mapa de bolhas pintado num canvas: bolhas e nomes desenhados uma vez, só o que está à vista em cada quadro (26/12/2026)
 if features.on('mapa_canvas') and not features.on('identidade_wallets'): s=map_canvas.apply(s)
