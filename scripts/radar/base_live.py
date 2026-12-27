@@ -42,7 +42,7 @@ UNREAD = top10.UNREAD | {'DEEP_CHECK_ERROR', 'GOPLUS_NO_DATA', 'DEV_UNKNOWN', bt
 PERMANENT = top10.PERMANENT | {'DEEP_CHECK_TOO_WIDE'}
 GATE = bw.CACHE / 'gate.json'
 ROW = ('token', 'symbol', 'pool', 'dex', 'url', 'priceUsd', 'fdv', 'marketCap', 'liquidity', 'volume', 'change', 'txns', 'createdAt',
-       'categories', 'band', 'info', 'dexPaid', 'vl')
+       'categories', 'band', 'info', 'dexPaid', 'vl', 'floor', 'drawdownPct', 'lifeDropPct')
 log = bt.deep_dev.log
 
 
@@ -149,7 +149,7 @@ def update_maps(work, head):
 
 
 def public(tok, w):
-    x = dict(w, rf=w.get('ok'), sc=w.get('ok'), paid=[0, bool(w['row'].get('dexPaid'))], info=w['row'].get('info') or {})
+    x = dict(w, rf=w.get('ok'), sc=w.get('ok'), fp=w['row'].get('floor'), dd=[w['row'].get('drawdownPct'), w['row'].get('lifeDropPct')], paid=[0, bool(w['row'].get('dexPaid'))], info=w['row'].get('info') or {})
     out = top10.public_token(tok, x, dict(w['row'], _ok=w['st'] == 'CLEAN', on=1), {})
     out['mc'] = w.get('mc')
     return out

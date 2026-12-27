@@ -159,6 +159,7 @@ const nxV3LiveWhy = {
   vol: ["No volume right now.", "Sem volume agora."],
   dead: ["No buys in the last 24 hours.", "Nenhuma compra nas últimas 24 horas."],
   fall: ["The price collapsed in the last hours.", "O preço desabou nas últimas horas."],
+  top: ["It fell too far from its own top.", "Caiu demais desde o próprio topo."],
   small: ["The value is below the minimum right now.", "O valor está abaixo do mínimo agora."],
   big: ["The value is above the maximum right now (not a cheap token).", "O valor está acima do máximo agora (não é token barato)."],
   dev: ["The dev group sold or took the liquidity out: the token is out for good.", "O grupo do dev vendeu ou tirou a liquidez: o token saiu de vez."],
@@ -194,6 +195,14 @@ function nxV3Vetoed(token) {
 }
 // The market part of the hard gate, the same rule as scripts/radar/token_gate.market_reasons (fields the quote lacks
 // are skipped). The live top 10 (scripts/radar/top10.py) uses the same rule to decide who is in it.
+// The price under which a token is out: too far below its own top (scripts/radar/price_path.py). From its last full scan, or, until the
+// servers' lists bring it, from the file of the build while that is younger than 72 h.
+function nxV3Floor(token) {
+  if (token.kfl) return token.kfl;
+  const f = (nxV3.gate || {}).floors, x = f && Date.now() / 1000 - f.at < 72 * 3600 && f.floor[token.full.toLowerCase()];
+  if (x) { token.dd = x[1]; token.ddl = x[2]; }
+  return x ? x[0] : 0;
+}
 // A token the owner keeps in the ranking (token_gate.KEEP): being quiet does not take it out.
 function nxV3Kept(token) { return ((nxV3.gate || {}).keep || []).includes(token.full); }
 // On the list with too little trading today ("vol", "quiet" or, for a kept one, any of the others): a mark, never an exit.
@@ -224,6 +233,7 @@ function nxV3LiveFail(token, strict) {
   }
   if ((Number.isFinite(q.change5m) && q.change5m <= -(g.rapidDrop || 50)) || (Number.isFinite(q.change1h) && q.change1h <= -40) ||
       (Number.isFinite(q.change6h) && q.change6h <= -50) || (Number.isFinite(q.change24h) && q.change24h <= -70)) return "fall";
+  if (q.priceUsd > 0 && q.priceUsd <= nxV3Floor(token)) return "top";   // far below its own top (scripts/radar/price_path.py)
   return "";
 }
 
@@ -464,6 +474,7 @@ function nxV3ApplyTop() {
     if (x.web) t.web = x.web;
     if (x.xu) t.xu = x.xu;
     if (x.pj) t.pj = x.pj;
+    if (x.fp) { t.kfl = x.fp; if (x.dd) { t.dd = x.dd[0]; t.ddl = x.dd[1]; } }
     if (x.lp) t.lp = t.lp || x.lp;
     if (x.lk) nxV3Link(t, x.lk);
     nums(t, x);
@@ -587,6 +598,7 @@ function nxV3Checks(token) {
     ${fail === "gone" ? row(false, "RED FLAG: " + nxV3WhyText((nxV3Rej(token) || {}).why), "RED FLAG: " + nxV3WhyText((nxV3Rej(token) || {}).why)) : ""}
     ${row(fail !== "liq", `Liquidity ${nxV3Usd(token.liq || null)} (minimum ${minLiq})`, `Liquidez ${nxV3Usd(token.liq || null)} (mínimo ${minLiq})`)}
     ${low === "vol" || vl === 0 ? row(false, "No volume", "Sem volume") : vl === 2 ? row(true, `High volume: ${vol} in 24h`, `Volume alto: ${vol} em 24h`) : row(true, `24h volume ${vol}`, `Volume 24h ${vol}`)}
+    ${fail === "top" || fail === "fall" ? row(false, nxV3LiveWhy[fail][0], nxV3LiveWhy[fail][1]) : ""}
     ${row(low !== "dead", `Last trade ${nxV3Ago(g.lt)} · buys in the last 24 hours`, `Última transação ${nxV3Ago(g.lt)} · compras nas últimas 24 horas`)}
     ${row(dev, dev ? `Dev never sold${g.bn ? " (burned " + g.bn + "×)" : ""}` : "Dev not verified", dev ? `Dev nunca vendeu${g.bn ? " (queimou " + g.bn + "×)" : ""}` : "Dev não verificado",
       typeof nxDvMini === "function" ? nxDvMini(token) : "")}
@@ -866,7 +878,8 @@ function nxV3Sidebar() {
       ${st(typeof nxWiToken === "function" && nxWiToken(t).live ? nxV3T("STILL IN · NOW", "AINDA DENTRO · AGORA") : nxV3T("HOLDING NOW", "SEGURANDO AGORA"), typeof nxWiToken === "function" && nxWiToken(t).live ? nxWiToken(t).i + " " + nxV3T("of", "de") + " " + t.e.length : t.e.filter(e => e.rc > .5).length)}
       ${st(nxV3T("AGE", "IDADE"), nxV3Age(t.born))}
       ${st(nxV3T("BUYS / SELLS · 1H", "COMPRAS / VENDAS · 1H"), nxV3Num(t.buys1) + " / " + nxV3Num(t.sells1))}
-      ${Number.isFinite(t.dd) ? st(nxV3T("BELOW 72H TOP", "ABAIXO DO TOPO DE 72H"), nxV3Num(t.dd, 1) + "%") : ""}
+      ${Number.isFinite(t.dd) ? st(nxV3T("BELOW 72H TOP", "ABAIXO DO TOPO DE 72H"), nxV3Num(Math.max(0, t.dd), 1) + "%") : ""}
+      ${Number.isFinite(t.ddl) ? st(nxV3T("BELOW ITS HIGHEST", "ABAIXO DO MÁXIMO"), nxV3Num(Math.max(0, t.ddl), 1) + "%") : ""}
       ${st(nxV3T("HOLDERS", "HOLDERS"), Number.isFinite(t.gate?.hc) && t.gate.hc ? nxV3Num(t.gate.hc) : "—")}
       <div class="kv nx-v3-mom"><b>${nxV3T("FILTER", "FILTRO")}</b></div>${nxV3Checks(t)}
       ${nxV3Warnings(t)}
@@ -1003,7 +1016,7 @@ function nxV3MapPos(token) {
 // veto of the dev's side wallets, or a sale found by the live scan). A rejected token never shows on the TOP TOKENS
 // map (one only under observation does, in amber); it shows red in the wallet galaxies and in the TOKENS REJEITADOS section at the bottom of the TOP TOKENS page (owner,
 // 21/12/2026: no menu item or page of its own), and its panel says REJEITADO in big.
-const nxV3RejCodes = {liq: ["LIQUIDITY_BELOW_MIN"], money: ["POOL_MONEY_LOW"], dead: ["NO_BUYS_LAST_60_MIN"], fall: ["PRICE_COLLAPSE"],
+const nxV3RejCodes = {liq: ["LIQUIDITY_BELOW_MIN"], money: ["POOL_MONEY_LOW"], dead: ["NO_BUYS_LAST_60_MIN"], fall: ["PRICE_COLLAPSE"], top: ["DRAWDOWN_ABOVE_MAX"],
   small: ["VALUATION_BELOW_MIN"], big: ["VALUATION_ABOVE_MAX"], dev: ["DEV_SIDE_WALLET_SOLD"], wash: ["WASH_TRADING"]};
 const nxV3RejSeen = {};          // first time this page saw a token fall (no time from the server)
 function nxV3Rej(t) {

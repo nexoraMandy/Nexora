@@ -76,6 +76,7 @@ import brand_links  # noqa: E402
 import deep_dev  # noqa: E402
 import dev_map  # noqa: E402
 import pool_lp  # noqa: E402
+import price_path  # noqa: E402
 import project_check  # noqa: E402
 import rpc  # noqa: E402
 import token_gate  # noqa: E402
@@ -232,7 +233,7 @@ def market_rows(tokens, base):
         out[tok] = {
             'token': tok, 'symbol': (p['baseToken'].get('symbol') or b.get('symbol') or tok[:8])[:20], 'pool': p['pairAddress'].lower(),
             'dex': p.get('dexId'), 'url': p.get('url'), 'priceUsd': num(p.get('priceUsd')), 'fdv': fdv, 'marketCap': mcap,
-            'liquidity': liq, 'quoteUsd': pool_lp.quote_usd(p), 'volume': {k: num(vol.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
+            'liquidity': liq, 'quoteUsd': pool_lp.quote_usd(p), 'quote': ((p.get('quoteToken') or {}).get('address') or '').lower(), 'volume': {k: num(vol.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
             'change': {k: num(chg.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
             'txns': {k: (txn.get(k) or {}) for k in ('m5', 'h1', 'h6', 'h24')}, 'createdAt': int(created),
             'categories': list(dict.fromkeys(cats)), 'band': b.get('band'), 'info': token_radar.project_links(ps),
@@ -244,7 +245,10 @@ def market_rows(tokens, base):
 def mark_on(market, work):
     """The tokens already shown on the site (`on`): lack of trades alone never takes them out while somebody buys."""
     for t, m in market.items():
-        m['on'] = 1 if (work['tokens'].get(t) or {}).get('was') else 0
+        w = work['tokens'].get(t) or {}
+        m['on'] = 1 if w.get('was') else 0
+        # the price under which it is out (price_path.py), from its last full scan; an old one is measured again, not trusted
+        m['floor'] = w.get('fp') if time.time() - (w.get('sc') or 0) < 72 * 3600 else None
 
 
 # ------------------------------------------------------------------ FASE 2: tokens accepted by the scan queue
@@ -624,19 +628,16 @@ def scan_token(tok, row, work, policy, now, head, cache):
         cache['tokens'][tok] = w['e']
     token_gate.save_cache(cache)
     # 1. the hard gate (drawdown from the hourly candles, like the radar)
-    c = token_radar.candles(row['pool'])
-    if len(c) >= 6:
-        recent = [x for x in c if x[0] >= now - 72 * 3600] or c
-        highs = sorted(x[2] for x in recent)
-        hi = highs[-2] if len(highs) >= 2 else highs[-1]
-        row['drawdownPct'] = round(100 * (1 - c[-1][4] / hi), 1) if hi else None
+    read = price_path.measure(row, token_radar.candles(row['pool']), token_radar.CHAIN, token_gate.POOL_MANAGER, policy['thresholds'], now)
+    if row.get('floor'):
+        w['fp'], w['dd'] = row['floor'], [row['drawdownPct'], row['lifeDropPct']]
     token_gate.gate([row], policy, now, progress=False)
     cache.clear()
     cache.update(token_gate.load_cache())
     entry = cache['tokens'].get(tok) or {}
     reasons = list(row.get('gateReasons') or [])
     w['e'] = entry
-    if not c:                                              # the price history did not load: the drop from the high is unknown
+    if not read:                                           # the price history did not load: the drop from the high is unknown
         reasons.append('DRAWDOWN_UNREAD')
     if reasons and set(reasons) <= UNREAD:
         return 'ERROR', reasons
@@ -704,6 +705,9 @@ def public_token(tok, w, m, launchpads):
               'dl': deep.get('linked'), 'dh': deep.get('holdPct')},
         'sc': w.get('sc'), 'rf': w.get('rf') or w.get('sc'), 'in': w.get('in'),
     }
+    if w.get('fp'):
+        out['fp'] = float(f"{w['fp']:.6g}")                # under this price the page takes it out at once (price_path.py)
+        out['dd'] = w.get('dd') or [None, None]            # % below the top of 72 h and below the highest of its life
     if w.get('ip'):                                        # the price when it entered and the highest since (track_price)
         out.update(ip=w['ip'], mp=w['mp'], ma=w['ma'])
     pj = w.get('pj') or {}
