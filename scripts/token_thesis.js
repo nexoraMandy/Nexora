@@ -68,7 +68,7 @@ const nxThHost = u => String(u).replace(/^https:\/\/(www\.)?/, "").split("/")[0]
 // "the dev never sold" is never written by hand: it is what the last reading of the chain says
 const nxThClean = t => (t.gate || {}).dev === "CLEAN" && !nxV3Rej(t);
 // the stage of the first card has the colour of the picture of the token (nxLgCol), as the bubble has; without a picture, the blue of the site
-function nxThGlow(t) { const p = typeof nxLgPic === "function" ? nxLgPic(t) : null; return p && p.ok ? ` style="--gl:rgb(${p.col.map(v => Math.round(v * .6)).join(",")})"` : ""; }
+function nxThGlow(t) { const p = typeof nxLgPic === "function" ? nxLgPic(t) : null; return p && p.ok ? ` style="--gl:rgb(${nxLgCol(p).map(v => Math.round(v * .6)).join(",")})"` : ""; }
 function nxThThesis(t, k) {
   const src = `<p class="src">${nxV3T("Written by NEXORA from", "Escrito pela NEXORA a partir de")} ${nxThA(k.site, nxThHost(k.site))} · ${nxThDay(k.at)}. ${nxV3T("Not a recommendation.", "Não é recomendação.")}</p>`;
   const n = i => `<span>${i} ${nxV3T("of", "de")} 3</span>`;

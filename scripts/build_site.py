@@ -386,6 +386,9 @@ if features.on('analytics'): s=analytics.apply(s)  # Vercel Web Analytics: visit
 import fresh
 if features.on('pagina_nova'): s=fresh.apply(s)  # a aba aberta antes de uma publicação percebe e se atualiza (24/12/2026)
 import diag
+_cp=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'copy_safe.js'),encoding='utf-8').read()
+if s.count('</head>')!=1: raise SystemExit('copy_safe: </head> não encontrado ou repetido')
+s=s.replace('</head>','<script id="nx-cp">\n'+_cp+'</script></head>',1)  # copiar funciona também no navegador do Telegram e do X (27/12/2026)
 if features.on('diagnostico'): s=diag.apply(s)  # ?diag no endereço: painel que mede o aparelho de quem abre e monta um relatório (26/12/2026)
 if v3_meta and v3_meta.get('mf'): s=mandy_files.head(s)  # quem chega por /mandyfiles não vê o logo do site antes
 import paths

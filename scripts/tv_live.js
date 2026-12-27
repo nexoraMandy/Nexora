@@ -378,7 +378,7 @@ function nxWlRobot(s, now) {
   const R = (NXWL.d.recent || []).slice(0, 6), i = Math.floor(t / 4200) % R.length, j = R[i], v = self.NXTV && NXTV.verdict ? NXTV.verdict(j.v, j.kind) : ["q", "", ""];
   return {q: {j, vd: j.v, m: {}}, scene: "res", tt: t % 4200, nm: self.NXTV && NXTV.label ? NXTV.label(j) : nxWlShort(j.address), sub: nxV3T("RESULT", "RESULTADO"), cls: v[0], tx: v[2] + " · " + nxWlAgo(j.doneAt / 1000), at: 0, job: j.id};
 }
-const nxWlPct = v => { const a = Math.abs(v); return (v < 0 && a >= .005 ? "−" : "") + a.toLocaleString(nxV3T("en-US", "pt-BR"), {maximumFractionDigits: a < 1 ? 2 : 1}) + "%"; };
+const nxWlPct = v => { const a = Math.abs(v); return (v < 0 && a >= .005 ? "−" : "") + nxV3NF(nxV3T("en-US", "pt-BR"), {maximumFractionDigits: a < 1 ? 2 : 1}, a < 1 ? "w2" : "w1").format(a) + "%"; };
 // the quotes of every 10 s: what moved since the last one
 function nxWlQuotes() {
   if (typeof nxMarket !== "object" || NXWL.q === nxMarket.quotes || typeof nxV3RadarList !== "function") return;
@@ -465,7 +465,13 @@ function nxWlTick() {
   nxWlQuotes();
   if (NXWL.on && now - (NXWL.asg || 0) > 400) { NXWL.asg = now; nxWlApply(); }
   const cov = self.nxCov && nxCov();
-  if (!cov && !nxWlHid()) for (const s of NXWL.w) s.see && nxWlPaint(s, now);
+  // the TVs one after the other; when they do not fit in this frame, the rest of them wait for the next one (27/12/2026)
+  if (!cov && !nxWlHid()) for (let k = 0, n = NXWL.w.length; k < n; k++) {
+    const i = ((NXWL.rr || 0) + k) % n, s = NXWL.w[i];
+    if (!s.see) continue;
+    nxWlPaint(s, now);
+    if (performance.now() - t0 > 9) { NXWL.rr = (i + 1) % n; break; }
+  }
   if (st && st.a && st.cv.isConnected) nxWlPaint(st, now);
   NXWL.n++; NXWL.ms += (performance.now() - t0 - NXWL.ms) * .05;
   nxWlArm();
@@ -475,10 +481,12 @@ function nxWlArm() {
   clearTimeout(NXWL.tm);
   if (document.hidden) return;
   const lite = document.documentElement.classList.contains("lite"), rest = self.nxPcRest && nxPcRest(), st = NXWL.st && NXWL.st.a && NXWL.st.cv.isConnected, idle = !st && ((self.nxCov && nxCov()) || nxWlHid() || !NXWL.w.some(s => s.see));
-  const ms = idle ? 700 : NXWL.still.matches ? 1000 : lite ? st ? 66 : 132 : rest && !st ? 66 : 33, n = performance.now();
+  const hot = !st && performance.now() < nxWlBusy(), ms = idle ? 700 : hot ? 200 : NXWL.still.matches ? 1000 : lite ? st ? 66 : 132 : rest && !st ? 66 : 33, n = performance.now();
   // on the same beat as the other slow drawings of the page: fewer different frames to put together
   NXWL.tm = setTimeout(() => { if (!NXWL.raf) NXWL.raf = (self.nxRaf0 || requestAnimationFrame)(nxWlTick); }, Math.max(1, ms - n % ms));
 }
+// a view is opening (or the map is in the hand): the page needs its frames, the TVs come back a moment later
+function nxWlBusy() { return Math.max(self.nxHotT || 0, typeof NXCV !== "undefined" && NXCV.pc ? NXCV.pc.skip - 250 : 0); }
 function nxWlKick() { if (NXWL.w.length || NXWL.st) { if (!NXWL.raf && !document.hidden) NXWL.raf = (self.nxRaf0 || requestAnimationFrame)(nxWlTick); } }
 
 // ---- putting it on the page

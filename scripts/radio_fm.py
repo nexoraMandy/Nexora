@@ -256,7 +256,7 @@ html.fm-on,.fm-on body{overflow:hidden}
 #nxfm .lt .mt i{width:5px;height:16px;background:var(--a);border-radius:1px;transform-origin:50% 100%;transform:scaleY(.12)}
 #nxfm .lt .tx{font-weight:300;font-size:clamp(20px,2.1vw,32px);line-height:1.2;color:#f2f5ff;margin-top:8px;min-height:1.2em}
 #nxfm .lt .tx span{opacity:.18;transition:opacity .12s}#nxfm .lt .tx span.v{opacity:1}
-#nxfm .ch{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
+#nxfm .ch{position:relative;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
 #nxfm .ch button{background:rgba(6,9,20,.7);border:1px solid color-mix(in srgb,var(--a) 50%,transparent);border-radius:20px;padding:9px 16px 8px;font:400 12px/1 var(--f2);letter-spacing:.18em;color:#e6ebff;transition:background .15s,box-shadow .15s}
 #nxfm .ch button:hover,#nxfm .ch button:focus-visible{background:color-mix(in srgb,var(--a) 22%,rgba(6,9,20,.8));box-shadow:0 0 14px color-mix(in srgb,var(--a) 45%,transparent);outline:none}
 #nxfm .ch button.d{border-color:var(--b);color:var(--b)}#nxfm.dance .ch button.d{background:var(--b);color:var(--bg)}
@@ -308,7 +308,7 @@ html.fm-on,.fm-on body{overflow:hidden}
 #nxfm .nd{position:absolute;top:30px;bottom:0;width:2px;margin-left:-1px;background:var(--b);box-shadow:0 0 16px var(--b);transition:left .6s cubic-bezier(.4,0,.2,1)}
 #nxfm .nd:before{content:'';position:absolute;left:-7px;bottom:-2px;border:8px solid transparent;border-bottom-color:var(--b)}
 @media (max-width:1180px){#nxfm .tg{display:none}#nxfm .bd{gap:16px;padding:14px 24px 6px}#nxfm .tb{padding:16px 24px 14px}#nxfm .dl{padding:4px 24px 12px}}
-@media (max-height:760px) and (min-width:861px) and (orientation:landscape){#nxfm .duo{display:none}#nxfm .rt{grid-template-rows:auto minmax(80px,1fr)}#nxfm .lg .w{font-size:30px}#nxfm .ck b{font-size:30px}}
+@media (max-height:830px) and (min-width:861px) and (orientation:landscape){#nxfm .duo{display:none}#nxfm .disc{width:84px;height:84px;top:38px}#nxfm .ch button{padding:8px 13px 7px;letter-spacing:.12em}#nxfm .lt{margin-bottom:9px}#nxfm .lt .tx{font-size:clamp(19px,1.8vw,26px)}#nxfm .rt{grid-template-rows:auto minmax(80px,1fr)}#nxfm .lg .w{font-size:30px}#nxfm .ck b{font-size:30px}}
 @media (max-width:860px),(orientation:portrait) and (max-width:1180px){
  #nxfm{display:none;grid-template-rows:auto auto auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
  .fm-on #nxfm{display:block}

@@ -197,12 +197,29 @@ function nxLkFit() {
 // how far the map goes beyond the drawing area of the site (1000 × 560) in a frame of another shape: the drag and the zoom reach it (nxClampV)
 function nxLkOver(i) { return NXCV.on && (nxLkOn(ut.view) || NXLK.gx && !dt(ut.view)) ? i ? NXLK.sy : NXLK.sx : 0 }
 // ---- pictures
-function nxLkPic(n) { return NXLK.lg && n.k === "t" ? nxLgPic(n.d) : null }
+function nxLkPic(n) {
+  const p = NXLK.lg && n.k === "t" ? nxLgPic(n.d) : null;
+  if (p && !p.sp && NXCV.pq >= 4) { NXCV.more = 1; return null; }
+  return p;
+}
+// the pictures of the tokens of the list, asked for while nobody is in a hurry, so that TOP TOKENS opens with them
+function nxLkWarm() {
+  const o = navigator.connection || {};
+  if (!NXLK.lg || o.saveData || /2g|3g/.test(o.effectiveType || "")) return;
+  const L = nxV3RadarList(60);
+  let i = 0, n = 0;
+  const go = () => { if (document.hidden) return setTimeout(go, 3000); if (performance.now() > (self.nxHotT || 0) + 400) { const p = nxLgPic(L[i]); if (p) { nxLgCol(p); i++; n = 0; } else if (++n > 6) { i++; n = 0; } i + 1 < L.length && nxLgPic(L[i + 1]); i + 2 < L.length && nxLgPic(L[i + 2]); } i < L.length && setTimeout(go, 90); };
+  go();
+}
 // the picture of a token as a sphere: light from the top left, a darker edge. Drawn once per size, like every sphere (nxCvSpr)
+// (no more than 4 new ones per frame, 27/12/2026: the map of the tokens has 40, and all of them at once was a stop; one that waits
+// shows its letters, or the size it already had)
 function nxLkSpr(p, rpx) {
   let b = 16; while (b < rpx && b < 256) b *= 2;
-  const key = p.u + ":" + b; let s = NXCV.spr.get(key);
+  const key = p.u + ":" + b, S = NXCV; let s = S.spr.get(key);
+  if (!s && S.pq >= 4 && p.sp) { S.more = 1; return p.sp; }
   if (!s) {
+    S.pq = (S.pq || 0) + 1; nxLgCol(p);
     const Z = 2 * b + 4, m = Z / 2, cv = document.createElement("canvas"); cv.width = cv.height = Z;
     const c = cv.getContext("2d"); c.imageSmoothingQuality = "high";
     c.beginPath(); c.arc(m, m, b, 0, 6.2832); c.fillStyle = "#0b1130"; c.fill(); c.save(); c.clip();
@@ -210,9 +227,9 @@ function nxLkSpr(p, rpx) {
     let g = c.createRadialGradient(m, m, b * .55, m, m, b); g.addColorStop(0, "rgba(2,4,16,0)"); g.addColorStop(1, "rgba(2,4,16,.55)"); c.fillStyle = g; c.fillRect(0, 0, Z, Z);
     g = c.createRadialGradient(m - b * .38, m - b * .5, 0, m - b * .38, m - b * .5, b * .95); g.addColorStop(0, "rgba(255,255,255,.4)"); g.addColorStop(.45, "rgba(255,255,255,.07)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, Z, Z);
     c.restore();
-    s = {cv, f: m / b}; NXCV.spr.set(key, s);
+    s = {cv, f: m / b}; S.spr.set(key, s);
   }
-  return s;
+  return p.sp = s;
 }
 function nxLkGlow(col) {
   const key = col.join(); let s = NXLK.gl.get(key);
@@ -322,3 +339,4 @@ function nxLkBeat(c, t) {
 }
 self.nxLkDbg = () => ({lg: NXLK.lg, pd: NXLK.pd, W: NXLK.W, H: NXLK.H, sx: +NXLK.sx.toFixed(0), sy: +NXLK.sy.toFixed(0), n: NXLK.order.length, q: NXLK.q.length, now: NXLK.pl ? NXLK.pl.s1 + " " + NXLK.pl.s2 : "", pics: [...(typeof NXLG === "undefined" ? [] : NXLG.by.values())].filter(p => p.ok).length});
 self.nxLkTest = (id, sym, usd, ago) => { const w = ee.find(w => w.id === id) || ee[4], t = te.find(t => t.sym === sym) || nxV3RadarList(3)[1] || te[0]; NXLK.q.unshift({w: w.id, t, usd: usd || 247, at: Date.now() / 1e3 - (ago || 180)}); NXLK.pl = null; nxLkNext(); return w.a + " " + t.sym; };
+{ const go = () => { Tt || !nxV3Act.data ? setTimeout(go, 1500) : setTimeout(nxLkWarm, 2500); }; setTimeout(go, 1500); }

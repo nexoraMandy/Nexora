@@ -254,7 +254,7 @@ function nxV3OnMarket() {
   nxV3LiveSig = sig;
   document.querySelectorAll("[data-nx-v3-radar]").forEach(el => { el.innerHTML = nxV3RadarTable(+el.dataset.nxV3Radar || 10); });
   document.querySelectorAll("[data-nx-v3-top]").forEach(el => { el.innerHTML = nxV3TopTable(); });
-  document.querySelectorAll("[data-nx-v3-rej]").forEach(el => { el.innerHTML = nxV3RejTable(); });
+  document.querySelectorAll("[data-nx-v3-rej]").forEach(el => { typeof nxRdPut === "function" ? nxRdPut(el, nxV3RejTable()) : el.innerHTML = nxV3RejTable(); });
   nxV3P2Draw();
   nxV3Paint();
   nxV3RenderFeed();
@@ -277,6 +277,7 @@ function nxV3LiveValues() {
     if (Number.isFinite(q.volumeLevel)) t.vl = q.volumeLevel;
     nxV3VolTag(t);
   }
+  nxV3RadarList.m = null;
 }
 
 // ---- live top 10 (scripts/radar/top10.py on GitHub Actions → radar/top10.json → /api/activity `top`)
@@ -386,7 +387,7 @@ function nxV3AccSync() {
   if (ids === was) return;
   nxV3Acc.ids = ids;
   te.forEach(t => { t.acc = on.includes(t) ? 1 : 0; });
-  nxV3Map.at = 0;
+  nxV3Map.at = 0; nxV3RadarList.m = null;
   nxV3Paint();
   if (ut.view === "tokens") nxV3MapDraw();
   const fresh = was == null ? [] : on.filter(t => !was.split(",").includes(t.id));
@@ -515,6 +516,7 @@ function nxV3ApplyTop() {
   }
   // the live scan found a sale (it rejected a token that was clean): out for good on this page too
   for (const e of top.events || []) if (e.k === "out" && (e.why || []).some(w => /SOLD/.test(w)) && by[e.token]) by[e.token].kl = 2;
+  nxV3RadarList.m = null;
   return true;
 }
 // Who is shown: clean on the server's list, its full scan done again in the last 2 hours (the job refreshes the top 10
@@ -947,11 +949,21 @@ function nxV3PositionsTable(wallet) {
 // The radar list and its top 5 (owner, 20/12/2026: "o top 5 deve ser 100% limpo"): only tokens that passed the deep
 // dev check (deep_dev.py: wallets the dev funded never sold) and the live part of the gate. When one leaves, the next
 // one is already checked (the radar checks the top 5 and 5 in reserve).
+// The list is asked for once per token drawn (its place): it is worked out once per turn of the page, and again as soon as the
+// quotes, the activity or the tokens change (27/12/2026).
 function nxV3RadarList(limit) {
+  const q = typeof nxMarket === "object" ? nxMarket.quotes : 0, a = nxV3Act.data, m = nxV3RadarList.m;
+  if (m && m.q === q && m.a === a) return m.L.slice(0, limit);
+  const L = nxV3RadarAll();
+  nxV3RadarList.m || queueMicrotask(() => { nxV3RadarList.m = null; });
+  nxV3RadarList.m = {q, a, L};
+  return L.slice(0, limit);
+}
+function nxV3RadarAll() {
   const top = nxV3Top();
   const list = top ? te.filter(t => t.dpb ? nxV3BaseOk(t) : nxV3TopOk(t, top)).map(t => [t.dpb ? t.bo : t.ko, t])
     : te.filter(t => t.dpb ? nxV3BaseOk(t) : t.rel && t.dp && !nxV3LiveFail(t)).map(t => [t.dpb ? t.br : t.rel, t]);
-  return list.map(x => [nxV3Thin(x[1]) ? 1 : 0, ...x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, limit).map(x => x[2]);
+  return list.map(x => [nxV3Thin(x[1]) ? 1 : 0, ...x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
 }
 // Base tokens are on the same list (owner, 21/12/2026: "os tokens da base não aparecem em top token"). A Base token needs its
 // own live quote inside the filter (no quote = not shown) and, while the live Base list is fresh, to be on it with a full

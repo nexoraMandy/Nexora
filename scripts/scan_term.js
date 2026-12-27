@@ -187,7 +187,7 @@
     var R = NXTV.runs ? NXTV.runs(d) : d.running ? [d.running] : [];
     R = R.slice().sort(function (a, b) { return (a.slot || 0) - (b.slot || 0); });
     var h = '<button type="button" class="nxqt-hd" data-scanq=""><i class="nxqt-dot ' + (R.length ? "run" : "idle") + '"></i><span>' + T("FILA DO SCAN", "SCAN QUEUE") +
-      '</span><small>' + (R.length > 1 ? R.length + T(" analisando · ", " scanning · ") : "") + (d.waiting || 0) + T(" na fila", " waiting") + '</small><span class="nxqt-open">' + T("ABRIR ›", "OPEN ›") + "</span></button>";
+      '</span><small>' + [R.length > 1 && R.length + T(" analisando", " scanning"), (d.waiting || R.length < 2) && (d.waiting || 0) + T(" na fila", " waiting")].filter(Boolean).join(" · ") + '</small><span class="nxqt-open">' + T("ABRIR ›", "OPEN ›") + "</span></button>";
     // up to 3 of the running analyses (the side TVs show all 5); each one opens its live screen
     R.slice(0, 3).forEach(function (r) {
       var dt = (Date.now() - (d.at || NXTV.at)) / 1000, p = r.progress || 0, eta = r.etaSec != null ? Math.max(0, r.etaSec - dt) : null;

@@ -16,7 +16,8 @@
   var short = function (a) { return a ? a.slice(0, 6) + "…" + a.slice(-4) : ""; };
   var num = function (v, d) {
     if (v == null || !isFinite(v)) return "—";
-    return new Intl.NumberFormat(pt() ? "pt-BR" : "en-US", { maximumFractionDigits: d == null ? 0 : d }).format(v);
+    var k = (pt() ? "pt-BR" : "en-US") + "|" + (d == null ? 0 : d);            // one formatter per kind: the TVs ask on every frame
+    return (num[k] || (num[k] = new Intl.NumberFormat(k.split("|")[0], { maximumFractionDigits: d == null ? 0 : d }))).format(v);
   };
   var usd = function (v) {
     if (v == null || !isFinite(v)) return "—";
@@ -571,7 +572,7 @@
       else if (a === "open") { NXSC.focus = null; NXSC.sel = b.getAttribute("data-id"); render(); loadFull(NXSC.sel); livePoll(); }
       else if (a === "map") openMap(NXSC.full[NXSC.sel], b);
       else if (a === "top" || a === "wallet") { closeQ(); try { a === "top" ? nxP2.top() : nxP2.open(b.getAttribute("data-v")); } catch (x) {} }
-      else if (a === "copy") { try { navigator.clipboard.writeText(b.getAttribute("data-v")); b.textContent = T("COPIADO", "COPIED"); } catch (x) {} }
+      else if (a === "copy") { var v = b.getAttribute("data-v"), tx = b.textContent; if (b.nxcp) return; b.nxcp = 1; navigator.clipboard.writeText(v).then(function () { b.textContent = T("COPIADO", "COPIED"); setTimeout(function () { b.nxcp = 0; b.textContent = tx; }, 1500); }, function () { b.nxcp = 0; prompt(T("Copie o endereço:", "Copy the address:"), v); }); }
     });
     o.addEventListener("submit", function (e) {
       e.preventDefault();

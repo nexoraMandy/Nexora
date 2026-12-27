@@ -71,7 +71,19 @@ function nxRdTable(limit, cut) {
 }
 // A list that is already on the page gets only what changed (a number, a line, a token that enters): the pictures stay, and so do the mouse and
 // the keyboard on a button. Before, every new quote wrote the whole list again.
+// The same words as last time: nothing is touched. A list far from the screen keeps the newest words and is written when the person
+// comes near it (27/12/2026: every quote, each 10 seconds, wrote three lists again, seen or not)
 function nxRdPut(el, html) {
+  if (!el._io && self.IntersectionObserver) {
+    const io = nxRdPut.io || (nxRdPut.io = new IntersectionObserver(L => { for (const e of L) { const x = e.target; x._see = e.isIntersecting; if (x._see && x._p != null) { const h = x._p; x._p = null; nxRdDo(x, h); } } }, {rootMargin: "300px 0px"}));
+    el._io = 1; io.observe(el);
+  }
+  if (el._h === html) { el._p = null; return; }
+  if (el._see === false) { el._p = html; return; }
+  el._p = null; nxRdDo(el, html);
+}
+function nxRdDo(el, html) {
+  el._h = html;
   if (!el.firstElementChild) { el.innerHTML = html; return; }
   const n = document.createElement("template"); n.innerHTML = html; nxRdSame(el, n.content);
 }
@@ -82,6 +94,7 @@ function nxRdSame(a, b) {
     if (!x) return void a.appendChild(y);
     if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName || x.nodeType === 1 && (x.dataset && x.dataset.hl) !== (y.dataset && y.dataset.hl)) return void a.replaceChild(y, x);
     if (x.nodeType !== 1) { x.nodeValue !== y.nodeValue && (x.nodeValue = y.nodeValue); return; }
+    if (x.isEqualNode(y)) return;                                            // a row that did not change is not walked
     for (const t of y.attributes) x.getAttribute(t.name) !== t.value && x.setAttribute(t.name, t.value);
     for (const t of [...x.attributes]) y.hasAttribute(t.name) || t.name === "open" || t.name === "data-i18n" || x.removeAttribute(t.name);
     nxRdSame(x, y);

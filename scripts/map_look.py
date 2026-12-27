@@ -42,7 +42,7 @@ def apply(html: str, logos: bool, podium: bool) -> str:
          'const lg = nxLkPic(n), la0 = lg ? 1 : 0; n.la == null && (n.la = la0);\n'
          'if (n.la !== la0) { n.la += (la0 - n.la) * qf; Math.abs(la0 - n.la) > .02 ? busy = 1 : n.la = la0; }\n'
          'const ga = (isC && !w && o.st === NXCVK.tok ? .55 : lg && o.st === NXCVK.tok ? (n.pk ? .75 : .34) : w && n.pk ? .85 : o.ga) * al;')
-    once('c.drawImage(nxCvGlow(o.gf), x - g2, y - g2, 2 * g2, 2 * g2); }', 'c.drawImage(lg && o.st === NXCVK.tok ? nxLkGlow(lg.col) : nxCvGlow(o.gf), x - g2, y - g2, 2 * g2, 2 * g2); }')
+    once('c.drawImage(nxCvGlow(o.gf), x - g2, y - g2, 2 * g2, 2 * g2); }', 'c.drawImage(lg && lg.col && o.st === NXCVK.tok ? nxLkGlow(lg.col) : nxCvGlow(o.gf), x - g2, y - g2, 2 * g2, 2 * g2); }')
     once('c.globalAlpha = al * (1 - .87 * n.lf); c.drawImage(sp.cv, x - sz, y - sz, 2 * sz, 2 * sz);',
          'const fa = ov && n.fa < 1 && !isHl ? n.fa : 1;\n'
          'c.globalAlpha = al * fa * (1 - .87 * n.lf); (!lg || n.la < 1) && c.drawImage(sp.cv, x - sz, y - sz, 2 * sz, 2 * sz);\n'

@@ -126,7 +126,7 @@ function nxNuStill(b, G, dpr) {
     const [x, y] = G.at(t.a), r = G.rt(t);
     if (t.t || t.hot) {
       if (t.hot) nxNuGlow(c, x, y, r * 3.2, "gold", .5);
-      if (t.t) { const n = nxLgPic(t.t); n && !n.rd && !n.img && photos.push(1); nxWlPic(c, t.t, x, y, r); } else { c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = "#0b1238"; c.fill(); if (b.big) { c.font = "600 " + (r * .8).toFixed(1) + "px 'Barlow Condensed',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = nxNuA("ink", .8); c.fillText("?", x, y + 1); } }
+      if (t.t) { const n = typeof nxLgPic === "function" ? nxLgPic(t.t) : null; n && !n.rd && !n.img && photos.push(1); nxWlPic(c, t.t, x, y, r); } else { c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = "#0b1238"; c.fill(); if (b.big) { c.font = "600 " + (r * .8).toFixed(1) + "px 'Barlow Condensed',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = nxNuA("ink", .8); c.fillText("?", x, y + 1); } }
       c.beginPath(); c.arc(x, y, r + (b.big ? 1.6 : .8), 0, 6.2832); c.lineWidth = b.big ? 1.8 : .9; c.strokeStyle = nxNuA(t.hot ? "gold" : "axon", .95); c.stroke();
     } else { c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = "#0b1130"; c.fill(); c.lineWidth = b.big ? 1.2 : .7; c.strokeStyle = nxNuA("out", .8); c.stroke(); }
     if (b.big && (t.t || t.hot)) { const s = t.t ? t.t.sym : nxV3T("not analysed", "sem análise"); c.font = "500 13px 'Barlow Condensed',sans-serif"; c.textAlign = "center"; c.textBaseline = "top"; c.lineWidth = 3.4; c.strokeStyle = "rgba(4,8,24,.82)"; c.strokeText(s, x, y + r + 5); c.fillStyle = nxNuA(t.hot ? "gold" : "ink", 1); c.fillText(s, x, y + r + 5); }
@@ -205,7 +205,15 @@ self.nxNuTv = (now, s) => {
   return {q: {now}, nm: nxV3T("NEURONS", "NEURÔNIOS"), sub: s && s.W && s.W < 190 ? "" : NXNU.W.length + nxV3T(" wallets", " carteiras"), at: Date.parse(nxV3Act.data.updatedAt) / 1e3, cls: say ? "watch" : w.side,
     tx: say ? h.b6.size + nxV3T(" wallets met in ", " carteiras em ") + (h.t ? h.t.sym : nxV3T("a token not analysed", "um token sem análise")) : (f ? nxV3T("NOW · ", "AGORA · ") : "") + w.a + " " + w.s + (w.u ? " · " + w.u : "")};
 };
-NXWLS.neu = (c, b, t, q) => { nxNuData() && nxNuDraw(c, b, q.now || performance.now(), Math.min(2, devicePixelRatio || 1)); };
+// on a TV that has just come into sight the three heavy parts (where each one lives, the size, the still picture) take one frame each
+function nxNuReady(b) {
+  const A = Math.max(.45, Math.min(3, b.w / b.h)), l = NXNU.lay.get(A.toFixed(1)), d = Math.min(2, devicePixelRatio || 1), id = [Math.round(b.w), Math.round(b.h), d, 0].join();
+  if (NXNU.rz === id) return 1;                                             // only the first time at this size: later there is a picture to keep
+  if (!l || l.v !== NXNU.v) { nxNuLay(A); return 0; }
+  if (!NXNU.ly.get(id)) { nxNuStill(b, nxNuGeo(b), d); return 0; }
+  NXNU.rz = id; return 1;
+}
+NXWLS.neu = (c, b, t, q) => { nxNuData() && (b.big || nxNuReady(b)) && nxNuDraw(c, b, q.now || performance.now(), Math.min(2, devicePixelRatio || 1)); };
 
 // ---- over the page
 function nxNuOpen() {
@@ -291,7 +299,7 @@ function nxNuNow() {
 }
 function nxNuHot(t) {
   const f = t.t ? null : t.known ? nxV3LiveFail(te.find(x => x.full === t.a)) : "new", ws = [...t.b6.keys()].map(a => ee.find(w => w.full === a)).filter(Boolean).sort((x, y) => x.rank - y.rank);
-  return `<li><button type="button" data-nxnu="${t.a}">${t.t ? nxLgImg(t.t) : '<i class="nxnu-q">?</i>'}<b>${_(nxNuSym(t))}</b><small>${nxV3T(`${ws.length} wallets bought`, `${ws.length} carteiras compraram`)}: ${ws.map(w => "#" + w.rank).join(" ")}</small></button>
+  return `<li><button type="button" data-nxnu="${t.a}">${t.t && typeof nxLgImg === "function" ? nxLgImg(t.t) : '<i class="nxnu-q">?</i>'}<b>${_(nxNuSym(t))}</b><small>${nxV3T(`${ws.length} wallets bought`, `${ws.length} carteiras compraram`)}: ${ws.map(w => "#" + w.rank).join(" ")}</small></button>
     <ul><li>${nxV3T("last buy ", "última compra ")}${nxWlAgo(Math.max(...t.b6.values()))}</li><li class="${t.still ? "ok" : "no"}">${t.still} ${nxV3T("still in", "ainda dentro")}</li><li class="${f ? f === "new" ? "" : "no" : "ok"}">${f ? f === "new" ? nxV3T("not analysed yet", "ainda sem análise") : nxV3T("outside the filter", "fora do filtro") : nxV3T("passes the filter", "passa no filtro")}</li></ul></li>`;
 }
 // who traded the most in the tape: buys and sells, side by side

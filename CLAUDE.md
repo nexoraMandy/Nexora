@@ -2594,6 +2594,17 @@ O dono, com a foto da investigação quase vazia: "a fila do scan deve ter mais 
 - Código: `scripts/scan_life.*` (prefixo `nxSl`/`NXSL`; desenho novo = uma entrada em `NXSLD` e nas listas `NXSLP`), chave `fila_viva` (precisa da `tvs_vivas`). Corrigido junto: a etiqueta e o quadro da investigação diziam TVs diferentes; erro na página ao abrir a fila direto pelo link.
 - Testes das três: `risk-intelligence/live-reading.test.cjs`. Não vistas num aparelho de verdade.
 
+### VARREDURA E OTIMIZAÇÃO DEPOIS DA PUBLICAÇÃO (27/12/2026; no `main`, a pedido do dono)
+O dono: "lance as atualizações, logo após atualizar otimize, escaneie e busque erros, erros que travam, que atrapalham a experiência".
+- **O que travava** (celular simulado e computador, processador ÷4, pior travada, antes → depois): ir para TOKENS ~400 → ~180 ms; voltar para TOKENS ~210 → ~105; a travadinha de 130 ms a cada 10 s com a lista dos tokens aberta sumiu. Abrir o site ficou igual (~450).
+  - A cor da foto de cada token era lida para o mapa inteiro de uma vez: agora no máximo 4 esferas novas por quadro (`nxLkSpr`, `S.pq`), e as fotos da lista são pedidas com calma depois que o site abre (`nxLkWarm`; não com economia de dados).
+  - A lista do radar era refeita para cada token desenhado: uma vez por rodada (`nxV3RadarList.m`). **Quem mudar os tokens no meio de uma conta zera isso** (`nxV3RadarList.m = null`).
+  - Lista que não mudou não é tocada; a que está longe da tela guarda o texto novo e é escrita quando a pessoa chega perto (`nxRdPut`, `_see`, `_p`).
+  - As TVs esperam a tela nova assentar (`nxWlBusy`) e, quando não cabem num quadro, continuam no seguinte; tradução guardada por texto (`nxT`); já no topo, a página não pede para rolar (`ht`).
+- **Erros corrigidos:** copiar endereço dizia COPIADO sem copiar no navegador do Telegram e do X (`copy_safe.js`: toda cópia do site passa por `navigator.clipboard.writeText`, consertado ali); na NEXORA FM em janela baixa (até 830 px) o disco cobria os botões ‹ ★ ›, a linha do compasso
+  ficava cortada e a Mandy cobria as perguntas; EFEITOS · AUTO por cima do painel; no terminal do celular o painel da fila aparecia por trás das sugestões; site sem a chave `logos_tokens` parava nos neurônios.
+- **Como foi procurado:** todas as telas (computador e celular, dois idiomas), ~650 toques ao acaso, 17 situações ruins (sem API, API com erro, armazenamento bloqueado, arquivos faltando, links diretos, celular girando, "reduzir movimento"), 8 versões com uma chave desligada e o motor do Safari. Não visto num aparelho de verdade.
+
 ### AS TVS AO VIVO: o sistema trabalhando, desenhado na hora (27/12/2026; no `main` desde 27/12, a pedido do dono)
 Pedido do dono: "quero agora uma reformulação nas tvs, o sistema enquanto funciona deve ter alguma forma de mostrar ele trabalhando em tempo real".
 - **REGRA: nada é inventado.** Cada desenho sai do que foi lido de verdade; sem o dado, a cena mostra menos. Nenhum movimento é sorteado (há teste) e nenhuma cena mostra peso, corte ou nota (Fase V). Ligação e venda na tela não são sinal de compra.

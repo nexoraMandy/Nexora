@@ -794,7 +794,7 @@ function nxCvDraw(t) {
   const S = NXCV, c = S.c, t0 = performance.now();
   try {
     const el = S.last < 0 ? 16 : Math.min(120, Math.max(1, t - S.last));
-    S.dirty = 0; S.want = 0; S.more = 0; S.tq = 0; S.last = t;
+    S.dirty = 0; S.want = 0; S.more = 0; S.tq = 0; S.pq = 0; S.last = t;
     const vb = NXvb, k = Math.min(S.gw / vb[2], S.gh / vb[3]) || 1, ox = S.gx + (S.gw - vb[2] * k) / 2 - vb[0] * k, oy = S.gy + (S.gh - vb[3] * k) / 2 - vb[1] * k;
     S.k = k; S.ox = ox; S.oy = oy;
     if (S.lbQ) nxCvLayout();
