@@ -92,6 +92,11 @@
     if (D.hit.length) { L.push("TRAVADAS (quando · quanto · situação · depois de · função):"); for (const h of D.hit) L.push("  +" + h[0] + "s " + h[1] + "ms · " + h[2] + (h[3] ? " · " + h[3] : "") + (h[4] ? " · " + h[4] : "")); }
     const fn = Object.entries(D.fn).filter(e => e[1][1] > 20).sort((a, b) => b[1][1] - a[1][1]).slice(0, 14);
     fn.length && L.push("FUNÇÕES (vezes · total · pior): " + fn.map(e => e[0] + " " + e[1][0] + "·" + Math.round(e[1][1]) + "·" + Math.round(e[1][2])).join(" | "));
+    try {                                                               // o som (scripts/music_flow.js): folga das notas, vezes que a página parou por mais tempo que ela, falhas da saída de som
+      const s = self.nxSfDbg && nxSfDbg(), w = self.nxAwDbg && nxAwDbg();
+      s && L.push("SOM: " + s.state + " · música " + (s.run ? "tocando" : s.on ? "PARADA" : "desligada") + " (" + s.st + ") volume " + s.g + " · pronta " + s.ahead + " s · atrasos " + s.late + " (" + s.lost + " s) · notas com erro " + s.bad +
+        " · religou " + s.fix + "+" + s.up + " · saída " + (s.lat ? s.lat.join("/") : "?") + " ms " + s.rate + " Hz" + (s.under ? " · falhas da saída " + s.under[0] + " (" + s.under[1] + " s em " + s.under[2] + " s)" : "") + (w ? " · acordou " + w.wakes + ", toques " + w.taps : ""));
+    } catch (e) {}
     D.test && L.push("TESTE: " + D.test);
     L.push("erros: " + (D.err.length ? D.err.join(" || ") : "nenhum"));
     return L.join("\n");

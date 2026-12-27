@@ -374,6 +374,8 @@ premium.write_server(features.on('premium'))  # api/_premium.json: o servidor da
 if features.on('premium'): s=premium.apply(s)  # PREMIUM: 250 mil $NEXORA para digitar no terminal, abrir os mapas do dev e usar a fila
 import audio_wake
 if features.on('audio_volta'): s=audio_wake.apply(s)  # o som volta depois de sair do site (o iPhone deixava o som "interrupted")
+import music_flow
+if features.on('musica_firme'): s=music_flow.apply(s)  # a música não falha quando a página trava, e um vigia traz o som de volta (27/12/2026)
 if features.on('visual_novo'): s=look_new.apply(s)  # a Mandy acesa e calada, o topo limpo, as TVs com o resultado grande (26/12/2026)
 if v3_meta and features.on('celular_app') and features.on('visual_novo'): s=app_phone.apply(s)  # o celular como aplicativo (26/12/2026)
 if v3_meta and features.on('entrada_secoes'): s=enter.apply(s)  # as partes da página entram em sequência, uma vez (26/12/2026)
