@@ -2485,10 +2485,14 @@ ficar vazias… se não tem tese, não precisa colocar nada… Se não tiver foo
   publicou (hoje nenhuma). Não é sinal da NEXORA: seguir carteiras perdeu dinheiro na medição. **RED FLAG** = o que o projeto ou o dev admite, com a origem em cada carta, mais o motivo do nosso robô quando o token saiu de vez (automático, em qualquer token).
 - **O que dá para ler (procurado em 26/12):** só 7 de 82 tokens têm dev público (o currículo mais completo é o do $KELD) e só 3 de 57 têm call de gente de fora que deu para conferir. **X:** a leitura grátis confere um post já conhecido (`publish.x.com/oembed`), não procura; a oficial é
   paga por post lido e precisa de chave (`X_BEARER_TOKEN`). **FOMO:** sem leitura oficial, e o robots.txt pede que robôs não leiam token nem perfil. **Altcoinist:** as teses ficam dentro do app do Telegram. Para os dois o caminho é pedir acesso.
-- **Protótipos:** página privada do dono "Protótipos da tese" com três estilos (A cartas, B conversa com a Mandy, C balança). No site está o A; se ele escolher outro, mudam só `token_thesis.js` e `.css`.
+- **ESTILO ESCOLHIDO (27/12/2026, o dono: "Quero a opção A coloque no pc e telefone"): as CARTAS.** Uma ideia por carta, uma carta por vez, passando para o lado. Os outros dois (B conversa com a Mandy, C balança) ficam só na página privada "Protótipos da tese".
+  - **Celular:** desliza com o dedo, a carta seguinte aparece na beirada. No topo do token aberto: ‹ (voltar), foto, nome, valor e variação de 24 h (`#nxthv`), em todo token.
+  - **Computador:** uma carta grande no meio, setas, tracinhos, ← → do teclado e clique na carta da beirada; de 880 px de quadro em diante, as três lado a lado. Foto e valor ao lado das abas (`#nxthp`). As cartas ficam sempre entre a linha das abas e a barra
+    de botões (nunca embaixo dela), e o tamanho das letras segue o do quadro (`cqw`/`cqh`). Em notebook baixo, o que não cabe some aos poucos no pé (`mr`) e a roda desce.
+  - A arte da 1ª carta tem a cor da foto do token (`nxLgCol`); sem foto, azul. CALLS e DEV são cartas de personagem (carimbo NÃO PUBLICOU CARTEIRA); RED FLAG, cartas vermelhas.
 - **Código:** `scripts/token_thesis.js`, `.css`, `.py` (prefixo `nxTh`/`NXTH`); o pacote `assets/th.<hash>.json` só baixa quando alguém abre uma dessas abas. Chave `tese_token` (precisa da `grafico_preco`). No celular o quadro cresce com a carta e o mapa volta à altura dele.
-- **Testado:** os 21 tokens em todas as abas (iPhone SE, Pixel 5, iPhone 13, computador; inglês e português), troca de língua com a aba aberta, volta ao mapa, token sem tese, builds com uma chave desligada, `node --test` (197) e os testes do robô. Não visto num aparelho de verdade.
-- [ ] Decidir com o dono: o estilo; pagar a leitura do X; tese escrita sozinha para token novo (a chave da IA já existe na produção).
+- **Testado:** os 21 tokens em todas as abas (iPhone SE, Pixel 5, iPhone 13, computador de 1280×720 a 1920×1080; inglês e português), as cartas passadas com o dedo, o motor do Safari (WebKitGTK), troca de língua com a aba aberta, volta ao mapa, token sem tese, builds com uma chave desligada, `node --test` (197) e os testes do robô. Não visto num aparelho de verdade.
+- [ ] Decidir com o dono: pagar a leitura do X; tese escrita sozinha para token novo (a chave da IA já existe na produção).
 
 ### DIAGNÓSTICO NO APARELHO: `?diag` (26/12/2026; no branch `claude/zen-tesla-o5v9h9`, ainda NÃO publicado)
 O dono, depois do canvas: "Ainda trava". Daqui não dá para ver o aparelho dele (sem placa de vídeo, sem iPhone). Com **`?diag=1` no fim do
