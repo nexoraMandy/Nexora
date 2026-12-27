@@ -103,7 +103,8 @@
     "The Repeat Offender",
     "The Coin in the Bread",
     "Case Still Open",
-    "One Pocket"
+    "One Pocket",
+    "Open the File"
    ],
    "som": {
     "en": [
@@ -302,7 +303,8 @@
    ],
    "vezes": [
     "Eighteen Seconds",
-    "Case Closed"
+    "Case Closed",
+    "Open the File"
    ],
    "som": {
     "en": [
@@ -360,7 +362,9 @@
    "onde": [
     "wait"
    ],
-   "vezes": [],
+   "vezes": [
+    "Open the File"
+   ],
    "som": {
     "en": [
      "assets/vo/en/eb57328c.bt1.mp3",

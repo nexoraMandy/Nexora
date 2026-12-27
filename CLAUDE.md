@@ -3011,15 +3011,15 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 |---|---|---|---|---|
 | 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List |
 | 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open |
-| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open |
+| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, Open the File |
 | 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect |
 | 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect |
 | 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue |
 | 2 | He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect |
 | 2 | Low lights, slow bass, nothing to worry about. | Luz baixa, baixo lento e nada pra se preocupar. | abertura calma, antes de tudo dar errado | Eighteen Seconds, Clean Hands |
-| 3 | Happy hunting, detective. | Boa investigação, detetive. | despedida, no fim do filme | Eighteen Seconds |
+| 3 | Happy hunting, detective. | Boa investigação, detetive. | despedida, no fim do filme | Eighteen Seconds, Case Closed, Open the File |
 | 3 | Good to see you again, detective. | Que bom te ver de novo, detetive. | abertura, falando com quem assiste | Mandy Files |
-| 3 | Open one and follow the money. | Abra uma e siga o dinheiro. | convite para abrir um caso | — |
+| 3 | Open one and follow the money. | Abra uma e siga o dinheiro. | convite para abrir um caso | Open the File |
 | 3 | Follow the money. | Siga o dinheiro. | o rastro do dinheiro começa | The Boss |
 | 3 | Back already? | Já voltou? | alguém que volta: a pessoa, ou o culpado | The Repeat Offender |
 | 3 | Let's find something interesting. | Bora achar alguma coisa interessante. | antes de mexer nos arquivos | Mandy Files |
@@ -3247,6 +3247,12 @@ pessoa misteriosa, para falar do caso"; e, do estilo: "igual o da music box, mas
 - **Filme:** `out/strings-attached/` (76 s, inglês, 30 quadros por segundo; `ROTEIRO.md` = a ideia e cada cena, `README.md` = como refazer, `KIT.md` = as peças da Mandy). Robôs de lata (`robots.js`) com voz feita no computador (`tinvoice.py`),
   sem gastar ElevenLabs. Bordões: "Follow the money." e "Names can be faked. Addresses can't.".
 - Falas dela sem gravação até a cota da ElevenLabs voltar.
+
+### Vídeo OPEN THE FILE: a visita ao caso 013 no site de verdade (27/12/2026)
+Pedido do dono: "monte outro video abrindo o site e mostrando o arquivo, incentivando as pessoas a entrarem no site… como é ler dentro do site… video rapido com a experiencia completa, com edicao boa e intuitiva".
+- `out/open-file-video/` (38,5 s, inglês, 60 quadros por segundo, 120 BPM; o `README.md` de lá tem o roteiro e como refazer): a Mandy em 3D chama, o endereço é digitado, a página abre e cinco passos mostram a visita: OPEN, PLAY, FOLLOW, READ e CHECK IT; depois o telefone e o endereço do caso.
+- **Serve para qualquer caso novo:** `site.js` + `clips.js` gravam a página do repositório quadro a quadro, com a voz, a boca e os vídeos dela no mesmo relógio; `film.js` é a montagem. Uma gravação que para no meio continua de onde estava.
+- O vídeo diz que a prévia é grátis e que o arquivo inteiro pede 250.000 $NEXORA. A carteira que aparece é um endereço de exemplo.
 
 ### Casos 001, 003, 004 e 005 fechados, dois vídeos de fechamento e três vídeos de 10 s (26/12/2026)
 Pedido do dono: "um vídeo de 10 segundos anunciando o canal do telegram, um de 10 segundos direcionando a galera pro altcoinist e um direcionando pro fomo. Depois faça 2 vídeos after efects com a estética da detetive Mandy cada um
