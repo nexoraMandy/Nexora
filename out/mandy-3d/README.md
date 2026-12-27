@@ -15,8 +15,8 @@ A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqu
 | Nº | O que é | Situação |
 |---|---|---|
 | 1 | Rosto fiel ao oficial, com a frieza na expressão | feita na bancada; depois de ver o rosto e as três animações, o dono respondeu "Continue para a etapa 2" |
-| 2 | Luz vermelha com sombra (o risco no nariz) | feita na bancada, esperando o dono |
-| 3 | Pele: relevo fino, poros, passagem da luz (sem cor) | esperando |
+| 2 | Luz vermelha com sombra (o risco no nariz) | feita na bancada; à pergunta se a luz estava aprovada e se a etapa 3 podia começar, o dono respondeu "Faz a etapa 3 então" |
+| 3 | Pele: relevo fino, poros, passagem da luz (sem cor) | feita na bancada, esperando o dono |
 | 4 a 11 | Sobretudo legível, olhos, cabelo, luvas, reflexos, expressões, regravar os clipes, pôsteres | esperando |
 
 ## Etapa 1: o que mudou
@@ -72,6 +72,37 @@ Antes e depois: `ref/etapa-2.jpg`. Em movimento: `ref/etapa-2-movimento.mp4` (as
 
 **Visto do ponto da luz** (`eye` na bancada: o que se vê dali é o que ela acende), apareceram dois defeitos das costas, que nenhuma câmera de frente mostra: uma fresta vertical no cabelo de trás (etapa 6) e um buraco de borda serrilhada entre a gola e as costas do casaco (etapa 4). Corrigir antes de qualquer cena por trás dela.
 
+## Etapa 3: a pele
+**O que havia de errado:** de perto, nenhum poro; uns quadradinhos ao lado do nariz; e uma sujeira granulada nas bochechas. Só o primeiro era falta de detalhe. Os quadradinhos vinham de ler o relevo na imagem comprimida, ponto a ponto. A sujeira nem era da pele: era a sombra de canto do motor (`pAO`), feita com poucas amostras.
+
+| O quê | Agora | Arquivo |
+|---|---|---|
+| Relevo | Um mapa feito em tamanho de verdade (13,5 cm de bochecha a bochecha): 20 mil poros que nunca caem perto demais um do outro, a trama fina entre eles, e ondulações leves que quebram o brilho. Mais grossa no nariz e ao lado dele, fina embaixo dos olhos, quase nada nas pálpebras | `skin.py map` |
+| Presos no rosto | Para cada quadro, uma grade diz onde cada ponto da imagem fica no rosto em repouso. Sem isso os poros ficariam parados enquanto a cabeça gira por baixo deles. Usa só pontos que são pele: com as pálpebras e as pupilas, uma piscada puxava a bochecha junto | `skin.py grid` → `skin.bin` |
+| Luz e sombra | A luz passa um pouco por baixo da pele: sai da sombra devagar, sem linha. O poro pega menos luz do que pegaria numa pedra | `FLESH` em `spot()`, `gfx.js` |
+| Brilho | Dois: um largo e fraco, e um estreito que os poros quebram | `spot()` |
+| Quadradinhos | A forma é lida um pouco mais larga e o ruído da imagem é tirado, sem mexer nas bordas | `mandy.js` |
+| Sombra de canto, na cena toda | As amostras são repartidas em blocos de quatro por quatro pontos e juntadas depois, só onde a profundidade é a mesma: acabou o chuvisco | `pOcc`, `pAO` no `gfx.js` |
+| Pescoço | A mesma pele, tirada da bochecha | `neck` no `mandy.js` |
+
+**Regular:** `M.U.skK.value` = (fundura do relevo, claro e escuro, brilho, quanto a luz dá a volta); o padrão é (.9, .22, 1.15, .42). Mais que isso, os poros viram pintinhas e a bochecha vira gesso (testado). Um kit sem `skin.json` desenha a pele lisa de antes.
+
+**Medido** (`skinlook.py`, a mesma pose desenhada em dois momentos, sem o grão de filme):
+
+| | Antes | Agora |
+|---|---|---|
+| Chuvisco na pele, em níveis de 255 | 4,1 a 5,3 | 0,5 |
+| Cor: quanto a pele foge de uma escala só, do claro ao escuro | 1,4 a 1,6 | 1,0 a 1,6 |
+| Vermelho na pele (`red.py`, nove poses) | 0% | 0% |
+| Maior distância para o rosto oficial (`measure.py`) | 2,9% | 2,3% |
+| Quanto a pele escorrega por baixo dos poros (`skin.py slip`) | — | num giro em que ela anda 157 milésimos da largura do rosto, 16 |
+
+No filme pronto, com a cabeça se movendo 45 pontos da tela entre dois instantes, o detalhe fino acompanha o rosto (correlação 0,44, com o grão de filme por cima) e não a tela (−0,03).
+
+Antes e depois: `ref/etapa-3.jpg` (de perto, o nariz ampliado, e com a luz quase apagada, que na foto foi clareada para ver). Em movimento: `ref/etapa-3-movimento.mp4` (as três animações de sempre, mais de perto; a pele de antes aparece no primeiro segundo; na última, o abajur é levado de um lado ao outro do rosto).
+
+**O que ainda se vê, e é de outra etapa:** o corte reto do cabelo junto à bochecha e a franja (6), o brilho dos olhos (5).
+
 ## Biblioteca de animações (cresce a cada uma)
 Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animação = uma entrada em `SHOTS` (`acting.py`) + uma linha nesta tabela, com o que ela ensinou; o que melhorou nela é aplicado também nas anteriores.
 
@@ -90,8 +121,10 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
 2. Sobretudo: `uv venv -p 3.13 v; uv pip install -p v bpy numpy scipy scikit-image; for p in overcoat overcoat_front roll pack; do v/bin/python wardrobe.py $p; done` (~1 min 30).
 3. `python3 base.py` (a foto ampliada, o relevo, `marks.json`).
 4. **Bancada, imagem parada:** `python3 bench.py rest cold` e `node shots.js SAIDA '{"k":"cold","v":"face"}'`. `k` = expressão (`KEYS` no `bench.py`), `v` = câmera e `l` = luz (`bench.js`; `red` e `side` acendem uma luz só; `eye` olha do ponto da luz). ~10 s por imagem.
+   **A pele:** `python3 skin.py map` uma vez (~10 s, precisa da pose `rest`). As grades saem junto com as poses, sozinhas; à mão, `BENCH=PASTA python3 skin.py grid`.
 5. **Medir:** `node shots.js SAIDA '{"k":"rest","v":"face","l":"flat","sp":0,"n":"flat"}'` e `python3 measure.py SAIDA/flat.jpg`.
    **Medir o vermelho na pele:** as fotos `POSE_flat` e `POSE_red` de cada pose (o comando está no `red.py`; ~35 s para nove poses, com `SC=.4 N=3`) e `python3 red.py SAIDA cold k_left …`.
-6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 SC=.5 node test-rec.js ord=x1 0 7 teste.mp4 6` (6 amostras: com 3 o cabelo cintila; em pedaços de ~40 quadros, 4 por vez, ~16 min para os 16,8 s) (ou `ord=scan`, `ord=brow`). O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
+   **Medir a pele:** as fotos `POSE_a` e `POSE_b` de cada pose (o comando está no `skinlook.py`) e `python3 skinlook.py SAIDA cold m_scan …`. Reprova com chuvisco acima de 0,6 ou cor acima de 2,5.
+6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 SC=.5 node test-rec.js ord=x1 0 7 teste.mp4 6` (6 amostras: com 3 o cabelo cintila; em pedaços de ~40 quadros, 4 por vez, ~16 min para os 16,8 s) (ou `ord=scan`, `ord=brow`). De perto: `ord=x1&h=4.4&y=-.55` (altura e meio da imagem); `sweep=brow` leva o abajur de um lado ao outro do rosto. O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
 
 Regra de trabalho: uma mudança por vez, sempre com a mesma câmera, pose e luz, e o antes e o depois lado a lado. Cenários, robôs e música dos filmes continuam em `../strings-attached/`; para um filme novo, juntar as cenas de lá com esta Mandy.

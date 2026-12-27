@@ -36,5 +36,5 @@ def main(names, rig='T', n=4):
         m = key(k); c = L.kp({a: b for a, b in m.items() if a not in ('kl', 'kr', 'sq', 'ax', 'ay')}); u = (L.st.run(None, {'source': c, 'target': L.src})[0].reshape(1, 21, 3) - c)[0].mean(0); out['q'][k] = dict(rig=rig, t0=0, f=[[m.get('dp', 0), m.get('dy', 0), m.get('dr', 0), round(float(u[0]), 5), round(float(u[1]), 5), .5, 0, 0, 0]] * n); R = .03852 * 560 / RIG[rig][2]; A = np.load(f'{W}/raw/{k}/0000.npy')
         for e, (a, i) in {'': (0, 197), 'b': (24, 198)}.items():
             wd = np.linalg.norm(A[a] - A[a + 12]); op = np.linalg.norm(A[a + 6] - A[a + 18]) / wd; ir[k + e] = [[round(float(p), 5) for p in (A[i, 0] / 1024 + .075 * R, 1 - A[i, 1] / 1024 + .093 * R, R, np.clip((op - .13) / .12, 0, 1))]] * n
-    json.dump(out, open(J, 'w')); json.dump(ir, open(K, 'w')); import subprocess; subprocess.run([sys.executable, D + '/lash.py'], env={**os.environ, 'SITE_OV': B}, check=True)
+    json.dump(out, open(J, 'w')); json.dump(ir, open(K, 'w')); import subprocess; subprocess.run([sys.executable, D + '/lash.py'], env={**os.environ, 'SITE_OV': B}, check=True); os.path.exists(f'{W}/raw/rest/0000.npy') and subprocess.run([sys.executable, D + '/skin.py', 'grid', *q], env={**os.environ, 'BENCH': B}, check=True)          # and where the pores are on each (skin.py)
 if __name__ == '__main__': main(sys.argv[1:] or list(KEYS))

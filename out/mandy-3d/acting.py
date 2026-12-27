@@ -28,7 +28,7 @@ def main(a):
             p = f'{W}/raw/{s}/{f:04d}.png'
             if not os.path.exists(p): im = L.frame(frame(o, f)); np.save(p[:-4] + '.npy', L.pts.astype(np.float32)); Image.fromarray((im * 255 + .5).astype(np.uint8)).save(p + '.tmp', 'PNG', compress_level=2); os.rename(p + '.tmp', p)
     if cmd == 'tex': face.tex(s, SHOTS[s]['rig'], N(s), i, n)
-    if cmd == 'poses': face.poses({k: (SHOTS[k]['rig'], SHOTS[k]['a'], P(k)) for k in SHOTS if not s or k in s.split(',')}, D); import subprocess, sys; subprocess.run([sys.executable, f'{D}/lash.py'], check=True)                    # the lashes belong to the poses: made apart, they were once forgotten and floated off her eyes
+    if cmd == 'poses': face.poses({k: (SHOTS[k]['rig'], SHOTS[k]['a'], P(k)) for k in SHOTS if not s or k in s.split(',')}, D); import subprocess, sys; subprocess.run([sys.executable, f'{D}/lash.py'], check=True); subprocess.run([sys.executable, f'{D}/skin.py', 'grid'], env={**__import__('os').environ, 'BENCH': D}, check=True)                    # the lashes and the skin belong to the poses: made apart, they were once forgotten and floated off her eyes
 
 
 if __name__ == '__main__': main(sys.argv[1:])
