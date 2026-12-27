@@ -1,0 +1,798 @@
+{
+ "about": "read on the Robinhood chain up to the block below; the names of the roles are ours, an address is not a person",
+ "block": 147444128,
+ "at": 1798342217,
+ "roles": {
+  "till1": "0xe80825550fe0a1236c2bd243686819539c9d2e1c",
+  "till2": "0xbdf608fb197186d51e63a32b8d304626542ab8e0",
+  "payer1": "0x301c0474fa425036145120c4929d1485ba40fe7a",
+  "payer2": "0x5e67aa1f44588c25a158b1b821aa8547d989ecf4",
+  "payer3": "0x637dc78235dead0b01e26a10ec2090cc2b07e13d",
+  "payer4": "0x64d5a4305e1fb37ef5c77e3c9a4ef927f36ebaec",
+  "creator": "0xaa4df8c44811b7b707475f0f72ccf527303f3fb2",
+  "opener": "0xe6d48a2da6107f3e0ed72191072a25236f575994",
+  "chonkdev": "0xefd36be2515af70198d8211454f842b8c141fab3",
+  "payer5": "0x4061b15ab88eb1c42f89de65583120f4b680473e"
+ },
+ "flows": [
+  {
+   "from": "till1",
+   "to": "payer1",
+   "n": 3,
+   "eth": 75.0,
+   "first": 1797558161,
+   "last": 1797572551,
+   "tx": "0xbf1661983d297c3d9567c13ee76cf1d281dc4bd3a15935f4ff69621f0ff342af",
+   "txEth": 25.0
+  },
+  {
+   "from": "payer1",
+   "to": "till1",
+   "n": 3,
+   "eth": 75.0256,
+   "first": 1797562688,
+   "last": 1797575053,
+   "tx": "0x5c31cecfb83532564e5657df91c18d568cc436bb91730896178544b4f42e48c4",
+   "txEth": 25.0383
+  },
+  {
+   "from": "till1",
+   "to": "payer2",
+   "n": 3,
+   "eth": 70.0,
+   "first": 1797576092,
+   "last": 1797591109,
+   "tx": "0x5d417f91ef7e280d3a990fae03597e34c970377fe684fdddc8b916c631b210c6",
+   "txEth": 25.0
+  },
+  {
+   "from": "payer2",
+   "to": "till1",
+   "n": 3,
+   "eth": 70.0279,
+   "first": 1797577523,
+   "last": 1797602000,
+   "tx": "0xcca8a16793ce89afcb4daa6ca3162f88db9154a785edd50ac1542db0df64e4c5",
+   "txEth": 25.0276
+  },
+  {
+   "from": "till1",
+   "to": "payer3",
+   "n": 2,
+   "eth": 50.0,
+   "first": 1797621289,
+   "last": 1797633594,
+   "tx": "0xe4e44086545c1dca3f4b7c674ac5c90b6dc090178f0d56a2a22547170ec0f791",
+   "txEth": 25.0
+  },
+  {
+   "from": "payer3",
+   "to": "creator",
+   "n": 9,
+   "eth": 0.09,
+   "first": 1797621309,
+   "last": 1797636971,
+   "tx": "0xcaef3437e4ed887ff1183de42049daf698bc6c4dc846c4266f14bebae12878b6",
+   "txEth": 0.01
+  },
+  {
+   "from": "payer3",
+   "to": "opener",
+   "n": 10,
+   "eth": 20.09,
+   "first": 1797621309,
+   "last": 1797636971,
+   "tx": "0x114949adccc578f8bc4b7081d4eb2717062629586d0b89580ff0374b5ffd4e64",
+   "txEth": 6.11
+  },
+  {
+   "from": "creator",
+   "to": "payer3",
+   "n": 9,
+   "eth": 0.0897,
+   "first": 1797622201,
+   "last": 1797637323,
+   "tx": "0x764cd42364a5304a901676ef2f8a80d73c400687261a265b95057fee4fc66941",
+   "txEth": 0.01
+  },
+  {
+   "from": "opener",
+   "to": "payer3",
+   "n": 9,
+   "eth": 0.0893,
+   "first": 1797622201,
+   "last": 1797637323,
+   "tx": "0x70063cfa4a40296e7ca4452b6f1c10aa0f48af5c85e3420fe8aa06a20a4ba97b",
+   "txEth": 0.0099
+  },
+  {
+   "from": "payer3",
+   "to": "till1",
+   "n": 2,
+   "eth": 50.0741,
+   "first": 1797631523,
+   "last": 1797637998,
+   "tx": "0x2e50a27eb55e42be8f9ed870e85d4e4bd42db33c94dccb8f65dc23b79d05cd6a",
+   "txEth": 25.0659
+  },
+  {
+   "from": "till1",
+   "to": "payer4",
+   "n": 13,
+   "eth": 375.0,
+   "first": 1797642687,
+   "last": 1797838859,
+   "tx": "0xf779b2d1c45f0aa1646b865d63bfb71f5deaf944248e1393d1119b5409bd41cf",
+   "txEth": 30.0
+  },
+  {
+   "from": "payer4",
+   "to": "till1",
+   "n": 14,
+   "eth": 375.4195,
+   "first": 1797648583,
+   "last": 1797842025,
+   "tx": "0x7fd105a5e3184c64f247019019dc3a71adb86bff527effa090bd91047771cee6",
+   "txEth": 30.0562
+  },
+  {
+   "from": "chonkdev",
+   "to": "till1",
+   "n": 1,
+   "eth": 0.0856,
+   "first": 1797789522,
+   "last": 1797789522,
+   "tx": "0xd24ca58a3b865e80612990ed787d9c3173c6ce6bad47deffdaf252ec9f262cf4",
+   "txEth": 0.0856
+  },
+  {
+   "from": "till1",
+   "to": "till2",
+   "n": 2,
+   "eth": 37.1147,
+   "first": 1797844032,
+   "last": 1797844083,
+   "tx": "0x09676a87d967797801945b43c5ea1133a27ba430579a5080ffae00dfb25674f5",
+   "txEth": 37.0147
+  },
+  {
+   "from": "till2",
+   "to": "payer4",
+   "n": 7,
+   "eth": 170.0,
+   "first": 1797863693,
+   "last": 1798036776,
+   "tx": "0xf62cd029f814fd6cac32238c3e4df01d0c07ed8d6519a9a5929fd8a5dfab3819",
+   "txEth": 30.0
+  },
+  {
+   "from": "payer4",
+   "to": "till2",
+   "n": 7,
+   "eth": 169.9914,
+   "first": 1797921146,
+   "last": 1798052203,
+   "tx": "0xe04cc9836a33573367b78cb7a998ff06ed38fbe3e7d3cf3bf2cbb0f519f9e6be",
+   "txEth": 29.9936
+  },
+  {
+   "from": "till2",
+   "to": "payer5",
+   "n": 8,
+   "eth": 197.5,
+   "first": 1798270999,
+   "last": 1798295567,
+   "tx": "0x9f65b3c435244f830e21f363a44dead97eba32efef4c3a97a92981f54b2b97f9",
+   "txEth": 40.0
+  },
+  {
+   "from": "payer5",
+   "to": "till2",
+   "n": 4,
+   "eth": 61.8031,
+   "first": 1798271856,
+   "last": 1798313039,
+   "tx": "0x79cc345cc93077ed9ae65b094112517906bc17c39996964ad93e87971f09e7ec",
+   "txEth": 47.3373
+  },
+  {
+   "from": "chonkdev",
+   "to": "till2",
+   "n": 1,
+   "eth": 0.1403,
+   "first": 1798313669,
+   "last": 1798313669,
+   "tx": "0xd624643c707454667e558c6581440db455d713856c1b8c3506ac8c9cfe9d9c63",
+   "txEth": 0.1403
+  }
+ ],
+ "crowd": [
+  "0x0038156a194fb563c0d4dcd5a41340065729f9b2",
+  "0x043147638866b5e85a9aae37a8acc9e731ada736",
+  "0x058169678e5b579f1d9b08c40348a54c8f8c08a8",
+  "0x0738e61a618b0242cbc881b042b3adcf733593da",
+  "0x129cf224a3c4d9ea5dd7d04edcd9b64a53189040",
+  "0x12a4c8416e8b0f872d88889b03bcdc1df1a59113",
+  "0x15fe9660ae9230f7df85197d5d54ef847d9c10ce",
+  "0x172f5ac036f5b49ac1d2ee47eb44e398a8c80c08",
+  "0x1a20f3d67236824f1c8f047709c13088dbbd6711",
+  "0x1d72db73ff717a03fbf924fcdf0bc6ab558e9e80",
+  "0x1da3be44c3354c44d00225cf6866bad09e0b51c8",
+  "0x1e7958daf0e98fa6e514e999cfe76022c75bc575",
+  "0x229f01c6aba0487f126940f450720c288b57e161",
+  "0x23a9f70ed1fa3caa4a3c01bdb28ef03f0340c902",
+  "0x294c7ddd043e65689a0fea10c05d41064a174f84",
+  "0x2a5e514de50dd0c64937e964118349380e3a4366",
+  "0x2a68c00797f3b0e39c3ff80f1a4e8b15362af3ce",
+  "0x2cc54ae18491c4465db1693870e4a18c5c7ae0c7",
+  "0x2e6e2d54629e935f6c52e2d23430dc8ae20150ae",
+  "0x2fd48e97a8a8ef03841bcfa65e7d9561e9be7c2e",
+  "0x33bd2b7203bf2c96504b40f7db867bcc7b3905d2",
+  "0x372030b450640a6bc099155d9a7c758885b1dfab",
+  "0x38241fe99bd0c7fcdbefdd91faf0dec3a4b41e10",
+  "0x3b17d9dd22054b55f31473149fa598bf7ee4623b",
+  "0x3b8f10a51ce95523ab433e90b4f4b21ff80a336e",
+  "0x3f8e12ebae8a824613dcd100cd3a61e58fa3d5d5",
+  "0x4736971cd2bcde3e8e2562fae40782ae9e766332",
+  "0x4fda4e838f696e8430070d0c2baca4313f8dbd3d",
+  "0x5ac741705a739d99c20c9b631f42918d1b559dfc",
+  "0x5c608d3dde4c8aee70b066a7050fc56f6a290724",
+  "0x62946d4b1f5dfc16241bfc3afe89c67f626b0717",
+  "0x642bd47c3d13d9dfa40ab5c068adf32f217c5425",
+  "0x6607e361e34f3369d0caef56d3bd87754bc00bd9",
+  "0x67d711791ad982bd243debd6600281dbd57be61d",
+  "0x693fa5c92bb8d000efd05dbc0dc19b09c266dd66",
+  "0x7015a9d702439ccd7ff235dcdf6cec3770cb8cc9",
+  "0x70441c2b6741b295796f4f45917f1b89df4dcfc1",
+  "0x7149c754cd1d7abf5f8c9b780c6f0ceaca41ad0f",
+  "0x752e7b39475664153723962d5f0b0e830be7b9a0",
+  "0x798430d1c6a0969523189f7c23087fa2187d15bb",
+  "0x7ab8dc37e095482d994f69e26a8b34e8d0c83559",
+  "0x82a2d28d96b7860b888bdc08b6c5c41be3dcb583",
+  "0x8348d7c755636e35bbdf51842b8533f723f4944b",
+  "0x85e7c144ea7e921f64f6994d62e0eb62f513b194",
+  "0x85f6746df00d62f3c4ac288d403956a441339c21",
+  "0x86c488c48e177d1da5d51b40413ea2e5ac985329",
+  "0x8ab3c990bc8188b4e8031c98e23a94e717e8b77e",
+  "0x8bc3ba760639de129362d9a88950d2b895c7b390",
+  "0x9277d59d79f8085abb77a7b558e18b3a6d2b2d5f",
+  "0x995e25293f48731e4c0bc2c7598a3cf7cb0cc4c7",
+  "0xa100b6fd5fc53263a30f8bf6214391307a0add7b",
+  "0xa15435c1a05cfa5884cb11e3f196057c3df271eb",
+  "0xa84dba704e01aaf0e5a4b8681688ce3970cf03f4",
+  "0xaa0c2e6d432da16fed3278caafbfcb4d5dfa2dd9",
+  "0xaf6289733d9fbc9e7f0a9f9d514c3a754e61c600",
+  "0xb983b644bda56630b1c6742835a052d7fcf75b6f",
+  "0xba2664757f14e5e60cb0c2d29ae22e8e00b6f746",
+  "0xbd4c932b9514dca454004cbb0b7ea4d93b39934d",
+  "0xc3c50333589566a6ad7ad840c03eeaa966ac20e8",
+  "0xc79ae67f7adb76ea2bf233ba78befee65790a653",
+  "0xcbcc23f2c7e6cf092841d259c585fffa9a24c1c7",
+  "0xcda4554f979624a676b4dd73ab3d85fa8e83ef39",
+  "0xcfaacbd1685dfae97ebcf9670ed7e1bf0590a53a",
+  "0xd11ba038060d32cdd4a90cbf0003b42b9867f48a",
+  "0xd3302554dfa5d57fe64c179149ff8c814f4fcb7a",
+  "0xd51286851b8d2b4b29bf4d24e34a8289109ef585",
+  "0xd650cb00508345ea5cbf2e0c532ef2e9cbe26ec5",
+  "0xd676099a093167336d69b96a330b909e9af80c42",
+  "0xd67734fd35884bdeb73613c95e8ec1974773c88e",
+  "0xdaf207d363205b8a4328cf9023f439d64e1ef1a1",
+  "0xddc3b8e5fccfc345c5eef335b9a8c4319945abc6",
+  "0xdf41eb2ba98377ed0ab43dde82d611764c00c7ff",
+  "0xe74b268dd0c5fded98eda73979f3f83ce7229127",
+  "0xe7d37e839ed8878c859dfa2a3145c38095bdf6b6",
+  "0xebedf6884eb9af6156e915ecbd15535c1aa54127",
+  "0xee0a6bd03fe2474631c2f74700bce7f459d2fd97",
+  "0xf0ba6396e46a8fc24d0412ce89aca6656d7ede8c",
+  "0xf715f5a4459afececfc168335b5f7e01d0295d6c",
+  "0xfa45bec34f695cbc699b1c0e84b68dbe17cd0811",
+  "0xff3f4ba27811ac7c5b21097c4fde28faaf138a3a"
+ ],
+ "crew": [
+  "0x101c5e5aa0cea870a58d379c10f6b49686ae7d75",
+  "0x4d935ad6cd6003855828633a3b04138ac15c05a6",
+  "0x52ab98fff34a727c9b06e1f336a792b83ce90fa3",
+  "0x54abe870f9f31b2febf7e49db5d953c9b2aaafc2",
+  "0xe64ae3a5ba737eb68f521c24dc6610d1b0bf8042"
+ ],
+ "crowdPaid": {
+  "payer1": 57,
+  "payer2": 57,
+  "payer3": 60,
+  "payer4": 82
+ },
+ "rows": [
+  {
+   "t": "0xa8ff8e01d6a67d920309f4d3c7e256bb78ff115c",
+   "pay": "0xcaef3437e4ed887ff1183de42049daf698bc6c4dc846c4266f14bebae12878b6",
+   "payer": "payer3",
+   "payTs": 1797621309,
+   "eth": 3.11,
+   "paid": 7,
+   "tx": "0x10903d4fea4a422137ddfe0c899390ea543763a2b702fdc71f657e3b791a084a",
+   "ts": 1797621311,
+   "pools": [
+    "0xf3e6687075fb3312b7525fd481dff13651a227ae07b332e92e2a59c83fb9fed2"
+   ],
+   "took": 66.52,
+   "took_n": 6,
+   "s": "ZOO",
+   "buys": {
+    "out": 11,
+    "crowd": 754
+   },
+   "sells": {
+    "out": 9,
+    "crowd": 398,
+    "crew": 113
+   },
+   "eBuy": {
+    "out": 0.0626,
+    "crowd": 32.2105
+   },
+   "eSell": {
+    "out": 0.0341,
+    "crowd": 18.9225,
+    "crew": 16.4165
+   },
+   "outWallets": 10,
+   "last": 7839
+  },
+  {
+   "t": "0x04f02bd7fd301423aa0749060c8d1dde1d13c7ee",
+   "pay": "0x4228ab57b77e386efca6f5dc0b99c24411954893f7def4c4bb8bb15002d55f71",
+   "payer": "payer3",
+   "payTs": 1797622354,
+   "eth": 0.71,
+   "paid": 7,
+   "tx": "0x6b04358f61cf27c771a6c6faaeda929ecd48a14d4959e9de52665de949641161",
+   "ts": 1797622356,
+   "pools": [
+    "0x9a2e4673810ef313bd89fb0f3ac23c38e88460bfa0b84454b5a79e0662a37d8b"
+   ],
+   "took": 32.08,
+   "took_n": 6,
+   "s": "WALTER",
+   "buys": {
+    "crowd": 2458,
+    "out": 14
+   },
+   "sells": {
+    "crowd": 1472,
+    "crew": 21,
+    "out": 15
+   },
+   "eBuy": {
+    "crowd": 92.3312,
+    "out": 0.0177
+   },
+   "eSell": {
+    "crowd": 90.7581,
+    "crew": 2.2576,
+    "out": 0.0331
+   },
+   "outWallets": 9,
+   "last": 59751
+  },
+  {
+   "t": "0x7ee27b37f2bceecd2b98adef63f54aaa4bcf2b0f",
+   "pay": "0x114949adccc578f8bc4b7081d4eb2717062629586d0b89580ff0374b5ffd4e64",
+   "payer": "payer3",
+   "payTs": 1797628802,
+   "eth": 6.11,
+   "paid": 7,
+   "tx": "0xb70e898683f568715406a6f95e18b1fc450d88c970eaa6ba492a948798381601",
+   "ts": 1797628822,
+   "pools": [
+    "0xe021dfc65688d92c3c2b5aea5884a605365a802e98e0326a9875b6d51e4937af"
+   ],
+   "took": 76.82,
+   "took_n": 6,
+   "s": "A",
+   "buys": {
+    "crowd": 234,
+    "out": 12
+   },
+   "sells": {
+    "crew": 20,
+    "out": 10,
+    "crowd": 171
+   },
+   "eBuy": {
+    "crowd": 8.5617,
+    "out": 0.0136
+   },
+   "eSell": {
+    "crew": 9.206,
+    "out": 0.0043,
+    "crowd": 5.465
+   },
+   "outWallets": 8,
+   "last": 4546
+  },
+  {
+   "t": "0xa522b56c8f45421c3fa0ae77210749d86543fd2a",
+   "pay": "0xc4de84f3b1ec1ab4b852bf4464cbfa3e28ca266718df7c7f2a6a379dee2a0afc",
+   "payer": "payer3",
+   "payTs": 1797633604,
+   "eth": 0.61,
+   "paid": 6,
+   "tx": "0x64f2325f690da97ef43170cedbf55c102812d4731b3bd6f68c4460d3fbb46566",
+   "ts": 1797633606,
+   "pools": [
+    "0x0c1a19dfe82b0072ff7aef03755b6059e59ad615c465d420390f7df174d20804"
+   ],
+   "took": 28.4,
+   "took_n": 5,
+   "s": "jesus",
+   "buys": {
+    "out": 20,
+    "crowd": 175
+   },
+   "sells": {
+    "crew": 12,
+    "crowd": 188,
+    "out": 14
+   },
+   "eBuy": {
+    "out": 0.0124,
+    "crowd": 6.5847
+   },
+   "eSell": {
+    "crew": 1.2697,
+    "crowd": 5.9229,
+    "out": 0.0042
+   },
+   "outWallets": 13,
+   "last": 2961
+  },
+  {
+   "t": "0xd3cbf0b68b2e53124fa8cc657174fbdf183cbbf0",
+   "pay": "0x656336e3692d018b0c34460888760f507f73646d51248212eeabca0db129de1a",
+   "payer": "payer3",
+   "payTs": 1797634088,
+   "eth": 5.11,
+   "paid": 6,
+   "tx": "0xa2ea68292223cd82b0bcce63c7f4ea484fc7c67aa6fd2b1bb9b2bd2d54d80b00",
+   "ts": 1797634090,
+   "pools": [
+    "0x3bb8266023b1b7009e86e1b83271c2d568776bde421f424c1b798359e926a785"
+   ],
+   "took": 74.51,
+   "took_n": 5,
+   "s": "jesus",
+   "buys": {
+    "crowd": 1514,
+    "out": 10
+   },
+   "sells": {
+    "crowd": 1075,
+    "crew": 106,
+    "out": 7
+   },
+   "eBuy": {
+    "crowd": 116.1393,
+    "out": 0.0126
+   },
+   "eSell": {
+    "crowd": 93.1211,
+    "crew": 28.1235,
+    "out": 0.0072
+   },
+   "outWallets": 7,
+   "last": 17666
+  },
+  {
+   "t": "0x5bfdda14cb3a4477b72f6b5aba3e1673958efaf9",
+   "pay": "0x6573b8c929accbba4407aa902adcc51a67f87a2caa3d4cbe997b08b1ebe6a101",
+   "payer": "payer3",
+   "payTs": 1797636255,
+   "eth": 1.11,
+   "paid": 6,
+   "tx": "0xa5f6f26f2edb164c62dfec32668015bfa685349515a10e39b7f4f7a5fd8e63f8",
+   "ts": 1797636258,
+   "pools": [
+    "0x72f94813f14f7081643804372202323960ca032710a8bfeb1d97294f97733f2d"
+   ],
+   "took": 43.29,
+   "took_n": 5,
+   "s": "e/opt",
+   "buys": {
+    "out": 12,
+    "crowd": 64
+   },
+   "sells": {
+    "out": 10,
+    "crowd": 64,
+    "crew": 7
+   },
+   "eBuy": {
+    "out": 0.0154,
+    "crowd": 1.5253
+   },
+   "eSell": {
+    "out": 0.0042,
+    "crowd": 0.5046,
+    "crew": 2.1317
+   },
+   "outWallets": 10,
+   "last": 646
+  },
+  {
+   "t": "0x1f371b194be3ff15a7baf9e3f92d92b8a7a63dec",
+   "pay": "0x7a52b28aab876c82de1d61d7a0e50a2d5ba4508ea502aa42f419b3424b22fa6a",
+   "payer": "payer3",
+   "payTs": 1797636349,
+   "eth": 1.11,
+   "paid": 6,
+   "tx": "0x4c0929d6eadc096359825d9ea980de80c8b4a18e1991269b5f3c72742f0a0776",
+   "ts": 1797636351,
+   "pools": [
+    "0x3e01693fae997df79352797edd3561d4b23f586c05e5a5c3876fee89f23e150c"
+   ],
+   "took": 43.29,
+   "took_n": 5,
+   "s": "e/opt",
+   "buys": {
+    "out": 7,
+    "crowd": 395
+   },
+   "sells": {
+    "crew": 19,
+    "out": 6,
+    "crowd": 230
+   },
+   "eBuy": {
+    "out": 0.0559,
+    "crowd": 16.3281
+   },
+   "eSell": {
+    "crew": 3.4462,
+    "out": 0.0081,
+    "crowd": 14.0296
+   },
+   "outWallets": 6,
+   "last": 2768
+  },
+  {
+   "t": "0xf43c4bb6f9e0c5c442f4db0524e85ac5de129295",
+   "pay": "0x84de671bf328cc95c914065972abe134f6549405254d3d3162bd45c8b2eba1a2",
+   "payer": "payer3",
+   "payTs": 1797636735,
+   "eth": 1.11,
+   "paid": 6,
+   "tx": "0x0aff46b8e3faa3a3d919538bdda6e9fafbbb225dc5f64f3f857525140dbc8c03",
+   "ts": 1797636737,
+   "pools": [
+    "0x571faaba2a7e94df9d3d945b1e0bbc86e8a04b945393a16acb8133b072578e43"
+   ],
+   "took": 43.29,
+   "took_n": 5,
+   "s": "e/opt",
+   "buys": {
+    "out": 4,
+    "crowd": 15
+   },
+   "sells": {
+    "out": 4,
+    "crew": 7,
+    "crowd": 15
+   },
+   "eBuy": {
+    "out": 0.0077,
+    "crowd": 0.9425
+   },
+   "eSell": {
+    "out": 0.0021,
+    "crew": 1.6093,
+    "crowd": 0.4388
+   },
+   "outWallets": 4,
+   "last": 331
+  },
+  {
+   "t": "0xd0232dc05ad3eb1f2ec5aee412ff454864d2347d",
+   "pay": "0x4a6da48ca996d1ad3c5d317bced3ee8bedab13ab55bad1a59076ec1496815f86",
+   "payer": "payer3",
+   "payTs": 1797636971,
+   "eth": 1.11,
+   "paid": 6,
+   "tx": "0x18fe1190e418a335080dbacdab2232be3a10a4ca93391b112b90dc2f5a21baca",
+   "ts": 1797636973,
+   "pools": [
+    "0x11dcbf1f080151100571d4aa2d9664abfd20af77e370be5304f65fc7620fa4c4"
+   ],
+   "took": 43.29,
+   "took_n": 5,
+   "s": "e/opt",
+   "buys": {
+    "out": 7,
+    "crowd": 295
+   },
+   "sells": {
+    "out": 8,
+    "crew": 15,
+    "crowd": 206
+   },
+   "eBuy": {
+    "out": 0.0096,
+    "crowd": 12.2648
+   },
+   "eSell": {
+    "out": 0.0088,
+    "crew": 4.0433,
+    "crowd": 9.3223
+   },
+   "outWallets": 6,
+   "last": 2719
+  }
+ ],
+ "chonk": {
+  "t": "0x717d38587504b79e2e888c860bd1569c0d5984af",
+  "fed": {
+   "till2": 522,
+   "payer5": 800
+  },
+  "gas": [
+   {
+    "h": "0x0afe1bab9a4e47abea689e6c67fa3bd19bc8da3335c798e5cd7e4df05455171c",
+    "ts": 1798273281,
+    "n": 122
+   },
+   {
+    "h": "0xa4d91c98071b09da6c759d845aeda078aa2ed2720f8860efe0424f279f5dc2f7",
+    "ts": 1798313097,
+    "n": 200
+   },
+   {
+    "h": "0x2fac89c060d62e480370bb0345946993333fe2e638b48265d46daff38efd18c9",
+    "ts": 1798313238,
+    "n": 200
+   }
+  ],
+  "pools": [
+   {
+    "pool": "0xec6e7a3520a42557ba76ba8016927af2f4466c592134978a9b5d6f850594482c",
+    "openTx": "0xd9ba8dd1730076f7eed498449dfa4ea0f4bb25a2c118defc0b080e26981786e0",
+    "opened": 1798272301,
+    "from": 1798272339,
+    "to": 1798313378,
+    "trades": 5379,
+    "by": {
+     "till2": 3491,
+     "payer5": 1871,
+     "out": 17
+    },
+    "wallets": {
+     "till2": 522,
+     "payer5": 207,
+     "out": 11
+    },
+    "eth": {
+     "till2": 2033.51,
+     "payer5": 797.66,
+     "out": 0.03
+    },
+    "tx": "0x2e0dc5b1460d5f5bd400d64cf510d40e1a5876dfc13c48c1941d684c472d8fae"
+   },
+   {
+    "pool": "0x635be5b9a6e574f1f2f5669c7abe1c0a88029547ab709442262b709ae728cc86",
+    "openTx": "0x63c2f46081937de64f3906b2990cbc3b39772a7f55b2663ab3d07942d3274208",
+    "opened": 1798334343,
+    "from": 1798334397,
+    "to": 1798342206,
+    "trades": 1503,
+    "by": {
+     "out": 1503
+    },
+    "wallets": {
+     "out": 576
+    },
+    "eth": {
+     "out": 658.71
+    },
+    "tx": null
+   }
+  ]
+ },
+ "vault": {
+  "a": "0x3fc71b6b28f62a6d369bbbdeb269b0d0bc1789d5",
+  "wallets": [
+   "0x858276e9bffffa4ea1e22d2561046930755f323a",
+   "0x9c259095294540b9e6f38aebff56a4c26cd3fa0a",
+   "0x81fb842dfebeae723f567970ddf6c4e98b23c16b",
+   "0xd506967bbb0a29669046f2fd74071e940feb6f79"
+  ],
+  "same": 28,
+  "spread": [
+   0,
+   1,
+   14,
+   15,
+   16,
+   16,
+   16,
+   16,
+   16,
+   17,
+   18,
+   20,
+   21,
+   34,
+   40,
+   40,
+   46,
+   48,
+   49,
+   78,
+   84,
+   84,
+   90,
+   137,
+   193,
+   232,
+   298,
+   718
+  ],
+  "buys": 124,
+  "signed": 124,
+  "eth": 15.089,
+  "owner": "0x025b3e7f3e6f190fb359ef332eb5279a341e7636",
+  "tx": [
+   "0x7c5083d91b06a723cf1b164520db6bd2f3d3834136be4c282dd54493b60e5e9c",
+   "0x0447d54bf2c8499b1d19df1e847df14c67e88fb525cf15532b7438f0259458f7",
+   "0xf2e52b9f9210589e29f28d77f386c481484081eb26457ee234c81f762fb84fe2",
+   "0xa9bc2a6291b61f9c64fa17b9b6de507f4b638172df2339fdc964eccfef207e50"
+  ]
+ },
+ "exits": [
+  {
+   "to": "0x4cd00e387622c35bddb9b4c962c136462338bc31",
+   "eth": 17.0,
+   "ts": 1797972962,
+   "tx": "0xe454692793fdf12fa2cc28fa9174039998c91b8376c4281f55717e49e884830b"
+  },
+  {
+   "to": "0xb477751b76cf82d00a686a1232f5fcd772414af3",
+   "eth": 10.0,
+   "ts": 1798034477,
+   "tx": "0xaec3f8ad556a5df19d8420b08bb3f0c763dcdf8512f627f2e43a144e7730fd62"
+  },
+  {
+   "to": "0xb477751b76cf82d00a686a1232f5fcd772414af3",
+   "eth": 20.032,
+   "ts": 1798073389,
+   "tx": "0xe2a96c5587a6f61702143413472e33bcbabeb5ca9951b1ce9c55bbcfdf297723"
+  },
+  {
+   "to": "0xb477751b76cf82d00a686a1232f5fcd772414af3",
+   "eth": 15.0,
+   "ts": 1798314100,
+   "tx": "0x7ffae0e1abad229aec457bbdb6ead8efdb5f73fe29e5768848cadb8768c5a28f"
+  },
+  {
+   "to": "0x0000000000001ff3684f28c67538d4d072c22734",
+   "eth": 20.0,
+   "ts": 1798314203,
+   "tx": "0x4b766c31e0d42af9346d3c49631baa4b75e7eac42604816c4fd96952374355cf"
+  },
+  {
+   "to": "0x0000000000001ff3684f28c67538d4d072c22734",
+   "eth": 10.0,
+   "ts": 1798314255,
+   "tx": "0x32f5e9c7dddef7ef4cdb52f7f3cf87dcfba21e07c3af6325a2cf7548b37df586"
+  },
+  {
+   "to": "0x0000000000001ff3684f28c67538d4d072c22734",
+   "eth": 10.0,
+   "ts": 1798314276,
+   "tx": "0xa44b7203a2e827d9aa687e4668cf73e91fdd6968e4e7ab74afef0f34e147e654"
+  },
+  {
+   "to": "0x0000000000001ff3684f28c67538d4d072c22734",
+   "eth": 6.6156,
+   "ts": 1798314319,
+   "tx": "0x8c84cd3db403aa63bedf31c55825351a316064054f2b5d455a0b98af20840312"
+  }
+ ]
+}

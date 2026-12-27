@@ -5,7 +5,9 @@
 //   twins     tokens with the same name. Scene: a police line-up, find the real one by its address.
 //   bread     (case 012) one wallet that launches whatever people are talking about and is out in seconds. Scene: a bread with a coin
 //             inside; the visitor cuts it slice by slice, or leaves the table.
+//   strings   (case 013) a till, its payers and the crowd they pay. Scene: sixty tin figures on one beat, one of them has no string.
 const nxMfWhen = ts => new Intl.DateTimeFormat(nxV3T("en-US", "pt-BR"), {timeZone: "UTC", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"}).format(ts * 1000);
+const nxMfDate = ts => new Intl.DateTimeFormat(nxV3T("en-US", "pt-BR"), {timeZone: "UTC", day: "numeric", month: "long"}).format(ts * 1000);
 const nxMfSgn = v => (v < 0 ? "−" : "+") + nxMfN(Math.abs(v), Math.abs(v) >= 1 ? 2 : 4) + " ETH";
 const nxMfAll = c => (c.rest || []).concat(c.rows);
 
@@ -162,6 +164,48 @@ Object.assign(nxMfKinds, {
     cols: () => ["TOKEN", nxV3T("LAUNCH", "LANÇAMENTO"), nxV3T("TOOK", "PEGOU"), nxV3T("PAID", "PAGOU"), nxV3T("OUT IN", "ZEROU EM"), nxV3T("GOT BACK", "RECEBEU"), "TX"],
     row: r => `<td><b>${nxMfSym(r.s)}</b> ${nxMfAd(r.t)}</td><td>${nxDvDate(r.ts)}</td><td>${nxMfN(r.got, 2)}%</td><td>${r.usd > 1 ? "US$ " + nxMfN(r.usd) : "—"}</td><td class="r">${nxMfSec(r.se)}</td><td>${r.backUsd ? "US$ " + nxMfN(r.backUsd) : "—"}</td><td>${nxMfTx(r.tx, nxV3T("LAUNCH", "LANÇ."))} ${nxMfTx(r.stx, nxV3T("SALE", "VENDA"))}</td>`,
     did(c, v) { const n = nxMfAll(c).length; return v < 6 ? nxV3T(`I left the table after ${v} ${v === 1 ? "slice" : "slices"}. The same wallet has served ${n} of these.`, `Saí da mesa depois de ${v} ${v === 1 ? "fatia" : "fatias"}. A mesma carteira já serviu ${n} desses.`) : nxV3T(`I cut the whole bread looking for the coin. It was gone in ${nxMfSec(c.sales[c.sales.length - 1][0])}.`, `Cortei o pão inteiro procurando a moeda. Ela sumiu em ${nxMfSec(c.sales[c.sales.length - 1][0])}.`); },
+  },
+
+  strings: {
+    pose: 8,
+    say(c) {
+      const T = nxV3T, n = c.rows.length, t = c.tot, f = c.rows[0], F = c.flow, out = F.out[1], back = F.back[1], a = c.chonk.p1, all = t.b[0] + t.b[2], N = nxMfN, e1 = v => N(v, 1), fed = a.fed, s = c.vault, near = s.spread.filter(v => v < 60).length, D = nxMfDate, hrs = Math.ceil((c.rows[n - 1].ts - f.ts) / 3600), H = nxV3T(['one', 'two', 'three', 'four', 'five', 'six'][hrs - 1], ['uma', 'duas', 'três', 'quatro', 'cinco', 'seis'][hrs - 1]) || hrs;
+      return {
+        name: T("Strings Attached", "Quem Puxa os Fios"), title: T(`${c.crowd.length} wallets on strings, ${n} tokens in ${H} hours`, `${c.crowd.length} carteiras no fio, ${n} tokens em ${H} horas`), act: T("FIND WHO HAS NO STRING", "ACHE QUEM NÃO TEM FIO"),
+        line: T(`The same ${c.crowd.length} wallets, paid from the same till, made ${N(t.b[0])} of the ${N(all)} buys of ${n} tokens. Eight days later the money of that till was moving another token. Who pulls the strings?`, `As mesmas ${c.crowd.length} carteiras, pagas pelo mesmo caixa, fizeram ${N(t.b[0])} das ${N(all)} compras de ${n} tokens. Oito dias depois, o dinheiro desse caixa movia outro token. Quem puxa os fios?`),
+        subj: c.wallet, label: T("THE TILL", "O CAIXA"), note: T("The names (till, payer, crowd) are ours: they say what each address did, not who owns it.", "Os nomes (caixa, pagadora, plateia de lata) são nossos: dizem o que cada endereço fez, não quem é o dono."), next: T("I know what the strings did. I do not know whose hand it is, and I am not going to guess.", "Eu sei o que os fios fizeram. Não sei de quem é a mão, e não vou chutar."),
+        stats: [[N(t.b[0]), T(`buys by the same ${c.crowd.length} wallets, in ${n} tokens`, `compras das mesmas ${c.crowd.length} carteiras, em ${n} tokens`)], [t.b[2], T("buys by everybody else", "compras de todo o resto")], [N(out), T(`ETH left the till, and ${N(back, 2)} came back`, `ETH saíram do caixa, e ${N(back, 2)} voltaram`)], [N(a.trades), T(`trades of $CHONK in its first pool: ${a.out[0]} came from other wallets`, `negociações do $CHONK no primeiro pool: ${a.out[0]} vieram de outras carteiras`)]],
+        ex: [
+          [T("First, the money", "Primeiro, o dinheiro"), T(`${D(f.hts)}, ${nxMfWhen(f.hts)} UTC: one transaction pays the wallet that creates the token and the wallet that opens the pool. ${nxMfSec(f.ts - f.hts)} later the pool of ${nxMfSym(f.s)} is open, and ${N(f.took, 1)}% of the supply is already in ${f.tookN} wallets of the same group.`, `${D(f.hts)}, ${nxMfWhen(f.hts)} UTC: uma transação só paga a carteira que cria o token e a que abre o pool. ${nxMfSec(f.ts - f.hts)} depois o pool do ${nxMfSym(f.s)} está aberto, e ${N(f.took, 1)}% da oferta já está em ${f.tookN} carteiras do mesmo grupo.`), f.htx],
+          [T(`The same ${c.crowd.length}, every time`, `As mesmas ${c.crowd.length}, todas as vezes`), T(`After that come the buyers. ${N(t.b[0])} of the ${N(all)} buys of the ${n} tokens were signed by ${c.crowd.length} wallets, each of them paid dozens of times by the same payers.`, `Depois chegam os compradores. ${N(t.b[0])} das ${N(all)} compras dos ${n} tokens foram assinadas por ${c.crowd.length} carteiras, cada uma paga dezenas de vezes pelas mesmas pagadoras.`), f.tx],
+          [T("The audience", "A plateia"), T(`Everybody else made ${t.b[2]} buys: ${N(t.eb[2], 2)} ETH went in and ${N(t.es[2], 2)} ETH came out.`, `Todo o resto fez ${t.b[2]} compras: entraram ${N(t.eb[2], 2)} ETH e saíram ${N(t.es[2], 2)} ETH.`), null],
+          [T("The money goes home", "O dinheiro volta para casa"), T(`From ${D(F.out[2])} to ${D(F.back[3])} the till sent ${N(out)} ETH to four payers and got ${N(back, 2)} ETH back. The same money can fill a chart many times over.`, `De ${D(F.out[2])} a ${D(F.back[3])}, o caixa mandou ${N(out)} ETH para quatro pagadoras e recebeu ${N(back, 2)} ETH de volta. O mesmo dinheiro enche um gráfico muitas vezes.`), F.back[4]],
+          [T("A second till, another token", "Um segundo caixa, outro token"), T(`On ${D(F.next[2])} the till sends ${N(F.next[1], 2)} ETH to a second one. On ${D(a.from)}, ${fed} wallets that this second till paid, straight or through one more payer, make ${N(a.trades - a.out[0])} of the ${N(a.trades)} trades of $CHONK in its first pool.`, `Em ${D(F.next[2])}, o caixa manda ${N(F.next[1], 2)} ETH para um segundo. Em ${D(a.from)}, ${fed} carteiras pagas por esse segundo caixa, direto ou por mais uma pagadora, fazem ${N(a.trades - a.out[0])} das ${N(a.trades)} negociações do $CHONK no primeiro pool.`), F.next[4]],
+          [T("The wallet that created $CHONK knows both tills", "A carteira que criou o $CHONK conhece os dois caixas"), T(`It got ETH from the first till and from the second, and sent change back to both. I cannot say if the till belongs to whoever made $CHONK or to a volume service that somebody hired: on the chain the two look the same.`, `Ela recebeu ETH do primeiro caixa e do segundo, e devolveu troco aos dois. Não dá para dizer se o caixa é de quem fez o $CHONK ou de um serviço de volume contratado: na blockchain os dois deixam o mesmo rastro.`), c.chonk.dev[1][4]],
+          [T("Four that sign and never pay (a suspicion)", "Quatro que assinam e nunca pagam (suspeita)"), T(`Another corner of the same map: four wallets bought ${s.same} of the same tokens, ${near} of them within one minute of each other, and in the ${s.signed} first buys I read a contract paid, not them. It may be one robot in four bodies. It may be a copy-trade service. It is a suspicion, not a proof, and I found no link between it and the tills.`, `Outro canto do mesmo mapa: quatro carteiras compraram ${s.same} dos mesmos tokens, ${near} deles com menos de um minuto entre elas, e nas ${s.signed} primeiras compras que li quem pagou foi um contrato, não elas. Pode ser um robô só em quatro corpos. Pode ser um serviço de copy trade. É suspeita, não prova, e não achei ligação disso com os caixas.`), s.tx[0]],
+        ],
+        verdict: T(`Most of what looked like a crowd was ${c.crowd.length} wallets on the same strings. They were paid by the same payers, they bought the same ${n} tokens, and the money went back to the same till. Eight days later the money of that till was behind almost every trade of the first pool of $CHONK. All of that is on the chain, with its hash. What is not on the chain is the hand: I do not know who owns the till, who ordered the volume, or what it was for. So I say what the wallets did, and I leave the file open.`,
+          `Quase tudo que parecia multidão eram ${c.crowd.length} carteiras nos mesmos fios. Foram pagas pelas mesmas pagadoras, compraram os mesmos ${n} tokens, e o dinheiro voltou para o mesmo caixa. Oito dias depois, o dinheiro desse caixa estava atrás de quase toda negociação do primeiro pool do $CHONK. Tudo isso está na blockchain, com o hash. O que não está lá é a mão: não sei de quem é o caixa, quem mandou fazer o volume, nem para quê. Então digo o que as carteiras fizeram, e deixo o arquivo aberto.`),
+        unk: [T("Who owns the tills. An address is not a name, and a wallet is not a person.", "De quem são os caixas. Endereço não é nome, e carteira não é pessoa."), T("Whether whoever made $CHONK ordered the volume, hired somebody for it, or had nothing to do with it.", "Se quem fez o $CHONK mandou fazer o volume, contratou alguém para isso, ou não teve nada com isso."),
+          T(`Where the money went at the end: on ${D(F.exit[0][2])}, ${N(F.exit[0][1] + F.exit[1][1], 1)} ETH left the second till through two exchange contracts, and the trail stops there for me.`, `Para onde o dinheiro foi no fim: em ${D(F.exit[0][2])}, ${N(F.exit[0][1] + F.exit[1][1], 1)} ETH saíram do segundo caixa por dois contratos de troca, e ali o rastro para, para mim.`),
+          T("Who puts money in the contract that pays for the four wallets, and who takes it out.", "Quem põe dinheiro no contrato que paga pelas quatro carteiras, e quem tira."),
+          T("The wallet that opened the nine pools was number 1 on NEXORA's own map when this was found: our score was fooled by it too. I would rather tell you than hide it.", "A carteira que abriu os nove pools era a número 1 do mapa da própria NEXORA quando isto foi achado: a nossa nota também foi enganada. Prefiro contar a esconder.")],
+        lesson: T("Volume is not people. Before you believe a busy chart, open a few buyers and look at who paid them.", "Volume não é gente. Antes de acreditar num gráfico movimentado, abra alguns compradores e veja quem pagou a eles."),
+      };
+    },
+    node: r => ({lab: nxMfSym(r.s), sub: nxMfN(r.b[0]) + " / " + r.b[2], v: 1 + Math.min(10, Math.sqrt(r.b[0]) / 5), cls: "sold"}),
+    hub: "TOKENS", hubLab: () => "TOKENS",
+    now: r => `<b>${nxMfSym(r.s)}</b> ${nxDvDate(r.ts)} · ${nxMfN(r.b[0])} ${nxV3T("buys on strings", "compras no fio")} · ${r.b[2]} ${nxV3T("from others", "de outros")}`,
+    head: (c, r) => nxMfSym(r.s),
+    steps(c, r, li) {
+      const T = nxV3T, N = nxMfN;
+      return [li("0 s", T("One payment reaches the creator and the opener", "Um pagamento chega ao criador e a quem abre o pool") + `<small>${nxMfEth(r.eth)}</small>`, r.htx, "tok"), li("+" + nxMfSec(r.ts - r.hts), T("The pool opens, and in the same transaction the group takes", "O pool abre, e na mesma transação o grupo pega") + ` <b>${N(r.took, 1)}%</b>`, r.tx, "la"),
+        li(T("then", "depois"), `<b>${N(r.b[0])}</b> ${T("buys by the wallets on strings", "compras das carteiras no fio")}<small>${nxMfEth(r.eb[0])}</small>`, null, "sell"), li(T("then", "depois"), `<b>${r.b[2]}</b> ${T("buys by everybody else", "compras de todo o resto")}<small>${nxMfEth(r.eb[2])}</small>`, null, "tok")];
+    },
+    key: () => [["sell", nxV3T("a token bought almost only by the wallets on strings", "token comprado quase só pelas carteiras no fio")]],
+    cols: () => ["TOKEN", nxV3T("PAID AT (UTC)", "PAGO ÀS (UTC)"), nxV3T("POOL OPEN", "POOL ABERTO"), nxV3T("TAKEN AT THE OPENING", "PEGO NA ABERTURA"), nxV3T("BUYS ON STRINGS", "COMPRAS NO FIO"), nxV3T("BUYS BY OTHERS", "COMPRAS DE OUTROS"), "TX"],
+    row: r => `<td><b>${nxMfSym(r.s)}</b> ${nxMfAd(r.t)}</td><td>${nxDvDate(r.hts)} ${nxMfWhen(r.hts)}</td><td>+${nxMfSec(r.ts - r.hts)}</td><td>${nxMfN(r.took, 1)}%</td><td class="r">${nxMfN(r.b[0])}</td><td>${r.b[2]}</td><td>${nxMfTx(r.htx, nxV3T("PAID", "PAGO"))} ${nxMfTx(r.tx, "POOL")}</td>`,
+    did(c, v) { return v ? nxV3T(`I pulled ${v} ${v === 1 ? "string" : "strings"} before I found the only one without. In the real show it was one in ${Math.round((c.tot.b[0] + c.tot.b[2]) / c.tot.b[2])}.`, `Puxei ${v} ${v === 1 ? "fio" : "fios"} antes de achar o único sem fio. No show de verdade era um em ${Math.round((c.tot.b[0] + c.tot.b[2]) / c.tot.b[2])}.`) : nxV3T("I found the only one without a string at the first try. It was off the beat.", "Achei o único sem fio de primeira. Ele estava fora do ritmo."); },
   },
 });
 
@@ -423,4 +467,57 @@ nxMfScenes.bread = {
     }, 3400);
   },
   auto() { const L = [...nxMfBox().querySelectorAll(".sl:not(.on)")], go = () => { const g = L.shift(); if (!g || this.end) return; this.cut(g); nxMfLater(go, 900); }; go(); },
+};
+
+// Strings Attached: sixty of them on a stage, all on the same beat. Every tap pulls a string and shows who paid that wallet; only one has none, and it is a little off the beat
+nxMfScenes.strings = {
+  start(c, box) {
+    const T = nxV3T, n = 60;
+    this.c = c; this.k = 0; this.end = 0; this.me = 11 + (Math.random() * 38 | 0);
+    box.innerHTML = `<div class="nxmf-pup"><div class="nxmf-tgt"><small>${T("ONE OF THEM CAME ALONE", "UM DELES VEIO SOZINHO")}</small><strong>${T("WHO HAS NO STRING?", "QUEM NÃO TEM FIO?")}</strong><span></span></div>
+      <svg width="0" height="0" aria-hidden="true"><symbol id="nxmf-tin" viewBox="0 0 48 62"><circle cx="24" cy="4" r="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="8" width="32" height="24" rx="6" fill="currentColor"/><circle cx="17" cy="18" r="5.6" style="fill:#120c07"/><circle cx="17" cy="18" r="3.9" style="fill:#e0283a"/><circle cx="31" cy="18" r="5.6" style="fill:#120c07"/><circle cx="31" cy="18" r="3.9" style="fill:#e0283a"/><rect x="15" y="26" width="18" height="3" fill="#120c07"/><rect x="10" y="35" width="28" height="22" rx="4" fill="currentColor"/><path d="M8 38 L2 50 M40 38 L46 50" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></symbol></svg>
+      <div class="gd" role="group" aria-label="${T("Sixty tin figures", "Sessenta bonecos de lata")}">${Array.from({length: n}, (_v, i) => `<button type="button" class="${i === this.me ? "me" : ""}" data-mfpp="${i}" aria-label="${T("Figure", "Boneco")} ${i + 1}"><svg viewBox="0 0 48 62" aria-hidden="true"><use href="#nxmf-tin"/></svg></button>`).join("")}</div><p class="ms" aria-live="polite"></p></div>`;
+    box.onclick = e => { const b = e.target.closest("[data-mfpp]"); b && this.pull(b); };
+    this.q(".ms").innerHTML = T("They all move on the same beat. Almost all. Tap one to pull its string.", "Todos se mexem no mesmo ritmo. Quase todos. Toque em um para puxar o fio.");
+    this.bar();
+    nxMfSay("str_open");
+  },
+  q(s) { return nxMfBox().querySelector(s); },
+  bar() { nxMfCtl(`<span class="nxmf-stn w">${nxV3T("STRINGS PULLED", "FIOS PUXADOS")} <b>${this.k}</b></span>`); },
+  pull(b) {
+    if (this.end || b.classList.contains("on")) return;
+    const T = nxV3T, i = +b.dataset.mfpp, c = this.c;
+    b.classList.add("on");
+    if (i === this.me) return this.found("str_found");
+    this.k++;
+    nxMfFx("card");
+    this.bar();
+    const a = c.crowd[(i * 7 + 3) % c.crowd.length];
+    this.q(".ms").innerHTML = T(`A string. ${nxMfAd(a)} was paid <b>${c.paid}</b> times by the same payers.`, `Um fio. ${nxMfAd(a)} foi paga <b>${c.paid}</b> vezes pelas mesmas pagadoras.`);
+    if (this.k === 1 || this.k === 6) nxMfSay("str_miss");
+    if (this.k >= 14) this.found("str_none");
+  },
+  found(line) {
+    this.end = 1;
+    nxMfRec(this.k);
+    nxMfFx("found");
+    const T = nxV3T, b = nxMfBox().querySelector(".me");
+    b.classList.add("ok");
+    b.scrollIntoView({block: "nearest"});
+    this.q(".ms").innerHTML = T("This one bought because it wanted to. It could be you.", "Este comprou porque quis. Podia ser você.");
+    nxMfSay(line);
+    nxMfLater(() => this.close(), 3200);
+  },
+  close() {                     // every string at once, and the count of the real show
+    const c = this.c, b = nxMfBox(), p = b.querySelector(".nxmf-pup"), s = p.querySelector(".nxmf-tgt strong"), t0 = performance.now(), sc = nxMf.sc, n = c.tot.b[0];
+    p.classList.add("all");
+    nxMfSay("str_all");
+    p.querySelector(".nxmf-tgt small").textContent = nxV3T(`BUYS BY THE SAME ${c.crowd.length} WALLETS`, `COMPRAS DAS MESMAS ${c.crowd.length} CARTEIRAS`);
+    p.querySelector(".nxmf-tgt span").textContent = nxV3T(`and ${c.tot.b[2]} by everybody else`, `e ${c.tot.b[2]} de todo o resto`);
+    this.q(".ms").textContent = "";
+    const loop = now => { if (nxMf.sc !== sc || !nxMf.on) return; const q = nxMfStill() ? 1 : Math.min(1, Math.max(0, (now - t0) / 2600)); s.textContent = nxMfN(Math.round(n * q * q * q)); q < 1 ? nxMf.raf = requestAnimationFrame(loop) : nxMfFx("sting"); };
+    nxMf.raf = requestAnimationFrame(loop);
+    nxMfLater(() => nxMfSolved(""), 5200);
+  },
+  auto() { const A = [...nxMfBox().querySelectorAll("[data-mfpp]")], me = A[this.me], L = [A[3], A[27], A[44]].filter(b => b !== me).concat(me), go = () => { const b = L.shift(); if (!b || this.end) return; this.pull(b); nxMfLater(go, 1300); }; go(); },
 };

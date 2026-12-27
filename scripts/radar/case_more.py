@@ -331,6 +331,31 @@ def bread(c, head, log=print):
             'peak': [max(px, key=lambda x: x[2])[0], round(max(x[2] for x in px) * supply)], 'px': [[x[0], round(x[4] * supply)] for x in px[::step]]}
 
 
+def strings(c, head, log=print):
+    """Case 013: everything comes from the reading in data/research/ (case_strings.py, on-chain, up to one block); here it is made small and checked again."""
+    J = json.loads((Path(__file__).resolve().parents[2] / 'data/research' / c['study']).read_text())
+    W, F = J['roles'], collections.defaultdict(list)
+    for f in J['flows']:
+        F[f['from'], f['to']].append(f)
+    three = lambda d: [d.get(k, 0) for k in ('crowd', 'crew', 'out')]      # noqa: E731
+    rows = [{'t': r['t'], 's': r['s'], 'dev': W['creator'], 'ts': r['ts'], 'tx': r['tx'], 'hts': r['payTs'], 'htx': r['pay'], 'eth': r['eth'], 'took': r['took'], 'tookN': r['took_n'], 'b': three(r['buys']), 'eb': three(r['eBuy']), 'es': three(r['eSell']), 'ow': r['outWallets'], 'sold': 0} for r in J['rows']]
+    tot = {k: [round(sum(r[k][i] for r in rows), 4) for i in range(3)] for k in ('b', 'eb', 'es')}
+    payers = ['payer1', 'payer2', 'payer3', 'payer4']
+    side = lambda P: [sum(f['n'] for f in P), round(sum(f['eth'] for f in P), 4), min(f['first'] for f in P), max(f['last'] for f in P), max(P, key=lambda f: f['txEth'])['tx']]      # noqa: E731
+    pool = lambda q: {'pool': q['pool'], 'tx': q['openTx'], 'ex': q['tx'], 'from': q['from'], 'to': q['to'], 'trades': q['trades'], 'out': [q['by'].get('out', 0), q['wallets'].get('out', 0), q['eth'].get('out', 0)], 'fed': q['wallets'].get('till2', 0) + q['wallets'].get('payer5', 0), 'fedBy': [q['wallets'].get('till2', 0), q['wallets'].get('payer5', 0)], 'eth': round(q['eth'].get('till2', 0) + q['eth'].get('payer5', 0), 1)}      # noqa: E731
+    p1, p2 = map(pool, J['chonk']['pools'])
+    day = max(e['ts'] for e in J['exits']) - 3600
+    v = J['vault']
+    out = {'wallet': W['till1'], 'at': J['at'], 'block': J['block'], 'roles': W, 'rows': rows, 'tot': tot, 'crowd': J['crowd'], 'crew': J['crew'], 'paid': min(J['crowdPaid'].values()), 'crowdPaid': J['crowdPaid'],
+           'flow': {'out': side([f for p in payers for f in F['till1', p]]), 'back': side([f for p in payers for f in F[p, 'till1']]), 'by': [[p, *(round(sum(f['eth'] for f in F[k]), 4) for k in (('till1', p), (p, 'till1')))] for p in payers],
+                    'next': side(F['till1', 'till2']), 'p5': side(F['till2', 'payer5']), 'exit': [[a, round(sum(e['eth'] for e in J['exits'] if e['to'] == a and e['ts'] > day), 4), next(e['ts'] for e in J['exits'] if e['to'] == a and e['ts'] > day), max((e for e in J['exits'] if e['to'] == a and e['ts'] > day), key=lambda e: e['eth'])['tx']] for a in dict.fromkeys(e['to'] for e in J['exits'] if e['ts'] > day)]},
+           'chonk': {'t': J['chonk']['t'], 'dev': [side(F['chonkdev', 'till1']), side(F['chonkdev', 'till2'])], 'gas': [[g['n'], g['ts'], g['h']] for g in J['chonk']['gas']], 'p1': p1, 'p2': p2}, 'vault': v}
+    assert len(rows) == 9 and len(J['crowd']) == 80 and tot['b'][0] > 50 * tot['b'][2] and all(r['ts'] - r['hts'] < 30 for r in rows), c['study']                  # what the page says
+    assert out['flow']['back'][1] >= out['flow']['out'][1] and p2['fed'] == 0 and v['buys'] == v['signed'] and len(out['flow']['exit']) == 2, c['study']
+    log(f"  {len(rows)} tokens, {tot['b']} buys, till {out['flow']['out'][1]} -> {out['flow']['back'][1]} ETH, CHONK {p1['trades']} trades, {p1['out'][0]} from others")
+    return out
+
+
 def look(name):
     """The second look at a case: who bought with the launcher, where their money came from and who holds the token now. Everything comes
     from the study in data/research/ (on-chain facts, read once at the hour it says); here it is only made small and checked again."""
