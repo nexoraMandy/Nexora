@@ -4485,7 +4485,7 @@ let mx = 4; for (let n = 0; n < N; n++) mx = Math.max(mx, nxWlN(I[n]), nxWlN(O[n
 const lv = x => x ? .16 + .84 * Math.log(1 + x) / Math.log(1 + mx) : 0;
 const sw = q.k === "sales" ? (q.p > 0 && q.p < 1 ? q.p : (t / 2200) % 1.25) : q.k === "prices" ? (t / 1700) % 1.25 : 2;    // the second pass, left to right
 for (let n = 0; n < N; n++) {
-const x = b.x + (n + .5) * cw, read = x >= hx, a = read ? lv(nxWlN(I[n])) : 0, o = read && (q.k !== "sales" || n / N < sw || m.sold) ? lv(nxWlN(O[n])) : 0;
+const x = b.x + (n + .5) * cw, read = x >= hx, a = read ? lv(nxWlN(I[n])) : 0, o = read && (q.k !== "sales" || q.st === "run" || n / N < sw || m.sold) ? lv(nxWlN(O[n])) : 0;
 G[n] += (a - G[n]) * .2; G[n + N] += (o - G[n + N]) * .2;
 if (!read) {                                                          // the blocks still to read: a field of dots that lights up as the head gets there
 if (!b.big && n % 2) continue;
@@ -4807,7 +4807,7 @@ scene = NXWLS[k] ? k : NXWLB[k] || "wait"; job = j.id; dot = "run";
 const two = self.NXSC && NXSC.two && NXSC.two(j), l = NXTV.live ? NXTV.live(NXWL.d, j) : null, fact = self.NXSC && NXSC.phaseFact ? NXSC.phaseFact(j, p) : "", why = p.st === "no" && NXSC.phaseWhy ? nxWlFirst(NXSC.phaseWhy(p)) : "", er = NXSC.early && NXSC.early(Object.assign({status: "running"}, j));
 if (two) hd += nxV3T(" · PHASE 2", " · FASE 2"); else hd += nxV3T(" · LIVE", " · AO VIVO");
 tm = j.startedAt ? NXSC.clock(Date.now() - j.startedAt) : ""; nm = NXTV.label(j); sb = NXWLP[k] ? nxV3T(NXWLP[k][0], NXWLP[k][1]) : p.short || "";
-tx = re ? (p.st === "no" ? "✕ " : p.st === "ok" ? "✓ " : "") + (why || fact || p.name || "") : k === "days" && m.w && m.w.of > 1e3 ? nxV3NF(nxV3T("en-US", "pt-BR"), {maximumFractionDigits: 0}, "wl0").format(Math.round(m.sh)) + nxV3T(" blocks read", " blocos lidos") + ((q.f.txs != null) ? " · " + q.f.txs + nxV3T(" trades", " transações") : "")
+tx = !re && k === "sales" && q.f.out && q.f.out[1] > 1 ? nxV3T("sales read ", "vendas lidas ") + q.f.out[0] + "/" + q.f.out[1] + (q.f.tok ? " · " + q.f.tok + " tokens" : "") : re ? (p.st === "no" ? "✕ " : p.st === "ok" ? "✓ " : "") + (why || fact || p.name || "") : k === "days" && m.w && m.w.of > 1e3 ? nxV3NF(nxV3T("en-US", "pt-BR"), {maximumFractionDigits: 0}, "wl0").format(Math.round(m.sh)) + nxV3T(" blocks read", " blocos lidos") + ((q.f.txs != null) ? " · " + q.f.txs + nxV3T(" trades", " transações") : "")
 : k === "deep" && m.w ? nxV3NF(nxV3T("en-US", "pt-BR"), {maximumFractionDigits: 0}, "wl0").format(Math.round(m.sh)) + nxV3T(" blocks of the launch", " blocos do lançamento") + (q.f.dp && q.f.dp.w > 1 ? " · " + q.f.dp.w + nxV3T(" wallets", " carteiras") : "") : fact || p.name || nxV3T("starting", "começando");
 cls = re ? p.st === "no" ? "no" : p.st === "ok" ? "ok" : "" : er ? er[0] : ""; if (!re && er && Math.floor(now / 3500) % 2) tx = er[1];
 bar = l ? l.p : j.progress || 0;

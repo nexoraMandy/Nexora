@@ -59,6 +59,30 @@ test('token: the wallets of the site only by the first letters, with who still h
   assert.equal(T.tape({}, new Set()), null);
 });
 
+test('wallet with many tokens: the sales are read in pieces, each one kept, so a tick cut in the middle goes on from there', async () => {
+  const toks = Array.from({ length: 190 }, (_, i) => A(1000 + i)), end = 30e6, from = end - 23.5e6 + 1;
+  const s = { start: from, from, end, inRows: toks.map((t, i) => [end - i, i, '0xin' + i, t, A(9), WALLET, '0x1']) }, job = { address: WALLET, s };
+  const keep = L.logs, asked = []; let ticks = 0;
+  L.logs = async (lo, hi, topics, o) => { asked.push([lo, hi, o.address.length, o.span]); const b = Math.floor((lo + hi) / 2); return o.address.includes(toks[0]) ? [{ topics: [L.T.TRANSFER, L.pad(WALLET), L.pad(A(9))], blockNumber: L.hex(b), logIndex: '0x1', transactionHash: '0xout' + b, address: toks[0], data: '0x1' }] : []; };
+  try {
+    for (; ticks < 100; ticks++) {
+      let left = 5; const r = await W.steps.outgoing(job, { deadline: { over: () => left-- <= 0 } });      // five pieces per tick
+      if (r !== 'more') break;
+      assert.equal(JSON.parse(JSON.stringify(s)).outI, 5 * (ticks + 1));                                   // what was read stays read
+      assert.ok(W.tape(WALLET, s).o.replace(/0/g, '').length > 0);                                         // and is already on the TV
+      assert.ok(W.progress({ s: { ...s, stage: W.STAGES.indexOf('outgoing') } }) > 0.76);
+    }
+  } finally { L.logs = keep; }
+  assert.ok(ticks > 3 && ticks < 60);
+  for (const n of [100, 90]) {                                                                             // every block once, for each hundred of tokens
+    const w = asked.filter(x => x[2] === n).sort((x, y) => x[0] - y[0]);
+    assert.equal(w[0][0], from); assert.equal(w[w.length - 1][1], end);
+    for (let i = 1; i < w.length; i++) assert.equal(w[i][0], w[i - 1][1] + 1);
+    assert.ok(w.every(x => x[1] - x[0] < 800000 && x[3] === 100000));
+  }
+  assert.equal(s.rows.length, 190 + asked.filter(x => x[2] === 100).length);
+});
+
 test('live() carries the drawing next to the phases, small enough to be saved every few seconds', () => {
   const members = { [DEV]: { via: 'seed' } }; for (let i = 0; i < 200; i++) members[A(100 + i)] = { via: 'token', block: i };
   const rows = Array.from({ length: 300 }, (_, i) => ({ at: i, kind: i % 3 ? 'buy' : 'sell', from: A(100 + i % 40), usd: i }));

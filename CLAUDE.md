@@ -2508,6 +2508,8 @@ Pedido do dono: "quero agora uma reformulação nas tvs, o sistema enquanto func
 - **Peso** (Chromium sem placa de vídeo, no LEVE, ms de CPU por segundo, antes → depois): computador em uso ~370 → ~385, descansando ~215 → ~280 (as telas não param); celular ~190 → ~265 com a fileira à vista e igual com ela fora da tela. ALTO desenha 30 vezes por segundo, LEVE 7,5;
   janela por cima, aba escondida ou fora da tela: parado. "Reduzir movimento": uma vez por segundo.
 - **Código:** `scripts/tv_live.js` (prefixo `nxWl`/`NXWL`; cenas em `NXWLS`; `nxWlDbg()` para testes), `.css` e `.py`. Fase nova na fila = uma cena em `NXWLS`, um nome curto em `NXWLP` e, se precisar de dado novo, uma letra no `tape`. Desligada a chave, voltam as TVs e a faixa de antes.
+- **Corrigido junto: carteira com ~80 tokens ou mais nunca terminava** (vinha da Fase AG). As vendas eram lidas num bloco só (~235 consultas, ~2 min), que não cabe nos 50 s de uma chamada: recomeçava do zero até estourar os 40 min (SCAN_TIMEOUT). Agora vão em pedaços de 800 mil blocos, cada um guardado
+  (`OUT_PIECE`), e aparecem na TV aos poucos. Medido com a rede de verdade: 92 tokens em 117 s, três chamadas, o mesmo resultado.
 - **Testado:** uma rodada de verdade da fila (3 tokens e 2 carteiras) gravada e repetida na página: 1280×720 a 1920×1080, iPhone 13 e SE, inglês e português, o motor do Safari (WebKitGTK), a página minificada, 16 builds com uma chave desligada, `risk-intelligence/scan-tvs.test.cjs`. Não visto num aparelho de verdade.
 
 ### DIAGNÓSTICO NO APARELHO: `?diag` (26/12/2026; no `main` desde 27/12, a pedido do dono)
