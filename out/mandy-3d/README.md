@@ -66,7 +66,9 @@ O pelo da sobrancelha não treme: diferença entre quadros seguidos, já sem o m
 
 **Medido** (`red.py`, nove poses; pele com vermelho em cima): antes, de 29,6% a 33,0%; agora, 0,0% em todas, com o contorno no lugar. O teste reprova acima de 1% e também se o contorno sumir (os dois testados). As medidas do rosto da etapa 1 continuam as mesmas (a maior distância é 2,9%).
 
-Antes e depois: `ref/etapa-2.jpg`. Em movimento: `ref/etapa-2-movimento.mp4`.
+No filme (504 quadros) também não aparece vermelho no rosto, e a cintilação da borda vermelha do cabelo caiu de 0,093 para 0,054 do brilho dela.
+
+Antes e depois: `ref/etapa-2.jpg`. Em movimento: `ref/etapa-2-movimento.mp4` (as três animações da etapa 1; a luz de antes aparece no primeiro segundo e meio).
 
 **Visto do ponto da luz** (`eye` na bancada: o que se vê dali é o que ela acende), apareceram dois defeitos das costas, que nenhuma câmera de frente mostra: uma fresta vertical no cabelo de trás (etapa 6) e um buraco de borda serrilhada entre a gola e as costas do casaco (etapa 4). Corrigir antes de qualquer cena por trás dela.
 
@@ -90,6 +92,6 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
 4. **Bancada, imagem parada:** `python3 bench.py rest cold` e `node shots.js SAIDA '{"k":"cold","v":"face"}'`. `k` = expressão (`KEYS` no `bench.py`), `v` = câmera e `l` = luz (`bench.js`; `red` e `side` acendem uma luz só; `eye` olha do ponto da luz). ~10 s por imagem.
 5. **Medir:** `node shots.js SAIDA '{"k":"rest","v":"face","l":"flat","sp":0,"n":"flat"}'` e `python3 measure.py SAIDA/flat.jpg`.
    **Medir o vermelho na pele:** as fotos `POSE_flat` e `POSE_red` de cada pose (o comando está no `red.py`; ~35 s para nove poses, com `SC=.4 N=3`) e `python3 red.py SAIDA cold k_left …`.
-6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 node test-rec.js ord=x1 0 7 teste.mp4 3` (ou `ord=scan`, `ord=brow`). O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
+6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 SC=.5 node test-rec.js ord=x1 0 7 teste.mp4 6` (6 amostras: com 3 o cabelo cintila; em pedaços de ~40 quadros, 4 por vez, ~16 min para os 16,8 s) (ou `ord=scan`, `ord=brow`). O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
 
 Regra de trabalho: uma mudança por vez, sempre com a mesma câmera, pose e luz, e o antes e o depois lado a lado. Cenários, robôs e música dos filmes continuam em `../strings-attached/`; para um filme novo, juntar as cenas de lá com esta Mandy.
