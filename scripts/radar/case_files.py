@@ -64,8 +64,8 @@ CASES = [
     {'id': '012', 'kind': 'bread', 'wallet': '0xea1a19ed166097b3574a68f363292ef006700c90', 'token': '0x402c2a9d5a97b89381c5159006113735c9b7e9b3', 'post': ['https://x.com/vladtenev/status/2136160980409459071', 1798135440], 'show': 42,
      'day': '2026-12-24', 'up': '2026-12-24T20:58Z', 'shut': '2026-12-26T02:55Z', 'look': 'parichka-holders-2026-12-24.json', 'end': 'parichka-close-2026-12-26.json'},
      # look = the study of the holders (data/research/); end = the reading that closed the case (case_close.py), 26/12/2026, the owner: "feche o caso"
-    # 27/12/2026, from the owner's dossier; study = the reading of the chain (case_strings.py). NOT on the site yet: 'up' (UTC) is a guess, set it to the hour it goes to main
-    {'id': '013', 'kind': 'strings', 'wallet': '0xe80825550fe0a1236c2bd243686819539c9d2e1c', 'study': 'strings-2026-12-26.json', 'day': '2026-12-27', 'up': '2026-12-27T12:00Z', 'next': 1},
+    # 27/12/2026, from the owner's dossier; study = the reading of the chain (case_strings.py). Published on main at his word: "Publicar o caso 013"
+    {'id': '013', 'kind': 'strings', 'wallet': '0xe80825550fe0a1236c2bd243686819539c9d2e1c', 'study': 'strings-2026-12-26.json', 'day': '2026-12-27', 'up': '2026-12-27T05:44Z', 'next': 1},
 ]
 
 

@@ -1,7 +1,7 @@
 # STRINGS ATTACHED: o filme do caso 013 do MANDY FILES (27/12/2026)
 
 76 s, inglês, 1920×1080, 30 quadros por segundo, 120 BPM. Filme em 3D no estilo de THE MUSIC BOX, com o modelo novo da Mandy. A história, cena por cena, está em `ROTEIRO.md`; de onde vem cada peça
-da Mandy (rosto, mãos, roupa, luz), em `KIT.md`, que é o README do MANDY KIT. **O caso está aberto e fora do site:** o vídeo só deve ser postado depois que o dono publicar a página.
+da Mandy (rosto, mãos, roupa, luz), em `KIT.md`, que é o README do MANDY KIT. O caso está aberto e no site desde 27/12/2026: `nexorapons.app/mandyfiles/013`.
 
 ## O que é novo aqui
 | Peça | Arquivo |
