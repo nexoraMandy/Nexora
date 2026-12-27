@@ -7,7 +7,7 @@ function put(o){const de=document.documentElement,st=document.createElement('sty
 #mandy .m-in{animation:nxbr 4.4s ease-in-out infinite!important;transform-origin:45% 98.4%;scale:${o.sc};translate:${o.tx}px ${o.ty}px}@keyframes nxbr{50%{transform:scaleY(1.004)}}
 html #mandy picture img,html #mandy.lit picture img,html #mandy.tok picture img{filter:none!important}
 #nxpl{position:absolute;max-width:none!important;width:auto;height:auto;object-fit:fill!important;will-change:auto!important}
-#scene{background:${o.bg}}#nxsc{position:absolute;inset:0;background:linear-gradient(90deg,rgba(3,5,13,${o.scr}) 0,rgba(3,5,13,${o.scr*.55}) 200px,rgba(3,5,13,0) 330px),linear-gradient(180deg,rgba(3,5,13,.72),rgba(3,5,13,0) 34%)}
+#scene{background:${o.bg}}#nxsc{position:absolute;inset:0;background:linear-gradient(90deg,transparent var(--lw),rgba(3,5,13,.82) calc(var(--lw) + 40px)),linear-gradient(90deg,rgba(3,5,13,${o.scr}) 0,rgba(3,5,13,${o.scr*.55}) 200px,rgba(3,5,13,0) 330px),linear-gradient(180deg,rgba(3,5,13,.72),rgba(3,5,13,0) 34%)}
 html.nxbg #vig{opacity:.35!important}#grain{opacity:0!important}`;document.head.appendChild(st);
 const im=document.querySelector('#mimg');im.parentNode.querySelectorAll('source').forEach(e=>e.remove());im.src=o.fig;im.removeAttribute('srcset');
 const pl=new Image();pl.id='nxpl';pl.src=o.plate;const sc=document.getElementById('scene');sc.appendChild(pl);const s2=document.createElement('div');s2.id='nxsc';sc.appendChild(s2);
