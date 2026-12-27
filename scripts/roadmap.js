@@ -109,7 +109,8 @@ const NXRTA = {
   questions: {own: 1, sel: () => nxrtOwn(".rt-qs")},
   x: {ok: () => !!document.querySelector("#nxtok .soc.x"), sel: () => nxrtQ("#nxtok .soc.x")},
   sphere: {v: "wallets", sel: nxrtSphere},
-  rank_list: {v: "wallets", sel: () => nxrtQ("#secs > .sec .frame").slice(0, 1)},
+  // a lista das carteiras (a que tem a coluna da nota), não a primeira parte da página, que é o radar dos tokens
+  rank_list: {v: "wallets", sel: () => { const F = nxrtQ("#secs > .sec .frame"); return [F.find(f => [...f.querySelectorAll("thead th")].some(e => /score|nota/i.test(e.textContent))) || F[0]].filter(Boolean) }},
   wallet_tokens: {v: "wallet", sel: () => nxrtQ("#secs > .sec .frame").slice(0, 1)},
   score_where: {v: "score", sel: () => ut.view === "wallet" ? nxrtQ("#side .kv").slice(0, 1) : nxrtScoreCol()},
   map_controls: {v: "graph", sel: () => nxrtQ("#nxgal .z, #nxgal .zl")},
@@ -568,7 +569,10 @@ function nxrtPlace(scroll) {
       moved = 1;
     }
     clearTimeout(NXRT.pt);
+    // a página ainda pode crescer depois da 1ª conferência (seções que só são montadas ao chegar perto): confere mais três vezes, e para se a pessoa rolar
+    if (scroll === 1) { NXRT.ag = 3; if (!NXRT.aw) { NXRT.aw = 1; for (const k of ["wheel", "touchmove"]) addEventListener(k, () => { NXRT.ag = -9; }, {passive: true, capture: true}); } }
     if (scroll === 1) NXRT.pt = setTimeout(() => nxrtPlace(2), moved ? 560 : 700);
+    else if (NXRT.ag-- > 0) NXRT.pt = setTimeout(() => NXRT.ag >= 0 && nxrtPlace(2), 600);
   }
   R = nxrtBox(els);
   const pad = 7, S = {l: Math.max(3, R.l - pad), t: Math.max(3, R.t - pad), r: Math.min(W - 3, R.r + pad), b: Math.min(H - 3, R.b + pad)};

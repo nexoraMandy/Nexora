@@ -1,0 +1,56 @@
+#nxat, #nxab { display: none; }
+@media (max-width: 860px) {
+  :root { --nxat: calc(56px + env(safe-area-inset-top, 0px)); --nxab: calc(66px + env(safe-area-inset-bottom, 0px)); --nxaph: clamp(360px, calc(100vh - 262px), 620px); }
+  #nxat { position: fixed; left: 0; right: 0; top: 0; z-index: 62; display: flex; align-items: center; gap: 4px; height: var(--nxat); padding: env(safe-area-inset-top, 0px) 8px 0 16px; box-sizing: border-box; background: linear-gradient(180deg, #050820, #04061a); border-bottom: 1px solid rgba(143, 163, 255, .15); }
+  #nxat .nm { margin-right: auto; padding: 8px 0; border: 0; background: none; font: 300 25px/1 var(--f1); letter-spacing: .26em; color: #fff; text-shadow: 0 0 22px rgba(120, 150, 255, .5); cursor: pointer; }
+  #nxat :is(.mn, .nx-wallet-icon) { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 10px; background: none; box-shadow: none; color: #c3cff5; cursor: pointer; position: static; }
+  #nxat .lg { display: inline-flex; align-items: center; height: 44px; margin: 0 2px 0 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #nxat .lg b { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px; border: 1px solid rgba(143, 163, 255, .34); font: 500 13px/1 var(--f1); letter-spacing: .06em; color: #93a4d2; } #nxat .lg b:first-child { border-radius: 8px 0 0 8px; border-right: 0; } #nxat .lg b:last-child { border-radius: 0 8px 8px 0; }
+  html:not([lang^="pt"]) #nxat .lg b:first-child, html[lang^="pt"] #nxat .lg b:last-child { background: rgba(79, 109, 255, .42); border-color: rgba(168, 185, 255, .7); color: #fff; }
+  #nxat svg { width: 23px; height: 23px; opacity: 1; } #nxat .mn svg { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; } #nxat .mn path { transition: transform .22s, opacity .16s; transform-origin: 12px 12px; }
+  .nxap-m #nxat .mn path:nth-child(1) { transform: translateY(5px) rotate(45deg); } .nxap-m #nxat .mn path:nth-child(2) { opacity: 0; } .nxap-m #nxat .mn path:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+  #nxat button:focus-visible, #nxab button:focus-visible { outline: 2px solid #8fa3ff; outline-offset: -4px; }
+  #nxab { position: fixed; left: 0; right: 0; bottom: 0; z-index: 62; display: grid; grid-template-columns: 1fr 1fr 82px 1fr 1fr; align-items: start; height: var(--nxab); padding: 0 4px env(safe-area-inset-bottom, 0px); box-sizing: border-box; background: linear-gradient(180deg, #0a0f2e, #04061a); border-top: 1px solid rgba(143, 163, 255, .2); box-shadow: 0 -14px 30px rgba(0, 0, 0, .4); }
+  #nxab button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 65px; margin: 0; padding: 0; border: 0; background: none; color: #92a2d3; font: 500 12px/1 var(--f1); letter-spacing: .1em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  #nxab svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } #nxab .a { color: #fff; } #nxab .a svg { color: #9db4ff; filter: drop-shadow(0 0 7px rgba(110, 140, 255, .8)); }
+  #nxab .m { position: relative; } #nxab .m i { position: absolute; left: 50%; top: -20px; width: 64px; height: 64px; margin-left: -32px; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 30%, #3d5ae6, #0a1034 78%); box-shadow: 0 0 0 2px #ffd6a6, 0 0 0 6px #060922, 0 6px 24px 2px rgba(80, 110, 255, .5); transition: transform .16s; }
+  #nxab .m:active i { transform: scale(.94); } #nxab .m img { display: block; width: 64px; height: 64px; } #nxab .m b { position: absolute; left: 0; right: 0; bottom: 5px; font: 500 12px/1 var(--f1); letter-spacing: .1em; color: #ffd6a6; text-align: center; }
+
+  /* the old header is the menu now, and Mandy's panel is the button in the middle */
+  #plinth { display: none; }
+  #topr { display: none; } #hud { display: none; }
+  .nxap-m #hud { position: fixed; left: 0; right: 0; top: var(--nxat); bottom: var(--nxab); z-index: 60; display: flex; flex-direction: column; box-sizing: border-box; padding: 6px 16px 112px; overflow: auto; overscroll-behavior: contain; background: linear-gradient(180deg, #070b24, #04061a); animation: nxapIn .2s ease-out; }
+  @keyframes nxapIn { from { opacity: 0; transform: translateY(-10px); } }
+  .nxap-m, .nxap-m body { overflow: hidden; }
+  .nxap-m #hud .logo { order: 3; padding: 0; } .nxap-m #hud .logo :is(h1, p) { display: none; } .nxap-m #nxtok { gap: 6px; margin: 12px 0 0; } .nxap-m #nxtok :is(.ca, .soc) { height: 44px; min-width: 44px; border-radius: 8px; } .nxap-m #nxtok .ca { flex: 1 1 auto; justify-content: center; font-size: 12px; }
+  .nxap-m #menu { flex-direction: column; gap: 0; margin: 0; overflow: visible; } .nxap-m #menu .mi { width: 100%; min-height: 48px; font-size: 17px; border-bottom: 1px solid rgba(143, 163, 255, .12); }
+  .nxap-m #hud #nxradio.mob { flex: none; height: 46px; margin-top: 14px; border-radius: 10px; }
+  .nxap-m #topr { position: fixed; left: 16px; right: 16px; top: auto; bottom: calc(var(--nxab) + 26px); z-index: 61; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .nxap-m #topr .tbtn { flex-direction: column; justify-content: center; gap: 6px; height: 64px; padding: 0 2px; border: 1px solid rgba(143, 163, 255, .22); border-radius: 10px; background: #0b1136; font: 500 11px/1.15 var(--f1); letter-spacing: .05em; text-align: center; white-space: normal; } .nxap-m #topr .tbtn :is(.tx, .lbl) { display: block; }
+  .nxap-m #topr :is(#mtog, .nx-wallet-icon) { display: none; } .nxap-m #topr #nxlm { bottom: 72px; top: auto; left: 0; right: auto; }
+  .nxap-m #hud nav { order: 1; } .nxap-m #hud #nxradio { order: 2; }
+
+  /* the page: the map first, whole and tall */
+  #app { padding-top: calc(var(--nxat) + 10px); padding-bottom: calc(var(--nxab) + 34px); }
+  html .tbar { flex-wrap: nowrap; gap: 10px; padding: 12px 14px 10px; } .tbar > div:first-child { min-width: 0; } html .tbar h2 { font-size: 25px; letter-spacing: .14em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } html .tbar .sub, html .tbar .live:not([data-nx-live]) { display: none; }
+  html .tbar .r { flex-wrap: nowrap; gap: 8px; } html .tbar .back { min-height: 38px; } .tbar .demo { white-space: nowrap; font-size: 10px; }
+  html[lang^="pt"]:not(.nxap-d) .tbar h2 { font-size: clamp(17px, 5.5vw, 22px); letter-spacing: .06em; } #secs .sh .demo { flex: none; white-space: nowrap; }
+  .nxap-d .tbar { flex-direction: row-reverse; justify-content: flex-end; } .nxap-d .tbar .r { margin: 0; } .nxap-d .tbar .demo { display: none; }
+  #nxwib > * { flex: none; white-space: nowrap; } #nxwib > .nx-wi-ch { flex: 1 1 auto; } #nxwib .nx-wi-d { flex-wrap: nowrap; }
+  #ttl[data-s] { font-size: 0; } #ttl[data-s]::after { content: attr(data-s); font-size: 25px; letter-spacing: .08em; }
+  html #nxwib { flex-wrap: nowrap; min-height: 0; padding: 8px 12px; overflow-x: auto; scrollbar-width: none; } #nxwib::-webkit-scrollbar { display: none; }
+  html #nxwib .nx-wi-ch { display: flex; flex-wrap: nowrap; gap: 6px; width: 100%; } #nxwib .nx-wi-ch button { flex: 1 1 0; justify-content: center; min-height: 38px; padding: 0 8px; border-radius: 8px; } #nxwib .nx-wi-ch small { display: none; } #nxwib b:has(+ .nx-wi-ch) { display: none; }
+  @media (max-width: 380px) { html #nxwib .nx-wi-ch button { flex: 1 1 auto; gap: 5px; padding: 0 5px; font-size: 13px; letter-spacing: .02em; } }
+  html .gwrap .fig:has(#g) { height: var(--nxaph); aspect-ratio: auto; } html .gwrap .fig #g[data-v] { height: 100%; }
+  html:not(.nxap-d) #side { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; } html:not(.nxap-d) #side > :not(.kv) { grid-column: 1 / -1; } html:not(.nxap-d) #side .kv { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 5px; padding: 10px 0; } html:not(.nxap-d) #side .kv > :last-child { text-align: left; }
+  .legend span { white-space: normal; }
+  .nxtv-on #nxtvm { margin: -10px 0 0; height: 44px; border-radius: 10px; }
+  html #nxrm { left: 8px !important; right: 8px !important; top: auto !important; bottom: calc(var(--nxab) + 24px) !important; width: auto !important; max-height: calc(100vh - 170px) !important; border-radius: 14px; }
+  #nxsc-toast, #nxpr-toast { bottom: calc(var(--nxab) + 20px); }
+}
+@supports (height: 1svh) { @media (max-width: 860px) { :root { --nxaph: clamp(360px, calc(100svh - 262px), 620px); } } }
+@media (max-width: 860px) and (max-height: 600px) { .nxap-m #menu .mi { min-height: 41px; } .nxap-m #hud #nxradio.mob { margin-top: 10px; } .nxap-m #topr { bottom: calc(var(--nxab) + 22px); } .nxap-m #topr .tbtn { height: 54px; } }
+@media (max-width: 374px) { #nxat { padding-left: 12px; gap: 0; } #nxat .nm { font-size: 22px; letter-spacing: .2em; } .nxap-m #nxtok { flex-wrap: wrap; } .nxap-m #nxtok .ca { flex: 1 1 100%; } .nxap-m #nxtok .soc { flex: 1 1 0; } #nxab .a, #nxab button { letter-spacing: .05em; } }
+/* a phone lying down: the bars leave more room */
+@media (max-width: 860px) and (max-height: 460px) { :root { --nxaph: calc(100vh - 118px); } }
+@media (prefers-reduced-motion: reduce) { .nxap-m #hud { animation: none; } }

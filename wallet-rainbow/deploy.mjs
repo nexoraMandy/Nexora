@@ -14,11 +14,12 @@ const head='<meta charset="utf-8">',v=createHash('sha256').update(index).digest(
 if(index.includes(head)){index=index.replace(head,`${head}<meta name="nx-v" content="${v}">`);writeFileSync(resolve(dist,'v.json'),JSON.stringify({v}));}
 writeFileSync(resolve(dist,'index.html'),index);
 // the same page at /mandyfiles and /mandyfiles/001 (vercel.json), with its own name and picture for who shares the link
+const office=createHash('sha256').update(readFileSync(resolve(root,'og-mandyfiles.jpg'))).digest('hex').slice(0,8);   // a new picture gets a new address: X keeps the old one by its address
 const files=[['<title>',/<title>[^<]*<\/title>/,'<title>Mandy Files · NEXORA</title>'],
   ['description',/(<meta name="description" content=")[^"]*/,'$1Real cases of the chain, closed by Mandy the detective: follow the money, play the scene, read the proofs.'],
   ['og:title',/(<meta property="og:title" content=")[^"]*/,'$1Mandy Files · NEXORA'],
   ['og:description',/(<meta property="og:description" content=")[^"]*/,'$1Real cases, read on-chain. You are the detective.'],
-  ['og:image',/(<meta property="og:image" content=")[^"]*/,'$1https://nexorapons.app/og-mandyfiles.jpg']];
+  ['og:image',/(<meta property="og:image" content=")[^"]*/,'$1https://nexorapons.app/og-mandyfiles.jpg?v='+office]];
 let page=index;
 page=page.replace(head,`${head}<meta name="nx-t" content="${index.match(/<title>([^<]*)/)[1]}">`);
 for(const [name,from,to] of files){if(!from.test(page))throw new Error('mandyfiles: '+name+' not found');page=page.replace(from,to);}
@@ -32,7 +33,7 @@ for(const c of JSON.parse(readFileSync(resolve(root,'wallet-rainbow/files.json')
     'og:description':'$1'+d.replace(/\$/g,'$$$$'),'og:image':'$1'+c.image};
   let one=page;
   for(const [name,from] of files)one=one.replace(from,set[name].startsWith('<')?()=>set[name]:set[name]);
-  one=one.replace('<meta name="twitter:card"',()=>`<meta property="og:url" content="${u}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card"`);
+  one=one.replace('<meta name="twitter:card"',()=>`<meta property="og:url" content="${u}"><meta name="twitter:card"`);
   mkdirSync(resolve(dist,'mandyfiles',c.id),{recursive:true});
   writeFileSync(resolve(dist,'mandyfiles',c.id,'index.html'),one);
 }

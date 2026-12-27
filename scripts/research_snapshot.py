@@ -386,12 +386,18 @@ def apply(html, snapshot, v3=None):
              '<stop offset=".45" stop-color="#b9781a"/><stop offset="1" stop-color="#2e1c04"/></radialGradient>'
              '<radialGradient id="gObG"><stop offset="0" stop-color="#ffb43b" stop-opacity=".45"/><stop offset=".4" stop-color="#ffb43b" stop-opacity=".14"/>'
              '<stop offset="1" stop-color="#ffb43b" stop-opacity="0"/></radialGradient><radialGradient id="gWs"')
+        if v3.get('calm'):      # the soft red of a token without volume (owner, 27/12/2026)
+            once('<radialGradient id="gWs"',
+                 '<radialGradient id="gCm" cx="50%" cy="50%" r="50%" fx="32%" fy="30%"><stop offset="0" stop-color="#f1dfe1"/>'
+                 '<stop offset=".45" stop-color="#95616a"/><stop offset="1" stop-color="#291a20"/></radialGradient>'
+                 '<radialGradient id="gCmG"><stop offset="0" stop-color="#d79aa2" stop-opacity=".4"/><stop offset=".4" stop-color="#d79aa2" stop-opacity=".12"/>'
+                 '<stop offset="1" stop-color="#d79aa2" stop-opacity="0"/></radialGradient><radialGradient id="gWs"')
     html = html.replace("fe=e=>30+1.4*(e.s-74),me=e=>21+1.02*(e.s-65)", "fe=e=>Math.max(12,30+1.4*(e.s-74)),me=e=>Math.max(12,21+1.02*(e.s-65))")
     html = html.replace("2*Math.PI*n/t.qual-6+\" 6\"", "Math.max(1,2*Math.PI*n/Math.max(1,t.qual)-6)+\" 6\"")
     if not v3:
         html = html.replace("SIZE = NEXORA SCORE", "SIZE = VERIFIED BUYS")
     html = html.replace("SIZE = INTELLIGENCE SCORE", "SIZE = LINKED WALLETS" if v3 else "SIZE = HISTORICAL BUYERS")
-    html = html.replace("RING SEGMENTS = QUALIFIED WALLETS", "GREEN = JUST PASSED THE SCAN · AMBER = UNDER OBSERVATION" if v3 else "RING = HISTORICAL TOKEN")
+    html = html.replace("RING SEGMENTS = QUALIFIED WALLETS", ("GREEN = JUST PASSED THE SCAN · SOFT RED = NO VOLUME" if v3.get("calm") else "GREEN = JUST PASSED THE SCAN · AMBER = UNDER OBSERVATION") if v3 else "RING = HISTORICAL TOKEN")
     html = html.replace("GLOW = CONFIDENCE", "GOLD RING = TOKEN")
     if not v3:
         html = html.replace("TAMANHO = NEXORA SCORE", "TAMANHO = COMPRAS VERIFICADAS")

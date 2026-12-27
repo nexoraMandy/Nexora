@@ -42,7 +42,7 @@ UNREAD = top10.UNREAD | {'DEEP_CHECK_ERROR', 'GOPLUS_NO_DATA', 'DEV_UNKNOWN', bt
 PERMANENT = top10.PERMANENT | {'DEEP_CHECK_TOO_WIDE'}
 GATE = bw.CACHE / 'gate.json'
 ROW = ('token', 'symbol', 'pool', 'dex', 'url', 'priceUsd', 'fdv', 'marketCap', 'liquidity', 'volume', 'change', 'txns', 'createdAt',
-       'categories', 'band', 'info', 'dexPaid', 'vl')
+       'categories', 'band', 'info', 'dexPaid', 'vl', 'floor', 'drawdownPct', 'lifeDropPct')
 log = bt.deep_dev.log
 
 
@@ -84,9 +84,10 @@ def absorb(work, rows, entries, places, now):
             reject(work, tok, w, why, now)
             continue
         if w['st'] != 'CLEAN':
-            w['in'] = int(now)
+            w.setdefault('in', int(now))                    # the first time: one that left for a weak market and came back keeps it
             event(work, 'in', tok, w, now)
         w.update(st='CLEAN', why=[], ok=int(now), g=r.get('gate') or {}, o=places.get(tok))
+        top10.track_price(w, w['row'].get('priceUsd'), now)
         w.pop('rj', None)
 
 
@@ -148,7 +149,7 @@ def update_maps(work, head):
 
 
 def public(tok, w):
-    x = dict(w, rf=w.get('ok'), sc=w.get('ok'), paid=[0, bool(w['row'].get('dexPaid'))], info=w['row'].get('info') or {})
+    x = dict(w, rf=w.get('ok'), sc=w.get('ok'), fp=w['row'].get('floor'), dd=[w['row'].get('drawdownPct'), w['row'].get('lifeDropPct')], paid=[0, bool(w['row'].get('dexPaid'))], info=w['row'].get('info') or {})
     out = top10.public_token(tok, x, dict(w['row'], _ok=w['st'] == 'CLEAN', on=1), {})
     out['mc'] = w.get('mc')
     return out

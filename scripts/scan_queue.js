@@ -16,7 +16,8 @@
   var short = function (a) { return a ? a.slice(0, 6) + "…" + a.slice(-4) : ""; };
   var num = function (v, d) {
     if (v == null || !isFinite(v)) return "—";
-    return new Intl.NumberFormat(pt() ? "pt-BR" : "en-US", { maximumFractionDigits: d == null ? 0 : d }).format(v);
+    var k = (pt() ? "pt-BR" : "en-US") + "|" + (d == null ? 0 : d);            // one formatter per kind: the TVs ask on every frame
+    return (num[k] || (num[k] = new Intl.NumberFormat(k.split("|")[0], { maximumFractionDigits: d == null ? 0 : d }))).format(v);
   };
   var usd = function (v) {
     if (v == null || !isFinite(v)) return "—";
@@ -370,6 +371,7 @@
     var bad = L.filter(function (p) { return p.st === "no"; }).pop() || L.filter(function (p) { return p.st === "cut" && p.r; }).pop();
     return bad ? { ph: bad, text: phaseWhy(bad) } : null;
   }
+  function tvOf(slot) { return self.nxWlTvOf ? self.nxWlTvOf(slot) : slot + 1; }   // the first screen may be the neurons (scripts/tv_live.js)
   function clock(ms) {
     if (ms == null || !isFinite(ms) || ms < 0) return "";
     var s = Math.floor(ms / 1000), m = Math.floor(s / 60);
@@ -570,7 +572,7 @@
       else if (a === "open") { NXSC.focus = null; NXSC.sel = b.getAttribute("data-id"); render(); loadFull(NXSC.sel); livePoll(); }
       else if (a === "map") openMap(NXSC.full[NXSC.sel], b);
       else if (a === "top" || a === "wallet") { closeQ(); try { a === "top" ? nxP2.top() : nxP2.open(b.getAttribute("data-v")); } catch (x) {} }
-      else if (a === "copy") { try { navigator.clipboard.writeText(b.getAttribute("data-v")); b.textContent = T("COPIADO", "COPIED"); } catch (x) {} }
+      else if (a === "copy") { var v = b.getAttribute("data-v"), tx = b.textContent; if (b.nxcp) return; b.nxcp = 1; navigator.clipboard.writeText(v).then(function () { b.textContent = T("COPIADO", "COPIED"); setTimeout(function () { b.nxcp = 0; b.textContent = tx; }, 1500); }, function () { b.nxcp = 0; prompt(T("Copie o endereço:", "Copy the address:"), v); }); }
     });
     o.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -621,6 +623,7 @@
     if (!o || !NXSC.open) return;
     NXSC.open = false;
     clearTimeout(NXSC.timer);
+    stage(null);
     clearTimeout(NXSC.ltimer);
     o.classList.remove("on");
     setTimeout(function () { if (!NXSC.open) o.hidden = true; }, 220);
@@ -748,6 +751,12 @@
       kindTag(j.kind) + "<b>" + label(j) + "</b>" + me + '<span class="nxsc-sp"></span>' + (extra || "") + "</button></li>";
   }
 
+  // the big screen of the live investigation: what is being read, drawn (scripts/tv_live.js, key tvs_vivas)
+  function stage(o) {
+    if (!self.nxWlStage) return;
+    var b = o && o.querySelector("[data-wl]"), j = b && pick(NXSC.sel);
+    nxWlStage(j && j.status === "running" ? b : null, j);
+  }
   function render() {
     var o = el();
     var s = NXSC.snap;
@@ -755,23 +764,25 @@
     var head = '<header class="nxsc-h"><div><b id="nxsc-t">' + T("FILA DO SCAN", "SCAN QUEUE") + "</b><small>" +
       (n > 1 ? (matchMedia("(max-width: 1240px)").matches   // phones and tablets have no side TVs
         ? T("Até " + n + " ao mesmo tempo, por ordem de chegada · ~10 min cada, máximo 40", "Up to " + n + " at a time, first come first served · ~10 min each, 40 at most")
-        : T("Até " + n + " ao mesmo tempo, uma em cada TV, por ordem de chegada · ~10 min cada, máximo 40",
-          "Up to " + n + " at a time, one on each TV, first come first served · ~10 min each, 40 at most"))
+        : T("Até " + n + " ao mesmo tempo, nas TVs do lado, por ordem de chegada · ~10 min cada, máximo 40",
+          "Up to " + n + " at a time, on the TVs at the side, first come first served · ~10 min each, 40 at most"))
         : T("Um por vez, por ordem de chegada · ~10 min cada, máximo 40", "One at a time, first come first served · ~10 min each, 40 at most")) +
       '</small></div><button type="button" class="nxsc-x" data-a="x" aria-label="' + T("Fechar", "Close") + '">✕</button></header>';
     if (NXSC.sel) {
       // the live screen is redrawn when new data arrives: same job = keep the scroll and the focused button
       var html = head + detail(NXSC.sel) + foot(), box = o.firstChild;
-      if (box && box._h === html) return;
+      if (box && box._h === html) { stage(o); return; }
       var same = box && box._sel === NXSC.sel, body = box && box.querySelector(".nxsc-body"), top = body ? body.scrollTop : 0;
       var act = document.activeElement, key = act && o.contains(act) ? act.getAttribute("data-a") : null;
       o.innerHTML = '<div class="nxsc-box nxsc-sel">' + html + "</div>";
       box = o.firstChild; box._h = html; box._sel = NXSC.sel;
       body = box.querySelector(".nxsc-body");
+      stage(o);                                        // before the scroll goes back: the big screen has its height
       if (same && body) body.scrollTop = top;
       if (key) { var f2 = o.querySelector('[data-a="' + key + '"]'); if (f2) f2.focus({ preventScroll: true }); }
       return;
     }
+    stage(null);
     var form = '<form class="nxsc-in"><input type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="42" aria-label="' +
       T("Endereço do token ou da carteira", "Token or wallet address") + '" placeholder="' + T("Cole o contrato do token ou a carteira (Robinhood)", "Paste a token contract or a wallet (Robinhood)") +
       '"><button type="submit">' + T("ANALISAR", "ANALYSE") + '</button></form><p class="nxsc-msg" aria-live="polite"></p>';
@@ -786,7 +797,7 @@
       runs.forEach(function (r) {
         var now = phaseNow(r), er = early(r);
         body += '<button type="button" class="nxsc-cur' + (isMine(r.id) ? " me" : "") + (r.id === NXSC.focus ? " hl" : "") + '" data-a="open" data-id="' + esc(r.id) + '"><div class="nxsc-row">' + kindTag(r.kind) + "<b>" + label(r) + "</b>" +
-          (isMine(r.id) ? '<span class="nxsc-me">' + T("SUA", "YOURS") + "</span>" : "") + (n > 1 ? '<span class="nxsc-tvn">TV ' + ((r.slot || 0) + 1) + "</span>" : "") +
+          (isMine(r.id) ? '<span class="nxsc-me">' + T("SUA", "YOURS") + "</span>" : "") + (n > 1 ? '<span class="nxsc-tvn">TV ' + tvOf(r.slot || 0) + "</span>" : "") +
           '<span class="nxsc-sp"></span><span class="nxsc-eta">' + T("falta ", "") + mins(r.etaSec) + T("", " left") + "</span></div>" +
           bar(r.progress) + pips(r) + '<div class="nxsc-st"><i class="nxsc-pulse"></i>' + esc(now && now.ph.st === "run" ? now.ph.name + (now.text ? " · " + now.text : "") : stageText(r)) +
           '</div>' + lastLine(r) + (NXSC.two(r) ? '<span class="nxsc-v p2">' + T("PASSOU · FASE 2", "PASSED · PHASE 2") + "</span> " : "") + (er ? '<span class="nxsc-v ' + er[0] + '">' + esc(er[1]) + '</span> ' : "") + '<span class="nxsc-go">' + T("VER AO VIVO ›", "WATCH LIVE ›") + "</span></button>";
@@ -811,6 +822,7 @@
     var keep = o.querySelector(".nxsc-in input"), val = keep ? keep.value : "", focused = keep && document.activeElement === keep;
     var msgOld = o.querySelector(".nxsc-msg"), msg = msgOld ? msgOld.textContent : "";
     o.innerHTML = '<div class="nxsc-box">' + head + form + '<div class="nxsc-body">' + body + "</div>" + foot() + "</div>";
+    if (self.nxSlCards) nxSlCards(o, s ? NXSC.runs(s) : []);                       // the movements of each one (scripts/scan_life.js)
     var inp = o.querySelector(".nxsc-in input");
     if (inp) { inp.value = val; if (focused) inp.focus(); }
     var m = o.querySelector(".nxsc-msg");
@@ -916,9 +928,10 @@
       }
       var er = early(j), l = liveP(j), slots = (NXSC.snap && NXSC.snap.slots) || 5;
       return '<div class="nxsc-body">' + back + top + '<div class="nxsc-lvh"><span class="nxsc-live"><i></i>' + T("AO VIVO", "LIVE") + "</span>" +
-        (slots > 1 && j.slot != null ? '<span class="nxsc-tvn">TV ' + (j.slot + 1) + "</span>" : "") + '<span class="nxsc-sp"></span><span>' + T("tempo ", "time ") +
+        (slots > 1 && j.slot != null ? '<span class="nxsc-tvn">TV ' + tvOf(j.slot) + "</span>" : "") + '<span class="nxsc-sp"></span><span>' + T("tempo ", "time ") +
         '<b data-nx="el">' + clock(j.startedAt ? Date.now() - j.startedAt : null) + "</b></span><span>" + T("falta ", "left ") + '<b data-nx="eta">' + mins(l.eta) + "</b></span>" +
         '<span class="nxsc-pct" data-nx="pct">' + Math.round(100 * l.p) + "%</span></div>" + bar(l.p, 1) +
+        (self.nxWlStage ? '<div class="nxsc-stage" data-wl></div>' : "") +
         (er ? '<div class="nxsc-big ' + er[0] + '">' + esc(er[1]) + "<small>" + esc(er[2]) + "…</small></div>" + whyBox(j.early) : "") +
         (NXSC.two(j) ? '<div class="nxsc-big ok">' + T("PASSOU NO FILTRO · FASE 2", "PASSED THE FILTER · PHASE 2") + "<small>" + T("carteiras do site, mapa do dev e TOP 10…", "site wallets, dev map and TOP 10…") + "</small></div>" : "") +
         feed(j, true) + timeline(j, true) + note + "</div>";

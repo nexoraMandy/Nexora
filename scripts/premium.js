@@ -306,7 +306,7 @@
       else if (a === "go") { var r = S.retry; S.retry = null; close(); r && setTimeout(r, 80); }
       else if (a === "copy") {
         try {
-          navigator.clipboard.writeText(C.token).then(function () { b.textContent = U("copied"); setTimeout(function () { b.textContent = U("copy"); }, 1400); });
+          navigator.clipboard.writeText(C.token).then(function () { b.textContent = U("copied"); setTimeout(function () { b.textContent = U("copy"); }, 1400); }, function () { prompt("CA", C.token); });
         } catch (x) {}
       }
     });

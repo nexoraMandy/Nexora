@@ -18,6 +18,8 @@ Aplicado pelo scripts/build_site.py por último (depois do limits). Idempotente.
 """
 import json, os
 
+import features, look_new
+
 MARK = '/*nx-bgstage*/'
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFG_PATH = os.path.join(HERE, '..', 'data', 'site_bg.json')
@@ -95,6 +97,7 @@ def apply(html: str) -> str:
     if MARK in html or not os.path.exists(CFG_PATH):
         return html
     cfg = json.load(open(CFG_PATH))
+    if features.on('visual_novo'): cfg['c']['w'] = look_new.LIGHT      # a luz branca quente (26/12/2026, ideia 4)
     if cfg.get('s') != 'palco':
         raise SystemExit('bgstage: a cena "%s" ainda não foi levada ao site (só PALCO). Portar de scripts/bg_studio.html.' % cfg.get('s'))
     def once(old, new):

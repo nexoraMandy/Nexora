@@ -411,6 +411,9 @@ def graph(v3, ring_layout, short):
             elif row[0]:
                 row[0] = ''
     gate_cfg = dict(radar.get('gate') or {}, keep=sorted(KEEP))
+    fell = ROOT / 'data/nexora_price_floor.json'        # scripts/radar/price_path.py: the page uses it until the servers' lists bring their own
+    if fell.exists():
+        gate_cfg['floors'] = json.loads(fell.read_text())
     for k in ('minVolume24h', 'minVolume6h', 'std'):    # the standard follows the market and never goes to the page
         gate_cfg.pop(k, None)
     meta_out = {'gate': dict(gate_cfg, passed=len(passed), checked=len(radar['tokens']),

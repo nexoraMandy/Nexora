@@ -84,6 +84,40 @@ async function moves(wants, lo, hi) {
   return out;
 }
 
+// Money that travels inside a contract (27/12/2026; the same rules as scripts/radar/inside_pay.py, where the case that asked for it is told).
+// The addresses written in the data of a call, also inside a call that carries another one.
+function named(data) {
+  const d = String(data || '').slice(2).toLowerCase(), out = new Set(), zero = '0'.repeat(24);
+  for (const first of [8, 16]) for (let i = first; i + 64 <= d.length; i += 64) {
+    const w = d.slice(i, i + 64);
+    if (w.startsWith(zero) && !/^0{8}/.test(w.slice(24)) && !w.endsWith('00000000')) out.add('0x' + w.slice(24));
+  }
+  return [...out];
+}
+const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef', CRUMB = 100n, NAMES = 60;
+// Rows of the ETH these transactions gave to addresses that are only in their data: those whose balance went up in that very block. A fee is
+// not a payment: with a trade only a new and empty wallet counts, and without one not a crumb (1/100) beside what the wallet already had.
+async function paid(list, only) {
+  const look = [];
+  for (const [n, i, tx] of list) {
+    const v = L.big(tx.value || '0x0'), f = lc(tx.from), t = lc(tx.to);
+    if (v < BigInt(D.DUST_WEI) || String(tx.input || '').length < 74) continue;
+    const names = named(tx.input).filter(a => a !== f && a !== t);
+    if (names.length && names.length <= NAMES && (!only || names.includes(only))) look.push({ n, i, tx, v, f, names });
+  }
+  if (!look.length) return [];
+  const rc = await L.batch(look.map(x => ['eth_getTransactionReceipt', [x.tx.hash]]), { size: 25, workers: 4, timeout: 12000 });
+  if (rc.some(r => r == null)) throw new L.Incomplete('receipt missing');
+  const st = await states(look.flatMap(x => x.names.flatMap(a => [[a, x.n - 1, true], [a, x.n, true]]))), out = [];
+  let k = 0;
+  look.forEach((x, j) => {
+    const trade = (rc[j].logs || []).some(g => g.topics && g.topics[0] === TRANSFER), got = [];
+    x.names.forEach((a, m) => { const [n0, had] = st[k], up = st[k + 1][1] - had, dust = BigInt(D.DUST_WEI), fee = trade ? n0 > 0 || had >= dust : up * CRUMB < had && a !== only; k += 2; if (up >= dust && !fee) got.push([x.n, x.f, a, '0x' + (up < x.v ? up : x.v).toString(16), x.i + (m + 1) / 1000]); });
+    if (!only || got.some(g => g[2] === only)) out.push(...got);
+  });
+  return out;
+}
+
 // Rows [block, from, to, value, place] of the ETH sent by the wallets, and received by those asked with the balance.
 async function rowsOf(wants, lo, hi) {
   const mv = await moves(wants, lo, hi);
@@ -98,10 +132,13 @@ async function rowsOf(wants, lo, hi) {
     for (const n of mv[a].blocks) for (const tx of blocks.get(n)) { if (lc(tx.from) === a) seen++; if (tx.type === '0x4') auth = true; }
     if (seen > mv[a].sent || (seen < mv[a].sent && !auth)) throw new TooMany('transactions missing');
   }
+  const theirs = [], todev = [], dev = [...into][0];                   // only the dev is asked with the balance
   for (const n of nums) blocks.get(n).forEach((tx, i) => {
     const f = lc(tx.from), t = lc(tx.to), v = tx.value || '0x0';
     if (t && (from.has(f) || into.has(t)) && L.big(v) >= BigInt(D.DUST_WEI)) rows.push([n, f, t, v, i]);
+    if (from.has(f)) theirs.push([n, i, tx]); else if (dev && lc(tx.input).includes(dev.slice(2))) todev.push([n, i, tx]);
   });
+  rows.push(...await paid(theirs), ...(todev.length ? await paid(todev, dev) : []));
   return rows;
 }
 
@@ -150,4 +187,4 @@ async function scan(dp, ctx, { seeds, kinds, nonces }) {
   return true;
 }
 
-module.exports = { before, scan, moves, rowsOf, states, TooMany, URLS };
+module.exports = { before, scan, moves, rowsOf, states, named, paid, TooMany, URLS };

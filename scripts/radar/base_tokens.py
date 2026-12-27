@@ -46,7 +46,9 @@ import rpc  # noqa: E402
 import token_gate  # noqa: E402
 import deep_dev  # noqa: E402
 import pool_lp  # noqa: E402
+import inside_pay  # noqa: E402
 import token_radar  # noqa: E402
+import price_path  # noqa: E402
 import base_wallets as bw  # noqa: E402
 import wallets_v3  # noqa: E402
 
@@ -211,6 +213,11 @@ def sends(addresses, lo, hi):
                 continue
             raise Incomplete('transaction by nonce missing')
         out[a].append((int(t['blockNumber'], 16), a, (t.get('to') or '').lower(), t.get('value') or '0x0', t['hash']))
+    try:                                                       # and the ETH they sent inside a contract (inside_pay.py)
+        for row in inside_pay.paid(CHAIN, [t for t in got if t]):
+            out[row[1]].append(tuple(row))
+    except inside_pay.Unread as e:
+        raise Incomplete(f'money inside contracts: {e}') from e
     return out
 
 
@@ -284,15 +291,21 @@ def deep_check(token, entry, head, prev=None):
     if not mint or not seeds:
         return {'v': deep_dev.VERSION, 'status': 'ERROR', 'why': 'no dev (mint or cluster unknown)', 'checkedAt': int(time.time())}
     infra = {token, bw.POOL_MANAGER, bw.WETH, bw.USDC, (mint.get('factory') or ''), (mint.get('to') or '')}
-    t0 = time.time()
+    t0, read_in = time.time(), (prev or {}).get('in')          # in: 1 = the money inside contracts was read too
     try:
         if prev and prev.get('status') in ('CLEAN', 'TOO_WIDE'):
-            members, lo_hi, services = prev['members'], prev['window'], prev.get('services', [])
+            members, lo_hi, services = deep_dev.pruned(prev['members']), prev['window'], prev.get('services', [])
+            if not read_in and prev['status'] == 'CLEAN' and lo_hi[0] >= clock()['oldest']:      # read before the money inside contracts was
+                try:
+                    more, services = base_cluster(seeds, mint['signer'], *lo_hi, mint['block'], infra)
+                    members, read_in = {**more, **members}, 1
+                except Incomplete as e:                        # what was known stays, and it is read again at the next check
+                    deep_dev.log(f'  {token[:10]}: {str(e)[:120]}')
         else:
             lo = max(clock()['oldest'], mint['block'] - int(deep_dev.PRE_HOURS * 3600 / bw.BLOCK_S))
             hi = min(head, mint['block'] + int(deep_dev.POST_HOURS * 3600 / bw.BLOCK_S))
             members, services = base_cluster(seeds, mint['signer'], lo, hi, mint['block'], infra)
-            lo_hi = [lo, hi]
+            lo_hi, read_in = [lo, hi], 1
         if len(members) > deep_dev.MAX_MEMBERS:
             return {'v': deep_dev.VERSION, 'status': 'TOO_WIDE', 'window': lo_hi, 'members': members, 'services': services,
                     'checkedTo': head, 'checkedAt': int(time.time())}
@@ -317,7 +330,7 @@ def deep_check(token, entry, head, prev=None):
             'sold': sold[:10], 'linked': len(linked),
             'byVia': {k: sum(1 for m in linked.values() if m['via'] == k) for k in ('eth', 'funder', 'sibling', 'weth', 'usdg', 'token')},
             'holdPct': round(100 * hold / total, 3) if total else None,
-            'checkedTo': head, 'checkedAt': int(time.time()), 'secs': round(time.time() - t0), 'method': 'nonce',
+            'in': read_in, 'checkedTo': head, 'checkedAt': int(time.time()), 'secs': round(time.time() - t0), 'method': 'nonce',
         }
     except (Incomplete, deep_dev.Incomplete) as e:
         return {'v': deep_dev.VERSION, 'status': 'ERROR', 'why': str(e)[:160], 'checkedAt': int(time.time())}
@@ -396,16 +409,10 @@ def dev_first(rows, policy, now, head, deadline=None):
                 if any(t['kind'] == 'sell' and t['from'] in cluster for t in tr['rows']):
                     reasons.append('DEV_SOLD')
                     entry['devStatus'] = 'SOLD'
-            c = token_radar.candles(r['pool'])
-            recent = [x for x in c if x[0] >= now - 72 * 3600] or c
-            highs = sorted(x[2] for x in recent)
-            top = highs[-2] if len(highs) >= 2 else highs[-1] if highs else None
-            if top:
-                r['high72h'], r['drawdownPct'] = top, round(100 * (1 - c[-1][4] / top), 1)
-                if r['drawdownPct'] >= policy['thresholds']['max_drawdown_pct']:
-                    reasons.append('DRAWDOWN_ABOVE_MAX')
-            else:
+            if not price_path.measure(r, token_radar.candles(r['pool']), CHAIN, token_gate.POOL_MANAGER, policy['thresholds'], now):
                 reasons.append('DRAWDOWN_UNREAD')
+            elif price_path.fell(r, policy['thresholds']):
+                reasons.append('DRAWDOWN_ABOVE_MAX')
         r['gateReasons'] = sorted(set(token_gate.excused(r, reasons)))
         r['gate'] = token_gate.summary(entry, gp, tr, cluster)
     token_gate.save_cache(cache)
@@ -496,7 +503,7 @@ def main(only=None, also=(), skip=(), since=0, deadline=None):
             'token': tok, 'symbol': sym[:20], 'name': (p['baseToken'].get('name') or '')[:40], 'pool': p['pairAddress'].lower(),
             'dex': p.get('dexId'), 'labels': p.get('labels') or [], 'dexes': sorted({q.get('dexId') for q in ps if q.get('dexId')}),
             'url': p.get('url'), 'priceUsd': token_radar.num(p.get('priceUsd')), 'fdv': fdv, 'marketCap': mcap, 'liquidity': liq,
-            'quoteUsd': pool_lp.quote_usd(p), 'volume': {k: token_radar.num(vol.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
+            'quoteUsd': pool_lp.quote_usd(p), 'quote': ((p.get('quoteToken') or {}).get('address') or '').lower(), 'volume': {k: token_radar.num(vol.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
             'change': {k: token_radar.num(chg.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
             'txns': {k: (txn.get(k) or {}) for k in ('m5', 'h1', 'h6', 'h24')}, 'createdAt': int(created), 'categories': cats,
             'band': 'EARLY' if value and value <= policy['market_cap']['early_upper_usd'] else 'ALPHA' if value and value <= policy['market_cap']['alpha_upper_usd'] else 'ABOVE_ALPHA' if value else 'UNKNOWN',

@@ -12,15 +12,17 @@ const DEV = A(1), FUND = A(2), SIB = A(3), SIDE = A(4), SIDE2 = A(5), SHOP = A(6
 const TXS = [[10000, FUND, DEV, 900], [10050, FUND, SIB, 40], [10400, DEV, SIDE, 100], [10401, DEV, SIDE, 7], [10402, DEV, POOL, 0], [11111, DEV, BUSY, 3], [11500, SIDE, SIDE2, 50],
   [12000, SIDE2, DEV, 10], [13999, DEV, SHOP, 5], [14000, DEV, SIDE2, 1], [14001, DEV, A(9), 1], ...Array.from({ length: 14 }, (_, i) => [11200 + i, BUSY, A(100 + i), 1])];
 
+const word = a => a.slice(2).padStart(64, '0'), call = list => '0x24856bc3' + word('0x40') + word('0x' + list.length) + list.map(word).join('');
 function chain(o = {}) {
   const txs = o.txs || TXS, keep = { batch: L.batch, codeKinds: L.codeKinds }, seen = { blocks: 0 };
-  const at = (a, b) => txs.reduce((s, [n, f, t, v]) => (n > b ? s : [s[0] + (f === a), s[1] + (t === a ? BigInt(v) * E15 : 0n) - (f === a ? BigInt(v) * E15 + 1n : 0n)]), [0, 10n ** 21n]);
+  const at = (a, b) => txs.reduce((s, [n, f, t, v, x4]) => (n > b ? s : [s[0] + (f === a), s[1] + (t === a ? BigInt(v) * E15 : 0n) + (x4 && x4[a] ? BigInt(x4[a]) * E15 : 0n) - (f === a ? BigInt(v) * E15 + 1n : 0n)]), [0, txs.some(x => x[1] === a) ? 10n ** 21n : 0n]);          // whoever signs had money; the others start empty
   L.batch = async (calls, opt = {}) => calls.map(([m, p]) => {
     if (m === 'eth_getBlockByNumber') {
       seen.blocks++;
       const n = Number(p[0]);
-      return { transactions: txs.filter(x => x[0] === n && !(o.hide && x[2] === o.hide)).map(([, f, t, v]) => ({ from: f, to: t, value: '0x' + (BigInt(v) * E15).toString(16), type: '0x2' })) };
+      return { transactions: txs.filter(x => x[0] === n && !(o.hide && x[2] === o.hide)).map(([, f, t, v, x4]) => ({ from: f, to: t, value: '0x' + (BigInt(v) * E15).toString(16), type: '0x2', hash: '0x' + n, input: x4 ? call(Object.keys(x4)) : '0x' })) };
     }
+    if (m === 'eth_getTransactionReceipt') return { logs: (o.trades || []).includes(p[0]) ? [{ topics: ['0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'] }] : [] };
     const b = p[1] === 'latest' ? 1e9 : Number(p[1]), s = at(p[0], b);
     if (o.lie && opt.urls && opt.urls[0] === S.URLS[1]) return '0x1';
     if (o.down && opt.urls) return null;
@@ -69,4 +71,13 @@ test('a wallet found only in the second pass of the full read keeps the fan-out 
     const r = await scan(full, { txs });
     assert.deepEqual(Object.keys(r.g.members).sort(), [DEV, MID].sort(), full ? 'full' : 'fast');
   }
+});
+
+test('money inside a contract: who paid the dev that way, who else was paid with it, and whom the dev paid (the launches of 18/12/2026)', async () => {
+  const PAYER = A(30), SIDE3 = A(31), KID = A(32), SEEN = A(33), BOT = A(34), OTHER = A(35), SAFE = A(36), BABY = A(37), DROP = POOL;
+  const txs = [[10001, OTHER, BOT, 9000], [10002, OTHER, SAFE, 9000], [10900, PAYER, DROP, 3170, { [DEV]: 10, [SIDE3]: 3110 }], [11800, DEV, DROP, 40, { [KID]: 30, [SEEN]: 0, [SAFE]: 1 }], [11900, DEV, DROP, 1000, { [BOT]: 200, [BABY]: 20 }]];
+  const r = await scan(false, { txs, trades: ['0x11900'] });
+  assert.deepEqual(Object.fromEntries(Object.entries(r.g.members).map(([a, m]) => [a, m.via])), { [DEV]: 'seed', [KID]: 'eth', [BABY]: 'eth', [PAYER]: 'funder', [SIDE3]: 'sibling' });
+  assert.equal(r.g.members[SIDE3].eth, 3.11);                  // SEEN is only mentioned; BOT and SAFE got the fee of a service
+  assert.deepEqual(S.named('0x24856bc3' + word('0x40') + word(DEV) + word('0xde0b6b3a7640000')), [DEV]);
 });

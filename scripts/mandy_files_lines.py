@@ -230,6 +230,13 @@ LINES = {
     'bread_left': [{'p': [[0, 7]], 'en': "Good call. Never sit at a table where the baker already ate.", 'pt': "Boa. Nunca se sente à mesa em que o padeiro já comeu."}],
     'bread_none': [{'p': [[0, 16]], 'en': "No coin. The baker took it out before opening the door.", 'pt': "Sem moeda. O padeiro tirou antes de abrir a porta."}],
     'bread_all': [{'p': [[0, 2], [.55, 5]], 'en': "And the next one is already in the oven.", 'pt': "E o próximo já está no forno."}],
+    'str_open': [{'p': [[0, 8], [.5, 5]], 'en': "Sixty of them, one beat. One is dancing because it wants to. Find it.", 'pt': "São sessenta, no mesmo ritmo. Um deles dança porque quer. Ache esse."}],
+    'str_miss': [
+        {'p': [[0, 4]], 'en': "That one has a string. Look at who paid it.", 'pt': "Esse tem fio. Olhe quem pagou a ele."},
+        {'p': [[0, 4]], 'en': "Another string. Look for the one that is off the beat.", 'pt': "Mais um fio. Procure o que está fora do ritmo."}],
+    'str_found': [{'p': [[0, 7]], 'en': "There. No string. That one came by itself, and it paid for the show.", 'pt': "Aí está. Sem fio. Esse veio sozinho, e pagou pelo show."}],
+    'str_none': [{'p': [[0, 16]], 'en': "Enough strings. This is the one, and it looked just like the others.", 'pt': "Chega de fios. É este aqui, e parecia igual aos outros."}],
+    'str_all': [{'p': [[0, 2], [.55, 5]], 'en': "Now pull all the strings at once, and look at how many hands they lead to.", 'pt': "Agora puxe todos os fios de uma vez, e veja a quantas mãos eles levam."}],
 }
 
 
@@ -291,8 +298,13 @@ CASES = {
         'how': [{'p': [[0, 8], [.5, 5]], 'en': "The bread was cut before the guests sat down. Look at who was already at the table.", 'pt': "O pão foi cortado antes de os convidados sentarem. Veja quem já estava na mesa."}],
         'proof': [{'p': [[0, 5], [.5, 2]], 'en': "They came in together and they left together, in seconds. After that, the token went on without them.", 'pt': "Entraram juntas e saíram juntas, em segundos. Depois disso, o token seguiu sem elas."}],
         'dont': [{'p': [[0, 4], [.5, 8]], 'en': "I found no link between the launcher and the biggest holders of today. No link found is not the same as no link.", 'pt': "Não achei ligação entre quem lançou e os maiores donos de hoje. Não achar não é o mesmo que não existir."}],
-        'end': [{'p': [[0, 4], [.55, 7]], 'en': "The launch was a red flag, and I said so. It was not a proven scam, and I said that too. Case closed.", 'pt': "O lançamento era um red flag, e eu avisei. Não era um golpe provado, e isso eu também disse. Caso fechado."}]}}
-
+        'end': [{'p': [[0, 4], [.55, 7]], 'en': "The launch was a red flag, and I said so. It was not a proven scam, and I said that too. Case closed.", 'pt': "O lançamento era um red flag, e eu avisei. Não era um golpe provado, e isso eu também disse. Caso fechado."}]},
+    '013': {
+        'start': [{'p': [[0, 5], [.5, 8]], 'en': "A full house, everybody buying. Then I looked up, and I saw the strings.", 'pt': "Casa cheia, todo mundo comprando. Aí eu olhei para cima, e vi os fios."}],
+        'how': [{'p': [[0, 8], [.5, 5]], 'en': "First the money, then the launch, then the crowd. Always in that order.", 'pt': "Primeiro o dinheiro, depois o lançamento, depois a multidão. Sempre nessa ordem."}],
+        'proof': [{'p': [[0, 5], [.5, 2]], 'en': "The same wallets, paid by the same till. And the money went home when the show was over.", 'pt': "As mesmas carteiras, pagas pelo mesmo caixa. E o dinheiro voltou para casa quando o show acabou."}],
+        'dont': [{'p': [[0, 4], [.5, 8]], 'en': "I can see every string. I can't see the hand. I won't make up a name for it.", 'pt': "Eu vejo todos os fios. Não vejo a mão. E não vou inventar um nome para ela."}],
+        'end': [{'p': [[0, 5], [.5, 7]], 'en': "One of them was at the top of my own map. I was wrong, I learned, and I changed my filters.", 'pt': "Uma delas estava no topo do meu próprio mapa. Eu errei, aprendi, e mudei os meus filtros."}, {'p': [[0, 4], [.55, 7]], 'en': "The case stays open. If you know who sits up there, my door is open too.", 'pt': "O caso continua aberto. Se você sabe quem senta lá em cima, minha porta também está aberta."}]}}
 
 def groups():
     """every group of lines, by the name the page asks for: the fixed ones and, of a case, 'c012_start', 'c012_how'…"""
