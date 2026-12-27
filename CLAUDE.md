@@ -2494,6 +2494,17 @@ ficar vazias… se não tem tese, não precisa colocar nada… Se não tiver foo
 - **Testado:** os 21 tokens em todas as abas (iPhone SE, Pixel 5, iPhone 13, computador de 1280×720 a 1920×1080; inglês e português), as cartas passadas com o dedo, o motor do Safari (WebKitGTK), troca de língua com a aba aberta, volta ao mapa, token sem tese, builds com uma chave desligada, `node --test` (197) e os testes do robô. Não visto num aparelho de verdade.
 - [ ] Decidir com o dono: pagar a leitura do X; tese escrita sozinha para token novo (a chave da IA já existe na produção).
 
+### QUEDA DESDE O TOPO: preço conferido, e o token que despencou sai sozinho (27/12/2026)
+O dono, com a foto do $RATTLE: "esse token caiu 94%, você ainda tem o filtro para remover automaticamente quando isso acontece? isso não pode ficar no site".
+- **O defeito:** o filtro existia (80% abaixo do topo de 72 h), mas media nas velas da GeckoTerminal, e as desse pool eram falsas: US$ 420 mil parados por 4 dias. Na blockchain ele foi de US$ 499 mil a US$ 29 mil; entrou na lista já 88% abaixo do topo. O gráfico da página usava as mesmas velas.
+- **Agora (`scripts/radar/price_path.py`; no servidor do site, `api/_price_path.cjs`, com as mesmas regras):** as velas são comparadas com o que a DEX Screener diz que o mesmo pool valia há 1 h, 6 h e 24 h. Se contam outro preço, ou não vêm, o preço é lido em cada negociação do pool, na blockchain (~1 a 10 s por token).
+  Sem nenhuma das duas leituras: `DRAWDOWN_UNREAD`, nunca passa.
+- **Sai do site** quem está 80% ou mais abaixo do topo de 72 h **ou 90% ou mais abaixo do maior valor da vida dele** (`critical_drawdown_pct` da política, que não era usado aqui). O topo é a segunda melhor hora, nunca um pico só. Vai para os rejeitados como mercado fraco; volta se passar de novo. Vale no radar, no TOP 10, na Base e na fila do scan.
+- **Na hora:** a lista leva o preço-limite de cada token (`fp`), conferido em cada passo dos robôs e, na página, a cada cotação (`nxV3Floor`). `data/nexora_price_floor.json` cobre o tempo entre publicar e os robôs rodarem: refazer com `python3 scripts/radar/price_path.py` (~45 s) antes de publicar.
+- **Saíram com a regra nova:** $RATTLE (92%), $MCAT (91%), $LTNS (93%) e $MRV (99%), medidos por hora em 27/12.
+- **Gráfico:** `/api/chart` nunca manda uma linha que não bate com a cotação; quando a GeckoTerminal recusa, a linha vem da blockchain (antes, 6 em cada 10 tokens ficavam sem o hora a hora). Pool contra ETH é corrigido pelo preço do ETH de cada hora; contra outra moeda, vale o preço de hoje dela.
+- Testes: `python3 -m unittest scripts/radar/test_price_path.py`, `risk-intelligence/price-path.test.cjs`.
+
 ### AS TVS AO VIVO: o sistema trabalhando, desenhado na hora (27/12/2026; **ainda não publicada no `main`**)
 Pedido do dono: "quero agora uma reformulação nas tvs, o sistema enquanto funciona deve ter alguma forma de mostrar ele trabalhando em tempo real".
 - **REGRA: nada é inventado.** Cada desenho sai do que foi lido de verdade; sem o dado, a cena mostra menos. Nenhum movimento é sorteado (há teste) e nenhuma cena mostra peso, corte ou nota (Fase V). Ligação e venda na tela não são sinal de compra.
@@ -3531,6 +3542,7 @@ scripts/mandy_files_new.js, _book.js       → cenas dos casos 009 a 011; o doss
 scripts/mandy_share_cards.py, .js         → a imagem do link de cada caso do MANDY FILES (assets/mfc/og-*.jpg); wallet-rainbow/files.json é a lista para o deploy
 scripts/mandy_case_art.py, .js, mandy_case_text.cjs → a imagem de cada caso (assets/mfc/); nome e frase de cada um para o build e os testes
 scripts/radar/case_more.py                → coleta dos casos 009 a 011 na blockchain
+scripts/radar/price_path.py, api/_price_path.cjs → o preço conferido de cada token (velas ou blockchain) e a queda desde o topo
 scripts/radar/project_check.py             → o X e o site de cada token, lidos a cada 24 h; o que some é RED FLAG
 scripts/radar/wallet_rotation.py           → rotação das carteiras do mapa (radar/wallets.json)
 scripts/mandy_case_008.py, mandy_files_film.js → o caso 008 em destaque: textos, conferência e a tela do filme com o dossiê

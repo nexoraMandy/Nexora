@@ -133,7 +133,7 @@ def main():
         'gate': {k: getattr(token_gate, k) for k in ('MIN_FDV', 'MAX_FDV', 'MIN_VOLUME_24H', 'MAX_VOLUME_24H', 'HIGH_VOLUME_24H', 'MIN_TXNS_24H',
                                                       'MIN_AVG_TRADE', 'MIN_BUYS_24H', 'MAX_IDLE_MIN', 'MIN_SELLERS', 'MIN_TRADERS',
                                                       'MAX_TAX', 'MAX_CLUSTER', 'MAX_HOPS', 'SHARED_DEPLOYER')} | {'MIN_REAL_USD': pool_lp.MIN_REAL_USD},
-        'policy': {k: th[k] for k in ('min_liquidity_usd', 'min_liquidity_to_valuation_ratio', 'rapid_drop_15m_pct', 'max_drawdown_pct')},
+        'policy': {k: th[k] for k in ('min_liquidity_usd', 'min_liquidity_to_valuation_ratio', 'rapid_drop_15m_pct', 'max_drawdown_pct', 'critical_drawdown_pct')},
         'deep': {k: getattr(deep_dev, k) for k in ('PRE_HOURS', 'POST_HOURS', 'CHUNK', 'SAFE_BLOCKS', 'MAX_MEMBERS', 'ETH_HOPS',
                                                     'SERVICE_NONCE', 'SERVICE_FANOUT', 'DUST_WEI', 'LIST_SPAN', 'TOKEN_SPAN')},
         'wallet': {

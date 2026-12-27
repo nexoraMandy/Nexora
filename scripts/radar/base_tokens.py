@@ -47,6 +47,7 @@ import token_gate  # noqa: E402
 import deep_dev  # noqa: E402
 import pool_lp  # noqa: E402
 import token_radar  # noqa: E402
+import price_path  # noqa: E402
 import base_wallets as bw  # noqa: E402
 import wallets_v3  # noqa: E402
 
@@ -396,16 +397,10 @@ def dev_first(rows, policy, now, head, deadline=None):
                 if any(t['kind'] == 'sell' and t['from'] in cluster for t in tr['rows']):
                     reasons.append('DEV_SOLD')
                     entry['devStatus'] = 'SOLD'
-            c = token_radar.candles(r['pool'])
-            recent = [x for x in c if x[0] >= now - 72 * 3600] or c
-            highs = sorted(x[2] for x in recent)
-            top = highs[-2] if len(highs) >= 2 else highs[-1] if highs else None
-            if top:
-                r['high72h'], r['drawdownPct'] = top, round(100 * (1 - c[-1][4] / top), 1)
-                if r['drawdownPct'] >= policy['thresholds']['max_drawdown_pct']:
-                    reasons.append('DRAWDOWN_ABOVE_MAX')
-            else:
+            if not price_path.measure(r, token_radar.candles(r['pool']), CHAIN, token_gate.POOL_MANAGER, policy['thresholds'], now):
                 reasons.append('DRAWDOWN_UNREAD')
+            elif price_path.fell(r, policy['thresholds']):
+                reasons.append('DRAWDOWN_ABOVE_MAX')
         r['gateReasons'] = sorted(set(token_gate.excused(r, reasons)))
         r['gate'] = token_gate.summary(entry, gp, tr, cluster)
     token_gate.save_cache(cache)
@@ -496,7 +491,7 @@ def main(only=None, also=(), skip=(), since=0, deadline=None):
             'token': tok, 'symbol': sym[:20], 'name': (p['baseToken'].get('name') or '')[:40], 'pool': p['pairAddress'].lower(),
             'dex': p.get('dexId'), 'labels': p.get('labels') or [], 'dexes': sorted({q.get('dexId') for q in ps if q.get('dexId')}),
             'url': p.get('url'), 'priceUsd': token_radar.num(p.get('priceUsd')), 'fdv': fdv, 'marketCap': mcap, 'liquidity': liq,
-            'quoteUsd': pool_lp.quote_usd(p), 'volume': {k: token_radar.num(vol.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
+            'quoteUsd': pool_lp.quote_usd(p), 'quote': ((p.get('quoteToken') or {}).get('address') or '').lower(), 'volume': {k: token_radar.num(vol.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
             'change': {k: token_radar.num(chg.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
             'txns': {k: (txn.get(k) or {}) for k in ('m5', 'h1', 'h6', 'h24')}, 'createdAt': int(created), 'categories': cats,
             'band': 'EARLY' if value and value <= policy['market_cap']['early_upper_usd'] else 'ALPHA' if value and value <= policy['market_cap']['alpha_upper_usd'] else 'ABOVE_ALPHA' if value else 'UNKNOWN',

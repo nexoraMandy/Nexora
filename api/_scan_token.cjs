@@ -4,6 +4,7 @@
 // Results are only QUARANTINE (passed the NEXORA filter or not proven yet) or REJECTED (veto). Never APPROVED: the three
 // honeypot reviews of METHODOLOGY_V3 (GoPlus + Honeypot.is + on-chain sale simulation) are not all available here.
 const L = require('./_scan_lib.cjs');
+const PATH = require('./_price_path.cjs');
 const DATA = require('./_scan_data.json');
 const MAP = require('./_scan_map.cjs');
 const POOL = require('./_scan_pool.cjs');
@@ -62,7 +63,7 @@ function pairRow(p, created) {
     source: 'dexscreener', pool: lc(p.pairAddress), dex: p.dexId || null, url: typeof p.url === 'string' && p.url.startsWith('https://dexscreener.com/') ? p.url : null,
     symbol: L.cleanSymbol(p.baseToken && p.baseToken.symbol), name: L.cleanSymbol(p.baseToken && p.baseToken.name),
     priceUsd: L.num(p.priceUsd), fdv: L.num(p.fdv), marketCap: L.num(p.marketCap), liquidity: L.num((p.liquidity || {}).usd) || 0, realUsd: POOL.quoteUsd(p),
-    volume: pick(vol, ['m5', 'h1', 'h6', 'h24'], L.num), change: pick(chg, ['m5', 'h1', 'h6', 'h24'], L.num),
+    quote: lc((p.quoteToken || {}).address), volume: pick(vol, ['m5', 'h1', 'h6', 'h24'], L.num), change: pick(chg, ['m5', 'h1', 'h6', 'h24'], L.num),
     txns: pick(tx, ['m5', 'h1', 'h6', 'h24'], v => ({ buys: (v && v.buys) || 0, sells: (v && v.sells) || 0 })),
     createdAt: created ? Math.round(created / 1000) : null,
   };
@@ -97,20 +98,20 @@ async function marketData(token) {
   return geckoRow(pools[0]);
 }
 
-// Drawdown since the robust 72 h high (second highest hourly candle), as token_radar.py.
-async function drawdown(pool) {
-  const url = `https://api.geckoterminal.com/api/v2/networks/${L.CHAIN}/pools/${pool}/ohlcv/hour?aggregate=1&limit=168&currency=usd`;
-  const d = await L.fetchJson(url, { timeout: 10000, tries: 1 }).catch(() => undefined);
-  if (d === undefined) return undefined;                 // refused or no answer: asked again later (tradesAgain)
-  const c = (((d || {}).data || {}).attributes || {}).ohlcv_list || [];
-  c.sort((a, b) => a[0] - b[0]);
-  if (c.length < 6) return null;
-  const cut = Date.now() / 1000 - 72 * 3600;
-  const recent = c.filter(x => x[0] >= cut);
-  const highs = (recent.length ? recent : c).map(x => x[2]).sort((a, b) => a - b);
-  const high = highs.length >= 2 ? highs[highs.length - 2] : highs[highs.length - 1];
-  const close = c[c.length - 1][4];
-  return high ? Math.round(1000 * (1 - close / high)) / 10 : null;
+// How far it is below its own top, in the last 72 h and in its whole life, with a history that was checked (_price_path.cjs, the
+// same as price_path.py): candles that tell another price than the quote are not used, the swaps of the pool are read instead.
+async function drawdown(m) {
+  const url = `https://api.geckoterminal.com/api/v2/networks/${L.CHAIN}/pools/${m.pool}/ohlcv/hour?aggregate=1&limit=1000&currency=usd`;
+  const d = await L.fetchJson(url, { timeout: 10000, tries: 1 }).catch(() => undefined), now = Date.now() / 1000;
+  let c = (((d || {}).data || {}).attributes || {}).ohlcv_list || [];
+  c = c.map(x => [x[0], x[4], x[2], x[3]]).filter(x => x[1] > 0).sort((a, b) => a[0] - b[0]);
+  const bad = c.length > 0 && !PATH.agrees(c, m.priceUsd, m.change || {}, now);
+  if (c.length < 6 || bad) {
+    const S = await PATH.swaps({ chain: L.CHAIN, pool: m.pool, token: m.token, quote: m.quote, price: m.priceUsd }, m.createdAt || 0, 12000).catch(() => []);
+    if (S.length) c = PATH.candles(S, 3600);
+    else if (bad || d === undefined) return undefined;   // refused, no answer or another price: asked again later (tradesAgain)
+  }
+  return PATH.fall(c, m.priceUsd, now, P);
 }
 
 // The volume a token needs today: measured on the whole market by the top 10 job
@@ -138,14 +139,15 @@ function marketReasons(r) {
   else if ((vol.h24 || 0) / n < G.MIN_AVG_TRADE) out.push('WASH_TRADING');
   if ((chg.m5 || 0) <= -P.rapid_drop_15m_pct || (chg.h1 || 0) <= -40 || (chg.h6 || 0) <= -50 || (chg.h24 || 0) <= -70) out.push('PRICE_COLLAPSE');
   if (r.ddUnread) out.push('DRAWDOWN_UNREAD');
-  if (r.drawdownPct != null && r.drawdownPct >= P.max_drawdown_pct) out.push('DRAWDOWN_ABOVE_MAX');
+  if ((r.drawdownPct != null && r.drawdownPct >= P.max_drawdown_pct) || (r.lifeDropPct != null && r.lifeDropPct >= (P.critical_drawdown_pct || 90))) out.push('DRAWDOWN_ABOVE_MAX');
   if ((DATA.honeypotHolds || []).includes(r.token)) out.push('HONEYPOT_HOLD_OPEN');
   out.push(...((DATA.flagged || {})[r.token] || []));      // taken out by hand (token_gate.FLAGGED)
   return out;
 }
 
 function setDrawdown(m, v) {
-  m.drawdownPct = v ?? null;
+  m.drawdownPct = v ? v.day3 : null;
+  m.lifeDropPct = v ? v.life : null;
   if (v === undefined) m.ddUnread = true; else delete m.ddUnread;
 }
 
@@ -162,7 +164,7 @@ async function market(job) {
   m.std = await std;
   // Nine in ten of the tokens that fail, fail here: one that already did does not spend the few requests a minute of
   // GeckoTerminal (price history, trades) that the others wait for.
-  setDrawdown(m, m.pool && !(mapWanted(job) && marketReasons(m).length) ? await drawdown(m.pool) : null);
+  setDrawdown(m, m.pool && !(mapWanted(job) && marketReasons(m).length) ? await drawdown(m) : null);
   job.s.market = m;
   if (!job.s.meta.symbol && m.symbol) job.s.meta.symbol = m.symbol;
   job.s.reasons.market = marketReasons(m);
@@ -218,7 +220,7 @@ async function tradesAgain(job, ctx, wait) {
     if (ctx.deadline.over(Math.max(0, left) + 14000)) return wait ? 'more' : undefined;
     if (left > 0) await L.sleep(left);
     if (s.market.ddUnread) {
-      setDrawdown(s.market, await drawdown(s.market.pool));
+      setDrawdown(s.market, await drawdown(s.market));
       s.reasons.market = marketReasons(s.market);
     }
     if (!s.trades) await trades(job);

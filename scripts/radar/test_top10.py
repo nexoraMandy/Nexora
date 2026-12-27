@@ -648,7 +648,7 @@ class Unread(unittest.TestCase):
                 mock.patch.object(top10.token_gate, 'gate', gate), \
                 mock.patch.object(top10.token_gate, 'save_cache'), \
                 mock.patch.object(top10.token_gate, 'load_cache', return_value={'tokens': {}}):
-            out = top10.scan_token(tok(0), {'symbol': 'A', 'pool': 'p'}, {'tokens': {tok(0): w}}, {}, NOW, 1, {'tokens': {}})
+            out = top10.scan_token(tok(0), {'symbol': 'A', 'pool': 'p'}, {'tokens': {tok(0): w}}, POLICY, NOW, 1, {'tokens': {}})
         return out, w
 
     def test_source_without_answer_is_not_a_rejection(self):
