@@ -78,18 +78,20 @@ def cyc(m, yb=3.2, r=1.6, top=9):                                               
     pr = [(-12, 0), (yb - r, 0)] + [(yb - r + r * math.sin(a), r - r * math.cos(a)) for a in np.linspace(0, math.pi / 2, 40)[1:]] + [(yb, top)]
     V = [(x, y, z) for y, z in pr for x in (-25, 25)]; return obj('cyc', V, [(2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2) for i in range(len(pr) - 1)], m, True)
 
-vol = 0
+vol = 0; import os
+KX, KY, KZ, KE = map(float, os.environ.get('KEY', '-1.0,2.3,3.8,1').split(','))                 # the light that draws her shadow: behind her, to the left, so the shadow falls on the floor in front
+def key(e, soft=.07): lamp('key2', 'SPOT', (KX, KY, KZ), (.12, -.12, 0), e * KE, WARM, spot_size=.62, spot_blend=.8, shadow_soft_size=soft, gloss=False)
 if SCENE == 'studio':
     m, t, b = mat('sweep', (.034, .046, .135), .22, spec=.7); n1 = noise(t, 1.1, 8); t.links.new(ramp(t, n1, .3, .7, .13, .26), b.inputs['Roughness']); cyc(m, 3.6, 2.0)
     world((.02, .035, .12), .05)
     lamp('halo', 'SPOT', (.15, .9, 3.9), (.12, 3.6, 1.05), 330, COB, spot_size=.92, spot_blend=1., shadow_soft_size=.5, gloss=False)
     lamp('core', 'SPOT', (.15, .9, 2.4), (.12, 3.6, 1.2), 60, ICE, spot_size=.62, spot_blend=1., shadow_soft_size=.4, gloss=False)
-    lamp('key', 'SPOT', (-1.5, -1.7, 4.2), (.05, .15, 0), 2300, WARM, spot_size=.42, spot_blend=.9, shadow_soft_size=.13, gloss=False)
+    lamp('key', 'SPOT', (-1.5, -1.7, 4.2), (.05, .15, 0), 160, WARM, spot_size=.42, spot_blend=.9, shadow_soft_size=.13, gloss=False); key(2300)
     lamp('rim', 'AREA', (2.4, 2.2, 2.6), (0, 0, .7), 60, COB, size=1.2, gloss=False)
 elif SCENE == 'stage':
     fl, t, b = mat('floor', (.012, .016, .045), .22, spec=.5); n1 = noise(t, 1.4, 8); t.links.new(ramp(t, n1, .3, .7, .14, .34), b.inputs['Roughness'])
     Z = -.10; obj('floor', [(-25, -12, Z), (25, -12, Z), (25, 14, Z), (-25, 14, Z)], [(0, 1, 2, 3)], fl)
-    top, t, b = mat('top', (.075, .090, .20), .20, spec=.6); n1 = noise(t, 2.2, 8); t.links.new(ramp(t, n1, .3, .7, .13, .27), b.inputs['Roughness'])
+    top, t, b = mat('top', (.046, .058, .145), .20, spec=.6); n1 = noise(t, 2.2, 8); t.links.new(ramp(t, n1, .3, .7, .13, .27), b.inputs['Roughness'])
     led, *_ = mat('led', (1, 1, 1), .3, emit=(1, .78, .52), es=9.); ledb, *_ = mat('ledb', (1, 1, 1), .3, emit=(.16, .28, 1.), es=9.); stl, *_ = mat('steel', (.10, .12, .20), .28, .9)
     R = .92; CY = .13
     lathe('top', [(0, 0), (R - .012, 0), (R, -.012)], top, 0, CY); lathe('lip', [(R, -.012), (R, -.034)], stl, 0, CY); lathe('led', [(R - .014, -.034), (R - .014, -.050)], led, 0, CY); lathe('body', [(R, -.034), (R - .02, -.034), (R - .02, -.050), (R, -.050), (R, -.10)], stl, 0, CY)
@@ -101,8 +103,8 @@ elif SCENE == 'stage':
     world((.02, .035, .12), .06)
     strip, *_ = mat('strip', (1, 1, 1), .3, emit=(.10, .19, 1.), es=.75); box('st', -14, 14, 3.30, 3.34, Z, Z + .02, strip)
     lamp('wash', 'AREA', (1.0, 3.0, Z + .05), (1.0, 3.9, 1.9), 60, COB, shape='RECTANGLE', size=4.4, size_y=.12, gloss=False)
-    lamp('beam', 'SPOT', (-1.0, -1.0, 6.0), (.02, .14, 0), 7000, WARM, spot_size=.27, spot_blend=.6, shadow_soft_size=.10, gloss=False)
-    lamp('rim', 'AREA', (2.3, 2.4, 2.8), (0, 0, .7), 70, COB, size=1., gloss=False); vol = .020
+    lamp('beam', 'SPOT', (-1.0, -1.0, 6.0), (.02, .14, 0), 7000 * float(os.environ.get('BEAM', '.12')), WARM, spot_size=.27, spot_blend=.6, shadow_soft_size=.10, gloss=False)
+    lamp('rim', 'AREA', (2.3, 2.4, 2.8), (0, 0, .7), 70, COB, size=1., gloss=False); vol = .020; key(5200)
 elif SCENE == 'city':
     fl, t, b = mat('floor', (.060, .068, .105), .16, spec=.6); n1 = noise(t, 1.2, 9, .6); t.links.new(ramp(t, n1, .40, .64, .05, .30), b.inputs['Roughness'])
     obj('floor', [(-25, -12, 0), (25, -12, 0), (25, 3.0, 0), (-25, 3.0, 0)], [(0, 1, 2, 3)], fl)
@@ -129,7 +131,7 @@ elif SCENE == 'city':
         obj(f'win{i}', V, F, win[i])
     world((.004, .008, .040), 1.)
     gl, t, b = mat('glow', (0, 0, 0), 1., emit=(.05, .10, .62), es=1.); b.inputs['Specular IOR Level'].default_value = 0; c_ = t.nodes.new('ShaderNodeTexCoord'); sx = t.nodes.new('ShaderNodeSeparateXYZ'); t.links.new(c_.outputs['Object'], sx.inputs[0]); t.links.new(ramp(t, sx.outputs[2], -14, 46, .42, .015), b.inputs['Emission Strength']); obj('glow', [(-400, 130, -60), (400, 130, -60), (400, 130, 260), (-400, 130, 260)], [(0, 1, 2, 3)], gl)
-    lamp('key', 'SPOT', (-1.4, -1.6, 4.0), (.05, .15, 0), 2300, WARM, spot_size=.44, spot_blend=.9, shadow_soft_size=.12, gloss=False)
+    lamp('key', 'SPOT', (-1.4, -1.6, 4.0), (.05, .15, 0), 160, WARM, spot_size=.44, spot_blend=.9, shadow_soft_size=.12, gloss=False); key(2700)
     lamp('night', 'AREA', (1.5, 2.7, 2.2), (0, -.5, .3), 60, (.20, .32, 1.), size=2.2, gloss=False)
 
 if vol:

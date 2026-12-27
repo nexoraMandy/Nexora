@@ -13,6 +13,10 @@ O dono: "sem lancar nada no site quero aprimorar o fundo, a mandy esta sem sombr
 `stage` PALCO (1), `studio` ESTÚDIO (2), `city` CIDADE À NOITE (3). A Mandy é a foto do site com volume e com cada pé na profundidade certa (tirada da altura de cada sola na foto); a lente não a vê, só a sombra e o reflexo dela.
 Câmera a 5,7 m e 1 m de altura: é a que a foto dela pede. A imagem do cenário é presa à figura (janela em pixels da foto de 732x1100), então acompanha qualquer tamanho de tela.
 
+## A sombra
+Com a luz na frente, a sombra caía atrás dela e quase não se via. A luz que desenha a sombra (`key`) fica **atrás e à esquerda**, então o corpo dela aparece no chão, à frente e à direita. O `contact` (`dev.py`) põe o escuro onde cada sola encosta.
+O chão é uma imagem à parte (`-f.exr`, janela 820 a 1700), posta sobre a primeira: para mudar a luz da sombra não é preciso refazer o resto.
+
 ## Refazer
 Numa pasta de trabalho com estes arquivos: `pip install bpy numpy scipy opencv-python-headless OpenEXR` num ambiente `v/`; os primeiros quadros das poses em `f/<pose>.png` (ffmpeg, `assets/mandy/<pose>-full.*.avc.mp4`) e `prep.py`.
 - Olhar rápido: `python stage.py stage present r/x.exr -450 1150 -950 1450 .22 24` (~5 s) e `dev.py`.

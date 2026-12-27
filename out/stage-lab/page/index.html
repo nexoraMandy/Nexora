@@ -41,9 +41,9 @@ ol{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:
 <div class="band up"><div class="in">
 <h2>Por que ela parece flutuar hoje</h2>
 <div class="two"><figure><img src="img/feet-old.webp" alt="Pés da Mandy no site de hoje: a sombra é uma mancha entre os dois tênis"><figcaption>Hoje: a sombra cai no chão vazio, entre os dois pés.</figcaption></figure>
-<figure><img src="img/feet-1.webp" alt="Pés da Mandy no palco novo: cada tênis encosta na própria sombra e aparece no reflexo"><figcaption>Novo: cada tênis encosta na sombra dele, e o chão reflete.</figcaption></figure></div>
+<figure><img src="img/feet-1.webp" alt="Pés da Mandy no palco novo: a sombra sai dos dois tênis e se estende no chão"><figcaption>Novo: a sombra sai dos dois tênis e desenha o corpo dela no chão.</figcaption></figure></div>
 <ol>
-<li><h3>A sombra não é dela</h3><p>É uma mancha oval fixa, igual para todas as poses. Nenhum dos dois tênis toca nela. No novo, a sombra sai do formato do corpo e da posição de cada pé.</p></li>
+<li><h3>A sombra não é dela</h3><p>É uma mancha oval fixa, igual para todas as poses. Nenhum dos dois tênis toca nela. No novo, a sombra tem o formato do corpo dela e nasce em cada pé.</p></li>
 <li><h3>Ela sobe e desce de verdade</h3><p>Antes de o vídeo dela entrar, ela é uma foto, e a animação de respirar levanta a foto inteira, com os pés, 4 pixels a cada 4,4 segundos. No novo, os pés ficam presos e só o corpo respira.</p></li>
 <li><h3>O chão foge dela</h3><p>No modo de efeitos ALTO, quando o mouse se mexe, o fundo vai para um lado e ela para o outro. No novo, os dois andam juntos.</p></li>
 <li><h3>Ela parece um adesivo</h3><p>Tem um contorno cinza em volta e a mesma luz da cabeça aos pés. No novo, o contorno sai e a luz vem de cima: rosto claro, tênis mais escuro.</p></li>
@@ -64,7 +64,7 @@ ol{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:
 {
 const O=[["Palco","1","Palco redondo com luz na borda, cortina ao fundo e um foco de luz de verdade. É o palco que você já escolheu, agora em 3D.","<em>Minha recomendação.</em> Mantém a ideia do fundo atual e é onde ela mais parece estar num lugar. A luz da borda separa bem a Mandy do painel dela."],
 ["Estúdio","2","Fundo infinito azul, sem linha de horizonte, com uma luz suave atrás dela.","O mais limpo dos três, estilo Apple, e o que deixa o menu mais fácil de ler. Chama menos atenção."],
-["Cidade","3","Janela grande à noite, com as luzes da cidade desfocadas e o chão polido.","O que tem mais clima. As luzes passam atrás do menu, então ele disputa um pouco a atenção com o texto."]];
+["Cidade","3","Janela grande à noite, com as luzes da cidade desfocadas e o chão polido.","O que tem mais clima e o que mais atrapalha: as luzes passam atrás do menu e dos painéis e disputam com o texto. Se você gostar deste, eu apago boa parte delas."]];
 const V=[["De perto","close",420/470],["Página inteira","full",1.6]],$=i=>document.getElementById(i);let o=0,v=0;
 $("op").innerHTML=O.map((x,i)=>`<button data-i="${i}">${x[1]}. ${x[0]}</button>`).join("");$("vw").innerHTML=V.map((x,i)=>`<button data-i="${i}">${x[0]}</button>`).join("");
 $("cards").innerHTML=O.map(x=>`<div><img src="img/${V[0][1]}-${x[1]}.webp" alt="Mandy no cenário ${x[0]}" loading="lazy"><h3>${x[1]}. ${x[0]}</h3><p>${x[2]}</p><p>${x[3]}</p></div>`).join("");

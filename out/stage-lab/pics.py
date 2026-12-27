@@ -4,5 +4,5 @@ for n in '0123':
     for a,b in (('F','full'),('C','close')):
         f=f'a/{a}{n}.png'
         if os.path.exists(f): w(f'{b}-{n}.webp',cv2.imread(f))
-c=cv2.imread('a/C0.png'); w('feet-old.webp',c[1000:1360,480:1080]); 
-if os.path.exists('a/C1.png'): c=cv2.imread('a/C1.png'); w('feet-1.webp',c[930:1290,470:1070])
+c=cv2.imread('a/C0.png'); w('feet-old.webp',c[960:1360,470:1075]); 
+if os.path.exists('a/C1.png'): c=cv2.imread('a/C1.png'); w('feet-1.webp',c[960:1360,470:1075])
