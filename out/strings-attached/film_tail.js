@@ -1,5 +1,5 @@
 // ---- the house and who is in it
-const all = [], put = (...o) => o.map(x => { scene.add(x); all.push(x); return x; }), show = (...o) => { all.forEach(x => x.visible = o.includes(x)); }, TT = {n: -1};
+const all = [], put = (...o) => o.map(x => { scene.add(x); all.push(x); return x; }), show = (...o) => { all.forEach(x => x.visible = o.includes(x)); gild(0); }, gild = k => { const q = Mo.geometry.attributes.ip; if (q.getX(0) !== k) { for (let i = 0; i < q.count; i++) q.setX(i, k); q.needsUpdate = true; } }, TT = {n: -1};
 const M = mandy(); WR.wear(M, 'overcoat'); const Fl = HO.boards(0), Tb = P.lacquer(4.55), Cu = HO.curtain({w: 44, h: 46}), Ft = HO.foot(13, 70), A = RB.robot({no: 1}), Tr = RB.troupe(80), Tf = RB.troupe(10, 1), Th = RB.threads(1100), Tz = RB.threads(6, .012), Ti = RB.till(), Mo = D.money(60, .62), Ba = HO.balcony(), Se = HO.seats(17, 9), Va = HO.vault(), Ne = P.neon(), St = P.street(), Rn = P.rain(1500), Pl = P.plume(3, 5.6, 21), Big = RB.troupe(729);
 const SG = ['$ZOO', '$WALTER', '$A', '$jesus', '$jesus', '$e/opt', '$e/opt', '$e/opt', '$e/opt'].map(n => HO.sign(n)), Bar = RB.bars();
 Cu.position.set(0, 22, 6.5); Ft.position.set(0, 0, 10.5); Va.position.set(0, 12.2, -13); Se.position.set(0, -4, 14);
