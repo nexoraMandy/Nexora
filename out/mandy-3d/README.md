@@ -18,8 +18,9 @@ A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqu
 | 2 | Luz vermelha com sombra (o risco no nariz) | feita na bancada; à pergunta se a luz estava aprovada e se a etapa 3 podia começar, o dono respondeu "Faz a etapa 3 então" |
 | 3 | Pele: relevo fino, poros, passagem da luz (sem cor) | feita na bancada; à pergunta se a pele estava aprovada e se a etapa 4 podia começar, o dono respondeu "Pode começar" |
 | 4 | Sobretudo legível no escuro, continuando preto; o buraco entre a gola e as costas | feita na bancada; à pergunta se o sobretudo estava aprovado e se a etapa 5 podia começar, o dono respondeu "Comece a próxima" |
-| 5 | Olhos com profundidade e brilho, mantendo o olhar frio | feita na bancada, esperando o dono |
-| 6 a 11 | Cabelo, luvas, reflexos, expressões, regravar os clipes, pôsteres | esperando |
+| 5 | Olhos com profundidade e brilho, mantendo o olhar frio | aprovada pelo dono em 27/12/2026: "Continue trabalhando aos poucos fazendo todo o processo" (vale para as etapas seguintes, uma de cada vez, só na bancada) |
+| 6 | Cabelo em mechas, franja da foto oficial, nuca fechada | feita na bancada |
+| 7 a 11 | Luvas, reflexos, expressões, regravar os clipes, pôsteres | na fila |
 
 ## Etapa 1: o que mudou
 | O quê | Antes | Agora | Arquivo |
@@ -169,6 +170,40 @@ As medidas das etapas anteriores continuam: nenhum vermelho na pele nas nove pos
 
 Antes e depois: `ref/etapa-5.jpg`. Em movimento: `ref/etapa-5-movimento.mp4` (as três animações da etapa 1, com os olhos antigos nos primeiros dois segundos e meio; na última, a lâmpada passa de um lado ao outro e o brilho vai junto).
 
+## Etapa 6: o cabelo
+**O que havia de errado**, ao lado da imagem oficial: um capacete liso, com uma faixa de brilho que parava de repente; junto ao rosto, uma linha reta de recorte; a franja era uma faixa só, e a oficial tem quatro mechas com frestas de testa; por trás, uma fresta preta de cima a baixo, com pedaços do pescoço e do rosto à vista. E o cabelo estava centrado 0,2 à esquerda do rosto: tampava o canto do olho direito dela.
+
+| O quê | Agora | Arquivo |
+|---|---|---|
+| Os fios | Um arquivo só para o cabelo. Mais ou menos 25 mil fios em mechas redondas, cada uma com comprimento e caimento próprios, em duas camadas: a de cima cobre as emendas da de baixo | `hair()` no `hair.js` |
+| O corte | O chanel da oficial: abre devagar até o maxilar e vira para dentro. Largura em cada altura em `KY`; a borda junto ao rosto, da têmpora à ponta que aponta para o queixo, em `EY` | `hair.js` |
+| A borda do rosto | Fios soltos que acompanham a borda, e uns cinco de cada lado que fogem. Nunca mais uma linha | `hair.js` |
+| A franja | As mechas da foto oficial, com as mesmas frestas (`FR`), cortadas retas, em tufos | `hair.js` |
+| A testa | Debaixo da franja há testa, não o resto da franja da foto. A sobrancelha erguida passa por cima dela sem ser cortada | `mandy.js`, no desenho do rosto |
+| A sombra da franja | Deixa a luz passar pelas frestas e anda com a lâmpada | `gap()` no `mandy.js` |
+| O brilho | Preto de verdade: quase sem cor, um brilho largo na metade de cima, mecha por mecha, e dentro dele o reflexo fino de alguns fios | `hr()` no `hair.js` |
+| Sem pontilhado | Fio mais fino que um pixel usa a luz da mecha, não a dele | `vf` no `hair.js` |
+| A nuca | O cabelo dá a volta inteira, o pescoço é fechado atrás e fica na sombra | `hair.js`; `neck` no `mandy.js` |
+| De perfil | O rosto é um relevo feito para ser visto de frente. Passando de uns 55° ele escurece aos poucos e sobra a silhueta | última linha do rosto no `mandy.js` |
+
+O balanço é o mesmo de antes (a corrente de pesos do `hang()`), agora por mecha: os fios de uma mecha andam juntos.
+
+**Medido** (`hairlook.py`):
+
+| | Antes | Agora |
+|---|---|---|
+| Luz que cai de um pixel para o outro na borda do rosto (nos piores lugares) | 0,50, um corte | 0,10 |
+| Luz do cabelo na altura do meio, de 255 | 2, um vazio preto | 22, com as mechas à vista |
+| Tom do cabelo sob a luz da mesa, de 255 | 4 | 7, continua preto |
+| Frestas de testa na franja | 0 | 4 |
+| Pontos de pele vistos por trás | 2.702 | nenhum (os 30 que sobram são o contorno dourado do cabelo) |
+
+As medidas das etapas anteriores continuam: nenhum vermelho na pele nas nove poses, chuvisco 0,48 e 0,50, cor 1,5, os olhos passam. No rosto, só mudou a distância da sobrancelha ao olho (−2,8% → −6,8%): a sobrancelha é a mesma, mas antes a franja escondia o alto dela e o medidor chutava.
+
+Antes e depois: `ref/etapa-6.jpg`. Em movimento: `ref/etapa-6-movimento.mp4` (o cabelo antigo nos primeiros dois segundos e meio; no fim, a câmera dá a volta na cabeça).
+
+**O que ainda se vê, e é de outra etapa:** a pele do pescoço entre o maxilar e a gola, lisa demais (9).
+
 ## Biblioteca de animações (cresce a cada uma)
 Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animação = uma entrada em `SHOTS` (`acting.py`) + uma linha nesta tabela, com o que ela ensinou; o que melhorou nela é aplicado também nas anteriores.
 
@@ -193,6 +228,7 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
    **Medir a pele:** as fotos `POSE_a` e `POSE_b` de cada pose (o comando está no `skinlook.py`) e `python3 skinlook.py SAIDA cold m_scan …`. Reprova com chuvisco acima de 0,6 ou cor acima de 2,5.
    **Medir o casaco:** `python3 coatlook.py SAIDA draw` (~1 min: desenha as onze fotos e julga). Reprova se o pano deixa de ser preto, se o contorno ou o miolo somem, ou se aparece malha por trás. Na bancada, `to` e `fov` apontam a câmera para qualquer lugar e `only` pinta uma peça só.
    **Medir os olhos:** `python3 eyelook.py SAIDA draw` (~40 s: o brilho, o branco e a cor) e `python3 eyelook.py takes` (na hora: a íris contra as pálpebras em cada tomada). A íris é achada sozinha no fim do `faces.sh` e do `bench.py`; à mão, `python3 globe.py` (segundos). Na bancada, `near` põe uma câmera de filme em qualquer ponto e `lp` muda a lâmpada de lugar.
+   **Medir o cabelo:** `python3 hairlook.py SAIDA draw` (~30 s). Reprova se deixa de ser preto, se as mechas somem, se a borda do rosto vira um corte, se aparece pele por trás ou se a franja fecha. No teste de movimento, `turn=TOMADA&th=6.8&ty=-.55` faz a câmera dar a volta na cabeça.
 6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 SC=.5 node test-rec.js ord=x1 0 7 teste.mp4 6` (6 amostras: com 3 o cabelo cintila; em pedaços de ~40 quadros, 4 por vez, ~16 min para os 16,8 s) (ou `ord=scan`, `ord=brow`). De perto: `ord=x1&h=4.4&y=-.55` (altura e meio da imagem); `sweep=brow` leva o abajur de um lado ao outro do rosto; `turn=scan` dá a volta em torno dela, com as luzes dos lados indo junto (ali a luz vermelha passa na frente do rosto: `rs: 0` no `lights()` tira o vermelho só da pele; usar em qualquer cena em que a câmera dá a volta). O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
 
 Regra de trabalho: uma mudança por vez, sempre com a mesma câmera, pose e luz, e o antes e o depois lado a lado. Cenários, robôs e música dos filmes continuam em `../strings-attached/`; para um filme novo, juntar as cenas de lá com esta Mandy.
