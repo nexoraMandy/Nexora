@@ -16,8 +16,9 @@ A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqu
 |---|---|---|
 | 1 | Rosto fiel ao oficial, com a frieza na expressão | feita na bancada; depois de ver o rosto e as três animações, o dono respondeu "Continue para a etapa 2" |
 | 2 | Luz vermelha com sombra (o risco no nariz) | feita na bancada; à pergunta se a luz estava aprovada e se a etapa 3 podia começar, o dono respondeu "Faz a etapa 3 então" |
-| 3 | Pele: relevo fino, poros, passagem da luz (sem cor) | feita na bancada, esperando o dono |
-| 4 a 11 | Sobretudo legível, olhos, cabelo, luvas, reflexos, expressões, regravar os clipes, pôsteres | esperando |
+| 3 | Pele: relevo fino, poros, passagem da luz (sem cor) | feita na bancada; à pergunta se a pele estava aprovada e se a etapa 4 podia começar, o dono respondeu "Pode começar" |
+| 4 | Sobretudo legível no escuro, continuando preto; o buraco entre a gola e as costas | feita na bancada, esperando o dono |
+| 5 a 11 | Olhos, cabelo, luvas, reflexos, expressões, regravar os clipes, pôsteres | esperando |
 
 ## Etapa 1: o que mudou
 | O quê | Antes | Agora | Arquivo |
@@ -70,7 +71,7 @@ No filme (504 quadros) também não aparece vermelho no rosto, e a cintilação 
 
 Antes e depois: `ref/etapa-2.jpg`. Em movimento: `ref/etapa-2-movimento.mp4` (as três animações da etapa 1; a luz de antes aparece no primeiro segundo e meio).
 
-**Visto do ponto da luz** (`eye` na bancada: o que se vê dali é o que ela acende), apareceram dois defeitos das costas, que nenhuma câmera de frente mostra: uma fresta vertical no cabelo de trás (etapa 6) e um buraco de borda serrilhada entre a gola e as costas do casaco (etapa 4). Corrigir antes de qualquer cena por trás dela.
+**Visto do ponto da luz** (`eye` na bancada: o que se vê dali é o que ela acende), apareceram dois defeitos das costas, que nenhuma câmera de frente mostra: uma fresta vertical no cabelo de trás (etapa 6) e um buraco de borda serrilhada entre a gola e as costas do casaco (fechado na etapa 4). A fresta do cabelo ainda precisa ser corrigida antes de uma cena por trás dela com a cabeça à vista.
 
 ## Etapa 3: a pele
 **O que havia de errado:** de perto, nenhum poro; uns quadradinhos ao lado do nariz; e uma sujeira granulada nas bochechas. Só o primeiro era falta de detalhe. Os quadradinhos vinham de ler o relevo na imagem comprimida, ponto a ponto. A sujeira nem era da pele: era a sombra de canto do motor (`pAO`), feita com poucas amostras.
@@ -103,6 +104,40 @@ Antes e depois: `ref/etapa-3.jpg` (de perto, o nariz ampliado, e com a luz quase
 
 **O que ainda se vê, e é de outra etapa:** o corte reto do cabelo junto à bochecha e a franja (6), o brilho dos olhos (5).
 
+## Etapa 4: o sobretudo
+**O que havia de errado**, visto com o casaco bem iluminado: a gola não encostava em nada (o pano simulado subia até ela, mas o corte feito depois arrancava um pedaço; o buraco dava a volta dos ombros às costas e aparecia também de lado); duas fileiras de botões num casaco que não transpassava; a lapela dobrava sobre si mesma no recorte da ponta, o que deixava dois cortes soltos; e um pano liso, sem trama, costura nem dobra.
+
+| O quê | Agora | Arquivo |
+|---|---|---|
+| Gola | Costurada na lapela e, dali, sobre o ombro e em volta do pescoço. A linha da costura assenta no pano ponto por ponto | `turned()`, `overcoat_front()` no `wardrobe.py` |
+| Frente | Transpassada: o lado direito dela passa por cima do esquerdo e desce até a barra, com as duas fileiras de botões | `overcoat_front()` |
+| Lapela | De ponta, traçada em três partes para o pano nunca cair duas vezes no mesmo lugar | `revere()` |
+| Bordas | Duas camadas de pano viradas, redondas, com a costura a meio centímetro da beira | `slab()` |
+| Cortes no pano | Em linha lisa, pelo meio dos triângulos; antes, por pontos, ficavam serrilhados | `scissors()` |
+| Dobras | Doze linhas desenhadas: da cava para o peito, o que os botões puxam, a torção da manga, as meias-luas acima do cotovelo, as costas. Nenhum lado é igual ao outro | `FOLDS`, `crease()` |
+| Molde | Dois da frente, dois das costas e as mangas, cada peça estendida na mesa sem esticar (nove pontos em dez dentro de 8% do tamanho): a trama corre no sentido de cada peça e para na costura | `flat()`, `rigid()`, `pieces()` |
+| Lã | Espinha de peixe em faixas de um centímetro. De frente é preta; vista de raspão, a ponta das fibras pega a luz, e é isso que desenha as bordas e as dobras | `CLOTH`, `melton()` no `wardrobe.js`; `#ifdef CLOTH` no `gfx.js` |
+| Contorno | Dourado de um lado e vermelho do outro, a regra de luz da detetive, agora também no pano | `shade()` no `gfx.js` |
+| Gola alta | Malha canelada de pontos de verdade, sem a barriga no meio | `ribbed()` no `wardrobe.js`, `roll()` |
+
+A luz da bancada é a mesma de antes: nada foi clareado para o casaco aparecer.
+
+**Medido** (`coatlook.py`, luz de sempre, sem o grão de filme; de perto = câmera de busto, de longe = até os botões, onde quase todo o pano está fora do abajur):
+
+| | Antes | Agora |
+|---|---|---|
+| Continua preto: o meio do pano, de 0 a 255 | 14 e 13 | 21 e 17 |
+| Quanto do contorno dá para ver contra o fundo | 68% e 44% | 82% e 69% |
+| Quanto do pano tem algo para ver (borda, dobra, costura) | 9% e 8% | 30% e 17% |
+| Pontos da malha aparecendo por trás, em sete ângulos | 35 a 81 mil em cada | 9 num ângulo, 0 nos outros seis |
+| Cintilação da trama em movimento | 1,14 | 1,26 |
+
+As medidas das etapas anteriores continuam: vermelho na pele 0% nas nove poses, rosto a até 2,2% do oficial, pele com chuvisco 0,5.
+
+Antes e depois: `ref/etapa-4.jpg` (em cima, a luz de sempre; nas outras duas linhas, uma luz forte só para conferir o corte e as costas).
+
+**O que ainda se vê, e é de outra etapa:** as pontas do cabelo encostadas na gola, como um pente (6), e o pescoço à vista entre o cabelo e a gola quando se olha por trás (6).
+
 ## Biblioteca de animações (cresce a cada uma)
 Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animação = uma entrada em `SHOTS` (`acting.py`) + uma linha nesta tabela, com o que ela ensinou; o que melhorou nela é aplicado também nas anteriores.
 
@@ -118,13 +153,14 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
 
 ## Refazer (tudo sem placa de vídeo)
 1. `PART=face bash setup.sh PASTA; PART=js bash setup.sh PASTA; source PASTA/env.sh` (~3 GB).
-2. Sobretudo: `uv venv -p 3.13 v; uv pip install -p v bpy numpy scipy scikit-image; for p in overcoat overcoat_front roll pack; do v/bin/python wardrobe.py $p; done` (~1 min 30).
+2. Sobretudo: `uv venv -p 3.13 v; uv pip install -p v bpy numpy scipy scikit-image; for p in overcoat overcoat_front roll pack; do v/bin/python wardrobe.py $p; done` (~1 min 30; o molde e a costura, sem o pano cair de novo, `overcoat_front` e `pack`: 8 s).
 3. `python3 base.py` (a foto ampliada, o relevo, `marks.json`).
 4. **Bancada, imagem parada:** `python3 bench.py rest cold` e `node shots.js SAIDA '{"k":"cold","v":"face"}'`. `k` = expressão (`KEYS` no `bench.py`), `v` = câmera e `l` = luz (`bench.js`; `red` e `side` acendem uma luz só; `eye` olha do ponto da luz). ~10 s por imagem.
    **A pele:** `python3 skin.py map` uma vez (~10 s, precisa da pose `rest`). As grades saem junto com as poses, sozinhas; à mão, `BENCH=PASTA python3 skin.py grid`.
 5. **Medir:** `node shots.js SAIDA '{"k":"rest","v":"face","l":"flat","sp":0,"n":"flat"}'` e `python3 measure.py SAIDA/flat.jpg`.
    **Medir o vermelho na pele:** as fotos `POSE_flat` e `POSE_red` de cada pose (o comando está no `red.py`; ~35 s para nove poses, com `SC=.4 N=3`) e `python3 red.py SAIDA cold k_left …`.
    **Medir a pele:** as fotos `POSE_a` e `POSE_b` de cada pose (o comando está no `skinlook.py`) e `python3 skinlook.py SAIDA cold m_scan …`. Reprova com chuvisco acima de 0,6 ou cor acima de 2,5.
-6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 SC=.5 node test-rec.js ord=x1 0 7 teste.mp4 6` (6 amostras: com 3 o cabelo cintila; em pedaços de ~40 quadros, 4 por vez, ~16 min para os 16,8 s) (ou `ord=scan`, `ord=brow`). De perto: `ord=x1&h=4.4&y=-.55` (altura e meio da imagem); `sweep=brow` leva o abajur de um lado ao outro do rosto. O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
+   **Medir o casaco:** `python3 coatlook.py SAIDA draw` (~1 min: desenha as onze fotos e julga). Reprova se o pano deixa de ser preto, se o contorno ou o miolo somem, ou se aparece malha por trás. Na bancada, `to` e `fov` apontam a câmera para qualquer lugar e `only` pinta uma peça só.
+6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 SC=.5 node test-rec.js ord=x1 0 7 teste.mp4 6` (6 amostras: com 3 o cabelo cintila; em pedaços de ~40 quadros, 4 por vez, ~16 min para os 16,8 s) (ou `ord=scan`, `ord=brow`). De perto: `ord=x1&h=4.4&y=-.55` (altura e meio da imagem); `sweep=brow` leva o abajur de um lado ao outro do rosto; `turn=scan` dá a volta em torno dela, com as luzes dos lados indo junto. O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
 
 Regra de trabalho: uma mudança por vez, sempre com a mesma câmera, pose e luz, e o antes e o depois lado a lado. Cenários, robôs e música dos filmes continuam em `../strings-attached/`; para um filme novo, juntar as cenas de lá com esta Mandy.

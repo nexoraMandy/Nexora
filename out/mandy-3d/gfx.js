@@ -34,6 +34,11 @@ float hS=1.;                                                                    
 #ifdef FLESH
 float fK=0.,fW=.42;vec3 fN=vec3(0,0,1);                                               // skin (mandy.js): how much of this point is skin, how far the light goes round, and the shape of the face without its pores
 #endif
+#ifdef CLOTH
+vec3 cN=vec3(0,0,1),cS=vec3(0);float cR=.35;                                          // wool (wardrobe.js): the way its nap lies, how much the ends of the fibres shine, and how wide
+// how a number that runs over a surface (a distance to an edge, a thread) climbs along that surface
+vec3 climb(vec3 P,vec3 N,float h){vec3 x=dFdx(P),y=dFdy(P),a=cross(y,N),b=cross(N,x);float d=dot(x,a);return(dFdx(h)*a+dFdy(h)*b)/(abs(d)+1e-9)*sign(d);}
+#endif
 float shadow(vec3 P){if(sK<=0.)return 1.;vec4 q=sM*vec4(P,1.);vec2 u=q.xy/q.w*.5+.5;if(q.w<0.||u.x<0.||u.y<0.||u.x>1.||u.y>1.)return 1.;float d=distance(P,kP),s=0.,a=6.283*h2(gl_FragCoord.xy+si*19.7);for(int i=0;i<SHT;i++){float r=sqrt((float(i)+.5)/float(SHT));a+=2.39996;s+=step(d-.07,texture2D(sT,u+vec2(cos(a),sin(a))*r*sR).r);}return mix(1.,s/float(SHT),sK);}
 // the two lights at her sides (the red one and the warm one) are stopped by her own head, hair, hat and collar: how far towards the light the first thing in the way reaches
 float stop_(sampler2D T,mat4 M,vec3 P,vec3 d,float k){if(k<=0.)return 1.;vec2 u=(M*vec4(P,1.)).xy*.5+.5;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return 1.;float h=dot(P,d)+.07,s=0.,a=6.283*h2(gl_FragCoord.xy+si*11.9);for(int i=0;i<8;i++){a+=2.39996;s+=step(texture2D(T,u+vec2(cos(a),sin(a))*sqrt((float(i)+.5)/8.)*sdK.z).r,h);}return mix(1.,s/8.,k);}
@@ -49,6 +54,9 @@ vec3 spot(vec3 l,vec3 N,vec3 V,vec3 A,float Ro,float M,float S,float wr){float n
  {float b=dot(fN,l),w=fW*wr/.22,q=pow(clamp((b+w)/(1.+w),0.,1.),1.35);nl=mix(nl,max(0.,q+.62*(dot(N,l)-b)*smoothstep(.02,.40,q)),fK);                  // light goes a little way under the skin: it leaves the edge of the shadow slowly, with no line; what the pores do to it is softer than on stone
   float e1=exp2(10.*(.86-Ro)+1.),e2=exp2(10.*(1.13-Ro)+1.);g=mix(g,.74*pow(nh,e1)*(e1+8.)/26.+.26*pow(nh,e2)*(e2+8.)/26.,fK);}                                    // a wide sheen, and a narrow one that the relief breaks
 #endif
+#ifdef CLOTH
+ {float c=max(dot(cN,h),0.),q=max(dot(cN,l),0.),v=max(dot(cN,V),0.),i=1./cR;return A*nl+cS*(2.+i)*pow(1.-c*c,i*.5)*.5*q/(4.*(q+v-q*v)+.06)+S*g*smoothstep(.0,.30,dot(N,l));}   // black wool is black from the front; seen along the surface, the ends of its fibres catch the light: that is what draws the folds and the edges
+#endif
  return A*(1.-M)*nl+S*g*mix(vec3(1),A,M)*smoothstep(.0,.30,dot(N,l));}
 vec3 shade(vec3 P,vec3 N,vec3 V,vec3 A,float Ro,float M,float S,float F,float wr){
  vec3 c=A*(1.-M)*mix(aB,aT,N.y*.5+.5),l=kP-P;l=normalize(l);float w=smoothstep(c0,c1,dot(-l,kD))*gobo(P)*(1.-hK*brim(P,l))*shadow(P+N*.05)*hS;
@@ -60,6 +68,9 @@ vec3 shade(vec3 P,vec3 N,vec3 V,vec3 A,float Ro,float M,float S,float F,float wr
  for(int i=0;i<MANY;i++){vec3 g=lP[i]-P;float e=dot(g,g);c+=lC[i]/(1.+e*.16)*spot(g/sqrt(e),N,V,A,Ro,M,S,wr);}
 #endif
  float f=pow(1.-max(dot(N,V),0.),4.);c+=F*f*A*8.*(kC*w*.35+rC*r1*max(dot(N,rD),0.)+aT);
+#ifdef CLOTH
+ {float g=pow(1.-max(dot(cN,V),0.),2.6);c+=cS*g*(sC*r2*max(dot(cN,sD)+.10,0.)*2.4+rC*r1*max(dot(cN,rD)+.10,0.)*.5);}                                    // the two lights at her sides draw the edge of the cloth: warm on one side, red on the other
+#endif
  vec3 fr=mix(vec3(.04+.5*f)*S,A+(1.-A)*f*.5,M);return c+env(reflect(-V,N),Ro)*fr;}`;
 // drops of rain that stayed on a cloth: round, wet, and each with its own small light
 const WET = `{vec3 p=oP*WD,ip=floor(p);for(int i=0;i<8;i++){vec3 o=vec3(i&1,(i>>1)&1,(i>>2)&1)+floor(fract(p)-.5);float k=h3(ip+o+3.);if(k>.46)continue;vec3 g=fract(p)-o-vec3(h3(ip+o),h3(ip+o+31.),h3(ip+o+57.))*.7-.15;float R=.10+.26*k,d=length(g);if(d<R){float e=smoothstep(R,R*.75,d);N=normalize(mix(N,normalize(N+g/R*1.15),e));Ro=mix(Ro,.07,e);S_=mix(S_,1.7,e);A*=mix(1.,.55,e);}}}`;
@@ -92,7 +103,7 @@ const BURN = `vec3 burn=vec3(0);if(vI.y>0.){float n=fbm(oP*1.7+vI.z*31.)*.75+.25
 export const MANY_ = {n: 0};                                                  // small flames that every new material is lit by
 export function mat(o = {}) {
   const u = {...L, alb: {value: o.c || col(.5)}, ro: {value: o.ro ?? .6}, me: {value: o.me || 0}, sp: {value: o.sp ?? .3}, fz: {value: o.fz || 0}, wr: {value: o.wr || 0}, map: {value: o.map || tex1(255)}, em: {value: o.em || col(0)}, al: {value: o.al ?? 1}, uM: {value: o.map ? 1 : 0}, ...(o.u || {})};
-  return new T.ShaderMaterial({uniforms: u, defines: o.many || MANY_.n ? {MANY: o.many === 1 ? 6 : o.many || MANY_.n} : {}, side: o.side ?? T.DoubleSide, transparent: !!o.tr, depthWrite: o.dw ?? !o.tr, blending: o.add ? T.AdditiveBlending : T.NormalBlending, vertexShader: (o.vs ? NOISE : '') + (o.at || '') + VS.replace('/*MOVE*/', o.vs || ''), fragmentShader: NOISE + LIGHT + `
+  return new T.ShaderMaterial({uniforms: u, defines: {...(o.many || MANY_.n ? {MANY: o.many === 1 ? 6 : o.many || MANY_.n} : {}), ...(o.cloth ? {CLOTH: 1} : {})}, side: o.side ?? T.DoubleSide, transparent: !!o.tr, depthWrite: o.dw ?? !o.tr, blending: o.add ? T.AdditiveBlending : T.NormalBlending, vertexShader: (o.vs ? NOISE : '') + (o.at || '') + VS.replace('/*MOVE*/', o.vs || ''), fragmentShader: NOISE + LIGHT + `
 varying vec3 wP,wN,oP;varying vec2 vU;varying vec4 vI;uniform vec3 alb,em;uniform float ro,me,sp,fz,wr,al,uM;uniform sampler2D map;${o.fu || ''}
 void main(){vec3 N=normalize(wN)*(gl_FrontFacing?1.:-1.),V=normalize(cP-wP),A=alb;float Ro=ro,a=al,S_=sp,Me=me;vec3 Em=vec3(0);if(uM>.5){vec4 m=texture2D(map,vU);A*=pow(m.rgb,vec3(2.2));a*=m.a;}{${KIND[o.k || 'plain'].replace(/LS/g, (o.ls || 7).toFixed(2)).replace(/RIB/g, (o.rib || 1500).toFixed(1))}}${o.wet ? WET.replace('WD', o.wet.toFixed(2)) : ''}${o.fs || ''}
  ${o.inst ? BURN : ''}vec3 C=(shade(wP,N,V,A,Ro,Me,S_,fz,wr)+Em)${o.inst ? '*vI.w+(A+.035+.25*pow(1.-max(dot(N,V),0.),2.))*(vI.x>0.?vI.x*vec3(1.35,.98,.52):-vI.x*vec3(1.7,.05,.045))+burn' : ''}+em*${o.map ? 'pow(texture2D(map,vU).rgb,vec3(2.2))' : 'vec3(1)'};${o.mir ? MIR.replace('MK', o.mir.toFixed(3)).replace('MW', (o.mw ?? .02).toFixed(3)) : ''}${o.post || ''}
