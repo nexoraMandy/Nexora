@@ -2501,6 +2501,7 @@ Pedido do dono: "quero agora uma reformulação nas tvs, o sistema enquanto func
   uma a uma, o dev com as carteiras dele (vermelho = vendeu), a janela do lançamento sendo lida, as carteiras do site que negociaram, o mapa do dev, o lugar na lista. Fase que já passou é repetida uma vez, rápido. Terminou: o resultado fica 14 s na mesma TV.
 - **TV livre** = um robô de verdade, trocando a cada 11 s quando há mais robôs que TVs: **VIGIA** (as carteiras do mapa e o que elas fizeram por último), **TOP 10** e **BASE** (cada token e há quanto tempo o dev e o contrato foram lidos; quem quer entrar, quem entrou e saiu),
   **PREÇOS** (a cotação de 10 em 10 s) e **últimos resultados**. A TV vazia não existe mais.
+- **Retas:** a inclinação 3D de antes quebrava as letras pequenas; agora as TVs são para ler, em qualquer modo de efeitos.
 - **Tocar:** análise ou resultado abre a investigação, que ganhou a mesma cena grande no alto; robô leva à parte da página que ele alimenta.
 - **Celular:** fileira **TRABALHANDO AGORA** embaixo do mapa (passa para o lado, análises primeiro) no lugar da faixa da fila; some com um token ou uma carteira aberta. Tablet (861 a 1240 px): a faixa de antes.
 - **Dados:** `live.v` em cada análise, umas letras por coisa lida (`tape` em `_scan_wallet.cjs` e `_scan_token.cjs`; o formato está no comentário de lá), dentro do que já era salvo de 8 em 8 s: nenhum comando a mais no Upstash. Entre duas leituras o andamento segue a velocidade medida e nunca passa do fim.

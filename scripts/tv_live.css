@@ -26,6 +26,8 @@
 #crt .tv.nxwl-tv > canvas { display: none !important; } #crt .tv.nxwl-tv::after { display: none; }
 #crt .tv.nxwl-tv:has(.nxwl[data-k="run"]) { border-color: rgba(127, 214, 255, .5); } #crt .tv.nxwl-tv:has(.nxwl:is(:hover, :focus-visible)) { border-color: #8fa3ff; }
 html.nxwl-pc.nxtv-on #crt, html.nxwl-pc #crt { bottom: 46px; }
+/* straight: tilted in 3D, the small words came out broken, and now these screens are for reading */
+html.nxwl-pc .tv, html.nxwl-pc .tv:nth-child(2n) { transform: none; }
 @media (min-width: 1241px) { html.nxwl-pc .tv { max-height: 210px; } }
 @media (min-width: 1500px) { .nxwl-tv .nxwl { font-size: 10px; } .nxwl-tv .nxwl .h { font-size: 9px; } .nxwl-tv .nxwl .t { font-size: 9.5px; height: 21px; } .nxwl-tv .nxwl .n { bottom: 33px; font-size: 20px; } .nxwl-tv .nxwl .n small { font-size: 8.5px; } .nxwl-tv .nxwl canvas { bottom: 54px; height: calc(100% - 76px); top: 22px; } }
 @media (max-height: 780px) and (min-width: 1241px) { .nxwl-tv .nxwl .h { top: 5px; } .nxwl-tv .nxwl canvas { top: 15px; bottom: 36px; height: calc(100% - 51px); } .nxwl-tv .nxwl .n { bottom: 22px; font-size: 14px; } .nxwl-tv .nxwl .t { bottom: 4px; height: 17px; font-size: 7.5px; } }
