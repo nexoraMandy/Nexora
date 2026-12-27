@@ -363,6 +363,8 @@ if features.on('scan_real'):  # FILA DO SCAN: análise real do token / carteira 
     if features.on('fila_terminal'): s=scan_queue.apply_term(s)  # a fila no terminal da Mandy + falas prontas para gravar
     import tv_live
     if v3_meta and features.on('tvs_vivas'): s=tv_live.apply(s)  # as TVs desenham o trabalho acontecendo (27/12/2026)
+    import neurons
+    if v3_meta and features.on('neuronios'): s=neurons.apply(s)  # as carteiras operando, como neurônios (27/12/2026)
 import premium
 premium.write_server(features.on('premium'))  # api/_premium.json: o servidor da fila confere o saldo só com a chave ligada
 if features.on('premium'): s=premium.apply(s)  # PREMIUM: 250 mil $NEXORA para digitar no terminal, abrir os mapas do dev e usar a fila

@@ -1272,13 +1272,13 @@ function nxV3Feed(wallet, token) {
   const off = hidden ? `<p class="note">${nxV3T(`${hidden} ${hidden === 1 ? "trade" : "trades"} in tokens outside the filter hidden (low liquidity or volume, dev sold, unchecked contract or new token not checked yet).`,
     `${hidden} ${hidden === 1 ? "operação" : "operações"} em tokens fora do filtro ${hidden === 1 ? "escondida" : "escondidas"} (liquidez ou volume baixos, dev vendeu, contrato não checado ou token novo ainda não checado).`)}</p>` : "";
   const conv = !wallet && !token ? (d.convergence || []).filter(c => c.buyers >= 2 && byTok[c.token] && !nxV3LiveFail(byTok[c.token])).slice(0, 6) : [];
-  const head = conv.length ? `<div class="nx-v3-conv">${conv.map(c => {
+  const head = (!wallet && !token && typeof nxNuGo === "function" ? nxNuGo() : "") + (conv.length ? `<div class="nx-v3-conv">${conv.map(c => {
     const t = byTok[c.token];
     const name = t ? `<button data-open="t:${t.id}" data-nav type="button">${_(t.sym)} ↗</button>`
       : `<a href="https://dexscreener.com/robinhood/${c.token}" target="_blank" rel="noopener noreferrer">$${_(c.symbol)} ↗</a>`;
     if (typeof nxWiTag === "function" && Number.isFinite(c.still)) return `<span>${name} <b>${c.buyers}</b> ${nxV3T("bought in 6h", "compraram em 6h")} · <i class="nx-wi-c${c.still ? " in" : ""}">${c.still ? nxV3T(`${c.still} still in`, `${c.still} ainda dentro`) : nxV3T("all left", "todas saíram")}</i></span>`;
     return `<span>${name} <b>${c.buyers}</b> ${nxV3T("wallets buying · 6h", "carteiras comprando · 6h")}</span>`;
-  }).join("")}</div>` : "";
+  }).join("")}</div>` : "");
   if (!events.length) return head + `<p class="note">${nxV3T("No trades by the watched wallets in filtered tokens in the last 48 hours.", "Nenhuma operação das carteiras vigiadas em tokens filtrados nas últimas 48 horas.")}</p>` + off;
   const rows = events.slice(0, wallet || token ? 25 : 40).map(e => {
     const w = byAddr[e.wallet], t = byTok[e.token], m = d.market?.[e.token] || {};

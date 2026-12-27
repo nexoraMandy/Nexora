@@ -370,6 +370,7 @@
     var bad = L.filter(function (p) { return p.st === "no"; }).pop() || L.filter(function (p) { return p.st === "cut" && p.r; }).pop();
     return bad ? { ph: bad, text: phaseWhy(bad) } : null;
   }
+  function tvOf(slot) { return self.nxWlTvOf ? self.nxWlTvOf(slot) : slot + 1; }   // the first screen may be the neurons (scripts/tv_live.js)
   function clock(ms) {
     if (ms == null || !isFinite(ms) || ms < 0) return "";
     var s = Math.floor(ms / 1000), m = Math.floor(s / 60);
@@ -762,8 +763,8 @@
     var head = '<header class="nxsc-h"><div><b id="nxsc-t">' + T("FILA DO SCAN", "SCAN QUEUE") + "</b><small>" +
       (n > 1 ? (matchMedia("(max-width: 1240px)").matches   // phones and tablets have no side TVs
         ? T("Até " + n + " ao mesmo tempo, por ordem de chegada · ~10 min cada, máximo 40", "Up to " + n + " at a time, first come first served · ~10 min each, 40 at most")
-        : T("Até " + n + " ao mesmo tempo, uma em cada TV, por ordem de chegada · ~10 min cada, máximo 40",
-          "Up to " + n + " at a time, one on each TV, first come first served · ~10 min each, 40 at most"))
+        : T("Até " + n + " ao mesmo tempo, nas TVs do lado, por ordem de chegada · ~10 min cada, máximo 40",
+          "Up to " + n + " at a time, on the TVs at the side, first come first served · ~10 min each, 40 at most"))
         : T("Um por vez, por ordem de chegada · ~10 min cada, máximo 40", "One at a time, first come first served · ~10 min each, 40 at most")) +
       '</small></div><button type="button" class="nxsc-x" data-a="x" aria-label="' + T("Fechar", "Close") + '">✕</button></header>';
     if (NXSC.sel) {
@@ -925,7 +926,7 @@
       }
       var er = early(j), l = liveP(j), slots = (NXSC.snap && NXSC.snap.slots) || 5;
       return '<div class="nxsc-body">' + back + top + '<div class="nxsc-lvh"><span class="nxsc-live"><i></i>' + T("AO VIVO", "LIVE") + "</span>" +
-        (slots > 1 && j.slot != null ? '<span class="nxsc-tvn">TV ' + (j.slot + 1) + "</span>" : "") + '<span class="nxsc-sp"></span><span>' + T("tempo ", "time ") +
+        (slots > 1 && j.slot != null ? '<span class="nxsc-tvn">TV ' + tvOf(j.slot) + "</span>" : "") + '<span class="nxsc-sp"></span><span>' + T("tempo ", "time ") +
         '<b data-nx="el">' + clock(j.startedAt ? Date.now() - j.startedAt : null) + "</b></span><span>" + T("falta ", "left ") + '<b data-nx="eta">' + mins(l.eta) + "</b></span>" +
         '<span class="nxsc-pct" data-nx="pct">' + Math.round(100 * l.p) + "%</span></div>" + bar(l.p, 1) +
         (self.nxWlStage ? '<div class="nxsc-stage" data-wl></div>' : "") +

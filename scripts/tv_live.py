@@ -14,7 +14,7 @@ MARK = '/*nx-wl*/'
 def apply(html: str) -> str:
     if MARK in html:
         return html
-    if 'nxWl' in html.replace('nxWlRender', '').replace('nxWlStage', '') or 'nxwl' in html:
+    if 'nxWl' in html.replace('nxWlRender', '').replace('nxWlStage', '').replace('nxWlTvOf', '') or 'nxwl' in html:
         raise SystemExit('tv_live: o prefixo nxWl já existe na página')
 
     def once(old, new):

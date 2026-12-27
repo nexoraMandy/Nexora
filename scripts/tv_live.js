@@ -32,8 +32,8 @@ function nxWlGlow(c, x, y, r, k, a) {
   if (a <= .01) return;
   c.globalAlpha = Math.min(1, a); c.drawImage(q, x - r, y - r, 2 * r, 2 * r); c.globalAlpha = 1;
 }
-function nxWlDot(c, x, y, r, fill) { c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = fill; c.fill(); }
-function nxWlRing(c, x, y, r, w, col, a0 = 0, a1 = 6.2832) { c.beginPath(); c.arc(x, y, r, a0, a1); c.lineWidth = w; c.strokeStyle = col; c.stroke(); }
+function nxWlDot(c, x, y, r, fill) { c.beginPath(); c.arc(x, y, Math.max(0, r), 0, 6.2832); c.fillStyle = fill; c.fill(); }
+function nxWlRing(c, x, y, r, w, col, a0 = 0, a1 = 6.2832) { c.beginPath(); c.arc(x, y, Math.max(0, r), a0, a1); c.lineWidth = w; c.strokeStyle = col; c.stroke(); }
 function nxWlLine(c, x0, y0, x1, y1, w, col) { c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.lineWidth = w; c.strokeStyle = col; c.stroke(); }
 function nxWlTxt(c, s, x, y, px, col, al = "center", f = 1) { c.font = "500 " + px + "px " + (f ? "'Barlow Condensed',sans-serif" : "'IBM Plex Mono',monospace"); c.textAlign = al; c.textBaseline = "middle"; c.fillStyle = col; c.fillText(s, x, y); }
 // the token the page knows (its photo) or only its two letters
@@ -106,7 +106,7 @@ const NXWLS = {
     let s = Math.min(b.big ? 22 : 13, Math.sqrt(b.w * b.h / Math.min(tot, 400))); s = Math.max(5, s);
     const cols = Math.max(1, Math.floor(b.w / s)), rows = Math.max(1, Math.floor(b.h / s)), n = Math.min(tot, cols * rows), done = q.p * n, ox = b.x + (b.w - Math.min(n, cols) * s) / 2, oy = b.y + (b.h - Math.ceil(n / cols) * s) / 2;
     for (let i = 0; i < n; i++) {
-      const x = ox + (i % cols) * s, y = oy + Math.floor(i / cols) * s, on = i < done, hot = i === Math.floor(done) || (on && (i * 7 + Math.floor(t / 110)) % 31 === 0);
+      const x = ox + (i % cols) * s, y = oy + Math.floor(i / cols) * s, on = i < done, hot = i === Math.floor(done);
       c.fillStyle = hot ? nxWlA("ink", .95) : on ? nxWlA("ok", .35 + .5 * nxWlH("t", i)) : nxWlA("blue", .16); c.fillRect(x + 1, y + 1, s - 2, s - 2);
       if (hot) nxWlGlow(c, x + s / 2, y + s / 2, s * 1.6, "ok", .7);
     }
@@ -131,7 +131,7 @@ const NXWLS = {
   contract(c, b, t, q) {                                                    // the 19 checks of the contract, one by one
     const x = b.x + b.w / 2, y = b.y + b.h / 2, r = b.h * .4, N = 19, on = Math.min(N, t / 60), bad = q.st === "no" ? Math.max(1, (q.r || []).length) : 0;
     for (let i = 0; i < N; i++) {
-      const a = -1.5708 + i * 6.2832 / N, no = bad && i % Math.floor(N / bad) === 2;
+      const a = -1.5708 + i * 6.2832 / N, no = bad && i >= N - bad;
       nxWlRing(c, x, y, r, 4 * b.k, nxWlA(i < on ? no ? "no" : "ok" : "blue", i < on ? .9 : .18), a + .05, a + 6.2832 / N - .05);
     }
     c.beginPath(); const s = r * .52; c.moveTo(x, y - s); c.lineTo(x + s * .8, y - s * .6); c.quadraticCurveTo(x + s * .8, y + s * .55, x, y + s); c.quadraticCurveTo(x - s * .8, y + s * .55, x - s * .8, y - s * .6); c.closePath();
@@ -143,7 +143,7 @@ const NXWLS = {
     c.fillStyle = nxWlA("blue", .3); c.fillRect(b.x, y - .5, b.w, 1);
     if (!n) {                                                               // (a server from before the drawing data: one dot for each real seller)
       const s = Math.min(40, f.sel || 0);
-      for (let i = 0; i < s; i++) { const e = nxWlE((t - i * 45) / 420); nxWlDot(c, b.x + b.w * (i + .5) / s, y + (i % 2 ? 1 : -1) * b.h * .2 * e, 2 * b.k * e, nxWlA(i % 2 ? "no" : "ok", .9)); }
+      for (let i = 0; i < s; i++) { const e = nxWlE((t - i * 45) / 420); nxWlDot(c, b.x + b.w * (i + .5) / s, y + b.h * .2 * e, 2 * b.k * e, nxWlA("no", .9)); }
       return;
     }
     const cw = b.w / n, now = Math.floor(t / 90) % (n + 26);
@@ -172,10 +172,10 @@ const NXWLS = {
     nxWlLine(c, mx, b.y + b.h * .1, mx, y, 1, nxWlA("gold", .35)); if (b.big) nxWlTxt(c, nxV3T("LAUNCH", "LANÇAMENTO"), mx, b.y + 2, 12, nxWlA("gold", .95));
     const dy = b.y + b.h * .24, dr = b.h * .11, at = [];
     const many = {}; g.slice(1).forEach(o => { many[o.pos] = (many[o.pos] || 0) + 1; });    // wallets of the same moment open like a fan
-    g.slice(1).forEach((o, i) => { const u = o.pos < 0 ? .06 + .88 * nxWlH("d", i) : (o.pos + .5) / 36, w = Math.min(.24, .03 * (many[o.pos] - 1)); if (u > p + .01) return; at.push([X(Math.max(.02, Math.min(.98, u + (o.pos < 0 ? 0 : w * (2 * nxWlH("j", i) - 1))))), b.y + b.h * (.34 + .4 * nxWlH("y", i)), o, i]); });
+    g.slice(1).forEach((o, i) => { const u = o.pos < 0 ? .06 + .88 * nxWlH("d", i) : (o.pos + .5) / 36, w = Math.min(.24, .03 * (many[o.pos] - 1)); if (o.pos < 0) { at.push([mx + (i - (g.length - 2) / 2) * Math.min(9 * b.k, b.w * .5 / g.length), dy + dr * 2.4, o, i]); return; } if (u > p + .01) return; at.push([X(Math.max(.02, Math.min(.98, u + w * (2 * nxWlH("j", i) - 1)))), b.y + b.h * (.34 + .4 * nxWlH("y", i)), o, i]); });     // a wallet whose moment is not known stays by the dev, off the line of time
     for (const [x, yy, o, i] of at) {
       const col = o.sold ? "no" : o.k === "f" ? "gold" : "blue"; c.beginPath(); c.moveTo(mx, dy); c.quadraticCurveTo((mx + x) / 2, dy - b.h * .06, x, yy); c.lineWidth = o.sold ? 1.3 : .8; c.strokeStyle = nxWlA(col, o.sold ? .8 : .34); c.stroke();
-      nxWlLine(c, x, yy, x, y, .8, nxWlA(col, .22)); nxWlDot(c, x, yy, (o.sold ? 3.4 : 2.7) * b.k, nxWlA(col, 1)); if (o.sold) nxWlGlow(c, x, yy, (10 + 3 * Math.sin(t / 240 + i)) * b.k, "no", .8);
+      if (o.pos >= 0) nxWlLine(c, x, yy, x, y, .8, nxWlA(col, .22)); nxWlDot(c, x, yy, (o.sold ? 3.4 : 2.7) * b.k, nxWlA(col, 1)); if (o.sold) nxWlGlow(c, x, yy, (10 + 3 * Math.sin(t / 240 + i)) * b.k, "no", .8);
       const u = (t / 1500 + i * .37) % 1; if (q.st === "run" && u < .7) { const w = u / .7, z = 1 - w; nxWlDot(c, z * z * mx + 2 * z * w * (mx + x) / 2 + w * w * x, z * z * dy + 2 * z * w * (dy - b.h * .06) + w * w * yy, 1.2 * b.k, nxWlA("ink", .8)); }
     }
     const me = g[0] || {}, col = me.sold ? "no" : "gold"; nxWlGlow(c, mx, dy, dr * 2.6, col, .6); nxWlDot(c, mx, dy, dr, "#0c1233"); nxWlRing(c, mx, dy, dr, 1.4 * b.k, nxWlA(col, 1)); nxWlTxt(c, "DEV", mx, dy + .5, dr * .92, nxWlA(col, 1));
@@ -192,11 +192,11 @@ const NXWLS = {
     });
     nxWlGlow(c, x, y, b.h * .42, "deep", .5); nxWlPic(c, nxWlTok(q.j.address, q.j.symbol), x, y, b.h * .19);
   },
-  map(c, b, t, q) {                                                         // the money of the dev, line by line; only a wallet that is known has a dot at the end
-    const x = b.x + b.w / 2, y = b.y + b.h / 2, n = 13, A = q.j.address, G = nxWlGroup(q).slice(1);
+  map(c, b, t, q) {                                                         // the money of the dev: one line for each wallet linked to it
+    const x = b.x + b.w / 2, y = b.y + b.h / 2, A = q.j.address, G = nxWlGroup(q).slice(1), n = G.length;
     for (let i = 0; i < n; i++) {
       const a = 6.2832 * (i + .5 * nxWlH(A, i)) / n, r = b.h * (.3 + .16 * nxWlH(A, i + 40)), px = x + Math.cos(a) * r * Math.min(2, b.w / b.h), py = y + Math.sin(a) * r, u = Math.min(1, ((t / 2600 + i / n) % 1) * 1.6), z = 1 - u, mxx = (x + px) / 2 - (py - y) * .3, my = (y + py) / 2 + (px - x) * .15;
-      c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(mxx, my, px, py); c.lineWidth = .9; c.strokeStyle = nxWlA("blue", .28); c.stroke(); const o = G[i]; if (o) nxWlDot(c, px, py, 2.6 * b.k, nxWlA(o.sold ? "no" : "blue", .9));
+      c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(mxx, my, px, py); c.lineWidth = .9; c.strokeStyle = nxWlA("blue", .28); c.stroke(); const o = G[i]; nxWlDot(c, px, py, 2.6 * b.k, nxWlA(o.sold ? "no" : "blue", .9));
       nxWlDot(c, z * z * x + 2 * z * u * mxx + u * u * px, z * z * y + 2 * z * u * my + u * u * py, 1.6 * b.k, nxWlA("gold", 1 - u * .4));
     }
     nxWlGlow(c, x, y, b.h * .4, "gold", .5); nxWlDot(c, x, y, b.h * .14, "#0c1233"); nxWlRing(c, x, y, b.h * .14, 1.5 * b.k, nxWlA("gold", 1)); nxWlTxt(c, "DEV", x, y + .5, b.h * .13, nxWlA("gold", 1));
@@ -216,7 +216,7 @@ const NXWLS = {
     const x = b.x + b.w / 2, y = b.y + b.h / 2, r = b.h * .3, k = q.vd || "q", col = k === "ok" ? "ok" : k === "no" ? "no" : k === "watch" ? "amb" : "blue", e = nxWlE(t / 480);
     if (q.fresh && t < 1300) nxWlRing(c, x, y, r + b.h * .9 * nxWlE(t / 1300), 2 * b.k, nxWlA(col, .8 * (1 - t / 1300)));
     nxWlGlow(c, x, y, r * 2.5, col, .4 * e + .08 * Math.sin(t / 700));
-    if (q.j.kind === "token") nxWlPic(c, nxWlTok(q.j.address, q.j.symbol), x, y, r * (.8 + .2 * e), e); else { nxWlDot(c, x, y, r, "#0d1540"); for (let i = 0; i < 9; i++) { const h = r * (.25 + .8 * nxWlH(q.j.address, i)) * e; c.fillStyle = nxWlA("blue", .8); c.fillRect(x - r * .62 + i * r * .14, y + r * .42 - h, r * .09, h); } }
+    if (q.j.kind === "token") nxWlPic(c, nxWlTok(q.j.address, q.j.symbol), x, y, r * (.8 + .2 * e), e); else { nxWlDot(c, x, y, r, "#0d1540"); nxWlTxt(c, q.j.address.slice(2, 6), x, y, r * .72, nxWlA("ink", .95 * e), "center", 0); }
     nxWlRing(c, x, y, r + 2.5 * b.k, 1.8 * b.k, nxWlA(col, .95), -1.5708, -1.5708 + 6.2832 * e); nxWlMark(c, x + r * .82, y + r * .78, r * .36 * e + .1, k === "nc" ? "q" : k);
   },
   // THE ROBOTS ----------------------------------------------------------------------------------------------------------------------------
@@ -307,16 +307,20 @@ function nxWlPhase(m, now) {
 // ---- which TV shows what: the analysis of its slot; the answer, for 14 seconds; the next in the line; else a robot
 function nxWlRobots() {
   const L = [], a = typeof nxV3Act === "object" && nxV3Act.data;
-  if (a && Array.isArray(a.events) && a.events.length) L.push("vig");
+  if (a && Array.isArray(a.events) && a.events.length) { self.nxNuTv && L.push("neu"); L.push("vig"); }
   if (typeof nxV3Top === "function" && nxV3Top()) L.push("top");
   if (typeof nxV3Base === "function" && nxV3Base() && nxV3Base().list.length) L.push("base");
   if (NXWL.px.size) L.push("px");
   if (NXWL.d && NXWL.d.recent && NXWL.d.recent.length) L.push("last");
   return L;
 }
+self.nxWlTvOf = slot => Math.min(slot + 1 + (NXWL.neu || 0), NXWL.w.length || 5);         // the number of the screen where an analysis is (also said by the queue)
 function nxWlAssign() {
-  const d = NXWL.d || {}, n = NXWL.w.length, out = new Array(n), now = performance.now(), runs = self.NXTV && NXTV.runs ? NXTV.runs(d) : [];
-  for (const r of runs) { const i = r.slot != null && r.slot < n && !out[r.slot] ? r.slot : out.findIndex((x, k) => !out[k]); if (i >= 0) { out[i] = {k: "run", j: r, id: r.id}; nxWlSee(r, d.at || 0).tv = i; } }
+  const d = NXWL.d || {}, n = NXWL.w.length, out = new Array(n), now = performance.now(), runs = self.NXTV && NXTV.runs ? NXTV.runs(d).slice() : [], R = nxWlRobots();
+  NXWL.neu = R.includes("neu") ? 1 : 0;
+  if (NXWL.neu) { out[0] = {k: "rob", r: "neu", id: "neu"}; R.splice(R.indexOf("neu"), 1); }      // the first screen is always the neurons
+  if (runs.length > n - NXWL.neu) runs.splice(n - 2, 2, runs[n - 2 + Math.floor(now / 11e3) % 2]);            // five analyses and four screens left: the last two take turns
+  for (const r of runs) { const w = r.slot != null ? nxWlTvOf(r.slot) - 1 : -1, i = w >= 0 && w < n && !out[w] ? w : out.findIndex((x, k) => !out[k]); if (i >= 0) { out[i] = {k: "run", j: r, id: r.id}; nxWlSee(r, d.at || 0).tv = i; } }
   for (const r of d.recent || []) {
     const m = NXWL.job.get(r.id);
     if (!m || m.gone) continue;
@@ -325,9 +329,9 @@ function nxWlAssign() {
     const i = m.tv != null && !out[m.tv] ? m.tv : -1; if (i >= 0) out[i] = {k: "res", j: r, id: "r" + r.id, fresh: 1};
   }
   const next = d.waiting ? (d.next || []).slice() : [];
-  for (let i = 0; i < n && next.length; i++) if (!out[i] && i < (d.slots || 1)) { const j = next.shift(); out[i] = {k: "wait", j, id: "w" + j.id}; }
+  for (let i = 0; i < n && next.length; i++) if (!out[i] && i < (d.slots || 1) + NXWL.neu) { const j = next.shift(); out[i] = {k: "wait", j, id: "w" + j.id}; }
   // the robots: each free TV keeps its own; when there are more robots than TVs, one of them changes every 11 seconds
-  const R = nxWlRobots(), free = []; for (let i = 0; i < n; i++) out[i] || free.push(i);
+  const free = []; for (let i = 0; i < n; i++) out[i] || free.push(i);
   const has = new Set();
   for (const i of free) { const s = NXWL.w[i]; if (s.rob && R.includes(s.rob) && !has.has(s.rob)) has.add(s.rob); else s.rob = ""; }
   const rest = () => R.filter(k => !has.has(k)).sort((x, y) => (NXWL.use.get(x) || 0) - (NXWL.use.get(y) || 0));
@@ -350,12 +354,13 @@ function nxWlEvents() {
 }
 function nxWlRobot(s, now) {
   const r = s.a.r, t = Math.max(0, now - s.t0);
+  if (r === "neu") return nxNuTv(now, s) || {q: {}, nm: "", tx: "", at: 0};
   if (r === "vig") {
     const E = nxWlEvents(), n = E.L.length, i = n ? Math.floor(Math.max(0, now - E.at) / 3400) % n : 0, e = E.L[i];
     if (!e) return {q: {}, nm: nxV3T("WATCH", "VIGIA"), tx: nxV3T("no trade in the last hours", "nenhuma operação nas últimas horas"), at: Date.parse(nxV3Act.data.updatedAt) / 1000};
     const w = ee.find(x => x.full === e.wallet), tk = te.find(x => x.full === e.token), ok = tk && !nxV3LiveFail(tk);
-    return {q: {ev: e, et: (now - E.at) % 3400}, nm: nxV3T("WATCH", "VIGIA"), sub: ee.length + nxV3T(" wallets", " carteiras"), cls: e.side === "buy" ? "ok" : "no", at: Date.parse(nxV3Act.data.updatedAt) / 1000,
-      tx: "#" + w.rank + (e.side === "buy" ? nxV3T(" bought ", " comprou ") : nxV3T(" sold ", " vendeu ")) + (ok ? tk.sym : nxV3T("outside the filter", "fora do filtro")) + " · " + nxV3Usd(e.usd >= 10 ? Math.round(e.usd) : e.usd).replace(/[.,]00$/, "") + " · " + nxWlAgo(e.at).replace(/^há | ago$/g, "")};
+    return {q: {ev: e, et: Math.max(0, now - E.at) % 3400}, nm: nxV3T("WATCH", "VIGIA"), sub: ee.length + nxV3T(" wallets", " carteiras"), cls: e.side === "buy" ? "ok" : "no", at: Date.parse(nxV3Act.data.updatedAt) / 1000,
+      tx: (w.off ? "OBS" : "#" + w.rank) + (e.side === "buy" ? nxV3T(" bought ", " comprou ") : nxV3T(" sold ", " vendeu ")) + (ok ? tk.sym : nxV3T("outside the filter", "fora do filtro")) + " · " + nxV3Usd(e.usd >= 10 ? Math.round(e.usd) : e.usd).replace(/[.,]00$/, "") + " · " + nxWlAgo(e.at).replace(/^há | ago$/g, "")};
   }
   if (r === "top" || r === "base") {
     const T = r === "top" ? nxV3Top() : nxV3Base(), L = (r === "top" ? T.list.filter(x => x.mk === 1) : T.list).slice(0, 10).map(x => ({t: nxWlTok(x.token, x.sym), rf: x.rf || x.sc, k: x.token, s: x.sym})), sc = T.scanning, i0 = sc ? L.findIndex(o => o.k === sc.token) : -1;
@@ -465,7 +470,7 @@ function nxWlTick() {
   NXWL.n++; NXWL.ms += (performance.now() - t0 - NXWL.ms) * .05;
   nxWlArm();
 }
-function nxWlHid() { return /\b(mt-on|nxmf-on|fm-on)\b/.test(document.documentElement.className); }
+function nxWlHid() { return /\b(nxnu-on|mt-on|nxmf-on|fm-on)\b/.test(document.documentElement.className); }
 function nxWlArm() {
   clearTimeout(NXWL.tm);
   if (document.hidden) return;
@@ -484,13 +489,13 @@ function nxWlApply() {
     if (s.key !== key) { s.key = key; s.t0 = now; s.sw = now; s.pk = ""; s.b = null; s.last = ""; s.el.dataset.k = a.k; }
     s.a = a;
     const l = a.k === "run" ? nxV3T("analysing ", "analisando ") + NXTV.label(a.j) + nxV3T(". Open the live investigation.", ". Abrir a investigação ao vivo.") : a.j ? NXTV.label(a.j) + nxV3T(". Open.", ". Abrir.")
-      : ({vig: nxV3T("the watch of the wallets. Open the live activity.", "a vigia das carteiras. Abrir a atividade ao vivo."), top: nxV3T("the TOP 10 being read again. Open the tokens.", "o TOP 10 sendo relido. Abrir os tokens."), base: nxV3T("the Base tokens being read again. Open the tokens.", "os tokens da Base sendo relidos. Abrir os tokens."), px: nxV3T("the prices, every 10 seconds. Open the tokens.", "os preços, a cada 10 segundos. Abrir os tokens."), last: nxV3T("the last results. Open.", "os últimos resultados. Abrir.")})[a.r] || "";
+      : ({neu: nxV3T("the neurons: the wallets trading, live. Open.", "os neurônios: as carteiras operando, ao vivo. Abrir."), vig: nxV3T("the watch of the wallets. Open the live activity.", "a vigia das carteiras. Abrir a atividade ao vivo."), top: nxV3T("the TOP 10 being read again. Open the tokens.", "o TOP 10 sendo relido. Abrir os tokens."), base: nxV3T("the Base tokens being read again. Open the tokens.", "os tokens da Base sendo relidos. Abrir os tokens."), px: nxV3T("the prices, every 10 seconds. Open the tokens.", "os preços, a cada 10 segundos. Abrir os tokens."), last: nxV3T("the last results. Open.", "os últimos resultados. Abrir.")})[a.r] || "";
     if (a.j) nxWlJob(s, a.j.id); else if (a.r !== "last") nxWlJob(s, "");    // also on a screen nobody has scrolled to yet
     if (s.lb !== l) { s.lb = l; s.el.setAttribute("aria-label", "TV " + (i + 1) + ": " + l); }
   });
   if (NXWL.ph) {
     const box = NXWL.ph.lastChild;                                          // the analyses come first, unless somebody is already moving the row
-    if (box.scrollLeft < 8) NXWL.w.forEach(s => { const o = s.a.k === "run" || s.a.k === "res" ? "0" : "1"; if (s.el.style.order !== o) s.el.style.order = o; });
+    if (box.scrollLeft < 8) NXWL.w.forEach(s => { const o = s.a.r === "neu" ? "-1" : s.a.k === "run" || s.a.k === "res" ? "0" : "1"; if (s.el.style.order !== o) s.el.style.order = o; });
     const r = self.NXTV && NXTV.runs ? NXTV.runs(NXWL.d || {}).length : 0; nxWlSet(NXWL.ph.querySelector("b"), nxV3T("WORKING NOW", "TRABALHANDO AGORA")); nxWlSet(NXWL.ph.querySelector("small"), r ? r + nxV3T(r === 1 ? " analysis running" : " analyses running", r === 1 ? " análise rodando" : " análises rodando") : nxV3T("robots on", "robôs ligados"));
   }
 }
@@ -511,7 +516,7 @@ function nxWlBuild() {
     const at = X("#console .gwrap .fig"); if (!at) return "";
     const o = NXWL.ph = document.createElement("section"); o.id = "nxwlm"; o.setAttribute("aria-label", nxV3T("The system working now", "O sistema trabalhando agora"));
     o.innerHTML = '<header><i></i><b></b><small></small></header><div class="r"></div>'; at.after(o);
-    const r = o.lastChild; for (let i = 0; i < 5; i++) { const b = mk(); r.appendChild(b); NXWL.w.push(nxWlScreen(b, i)); }
+    const r = o.lastChild; for (let i = 0; i < (self.nxNuTv ? 6 : 5); i++) { const b = mk(); r.appendChild(b); NXWL.w.push(nxWlScreen(b, i)); }
   }
   if (NXWL.w.length && "IntersectionObserver" in self) {
     NXWL.io && NXWL.io.disconnect();
@@ -524,6 +529,7 @@ function nxWlBuild() {
 function nxWlClick(ev) {
   const s = NXWL.w.find(x => x.el === ev.currentTarget), r = s && s.a && s.a.k === "rob" ? s.a.r : "";
   if (!r || r === "last") return;
+  if (r === "neu") return nxNuOpen();
   if (r === "vig") {
     if (!dt(ut.view) || ut.list !== "wallets") X('#menu [data-menu="wallets"]').click();
     setTimeout(() => { const f = document.querySelector("[data-nx-v3-feed]"), o = f && (f.closest(".sec") || f); o && o.scrollIntoView({behavior: NXWL.still.matches ? "instant" : "smooth", block: "start"}); }, 120);

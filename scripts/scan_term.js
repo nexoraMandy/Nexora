@@ -196,7 +196,7 @@
       var now = window.NXSC && NXSC.phaseNow ? NXSC.phaseNow(Object.assign({ status: "running" }, r)) : null;
       var stg = now && now.ph.st === "run" ? now.ph.short + (now.text ? " · " + now.text : "") : window.NXSC && NXSC.stage ? NXSC.stage(Object.assign({ status: "running" }, r)) : "";
       h += '<button type="button" class="nxqt-now' + (mine(r.id) ? " me" : "") + '" data-scanq="' + esc(r.id) + '"><span class="nxqt-r1"><span class="nxqt-k ' + r.kind + '">' +
-        (r.kind === "token" ? "T" : "W") + "</span><b>" + esc(label(r)) + "</b>" + you(r.id) + (R.length > 1 && r.slot != null ? '<span class="nxqt-tv">TV ' + (r.slot + 1) + "</span>" : "") +
+        (r.kind === "token" ? "T" : "W") + "</span><b>" + esc(label(r)) + "</b>" + you(r.id) + (R.length > 1 && r.slot != null ? '<span class="nxqt-tv">TV ' + (self.nxWlTvOf ? self.nxWlTvOf(r.slot) : r.slot + 1) + "</span>" : "") +
         '<span class="nxqt-eta">' + esc(mins(eta)) + "</span></span>" +
         '<span class="nxqt-bar"><i style="width:' + Math.round(100 * p) + '%"></i></span><span class="nxqt-r2"><span class="nxqt-pct">' + Math.round(100 * p) + "%</span>" +
         '<span class="nxqt-stg">' + esc(stg) + "</span></span>" + lineOf(r) + "</button>";
