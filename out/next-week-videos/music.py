@@ -22,10 +22,10 @@ class Band:
         for q in s.split(): p, _, l = q.partition(':'); l = float(l or 1); (p != '-') and o.n(ins, b, [m(x) + up for x in p.split('+')], l * step * (d or .96), v); b += l * step
         return b
     def sfx(o, b, name, g=1.): x = np.fromfile(f'{A}/sfx/{name}.f32', np.float32).reshape(-1, 2) * g; i = int(b * .5 * SR); k = min(len(x), o.N - i); o.fx[i:i + k] += x[:k]
-    def voice(o, b, text, g=1.):                                                    # a line that Mandy has already recorded for the site; → what the film needs to write it as she says it
+    def voice(o, b, text, g=1., cut=None):                                                    # a line that Mandy has already recorded for the site; → what the film needs to write it as she says it
         h = 0x811c9dc5
         for c in text: h = ((h ^ ord(c)) * 0x01000193) & 0xffffffff
-        f = f'{HERE}/../../assets/vo/en/{h:08x}.bt1.mp3'; w = tempfile.mktemp('.wav'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-ac', '1', '-ar', str(SR), w], check=True); x, _ = sf.read(w); os.remove(w); i = int(b * .5 * SR); o.vo[i:i + len(x)] += x * g
+        f = f'{HERE}/../../assets/vo/en/{h:08x}.bt1.mp3'; w = tempfile.mktemp('.wav'); subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', f, '-ac', '1', '-ar', str(SR), w], check=True); x, _ = sf.read(w); os.remove(w); x = x if cut is None else x[int(cut[0] * SR):int(cut[1] * SR)] * np.minimum(1, np.minimum(np.arange(int(cut[1] * SR) - int(cut[0] * SR)), np.arange(int(cut[1] * SR) - int(cut[0] * SR))[::-1]) / (.012 * SR))[:len(x[int(cut[0] * SR):int(cut[1] * SR)])]; i = int(b * .5 * SR); o.vo[i:i + len(x)] += x * g
         e = [float(np.sqrt((x[k:k + 1600] ** 2).mean())) for k in range(0, len(x), 1600)]; t = max(e); return dict(s=text, b=b, d=len(x) / SR * 2, e=[round(min(1, v / t), 3) for v in e])
     def low(o, b, p, d, g=.3): t = T(d * .5); f = hz(p); e = np.minimum(1, t / .25) * np.minimum(1, np.maximum(0, d * .5 - t) / .6); x = (np.sin(2 * np.pi * f * t) + .2 * np.sin(4 * np.pi * f * t)) * e * g; i = int(b * .5 * SR); k = min(len(x), o.N - i); o.fx[i:i + k] += x[:k, None] * .30
     def play(o, ins, notes):
@@ -45,6 +45,7 @@ class Band:
             g, pan, far, *lp = lv[ins]; x = snd.pop(ins); x = filt(x, 'low', lp[0]) if lp else x; act = np.abs(x).max(1) > 1e-4; x *= g / max(1e-9, np.sqrt((x[act] ** 2).mean())); mid = x.mean(1); x = .35 * x + .65 * np.stack([mid * np.cos((pan + 1) * np.pi / 4), mid * np.sin((pan + 1) * np.pi / 4)], 1) * 1.41; dry += x * (1 - .45 * far); send += x * (.35 + far)
         n = int(room * 2.2 * SR); t = np.arange(n) / SR; ir = o.r.normal(size=(n, 2)) * np.exp(-t / (room * .36))[:, None]; ir = filt(filt(ir, 'high', 240), 'low', 5600); ir[:int(.022 * SR)] = 0; ir /= np.sqrt((ir ** 2).sum(0)).max(); rev = np.stack([fftconvolve(send[:, c], ir[:, c])[:o.N] for c in (0, 1)], 1)
         z = filt(dry + rev * wet, 'high', 30) + o.fx * .5
+        if getattr(o, 'post', None): z = o.post(z)                                  # the film may turn a piece of the sound around
         if o.vo.any():                                                              # under her voice the music steps back, like on the site
             on = (np.convolve(np.abs(o.vo[::480]), np.ones(40) / 40, 'same') > .004).astype(float); on = np.convolve(on, np.hanning(46) / np.hanning(46).sum(), 'same'); d = np.interp(np.arange(o.N), np.arange(len(on)) * 480, on); lev = np.sqrt((z[np.abs(z).max(1) > 1e-3] ** 2).mean()); v = filt(o.vo, 'high', 90); v *= lev * 1.75 / np.sqrt((v[np.abs(v) > 1e-3] ** 2).mean()); z = z * (1 - .58 * d)[:, None] + v[:, None]
         z = z[:int(o.end * SR)]; f = int(fade * SR); z[-f:] *= (np.cos(np.linspace(0, np.pi, f)) * .5 + .5)[:, None]; k = int(.01 * SR); z[:k] *= np.linspace(0, 1, k)[:, None]; z *= .7 / np.abs(z).max(); p = f'{A}/_{o.name}.wav'; sf.write(p, z, SR, 'PCM_24')
@@ -423,6 +424,113 @@ def v9():
     beat(100, 8, 102, 94, 54, ride=38); o.n('kit.8', 100, 49, 3, 104); stab(100, 'Dm', 96); stab(102, 'Dm', 92, .25); stab(103, 'F', 90, .25); tune(100, 'vibes flute tenor', 92); tune(100, 'muted', 70, mir=1); tune(104, 'vibes flute tenor', 88, TAIL); tune(104, 'muted', 68, TAIL, mir=1); o.sfx(100.5, 'swoosh', .8)
     stab(108, 'Dm', 98, .5); o.n('kit.8', 108, 36, .4, 110); o.n('kit.8', 108, 49, 4, 100); o.n('bass', 108, m('D2') + 12, 3.4, 92); ch(108, 'Dm', 58, at=((0, 3.6),)); o.n('str', 108, ms('D4 A4 D5'), 3.6, 54); o.n('vibes', 108, ms('D5 F5 A5 D6'), 3.4, 66); [o.n('harp', 108.1 + .1 * i, p, 2, 50) for i, p in enumerate(ms('D3 A3 D4 F4 A4 C5 E5 A5 D6'))]
     o.mix({**dict(bass=(.082, 0, .04), ep=(.046, -.28, .18, 5200), vibes=(.060, .18, .30), flute=(.034, -.2, .4), tenor=(.040, .28, .3, 5200), muted=(.040, -.35, .35), brass=(.050, .1, .3, 6500), clar=(.044, -.25, .35), pizz=(.040, .3, .3), harp=(.034, .4, .4), str=(.040, 0, .55, 5600), slow=(.036, 0, .6, 3800), trem=(.040, .1, .55, 4600), cello=(.044, .2, .5, 2600), timp=(.052, .1, .5), glock=(.018, .3, .5), marimba=(.046, .3, .3)), 'kit.8': (.092, 0, .10)}, room=1.1, wet=.20, fade=1.8)
+
+
+# ---- what films 10 and 11 have in common with 9: the bass that walks, the drums, the hits (H: chord → bass note, notes)
+def rhythm(o, H):
+    def riff(b, c, v=80, n=4, busy=1, up=12): r = m(H[c][0]); r += up if r < 28 else 0; [a < n and o.n('bass', b + a, r + k, l, v + (6 if a == 0 else -2)) for a, k, l in ([(0, 0, .8), (.75, 0, .2), (1.5, 12, .4), (2, 0, .4), (2.75, 7, .2), (3, 9, .4), (3.5, 7, .4)] if busy else [(0, 0, 1.6), (2, 7, .8), (3.5, 9, .4)])]
+    def beat(b, n, k=96, s=86, h=46, ride=0, ghost=1, clap=1):
+        for q in range(int(n * 4)):
+            a = b + q * .25 + (.035 if q % 2 else 0); z = q % 16
+            if k and z in (0, 6, 10): o.n('kit.8', a, 36, .2, k if z == 0 else k - 14)
+            if s and z in (4, 12): o.n('kit.8', a, 38, .2, s); clap and o.n('kit.8', a, 39, .2, s - 30)
+            elif s and ghost and z in (7, 9, 15): o.n('kit.8', a, 38, .1, 26)
+            if h: o.n('kit.8', a, 42 if z != 14 else 46, .12, h + (12 if z % 4 == 0 else 0) - (10 if z % 2 else 0))
+            if ride and z % 4 == 0: o.n('kit.8', a, 51, .5, ride)
+    def ch(b, c, v=54, ins='ep', at=((0, .5), (1.5, .4), (2.5, .9))): [o.n(ins, b + a, ms(H[c][1]), l, v + (5 if a == 0 else 0)) for a, l in at]
+    def stab(b, c, v=92, d=.3): o.n('brass', b, [p + 12 for p in ms(H[c][1])], d, v); o.n('brass', b, m(H[c][0]) + 24, d, v - 8)
+    def tune(b, ins, v, t, up=0, d=.92, step=1.): [o.n(i, b + a * step, m(p) + up, l * d * step, v + (6 if a % 1 == 0 else 0)) for i in ins.split() for p, a, l in t]
+    return riff, beat, ch, stab, tune, (lambda b, n, v=58, step=2: [o.n('kit.8', b + 1 + step * i, 39, .1, v) for i in range(int(n / step))]), (lambda b, v=70: [o.n('kit.8', b + .25 * i, p, .2, v + 5 * i) for i, p in enumerate((48, 47, 45, 43))]), (lambda b, k=96, c=0: (o.n('kit.8', b, 36, .3, k), c and o.n('kit.8', b, 49, 3, c)))
+LV = {**dict(bass=(.082, 0, .04), ep=(.046, -.28, .18, 5200), vibes=(.058, .18, .30), flute=(.034, -.2, .4), tenor=(.040, .28, .3, 5200), muted=(.042, -.35, .3), brass=(.050, .1, .3, 6500), clar=(.044, -.25, .35), pizz=(.040, .3, .3), harp=(.034, .4, .4), str=(.040, 0, .55, 5600), slow=(.036, 0, .6, 3800), trem=(.040, .1, .55, 4600), cello=(.044, .2, .5, 2600), timp=(.052, .1, .5), glock=(.018, .3, .5), marimba=(.046, .3, .3), piano=(.050, -.15, .2, 7000), horn=(.040, .3, .6, 3600)), 'kit.8': (.092, 0, .10)}
+
+
+# ---- 10 · Mandy picks, you check. Original, in F. The list is a machine of short notes; the pick is the first tune; the good parts are in major, the bad ones in minor; and then the community builds the band: every person who speaks brings one instrument, and it takes off when all of them are there
+def v10():
+    o = Band('v10'); H = dict(F=('F2', 'E3 A3 C4 D4'), Dm=('D2', 'F3 A3 C4 E4'), Bb=('Bb1', 'F3 A3 C4 D4'), C=('C2', 'E3 G3 Bb3 D4'), Gm=('G1', 'F3 Bb3 D4 A4'), Am=('A1', 'E3 G3 C4 E4'), Fm=('F2', 'Eb3 Ab3 C4 G4'), Db=('Db2', 'F3 Ab3 C4 Eb4'), Bbm=('Bb1', 'F3 Ab3 Db4 C5'), C7=('C2', 'E3 Bb3 Db4 G4'))
+    riff, beat, ch, stab, tune, snap, fill, hit = rhythm(o, H); out = []
+    A1 = [('C5', 0, .5), ('F5', .5, .5), ('A5', 1, .75), ('G5', 1.75, .25), ('F5', 2, .5), ('D5', 2.5, .5), ('F5', 3, 1)]; A2 = [('A5', 0, .5), ('Bb5', .5, .5), ('C6', 1, .75), ('A5', 1.75, .25), ('G5', 2, 1), ('F5', 3, .5), ('G5', 3.5, .5)]; A3 = [('D6', 0, .5), ('C6', .5, .5), ('A5', 1, .75), ('F5', 1.75, .25), ('G5', 2, .5), ('A5', 2.5, .5), ('G5', 3, 1)]; A4 = [('A5', 0, .5), ('G5', .5, .5), ('D5', 1, .75), ('E5', 1.75, .25), ('F5', 2, 1.8)]
+    # 0 the cover
+    o.sfx(0, 'swell', .7); riff(0, 'F'); riff(4, 'Bb', n=2.6); beat(0, 6.5); ch(0, 'F'); ch(4, 'Bb', at=((0, .5), (1.5, .4))); stab(0, 'F'); stab(2, 'F', 100); o.sfx(2, 'swoosh', .8); tune(0, 'vibes flute', 84, A1); tune(4, 'vibes flute', 82, A2[:4]); o.sfx(4, 'tick', .8); o.sfx(3.1, 'blip', .7); o.sfx(6.4, 'rise', .8); [o.n('harp', 6.6 + .1 * i, p, .8, 48 + 2 * i) for i, p in enumerate(ms('F3 A3 C4 D4 F4 A4 C5 D5 F5 A5 C6 D6 F6'))]
+    # 8 the list: short notes that never stop · 12, 15, 17.5, 19.8 the falls
+    hit(8, 92); o.voice(8.7, "Back already? Let's find something interesting.", cut=(.88, 2.60)); PAT = {'F': 'F4 C5 A4 D5', 'Dm': 'D4 A4 F4 C5', 'Bb': 'D4 Bb4 F4 C5', 'C': 'E4 Bb4 G4 D5', 'Gm': 'D4 Bb4 G4 A4'}
+    seq = [(8, 'F', 4), (12, 'Gm', 3), (15, 'Dm', 2.5), (17.5, 'Bb', 2.3), (19.8, 'C', 2.2)]
+    for k, (b, c, n) in enumerate(seq):
+        p = ms(PAT[c]); [o.n('marimba', b + .25 * i, p[i % 4], .2, (66 if i % 4 == 0 else 50) - (0 if k else 6)) for i in range(int(n * 4))]; o.n('bass', b, m(H[c][0]) + (12 if m(H[c][0]) < 28 else 0), min(1.4, n), 84); [o.n('kit.8', b + .5 * i, 42, .1, 40 + 10 * (i % 2 == 0)) for i in range(int(n * 2))]; o.n('pizz', b + 1, ms(H[c][1])[:3], .3, 56)
+        if k: hit(b, 108); o.n('kit.8', b, 38, .3, 98); stab(b, c, 90, .25); o.sfx(b, 'tick', 1.); [o.n('vibes', b + .5 + .055 * i, q, .2, 58 - i) for i, q in enumerate(ms('F6 D6 C6 A5 G5 F5 D5 C5 A4 G4 F4 D4'))]; o.sfx(b + .55, 'rev', .45)
+    hit(22, 108, 88); ch(22, 'F', 64, at=((0, 1.),)); o.n('glock', 22, ms('A5 C6 F6'), 1.2, 58); o.sfx(22, 'chime', .8); o.n('bass', 22, m('F2'), 1., 88); o.sfx(23, 'swoosh', .9); [o.n('kit.8', 23 + .125 * i, 38, .1, 34 + 7 * i) for i in range(8)]
+    # 24 the pick: the tune, by itself, then with friends
+    hit(24, 100, 80); o.sfx(25.6, 'token', .9); riff(24, 'F', 78, busy=0); ch(24, 'F', 52, at=((0, 1.8), (2, 1.6))); tune(24, 'vibes', 84, A1); snap(24, 12, 54); riff(28, 'Bb', 80); ch(28, 'Bb', 54); tune(28, 'vibes flute', 82, A2); o.sfx(28.6, 'swoosh', .7); riff(32, 'C', 82); ch(32, 'C', 54); tune(32, 'vibes flute', 82, A3); [o.n('kit.8', 28 + .5 * i, 42, .1, 36 + 8 * (i % 2 == 0)) for i in range(16)]; fill(35, 66)
+    # 36 the file: the good parts, one bright note each · 40 her voice · 46 the bad parts, the same tune in minor
+    hit(36, 104, 84); stab(36, 'F', 92); stab(36.6, 'Bb', 90); o.sfx(37, 'swoosh', .7); riff(36, 'F', 86); riff(40, 'Bb', 74); riff(44, 'C', 82, 2); beat(36, 10, 92, 80, 44); ch(36, 'F', 56); ch(40, 'Bb', 46); ch(44, 'C', 56, at=((0, .5), (1.5, .4))); o.voice(40, 'The dev never sold. Not one cent.', cut=(0, 1.15)); [(o.n('glock', b, m(p), .8, 62), o.n('vibes', b, ms(q), .8, 62), o.sfx(b, 'chime', .4)) for b, p, q in ((41.6, 'D6', 'Bb4 D5'), (43, 'F6', 'D5 F5'), (44.2, 'G6', 'E5 G5'))]
+    hit(46, 112); o.n('kit.8', 46, 38, .4, 104); stab(46, 'Fm', 100, .5); o.n('timp', 46, m('F2'), 2, 84); o.sfx(46, 'pulse', 1.); MN = {'F5': 'F5', 'A5': 'Ab5', 'D5': 'Db5'}; mi = lambda t: [(MN.get(p, p), a, l) for p, a, l in t]
+    for i, (c, n) in enumerate((('Fm', 4), ('Db', 4))): b = 46 + 4 * i; riff(b, c, 80, n, busy=0); ch(b, c, 52, at=((0, 1.6), (2, 1.4))); o.n('slow', b, ms(H[c][1])[:3], 3.8, 44)
+    tune(46.5, 'clar', 66, mi(A1[:5])); [(o.n('kit.8', b, 38, .3, 88), o.n('brass', b, ms(q), .25, 84), o.sfx(b, 'tick', .9)) for b, q in ((47.2, 'F4 Ab4 C5'), (49.5, 'Ab4 C5 F5'), (51.9, 'Db4 F4 Bb4'))]; snap(46, 7, 50); o.n('trem', 50, ms('F3 Ab3 Db4'), 3.6, 46)
+    for b, c in ((53.6, 'Bbm'), (54.3, 'C7')): stab(b, c, 94, .35); hit(b, 104); o.n('bass', b, m(H[c][0]) + 12, .5, 90)
+    [o.n('kit.8', 55 + .125 * i, 38, .1, 36 + 7 * i) for i in range(8)]; o.sfx(55, 'rise', .6)
+    # 56 the community: one instrument for each person who speaks. kick · clap · hats · bass · piano · vibes · brass
+    hit(56, 100); stab(57, 'F', 92); o.sfx(57, 'swoosh', .8); o.sfx(58, 'wallet', .5); [o.sfx(58 + .22 * i, 'token', .4) for i in range(8)]; [o.n('kit.8', 57 + i, 36, .2, 84) for i in range(3)]
+    P = lambda b: 'F Dm Bb C'.split()[int((b - 60) // 4) % 4]
+    for i in range(48):
+        b = 60 + .25 * i; z = i % 16
+        if b >= 60.2 and z in (0, 4, 8, 12): o.n('kit.8', b, 36, .2, 96)
+        if b >= 61.4 and z in (4, 12): o.n('kit.8', b, 39, .2, 88); o.n('kit.8', b, 38, .2, 62)
+        if b >= 62.6: o.n('kit.8', b + (.035 if i % 2 else 0), 46 if z in (2, 10) else 42, .1, 50 if i % 2 == 0 else 36)
+        if b >= 63.6 and z in (0, 3, 6, 8, 11, 14): r0 = m(H[P(b)][0]); o.n('bass', b, (r0 if r0 >= 28 else r0 + 12) + (12 if z in (6, 14) else 0), .3, 86)
+        if b >= 64.6 and z in (2, 7, 10, 15): o.n('piano', b, ms(H[P(b)][1]), .25, 66)
+    [(o.n('glock', b, m(p), .5, 54), o.sfx(b, 'blip', .7)) for b, p in ((60.2, 'C6'), (61.4, 'D6'), (62.6, 'F6'), (63.6, 'G6'), (64.6, 'A6'), (65.6, 'C7'), (66.6, 'D7'))]; tune(65.6, 'vibes', 84, A1[:4]); stab(66.6, 'Bb', 86, .2); stab(67.3, 'Bb', 90, .2)
+    for b, c in ((68, 'Bb'), (68.6, 'C')): stab(b, c, 98, .35); hit(b, 104)
+    tune(69.4, 'vibes flute', 82, A4[:4]); fill(71, 76)
+    # 72 if you want in: a bossa for one page, three clicks
+    BS = ((72, 'Bb'), (76, 'Am'), (80, 'Gm'))
+    for b, c in BS: r0 = m(H[c][0]) + 12; [o.n('bass', b + a, r0 + k, l, 76) for a, k, l in ((0, 0, 1.2), (1.5, 7, .4), (2, 7, 1.2), (3.5, 0, .4))]; ch(b, c, 54, at=((0, .5), (.75, .3), (1.5, .5), (2.5, .5), (3.25, .3))); [o.n('kit.8', b + .5 * i, 42, .1, 44 if i % 2 else 34) for i in range(8)]; [o.n('kit.8', b + a, 37, .1, 62) for a in (0, .75, 1.5, 2.5, 3.25)]; [o.n('kit.8', b + a, 36, .2, 72) for a in (0, 1.5, 2, 3.5)]
+    tune(72, 'flute', 76, A2); tune(76, 'flute vibes', 76, A3); [o.sfx(b, 'tick', 1.) for b in (74, 76, 78)]; [o.n('marimba', b, ms(q), .4, 72) for b, q in ((74, 'F5 A5'), (76, 'G5 C6'), (78, 'A5 E6'))]; stab(80, 'Gm', 80, .3); stab(80.8, 'C', 82, .3); fill(83, 66)
+    # 84 what takes off? · 87 a red line · 88 three, two, one · 89.5 everybody
+    hit(84, 96); o.n('slow', 84, ms('F3 A3 C4'), 3, 42); o.n('bass', 84, m('F2'), 2, 76); tune(84, 'clar', 66, A1[:5]); snap(84, 4, 50); o.sfx(85.4, 'tick', .7); o.sfx(87, 'swoosh', .6); o.n('kit.8', 87, 38, .3, 86); stab(87.6, 'C', 94, .3); o.sfx(87.6, 'chime', .8); [(o.n('timp', 88 + .5 * i, m('C3'), .4, 84 + 8 * i), o.n('glock', 88 + .5 * i, m('C6'), .4, 60), o.sfx(88 + .5 * i, 'blip', 1.)) for i in range(3)]; o.sfx(88, 'rise', .9); [o.n('kit.8', 88 + .125 * i, 38, .1, 30 + 6 * i) for i in range(12)]
+    hit(89.5, 116, 108); o.n('timp', 89.5, m('F2'), 2, 96); o.sfx(89.5, 'swoosh', 1.)
+    for i, (b, c, n) in enumerate(((89.5, 'F', 2.5), (92, 'Bb', 4))): riff(b, c, 92, n); ch(b, c, 62, at=((0, .5), (1.5, .4))); o.n('str', b, [p + 12 for p in ms(H[c][1])], n - .1, 62); o.n('piano', b, ms(H[c][1]), .5, 74)
+    beat(89.5, 6.5, 104, 96, 54, ride=38); tune(89.5, 'vibes flute tenor', 92, A1[:4]); tune(92, 'vibes flute tenor', 92, A2); stab(91.4, 'F', 90, .25); stab(94.5, 'Bb', 92, .25); stab(95, 'C', 94, .25); [o.sfx(89.8 + .4 * i, 'token', .4) for i in range(9)]
+    # 96 the next cover: the whole band
+    for i, c in enumerate(('F', 'Dm')): b = 96 + 4 * i; riff(b, c, 92); ch(b, c, 62); o.n('str', b, [p + 12 for p in ms(H[c][1])], 3.9, 60); o.n('piano', b + 2, ms(H[c][1]), .4, 68)
+    beat(96, 8, 104, 96, 54, ride=38); hit(96, 110, 104); stab(96, 'F', 98); stab(97.4, 'F', 90, .25); stab(98.4, 'F', 94, .25); tune(96, 'vibes flute tenor', 92, A1); tune(100, 'vibes flute tenor', 90, A3); [o.sfx(98.6 + .3 * i, 'token', .5) for i in range(4)]; stab(103.5, 'C', 90, .25)
+    stab(104, 'F', 100, .5); hit(104, 112, 100); o.n('bass', 104, m('F2'), 3.4, 92); ch(104, 'F', 58, at=((0, 3.6),)); o.n('str', 104, ms('F4 A4 C5'), 3.6, 54); o.n('vibes', 104, ms('A5 C6 F6'), 3.4, 66); [o.n('harp', 104.1 + .1 * i, p, 2, 50) for i, p in enumerate(ms('F3 C4 F4 A4 C5 D5 G5 C6 F6'))]
+    o.mix(LV, room=1.1, wet=.20, fade=1.8)
+
+
+# ---- 11 · who bought before the signal? Original. The loud magazine is a show: brass, a piano and a call of five notes in C major. The picture stops, and the sound of the show is really played backwards. After nine o'clock the same five notes come back, slow, in C minor
+def v11():
+    o = Band('v11'); H = dict(C=('C2', 'E3 G3 A3 D4'), A7=('A1', 'G3 C#4 E4 A4'), D7=('D2', 'F#3 A3 C4 E4'), G7=('G1', 'F3 B3 D4 E4'), F=('F2', 'E3 A3 C4 D4'), Ab=('Ab1', 'Eb3 G3 C4 F4'), Cm=('C2', 'Eb3 G3 Bb3 D4'), Fm=('F2', 'Eb3 Ab3 C4 G4'), Bb=('Bb1', 'D3 Ab3 C4 F4'), Eb=('Eb2', 'G3 Bb3 D4 F4'), G=('G1', 'F3 B3 Eb4 Ab4'))
+    riff, beat, ch, stab, tune, snap, fill, hit = rhythm(o, H)
+    CALL = [('G4', 0, .5), ('C5', .5, .5), ('E5', 1, .5), ('G5', 1.5, 1.), ('E5', 2.5, .5), ('G5', 3, 1.)]; LOW = [('G4', 0, .5), ('C5', .5, .5), ('Eb5', 1, .5), ('G5', 1.5, 1.), ('Eb5', 2.5, .5), ('D5', 3, 1.)]
+    def show(b, c, n=4, v=84): r0 = m(H[c][0]); r0 += 12 if r0 < 31 else 0; [(o.n('bass', b + i, r0 + (0 if i % 2 == 0 else -5 if r0 > 34 else 7), .7, v), o.n('piano', b + i + .5, ms(H[c][1]), .28, v - 12), o.n('kit.8', b + i, 36 if i % 2 == 0 else 38, .2, 92 if i % 2 == 0 else 78), o.n('kit.8', b + i + .5, 42, .1, 52), o.n('kit.8', b + i, 42, .1, 40)) for i in range(int(n))]
+    # 0 the cover of the show · 10 the signal · 18 the crowd · 26 it takes off
+    o.sfx(0, 'swell', .7); hit(0, 110, 104); [show(4 * i, c, 4 if i < 2 else 2) for i, c in enumerate(('C', 'A7', 'D7'))]; tune(0, 'brass', 92, CALL); tune(4, 'brass clar', 86, [('A4', 0, .5), ('C#5', .5, .5), ('E5', 1, .5), ('A5', 1.5, 1.), ('G5', 2.5, .5), ('E5', 3, 1.)]); tune(8, 'clar piano', 78, [('F#5', 0, .25), ('G5', .25, .25), ('A5', .5, .5), ('F#5', 1, .5), ('D5', 1.5, .5)]); o.sfx(2, 'swoosh', .8); o.sfx(3.4, 'chime', .8); fill(9, 72)
+    show(10, 'G7', 2); show(12, 'C'); show(16, 'G7', 2); stab(10, 'G7', 92); [(tune(b, 'brass', 100, CALL[:4], step=.5), hit(b, 110, 86), stab(b + 1, 'C' if b < 16 else 'G7', 96, .25), o.sfx(b, 'swoosh', .9)) for b in (12, 14, 16)]; [o.n('kit.8', 17 + .125 * i, 38, .1, 44 + 7 * i) for i in range(8)]
+    [show(18 + 4 * i, c) for i, c in enumerate(('F', 'D7'))]; hit(18, 108, 96); stab(18, 'F', 92); tune(18, 'brass clar', 84, [('A4', 0, .5), ('C5', .5, .5), ('F5', 1, .5), ('A5', 1.5, 1.), ('F5', 2.5, .5), ('A5', 3, 1.)]); tune(22, 'brass clar', 88, [('A4', 0, .5), ('D5', .5, .5), ('F#5', 1, .5), ('A5', 1.5, 1.), ('C6', 2.5, .5), ('A5', 3, 1.)]); [(o.sfx(20 + .3 * i, 'token', .45), o.n('marimba', 20 + .3 * i, p, .3, 60 + i)) for i, p in enumerate(ms('C5 D5 F5 G5 A5 C6 D6 F6 G6 A6 C7 D7'))]; [o.sfx(b, 'blip', .8) for b in (21.6, 22.6, 23.6)]; fill(25, 78)
+    show(26, 'G7'); show(30, 'C', 3.5); hit(26, 114, 106); o.sfx(26, 'rise', 1.); o.n('timp', 26, m('G2'), 2, 92); [o.n('str', 26 + .5 * i, p, .5, 60 + 3 * i) for i, p in enumerate(ms('G4 A4 B4 C5 D5 E5 F5 G5 A5 B5 C6 D6 E6 F6'))]; tune(26, 'brass', 98, [('G4', 0, .5), ('B4', .5, .5), ('D5', 1, .5), ('G5', 1.5, 1.), ('D5', 2.5, .5), ('F5', 3, 1.)]); tune(30, 'brass clar', 102, CALL); stab(29, 'G7', 96, .3); hit(29, 106); [o.n('glock', 30 + .25 * i, p, .3, 50) for i, p in enumerate(ms('C6 E6 G6 C7 G6 E6 C6 E6 G6 C7 E7 G6 C7'))]
+    # 34 wait: nothing but a clock and a low string · 40 backwards
+    o.n('timp', 33.5, m('C2') + 12, 2, 80); [o.sfx(34 + i, 'tick', .8) for i in range(6)]; [o.n('kit.8', 34 + i, 37, .1, 50) for i in range(6)]; hit(34.6, 104); o.n('cello', 34.6, m('C2') + 12, 5, 56); o.n('bass', 34.6, m('C2') + 12, 1.6, 88); o.n('clar', 36, m('G4'), .8, 52); o.n('clar', 37.4, m('Eb4'), 1.6, 52)
+    o.sfx(39.6, 'rev', .7)
+    # 44.3 nine o'clock: the five notes, slow, in minor
+    hit(44.3, 104); o.n('timp', 44.3, m('C2') + 12, 2, 84); o.sfx(44.3, 'pulse', 1.); o.n('bass', 44.3, m('C2') + 12, 2.4, 90); o.n('slow', 45, ms('C3 G3 Eb4'), 5, 46); snap(44, 16, 46); [o.n('kit.8', 46 + .5 * i, 42, .1, 26 + 8 * (i % 2 == 0)) for i in range(28)]; o.voice(47.8, "Here's what I found. The details are on the screen.", cut=(0, 1.30))
+    riff(46.5, 'Cm', 66, 1.4, busy=0); riff(48, 'Ab', 70, busy=0); riff(52, 'Fm', 74, busy=0); riff(56, 'G', 76, busy=0); ch(50.6, 'Ab', 44, at=((0, 1.2),)); ch(52, 'Fm', 46, at=((0, 1.8), (2, 1.6))); ch(56, 'G', 48, at=((0, 1.8), (2, 1.4))); tune(50.4, 'muted', 70, LOW, step=1.3); o.sfx(49.6, 'wallet', .9); o.n('glock', 49.6, m('C6'), 1.2, 56); o.sfx(50.8, 'blip', .7); o.sfx(52.8, 'blip', .7); o.sfx(48, 'swoosh', .6); tune(56, 'muted', 66, [('Ab4', 0, .5), ('G4', .5, .5), ('F4', 1, .5), ('G4', 1.5, 1.6)]); o.sfx(54.8, 'chime', .6); fill(59, 60)
+    # 60 it is played again: the same story, seen from the other side
+    riff(60, 'Cm', 80); o.sfx(60, 'wallet', .8); hit(60, 96); beat(60, 7, 88, 66, 42); ch(60, 'Cm', 50); tune(61.4, 'muted', 80, LOW[:4]); o.sfx(61.6, 'blip', .8); riff(64, 'Fm', 84, 3.4); ch(64, 'Fm', 54); [(o.n('vibes', b, ms(q), .5, 70 + 3 * i), o.sfx(b, 'token', .7)) for i, (b, q) in enumerate(((63.6, 'C5 Eb5'), (64.4, 'F5 Ab5'), (65.2, 'Ab5 C6'), (66, 'C6 F6')))]; [o.n('kit.8', 66.4 + .125 * i, 38, .1, 34 + 6 * i) for i in range(8)]
+    o.n('trem', 67.4, ms('B3 D4 Ab4'), 1.6, 58); o.sfx(67.6, 'rise', .7); hit(69, 116); o.n('kit.8', 69, 38, .4, 108); o.n('timp', 69, m('G2'), 2, 96); stab(69, 'G', 104, .5); o.sfx(69, 'tick', 1.); o.n('bass', 69, m('G1') + 12, 1.2, 94)
+    o.n('clar', 70.4, m('G4'), .4, 64); o.n('clar', 70.9, m('B4'), .6, 66); snap(69, 3, 52); stab(71.6, 'Cm', 100, .4); hit(71.6, 108); o.n('bass', 71.6, m('C2') + 12, .9, 92); [o.n('piano', 72.6 + .16 * i, [p, p - 1], .3, 82 - 2 * i) for i, p in enumerate(ms('C6 B5 Bb5 A5 Ab5 G5 F#5 F5 E5 Eb5 D5 Db5 C5 B4 Bb4 A4 Ab4'))]; [(hit(b, 104), o.n('kit.8', b, 38, .3, 92), o.sfx(b, 'pulse', .8)) for b in (72.8, 73.5, 74.2)]; o.sfx(72.6, 'rev', .7)
+    stab(75.6, 'Ab', 98, .4); hit(75.6, 108); stab(76.4, 'G', 100, .5); hit(76.4, 108); o.n('bass', 75.6, m('Ab1') + 12, .6, 90); o.n('bass', 76.4, m('G1') + 12, 1.2, 92)
+    # 78 the last page: the show again, two bars, out of tune with itself · 80.6 the price
+    show(78, 'C', 2); tune(78, 'brass', 94, CALL[:4]); hit(78, 108, 92); o.n('kit.8', 80.6, 49, 3, 100); hit(80.6, 114); stab(80.6, 'Ab', 104, .6); o.n('timp', 80.6, m('Ab2'), 2, 92); o.sfx(80.6, 'tick', 1.); tune(81.8, 'clar', 64, [('C5', 0, .5), ('Eb5', .5, .5), ('D5', 1, 1.)]); fill(83, 66)
+    # 84 the question: the groove of NEXORA, in E flat, and the five notes with a new end
+    NEW = [('G4', 0, .5), ('Bb4', .5, .5), ('Eb5', 1, .5), ('G5', 1.5, 1.), ('F5', 2.5, .5), ('Eb5', 3, 1.)]; TWO = [('C5', 0, .5), ('Eb5', .5, .5), ('G5', 1, .5), ('Bb5', 1.5, 1.), ('G5', 2.5, .5), ('F5', 3, 1.)]
+    for i, c in enumerate(('Eb', 'Cm', 'Ab', 'Bb')): b = 84 + 4 * i; riff(b, c, 88); ch(b, c, 58); o.n('str', b, [p + 12 for p in ms(H[c][1])], 3.8, 48)
+    beat(84, 15, 98, 90, 50, ride=34); hit(84, 104, 86); stab(85.4, 'Eb', 92, .3); tune(84, 'vibes flute', 84, NEW); tune(88, 'vibes flute', 84, TWO); [o.sfx(b, 'swoosh', .7) for b in (87.4, 92.6)]; [o.n('marimba', 91.8 + .09 * i, p, .15, 50) for i, p in enumerate([x for x in ms('Eb5 F5 G5 Bb5 C6') for _ in range(4)])]; [o.sfx(94 + .16 * i, 'tick', .5) for i in range(9)]; tune(92, 'vibes', 78, NEW[:4]); [o.n('vibes', 94 + .1 * i, p, .2, 64 - 2 * i) for i, p in enumerate(ms('C6 Bb5 Ab5 G5 F5 Eb5 D5 C5 Bb4 Ab4 G4 F4 Eb4 D4'))]; o.n('glock', 95.8, ms('Bb5 Eb6 G6 Bb6'), 1.2, 60); o.sfx(95.8, 'chime', .8); tune(96, 'vibes flute tenor', 86, TWO); fill(99, 78)
+    # 100 the cover that was missing · 104.2 her last words
+    for i, c in enumerate(('Eb', 'Ab')): b = 100 + 4 * i; riff(b, c, 90 if i == 0 else 74); ch(b, c, 60 if i == 0 else 48); o.n('str', b, [p + 12 for p in ms(H[c][1])], 3.9, 58 - 12 * i)
+    beat(100, 8, 102, 94, 52, ride=36); hit(100, 110, 104); stab(100, 'Eb', 96); stab(101.4, 'Eb', 90, .25); stab(102.4, 'Eb', 92, .25); tune(100, 'vibes flute tenor', 90, NEW); o.voice(104.2, 'Happy hunting, detective.'); stab(107.5, 'Bb', 88, .25)
+    stab(108, 'Eb', 98, .5); hit(108, 112, 100); o.n('bass', 108, m('Eb2'), 3.4, 92); ch(108, 'Eb', 58, at=((0, 3.6),)); o.n('str', 108, ms('Eb4 G4 Bb4'), 3.6, 54); o.n('vibes', 108, ms('G5 Bb5 Eb6'), 3.4, 66); [o.n('harp', 108.1 + .1 * i, p, 2, 50) for i, p in enumerate(ms('Eb3 Bb3 Eb4 G4 Bb4 C5 F5 Bb5 Eb6'))]
+    def back(z):                                                                    # 0.5…33 of the show, backwards, in the four beats of the picture; the speed follows the eye (slow, fast, slow)
+        a, e = int(40 * .5 * SR), int(44 * .5 * SR); n = e - a; u = np.arange(n) / n; t = (33 + (.5 - 33) * u * u * (3 - 2 * u)) * .5 * SR; w = np.stack([np.interp(t, np.arange(len(z)), z[:, c]) for c in (0, 1)], 1); w = filt(w, 'high', 180); g = np.minimum(1, np.minimum(np.arange(n), np.arange(n)[::-1]) / (.03 * SR)); z[a:e] = z[a:e] * .4 + w * g[:, None] * .75; s = int(33.6 * .5 * SR); k = int(.45 * SR); z[s:s + k] *= np.linspace(1, .55, k)[:, None]; return z
+    o.post = back; o.mix(LV, room=1.1, wet=.20, fade=1.8)
 
 
 if __name__ == '__main__':

@@ -3029,18 +3029,18 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 |---|---|---|---|---|
 | 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List |
 | 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open |
-| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open |
-| 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect |
+| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First |
+| 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check |
 | 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect |
 | 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue |
 | 2 | He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect |
 | 2 | Low lights, slow bass, nothing to worry about. | Luz baixa, baixo lento e nada pra se preocupar. | abertura calma, antes de tudo dar errado | Eighteen Seconds, Clean Hands |
-| 3 | Happy hunting, detective. | Boa investigação, detetive. | despedida, no fim do filme | Eighteen Seconds |
+| 3 | Happy hunting, detective. | Boa investigação, detetive. | despedida, no fim do filme | Eighteen Seconds, Case Closed, Who Bought First |
 | 3 | Good to see you again, detective. | Que bom te ver de novo, detetive. | abertura, falando com quem assiste | Mandy Files |
 | 3 | Open one and follow the money. | Abra uma e siga o dinheiro. | convite para abrir um caso | — |
 | 3 | Follow the money. | Siga o dinheiro. | o rastro do dinheiro começa | The Boss |
 | 3 | Back already? | Já voltou? | alguém que volta: a pessoa, ou o culpado | The Repeat Offender |
-| 3 | Let's find something interesting. | Bora achar alguma coisa interessante. | antes de mexer nos arquivos | Mandy Files |
+| 3 | Let's find something interesting. | Bora achar alguma coisa interessante. | antes de mexer nos arquivos | Mandy Files, Mandy Picks, You Check |
 
 - A contagem veio do som dos próprios vídeos, comparado com cada gravação. As que o dono tirou da lista ("Only clean devs…", "Good news…", "He spread tokens…", "There you are.", "Scanning the dev's moves.") continuam no site como falas normais.
 - As outras gravações usadas nos filmes (`FILMS`, no mesmo arquivo) também nunca são apagadas.
@@ -3169,6 +3169,9 @@ Pedidos do dono: "O mapa pode cair" (menos carteiras, desde que melhores) e "Mos
   publicado no `main`** (é lá que a vigia roda); sem eles a página fica como antes, com os estilos.
 - Testes: `Bar` no `test_rotation.py`, `StillIn` no `test_watch.py`, `risk-intelligence/wallet-inside.test.cjs`. **Achado antigo:** com a `fisica_bolhas` desligada o build para, a não ser que a `computador_leve` também esteja.
 - **Vídeos (`out/next-week-videos/`):** o 7, `NEXORA-Working-On-It.mp4` (69 s: o que falta anunciar, "We are working on it", sem data), e o 8, `NEXORA-See-Who-Stays.mp4` (67 s: esta atualização, publicada em 26/12), e o 9, `NEXORA-The-Inverted-Pyramid.mp4` (56 s: por que o foco foi para o dev e os tokens e agora volta às smart wallets; recortes de revista com as cores do site, sem Natal).
+  - **Os dois sobre sinais (27/12; o dono: "Mandy escolhe um token, compra no altcoinist, dá o sinal para a comunidade, a comunidade entra e o token dispara"):** contada assim, a história promete alta e mostra como funciona um pump, e a nossa medição
+    de quem segue carteiras deu prejuízo. O dono aceitou as duas versões honestas ("Faz os 2 vídeos"): `NEXORA-Mandy-Picks-You-Check.mp4` (54 s: ela escolhe, manda a ficha inteira, com o lado bom e o ruim, e cada um confere; o que decola é a comunidade)
+    e `NEXORA-Who-Bought-First.mp4` (56 s: a mesma história do "sinal perfeito", contada de novo a partir de cinco minutos antes). **Regra: nenhum vídeo promete que um token sobe, nem diz o nome de um token como dica.**
 - [ ] Depois: repetir a medição toda semana (as carteiras escolhidas continuaram ganhando?) e procurar carteiras a partir dos devs limpos.
 
 ### OBJETIVO: o robô faz tudo o que o vídeo "Stopped at the Door" diz (27/12/2026; ainda não feito)

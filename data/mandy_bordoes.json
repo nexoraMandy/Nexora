@@ -103,7 +103,8 @@
     "The Repeat Offender",
     "The Coin in the Bread",
     "Case Still Open",
-    "One Pocket"
+    "One Pocket",
+    "Who Bought First"
    ],
    "som": {
     "en": [
@@ -146,7 +147,8 @@
    "vezes": [
     "Dev Wallet Map",
     "Scan Queue",
-    "The Suspect"
+    "The Suspect",
+    "Mandy Picks, You Check"
    ],
    "som": {
     "en": [
@@ -302,7 +304,8 @@
    ],
    "vezes": [
     "Eighteen Seconds",
-    "Case Closed"
+    "Case Closed",
+    "Who Bought First"
    ],
    "som": {
     "en": [
@@ -473,7 +476,8 @@
    "quando": "antes de mexer nos arquivos",
    "onde": [],
    "vezes": [
-    "Mandy Files"
+    "Mandy Files",
+    "Mandy Picks, You Check"
    ],
    "som": {
     "en": [
