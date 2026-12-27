@@ -14,6 +14,7 @@ const C = {
   gal: {dur: 6.2, steps: [{t: 0, f: open('w', '0x3944')}], cur: [[0, 660, 870], [1.5, 660, 870], [2.1, 930, 453], [2.9, 930, 453], [3.5, 660, 870], [6.2, 660, 870]]},   // 52
   price: {dur: 4.3, open: async X => { await token('$PRISM')(X); await tab('1')(X); await X.adv(2500); }, cur: [[0, 780, 262], ...PER.flatMap(([t, x, y]) => [[t - .08, x, y], [t, x, y, 1], [t + .22, x, y]])]},   // 72
   thes: {dur: 4.3, open: async X => { await token('$PRISM')(X); await tab('t')(X); await X.adv(2500); }, steps: [{t: 2, f: tab('r')}]},   // 80
+  flag: {dur: 2.4, open: async X => { await token('$OVRD')(X); }, steps: [{t: 0, f: tab('r')}]},   // 84
   // every pulse leaves on a note of the music: the trades and their order are the real ones, only the pauses between them are the ones of the song
   neu: {dur: 6.7, open: async X => { await X.js(() => { self.nxNuOpen(); }); await X.adv(2500); const L = [...new Set(notes().filter(n => n[0] >= 91 && n[0] < 104).map(n => n[0]))]; await X.js(L => { window.__L = L; __ev('NXNU.t0 = performance.now(); NXNU.ts = NXNU.ev.map((e, i) => i < __L.length ? (__L[i] - 91) * 500 : 9e5 + i); NXNU.tt = 1e6'); }, L); }},   // 91
   // the minute of 26/12/2026, 20:40 UTC, again: the clock of the page goes back to it, and the three buys of the same token arrive one by one, as the page shows what arrives. Beats inside: 144, 144.5, 146 leave · 146, 146.5, 148 arrive

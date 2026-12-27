@@ -3302,6 +3302,8 @@ Pedido do dono: "faça um vídeo mostrando essas mudanças, comece com uma músi
 - **O antes e o agora são de verdade:** `site.js` abre a página do commit `1243f075` e a de hoje com as mesmas respostas da produção (`capture.js`), no mesmo segundo. Serve para qualquer outro antes e depois.
 - Captura do site: usar `page.screenshot`; pelo CDP direto a página perde a escala da tela e os canvas saem desenhados duas vezes. Cada tela só leva em `cur` caminhos do ponteiro que não passem por cima do que não deve abrir dica.
 - A cena da rádio com a Mandy dançando saiu a pedido do dono: não pôr de volta neste vídeo.
+- **A red flag do filme é o $OVRD** (o projeto sumiu; o dono pediu uma mais séria que a do $PRISM). Conferir o X e o site dele de novo antes de usar em outro vídeo; nunca dizer que o dev vendeu.
+- [ ] **Texto a corrigir no site:** quando o vigia vê o próprio dev vender ($BENI, 26/12), o motivo sai "uma carteira lateral do dev vendeu". O mapa do dev mostra certo.
 - **O fim mostra o que vem:** neurônios que não dormem e o aviso chegando no Telegram (o dono: "mostre que futuramente o neurônio funcionará ao vivo e enviará sinais para o Telegram"). A tela diz que ainda não existe. [ ] **Falta fazer de verdade:** o aviso no Telegram. Antes de prometer resultado, valem as medições: seguir as compras das carteiras deu prejuízo.
 
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
