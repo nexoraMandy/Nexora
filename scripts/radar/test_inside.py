@@ -88,6 +88,12 @@ class Inside(unittest.TestCase):
         self.assertEqual(set(got), {SIDE, KID})                # BOT got a commission; nobody of the group signed 0x2
         self.assertEqual(got[SIDE]['from'], DEV)
 
+    def test_services_and_their_customers_leave(self):
+        m = {DEV: {'via': 'seed', 'hop': 0}, SAFE: {'via': 'usdg', 'from': DEV, 'hop': 1}, KID: {'via': 'usdg', 'from': SAFE, 'hop': 2}, SEEN: {'via': 'token', 'from': KID, 'hop': 3},
+             SIDE: {'via': 'weth', 'from': DEV, 'hop': 1}, BABY: {'via': 'usdg', 'from': SIDE, 'hop': 2}, BOT: {'via': 'token', 'from': SIDE, 'hop': 2}}
+        with mock.patch.object(deep_dev, '_nonces', lambda a: {x: 5329 if x == SAFE else 3 for x in a}):
+            self.assertEqual(set(deep_dev.pruned(m)), {DEV, SIDE, BOT})      # one hop of WETH / USDG, and no service
+
 
 if __name__ == '__main__':
     unittest.main()

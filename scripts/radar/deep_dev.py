@@ -307,10 +307,11 @@ def fund_queries(members, start, head, read_to):
 
 
 def erc20_funding(members, start, head, infra, read_to=None):
-    """WETH / USDG the members sent to other wallets over the token's life (one hop). read_to: wallet -> last block already
-    read by an earlier check (what was found then is already in members)."""
+    """WETH / USDG the members sent to other wallets over the token's life (one hop: a wallet found this way is not followed, also not by the
+    next check). read_to: wallet -> last block already read by an earlier check (what was found then is already in members). A service (many
+    transactions) is not a wallet of the dev: $MORPH, 27/12/2026, paid one in USDG and 46 of its customers came along."""
     found = {}
-    todo = fund_queries(members, start, head, read_to or {})
+    todo = fund_queries([a for a in members if members[a]['via'] not in ('weth', 'usdg')], start, head, read_to or {})
     for asset in (token_gate.WETH, token_gate.USDG):
         for group, lo, span in todo:
             padded = [rpc.pad(a) for a in group]
@@ -324,7 +325,24 @@ def erc20_funding(members, start, head, infra, read_to=None):
                 found.setdefault(t, {'via': 'weth' if asset == token_gate.WETH else 'usdg', 'from': f,
                                      'hop': members[f]['hop'] + 1, 'tx': lg['transactionHash'], 'block': int(lg['blockNumber'], 16)})
     kinds = _kinds(found)
-    return {t: info for t, info in found.items() if kinds.get(t) == 'eoa'}
+    eoas = [t for t in found if kinds.get(t) == 'eoa']
+    nonces = _nonces(eoas) if eoas else {}
+    return {t: found[t] for t in eoas if nonces[t] < SERVICE_NONCE}
+
+
+def pruned(members):
+    """The group an earlier check kept, without what the rule above leaves out: services paid in WETH / USDG and whoever they paid."""
+    one = {a for a, m in members.items() if m['via'] in ('weth', 'usdg')}
+    if not one:
+        return dict(members)
+    nonces = _nonces(one)
+    out = {a: m for a, m in members.items() if a not in one or nonces[a] < SERVICE_NONCE and m.get('from') not in one}
+    while True:                                                # and who came in through a wallet that is out
+        gone = [a for a, m in out.items() if m['via'] != 'seed' and m.get('from') in members and m.get('from') not in out]
+        if not gone:
+            return out
+        for a in gone:
+            out.pop(a)
 
 
 def token_logs(token, start, head):
@@ -405,7 +423,7 @@ def check(token, entry, head, prev=None):
     try:
         signed, read_in = {}, (prev or {}).get('in')           # in: 1 = the money inside contracts was read too
         if prev and prev.get('status') in ('CLEAN', 'TOO_WIDE'):
-            members = prev['members']
+            members = pruned(prev['members'])
             lo_hi, services = prev['window'], prev.get('services', [])
             rows = []
         else:

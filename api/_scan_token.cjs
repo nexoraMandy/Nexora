@@ -607,8 +607,9 @@ async function erc20Funding(dp, start, head, infra, deadline, save = () => {}) {
     f.i++;
     save();
   }
-  const k = await kinds(Object.keys(f.found));
-  for (const [t, info] of Object.entries(f.found)) if (k[t] === 'eoa' && !(t in dp.members)) dp.members[t] = info;
+  const k = await kinds(Object.keys(f.found)), eoas = Object.keys(f.found).filter(t => k[t] === 'eoa' && !(t in dp.members));
+  const n = eoas.length ? await nonces(eoas) : {};
+  for (const t of eoas) if ((n[t] || 0) < D.SERVICE_NONCE) dp.members[t] = f.found[t];      // a service it paid is not a wallet of the dev
   return true;
 }
 

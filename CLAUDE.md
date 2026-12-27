@@ -2531,6 +2531,9 @@ Pedido do dono: "cuidado com carteiras fraudulentas, wallets novas feitas para r
   também não: em transação que troca token só conta carteira que estava nova e zerada; nas outras, migalha perto do que ela já tinha é taxa (o $UPOCH pagou 0,001 ETH a um cofre com 24,5). Vale para o que o grupo do dev manda, para quem pagou o dev e para quem foi pago junto com ele.
 - **`bought_for` (`deep_dev.py`):** carteira que recebeu o token do pool numa transação assinada pelo grupo do dev também é do grupo.
 - Token que já estava limpo é lido de novo uma vez (`in: 1` na análise); se os servidores que guardam o estado antigo não respondem, vale o que já se sabia e ele tenta na próxima. Eles contam pedidos, não perguntas: 100 por pedido (Nodeflare) e 50 (Pocket).
+- **Corrigido junto (vinha da Fase AD):** a cada releitura o grupo do dev crescia mais um passo pelo WETH/USDG, e serviço pago assim não era reconhecido. Numa releitura o $MORPH ia de 6 para 52 carteiras, 46 delas clientes de um serviço. Agora é um passo só, serviço fica fora e quem
+  entrou por esse caminho sai (`pruned`).
+- **Rodada de 27/12 nos 44 tokens da lista (36 da Robinhood, 8 da Base):** nenhum reprovou; $OLWEN, $SIGIL e $TGRD ganharam carteiras laterais novas, que não venderam.
 - **Limites:** dinheiro que vem de ponte ou corretora continua sem dono; repasse por endereço comprimido nos dados não é visto; quem paga mais de 10 carteiras fora do grupo conta como serviço.
 - Testes: `python3 -m unittest scripts/radar/test_inside.py` e `risk-intelligence/scan-sends.test.cjs`. Diagnóstico: `python3 scripts/radar/inside_pay.py robinhood 0xCARTEIRA BLOCO BLOCO`.
 

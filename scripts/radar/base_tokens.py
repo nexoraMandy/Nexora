@@ -294,7 +294,7 @@ def deep_check(token, entry, head, prev=None):
     t0, read_in = time.time(), (prev or {}).get('in')          # in: 1 = the money inside contracts was read too
     try:
         if prev and prev.get('status') in ('CLEAN', 'TOO_WIDE'):
-            members, lo_hi, services = prev['members'], prev['window'], prev.get('services', [])
+            members, lo_hi, services = deep_dev.pruned(prev['members']), prev['window'], prev.get('services', [])
             if not read_in and prev['status'] == 'CLEAN' and lo_hi[0] >= clock()['oldest']:      # read before the money inside contracts was
                 try:
                     more, services = base_cluster(seeds, mint['signer'], *lo_hi, mint['block'], infra)
