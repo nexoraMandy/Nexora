@@ -235,7 +235,7 @@ function nxLkOver10(c, n, x, y, R, al, v, k, rest, lg) {
   if (NXLK.gx && n.id === ut.id && !dt(v) && al > .02) {
     // the one in the middle: a wallet with its place inside, a token with its picture; the name under it, bigger than the others
     const f = nxLkF() * 1.3, yy = y + R + (w ? R * .16 : R * .42) + f * .78, o = n.cv, hc = "rgba(3,5,16,.88)";
-    if (w) { nxCvSay(c, String(n.d.rank), 1, 500, R * .92, 0, "#fff", "rgba(3,5,16,.55)", R * .1, x, y + R * .05, .5, al, rest); nxCvSay(c, n.d.s.toFixed(1), 2, 400, f * .78, .06, "#ffd6a6", hc, 3, x, yy + f * 1.04, .5, al, rest); }
+    if (w) { nxCvSay(c, n.d.off ? "OBS" : String(n.d.rank), 1, 500, R * (n.d.off ? .56 : .92), 0, "#fff", "rgba(3,5,16,.55)", R * .1, x, y + R * .05, .5, al, rest); nxCvSay(c, n.d.s.toFixed(1), 2, 400, f * .78, .06, "#ffd6a6", hc, 3, x, yy + f * 1.04, .5, al, rest); }
     nxCvSay(c, o.t1, 1, 500, f, .05, !w && o.st !== NXCVK.tok ? o.st.tx : "#fff", hc, 3.4, x, yy, .5, al, rest);
   }
   if (!w && NXLK.lg && !lg && R > 7) nxCvSay(c, nxLgIni(n.d), 1, 500, R * .82, .02, "#cfe0ff", "", 0, x, y + R * .04, .5, al * .95 * (1 - (n.ct || 0)), rest);

@@ -4,7 +4,7 @@
 // and further out the other wallets of the map that are in them. Only real trades: every line is one the site already has (the e lists of ae and se).
 // What several share comes first, in gold, with how many. A click opens it, like any bubble. nxLkGal (map_look.js) gives the room.
 const NXWB = {F: [], E: [], of: new Map()};
-const nxWbCut = n => n.k === "t" ? String(n.d.sym) : (NXCV.gw || 631) < 520 ? "#" + n.d.rank : n.d.a;
+const nxWbCut = n => n.k === "t" ? String(n.d.sym) : (NXCV.gw || 631) < 520 ? n.d.off ? "OBS" : "#" + n.d.rank : n.d.a;
 // B = the ring that is there (nodes). Says who goes further out: [{n, co, up: [indexes in B], w, f}]
 function nxWbPick(C, B, W, H) {
   const b = NXWB; for (const n of b.F) { n.far = 0; if (n !== C && !B.includes(n)) n.to = 0; }

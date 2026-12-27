@@ -89,6 +89,31 @@ function cleanWallets(d) {
     refused: list(d.refused, 20).map(x => ({a: x.a, s: num(x.s), why: code(x.why)})), weak: list(d.weak, 30).map(x => ({a: x.a, s: num(x.s), why: code(x.why)}))};
 }
 
+// The life of the map's wallets (scripts/radar/wallet_life.py): cash, tokens, last signature, who is off the map and why, and where the
+// money of the emptied ones went. Only well-formed fields go to the page.
+const LIFE = new Set(['on', 'side', 'zero', 'idle', 'box', 'copy']), END = new Set(['wallet', 'bridge', 'contract', 'in']), WHAT = new Set(['wallet', 'contract', 'service']);
+function cleanLife(d) {
+  if (!d || d.version !== 1 || !num(d.at) || !d.w || typeof d.w !== 'object') return null;
+  const step = g => g && ADDR.test(g.a) && num(g.u) !== null && END.has(g.k) ? {a: g.a, u: g.u, k: g.k, at: num(g.at), ch: g.ch === 'base' ? 'base' : 'robinhood',
+    ...(typeof g.tx === 'string' && TX.test(g.tx) ? {tx: g.tx} : {}), ...(WHAT.has(g.x) ? {x: g.x} : {}), ...(num(g.n) !== null ? {n: g.n} : {}), ...(num(g.c) !== null ? {c: g.c} : {}), ...(g.new === 1 ? {new: 1} : {}), ...(num(g.m) > 1 ? {m: g.m} : {})} : null;
+  const w = {}, count = {on: 0, side: 0, zero: 0, idle: 0, box: 0, copy: 0};
+  for (const [a, r] of Object.entries(d.w).slice(0, 250)) {
+    if (!ADDR.test(a) || !r || !LIFE.has(r.k)) continue;
+    count[r.k]++;
+    const go = (Array.isArray(r.go) ? r.go : []).map(step).filter(Boolean).slice(0, 6);
+    w[a] = {k: r.k, c: num(r.c), h: num(r.h), la: num(r.la), at: num(r.at), ...(r.lx === 1 ? {lx: 1} : {}), ...(ADDR.test(r.box) ? {box: r.box} : {}), ...(ADDR.test(r.cp) ? {cp: r.cp} : {}), ...(ADDR.test(r.side) ? {side: r.side} : {}), ...(go.length ? {go} : {})};
+  }
+  const moves = (Array.isArray(d.moves) ? d.moves : []).map(m => { const s = step(m); return s && s.at && ADDR.test(m.from) ? {...s, from: m.from} : null; }).filter(Boolean).slice(0, 30);
+  // the ones kept in sight for good: shown only while they are off the map
+  const eyes = {};
+  for (const [a, e] of Object.entries(d.eyes || {}).slice(0, 20)) {
+    if (!w[a] || w[a].k === 'on' || !e || !Array.isArray(e.w) || !Array.isArray(e.log)) continue;
+    eyes[a] = {n: e.w.filter(x => x && ADDR.test(x.a)).length, c: e.w.reduce((s, x) => s + (num(x && x.c) || 0), 0),
+      log: e.log.map(m => { const s = step(m); return s && s.at && ADDR.test(m.from) ? {...s, from: m.from} : null; }).filter(Boolean).slice(0, 12)};
+  }
+  return {version: 1, at: d.at, eth: num(d.eth), count, w, moves, eyes, stale: Date.now() - d.at * 1000 > 30 * 60e3};
+}
+
 // A dev map of the live list, as the page draws it (same file format as assets/dv-<hash>/<token>.json).
 function cleanMap(m, token) {
   if (!m || m.token !== token || !ADDR.test(m.dev || '') || !Array.isArray(m.events) || !Array.isArray(m.side) || !m.nodes) return null;
@@ -172,11 +197,12 @@ module.exports = async (req, res) => {
     }
   }
   try {
-    const [data, top, base, wallets] = await Promise.all([read(), readState('top10.json').then(cleanTop).catch(() => null), readState('base.json').then(cleanTop).catch(() => null),
-      readState('wallets.json').then(cleanWallets).catch(() => null)]);
+    const [data, top, base, wallets, life] = await Promise.all([read(), readState('top10.json').then(cleanTop).catch(() => null), readState('base.json').then(cleanTop).catch(() => null),
+      readState('wallets.json').then(cleanWallets).catch(() => null), readState('life.json').then(cleanLife).catch(() => null)]);
     if (top) data.top = top; else delete data.top;
     if (base) data.base = base; else delete data.base;
     if (wallets) data.wallets = wallets; else delete data.wallets;
+    if (life) data.life = life; else delete data.life;
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
     res.setHeader('Vercel-CDN-Cache-Control', Object.keys(q).length ? 'no-store' : 'public, s-maxage=20, stale-while-revalidate=20');
     return res.status(200).json(data);
@@ -188,4 +214,5 @@ module.exports = async (req, res) => {
 
 module.exports.cleanTop = cleanTop;
 module.exports.cleanWallets = cleanWallets;
+module.exports.cleanLife = cleanLife;
 module.exports.clean = clean;

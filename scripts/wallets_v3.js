@@ -708,7 +708,18 @@ function nxV3ApplyWallets() {
     n++;
   }
   if (n) {
-    ee.sort((a, b) => b.s - a.s).forEach((w, i) => { w.rank = i + 1; });
+    ee.sort(typeof nxLvCmp === "function" ? nxLvCmp : (a, b) => b.s - a.s).forEach((w, i) => { w.rank = i + 1; });
+    nxV3Reorder();
+  }
+  const sig = d.at + ":" + nxV3Rot.done.size;
+  if (sig === nxV3Rot.sig) return;
+  nxV3Rot.sig = sig;
+  document.querySelectorAll("[data-nx-v3-rot]").forEach(el => { el.innerHTML = nxV3RotBoard(); });
+}
+// the wallets that are on the map now (wallet_live.js takes the emptied, the stopped and the coordinated ones off it)
+function nxV3In(net) { return ee.filter(w => !w.off && (!net || w.net === net)); }
+// the order of the wallets changed: names, places, tables and maps say the new one
+function nxV3Reorder() {
     for (const w of ee) {                                         // names and places on the bubbles
       const b = je[w.id], label = nxV3WalletLabel(w);
       if (!b) continue;
@@ -719,11 +730,6 @@ function nxV3ApplyWallets() {
     }
     if (typeof nxTMdata === "function") nxTMdata.d = null;
     setTimeout(() => { R(); nxV3Sections(); if (ut.view !== "wallet") X("#side").innerHTML = q(); typeof nxLbGo === "function" && nxLbGo(); }, 0);
-  }
-  const sig = d.at + ":" + nxV3Rot.done.size;
-  if (sig === nxV3Rot.sig) return;
-  nxV3Rot.sig = sig;
-  document.querySelectorAll("[data-nx-v3-rot]").forEach(el => { el.innerHTML = nxV3RotBoard(); });
 }
 function nxV3Swap(w, x) {
   const i = x.in, short = i.a.slice(0, 6) + "..." + i.a.slice(-4), by = nxV3WalletOf.by;
@@ -750,7 +756,12 @@ function nxV3Swap(w, x) {
 const nxV3RotWhy = {
   FAILED_REVIEW: ["the new reading no longer reaches what the map asks", "a leitura nova não alcança mais o que o mapa pede"],
   SHARED_FUNDER: ["its first money came from the same wallet as another one of the map", "o primeiro dinheiro dela veio da mesma carteira que outra do mapa"],
-  IDLE: ["it signed nothing in 7 days", "não assinou nada em 7 dias"],
+  SIDE_WALLET: ["side wallet of who launched the tokens", "carteira lateral de quem lançou os tokens"],
+  EMPTIED: ["emptied two weeks ago", "zerou há duas semanas"],
+  SHARED_BOX: ["it trades with the money of a shared contract", "opera com o dinheiro de um contrato compartilhado"],
+  COPIES_ANOTHER: ["it moves with another wallet of the map", "anda junto com outra carteira do mapa"],
+  SAME_HAND: ["its first money came from a wallet of the map", "o primeiro dinheiro dela veio de uma carteira do mapa"],
+  IDLE: ["it signed nothing for days", "não assina nada há dias"],
   NO_TOKENS: ["no token in the filter now", "sem token no filtro agora"],
   SYNCHRONIZED_ENTRIES: ["it buys in the same instant as other wallets", "compra no mesmo instante que outras carteiras"],
   COORDINATED_GROUP: ["it belongs to a coordinated group", "faz parte de um grupo coordenado"],
@@ -794,7 +805,7 @@ function nxV3RotBoard() {
 }
 
 function nxV3WalletLabel(wallet) {
-  return `#${wallet.rank} · ${wallet.s.toFixed(1)}`;
+  return (wallet.off ? nxV3T("OBS", "OBS") : "#" + wallet.rank) + " · " + wallet.s.toFixed(1);
 }
 
 function nxV3WalletSummary(wallet) {
@@ -844,8 +855,10 @@ function nxV3Hint() {
 function nxV3Sidebar() {
   if (ut.view === "wallet") {
     const w = ae[ut.id];
+    if (typeof nxWcSide === "function") return nxWcSide(w);
     return `<h3>${nxV3T("WALLET UNDER WATCH", "CARTEIRA VIGIADA")}</h3>
-      ${st("NEXORA SCORE", w.s.toFixed(1) + " · #" + w.rank, 1)}
+      ${typeof nxLvNote === "function" ? nxLvNote(w) : ""}
+      ${st("NEXORA SCORE", w.s.toFixed(1) + (w.off ? "" : " · #" + w.rank), 1)}
       ${st(nxV3T("NETWORK", "REDE"), nxResearchWalletTag(w) + (w.xb ? ` <span class="nx-history-tag" data-network="base">+ Base</span>` : ""))}
       ${w.ein && w.ein.length ? `<div class="kv nx-v3-mom"><b>${nxV3T("EARLY IN (BASE TOKENS THAT ROSE THE MOST)", "ENTROU CEDO (TOKENS DA BASE QUE MAIS SUBIRAM)")}</b><span>${w.ein.map(x => `<span class="nx-v3-ein">${_(x)}</span>`).join(" ")}</span></div>` : ""}
       ${st(nxV3T("TOKENS TRADED · 30D", "TOKENS NEGOCIADOS · 30D"), w.npos)}
@@ -888,8 +901,9 @@ function nxV3Sidebar() {
   }
   const radar = nxV3RadarList(100).length;
   return `<h3>${nxV3T("NEXORA RADAR", "RADAR NEXORA")}</h3>
-    ${st(nxV3T("WALLETS ON THE MAP", "CARTEIRAS NO MAPA"), ee.length, 1)}
-    ${nxV3.base ? st(nxV3T("ROBINHOOD · BASE", "ROBINHOOD · BASE"), `${ee.length - nxV3.base.kept} · ${nxV3.base.kept}`) : ""}
+    ${st(nxV3T("WALLETS ON THE MAP", "CARTEIRAS NO MAPA"), nxV3In().length, 1)}
+    ${ee.some(w => w.off) ? st(nxV3T("UNDER OBSERVATION", "EM OBSERVAÇÃO"), ee.filter(w => w.off).length) : ""}
+    ${nxV3.base ? st(nxV3T("ROBINHOOD · BASE", "ROBINHOOD · BASE"), `${nxV3In().length - nxV3In("base").length} · ${nxV3In("base").length}`) : ""}
     ${st(nxV3T("WALLETS CHECKED", "CARTEIRAS ANALISADAS"), nxV3Num(nxV3.universe + (nxV3.base ? nxV3.base.checked : 0)))}
     ${st(nxV3T("TAKEN OUT", "RETIRADAS"), nxV3Num(nxV3.rejected))}
     ${st(nxV3T("TOKENS ON THE MAP", "TOKENS NO MAPA"), te.length + (nxV3.base && nxV3.base.tokens ? ` <small>(${nxV3.base.tokens} Base)</small>` : ""))}
@@ -1143,7 +1157,7 @@ function nxV3Sections() {
   const sections = X("#secs");
   if (ut.view === "wallet") {
     const w = ae[ut.id];
-    sections.innerHTML = it(nxV3T("TRADES · LAST 30 DAYS", "OPERAÇÕES · ÚLTIMOS 30 DIAS"),
+    sections.innerHTML = (typeof nxWcSection === "function" ? nxWcSection(w) : "") + it(nxV3T("TRADES · LAST 30 DAYS", "OPERAÇÕES · ÚLTIMOS 30 DIAS"),
       `<p class="note"><a href="${w.explorer}" target="_blank" rel="noopener noreferrer">${w.full} ↗</a> · ${w.npos} ${nxV3T("tokens", "tokens")}</p>` +
       nxV3PositionsTable(w)) + it(nxV3T("LIVE · WHAT THIS WALLET IS DOING", "AO VIVO · O QUE ESSA CARTEIRA ESTÁ FAZENDO"),
       `<div data-nx-v3-feed="${_(w.full)}">${nxV3Feed(w.full)}</div>`);
@@ -1191,16 +1205,17 @@ function nxV3Sections() {
     return;
   }
   const wi = typeof nxWiTag === "function", wf = wi && nxWiF();
-  const body = (wf ? nxWiList(wf) : ee).map(w => `<tr data-open="w:${w.id}" data-hl="${w.id}" data-nav tabindex="0">
+  const body = (wf ? nxWiList(wf) : nxV3In()).map(w => `<tr data-open="w:${w.id}" data-hl="${w.id}" data-nav tabindex="0">
     <td>#${w.rank} · ${w.a}</td><td class="n">${w.closed}</td><td class="n">${nxV3Pct(w.wr)}</td><td class="n">${nxV3Pnl(w.rpnl)}</td>
     ${wi ? `<td>${nxWiTag(w, 1)}</td>` : ""}<td>${nxV3Ago(w.lastAt)}</td><td class="n">${w.s.toFixed(1)}</td></tr>`).join("");
   sections.innerHTML = it(nxV3T("WALLETS UNDER WATCH", "CARTEIRAS VIGIADAS"),
-    `<p class="note">${nxV3T(`${ee.length} of ${nxV3Num(nxV3.universe + (nxV3.base ? nxV3.base.checked : 0))} wallets checked over 30 days. Bots, contracts, coordinated groups and losing wallets were taken out.`,
-      `${ee.length} de ${nxV3Num(nxV3.universe + (nxV3.base ? nxV3.base.checked : 0))} carteiras analisadas em 30 dias. Robôs, contratos, grupos coordenados e carteiras no prejuízo ficaram de fora.`)}</p>` +
+    `<p class="note">${nxV3T(`${nxV3In().length} of ${nxV3Num(nxV3.universe + (nxV3.base ? nxV3.base.checked : 0))} wallets checked over 30 days. Bots, contracts, coordinated groups and losing wallets were taken out.`,
+      `${nxV3In().length} de ${nxV3Num(nxV3.universe + (nxV3.base ? nxV3.base.checked : 0))} carteiras analisadas em 30 dias. Robôs, contratos, grupos coordenados e carteiras no prejuízo ficaram de fora.`)}</p>` +
     ot([[nxV3T("WALLET", "CARTEIRA")], [nxV3T("CLOSED", "FECHADAS"), "n"], [nxV3T("IN PROFIT", "NO LUCRO"), "n"], [nxV3T("REALIZED", "REALIZADO"), "n"],
       ...(wi ? [[nxV3T("USUALLY STAYS", "COSTUMA FICAR")]] : []), [nxV3T("LAST TRADE", "ÚLTIMA OPERAÇÃO")], ["NEXORA SCORE", "n"]], body));
   const rot = nxV3.rot ? it(nxV3T("ROTATION OF THE WALLETS", "ROTAÇÃO DAS CARTEIRAS"), `<div data-nx-v3-rot>${nxV3RotBoard()}</div>`, "rot") : "";
-  sections.innerHTML = radar.replace('class="sec in half r"', 'class="sec in"') + feed + rot + sections.innerHTML;
+  const lv = typeof nxLvSection === "function" ? nxLvSection() : "";
+  sections.innerHTML = radar.replace('class="sec in half r"', 'class="sec in"') + feed + rot + sections.innerHTML + lv;
   nxV3Tags();
   nxV3Poll();
   nxV3Paint();
@@ -1301,6 +1316,7 @@ async function nxV3Poll() {
     nxV3Act.attempted = true; nxV3Act.pending = false;
     nxV3ApplyTop();
     nxV3ApplyWallets();
+    typeof nxLvSync === "function" && nxLvSync();
     typeof nxWiSync === "function" && nxWiSync();
     nxV3RenderFeed();
     nxV3OnMarket();

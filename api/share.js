@@ -9,7 +9,7 @@ module.exports = async (req, res) => {
   const q = req.query || {}, k = String(q.k), a = String(q.a || '').toLowerCase(), good = /^[tw]$/.test(k) && ADDR.test(a);
   const d = good ? await info(k, a).catch(() => null) : null;
   const to = good ? '/#/' + k + '/' + a : '/', hour = new Date().toISOString().slice(0, 13).replace(/\D/g, '');
-  const title = !d ? 'NEXORA — AI Wallet Intelligence' : k === 't' ? `${d.name} on NEXORA` : `Wallet ${d.name} · No. ${d.rank} on NEXORA`;
+  const title = !d ? 'NEXORA — AI Wallet Intelligence' : k === 't' ? `${d.name} on NEXORA` : d.rank == null ? `Wallet ${d.name} · under observation on NEXORA` : `Wallet ${d.name} · No. ${d.rank} on NEXORA`;
   const text = !d ? 'Smart wallets, tokens and the conviction between them.' : k === 't'
     ? `${d.state.charAt(0) + d.state.slice(1).toLowerCase()}${d.fdv ? ` · value ${usd(d.fdv)}` : ''}. The wallets that bought it, what the dev did and its price since launch. Observation, not a recommendation.`
     : `NEXORA Score ${d.score.toFixed(1)}. What it traded in the last 30 days, straight from the chain. Observation, not a recommendation.`;

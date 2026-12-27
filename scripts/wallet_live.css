@@ -1,0 +1,58 @@
+/* the life of the wallets (wallet_live.js) */
+.nx-lv-at { white-space: nowrap; color: #8fa0cf; }
+.nx-lv { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 14px; }
+.nx-lv-c { min-width: 0; padding: 16px 18px; border: 1px solid rgba(120, 150, 255, .16); border-radius: 14px; background: linear-gradient(180deg, rgba(16, 26, 62, .62), rgba(9, 15, 38, .5)); }
+.nx-lv-c.side, .nx-lv-c.zero, .nx-lv-c.move { grid-column: 1 / -1; }
+.nx-lv-c.side { border-color: rgba(255, 110, 100, .42); background: linear-gradient(180deg, rgba(70, 18, 34, .5), rgba(12, 12, 34, .55)); } .nx-lv-s a { color: #ffb9b2; }
+.nx-lv-c.move { margin-top: 16px; }
+.nx-lv-c h4 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 12px; font: 600 15px/1.2 var(--f1); letter-spacing: .1em; color: #eef2ff; }
+.nx-lv-c h4 em { font: 600 26px/1 var(--f1); font-style: normal; letter-spacing: 0; color: #ffc46b; }
+.nx-lv-c:is(.box, .side) h4 em { color: #ff8f86; } .nx-lv-c.copy h4 em { color: #9fc0ff; }
+.nx-lv-c h4 small { flex: 1 1 100%; font: 400 11.5px/1.45 var(--f2); letter-spacing: 0; color: #9fb0dd; }
+.nx-lv-r { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 6px 16px; align-items: start; padding: 12px 0; border-top: 1px solid rgba(120, 150, 255, .12); }
+.nx-lv-r .nx-lv-s { grid-column: 1; }
+.nx-lv-r .nx-lv-go, .nx-lv-r .nx-lv-same { grid-column: 2; }
+.nx-lv-r .nx-lv-go { grid-row: 1 / span 2; }
+.nx-lv-s { font: 400 11px/1.45 var(--f2); color: #9fb0dd; }
+.nx-lv-s button, .nx-lv-off button { padding: 0; border: 0; background: none; color: #cfe0ff; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.nx-lv-w { display: inline-flex; align-items: baseline; gap: 8px; padding: 5px 0; border: 0; background: none; color: #eef2ff; cursor: pointer; text-align: left; }
+.nx-lv-w b { font: 500 13px var(--f2); } .nx-lv-w i { font: 600 14px var(--f1); font-style: normal; color: #9fc0ff; }
+.nx-lv-w:hover b, .nx-lv-w:focus-visible b { color: #ffd6a6; }
+.nx-lv-g { display: grid; gap: 10px; } .nx-lv-g > div { display: grid; }
+.nx-lv-b + .nx-lv-b { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(120, 150, 255, .12); }
+.nx-lv-b p { margin: 0 0 4px; font: 400 11.5px/1.45 var(--f2); color: #cfd9f8; } .nx-lv-b a { color: #ffb9b2; }
+.nx-lv-ws { display: grid; grid-template-columns: repeat(auto-fill, minmax(158px, 1fr)); gap: 0 12px; }
+
+/* the way the money took */
+.nx-lv-go { display: flex; flex-wrap: wrap; gap: 10px 0; margin: 0; padding: 0; list-style: none; }
+.nx-lv-go li { display: flex; align-items: center; min-width: 0; }
+.nx-lv-go a { color: inherit; text-decoration: none; }
+.nx-lv-go .u { position: relative; display: grid; justify-items: center; min-width: 92px; padding: 0 16px 0 10px; font: 600 14px/1.15 var(--f1); letter-spacing: .02em; color: #ffd6a6; }
+.nx-lv-go .u::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -5px; height: 1px; background: linear-gradient(90deg, rgba(255, 196, 107, .15), #ffc46b); }
+.nx-lv-go .u::before { content: ""; position: absolute; right: 5px; bottom: -8px; width: 6px; height: 6px; border: solid #ffc46b; border-width: 1px 1px 0 0; transform: rotate(45deg); }
+.nx-lv-go .u i { font: 400 10px var(--f2); font-style: normal; letter-spacing: 0; color: #9fb0dd; }
+.nx-lv-go .a { display: grid; gap: 1px; min-width: 0; padding: 7px 12px; border: 1px solid rgba(143, 163, 255, .24); border-radius: 10px; background: rgba(10, 17, 44, .8); }
+.nx-lv-go .a b { font: 500 12px var(--f2); color: #eef2ff; white-space: nowrap; } .nx-lv-go .a small { font: 400 10.5px/1.35 var(--f2); color: #9fb0dd; }
+.nx-lv-go .ok .a { border-color: rgba(93, 255, 168, .5); } .nx-lv-go .ok .a small { color: #7ff0b4; }
+.nx-lv-go .out .a { border-style: dashed; }
+.nx-lv-go a:is(:hover, :focus-visible) b, .nx-lv-go .u:is(:hover, :focus-visible) { color: #fff; }
+.nx-lv-same { margin: 4px 0 0; font: 400 11px/1.45 var(--f2); color: #ffd6a6; }
+
+/* kept in sight for good */
+.nx-lv-eye { grid-column: 2; padding: 9px 12px; border-left: 2px solid #8fa8ff; border-radius: 2px 10px 10px 2px; background: rgba(90, 120, 255, .09); }
+.nx-lv-eye p { margin: 0; font: 400 11.5px/1.5 var(--f2); color: #cfd9f8; } .nx-lv-eye p b { display: inline-flex; align-items: center; gap: 6px; margin-right: 6px; font: 600 13px/1 var(--f1); letter-spacing: .1em; color: #b9c9ff; }
+.nx-lv-eye svg { fill: none; stroke: currentColor; stroke-width: 1.8; }
+.nx-lv-em { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 9px; } .nx-lv-em > span { display: grid; min-width: 118px; font: 500 12px/1.35 var(--f2); color: #eef2ff; } .nx-lv-em i { font: 400 10.5px var(--f2); font-style: normal; color: #9fb0dd; }
+
+/* the wallet's own page */
+.nx-lv-off { margin: 0 0 14px; padding: 12px 14px; border: 1px solid rgba(255, 196, 107, .42); border-radius: 12px; background: rgba(255, 180, 80, .07); }
+.nx-lv-off:is(.box, .side) { border-color: rgba(255, 128, 118, .5); background: rgba(255, 90, 80, .07); }
+.nx-lv-off > b { display: block; font: 600 14px/1.25 var(--f1); letter-spacing: .1em; color: #ffd6a6; } .nx-lv-off:is(.box, .side) > b { color: #ffb0a8; }
+.nx-lv-off > p { margin: 5px 0 0; font: 400 11.5px/1.5 var(--f2); color: #cfd9f8; }
+.nx-lv-off .nx-lv-go { margin-top: 10px; }
+@media (max-width: 860px) {
+  .nx-lv { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .nx-lv-c { padding: 14px; }
+  .nx-lv-r { grid-template-columns: minmax(0, 1fr); } .nx-lv-r > * { grid-column: 1 !important; grid-row: auto !important; }
+  .nx-lv-go { display: grid; gap: 14px; } .nx-lv-go .a { flex: 1; } .nx-lv-go .a small { white-space: normal; }
+}

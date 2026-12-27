@@ -42,7 +42,7 @@ class Rotation(unittest.TestCase):
         self.assertEqual(R.weak_list({W(1): {'s': 80, 'tokens': ['good']}}, {}, {}, {}, {'good'}), [])
 
     def test_turn_needs_a_higher_score_and_stops_at_the_limit(self):
-        weak = [{'a': W(1), 's': 70, 'why': 'IDLE'}, {'a': W(2), 's': 56, 'why': 'NO_TOKENS'}]
+        weak = [{'a': W(1), 's': 70, 'why': 'SHARED_FUNDER'}, {'a': W(2), 's': 56, 'why': 'NO_TOKENS'}]
         got = R.turn([{'a': W(10), 's': 60, 'live': 1}, {'a': W(11), 's': 55, 'live': 1}], weak)
         self.assertEqual([(c['a'], w['a']) for c, w in got], [(W(10), W(2))])
         self.assertEqual(R.turn([{'a': W(10), 's': 60, 'live': 0}], weak), [])        # no token on the map either: nothing to gain

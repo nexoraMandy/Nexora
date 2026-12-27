@@ -53,8 +53,15 @@ async function tokenRows(list) {
   return [...best.values()];
 }
 
+// The wallets where the money of the map's wallets went (radar/life.json, scripts/radar/wallet_life.py): the next home of a temporary
+// wallet, or a new one that a wallet of the map paid for (27/12/2026, owner: "tente rastrear para onde foi o dinheiro e deixe para analisar").
+async function heirs() {
+  const d = await require('./_state.cjs').createStateReader(60000)('life.json').catch(() => null);
+  return ((d && d.next) || []).map(x => String((x && x.a) || '').toLowerCase()).filter(a => /^0x[0-9a-f]{40}$/.test(a)).slice(0, 20);
+}
+
 // The next addresses: 3 tokens and 2 wallets, then 2 and 3, and so on. `state` = {n, w, seen: {address: ms}}.
-async function pick(state, now = Date.now(), src = { freshTokens, tokenRows }, data = DATA) {
+async function pick(state, now = Date.now(), src = { freshTokens, tokenRows, heirs }, data = DATA) {
   const auto = data.auto || { tokens: [], wallets: [], skip: [] };
   const smart = new Map(auto.tokens);
   const seen = Object.fromEntries(Object.entries(state.seen || {}).filter(([, t]) => now - t < KEEP_MS));
@@ -80,6 +87,9 @@ async function pick(state, now = Date.now(), src = { freshTokens, tokenRows }, d
     }, get at() { return i; } };
   };
   const wallets = [], fresh = turn(auto.wallets, state.w), again = turn(auto.review || [], state.r);
+  // one of the wallets the money went to in every batch, the ones never read first
+  const heir = src.heirs ? (await src.heirs()).find(a => !seen[a] && !skip.has(a)) : null;
+  if (heir) wallets.push({ kind: 'wallet', address: heir, symbol: null });
   while (wallets.length < BATCH - tokens.length) {
     const first = (n + wallets.length) % 2 ? again : fresh, a = first.next() || (first === again ? fresh : again).next();
     if (!a) break;
@@ -91,4 +101,4 @@ async function pick(state, now = Date.now(), src = { freshTokens, tokenRows }, d
   return { items, state: { n: n + 1, w: fresh.at, r: again.at, seen } };
 }
 
-module.exports = { pick, asymmetry, EVERY_S, BATCH, ROUND, ROUND_MS, ROUND_GAP_S, on: () => process.env.SCAN_AUTO !== '0' };
+module.exports = { pick, heirs, asymmetry, EVERY_S, BATCH, ROUND, ROUND_MS, ROUND_GAP_S, on: () => process.env.SCAN_AUTO !== '0' };

@@ -189,6 +189,9 @@ if research:
             v3_meta['p2'] = 1
         if features.on('rotacao_carteiras'):   # rotação das carteiras do mapa: quem entrou e saiu na última leitura completa
             v3_meta['rot'] = wallets_v3.last_rotation(DATA)
+        if features.on('carteiras_vivas'):   # a última leitura do robô das carteiras: a página já abre com ela
+            import wallet_live
+            v3_meta['life'] = wallet_live.snapshot()
         v3_meta['gate'].setdefault('rapidDrop', json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'risk-intelligence', 'policy.json')))['thresholds']['rapid_drop_15m_pct'])
         print(f"carteiras_v3: {len(ee)} carteiras, {len(te)} tokens, {len(ne)} ligações, posições {v3_size/1024:.0f} KB")
         CHAIN_LABEL = 'Robinhood Chain'
@@ -324,6 +327,11 @@ import galaxy_physics
 if features.on('fisica_bolhas'): s=galaxy_physics.apply(s)  # física e espaçamento das bolhas, roda do mouse dá zoom (19/12/2026)
 import wallet_inside
 if v3_meta and features.on('carteiras_por_dentro'): s=wallet_inside.apply(s)  # estilo de cada carteira e quem ainda está dentro de cada token (25/12/2026)
+import wallet_live
+if v3_meta and features.on('carteiras_vivas'):  # a vida das carteiras: caixa, zeradas e paradas em observação, para onde foi o dinheiro (27/12/2026)
+    s=wallet_live.apply(s)
+    import wallet_card
+    if features.on('ficha_carteira'): s=wallet_card.apply(s)  # o caixa, o lucro e quanto ela ganhou em cada token (27/12/2026)
 import map_canvas
 # o mapa de bolhas pintado num canvas: bolhas e nomes desenhados uma vez, só o que está à vista em cada quadro (26/12/2026)
 if features.on('mapa_canvas') and not features.on('identidade_wallets'): s=map_canvas.apply(s)
@@ -331,6 +339,7 @@ import token_logo, map_look, map_web, radar_new, look_new, app_phone, price_char
 if v3_meta and features.on('logos_tokens'): s=token_logo.apply(s)  # o logo de cada token (26/12/2026)
 if v3_meta and features.on('mapa_canvas') and not features.on('identidade_wallets') and (features.on('logos_tokens') or features.on('mapa_podio')):
     s=map_look.apply(s,features.on('logos_tokens'),features.on('mapa_podio'))  # logos nas bolhas e o pódio do TOP WALLETS (26/12/2026)
+    if features.on('ficha_carteira') and features.on('carteiras_vivas'): s=wallet_card.apply_look(s)
     if features.on('mapa_ligacoes'): s=map_web.apply(s)  # o 2º anel do token ou da carteira aberta (27/12/2026)
 if v3_meta and features.on('radar_novo'): s=radar_new.apply(s)  # a lista de tokens: três cartões e linhas (26/12/2026)
 if v3_meta and features.on('grafico_preco'): s=price_chart.apply(s, features.on('grafico_periodos'))  # MAPA | PREÇO na ficha do token (26/12/2026)

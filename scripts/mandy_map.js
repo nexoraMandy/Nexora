@@ -291,7 +291,7 @@ function nxTMbuildV3(S, v, D, at, cap1, cap2) {
   }
   // TOP WALLETS
   N.push({key: hk, k: "h", id: "v", ring: 0, x: g.cx, y: g.cy, r: g.hub});
-  const ws = [...ee].sort((a, b) => b.s - a.s), W1 = ws.slice(0, cap1), n1 = W1.length;
+  const ws = ee.filter(w => !w.off).sort((a, b) => b.s - a.s), W1 = ws.slice(0, cap1), n1 = W1.length;
   const rset = id => new Set((D.bW[id] || []).filter(l => D.T[l.t] && D.T[l.t].rel).map(l => l.t));
   const sets = {}, share = (a, b) => { let n = 0; for (const t of sets[a]) if (sets[b].has(t)) n++; return n; };
   ws.slice(0, cap1 + 3 * cap2).forEach(w => { sets[w.id] = rset(w.id); });
