@@ -130,11 +130,11 @@ A luz da bancada é a mesma de antes: nada foi clareado para o casaco aparecer.
 | Quanto do contorno dá para ver contra o fundo | 68% e 44% | 82% e 69% |
 | Quanto do pano tem algo para ver (borda, dobra, costura) | 9% e 8% | 30% e 17% |
 | Pontos da malha aparecendo por trás, em sete ângulos | 35 a 81 mil em cada | 9 num ângulo, 0 nos outros seis |
-| Cintilação da trama em movimento | 1,14 | 1,26 |
+| Cintilação do pano em movimento (os mesmos trinta quadros do filme) | 1,16 | 1,16 |
 
 As medidas das etapas anteriores continuam: vermelho na pele 0% nas nove poses, rosto a até 2,2% do oficial, pele com chuvisco 0,5.
 
-Antes e depois: `ref/etapa-4.jpg` (em cima, a luz de sempre; nas outras duas linhas, uma luz forte só para conferir o corte e as costas).
+Antes e depois: `ref/etapa-4.jpg` (em cima, a luz de sempre; nas outras duas linhas, uma luz forte só para conferir o corte e as costas). Em movimento: `ref/etapa-4-movimento.mp4` (as três animações da etapa 1, com o casaco antigo nos dois primeiros segundos; na segunda, a câmera dá a volta inteira em torno dela).
 
 **O que ainda se vê, e é de outra etapa:** as pontas do cabelo encostadas na gola, como um pente (6), e o pescoço à vista entre o cabelo e a gola quando se olha por trás (6).
 
@@ -161,6 +161,6 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
    **Medir o vermelho na pele:** as fotos `POSE_flat` e `POSE_red` de cada pose (o comando está no `red.py`; ~35 s para nove poses, com `SC=.4 N=3`) e `python3 red.py SAIDA cold k_left …`.
    **Medir a pele:** as fotos `POSE_a` e `POSE_b` de cada pose (o comando está no `skinlook.py`) e `python3 skinlook.py SAIDA cold m_scan …`. Reprova com chuvisco acima de 0,6 ou cor acima de 2,5.
    **Medir o casaco:** `python3 coatlook.py SAIDA draw` (~1 min: desenha as onze fotos e julga). Reprova se o pano deixa de ser preto, se o contorno ou o miolo somem, ou se aparece malha por trás. Na bancada, `to` e `fov` apontam a câmera para qualquer lugar e `only` pinta uma peça só.
-6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 SC=.5 node test-rec.js ord=x1 0 7 teste.mp4 6` (6 amostras: com 3 o cabelo cintila; em pedaços de ~40 quadros, 4 por vez, ~16 min para os 16,8 s) (ou `ord=scan`, `ord=brow`). De perto: `ord=x1&h=4.4&y=-.55` (altura e meio da imagem); `sweep=brow` leva o abajur de um lado ao outro do rosto; `turn=scan` dá a volta em torno dela, com as luzes dos lados indo junto. O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
+6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 SC=.5 node test-rec.js ord=x1 0 7 teste.mp4 6` (6 amostras: com 3 o cabelo cintila; em pedaços de ~40 quadros, 4 por vez, ~16 min para os 16,8 s) (ou `ord=scan`, `ord=brow`). De perto: `ord=x1&h=4.4&y=-.55` (altura e meio da imagem); `sweep=brow` leva o abajur de um lado ao outro do rosto; `turn=scan` dá a volta em torno dela, com as luzes dos lados indo junto (ali a luz vermelha passa na frente do rosto: `rs: 0` no `lights()` tira o vermelho só da pele; usar em qualquer cena em que a câmera dá a volta). O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
 
 Regra de trabalho: uma mudança por vez, sempre com a mesma câmera, pose e luz, e o antes e o depois lado a lado. Cenários, robôs e música dos filmes continuam em `../strings-attached/`; para um filme novo, juntar as cenas de lá com esta Mandy.
