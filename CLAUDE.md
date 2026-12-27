@@ -3286,6 +3286,8 @@ fechando 2 casos (pesquisar o caso, fechar, depois postar no site os casos fecha
   "Red flag: the dev sold." (tabela atualizada e trancada).
 - **Vídeos de 10 s:** `out/promo-10s/` (inglês, sem voz, música do rádio do site): canal do Telegram (`t.me/nexoraaipons`), Altcoinist (TRADE → CA copiado → colar no bot) e FOMO (`@nexora_pons`). Os links com código de indicação não
   aparecem na tela. O do FOMO usa o nome e o logo deles: vale o aviso de "Marca do FOMO" (autorização por escrito para material promocional ligado a indicação).
+- **Vídeo "The Next Signal Drops Here" (27/12/2026):** o dono: "Quero um vídeo curto de 10 segundos para as pessoas entrarem no altcoinist pelo meu link já que lá vou mandar sinais". `out/altcoinist-signals-video/` (inglês, sem voz, em 3D):
+  a luz cai e vira o logo, o celular mostra o que um Scan grava (altcoinist.com/faq) e a Mandy chama para o link, com o QR code dele (lido do `scripts/trade.py`). Aqui o link de indicação aparece na tela, a pedido dele, com o aviso `Referral link`. Legenda em `LEGENDA.md`.
 
 ### Caso 008 em destaque no MANDY FILES: "Four Signatures" / "Quatro Assinaturas" (24/12/2026)
 Pedido do dono: "esse video servira para divulgar, e ja aproveita e deixe o caso da o1 dentro do mandy files em destaque". É um caso à parte dos 7 jogáveis:
