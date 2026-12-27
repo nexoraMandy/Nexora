@@ -3023,7 +3023,8 @@ A Mandy 3D é só a do MANDY FILES (as outras são pré-renderizadas). O modelo 
 - **Trejeitos da Mandy antiga** (o dono: "Veja se as animações tem os mesmos trejeitos da Mandy antiga"): animação refeita parte do roteiro antigo. Prontas na bancada: `x1` (fala e piscada com sorriso de canto e a leve abaixada), `scan` (olhos semicerrados observando) e `brow` (uma sobrancelha erguida, analisando).
 - **Piscadela com som:** nos filmes ela tem a harpa; no site o clipe `wink` existe, mas mudo. O som está pronto na bancada (`wink.py`) e entra quando os clipes novos forem para o site.
 - **Etapa 1, o rosto (feita na bancada, 27/12):** a base passou da foto `b05` (a mais brava) para a `b16`, com a frieza na expressão de repouso (`COLD` no `perform.py`). Todas as medidas do rosto a até 3,2% do oficial (antes, até 15%).
-- Próximas: 2 a luz vermelha com sombra (o risco no nariz), 3 a pele, 4 o sobretudo legível, e o resto na lista de lá.
+- **Etapa 2, a luz vermelha (feita na bancada, 27/12):** só o abajur tinha sombra; as duas luzes laterais atravessavam a cabeça e pintavam o nariz, o pescoço e a gola. Agora ela mesma para as duas, e a vermelha vem de trás do ombro: contorno no cabelo, na aba e no ombro, 0% na pele (antes ~31%; `red.py`). **Em filme novo com ela, usar `red()` do `gfx.js`** para a luz vermelha.
+- Próximas: 3 a pele, 4 o sobretudo legível (com o buraco entre a gola e as costas), e o resto na lista de lá.
 
 ### BORDÕES DA MANDY: SAGRADOS (25/12/2026)
 **REGRA DO DONO:** "Mesmo com as falas novas após novos créditos, mantenha os bordões da Mandy, percebi que em vários vídeos ela solta bordões que são padrões, isso deve ser sagrado, tabelado e anotado"; "são importantes nos vídeos, no

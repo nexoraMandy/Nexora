@@ -61,8 +61,10 @@ O pelo da sobrancelha não treme: diferença entre quadros seguidos, já sem o m
 | Sombra | Cada luz lateral tem o seu mapa de sombra. Quem a para é só a Mandy (`BODY`): rosto, cabelo onde ele está pendurado naquele quadro, chapéu, pescoço, gola, braços. Parede de cenário não conta, senão ela ficaria no escuro | `sides()`, `stopR`, `stopS` no `gfx.js`; `fall` no `mandy.js` |
 | Lugar da luz | Atrás do ombro, não mais ao lado: desenha o contorno (cabelo, ponta da aba, ombro) e não toca no rosto. É o `red()` do `gfx.js`, **o padrão para todo filme novo**. Mais perto do lado do que −0,5 em z ela volta a pegar no nariz, com sombra e tudo | `red()` no `gfx.js` |
 | Força | 2,5 vezes a de antes, porque agora só cai na borda | `red()` |
+| Fios do cabelo | A luz forte mostrou uma trama pontilhada na borda: fios mais finos que um pixel, metade claros e metade escuros. Agora, quanto mais fino que o pixel, mais igual aos vizinhos ele fica | `vf` no `mandy.js` |
+| Serrilhado, na imagem toda | A suavização das bordas usava o pixel da imagem final e não o que é desenhado: com `SC=.5` perdia metade do efeito | `jx`, `jy` no `gfx.js` |
 
-**Medido** (`red.py`, nove poses; pele com vermelho em cima): antes, de 29,6% a 33,0%; agora, 0,0% em todas, com o contorno no lugar. O teste reprova acima de 1% e também se o contorno sumir.
+**Medido** (`red.py`, nove poses; pele com vermelho em cima): antes, de 29,6% a 33,0%; agora, 0,0% em todas, com o contorno no lugar. O teste reprova acima de 1% e também se o contorno sumir (os dois testados). As medidas do rosto da etapa 1 continuam as mesmas (a maior distância é 2,9%).
 
 Antes e depois: `ref/etapa-2.jpg`. Em movimento: `ref/etapa-2-movimento.mp4`.
 
