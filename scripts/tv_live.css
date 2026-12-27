@@ -1,0 +1,49 @@
+/* NEXORA · as TVs que mostram o trabalho (27/12/2026, scripts/tv_live.js). Prefixo nxwl. */
+.nxwl { position: relative; display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; overflow: hidden; text-align: left; cursor: pointer; pointer-events: auto; color: #e4eaff;
+  background: radial-gradient(120% 90% at 50% 42%, #101c56 0, #0a1034 48%, #060a1f 100%); font: 400 9px/1.3 var(--f2); }
+.nxwl::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5; background: linear-gradient(rgba(143, 163, 255, .07) 1px, transparent 1px) 0 0 / 100% 12px, linear-gradient(90deg, rgba(143, 163, 255, .07) 1px, transparent 1px) 0 0 / 12px 100%; }
+.nxwl::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 26px rgba(2, 4, 16, .8), inset 0 1px 0 rgba(214, 224, 255, .14); background: linear-gradient(118deg, rgba(255, 255, 255, .075), transparent 34%); }
+.nxwl:focus-visible { outline: 2px solid #8fa3ff; outline-offset: -3px; }
+.nxwl canvas { position: absolute; left: 0; right: 0; top: 20px; bottom: 46px; width: 100%; height: calc(100% - 66px); }
+.nxwl > span { position: absolute; left: 10px; right: 10px; z-index: 1; }
+.nxwl .h { top: 7px; display: flex; align-items: center; gap: 5px; white-space: nowrap; font-size: 8px; letter-spacing: .1em; }
+.nxwl .h b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 400; color: #b9c6f5; }
+.nxwl .h i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #8fa3ff; }
+.nxwl[data-d="run"] .h i { background: #63e3a8; box-shadow: 0 0 8px #63e3a8; } .nxwl:is([data-d="next"], [data-d="watch"]) .h i { background: #ffbe60; } .nxwl[data-d="no"] .h i { background: #ff6e82; } .nxwl[data-d="ok"] .h i { background: #63e3a8; }
+.nxwl .h time { margin-left: auto; color: #8b9acb; letter-spacing: .03em; font-variant-numeric: tabular-nums; }
+.nxwl .n { bottom: 28px; display: flex; align-items: baseline; gap: 6px; white-space: nowrap; font-size: 17px; }
+.nxwl .n b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 500 1em/1 var(--f1); letter-spacing: .05em; color: #fff; }
+.nxwl .n b.w { font-size: .88em; letter-spacing: .02em; }
+.nxwl .n small { flex: none; margin-left: auto; font-size: 7.5px; letter-spacing: .06em; color: #8fa3ff; }
+.nxwl .t { bottom: 8px; height: 17px; display: flex; align-items: flex-start; align-items: safe center; overflow: hidden; font-size: 8px; line-height: 1.06; letter-spacing: .01em; color: #b7c3ec; }
+.nxwl .t.ok { color: #7fe9b8; } .nxwl .t.no { color: #ff93a3; } .nxwl .t.watch { color: #ffcb80; } .nxwl .t.cy { color: #a5e2ff; }
+.nxwl .p { left: 0; right: 0; bottom: 0; height: 3px; background: rgba(143, 163, 255, .12); }
+.nxwl .p i { display: block; height: 100%; transform: scaleX(0); transform-origin: 0 50%; background: linear-gradient(90deg, #4f6dff, #7fd6ff); }
+.nxwl:not([data-k="run"]) .p { background: none; }
+
+/* computador: dentro das 5 TVs da direita */
+#crt .tv.nxwl-tv { overflow: hidden; pointer-events: auto; border-radius: 6px; border-color: rgba(143, 163, 255, .26); transition: border-color .25s; }
+#crt .tv.nxwl-tv > canvas { display: none !important; } #crt .tv.nxwl-tv::after { display: none; }
+#crt .tv.nxwl-tv:has(.nxwl[data-k="run"]) { border-color: rgba(127, 214, 255, .5); } #crt .tv.nxwl-tv:has(.nxwl:is(:hover, :focus-visible)) { border-color: #8fa3ff; }
+html.nxwl-pc.nxtv-on #crt, html.nxwl-pc #crt { bottom: 46px; }
+@media (min-width: 1241px) { html.nxwl-pc .tv { max-height: 210px; } }
+@media (min-width: 1500px) { .nxwl-tv .nxwl { font-size: 10px; } .nxwl-tv .nxwl .h { font-size: 9px; } .nxwl-tv .nxwl .t { font-size: 9.5px; height: 21px; } .nxwl-tv .nxwl .n { bottom: 33px; font-size: 20px; } .nxwl-tv .nxwl .n small { font-size: 8.5px; } .nxwl-tv .nxwl canvas { bottom: 54px; height: calc(100% - 76px); top: 22px; } }
+@media (max-height: 780px) and (min-width: 1241px) { .nxwl-tv .nxwl .h { top: 5px; } .nxwl-tv .nxwl canvas { top: 15px; bottom: 36px; height: calc(100% - 51px); } .nxwl-tv .nxwl .n { bottom: 22px; font-size: 14px; } .nxwl-tv .nxwl .t { bottom: 4px; height: 17px; font-size: 7.5px; } }
+
+/* celular: uma fileira que passa com o dedo, embaixo do mapa */
+#nxwlm { display: none; } .nxwl-ph #nxtvm { display: none !important; }
+@media (max-width: 860px) {
+  .nxwl-ph #nxwlm { display: block; margin: 0; padding: 16px 0 18px; border-top: 1px solid rgba(143, 163, 255, .14); overflow: hidden; } html.nxwl-ph.nxap-d #nxwlm { display: none; }
+  #nxwlm header { display: flex; align-items: center; gap: 8px; margin: 0 14px 11px; font: 500 15px/1 var(--f1); letter-spacing: .12em; color: #dbe3ff; } #nxwlm header b { font-weight: 500; } #nxwlm header i { width: 7px; height: 7px; border-radius: 50%; background: #63e3a8; box-shadow: 0 0 9px #63e3a8; }
+  #nxwlm header small { margin-left: auto; font: 400 10px/1 var(--f2); letter-spacing: .02em; color: #9aa9d6; white-space: nowrap; }
+  #nxwlm .r { display: flex; gap: 10px; padding: 0 14px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: 0 14px; scrollbar-width: none; overscroll-behavior-x: contain; } #nxwlm .r::-webkit-scrollbar { display: none; }
+  #nxwlm .nxwl { flex: 0 0 min(60vw, 250px); height: 168px; border: 1px solid rgba(143, 163, 255, .28); border-radius: 12px; scroll-snap-align: start; font-size: 10.5px; } #nxwlm .nxwl[data-k="run"] { border-color: rgba(127, 214, 255, .55); }
+  #nxwlm .nxwl .h { font-size: 10px; letter-spacing: .06em; top: 9px; left: 12px; right: 12px; } #nxwlm .nxwl .n { bottom: 36px; left: 12px; right: 12px; font-size: 21px; } #nxwlm .nxwl .n small { font-size: 9.5px; } #nxwlm .nxwl .t { left: 12px; right: 12px; bottom: 9px; height: 24px; font-size: 10.5px; line-height: 1.1; } #nxwlm .nxwl canvas { top: 25px; bottom: 60px; height: calc(100% - 85px); }
+}
+
+/* a tela grande, dentro da investigação ao vivo */
+.nxsc-stage { margin: 12px 0 4px; }
+.nxwl.nxwl-big { height: clamp(200px, 32vh, 290px); border: 1px solid rgba(127, 214, 255, .34); border-radius: 10px; cursor: default; font-size: 12px; }
+.nxwl.nxwl-big canvas { top: 34px; bottom: 72px; height: calc(100% - 106px); } .nxwl.nxwl-big > span { left: 22px; right: 22px; } .nxwl.nxwl-big .p { left: 0; right: 0; }
+.nxwl.nxwl-big .h { top: 14px; font-size: 11px; } .nxwl.nxwl-big .n { bottom: 38px; font-size: 24px; } .nxwl.nxwl-big .n small { font-size: 11px; letter-spacing: .12em; } .nxwl.nxwl-big .t { bottom: 14px; height: 18px; font-size: 12px; }
+@media (max-width: 620px) { .nxwl.nxwl-big > span:not(.p) { left: 14px; right: 14px; } .nxwl.nxwl-big .t { height: 28px; bottom: 10px; font-size: 11px; line-height: 1.15; } .nxwl.nxwl-big .n { bottom: 42px; } .nxwl.nxwl-big canvas { bottom: 70px; height: calc(100% - 104px); } }

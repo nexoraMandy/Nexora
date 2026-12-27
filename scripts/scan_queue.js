@@ -621,6 +621,7 @@
     if (!o || !NXSC.open) return;
     NXSC.open = false;
     clearTimeout(NXSC.timer);
+    stage(null);
     clearTimeout(NXSC.ltimer);
     o.classList.remove("on");
     setTimeout(function () { if (!NXSC.open) o.hidden = true; }, 220);
@@ -748,6 +749,12 @@
       kindTag(j.kind) + "<b>" + label(j) + "</b>" + me + '<span class="nxsc-sp"></span>' + (extra || "") + "</button></li>";
   }
 
+  // the big screen of the live investigation: what is being read, drawn (scripts/tv_live.js, key tvs_vivas)
+  function stage(o) {
+    if (!self.nxWlStage) return;
+    var b = o && o.querySelector("[data-wl]"), j = b && pick(NXSC.sel);
+    nxWlStage(j && j.status === "running" ? b : null, j);
+  }
   function render() {
     var o = el();
     var s = NXSC.snap;
@@ -762,16 +769,18 @@
     if (NXSC.sel) {
       // the live screen is redrawn when new data arrives: same job = keep the scroll and the focused button
       var html = head + detail(NXSC.sel) + foot(), box = o.firstChild;
-      if (box && box._h === html) return;
+      if (box && box._h === html) { stage(o); return; }
       var same = box && box._sel === NXSC.sel, body = box && box.querySelector(".nxsc-body"), top = body ? body.scrollTop : 0;
       var act = document.activeElement, key = act && o.contains(act) ? act.getAttribute("data-a") : null;
       o.innerHTML = '<div class="nxsc-box nxsc-sel">' + html + "</div>";
       box = o.firstChild; box._h = html; box._sel = NXSC.sel;
       body = box.querySelector(".nxsc-body");
+      stage(o);                                        // before the scroll goes back: the big screen has its height
       if (same && body) body.scrollTop = top;
       if (key) { var f2 = o.querySelector('[data-a="' + key + '"]'); if (f2) f2.focus({ preventScroll: true }); }
       return;
     }
+    stage(null);
     var form = '<form class="nxsc-in"><input type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="42" aria-label="' +
       T("Endereço do token ou da carteira", "Token or wallet address") + '" placeholder="' + T("Cole o contrato do token ou a carteira (Robinhood)", "Paste a token contract or a wallet (Robinhood)") +
       '"><button type="submit">' + T("ANALISAR", "ANALYSE") + '</button></form><p class="nxsc-msg" aria-live="polite"></p>';
@@ -919,6 +928,7 @@
         (slots > 1 && j.slot != null ? '<span class="nxsc-tvn">TV ' + (j.slot + 1) + "</span>" : "") + '<span class="nxsc-sp"></span><span>' + T("tempo ", "time ") +
         '<b data-nx="el">' + clock(j.startedAt ? Date.now() - j.startedAt : null) + "</b></span><span>" + T("falta ", "left ") + '<b data-nx="eta">' + mins(l.eta) + "</b></span>" +
         '<span class="nxsc-pct" data-nx="pct">' + Math.round(100 * l.p) + "%</span></div>" + bar(l.p, 1) +
+        (self.nxWlStage ? '<div class="nxsc-stage" data-wl></div>' : "") +
         (er ? '<div class="nxsc-big ' + er[0] + '">' + esc(er[1]) + "<small>" + esc(er[2]) + "…</small></div>" + whyBox(j.early) : "") +
         (NXSC.two(j) ? '<div class="nxsc-big ok">' + T("PASSOU NO FILTRO · FASE 2", "PASSED THE FILTER · PHASE 2") + "<small>" + T("carteiras do site, mapa do dev e TOP 10…", "site wallets, dev map and TOP 10…") + "</small></div>" : "") +
         feed(j, true) + timeline(j, true) + note + "</div>";

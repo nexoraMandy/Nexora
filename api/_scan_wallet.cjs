@@ -583,9 +583,26 @@ function live(job) {
   else if (s.inRows) f.txs = new Set(s.inRows.map(r => r[2])).size;
   if (s.tokens) f.tok = s.tokens.length;
   if (s.rc && s.txs && s.txs.length) f.rc = [Object.keys(s.rc).length, s.txs.length];
+  if (s.outTasks && s.outTasks.length) f.out = [s.outI || 0, s.outTasks.length];
   if (s.bot) f.bot = true;
   if (s.cut) f.cut = true;
-  return { ph, f };
+  const v = tape(job.address, s);
+  return { ph, f, ...(v ? { v } : {}) };
 }
 
-module.exports = { step, abort, progress, STAGES, PHASES, live, walletScore, makePricer, blockAt, steps: { receipts, pools, meta, prices } };
+// The picture of the 30 days for the TVs (27/12/2026, owner: "mostrar ele trabalhando em tempo real"): how many transactions brought a
+// token in (i) and took one out (o) in each half day, the oldest first, one character each (base 36, 35 = 35 or more).
+const BINS = 60;
+function tape(address, s) {
+  const rows = s.rows || s.inRows;
+  if (!rows || !(s.end > s.start)) return null;
+  const inn = Array.from({ length: BINS }, () => new Set()), out = Array.from({ length: BINS }, () => new Set());
+  for (const r of rows) {
+    const b = Math.max(0, Math.min(BINS - 1, Math.floor(BINS * (r[0] - s.start) / (s.end - s.start + 1))));
+    (r[4] === address && r[5] !== address ? out : inn)[b].add(r[2]);
+  }
+  const line = a => a.map(x => Math.min(35, x.size).toString(36)).join('');
+  return { i: line(inn), ...(s.rows ? { o: line(out) } : {}) };
+}
+
+module.exports = { step, abort, progress, STAGES, PHASES, live, tape, walletScore, makePricer, blockAt, steps: { receipts, pools, meta, prices } };

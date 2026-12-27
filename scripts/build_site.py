@@ -351,6 +351,8 @@ if features.on('scan_real'):  # FILA DO SCAN: análise real do token / carteira 
     import scan_data; scan_data.main()  # api/_scan_data.json: os números do radar (filtro, dev, carteiras) para o servidor
     if features.on('fila_tvs'): s=scan_queue.apply_tvs(s)  # a fila ao vivo nas TVs laterais (computador) e numa faixa (celular)
     if features.on('fila_terminal'): s=scan_queue.apply_term(s)  # a fila no terminal da Mandy + falas prontas para gravar
+    import tv_live
+    if v3_meta and features.on('tvs_vivas'): s=tv_live.apply(s)  # as TVs desenham o trabalho acontecendo (27/12/2026)
 import premium
 premium.write_server(features.on('premium'))  # api/_premium.json: o servidor da fila confere o saldo só com a chave ligada
 if features.on('premium'): s=premium.apply(s)  # PREMIUM: 250 mil $NEXORA para digitar no terminal, abrir os mapas do dev e usar a fila

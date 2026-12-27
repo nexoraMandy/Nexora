@@ -63,6 +63,10 @@ FEATURES = {
     # TVs não aparecem). Pedido do dono: "coloque a fila nas tvs, no telefone não precisa, arrume outra solução". Desde
     # 22/12/2026, as 5 TVs: uma análise em cada, com as fases, e o clique abre a investigação ao vivo.
     'fila_tvs': True,
+    # 27/12/2026, o dono: "quero agora uma reformulação nas tvs, o sistema enquanto funciona deve ter alguma forma de mostrar ele
+    # trabalhando em tempo real": cada TV desenha o que está sendo lido naquela análise; TV livre mostra um robô que está rodando (vigia,
+    # TOP 10, Base, preços, resultados); no celular, uma fileira embaixo do mapa (scripts/tv_live.py). Desligada, voltam as TVs de palavras.
+    'tvs_vivas': True,
     # 21/12/2026, o dono: "A fila de tokens deve estar presente no terminal" e "deixe várias falas prontas pra quando eu tiver
     # crédito no ElevenLabs": painel da fila e cartão ao vivo no terminal da Mandy + falas (scripts/scan_lines.py)
     'fila_terminal': True,
@@ -121,7 +125,7 @@ FEATURES = {
     'link_cartao': True,      # 9: compartilhar um token ou uma carteira com a imagem dele no link (share_link.py, api/share.js, api/card.js)
 }
 
-NEEDS = {'tese_token': 'grafico_preco', 'logos_tokens': 'carteiras_v3', 'mapa_podio': 'mapa_canvas', 'radar_novo': 'carteiras_v3', 'celular_app': 'mapa_podio', 'grafico_preco': 'carteiras_v3', 'atividade_resumida': 'carteiras_v3', 'entrada_secoes': 'carteiras_v3', 'link_cartao': 'carteiras_v3', 'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fm_visuais': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'caso_008': 'mandy_files', 'abertura_files': 'mandy_files', 'top10_vivo': 'carteiras_v3', 'rotacao_carteiras': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real', 'mapa_canvas': 'bolhas_novas', 'fisica_bolhas': 'bolhas_novas'}
+NEEDS = {'tvs_vivas': 'fila_tvs', 'tese_token': 'grafico_preco', 'logos_tokens': 'carteiras_v3', 'mapa_podio': 'mapa_canvas', 'radar_novo': 'carteiras_v3', 'celular_app': 'mapa_podio', 'grafico_preco': 'carteiras_v3', 'atividade_resumida': 'carteiras_v3', 'entrada_secoes': 'carteiras_v3', 'link_cartao': 'carteiras_v3', 'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fm_visuais': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'caso_008': 'mandy_files', 'abertura_files': 'mandy_files', 'top10_vivo': 'carteiras_v3', 'rotacao_carteiras': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real', 'mapa_canvas': 'bolhas_novas', 'fisica_bolhas': 'bolhas_novas'}
 # 'bolhas_vidro' troca a mesma parte que a 'bolhas_novas': só funciona com a 'bolhas_novas' desligada (o build avisa).
 
 _OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}

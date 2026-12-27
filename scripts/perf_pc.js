@@ -81,6 +81,7 @@
     return f && f.classList.contains("on") ? 1 : 0;
   }
   self.nxCov = () => cov;
+  self.nxPcRest = () => rest;                          // nobody moving: the TVs draw slower (scripts/tv_live.js)
   // parallax: one easing step per ~33 ms window (the site eased 7% per screen refresh); the step grows with the time since
   // the last one, so the background reaches the mouse in the same time as before. force = the page scrolled (full rate).
   let pxLast = 0;
