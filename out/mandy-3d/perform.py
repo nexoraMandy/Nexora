@@ -8,7 +8,7 @@ way a body does:
     S = play(shot)  →  S['dp'][f] … one value per frame, 60 per second; frame(S, f) → what face.Face.frame wants
 A shot is a dict: rig 'W'|'T', a, b (seconds of the film), and
   head [(t, down, left, tilt)]  look [(t, right, up)] degrees from the lens  feel [(t, {name: amount}, seconds)]  say [(name, mood, take, gain)]  idle (mood, take)
-  blink [t]  wink (t, hold)  nod [(t, degrees)]  breath [t]  still 0…1 (how little she moves)  mum: the mouth stays shut between lines
+  arch in feel: one brow up  blink [t]  wink (t, hold)  nod [(t, degrees)]  breath [t]  still 0…1 (how little she moves)  mum: not even a breath parts her lips
   mime: she says it with her head and brows only (the lips come from the sheet of ../mandy-site/lips.py)"""
 import json, math, os
 import numpy as np
@@ -58,8 +58,40 @@ def take(h, mood, n):
 
 
 def rest(h, e):
-    """the face of the take when it says nothing: that is hers with the mouth shut"""
-    from align import wav; x = wav(h); q = np.array([np.sqrt((x[i * 640:i * 640 + 640] ** 2).mean() + 1e-12) for i in range(len(e))]); m = q < q.max() * .012; m = m & np.r_[True, m[:-1]]; return e[m].mean(0) if m.sum() > 3 else e[np.argsort(q)[:5]].mean(0)
+    """the face of the take with its mouth shut: the moments when the jaw is highest. (It was the quietest moment of the recording, until 27/12/2026: in a line without a silence the mouth stood half open there, and every word smaller than that was said with the lips together)"""
+    j = e[:, 19, 1] - e[:, 20, 1]; return e[np.argsort(j)[:max(3, len(j) // 14)]].mean(0)
+
+
+def spoken(h, text):
+    """the letters of a line and when each one is heard, kept once they are found"""
+    p = f'{W}/move/{h}.letters.json'
+    if not os.path.exists(p): from align import align; json.dump([[float(a), float(b), c] for a, b, c in align(h, text)[0]], open(p, 'w'))
+    return json.load(open(p))
+
+
+# letter: when, counted from the moment it is recognised, how long, and how much of the opening it takes away. M is recognised as it begins, B and P as they burst; S is said with the teeth together
+SHUT = {'M': (.025, .038, .97), 'B': (-.025, .034, .97), 'P': (-.025, .034, .97), 'F': (-.01, .045, .66), 'V': (-.01, .040, .60), **{c: (.0, .055, .66) for c in 'SZ'}, **{c: (-.01, .040, .42) for c in 'TDNL'}, **{c: (-.01, .040, .25) for c in 'KCGRJ'}}
+
+
+def mute(L, i):
+    """the E that is written and not said: names, faked (not be; not addresses)"""
+    if L[i][2] != 'E': return False
+    a = i - next((k for k in range(1, i + 1) if L[i - k][2] == '|'), i + 1) + 1; b = next((k for k in range(i, len(L)) if L[k][2] == '|'), len(L)); w = ''.join(l[2] for l in L[a:b]); k = i - a
+    return w[k:] in ('E', 'ES', 'ED') and any(c in 'AEIOUY' for c in w[:k]) and not (w[k:] == 'ES' and w[k - 1:k] in tuple('SZX') or w[k:] == 'ED' and w[k - 1:k] in tuple('TD'))
+
+
+def mouth(t, L):
+    """what the letters ask of the jaw: at least so open on a vowel, shut on M, B and P, the lip at the teeth on F and V → (least opening, how much is let through)"""
+    lo, let = np.zeros(len(t)), np.ones(len(t)); V_ = dict(A=.034, O=.032, E=.027, I=.021, U=.021, Y=.018)
+    for i, (a, b, c) in enumerate(L):
+        m = (a + b) / 2
+        if c in V_: k = .45 if mute(L, i) else 1.; lo = np.maximum(lo, V_[c] * k * np.exp(-((t - m) / .062) ** 2))
+        if c in SHUT: d, w, k = SHUT[c]; let *= 1 - k * np.exp(-((t - m - d) / w) ** 2)
+    W_ = [l for l in L if l[2] != '|']
+    for p, q in zip(W_, W_[1:]):
+        if q[0] - p[1] > .24: let *= 1 - .92 * sm(t, p[1] + .05, p[1] + .13) * (1 - sm(t, q[0] - .13, q[0] - .05))                    # between two sentences she shuts it
+    if W_: let *= 1 - .95 * sm(t, W_[-1][1] + .03, W_[-1][1] + .15)                                                                      # and when she has said it
+    return lo, let
 
 
 def shut(u, s=1.):
@@ -74,9 +106,13 @@ def play(S, VO):
     for name, mood, n, gain in S.get('say', []):
         h, _, sh, (x, y) = VO[name]; e, a = take(h, mood, n); e = e - rest(h, e); u = (t - sh + .03) * 25; k = sm(t, x + sh - .20, x + sh - .02) * (1 - sm(t, y + sh + .03, y + sh + .26)); g = np.full((21, 1), .6 * gain); g[LIP] = 1.22 * gain; g[[1, 2]] = .9 * gain; g[LIP] *= not S.get('mime'); v = cubic(e, u); w = (t > x + sh - .5) & (t < y + sh + .5); a = cubic(a, u); a = a - a[w].mean(0)
         E += v * g * k[:, None, None]; R += a * k[:, None] * gain; talk = np.maximum(talk, k)
-    ice = S.get('cold', 1.); jw, jx = .038 - .015 * ice, .026 - .012 * ice; q_ = np.maximum(E[:, 19, 1] - E[:, 20, 1], 1e-6); E[:, LIP, 1] *= (np.where(q_ < jw, q_, jw + jx * np.tanh((q_ - jw) / jx)) / q_)[:, None]                    # a detective does not shout: the jaw stops softly
+    ice = S.get('cold', 1.); jw, jx = .038 - .013 * ice, .026 - .009 * ice; q_ = np.maximum(E[:, 19, 1] - E[:, 20, 1], 1e-6); E[:, LIP, 1] *= (np.where(q_ < jw, q_, jw + jx * np.tanh((q_ - jw) / jx)) / q_)[:, None]                    # a detective does not shout: the jaw stops softly
+    if not S.get('mime'):                                                          # the letters have the last word; the first part of the way of the jaw is lost before the lips let go of each other, so it is given at once
+        x0 = E[:, 19, 1] - E[:, 20, 1]; x = np.maximum(x0, 0); y = x + .011 * sm(x, .002, .011)
+        for name, *_ in S.get('say', []): h, text, sh, (p, q0) = VO[name]; lo, let = mouth(t - sh, [l for l in spoken(h, text) if p - .05 < l[0] < q0 + .05]); on = sm(t, p + sh - .12, p + sh - .02) * (1 - sm(t, q0 + sh + .20, q0 + sh + .32)); y = y * (1 - on) + np.maximum(y, lo) * let * on
+        E[:, 19, 1] += (y - x0) * talk
     talk *= not S.get('mime')
-    if S.get('mum'): I[:, LIP] *= .15                          # 'mum': no line, no movement of the lips (the owner, 25/12/2026); what she feels still moves them
+    I[:, LIP] *= .15                          # no line, no movement of the lips (the owner, 25/12/2026), in every take: after a wink they once came apart by themselves; what she feels still moves them
     E += I * (.75 * (1 - talk))[:, None, None]; R += IR * (.8 * (1 - talk))[:, None]; E[:, EYE] = 0
     # ---- what she feels
     V = {}
@@ -121,8 +157,8 @@ def play(S, VO):
             for i, j, a in hs: F[:, i, j] += a * x
     F += np.zeros(1); sq = np.maximum(wk, 0); F[:, 7, 1] -= .008 * wk; F[:, 17, 0] -= .006 * wk; F[:, 18, 1] += .008 * wk; F[:, 13, 1] -= .003 * wk; E = E + F * (1 - .30 * talk)[:, None, None]
     i = HZ + np.arange(N) * 4; c = lambda x: np.asarray(x)[i]
-    o = dict(dp=c(hd[:, 0]), dy=c(hd[:, 1]), dr=c(hd[:, 2]), ax=c(eye[:, 0]), ay=c(eye[:, 1]), smile=c(g('smile') * (1 - .35 * talk) + .10 * wk), brow=c(g('brow') - 1.3 * b), kl=c(np.maximum(1 - (1 - b0) * (1 - low), wk)), kr=c(np.maximum(1 - (1 - b1) * (1 - low), .13 * wk)), sq=c(sq), E=E[i].astype(np.float32), br=c(br), by=c(bo[:, 0]), bz=c(bo[:, 1]), bx=c(bo[:, 2]), talk=c(talk))
+    o = dict(dp=c(hd[:, 0]), dy=c(hd[:, 1]), dr=c(hd[:, 2]), ax=c(eye[:, 0]), ay=c(eye[:, 1]), smile=c(g('smile') * (1 - .35 * talk) + .10 * wk), brow=c(g('brow') - 1.3 * b), kl=c(np.maximum(1 - (1 - b0) * (1 - low * (1 - .9 * np.clip(g('arch'), 0, 1))), wk)), kr=c(np.maximum(1 - (1 - b1) * (1 - np.clip(low + .08 * g('arch'), 0, 1)), .13 * wk)), sq=c(sq), arch=c(g('arch')), E=E[i].astype(np.float32), br=c(br), by=c(bo[:, 0]), bz=c(bo[:, 1]), bx=c(bo[:, 2]), talk=c(talk))
     return o
 
 
-def frame(o, f): return {k: (o[k][f] if k == 'E' else float(o[k][f])) for k in ('dp', 'dy', 'dr', 'ax', 'ay', 'smile', 'brow', 'kl', 'kr', 'sq', 'E')}
+def frame(o, f): return {k: (o[k][f] if k == 'E' else float(o[k][f])) for k in ('dp', 'dy', 'dr', 'ax', 'ay', 'smile', 'brow', 'kl', 'kr', 'sq', 'arch', 'E')}

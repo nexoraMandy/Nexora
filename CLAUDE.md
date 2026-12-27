@@ -3018,7 +3018,10 @@ reacoes sem fala, como surpresa ou tedio bocejo)".
 
 ### MANDY 3D, melhorada etapa por etapa (desde 27/12/2026; fora do site)
 A Mandy 3D é só a do MANDY FILES (as outras são pré-renderizadas). O modelo de referência agora é `out/mandy-3d/` (o `README.md` de lá tem as etapas, as medidas e como refazer); os clipes da página continuam os de antes.
-- **REGRAS DO DONO:** sobretudo, nunca terno ("A Mandy de terno é feia"); pele só em claro e escuro, sem cor ("combina com a fotografia e identidade, além de disfarçar imperfeições"); "quero manter o aspecto mais frio e ameaçador"; "Não altere nada no site, vamos trabalhar aqui com calma e no longo prazo". Cada etapa só com autorização dele.
+- **REGRAS DO DONO:** sobretudo, nunca terno ("A Mandy de terno é feia"); pele só em claro e escuro, sem cor ("combina com a fotografia e identidade, além de disfarçar imperfeições"); "quero manter o aspecto mais frio e ameaçador"; "Não altere nada no site, vamos trabalhar aqui com calma e no longo prazo"; "Importante que a boca fique sincronizada… a cada animação gerada novas animações vão sendo adicionadas e geradas, auto aprimoramento". Cada etapa só com autorização dele.
+- **Toda fala passa no `sync.py`** (a boca contra cada letra da gravação) e toda animação nova entra na tabela da biblioteca do `README.md`, com o que ensinou.
+- **Trejeitos da Mandy antiga** (o dono: "Veja se as animações tem os mesmos trejeitos da Mandy antiga"): animação refeita parte do roteiro antigo. Prontas na bancada: `x1` (fala e piscada com sorriso de canto e a leve abaixada), `scan` (olhos semicerrados observando) e `brow` (uma sobrancelha erguida, analisando).
+- **Piscadela com som:** nos filmes ela tem a harpa; no site o clipe `wink` existe, mas mudo. O som está pronto na bancada (`wink.py`) e entra quando os clipes novos forem para o site.
 - **Etapa 1, o rosto (feita na bancada, 27/12):** a base passou da foto `b05` (a mais brava) para a `b16`, com a frieza na expressão de repouso (`COLD` no `perform.py`). Todas as medidas do rosto a até 3,2% do oficial (antes, até 15%).
 - Próximas: 2 a luz vermelha com sombra (o risco no nariz), 3 a pele, 4 o sobretudo legível, e o resto na lista de lá.
 

@@ -15,6 +15,9 @@ def cold(E=None, **k):
     """her resting face with something added"""
     m = COLD['cold'](); m['E'] = m['E'] + (0 if E is None else E); [m.__setitem__(a, m.get(a, 0) + v) for a, v in k.items()]; return m
 COLD.update({'k_half': lambda: cold(kl=.35, kr=.35), 'k_shut': lambda: cold(kl=.85, kr=.85), 'k_talk': lambda: cold(a=26, e=5, E=-feel(press=.42)), 'k_oh': lambda: cold(a=32, w=12, E=-feel(press=.42)), 'k_left': lambda: cold(dy=11, ax=0, dp=1), 'k_right': lambda: cold(dy=-11, ax=0, dr=3), 'k_side': lambda: cold(ax=17, ay=2), 'k_smirk': lambda: cold(E=feel(smirk=.9, browR=.6)), 'k_up': lambda: cold(dp=-10, ay=-9), 'k_down': lambda: cold(dp=8, ay=7)})
+# her mannerisms, from the clips of the site: the wink (dip of the head, corner of the mouth), eyes half shut looking round, one brow up
+COLD.update({'m_wink': lambda: cold(dp=0, dr=-3, kl=.02, kr=.85, smile=.30, sq=.35, E=feel(smirk=1.15, browR=.4)), 'm_scan': lambda: cold(ax=-20, ay=1, dy=5, kl=.22, kr=.22, E=feel(squint=.55, press=.1)),
+             'm_brow': lambda: cold(dp=-3, dr=5, kl=-.13, kr=.06, arch=1., E=feel(frown=-.25, squint=-.1, press=.1)), 'm_brow2': lambda: cold(dp=-3, dr=5, kl=-.13, kr=.06, arch=1.5, E=feel(frown=-.45, squint=-.1, smirk=.35))})
 KEYS.update({k: v for k, v in COLD.items()})
 key = lambda k: KEYS[k]() if callable(KEYS[k]) else dict(KEYS[k])
 def main(names, rig='T', n=4):

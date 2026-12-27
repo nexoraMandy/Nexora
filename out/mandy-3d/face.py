@@ -31,6 +31,18 @@ def tuck(p, d=-2.):
     p = p.copy(); q = p[48:108]; l, r = q[:, 0].min(), q[:, 0].max(); cx, w = (l + r) / 2, (r - l) / 2; k = np.clip((np.abs(q[:, 0] - cx) / w - .80) / .20, 0, 1) ** 1.5; my = np.interp(q[:, 0], [l, r], [p[48, 1], p[66, 1]]); q[:, 0] -= np.sign(q[:, 0] - cx) * k * d * w / 145; q[:, 1] += (my - q[:, 1]) * k * .35; p[48:108] = q; return p
 
 
+def arch(im, p, k):
+    """one brow up, the one on the lit side, and the other a little down (k: 0…1). The model can only lift both, and then both go behind the fringe: here the skin over that eye is drawn up in the picture itself,
+    most of it two thirds of the way to the temple, and the points go with it, so the hairs and the strands of mandy.js follow"""
+    if abs(k) < .004: return im, p
+    p = p.copy(); e = float(np.linalg.norm(p[0:24].mean(0) - p[24:48].mean(0))); H, W_ = im.shape[:2]; X, Y = np.meshgrid(np.arange(W_, dtype=np.float32), np.arange(H, dtype=np.float32)); D = np.zeros((H, W_), np.float32); new = p.copy()
+    for (a, b), (c, d), h, side in (((145, 165), (0, 24), .100 * k * e, 0), ((165, 185), (24, 48), -.016 * k * e, 1)):
+        q, lid_ = p[a:b], p[c:d]; x0, x1 = q[:, 0].min(), q[:, 0].max(); f = lambda x: (x1 - x if side == 0 else x - x0) / (x1 - x0)                                                       # 0 at the nose, 1 at the temple
+        gx = lambda x: np.interp(f(x), [-.55, -.10, .15, .42, .60, .85, 1.05, 1.6], [0, .20, .52, .95, 1., .64, .38, 0]); g = gx(X[0]).astype(np.float32); g = np.convolve(np.pad(g, 12, 'edge'), np.hanning(25) / np.hanning(25).sum(), 'valid').astype(np.float32)
+        mid = np.polyval(np.polyfit(q[:, 0], q[:, 1], 2), np.clip(X[0], x0, x1)); half = .035 * e; top, bot = mid - half - h * g, mid + half - h * g; eye = np.interp(X[0], [x0, x1], [lid_[:, 1].min()] * 2) - .012 * e; up = np.clip((Y - (top - .42 * e)) / (.42 * e), 0, 1); dn = np.clip((eye - Y) / np.maximum(eye - bot, 4), 0, 1); s_ = lambda u: u * u * (3 - 2 * u); D += h * g * np.where(Y < top, s_(up), np.where(Y > bot, dn ** 1.15, 1.)); new[a:b, 1] = q[:, 1] - h * gx(q[:, 0])
+    return np.clip(cv2.remap(im.astype(np.float32), X, Y + D, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), 0, 1), new
+
+
 class Face(f18.LP):
     def __init__(s, rig):
         super().__init__(rig); s.full = np.array(Image.open(f'{W}/src.png')).astype(np.float32) / 255; s.f0 = s.f; s.gf = S('gfpgan_1.4'); s.inp = s.gf.get_inputs()[0].name
@@ -52,7 +64,7 @@ class Face(f18.LP):
 
     def frame(s, m, k=.85):
         """m: the keys of f18.ex plus kl, kr (lids) and sq (the cheek that pushes the lid)"""
-        m = dict(m); kl, kr, sq, ax, ay = [m.pop(q, 0) for q in ('kl', 'kr', 'sq', 'ax', 'ay')]; s.lids(kl, kr, sq, ax, ay); m['gy'] = m.get('gy', 0) + .9 * max(0, ay); a = s.kp(m); kd = s.st.run(None, {'source': a, 'target': s.src})[0].reshape(1, 21, 3).astype(np.float32); s.off = (kd - a)[0].mean(0)
+        m = dict(m); kl, kr, sq, ax, ay, up = [m.pop(q, 0) for q in ('kl', 'kr', 'sq', 'ax', 'ay', 'arch')]; s.lids(kl, kr, sq, ax, ay); m['gy'] = m.get('gy', 0) + .9 * max(0, ay); a = s.kp(m); kd = s.st.run(None, {'source': a, 'target': s.src})[0].reshape(1, 21, 3).astype(np.float32); s.off = (kd - a)[0].mean(0)
         r = np.clip(s.gen.run(None, {'feature_volume': s.f, 'source': kd, 'target': s.src})[0][0].transpose(1, 2, 0), 0, 1)
         P = np.c_[PT, np.ones(5)] @ s.A.T; A, _ = cv2.estimateAffinePartial2D(((s.src[0, KP, :2] + 1) * 256).astype(np.float32), ((kd[0, KP, :2] + 1) * 256).astype(np.float32), method=cv2.LMEDS); Q = np.c_[P, np.ones(5)] @ A.T
         M, _ = cv2.estimateAffinePartial2D(Q.astype(np.float32), FF, method=cv2.LMEDS); c = np.clip(cv2.warpAffine(r, M, (512, 512), flags=cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), 0, 1)
@@ -60,7 +72,7 @@ class Face(f18.LP):
         o *= (cv2.GaussianBlur(c, (0, 0), 40) + .02) / (cv2.GaussianBlur(o, (0, 0), 40) + .02)                    # the light stays the one of the still
         w = s.oval * k * (1 - .72 * np.clip(s.brow, 0, 1)) * (1 - (.55 + .35 * sq) * kl * s.eyes[0]) * (1 - .55 * kr * s.eyes[1]); z = 2; Z = np.array([[z, 0, z / 2 - .5], [0, z, z / 2 - .5], [0, 0, 1]], np.float64)
         I = (Z @ np.vstack([cv2.invertAffineTransform(M), [0, 0, 1]]))[:2]; big = cv2.resize(r, (1024, 1024), interpolation=cv2.INTER_CUBIC); oo = cv2.warpAffine(o, I, (1024, 1024), flags=cv2.INTER_CUBIC); ww = cv2.warpAffine(w, I, (1024, 1024))[..., None]
-        out = np.clip(big * (1 - ww) + oo * ww, 0, 1); s.pts = tuck(s.land(out, A)); out = s.hairs(s.paint(out, s.pts), s.pts)                # 1024 px
+        out = np.clip(big * (1 - ww) + oo * ww, 0, 1); s.pts = tuck(s.land(out, A)); out, s.pts = arch(out, s.pts, up); out = s.hairs(s.paint(out, s.pts), s.pts)                # 1024 px
         return s.lash(out, A, kl, sq) if sq > .2 and kl > .5 else out
 
     def hairs(s, im, p):
@@ -162,7 +174,7 @@ def poses(Q, D):
         for k, (rig, t0, o) in Q.items():
             if rig != r: continue
             F = []
-            for f in range(len(o['dp'])): m = {a: b for a, b in frame(o, f).items() if a not in ('kl', 'kr', 'sq', 'ax', 'ay')}; c = L.kp(m); u = (L.st.run(None, {'source': c, 'target': L.src})[0].reshape(1, 21, 3) - c)[0].mean(0); F.append([round(float(v), 5) for v in (m['dp'], m['dy'], m['dr'], u[0], u[1], o['br'][f], o['by'][f], o['bz'][f], o['bx'][f])])
+            for f in range(len(o['dp'])): m = {a: b for a, b in frame(o, f).items() if a not in ('kl', 'kr', 'sq', 'ax', 'ay', 'arch')}; c = L.kp(m); u = (L.st.run(None, {'source': c, 'target': L.src})[0].reshape(1, 21, 3) - c)[0].mean(0); F.append([round(float(v), 5) for v in (m['dp'], m['dy'], m['dr'], u[0], u[1], o['br'][f], o['by'][f], o['bz'][f], o['bx'][f])])
             out['q'][k] = dict(rig=r, t0=t0, f=F); q = [f'{W}/raw/{k}/{f:04d}.npy' for f in range(len(F))]; R = .03852 * 560 / RIG[r][2]
             have = [i for i, p in enumerate(q) if os.path.exists(p)]
             if not have: print(k, 'no faces yet: no iris'); continue

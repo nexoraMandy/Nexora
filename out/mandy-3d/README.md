@@ -8,6 +8,8 @@ A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqu
 - Pele só em claro e escuro: "combina com a fotografia e identidade, além de disfarçar imperfeições". Nada de cor na pele.
 - "Quero manter o aspecto mais frio e ameaçador da Mandy files."
 - "Não altere nada no site, vamos trabalhar aqui com calma e no longo prazo."
+- "Importante que a boca fique sincronizada, lembrando que a cada animação gerada novas animações vão sendo adicionadas e geradas, auto aprimoramento."
+- "Veja se as animações tem os mesmos trejeitos da Mandy antiga, como a piscada, que vinha junto de um leve sorriso de canto de boca e a leve abaixada de cabeça."
 
 ## Etapas
 | Nº | O que é | Situação |
@@ -24,7 +26,9 @@ A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqu
 | Proporção em 3D | O relevo empurrava o rosto para a lente e deformava de perto | O ponto que o relevo traz para a frente é recolhido na mesma medida: de frente, valem as proporções da foto em qualquer distância | `lens()` no `mandy.js` |
 | Sobrancelha | Dois blocos chapados, refeitos a cada quadro | Os pelos da foto, tirados uma vez só e levados pelos pontos do rosto; pontas que afinam | `hairs()` no `face.py`, `lashes` no `mandy.js` |
 | Cílios | Compridos e iguais, de boneca | Mais curtos e desiguais | `mandy.js` |
-| Boca | Batom além do canto, vinco escuro, boca aberta cinza por dentro | O vermelho acaba onde o lábio acaba, escuro atrás dos dentes, queixo contido | `tuck()`, `corner()`, `gloss()` no `face.py` |
+| Boca | Batom além do canto, vinco escuro, boca aberta cinza por dentro | O vermelho acaba onde o lábio acaba, escuro atrás dos dentes | `tuck()`, `corner()`, `gloss()` no `face.py` |
+| Fala | Metade das palavras saía de boca fechada | As letras mandam: a boca abre em cada vogal, fecha em M, B e P, encosta os dentes no S, fecha entre as frases e quando a fala acaba | `mouth()`, `spoken()`, `SHUT` no `perform.py` |
+| Piscadela | — | No fim do teste, com a harpa dos filmes (gravação de verdade, domínio público) | `wink` em `SHOTS`, `wink.py` |
 | Repouso | Neutro | **Frio**: sobrancelha baixa, pálpebra pesada, boca firme, queixo para baixo. Vale em toda tomada; `cold=0…1` em `SHOTS` diminui | `COLD` no `perform.py` |
 | Roupa | O modelo nascia de trench, camisa e gravata | Nasce sem nada disso; `wear(M, 'overcoat')` | `mandy.js`, `wardrobe.js` |
 
@@ -49,12 +53,25 @@ Antes e depois: `ref/etapa-1.jpg`. Em movimento, com uma fala que já existia: `
 
 O pelo da sobrancelha não treme: diferença entre quadros seguidos, já sem o movimento, em níveis de 255 (refeita a cada quadro: 3,3; presa ao rosto: 1,9; a pele parada dá 1,0).
 
+## Biblioteca de animações (cresce a cada uma)
+Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animação = uma entrada em `SHOTS` (`acting.py`) + uma linha nesta tabela, com o que ela ensinou; o que melhorou nela é aplicado também nas anteriores.
+
+| Nome | O que ela faz | Som | Boca | O que ensinou |
+|---|---|---|---|---|
+| `x1` (7 s) | Ergue a aba, encara, diz "Names can be faked. Addresses can't.", olha de lado, volta e pisca um olho, como no `wink` do site: a cabeça sobe um nada, abaixa de leve, e o olho fecha na volta, com o canto da boca já erguido | Voz + harpa (`wink.py`) | OK | A boca tem de seguir as letras da gravação, não só o volume da voz: o volume deixava metade das palavras de boca fechada. Na piscada a cabeça abaixa, mas o olho só fecha quando ela já está voltando, senão a aba esconde o gesto. Os cílios são refeitos junto com as poses (`acting.py poses` já faz, e `test-rec.js` não filma com cílios velhos): uma vez ficaram soltos do olho |
+| `scan` (5,4 s) | Semicerra os olhos e observa ao redor: um lado, o outro, e volta para você (de `look_l`, `look_r` e `idle2` do site) | — | Sem fala | Os olhos vão antes e a cabeça chega ~0,5 s depois; juntos, pareceria um boneco virando |
+| `brow` (4,4 s) | Uma sobrancelha sobe, o queixo recua, os olhos passam por você e voltam: ela está pesando o que ouviu | — | Sem fala | O modelo só erguia as duas sobrancelhas, e as duas sumiam atrás da franja: `arch()` no `face.py` ergue só a do lado da luz, e os pelos vão junto |
+
+**Trejeitos da Mandy antiga:** o roteiro dos 37 clipes do site (cabeça, olhos, rosto, cada um com a sua hora) está no `acting.py` de `out/mandy-site/` (branch `claude/stoic-ramanujan-l9nbma`). Animação refeita aqui parte de lá, descontando a frieza que o rosto novo já tem no repouso (`COLD`: a cabeça já está 2,5° mais baixa).
+
+**Toda fala passa pelo `python3 sync.py` antes de seguir.** Ele lê os rostos já desenhados e confere, letra por letra: aberta em cada vogal, fechada em M, B e P, parada antes e depois da fala, e **fechada sempre que ela não diz nada**, também nas animações sem fala. Reprova quando a voz sai 0,15 s do lugar (testado para os dois lados) quando a boca não abre e quando os lábios se separam sem fala (foi assim que pegou a boca entreaberta depois da piscada). Serve para qualquer fala nova em inglês. **Em português ainda falta ligar:** o reconhecimento das letras (`align.py`) é do inglês; o site já tem as duas línguas pelo `out/mandy-site/lips.py` (branch `claude/stoic-ramanujan-l9nbma`).
+
 ## Refazer (tudo sem placa de vídeo)
 1. `PART=face bash setup.sh PASTA; PART=js bash setup.sh PASTA; source PASTA/env.sh` (~3 GB).
 2. Sobretudo: `uv venv -p 3.13 v; uv pip install -p v bpy numpy scipy scikit-image; for p in overcoat overcoat_front roll pack; do v/bin/python wardrobe.py $p; done` (~1 min 30).
 3. `python3 base.py` (a foto ampliada, o relevo, `marks.json`).
 4. **Bancada, imagem parada:** `python3 bench.py rest cold` e `node shots.js SAIDA '{"k":"cold","v":"face"}'`. `k` = expressão (`KEYS` no `bench.py`), `v` = câmera e `l` = luz (`bench.js`). ~10 s por imagem.
 5. **Medir:** `node shots.js SAIDA '{"k":"rest","v":"face","l":"flat","sp":0,"n":"flat"}'` e `python3 measure.py SAIDA/flat.jpg`.
-6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá) e `FULL=1 FPS=30 node test-rec.js ord=x1 0 6 teste.mp4 3`.
+6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 node test-rec.js ord=x1 0 7 teste.mp4 3` (ou `ord=scan`, `ord=brow`). O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
 
 Regra de trabalho: uma mudança por vez, sempre com a mesma câmera, pose e luz, e o antes e o depois lado a lado. Cenários, robôs e música dos filmes continuam em `../strings-attached/`; para um filme novo, juntar as cenas de lá com esta Mandy.
