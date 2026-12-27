@@ -26,8 +26,9 @@ def apply(html: str, logos: bool, podium: bool) -> str:
     once(at, js + '\n' + at)
 
     # O LUGAR DAS BOLHAS: nas visões gerais quem arruma é o nxLkPlace, em pixels do quadro
-    once('if (!S.on || typeof je === "undefined") return nxRelax0();', 'if (!S.on || typeof je === "undefined") return nxRelax0();\nif (nxLkOn(ut.view)) return nxLkPlace();\nfor (const k in je) { const e = je[k]; e.pk = 0; e.nm = 0; e.fm = 1; e.fa = 1; }\nif (nxLkGal()) return;')
+    once('if (!S.on || typeof je === "undefined") return nxRelax0();', 'if (!S.on || typeof je === "undefined") return nxRelax0();\nif (nxLkOn(ut.view)) return nxLkPlace();\nfor (const k in je) { const e = je[k]; e.pk = 0; e.nm = 0; e.fm = 1; e.fa = 1; e.far = 0; }\nif (nxLkGal()) return;')
     once('if (ch) { NXfw = gr.w; S.lbQ = 1; S.lbV++; nxCvNavSize(); }', 'if (ch) { NXfw = gr.w; S.lbQ = 1; S.lbV++; nxCvNavSize(); }\nif (ch || !NXLK.n0) nxLkFit();')
+    once('S.ui = out; S.uiT = t;', 'S.ui = out; S.uiT = t; nxLkBar();')
     # todas à vista ao abrir
     once('function nxIV(v){', 'function nxIV(v){if(nxLkOn(v))return[0,0,1000,560];')
     if 'nxGo(NXWI.f ? nxWiView() : nxIV("wallets"), 420);' in html:
@@ -65,6 +66,7 @@ def apply(html: str, logos: bool, podium: bool) -> str:
 
     # uma carteira ou um token aberto: o anel do tamanho do quadro e os nomes embaixo das bolhas
     once('const R = v === "token" ? [335, 192] : [300, 195];', 'const R = NXLK.gx && NXLK.gr || (v === "token" ? [335, 192, 500, 280] : [300, 195, 500, 280]);')
+    once('for (const m of [1, .62]) {', 'for (const m of [1, R[4] || .62]) {')
     once('c.ellipse(ox + 500 * k, oy + 280 * k, R[0] * m * k, R[1] * m * k, 0, 0, 6.2832);', 'c.ellipse(ox + R[2] * k, oy + R[3] * k, R[0] * m * k, R[1] * m * k, 0, 0, 6.2832);')
     once('if (al < .03 || n.dx == null) continue;\nif (e.t1 == null) {', 'if (al < .03 || n.dx == null) continue;\nif (NXLK.gx) { nxLkTag(c, e, k, ox, oy, al, !!(hl && hl.has(n.id)), still, qf) && (busy = 1); continue; }\nif (e.t1 == null) {')
 

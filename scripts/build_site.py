@@ -327,12 +327,13 @@ if v3_meta and features.on('carteiras_por_dentro'): s=wallet_inside.apply(s)  # 
 import map_canvas
 # o mapa de bolhas pintado num canvas: bolhas e nomes desenhados uma vez, só o que está à vista em cada quadro (26/12/2026)
 if features.on('mapa_canvas') and not features.on('identidade_wallets'): s=map_canvas.apply(s)
-import token_logo, map_look, radar_new, look_new, app_phone, price_chart, token_thesis, feed_short, enter, share_link
+import token_logo, map_look, map_web, radar_new, look_new, app_phone, price_chart, token_thesis, feed_short, enter, share_link
 if v3_meta and features.on('logos_tokens'): s=token_logo.apply(s)  # o logo de cada token (26/12/2026)
 if v3_meta and features.on('mapa_canvas') and not features.on('identidade_wallets') and (features.on('logos_tokens') or features.on('mapa_podio')):
     s=map_look.apply(s,features.on('logos_tokens'),features.on('mapa_podio'))  # logos nas bolhas e o pódio do TOP WALLETS (26/12/2026)
+    if features.on('mapa_ligacoes'): s=map_web.apply(s)  # o 2º anel do token ou da carteira aberta (27/12/2026)
 if v3_meta and features.on('radar_novo'): s=radar_new.apply(s)  # a lista de tokens: três cartões e linhas (26/12/2026)
-if v3_meta and features.on('grafico_preco'): s=price_chart.apply(s)  # MAPA | PREÇO na ficha do token (26/12/2026)
+if v3_meta and features.on('grafico_preco'): s=price_chart.apply(s, features.on('grafico_periodos'))  # MAPA | PREÇO na ficha do token (26/12/2026)
 if v3_meta and features.on('grafico_preco') and features.on('tese_token'): s=token_thesis.apply(s)  # TESE, DEV, CALLS e RED FLAG do token aberto (26/12/2026)
 if v3_meta and features.on('atividade_resumida'): s=feed_short.apply(s)  # uma linha por carteira e token (26/12/2026)
 import intro_beta
