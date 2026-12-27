@@ -165,9 +165,9 @@ Antes e depois: `ref/etapa-4.jpg` (em cima, a luz de sempre; nas outras duas lin
 | O branco embaixo da pálpebra, perto do meio dele (1 = sem sombra) | 0,40 a 0,54, mas era só a borda do contorno pintado | 0,53 a 0,68, sombra que se desfaz |
 | O brilho atravessa a íris quando a lâmpada muda de lado, em íris | não segue (de −0,24 a −0,06: anda pouco, e para o lado errado) | 0,49 a 0,65 |
 
-As medidas das etapas anteriores continuam: nenhum vermelho na pele nas nove poses, chuvisco 0,49 e 0,50, cor da pele 1,4. No rosto, a única que andou foi a abertura dos olhos, de −0,1% para −3,4%: a forma é a mesma, quem mede é que conta a sombra da pálpebra como pálpebra (sem a sombra dá −1,4%). Uma sombra mais fraca chegava a −3,1%, mas o olhar perdia a ameaça.
+As medidas das etapas anteriores continuam: nenhum vermelho na pele nas nove poses, chuvisco 0,49 e 0,50, cor da pele 1,4. No rosto, a única que andou foi a abertura dos olhos, de −0,1% para algo entre −3,1% e −3,4% (o grão muda um pouco a conta de um desenho para o outro): a forma é a mesma, quem mede é que conta a sombra da pálpebra como pálpebra (sem a sombra dá −1,4%). Uma sombra bem mais fraca quase não mudava essa conta, e o olhar perdia a ameaça.
 
-Antes e depois: `ref/etapa-5.jpg`. Em movimento: `ref/etapa-5-movimento.mp4` (as três animações da etapa 1, com os olhos antigos nos dois primeiros segundos; na última, a lâmpada passa de um lado ao outro e o brilho vai junto).
+Antes e depois: `ref/etapa-5.jpg`. Em movimento: `ref/etapa-5-movimento.mp4` (as três animações da etapa 1, com os olhos antigos nos primeiros dois segundos e meio; na última, a lâmpada passa de um lado ao outro e o brilho vai junto).
 
 ## Biblioteca de animações (cresce a cada uma)
 Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animação = uma entrada em `SHOTS` (`acting.py`) + uma linha nesta tabela, com o que ela ensinou; o que melhorou nela é aplicado também nas anteriores.
