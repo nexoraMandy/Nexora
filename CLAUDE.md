@@ -3110,7 +3110,7 @@ pessoa misteriosa, para falar do caso"; e, do estilo: "igual o da music box, mas
 - **Coleta:** `scripts/radar/case_strings.py` relê tudo na blockchain até um bloco → `data/research/strings-2026-12-26.json`; `case_more.strings` monta o caso e confere as contas. Os números são dessa leitura; alguns do dossiê não bateram
   (fatias da oferta na abertura, negociações do $CHONK) e os que não deu para conferir ficaram fora.
 - **Regras:** endereço não é pessoa; não se diz de quem são os caixas nem que o $CHONK mandou fazer o volume (um serviço contratado deixa o mesmo rastro); a carteira nº 18 do dossiê ficou fora, por não haver nada provado.
-- **A página diz que a carteira que abria os pools (`0xe6d4…5994`) era a nº 1 do mapa da própria NEXORA.** O dono decide se fica. **Furo do filtro, ainda não corrigido:** pagamentos por contratos que pagam muitas carteiras de uma vez não
+- **A página diz que a carteira que abria os pools (`0xe6d4…5994`) era a nº 1 do mapa da própria NEXORA.** Fica: o dono decidiu em 27/12 ("Manter na página"). **Furo do filtro, ainda não corrigido:** pagamentos por contratos que pagam muitas carteiras de uma vez não
   aparecem como transferência comum, e a nota não vê quem pagou a carteira.
 - **Para publicar (só com o pedido dele):** acertar o `up` do 013 em `CASES` (`case_files.py`) para a hora em que vai ao `main`, `python3 scripts/radar/case_files.py none`, build e push.
 - **Filme:** `out/strings-attached/` (76 s, inglês, 30 quadros por segundo; `ROTEIRO.md` = a ideia e cada cena, `README.md` = como refazer, `KIT.md` = as peças da Mandy). Robôs de lata (`robots.js`) com voz feita no computador (`tinvoice.py`),
