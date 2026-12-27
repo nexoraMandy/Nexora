@@ -3101,6 +3101,18 @@ Pedidos do dono: "O mapa pode cair" (menos carteiras, desde que melhores) e "Mos
 - **Vídeos (`out/next-week-videos/`):** o 7, `NEXORA-Working-On-It.mp4` (69 s: o que falta anunciar, "We are working on it", sem data), e o 8, `NEXORA-See-Who-Stays.mp4` (67 s: esta atualização; postar só depois de publicada).
 - [ ] Depois: repetir a medição toda semana (as carteiras escolhidas continuaram ganhando?) e procurar carteiras a partir dos devs limpos.
 
+### OBJETIVO: o robô faz tudo o que o vídeo "Stopped at the Door" diz (27/12/2026; ainda não feito)
+(O vídeo, 71 s em inglês, está em `out/filter-video/`, no branch `claude/sweet-cannon-fbgbfs`; até 27/12 só este objetivo veio para o `main`.)
+O dono, depois de ver o que o vídeo promete e o robô ainda não faz: "essas funcoes serao adicionadas, guarda ai como objetivo". Sem data. O pedido de origem: "tokens que rugam muito rapido sao imediatamente descartados,
+marcados como red flag, a wallet perde pontos, e o dev fica em observacao, para que se ele lance algo fradulento seja detectado na memoria".
+- [ ] **1. Rug rápido = RED FLAG para sempre.** Hoje a queda forte (`PRICE_COLLAPSE`) e o pool que ficou sem dinheiro (`POOL_MONEY_LOW`) tiram o token na hora, mas como mercado fraco (`rej_kind` no `top10.py`), e ele pode voltar.
+  A Base usa o mesmo `PERMANENT` (`base_live.py`). A decidir com o dono: o que é "muito rápido" (no vídeo, os três exemplos duraram de 16 a 36 minutos no site); uma queda lenta não deve virar red flag.
+- [ ] **2. O arquivo do dev reprova sozinho.** Hoje o arquivo de caso (`case_files`) só avisa quando a mesma carteira aparece em outro token. Passa a reprovar o token novo quando o dev, uma carteira lateral ou quem pagou o lançamento já
+  está num arquivo; vale para o radar, o top 10, a Base (que ainda não tem arquivo de caso) e a fila do scan. Corretora, ponte, contrato e queima nunca contam como ligação (`people` já tira). Endereço não é pessoa: o motivo fala da carteira.
+- [ ] **3. A carteira que entrou no rug perde pontos.** Hoje isso só acontece de forma indireta: se ela perdeu dinheiro ali, a nota cai na próxima leitura dela. Quem entrou no rug e saiu no lucro não perde nada. Falta um desconto próprio; o
+  tamanho dele é segredo (Fase V). A decidir com o dono: se quem saiu no lucro também perde.
+- **Antes de ligar:** METHODOLOGY_V3, testes (`test_top10.py`, `test_base.py`, `scan-queue.test.cjs`), repetir com o histórico do branch de estado quantos tokens bons sairiam por engano, e o OK do dono para publicar no `main`.
+
 ### Vídeo "Today's Top 10. Reviewed." (24/12/2026)
 Pedido do dono: "um video curto mostrando o top 10 do dia, mas antes revise eles, mostre os melhores e piores, dando destaque ao overdrive falando que o dev sumiu e abandonou a
 comunidade, estilo apple com musica calma". `out/top10-video/` (`NEXORA-Top-10-Reviewed-en.mp4`, 40 s, inglês, sem voz, música calma a 60 BPM). O `README.md` de lá diz como refazer
