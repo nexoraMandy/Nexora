@@ -14,8 +14,8 @@ A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqu
 ## Etapas
 | Nº | O que é | Situação |
 |---|---|---|
-| 1 | Rosto fiel ao oficial, com a frieza na expressão | feita na bancada, esperando o dono |
-| 2 | Luz vermelha com sombra (o risco no nariz) | esperando autorização |
+| 1 | Rosto fiel ao oficial, com a frieza na expressão | feita na bancada; depois de ver o rosto e as três animações, o dono respondeu "Continue para a etapa 2" |
+| 2 | Luz vermelha com sombra (o risco no nariz) | feita na bancada, esperando o dono |
 | 3 | Pele: relevo fino, poros, passagem da luz (sem cor) | esperando |
 | 4 a 11 | Sobretudo legível, olhos, cabelo, luvas, reflexos, expressões, regravar os clipes, pôsteres | esperando |
 
@@ -53,6 +53,21 @@ Antes e depois: `ref/etapa-1.jpg`. Em movimento: `ref/etapa-1-movimento.mp4` (16
 
 O pelo da sobrancelha não treme: diferença entre quadros seguidos, já sem o movimento, em níveis de 255 (refeita a cada quadro: 3,3; presa ao rosto: 1,9; a pele parada dá 1,0).
 
+## Etapa 2: a luz vermelha
+**A causa:** só o abajur tinha sombra. As duas luzes laterais (a vermelha e a dourada) atravessavam a cabeça, o cabelo e o chapéu: pintavam o lado do nariz, o pescoço e a parte de dentro da gola do lado errado.
+
+| O quê | Agora | Arquivo |
+|---|---|---|
+| Sombra | Cada luz lateral tem o seu mapa de sombra. Quem a para é só a Mandy (`BODY`): rosto, cabelo onde ele está pendurado naquele quadro, chapéu, pescoço, gola, braços. Parede de cenário não conta, senão ela ficaria no escuro | `sides()`, `stopR`, `stopS` no `gfx.js`; `fall` no `mandy.js` |
+| Lugar da luz | Atrás do ombro, não mais ao lado: desenha o contorno (cabelo, ponta da aba, ombro) e não toca no rosto. É o `red()` do `gfx.js`, **o padrão para todo filme novo**. Mais perto do lado do que −0,5 em z ela volta a pegar no nariz, com sombra e tudo | `red()` no `gfx.js` |
+| Força | 2,5 vezes a de antes, porque agora só cai na borda | `red()` |
+
+**Medido** (`red.py`, nove poses; pele com vermelho em cima): antes, de 29,6% a 33,0%; agora, 0,0% em todas, com o contorno no lugar. O teste reprova acima de 1% e também se o contorno sumir.
+
+Antes e depois: `ref/etapa-2.jpg`. Em movimento: `ref/etapa-2-movimento.mp4`.
+
+**Visto do ponto da luz** (`eye` na bancada: o que se vê dali é o que ela acende), apareceram dois defeitos das costas, que nenhuma câmera de frente mostra: uma fresta vertical no cabelo de trás (etapa 6) e um buraco de borda serrilhada entre a gola e as costas do casaco (etapa 4). Corrigir antes de qualquer cena por trás dela.
+
 ## Biblioteca de animações (cresce a cada uma)
 Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animação = uma entrada em `SHOTS` (`acting.py`) + uma linha nesta tabela, com o que ela ensinou; o que melhorou nela é aplicado também nas anteriores.
 
@@ -70,8 +85,9 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
 1. `PART=face bash setup.sh PASTA; PART=js bash setup.sh PASTA; source PASTA/env.sh` (~3 GB).
 2. Sobretudo: `uv venv -p 3.13 v; uv pip install -p v bpy numpy scipy scikit-image; for p in overcoat overcoat_front roll pack; do v/bin/python wardrobe.py $p; done` (~1 min 30).
 3. `python3 base.py` (a foto ampliada, o relevo, `marks.json`).
-4. **Bancada, imagem parada:** `python3 bench.py rest cold` e `node shots.js SAIDA '{"k":"cold","v":"face"}'`. `k` = expressão (`KEYS` no `bench.py`), `v` = câmera e `l` = luz (`bench.js`). ~10 s por imagem.
+4. **Bancada, imagem parada:** `python3 bench.py rest cold` e `node shots.js SAIDA '{"k":"cold","v":"face"}'`. `k` = expressão (`KEYS` no `bench.py`), `v` = câmera e `l` = luz (`bench.js`; `red` e `side` acendem uma luz só; `eye` olha do ponto da luz). ~10 s por imagem.
 5. **Medir:** `node shots.js SAIDA '{"k":"rest","v":"face","l":"flat","sp":0,"n":"flat"}'` e `python3 measure.py SAIDA/flat.jpg`.
+   **Medir o vermelho na pele:** as fotos `POSE_flat` e `POSE_red` de cada pose (o comando está no `red.py`; ~35 s para nove poses, com `SC=.4 N=3`) e `python3 red.py SAIDA cold k_left …`.
 6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 node test-rec.js ord=x1 0 7 teste.mp4 3` (ou `ord=scan`, `ord=brow`). O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
 
 Regra de trabalho: uma mudança por vez, sempre com a mesma câmera, pose e luz, e o antes e o depois lado a lado. Cenários, robôs e música dos filmes continuam em `../strings-attached/`; para um filme novo, juntar as cenas de lá com esta Mandy.
