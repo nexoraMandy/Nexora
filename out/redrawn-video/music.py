@@ -6,7 +6,7 @@ import numpy as np, soundfile as sf
 from concurrent.futures import ThreadPoolExecutor
 from scipy.signal import butter, sosfilt, fftconvolve, lfilter
 HERE = os.path.dirname(os.path.abspath(__file__)); A = HERE + '/audio'; os.makedirs(A, exist_ok=True); os.makedirs(HERE + '/data', exist_ok=True)
-SR = 48000; END = 152; N = int((END * .5 + 4) * SR); R = np.random.default_rng(7); CACHE = os.environ.get('NXV_WORK', tempfile.gettempdir()) + '/stems'; os.makedirs(CACHE, exist_ok=True)
+SR = 48000; END = 168; N = int((END * .5 + 4) * SR); R = np.random.default_rng(7); CACHE = os.environ.get('NXV_WORK', tempfile.gettempdir()) + '/stems'; os.makedirs(CACHE, exist_ok=True)
 NM = {n: i for i, n in enumerate(['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'])}
 m = lambda s: NM[s[:-1]] + 12 * (int(s[-1]) + 1); hz = lambda p: 440 * 2 ** ((p - 69) / 12); T = lambda s: np.arange(int(s * SR)) / SR
 def filt(x, kind, f, o=2): return sosfilt(butter(o, f, kind, fs=SR, output='sos'), x, axis=0)
@@ -126,10 +126,19 @@ for b in range(104, 140, 4):
 for b, p, d in ((104, 'F#5', 3), (107, 'E5', 1), (108, 'D5', 3), (111, 'E5', 1), (112, 'F#5', 2.5), (114.5, 'A5', 1.5), (116, 'C#6', 4), (132, 'D6', 2), (134, 'B5', 2), (136, 'C#6', 1), (137, 'D6', 1), (138, 'E6', 2)): key('strings', b, [m(p), m(p) - 12], d, 76)
 for i in range(5): pluck(104 + i, i, V[ch(104 + i)][i] + 12, .8, 2.4)                                             # the five screens
 boom(104, 1.); boom(112, .5); boom(120, .6); gliss(122, 124, 54, .5); whoosh(121.8, 124.3, .8); boom(124, .5); rise(117, 120, .5); rise(132, 140, 1.); boom(132, .8); [clap(138 + i / 2, .35) for i in range(2)]; [clap(139 + i / 4, .4 + .12 * i) for i in range(4)]
-# 140 · home, on one line
-boom(140, 1.1); pad(140, [m('D2') + 12, m('A3')] + C_['Dh'], 9, 1.3, .4, .03, 3.); key('piano', 140, [m('D2'), m('D3'), m('A3'), m('F#4'), m('E5')], 8, 76); key('strings', 140, [m('D4'), m('A4'), m('F#5')], 8, 60)
-for i, (l, p) in enumerate(((0, 'D3'), (1, 'A3'), (2, 'F#4'), (3, 'A4'), (4, 'D5'))): pluck(140 + i * .25, l, m(p), .9, 4.)
-for b, l, p, v in ((142, 3, 'E5', .6), (143, 4, 'F#5', .6), (144, 2, 'A4', .55), (145, 3, 'D5', .5), (146, 2, 'D4', .9), (148, 2, 'D5', .4)): pluck(b, l, m(p), v, 4.)
+# 140 · and next: the heart again, three wallets meet (leave 144, 144.5, 146; arrive 146, 146.5, 148), and the phone rings (150)
+boom(140, 1.); pad(140, [m('B2'), m('F#3')] + C_['Bm'], 8, 1.25, .2, .05, 1.4); key('choir', 140, [m('F#4'), m('B4')], 8, 50); key('piano', 140, [m('B1'), m('B2'), m('F#3')], 6, 70)
+for b in range(140, 156, 2): t = T(.3); x = np.sin(2 * np.pi * np.cumsum(40 + 34 * np.exp(-t * 26)) / SR) * np.exp(-t * 12); [put(b + a, 'low', x * .55, v) for a, v in ((0, 1.), (.36, .6))]; drums.append([b, 'h', 1])
+for b, l, p, v in ((140, 2, 'B3', 1.), (141, 1, 'F#4', .8), (142.5, 0, 'D5', .4), (143.25, 3, 'C#5', .45), (144, 1, 'F#5', .75), (144.5, 0, 'B4', .75), (145, 2, 'A4', .35), (146, 3, 'C#6', .85), (146.5, 2, 'F#5', .5), (147, 4, 'A5', .4)): pluck(b, l, m(p), v, 3.4); v > .7 and key('celesta', b, m(p), 1.6, 50)
+rise(144.5, 148, .9); boom(148, 1.); pad(148, [m('G2'), m('D3')] + C_['G'], 4, 1.2, .4, .04, .6); pad(152, [m('A2'), m('E3')] + C_['A'], 4, 1.25, .55, .1, .5); key('piano', 148, [m('G2'), m('D3'), m('B3')], 3.6, 66); key('piano', 152, [m('A2'), m('E3'), m('C#4')], 3.6, 68)
+[pluck(148 + i * .125, 3 + i % 2, V['G'][i % 5] + 12 * (1 + i // 5), .3 + .03 * i, 1.6) for i in range(8)]                          # the gold runs from the synapse to the phone
+for b, c in ((148, 'G'), (152, 'A')): figure(b, c, .62, (0, 2., 2.5) if b == 148 else (0,)); [kick(b + i, .7) for i in (0, 1.5, 2.5)]; [snap(b + i, .85) for i in (1, 3)]; [shake(b + i / 4, .5) for i in range(16)]
+for b, L, v in ((150, ('D6', 'A6'), 92), (152, ('E6',), 74), (153.5, ('C#6',), 70)): [key(k, b + i * .125, m(p), 1.4, v - (k == 'marimba') * 14) for i, p in enumerate(L) for k in ('celesta', 'marimba')]; pluck(b, 3, m(L[0]) - 12, .85 if b == 150 else .6, 3.)
+rise(152, 156, 1.); [clap(154 + i / 2, .3) for i in range(2)]; [clap(155 + i / 4, .4 + .12 * i) for i in range(4)]
+# 156 · home, on one line
+boom(156, 1.1); pad(156, [m('D2') + 12, m('A3')] + C_['Dh'], 9, 1.3, .4, .03, 3.); key('piano', 156, [m('D2'), m('D3'), m('A3'), m('F#4'), m('E5')], 8, 76); key('strings', 156, [m('D4'), m('A4'), m('F#5')], 8, 60)
+for i, (l, p) in enumerate(((0, 'D3'), (1, 'A3'), (2, 'F#4'), (3, 'A4'), (4, 'D5'))): pluck(156 + i * .25, l, m(p), .9, 4.)
+for b, l, p, v in ((158, 3, 'E5', .6), (159, 4, 'F#5', .6), (160, 2, 'A4', .55), (161, 3, 'D5', .5), (162, 2, 'D4', .9), (164, 2, 'D5', .4)): pluck(b, l, m(p), v, 4.)
 [snap(b, .6) for b in (141, 143, 145)]
 # the only effect that is not music: the click of the site, when the pointer or the thumb touches it (render_sfx.js tick)
 for b in (73, 74.5, 76, 77.5, 126, 128, 130): x = np.fromfile(A + '/sfx/tick.f32', np.float32).reshape(-1, 2); put(b, 'keys', x * (.5 / np.abs(x).max()), .16)

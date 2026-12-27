@@ -3297,11 +3297,12 @@ tem **filme** (3:28, em inglês) e **dossiê** no lugar da cena, está ABERTO, �
 - **Chave `caso_008`** (precisa da `mandy_files`). Para tirar do ar depressa: `False`, build, push. Para apagar o filme do endereço dele também, tirar `assets/mf8/`.
 
 ### Vídeo "REDRAWN": o design novo, antes e agora (27/12/2026)
-Pedido do dono: "faça um vídeo mostrando essas mudanças, comece com uma música e Motion no estilo Apple, depois faça linhas sincronizadas com a música que passa pela tela e mostra as novidades do site"; depois, "tire o radio do video". `out/redrawn-video/` (76 s, 1080p60, inglês, sem voz, 120 BPM; o `README.md` de lá diz como refazer).
+Pedido do dono: "faça um vídeo mostrando essas mudanças, comece com uma música e Motion no estilo Apple, depois faça linhas sincronizadas com a música que passa pela tela e mostra as novidades do site"; depois, "tire o radio do video". `out/redrawn-video/` (84 s, 1080p60, inglês, sem voz, 120 BPM; o `README.md` de lá diz como refazer).
 - **As linhas são as cordas da música:** cada nota do `music.py` vai para `data/notes.json` e o filme só lê, então nada precisa ser acertado à mão. Mudou a música, as linhas mudam junto.
 - **O antes e o agora são de verdade:** `site.js` abre a página do commit `1243f075` e a de hoje com as mesmas respostas da produção (`capture.js`), no mesmo segundo. Serve para qualquer outro antes e depois.
 - Captura do site: usar `page.screenshot`; pelo CDP direto a página perde a escala da tela e os canvas saem desenhados duas vezes. Cada tela só leva em `cur` caminhos do ponteiro que não passem por cima do que não deve abrir dica.
 - A cena da rádio com a Mandy dançando saiu a pedido do dono: não pôr de volta neste vídeo.
+- **O fim mostra o que vem:** neurônios que não dormem e o aviso chegando no Telegram (o dono: "mostre que futuramente o neurônio funcionará ao vivo e enviará sinais para o Telegram"). A tela diz que ainda não existe. [ ] **Falta fazer de verdade:** o aviso no Telegram. Antes de prometer resultado, valem as medições: seguir as compras das carteiras deu prejuízo.
 
 ### Vídeo "LAST 24 HOURS" (21/12/2026, pedido do dono: atualizações das últimas 24 h, em inglês, sem a Mandy, só legendas e música)
 `out/update-video/` (`NEXORA-Last-24-Hours-en.mp4`, ~65 s, 1920×1080, 60 qps, 128 BPM). Animação própria com telas de verdade do site
