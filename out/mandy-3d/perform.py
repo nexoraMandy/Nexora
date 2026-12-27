@@ -122,6 +122,7 @@ def play(S, VO):
     ice = S.get('cold', 1.); hush = 1 - np.clip(talk * 1.2, 0, 1)
     for n, x in COLD['face'].items(): V[n] = g(n) + ice * x * (hush if n == 'press' else 1) * np.clip(1 - .55 * g({'frown': 'browR', 'squint': 'open'}.get(n, 'none')), .3, 1)
     V['lid'] = np.clip(g('lid') + ice * COLD['lid'] * np.clip(1 - g('open') * 1.6, 0, 1), 0, 1); V['brow'] = g('brow') + ice * COLD['brow']; V['smile'] = g('smile') + ice * COLD['smile']
+    V['press'] = V['press'] + 2.6 * np.clip(V['smile'], 0, 1) * (1 - np.clip(talk * 1.2, 0, 1)) * (1 - np.clip(g('open') * 3, 0, 1))                    # a smile draws the lips apart: with nothing to say she keeps them together
     # ---- breath
     B = sorted(S.get('breath', [])) or [VO[n][2] + VO[n][3][0] - .62 for n, *_ in S.get('say', [])]; B = [b for b in B if b > t0 - 1]; z = (B[0] if B else t0 + .8)
     while z > t0 - 1: z -= 3.6 + .5 * r.random(); B.insert(0, z)
