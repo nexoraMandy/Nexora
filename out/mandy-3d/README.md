@@ -17,8 +17,9 @@ A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqu
 | 1 | Rosto fiel ao oficial, com a frieza na expressão | feita na bancada; depois de ver o rosto e as três animações, o dono respondeu "Continue para a etapa 2" |
 | 2 | Luz vermelha com sombra (o risco no nariz) | feita na bancada; à pergunta se a luz estava aprovada e se a etapa 3 podia começar, o dono respondeu "Faz a etapa 3 então" |
 | 3 | Pele: relevo fino, poros, passagem da luz (sem cor) | feita na bancada; à pergunta se a pele estava aprovada e se a etapa 4 podia começar, o dono respondeu "Pode começar" |
-| 4 | Sobretudo legível no escuro, continuando preto; o buraco entre a gola e as costas | feita na bancada, esperando o dono |
-| 5 a 11 | Olhos, cabelo, luvas, reflexos, expressões, regravar os clipes, pôsteres | esperando |
+| 4 | Sobretudo legível no escuro, continuando preto; o buraco entre a gola e as costas | feita na bancada; à pergunta se o sobretudo estava aprovado e se a etapa 5 podia começar, o dono respondeu "Comece a próxima" |
+| 5 | Olhos com profundidade e brilho, mantendo o olhar frio | feita na bancada, esperando o dono |
+| 6 a 11 | Cabelo, luvas, reflexos, expressões, regravar os clipes, pôsteres | esperando |
 
 ## Etapa 1: o que mudou
 | O quê | Antes | Agora | Arquivo |
@@ -102,7 +103,7 @@ No filme pronto, com a cabeça se movendo 45 pontos da tela entre dois instantes
 
 Antes e depois: `ref/etapa-3.jpg` (de perto, o nariz ampliado, e com a luz quase apagada, que na foto foi clareada para ver). Em movimento: `ref/etapa-3-movimento.mp4` (as três animações de sempre, mais de perto; a pele de antes aparece no primeiro segundo; na última, o abajur é levado de um lado ao outro do rosto).
 
-**O que ainda se vê, e é de outra etapa:** o corte reto do cabelo junto à bochecha e a franja (6), o brilho dos olhos (5).
+**O que ainda se vê, e é de outra etapa:** o corte reto do cabelo junto à bochecha e a franja (6); o brilho dos olhos foi feito na etapa 5.
 
 ## Etapa 4: o sobretudo
 **O que havia de errado**, visto com o casaco bem iluminado: a gola não encostava em nada (o pano simulado subia até ela, mas o corte feito depois arrancava um pedaço; o buraco dava a volta dos ombros às costas e aparecia também de lado); duas fileiras de botões num casaco que não transpassava; a lapela dobrava sobre si mesma no recorte da ponta, o que deixava dois cortes soltos; e um pano liso, sem trama, costura nem dobra.
@@ -138,6 +139,36 @@ Antes e depois: `ref/etapa-4.jpg` (em cima, a luz de sempre; nas outras duas lin
 
 **O que ainda se vê, e é de outra etapa:** as pontas do cabelo encostadas na gola, como um pente (6), e o pescoço à vista entre o cabelo e a gola quando se olha por trás (6).
 
+## Etapa 5: os olhos
+**O que havia de errado:** o brilho era uma mancha pintada na foto, que ficava no mesmo lugar com a luz em qualquer posição; a íris era plana, com riscos retos como raios de bicicleta, e esses riscos estavam um sétimo de íris fora do lugar; o branco tinha o tom da pele, sem sombra; e a íris descia junto com a pálpebra quando ela semicerrava os olhos.
+
+| O quê | Agora | Arquivo |
+|---|---|---|
+| Onde está a íris | Achada em cada quadro: um círculo do tamanho dela é assentado onde a borda (escuro dentro, claro fora) é mais forte, só onde as pálpebras deixam ver | `ring()` no `globe.py` → `iris.json` |
+| O olhar | Um só para os dois olhos: cada quadro vale pelo quanto mostra da íris, e o olhar atravessa a piscada. A íris fica parada e a pálpebra passa por cima | `settle()` no `globe.py` |
+| O globo | Uma bola entre as pálpebras, um pouco cinza, mais escura para os cantos e embaixo da pálpebra, com a sombra desigual dos cílios | `eyeball()` no `eye.js` |
+| A córnea e a íris | A íris fica atrás de uma cúpula de água: a luz entra, dobra, e se junta do lado oposto ao da lâmpada; de lado, a íris corre por trás da borda | `eyeball()` |
+| Os fios da íris | Nunca retos: abrem em volta de furos pequenos, com uma coroa a um sexto do caminho e a borda escura | `thread()`, `crown()` |
+| O brilho | O reflexo da lâmpada de verdade, uma janela com persiana. Segue a luz e o olhar. Se fosse sumir debaixo da pálpebra, desce um pouco, como faria um fotógrafo com uma luz pequena | `pane()` |
+| A lágrima | Uma linha fina de água na pálpebra de baixo, mais clara onde vira a lâmpada para nós | `eyeball()` |
+| Em volta | O canto do nariz e a linha dos cílios de baixo mais escuros | `socket()` |
+| Cílios | Mais finos, em feixes desiguais, abrindo para fora; antes, os de cima eram uma cerca e os de baixo, uma linha pontilhada | `lashes` no `mandy.js` |
+
+**Cor:** castanho escuro e frio, como na oficial. A primeira versão saiu vermelha (o filme empurra os tons quentes para o vermelho): a cor da íris é `ic`, quase cinza de propósito. Nada de vermelho no olho.
+
+**Medido** (`eyelook.py`):
+
+| | Antes | Agora |
+|---|---|---|
+| A íris vai junto com a pálpebra (1 = colada nela) | 0,62 a 0,93 | nunca (de −0,57 a 0,08) |
+| Diferença entre os olhares dos dois olhos, em íris | 0,055 a 0,092 | 0,014 a 0,024 |
+| O branco embaixo da pálpebra, perto do meio dele (1 = sem sombra) | 0,40 a 0,54, mas era só a borda do contorno pintado | 0,53 a 0,68, sombra que se desfaz |
+| O brilho atravessa a íris quando a lâmpada muda de lado, em íris | não segue (de −0,24 a −0,06: anda pouco, e para o lado errado) | 0,49 a 0,65 |
+
+As medidas das etapas anteriores continuam: nenhum vermelho na pele nas nove poses, chuvisco 0,49 e 0,50, cor da pele 1,4. No rosto, a única que andou foi a abertura dos olhos, de −0,1% para −3,4%: a forma é a mesma, quem mede é que conta a sombra da pálpebra como pálpebra (sem a sombra dá −1,4%). Uma sombra mais fraca chegava a −3,1%, mas o olhar perdia a ameaça.
+
+Antes e depois: `ref/etapa-5.jpg`. Em movimento: `ref/etapa-5-movimento.mp4` (as três animações da etapa 1, com os olhos antigos nos dois primeiros segundos; na última, a lâmpada passa de um lado ao outro e o brilho vai junto).
+
 ## Biblioteca de animações (cresce a cada uma)
 Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animação = uma entrada em `SHOTS` (`acting.py`) + uma linha nesta tabela, com o que ela ensinou; o que melhorou nela é aplicado também nas anteriores.
 
@@ -161,6 +192,7 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
    **Medir o vermelho na pele:** as fotos `POSE_flat` e `POSE_red` de cada pose (o comando está no `red.py`; ~35 s para nove poses, com `SC=.4 N=3`) e `python3 red.py SAIDA cold k_left …`.
    **Medir a pele:** as fotos `POSE_a` e `POSE_b` de cada pose (o comando está no `skinlook.py`) e `python3 skinlook.py SAIDA cold m_scan …`. Reprova com chuvisco acima de 0,6 ou cor acima de 2,5.
    **Medir o casaco:** `python3 coatlook.py SAIDA draw` (~1 min: desenha as onze fotos e julga). Reprova se o pano deixa de ser preto, se o contorno ou o miolo somem, ou se aparece malha por trás. Na bancada, `to` e `fov` apontam a câmera para qualquer lugar e `only` pinta uma peça só.
+   **Medir os olhos:** `python3 eyelook.py SAIDA draw` (~40 s: o brilho, o branco e a cor) e `python3 eyelook.py takes` (na hora: a íris contra as pálpebras em cada tomada). A íris é achada sozinha no fim do `faces.sh` e do `bench.py`; à mão, `python3 globe.py` (segundos). Na bancada, `near` põe uma câmera de filme em qualquer ponto e `lp` muda a lâmpada de lugar.
 6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 SC=.5 node test-rec.js ord=x1 0 7 teste.mp4 6` (6 amostras: com 3 o cabelo cintila; em pedaços de ~40 quadros, 4 por vez, ~16 min para os 16,8 s) (ou `ord=scan`, `ord=brow`). De perto: `ord=x1&h=4.4&y=-.55` (altura e meio da imagem); `sweep=brow` leva o abajur de um lado ao outro do rosto; `turn=scan` dá a volta em torno dela, com as luzes dos lados indo junto (ali a luz vermelha passa na frente do rosto: `rs: 0` no `lights()` tira o vermelho só da pele; usar em qualquer cena em que a câmera dá a volta). O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
 
 Regra de trabalho: uma mudança por vez, sempre com a mesma câmera, pose e luz, e o antes e o depois lado a lado. Cenários, robôs e música dos filmes continuam em `../strings-attached/`; para um filme novo, juntar as cenas de lá com esta Mandy.

@@ -175,13 +175,13 @@ def poses(Q, D):
             if rig != r: continue
             F = []
             for f in range(len(o['dp'])): m = {a: b for a, b in frame(o, f).items() if a not in ('kl', 'kr', 'sq', 'ax', 'ay', 'arch')}; c = L.kp(m); u = (L.st.run(None, {'source': c, 'target': L.src})[0].reshape(1, 21, 3) - c)[0].mean(0); F.append([round(float(v), 5) for v in (m['dp'], m['dy'], m['dr'], u[0], u[1], o['br'][f], o['by'][f], o['bz'][f], o['bx'][f])])
-            out['q'][k] = dict(rig=r, t0=t0, f=F); q = [f'{W}/raw/{k}/{f:04d}.npy' for f in range(len(F))]; R = .03852 * 560 / RIG[r][2]
+            out['q'][k] = dict(rig=r, t0=t0, f=F); q = [f'{W}/raw/{k}/{f:04d}.npy' for f in range(len(F))]; R = .03672 * 560 / RIG[r][2]
             have = [i for i, p in enumerate(q) if os.path.exists(p)]
             if not have: print(k, 'no faces yet: no iris'); continue
             A = np.stack([np.load(q[i]) for i in have]); A = np.stack([np.interp(np.arange(len(q)), have, v) for v in A.reshape(len(have), -1).T], 1).reshape(len(q), *A.shape[1:])                    # a frame that was not made lies between its neighbours
             for e, (a, i) in {'': (0, 197), 'b': (24, 198)}.items():
-                wd = np.linalg.norm(A[:, a] - A[:, a + 12], axis=1); op = np.linalg.norm(A[:, a + 6] - A[:, a + 18], axis=1) / wd; x, y = soft(A[:, i, 0]) / 1024, 1 - soft(A[:, i, 1]) / 1024; v = np.clip((op - .13) / .12, 0, 1); ir[k + e] = [[round(float(p), 5) for p in (x_ + .075 * R, y_ + .093 * R, R, v_)] for x_, y_, v_ in zip(x, y, v)]
-    json.dump(out, open(J, 'w'), separators=(',', ':')); json.dump(ir, open(K, 'w'), separators=(',', ':'))
+                wd = np.linalg.norm(A[:, a] - A[:, a + 12], axis=1); op = np.linalg.norm(A[:, a + 6] - A[:, a + 18], axis=1) / wd; x, y = soft(A[:, i, 0]) / 1024, 1 - soft(A[:, i, 1]) / 1024; v = np.clip((op - .13) / .12, 0, 1); ir[k + e] = [[round(float(p), 5) for p in (x_, y_, R, v_, 0, 0)] for x_, y_, v_ in zip(x, y, v)]
+    json.dump(out, open(J, 'w'), separators=(',', ':')); json.dump(ir, open(K, 'w'), separators=(',', ':')); import globe; globe.main([])          # the points of the face are only a first guess of the iris: globe.py finds it
 
 
 if __name__ == '__main__': lab(*sys.argv[2:]) if sys.argv[1] == 'lab' else __import__('acting').main(sys.argv[1:])
