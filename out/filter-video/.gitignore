@@ -1,0 +1,5 @@
+prev/
+audio/*.wav
+audio/sfx/
+node_modules/
+__pycache__/

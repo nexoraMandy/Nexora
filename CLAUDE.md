@@ -2891,10 +2891,10 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 |---|---|---|---|---|
 | 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List |
 | 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open |
-| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open |
+| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Stopped at the Door |
 | 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect |
 | 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect |
-| 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue |
+| 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue, Stopped at the Door |
 | 2 | He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect |
 | 2 | Low lights, slow bass, nothing to worry about. | Luz baixa, baixo lento e nada pra se preocupar. | abertura calma, antes de tudo dar errado | Eighteen Seconds, Clean Hands |
 | 3 | Happy hunting, detective. | Boa investigação, detetive. | despedida, no fim do filme | Eighteen Seconds |
@@ -3032,6 +3032,14 @@ Pedidos do dono: "O mapa pode cair" (menos carteiras, desde que melhores) e "Mos
 - Testes: `Bar` no `test_rotation.py`, `StillIn` no `test_watch.py`, `risk-intelligence/wallet-inside.test.cjs`. **Achado antigo:** com a `fisica_bolhas` desligada o build para, a não ser que a `computador_leve` também esteja.
 - **Vídeos (`out/next-week-videos/`):** o 7, `NEXORA-Working-On-It.mp4` (69 s: o que falta anunciar, "We are working on it", sem data), e o 8, `NEXORA-See-Who-Stays.mp4` (67 s: esta atualização; postar só depois de publicada).
 - [ ] Depois: repetir a medição toda semana (as carteiras escolhidas continuaram ganhando?) e procurar carteiras a partir dos devs limpos.
+
+### Vídeo "Stopped at the Door" (27/12/2026)
+Pedido do dono: as maiores altas das últimas 24 h, quantos tokens ficaram de fora antes e depois de entrar, quantos deram lucro e o filtro aprimorado (rug rápido sai na hora, red flag, a carteira perde ponto, o dev fica no
+arquivo), "no estilo do site, mas sem mostrar o site". `out/filter-video/` (71 s, inglês, voz da Mandy; o `README.md` de lá diz como refazer).
+- **Os números saem do histórico do branch de estado** (cada passo dos robôs): `hist.py`, `funnel.py`, `data.py`. Corte de 26/12, 9:36 PM ET: 576 lidos = 515 que nunca entraram + 61 no site; 19 saíram; 42 ficam, 17 em alta e 25 em baixa.
+- **Desenhado num canvas só** (`kit.js`), sem gravar o site; `hits.js` pergunta ao filme o instante de cada coisa e a música cai em cima (`score.py`).
+- **Rug rápido:** venda do dev, liquidez retirada e contrato tiram de vez; queda forte do preço (`PRICE_COLLAPSE`) tira na hora, mas como mercado fraco, e pode voltar. O vídeo diz RED FLAG para os dois: falta decidir com o dono se a queda forte também vira red flag.
+- **A memória do dev:** hoje o arquivo de caso só **avisa** quando a mesma carteira aparece em outro token; reprova sozinho apenas quem já esvaziou outro pool ou lançou tokens demais. Falta decidir com o dono se qualquer ligação reprova.
 
 ### Vídeo "Today's Top 10. Reviewed." (24/12/2026)
 Pedido do dono: "um video curto mostrando o top 10 do dia, mas antes revise eles, mostre os melhores e piores, dando destaque ao overdrive falando que o dev sumiu e abandonou a
