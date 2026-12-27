@@ -2467,6 +2467,7 @@ chave; com as nove desligadas a página volta à de antes (conferido trecho a tr
 - **Entrada das seções:** o que espera para aparecer são os cartões e as linhas; o que vem antes deles está lá desde o começo, para o pé da primeira tela não ficar vazio. A lista é redesenhada a cada cotação: vigiar o corpo da seção (`.sb`), nunca a lista (`.nxrd`), senão ela fica
   invisível para sempre. Teste a repetir ao mexer aqui: rolar a página inteira e conferir que nada na tela está com opacidade 0.
 - **Ordem no build:** `look_new`, `app_phone`, `enter` e `share_link` rodam no fim, antes do `perf_pc`; os outros logo depois do `map_canvas`. Os `.js` e `.css` entram sem recuo e sem comentários de linha inteira (`token_logo.js_source`).
+- **ROADMAP no celular (27/12):** a parte acesa podia ficar fora da tela quando a página crescia depois da rolagem ("O que é snapshot?"); agora a posição é conferida mais três vezes, e para se a pessoa rolar.
 - **Corrigido junto:** o ROADMAP acende a lista das carteiras em "Posso usar a lista de carteiras?" (acendia o radar dos tokens); a etiqueta PREMIUM não sai mais do painel em português.
 - **Testado:** computador (1280 a 1920), iPhone 13, iPhone SE, Pixel 5 e iPad Mini, inglês e português; as 36 perguntas do ROADMAP; as abas e o menu do celular; um token novo entrando com a página aberta; 21 builds com uma chave desligada; a prévia da
   Vercel (página minificada e as funções novas); `node --test` (196) e os testes do robô. CPU com a página parada e rolando igual à de antes. Página: 603 → 630 KB comprimidos no repositório.
