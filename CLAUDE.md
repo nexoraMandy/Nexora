@@ -2605,10 +2605,10 @@ O dono: "lance as atualizações, logo após atualizar otimize, escaneie e busqu
   ficava cortada e a Mandy cobria as perguntas; EFEITOS · AUTO por cima do painel; no terminal do celular o painel da fila aparecia por trás das sugestões; site sem a chave `logos_tokens` parava nos neurônios.
 - **Como foi procurado:** todas as telas (computador e celular, dois idiomas), ~650 toques ao acaso, 17 situações ruins (sem API, API com erro, armazenamento bloqueado, arquivos faltando, links diretos, celular girando, "reduzir movimento"), 8 versões com uma chave desligada e o motor do Safari. Não visto num aparelho de verdade.
 
-### A FOTO DO LINK DO SITE (27/12/2026; feita no branch, ainda não publicada no `main`)
+### A FOTO DO LINK DO SITE (27/12/2026; no `main` desde 27/12, a pedido do dono: "Quero essa")
 O dono, com o cartão cinza do X: "O site da Nexora tá sem foto, me dê fotos legais para usar, algo que represente bem o app".
 - **Causa:** a página dizia `og:image = "og.jpg"`; o X só aceita o endereço inteiro. O `scripts/link_photo.py` põe `https://nexorapons.app/og.jpg?v=<código da foto>`: foto nova = endereço novo.
-- **Quatro fotos** em `out/link-photo/` (capa, mapa na mão da Mandy, neurônio, app no celular); a 2 está no `og.jpg`, à espera da escolha dele. Trocar: o `README.md` de lá.
+- **Quatro fotos** em `out/link-photo/` (capa, mapa na mão da Mandy, neurônio, app no celular); o dono escolheu a 1, a CAPA (`og.jpg`). Trocar: o `README.md` de lá.
 - Nada escrito nos 18% de baixo à esquerda de uma foto de link: o X põe o título da página ali.
 
 ### AS TVS AO VIVO: o sistema trabalhando, desenhado na hora (27/12/2026; no `main` desde 27/12, a pedido do dono)
