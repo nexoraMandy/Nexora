@@ -758,7 +758,7 @@ function nxfmSeqTick(now) {
     nxfmSeqLand(P, b, bpm);
   }
 }
-// semicolcheia que está SOANDO agora (o motor da rádio agenda até 0,3 s adiantado: xe.step é a próxima a agendar; e o som
+// semicolcheia que está SOANDO agora (o motor da rádio agenda adiantado, scripts/music_flow.js: xe.step é a próxima a agendar; e o som
 // sai da caixa um pouco depois do relógio do áudio)
 function nxfmStepNow() {
   const c = we.ctx, S = NXR.st[NXR.i] || {}, T = S.e || (typeof Ee !== "undefined" ? Ee : .13);
@@ -894,7 +894,7 @@ function nxfmFrame(now) {
     const d = new Date(), q = nxfmQ, mm = x => String(Math.floor(x / 60)).padStart(2, "0") + ":" + String(Math.floor(x % 60)).padStart(2, "0");
     q(".ck b").textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
     q(".ck small").textContent = d.toLocaleDateString(nxfmL() === "pt" ? "pt-BR" : "en-US", {weekday: "short", day: "2-digit", month: "short"}).toUpperCase();
-    const on = (now - F.visit) / 1000, ses = (now - F.t0) / 1000, st = Math.max(0, xe.step || 0);
+    const on = (now - F.visit) / 1000, ses = (now - F.t0) / 1000, sn = nxfmStepNow(), st = Math.max(0, Math.floor(sn < 0 ? xe.step || 0 : sn));   // o que se ouve agora, não o que já está pedido
     q(".pg .t0").textContent = mm(on); q(".pg .t1").textContent = nxfmT("bar") + " " + ((st >> 4) % 8 + 1) + "/8";
     q(".pg .bar i").style.transform = "scaleX(" + ((st % 128) / 128).toFixed(3) + ")";
     q(".br").textContent = nxfmT("bar") + " " + ((st >> 4) + 1);

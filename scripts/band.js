@@ -43,7 +43,8 @@ function nxBdPlay(p, t, off = -.02) {
   if (!nxBd.gain) { nxBd.gain = c.createGain(); nxBd.gain.gain.value = nxBd.D.g; nxBd.gain.connect(xe.g); }
   s.buffer = p.b;
   s.connect(nxBd.gain);
-  s.start(Math.max(t + (off === -.02 ? off : 0), c.currentTime), Math.max(0, p.at + off));
+  const at = t + (off === -.02 ? off : 0), late = Math.max(0, c.currentTime - at);      // (asked for late, after the page stood still: it comes in where it should already be)
+  s.start(at + late, Math.max(0, p.at + off + late));
   s.onended = () => { nxBd.src = nxBd.src.filter(x => x !== s); };
   nxBd.src.push(s);
   nxBd.t1 = performance.now();
@@ -65,7 +66,8 @@ function nxBdFrom(st, k, off, t) {
 }
 // a station that is played by the band; old: the one made in the browser, for when the band is not here
 function nxBdStation(o, old) {
-  const st = {...o, e: nxBd.D.e, sw: 1, f: (s, t) => {
+  // early: may this step be asked for well before its time? (scripts/music_flow.js) Not while the band is awaited, and not the first of a piece that is still on its way
+  const st = {...o, e: nxBd.D.e, sw: 1, early: s => nxBd.st === st && nxBd.base !== null && ((s - nxBd.base) % nxBd.D.steps !== 0 || !!(nxBd.buf.get(nxBdNext()) || {}).b), f: (s, t) => {
     const m = nxBd, N = nxBd.D.steps;
     if (m.st !== st || s < m.last) { m.base === null || nxBdStop(); m.st = st; m.base = null; m.t0 = t; m.old = null; }
     m.last = s;
@@ -77,7 +79,7 @@ function nxBdStation(o, old) {
       else {                                                              // not here yet: a moment of silence at the beginning, then the other music, for whole bars
         if (m.base !== null) { m.base = null; m.t0 = t - 9; }
         if (m.old === null && t - m.t0 > 2.6) m.old = s;
-        if (m.old !== null) return old.f(s - m.old, t);
+        if (m.old !== null) return t < we.ctx.currentTime - .05 ? void 0 : old.f(s - m.old, t);
       }
     } else if (k === 2) {
       performance.now() < m.no || nxBdGet(nxBdNext());                                                 // the next one, while this one plays; two are kept

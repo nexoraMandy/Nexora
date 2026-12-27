@@ -35,7 +35,11 @@
         if (c.state !== "closed") { arm(); wake(); }
       });
     } catch (e) {}
+    // whoever comes in without a touch (a link, the entrance that goes by itself): the first touch anywhere starts the sound
+    if (c.state !== "running" && c.state !== "closed") arm();
   }
+  // before any touch the browser refuses, and complains each time it is asked
+  function may() { try { return !navigator.userActivation || navigator.userActivation.hasBeenActive; } catch (e) { return true; } }
   function wake() {
     var c = ctx();
     if (!c || document.hidden) return;
@@ -44,6 +48,7 @@
     if (running(c)) { music(); return; }
     if (c.state === "closed") return;
     arm();                                   // if the browser only gives the sound back on a touch, the next touch does it
+    if (!may()) return;
     try {
       var p = c.resume();
       if (p && p.then) p.then(function () { if (running(c)) { music(); if (!IOS) disarm(); } }, function () {});
@@ -87,6 +92,9 @@
   });
   addEventListener("pageshow", function (e) { if (e.persisted) back(); });
   addEventListener("focus", function () { if (S.hiddenAt) wake(); });
+  // for the engine of the site: from its first moment it is watched (a call, Siri, another app, with the page open), not only after the page was left once
+  self.nxAwHook = hook; self.nxAwWake = wake; self.nxAwArm = arm;
+  hook(ctx());
 
   self.nxAwDbg = function () {
     var c = ctx(), x = {};

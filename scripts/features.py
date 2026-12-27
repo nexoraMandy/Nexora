@@ -97,6 +97,9 @@ FEATURES = {
     'premium': True,
     # 21/12/2026: o som volta depois de sair do site (iPhone: o som ficava "interrupted" e o site não acordava; audio_wake.py)
     'audio_volta': True,
+    # 27/12/2026, o dono: "às vezes a música trava, a música tem que tocar o tempo todo e todos os sons também": notas prontas
+    # com mais folga, música também com a aba escondida (computador) e um vigia que traz o som de volta (music_flow.py)
+    'musica_firme': True,
     # 21/12/2026: computador leve: telas de carregamento invisíveis escondidas de verdade (o desfoque delas era refeito em
     # todo quadro) e animações infinitas a ~15 quadros por segundo (perf_pc.py)
     'computador_leve': True,
@@ -133,7 +136,7 @@ FEATURES = {
     'link_cartao': True,      # 9: compartilhar um token ou uma carteira com a imagem dele no link (share_link.py, api/share.js, api/card.js)
 }
 
-NEEDS = {'leitura_rapida': 'neuronios', 'fila_viva': 'tvs_vivas', 'vermelho_suave': 'tokens_rejeitados', 'tvs_vivas': 'fila_tvs', 'neuronios': ('tvs_vivas', 'carteiras_vivas'), 'carteiras_vivas': 'carteiras_por_dentro', 'ficha_carteira': 'carteiras_vivas', 'tese_token': 'grafico_preco', 'logos_tokens': 'carteiras_v3', 'mapa_podio': 'mapa_canvas', 'mapa_ligacoes': 'mapa_podio', 'radar_novo': 'carteiras_v3', 'celular_app': 'mapa_podio', 'grafico_preco': 'carteiras_v3', 'grafico_periodos': 'grafico_preco', 'atividade_resumida': 'carteiras_v3', 'entrada_secoes': 'carteiras_v3', 'link_cartao': 'carteiras_v3', 'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fm_visuais': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'caso_008': 'mandy_files', 'abertura_files': 'mandy_files', 'top10_vivo': 'carteiras_v3', 'rotacao_carteiras': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real', 'mapa_canvas': 'bolhas_novas', 'fisica_bolhas': 'bolhas_novas'}
+NEEDS = {'musica_firme': 'audio_volta', 'leitura_rapida': 'neuronios', 'fila_viva': 'tvs_vivas', 'vermelho_suave': 'tokens_rejeitados', 'tvs_vivas': 'fila_tvs', 'neuronios': ('tvs_vivas', 'carteiras_vivas'), 'carteiras_vivas': 'carteiras_por_dentro', 'ficha_carteira': 'carteiras_vivas', 'tese_token': 'grafico_preco', 'logos_tokens': 'carteiras_v3', 'mapa_podio': 'mapa_canvas', 'mapa_ligacoes': 'mapa_podio', 'radar_novo': 'carteiras_v3', 'celular_app': 'mapa_podio', 'grafico_preco': 'carteiras_v3', 'grafico_periodos': 'grafico_preco', 'atividade_resumida': 'carteiras_v3', 'entrada_secoes': 'carteiras_v3', 'link_cartao': 'carteiras_v3', 'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fm_visuais': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'caso_008': 'mandy_files', 'abertura_files': 'mandy_files', 'top10_vivo': 'carteiras_v3', 'rotacao_carteiras': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real', 'mapa_canvas': 'bolhas_novas', 'fisica_bolhas': 'bolhas_novas'}
 # 'bolhas_vidro' troca a mesma parte que a 'bolhas_novas': só funciona com a 'bolhas_novas' desligada (o build avisa).
 
 _OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}
