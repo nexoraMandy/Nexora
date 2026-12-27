@@ -3171,7 +3171,8 @@ Pedidos do dono: "O mapa pode cair" (menos carteiras, desde que melhores) e "Mos
 - **Vídeos (`out/next-week-videos/`):** o 7, `NEXORA-Working-On-It.mp4` (69 s: o que falta anunciar, "We are working on it", sem data), e o 8, `NEXORA-See-Who-Stays.mp4` (67 s: esta atualização, publicada em 26/12), e o 9, `NEXORA-The-Inverted-Pyramid.mp4` (56 s: por que o foco foi para o dev e os tokens e agora volta às smart wallets; recortes de revista com as cores do site, sem Natal).
   - **Os dois sobre sinais (27/12; o dono: "Mandy escolhe um token, compra no altcoinist, dá o sinal para a comunidade, a comunidade entra e o token dispara"):** contada assim, a história promete alta e mostra como funciona um pump, e a nossa medição
     de quem segue carteiras deu prejuízo. O dono aceitou as duas versões honestas ("Faz os 2 vídeos"): `NEXORA-Mandy-Picks-You-Check.mp4` (54 s: ela escolhe, manda a ficha inteira, com o lado bom e o ruim, e cada um confere; o que decola é a comunidade)
-    e `NEXORA-Who-Bought-First.mp4` (56 s: a mesma história do "sinal perfeito", contada de novo a partir de cinco minutos antes). **Regra: nenhum vídeo promete que um token sobe, nem diz o nome de um token como dica.**
+    e `NEXORA-Who-Bought-First.mp4` (57 s: a mesma história do "sinal perfeito", contada de novo a partir de cinco minutos antes; a 1ª versão, em revista vermelha e dourada, foi recusada: "ficou ruim faz ele com a identidade do site, estilo Apple, é um pouco do files").
+    **Regra: nenhum vídeo promete que um token sobe, nem diz o nome de um token como dica.**
 - [ ] Depois: repetir a medição toda semana (as carteiras escolhidas continuaram ganhando?) e procurar carteiras a partir dos devs limpos.
 
 ### OBJETIVO: o robô faz tudo o que o vídeo "Stopped at the Door" diz (27/12/2026; ainda não feito)
