@@ -7,7 +7,7 @@
 //    zoom). A wallet or a token that is open fills the frame too (nxLkGal), with its names under the bubbles, in a size one can read. When a wallet of the map buys, its bubble sends out rings and says what it bought, how much and how long ago.
 // THE PLACES ARE WORKED OUT IN PIXELS OF THE FRAME (nxLkPlace), so the map fills a wide frame and the tall frame of a phone alike; the same list in the
 // same frame always gives the same map. A new list or a new size of the frame makes the bubbles glide to their new places.
-const NXLK = {lg: /*lg*/0, pd: /*pd*/0, gx: /*lg*/0 || /*pd*/0, gr: null, base: null, sx: 0, sy: 0, sig: "", keep: new Map(), order: [], gl: new Map(), q: [], pl: null, seen: null, at: 0, W: 0, H: 0, to: 0};
+const NXLK = {lg: /*lg*/0, pd: /*pd*/0, gx: /*lg*/0 || /*pd*/0, gr: null, base: null, sx: 0, sy: 0, sig: "", keep: new Map(), pg: new Map(), order: [], gl: new Map(), q: [], pl: null, seen: null, at: 0, W: 0, H: 0, to: 0};
 function nxLkOn(v) { return NXCV.on ? v === "wallets" ? NXLK.pd : v === "tokens" ? NXLK.lg : 0 : 0 }
 // how big a bubble is by its place, in px of a frame of 631 × 500
 function nxLkSize(v, i, n, obs) {
@@ -56,7 +56,7 @@ function nxLkPlace(snap) {
   L.W = W; L.H = H; L.order = N; L.sx = Math.max(0, (W / k - 1e3) / 2); L.sy = Math.max(0, (H / k - 560) / 2);
   // what else the site expects from an arrangement of the bubbles (galaxy_physics.js, nxRelax)
   NXPH.dg = NXPH.cand = null; NXPH.L = N; NXPH.on = 0;
-  for (const id in je) { const e = je[id]; e.px = e.py = e.vx = e.vy = 0; e.pk = 0; e.nm = 0; e.fm = 1; }
+  for (const id in je) { const e = je[id]; e.px = e.py = e.vx = e.vy = 0; e.pk = 0; e.nm = 0; e.fm = 1; e.far = 0; }
   if (!n) return;
   const top = v === "tokens" ? nxV3RadarList(100).length : n, all = v === "tokens" || n <= 24, sig = v + W.toFixed(0) + "x" + H.toFixed(0) + top + N.map(e => e.id).join();
   let P = L.keep.get(sig);
@@ -115,32 +115,60 @@ function nxLkF() { return (NXCV.gw || 631) < 520 ? 12 : 13.5 }
 function nxLkGal(again, snap) {
   const S = NXCV, L = NXLK, C = je[ut.id], W = S.gw || 631, H = S.gh || 500;
   if (!L.gx || !C || !(C.to > 0)) return false;
-  if (!again) { const o = []; for (const id in je) { const e = je[id]; if (e !== C && e.to > 0) o.push([e, e.tx - C.tx, e.ty - C.ty, e.r * e.ts / (C.r * C.ts)]); } L.base = {id: C.id, v: ut.view, o}; }
+  if (!again) { const o = []; for (const id in je) { const e = je[id]; if (e.k !== C.k && e.to > 0) o.push([e, e.tx - C.tx, e.ty - C.ty, e.r * e.ts / (C.r * C.ts)]); } L.base = {id: C.id, v: ut.view, o}; }
   if (!L.base || L.base.id !== C.id || L.base.v !== ut.view) return false;
   const B = L.base.o, n = B.length, k = Math.min(W / 1e3, H / 560), slim = W < 520, tall = H > W * .92, f = nxLkF(), bar = X("#nxgal"), low = slim ? 6 : bar && bar.offsetHeight ? bar.offsetHeight + 12 : 52;
   L.W = W; L.H = H; L.sx = Math.max(0, (W / k - 1e3) / 2); L.sy = Math.max(0, (H / k - 560) / 2);
-  NXPH.dg = NXPH.cand = null; NXPH.on = 0; NXPH.L = [C, ...B.map(b => b[0])];
+  // the second ring (map_web.js): what the bubbles of this one are linked to
+  const web = typeof nxWbPick === "function", G = web ? nxWbPick(C, B.map(b => b[0]), W, H - low) : [], m = G.length;
+  web && nxWbSet(G, B.map(b => b[0]));
+  NXPH.dg = NXPH.cand = null; NXPH.on = 0; NXPH.L = [C, ...B.map(b => b[0]), ...G.map(g => g.n)];
   for (const id in je) { const e = je[id]; e.px = e.py = e.vx = e.vy = 0; }
   // (the MAP | PRICE switch of a token sits at the top left)
-  const up = X("#nxpxs") && ut.view === "token" ? 40 : 0, H2 = H - low - up, r0 = Math.max(slim ? 27 : 32, Math.min(62, .095 * Math.sqrt(W * H2))) * (n > 24 ? .8 : 1), by = new Map(Qe.map(e => [e.n, nxLkTxt(e)])),
+  L.bh = bar ? bar.offsetHeight : 0;
+  const up = X("#nxpxs") && ut.view === "token" ? m ? slim ? 60 : 50 : 40 : 0, H2 = H - low - up, r0 = Math.max(slim ? 27 : 32, Math.min(62, .095 * Math.sqrt(W * H2))) * (n > 24 ? .8 : 1) * (m ? .82 : 1), by = new Map(Qe.map(e => [e.n, nxLkTxt(e)])),
     mx = Math.max(1, ...B.map(b => Math.abs(b[1]))), my = Math.max(1, ...B.map(b => Math.abs(b[2]))), cx = W / 2, cy = H2 / 2 - (n ? 4 : 14);
   const A = [{i: 0, r: r0, lw: 104, lh: 2.35 * f + 6 + r0 * (C.k === "w" ? .16 : .42), x: cx, y: cy}];
-  B.forEach((b, i) => { const e = by.get(b[0]); A.push({i: i + 1, r: Math.max(slim ? 9 : 10, r0 * Math.min(.74, b[3] * (n <= 8 ? 1.1 : 1))), lw: (e ? e.wa : 5) * f + 6, lh: 1.95 * f + 5, x: 0, y: 0}); });
+  B.forEach((b, i) => { const e = by.get(b[0]); A.push({i: i + 1, r: Math.max(slim ? 9 : 10, r0 * Math.min(.74, b[3] * (n <= 8 ? 1.1 : 1))), lw: (e ? e.wa : 5) * f + 6, lh: (nxLkOne(e, slim, m) ? 1 : 1.95) * f + 5, x: 0, y: 0}); });
+  const f2 = m ? nxWbF() : 0;
+  G.forEach((g, j) => { const co = g.up.length; A.push({i: 1 + n + j, r: (slim ? 6.5 : 8) + Math.min(slim ? 3 : 4.5, 1.5 * (co - 1)), lw: nxCvMeas(g.n.wt1 + (co > 1 ? "  ×" + co : ""), 1, 500, .04) * f2 + 5, lh: 1.15 * f2 + 3, x: 0, y: 0}); });
   let area = 0; for (const a of A) area += Math.PI * (a.r + 8) * (a.r + 8) + a.lh * a.lw;
-  const q = Math.min(1, Math.sqrt(.8 * W * H2 / area)); if (q < 1) A.forEach((a, i) => { a.r *= i ? Math.max(.6, q) : Math.max(.75, q); });
-  const w1 = n < 4 ? .74 : n < 9 ? .86 : 1, lwm = Math.max(40, ...A.slice(1).map(a => Math.max(a.lw / 2, a.r))), ax = (W / 2 - lwm - 8) * w1, ay = (H2 / 2 - 44) * w1;
+  const q = Math.min(1, Math.sqrt((m ? .7 : .8) * W * H2 / area)); if (q < 1) A.forEach((a, i) => { a.r *= i > n ? 1 : i ? Math.max(.6, q) : Math.max(.75, q); });
+  const w1 = m ? n < 5 ? .5 : n < 9 ? .56 : n < 13 ? .62 : .7 : n < 4 ? .74 : n < 9 ? .86 : 1, lwm = Math.max(40, ...A.slice(1, 1 + n).map(a => Math.max(a.lw / 2, a.r))), ax = (W / 2 - lwm - 8) * w1, ay = (H2 / 2 - 44) * w1;
   B.forEach((b, i) => {
     const u = b[1] / mx, v = b[2] / my, d = Math.min(1, Math.hypot(u, v) / (Math.abs(b[1]) >= mx * .999 || Math.abs(b[2]) >= my * .999 ? Math.max(1, Math.hypot(u, v)) : 1)), t = n < 2 ? (tall ? 1.5708 : 0) : Math.atan2(v, u) + (tall ? 1.5708 : 0), a = A[i + 1];
-    a.x = cx + Math.cos(t) * d * ax; a.y = cy + Math.sin(t) * d * ay - a.lh * .3;
+    a.x = cx + Math.cos(t) * d * ax; a.y = cy + Math.sin(t) * d * ay - a.lh * .3; a.t = t;
+    // (with the second ring the first one is closer: never over the one in the middle, nor over its name, nor the name of one over it)
+    const o = A[0]; for (let z = 0; m && z < 16; z++) {
+      const X0 = a.x - cx, Y0 = a.y - cy, ny = o.r + o.lh / 2, hx = Math.max(0, Math.abs(X0) - o.lw / 2), hy = Math.max(0, Math.abs(Y0 - ny) - o.lh / 2), ly = a.y + a.r + a.lh - cy;
+      if (Math.hypot(X0, Y0) > o.r + a.r + 12 && Math.hypot(hx, hy) > a.r + 5 && !(Y0 < 0 && Math.hypot(Math.max(0, Math.abs(X0) - a.lw / 2), Math.max(0, -ly)) < o.r + 5)) break;
+      a.x += Math.cos(t) * 9; a.y += Math.sin(t) * 9;
+    }
   });
-  nxLkPush(A, W, H2, cx, cy, slim ? 7 : 12, 1, 0, 0);
-  L.gr = [ax / k, ay / k, 500 + (cx - W / 2) / k, 280 + (cy + up - H / 2) / k];
+  const bx = W / 2 - 34, by2 = H2 / 2 - 22;
+  if (m) {
+    nxWbTurn(G, A.slice(1, 1 + n).map(a => a.t));
+    G.forEach((g, j) => { const a = A[1 + n + j]; a.x = cx + Math.cos(g.a) * bx * g.in; a.y = cy + Math.sin(g.a) * by2 * g.in - a.lh * .3; });
+  }
+  // (the places of a view that was already open are kept: pushing 40 bubbles apart takes some milliseconds on a phone)
+  const key = [C.id, W.toFixed(0), H2.toFixed(0), ...B.map(b => b[0].id), "/", ...G.map(g => g.n.id), ...A.map(a => a.r.toFixed(1) + "," + a.lw.toFixed(0))].join(), P0 = L.pg.get(key);
+  if (P0) A.forEach((a, i) => { [a.x, a.y] = P0[i]; });
+  else { nxLkPush(A, W, H2, cx, cy, slim ? 7 : 12, 1, 0, 0); L.pg.size > 23 && L.pg.delete(L.pg.keys().next().value); L.pg.set(key, A.map(a => [a.x, a.y])); }
+  L.gr = m ? [bx / k, by2 / k, 500 + (cx - W / 2) / k, 280 + (cy + up - H / 2) / k, ax / bx] : [ax / k, ay / k, 500 + (cx - W / 2) / k, 280 + (cy + up - H / 2) / k];
   A.forEach(a => { a.y += up; });
-  [C, ...B.map(b => b[0])].forEach((e, i) => {
+  [C, ...B.map(b => b[0]), ...G.map(g => g.n)].forEach((e, i) => {
     const a = A[i]; e.tx = 500 + (a.x - W / 2) / k; e.ty = 280 + (a.y - H / 2) / k; e.ts = a.r / (k * e.r * (e.k === "w" ? 1 : .8));
     if (snap) { e.x = e.tx; e.y = e.ty; e.s = e.ts; e.wx = null; }
   });
   return true;
+}
+// on a phone, with the second ring around it, a token that was only traded has its name alone (its line is already dashed)
+function nxLkOne(e, slim, m) { return slim && m && e && !e.al && e.n.k === "t" }
+// the row of buttons under the map took one line more or less (another wallet, another language): the bubbles make room for it
+function nxLkBar() {
+  const L = NXLK, b = X("#nxgal");
+  if (!L.gx || !L.base || !b || dt(ut.view) || (NXCV.gw || 0) < 520 || Math.abs(b.offsetHeight - (L.bh || 0)) < 4) return;
+  nxLkGal(1) && (nxCvWake(400), NXCV.dirty = 1, nxCvKick());
 }
 // the name of a bubble of the ring, under it, and what it does there (how much of the wallet, only traded, already left…)
 function nxLkTag(c, e, k, ox, oy, al, lit, still, qf) {
@@ -151,7 +179,7 @@ function nxLkTag(c, e, k, ox, oy, al, lit, still, qf) {
   if (e.cu !== tu) { e.cu += (tu - e.cu) * qf; Math.abs(tu - e.cu) > .02 ? busy = 1 : e.cu = tu; }
   if (e.cu < .03) return busy;
   nxCvSay(c, e.t1, 1, 500, f, .05, lit ? "#fff" : "#eef2ff", hc, 3.2, x, y, .5, al * e.cu, still);
-  nxCvSay(c, e.t2, 2, 400, f * .8, .04, e.al ? "#ffd8ac" : "rgba(176,192,236,.95)", hc, 3, x, y + f * 1.04, .5, al * e.cu, still);
+  (lit || !nxLkOne(e, S.W < 520, typeof NXWB !== "undefined" && NXWB.F.length)) && nxCvSay(c, e.t2, 2, 400, f * .8, .04, e.al ? "#ffd8ac" : "rgba(176,192,236,.95)", hc, 3, x, y + f * 1.04, .5, al * e.cu, still);
   return busy;
 }
 // the frame has another size (the window, a phone turned, the first measure of the page)
@@ -169,12 +197,29 @@ function nxLkFit() {
 // how far the map goes beyond the drawing area of the site (1000 × 560) in a frame of another shape: the drag and the zoom reach it (nxClampV)
 function nxLkOver(i) { return NXCV.on && (nxLkOn(ut.view) || NXLK.gx && !dt(ut.view)) ? i ? NXLK.sy : NXLK.sx : 0 }
 // ---- pictures
-function nxLkPic(n) { return NXLK.lg && n.k === "t" ? nxLgPic(n.d) : null }
+function nxLkPic(n) {
+  const p = NXLK.lg && n.k === "t" ? nxLgPic(n.d) : null;
+  if (p && !p.sp && NXCV.pq >= 4) { NXCV.more = 1; return null; }
+  return p;
+}
+// the pictures of the tokens of the list, asked for while nobody is in a hurry, so that TOP TOKENS opens with them
+function nxLkWarm() {
+  const o = navigator.connection || {};
+  if (!NXLK.lg || o.saveData || /2g|3g/.test(o.effectiveType || "")) return;
+  const L = nxV3RadarList(60);
+  let i = 0, n = 0;
+  const go = () => { if (document.hidden) return setTimeout(go, 3000); if (performance.now() > (self.nxHotT || 0) + 400) { const p = nxLgPic(L[i]); if (p) { nxLgCol(p); i++; n = 0; } else if (++n > 6) { i++; n = 0; } i + 1 < L.length && nxLgPic(L[i + 1]); i + 2 < L.length && nxLgPic(L[i + 2]); } i < L.length && setTimeout(go, 90); };
+  go();
+}
 // the picture of a token as a sphere: light from the top left, a darker edge. Drawn once per size, like every sphere (nxCvSpr)
+// (no more than 4 new ones per frame, 27/12/2026: the map of the tokens has 40, and all of them at once was a stop; one that waits
+// shows its letters, or the size it already had)
 function nxLkSpr(p, rpx) {
   let b = 16; while (b < rpx && b < 256) b *= 2;
-  const key = p.u + ":" + b; let s = NXCV.spr.get(key);
+  const key = p.u + ":" + b, S = NXCV; let s = S.spr.get(key);
+  if (!s && S.pq >= 4 && p.sp) { S.more = 1; return p.sp; }
   if (!s) {
+    S.pq = (S.pq || 0) + 1; nxLgCol(p);
     const Z = 2 * b + 4, m = Z / 2, cv = document.createElement("canvas"); cv.width = cv.height = Z;
     const c = cv.getContext("2d"); c.imageSmoothingQuality = "high";
     c.beginPath(); c.arc(m, m, b, 0, 6.2832); c.fillStyle = "#0b1130"; c.fill(); c.save(); c.clip();
@@ -182,9 +227,9 @@ function nxLkSpr(p, rpx) {
     let g = c.createRadialGradient(m, m, b * .55, m, m, b); g.addColorStop(0, "rgba(2,4,16,0)"); g.addColorStop(1, "rgba(2,4,16,.55)"); c.fillStyle = g; c.fillRect(0, 0, Z, Z);
     g = c.createRadialGradient(m - b * .38, m - b * .5, 0, m - b * .38, m - b * .5, b * .95); g.addColorStop(0, "rgba(255,255,255,.4)"); g.addColorStop(.45, "rgba(255,255,255,.07)"); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, Z, Z);
     c.restore();
-    s = {cv, f: m / b}; NXCV.spr.set(key, s);
+    s = {cv, f: m / b}; S.spr.set(key, s);
   }
-  return s;
+  return p.sp = s;
 }
 function nxLkGlow(col) {
   const key = col.join(); let s = NXLK.gl.get(key);
@@ -207,7 +252,7 @@ function nxLkOver10(c, n, x, y, R, al, v, k, rest, lg) {
   if (NXLK.gx && n.id === ut.id && !dt(v) && al > .02) {
     // the one in the middle: a wallet with its place inside, a token with its picture; the name under it, bigger than the others
     const f = nxLkF() * 1.3, yy = y + R + (w ? R * .16 : R * .42) + f * .78, o = n.cv, hc = "rgba(3,5,16,.88)";
-    if (w) { nxCvSay(c, String(n.d.rank), 1, 500, R * .92, 0, "#fff", "rgba(3,5,16,.55)", R * .1, x, y + R * .05, .5, al, rest); nxCvSay(c, n.d.s.toFixed(1), 2, 400, f * .78, .06, "#ffd6a6", hc, 3, x, yy + f * 1.04, .5, al, rest); }
+    if (w) { nxCvSay(c, n.d.off ? "OBS" : String(n.d.rank), 1, 500, R * (n.d.off ? .56 : .92), 0, "#fff", "rgba(3,5,16,.55)", R * .1, x, y + R * .05, .5, al, rest); nxCvSay(c, n.d.s.toFixed(1), 2, 400, f * .78, .06, "#ffd6a6", hc, 3, x, yy + f * 1.04, .5, al, rest); }
     nxCvSay(c, o.t1, 1, 500, f, .05, !w && o.st !== NXCVK.tok ? o.st.tx : "#fff", hc, 3.4, x, yy, .5, al, rest);
   }
   if (!w && NXLK.lg && !lg && R > 7) nxCvSay(c, nxLgIni(n.d), 1, 500, R * .82, .02, "#cfe0ff", "", 0, x, y + R * .04, .5, al * .95 * (1 - (n.ct || 0)), rest);
@@ -294,3 +339,4 @@ function nxLkBeat(c, t) {
 }
 self.nxLkDbg = () => ({lg: NXLK.lg, pd: NXLK.pd, W: NXLK.W, H: NXLK.H, sx: +NXLK.sx.toFixed(0), sy: +NXLK.sy.toFixed(0), n: NXLK.order.length, q: NXLK.q.length, now: NXLK.pl ? NXLK.pl.s1 + " " + NXLK.pl.s2 : "", pics: [...(typeof NXLG === "undefined" ? [] : NXLG.by.values())].filter(p => p.ok).length});
 self.nxLkTest = (id, sym, usd, ago) => { const w = ee.find(w => w.id === id) || ee[4], t = te.find(t => t.sym === sym) || nxV3RadarList(3)[1] || te[0]; NXLK.q.unshift({w: w.id, t, usd: usd || 247, at: Date.now() / 1e3 - (ago || 180)}); NXLK.pl = null; nxLkNext(); return w.a + " " + t.sym; };
+{ const go = () => { Tt || !nxV3Act.data ? setTimeout(go, 1500) : setTimeout(nxLkWarm, 2500); }; setTimeout(go, 1500); }

@@ -22,7 +22,7 @@
  border:1px solid rgba(143,163,255,.16);opacity:.7;transition:opacity .2s,border-color .2s}
 #nxfm .vsel:hover,#nxfm .vsel:focus-within{opacity:1;border-color:color-mix(in srgb,var(--a) 50%,transparent)}
 #nxfm .vsel button{background:none;border:0;border-radius:999px;height:26px;min-width:26px;padding:0 7px;font:400 15px/1 var(--f2);color:#cfd7ef}
-#nxfm .vsel .vn{display:flex;align-items:baseline;gap:9px;padding:0 6px 0 9px;font:400 10.5px/1 var(--f2);letter-spacing:.2em}
+#nxfm .vsel .vn{display:flex;align-items:center;gap:9px;padding:0 6px 0 9px;font:400 10.5px/1 var(--f2);letter-spacing:.2em}
 #nxfm .vsel .vn small{font-size:9.5px;letter-spacing:.26em;color:var(--dim)}
 #nxfm .vsel .vn b{font-weight:400;color:#fff;white-space:nowrap}
 #nxfm .vsel .vn em{font-style:normal;color:var(--b);font-size:9px;letter-spacing:.2em;margin-left:5px}

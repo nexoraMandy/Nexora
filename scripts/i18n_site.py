@@ -36,7 +36,8 @@ BTN = ('<button class="tbtn" id="nxlang" title="Language" aria-haspopup="menu" a
 
 JS = MARK + r'''var NXI={lang:"en",d:null,re:[],m:{},v:__V__,u:__U__,L:__L__,O:new WeakMap,W:new WeakMap,A:new WeakMap,mo:null,k:null};
 function nxT1(s){const d=NXI.d;if(!d)return null;const v=d[s];if(v!=null)return v;for(const[r,t]of NXI.re)if(r.test(s)){let o=nxW(s.replace(r,t));const m=o.match(/^(.*?: )(.+?)\.$/);if(m&&m[2].length<s.length){const y=nxT1(m[2]);if(y)o=m[1]+y.replace(/\.$/,"")+"."}return o}return null}function nxW(s){const w=NXI.w;return w?s.replace(/(^|[^$\w])([A-Z]{3,})(?![\w])/g,(m,a,b)=>a+(w[b]||b)):s}
-function nxT(s){if(NXI.lang==="en"||!NXI.d||typeof s!=="string")return s;const k=s.replace(/\s+/g," ").trim();if(!k||!/[A-Za-z]{2}/.test(k))return s;let v=nxT1(k);if(v!=null)return v;
+function nxT(s){if(NXI.lang==="en"||!NXI.d||typeof s!=="string")return s;if(NXI.md!==NXI.d||NXI.mm.size>3000){NXI.md=NXI.d;NXI.mm=new Map}let r=NXI.mm.get(s);r===void 0&&NXI.mm.set(s,r=nxT0(s));return r}
+function nxT0(s){const k=s.replace(/\s+/g," ").trim();if(!k||!/[A-Za-z]{2}/.test(k))return s;let v=nxT1(k);if(v!=null)return v;
 const p=k.replace(/([.!?])\s+(?=[A-Z$])/g,"$1\u0001").split("\u0001");if(p.length<2)return s;let ch=0;v=p.map(x=>{const y=nxT1(x);return y!=null?(ch=1,y):x}).join(" ");return ch?v:s}
 function nxTw(o){const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(o);if(!m[2])return o;const t=nxT(m[2]);return t===m[2]?o:m[1]+t+m[3]}
 function nxTN(n){const p=n.parentNode;if(!p||p.nodeName==="SCRIPT"||p.nodeName==="STYLE"||p.closest&&p.closest("[data-noi18n]"))return;if(NXI.W.get(n)!==n.data)NXI.O.set(n,n.data);const o=NXI.O.get(n);if(o==null)return;const v=NXI.lang==="en"?o:nxTw(o);NXI.W.set(n,v);if(n.data!==v)n.data=v}

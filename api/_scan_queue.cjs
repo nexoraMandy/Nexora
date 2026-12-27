@@ -246,7 +246,7 @@ class Queue {
     if (j.earlyAt) o.earlyAt = j.earlyAt;
     if (j.early && j.status === 'running') o.early = j.early;   // it cannot pass any more: the reason is known, the rest goes on
     // the phases and what was read so far: whole while it runs (and in the full result), as a short code in the lists
-    if (j.live) { if (full || j.status === 'running') o.live = j.live; else o.p = phaseCode(j.live); }
+    if (j.live) { if (full || j.status === 'running') o.live = full ? j.live : slimLive(j.live); else o.p = phaseCode(j.live); }
     if (j.log && (full || j.status === 'running')) o.log = full ? j.log : j.log.slice(-2);      // the messages of the analysis
     if (j.result) o.result = full ? j.result : summary(j.result);
     return o;
@@ -523,6 +523,13 @@ function summary(r) {
   if (r.kind === 'token' && r.market) { o.fdv = r.market.fdv; o.liquidity = r.market.liquidity; }
   if (r.phase2) o.p2 = { n: r.phase2.links ? r.phase2.links.length : null, place: r.phase2.place };
   return o;
+}
+
+// the lists do not carry the movements of a wallet (api/_scan_wallet.cjs): only the live screen of that analysis does
+function slimLive(l) {
+  if (!l.v || !l.v.mv) return l;
+  const { mv, ...v } = l.v;
+  return { ...l, v };
 }
 
 module.exports = { Queue, MOD, summary, envName, DEFAULT_MS, phaseCode, SLOTS_MAX, isAuto };

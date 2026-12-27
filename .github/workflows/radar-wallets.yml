@@ -4,7 +4,7 @@
 # on main it then starts the next run itself (workflow_dispatch with the job's own token), so one run is always going and
 # the schedule and the push only restart the chain if it ever stops. To stop it: cancel the running run in the Actions tab
 # (a cancelled run does not start another) or commit a file .github/keeper-off.
-# Writes only radar/activity.json, radar/wallets.json and radar/wallets_work.json on the state branch (main -> nexora-radar-state, other branches -> nexora-radar-state-preview).
+# Writes only radar/activity.json, radar/life.json, radar/life_work.json, radar/wallets.json and radar/wallets_work.json on the state branch (main -> nexora-radar-state, other branches -> nexora-radar-state-preview).
 name: radar-wallets
 on:
   schedule:
@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, claude/adoring-meitner-6tqz44, claude/top5-deep-dev, claude/optimistic-feynman-2f5icu]
-    paths: [scripts/radar/watch.py, scripts/radar/wallet_rotation.py, scripts/radar/rpc.py, scripts/radar/wallet_history.py, scripts/radar/token_gate.py, data/nexora_watchlist.json, data/nexora_deep_watch.json, data/nexora_deep_watch_base.json, .github/workflows/radar-wallets.yml]
+    paths: [scripts/radar/watch.py, scripts/radar/wallet_rotation.py, scripts/radar/wallet_life.py, scripts/radar/rpc.py, scripts/radar/wallet_history.py, scripts/radar/token_gate.py, data/nexora_watchlist.json, data/nexora_deep_watch.json, data/nexora_deep_watch_base.json, .github/workflows/radar-wallets.yml]
 permissions:
   contents: write
   actions: write
@@ -44,6 +44,7 @@ jobs:
             timeout 600 scripts/radar/commit_state.sh "$BRANCH" "radar: wallet activity ($TRIGGER)" '
               for i in 1 2 3 4; do
                 python3 scripts/radar/watch.py "$STATE" && echo ok >> "$RUNNER_TEMP/watch.ok" || echo no >> "$RUNNER_TEMP/watch.no"
+                timeout 120 python3 scripts/radar/wallet_life.py "$STATE" || echo "wallet life: this round was not read"
                 [ "$i" = 4 ] || sleep 60
               done' || sleep 20
             [ $((end - SECONDS)) -gt 300 ] || break

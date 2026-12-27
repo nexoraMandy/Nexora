@@ -33,7 +33,7 @@
 // DESIGN RULES OF THE BUBBLES (also in CLAUDE.md; the numbers live here, in NXCVR and NXCVK):
 //  1. Colour says what the bubble is. Wallet: the colour of its network (the gradient of its body in the SVG <defs>: Base
 //     blue, Robinhood green). Token: dark sphere with a gold ring; NXCVK has its three states (accepted green, observation
-//     amber and dashed, rejected red). A colour never means anything else.
+//     amber and dashed, rejected red; with key vermelho_suave: strong red = alert, soft red = no volume, dashed while under observation). A colour never means anything else.
 //  2. Size says how much (score of the wallet, wallets in the token). Never smaller than NXCVR.min px on screen.
 //  3. Names keep the same size on screen at any zoom (the site's nxLbF: 11 px, 9.5 on a narrow frame), always with a dark
 //     halo, placed where they cover no other name and no bubble, and never under a control of the map (zoom buttons,
@@ -57,8 +57,11 @@ const NXCVK = {
   tok: {ring: "rgba(255,214,166,.85)", ringH: "#ffe2bf", rw: 1.3, spin: "rgba(143,163,255,.55)", out: "rgba(143,163,255,.16)", tx: "#eef2ff", lb: "#f6e9da", lb2: "rgba(170,186,230,.95)", pop: "#ffe8cc"},
   rej: {fill: "gRj", gf: "gRjG", ga: .55, ring: "#ff4d5e", ringH: "#ff8a95", rw: 2, spin: "rgba(255,77,94,.7)", out: "rgba(255,77,94,.25)", tx: "#ffd2d6", lb: "#ffd2d6", lb2: "#ff8a95", pop: "#ffd2d6"},
   obs: {fill: "gOb", gf: "gObG", ga: .5, ring: "#f0b450", ringH: "#ffd58a", rw: 2, dash: [5, 4], spin: "rgba(240,180,80,.6)", out: "rgba(240,180,80,.22)", tx: "#ffe6b8", lb: "#ffe6b8", lb2: "rgba(170,186,230,.95)", pop: "#ffe6b8"},
+  calm: {fill: "gCm", gf: "gCmG", ga: .4, ring: "#c98f96", ringH: "#e6c3c8", rw: 1.6, spin: "rgba(201,143,150,.5)", out: "rgba(201,143,150,.18)", tx: "#efd9dc", lb: "#efd9dc", lb2: "#c39aa0", pop: "#efd9dc"},
   acc: {fill: "gAc", gf: "gAcG", ga: .7, ring: "#5dffa8", ringH: "#b6ffd6", rw: 2, spin: "rgba(93,255,168,.75)", out: "rgba(93,255,168,.25)", tx: "#d6ffe7", lb: "#d6ffe7", lb2: "rgba(170,186,230,.95)", pop: "#d6ffe7"}
 };
+NXCVK.calmo = {...NXCVK.calm, dash: [5, 4]};                                            // under observation: a day without a buy
+NXCVK.novol = {...NXCVK.tok, ring: "rgba(214,152,160,.9)", ringH: "#e6c3c8", rw: 1.6};    // still on the list, with its picture, and no volume now
 const NXCVW = {f: {ink: "#ffcf6b", fill: 1}, q: {ink: "#cfe0ff"}, p: {ink: "#1a1206", disc: "#ffd6a6", rim: "#fff1dc"}};
 const NXCV = {on: 0, cv: null, c: null, mc: null, fig: null, g: null, W: 0, H: 0, dpr: 1, gx: 0, gy: 0, gw: 0, gh: 0, k: 1, ox: 0, oy: 0,
   dirty: 1, want: 0, last: -1, lt: -1e9, until: 0, kq: 0, tt0: null, spr: new Map(), glw: new Map(), tx: new Map(), mw: new Map(), gen: 0, gr: {}, f1: "sans-serif", f2: "monospace", f0: "sans-serif", ls: 0,
@@ -210,8 +213,8 @@ function nxCvInfo(n) {
   const o = n.cv = {fill: id(b && b.getAttribute("fill")) || (n.k === "w" ? "gW" : "gT"), gf: id(gl && gl.getAttribute("fill")) || (n.k === "w" ? "gG" : "gGt"), ga: gl ? +gl.getAttribute("opacity") || 0 : 0, st: NXCVK.tok, t1: "", t2: "", t3: "", q: 1};
   if (n.k === "w") { o.t1 = tx(".addr"); o.t2 = tx(".sc"); o.t3 = tx(".nxd"); o.wi = n.wi && NXCVW[n.wi] ? n.wi : ""; o.left = cl.contains("nx-left") ? 1 : 0; }
   else {
-    const st = cl.contains("nx-acc") ? NXCVK.acc : cl.contains("nx-obs") ? NXCVK.obs : cl.contains("nx-rej") ? NXCVK.rej : null;
-    if (st) { o.st = st; o.fill = st.fill; o.gf = st.gf; o.ga = st.ga; }
+    const st = cl.contains("nx-acc") ? NXCVK.acc : cl.contains("nx-calm") ? cl.contains("nx-obs") ? NXCVK.calmo : NXCVK.calm : cl.contains("nx-novol") ? NXCVK.novol : cl.contains("nx-obs") ? NXCVK.obs : cl.contains("nx-rej") ? NXCVK.rej : null;
+    if (st) { o.st = st; if (st.fill) { o.fill = st.fill; o.gf = st.gf; o.ga = st.ga; } }
     o.t1 = tx(".sym"); o.q = Math.max(1, +(n.d && n.d.qual) || 1);
   }
   return o;
@@ -791,7 +794,7 @@ function nxCvDraw(t) {
   const S = NXCV, c = S.c, t0 = performance.now();
   try {
     const el = S.last < 0 ? 16 : Math.min(120, Math.max(1, t - S.last));
-    S.dirty = 0; S.want = 0; S.more = 0; S.tq = 0; S.last = t;
+    S.dirty = 0; S.want = 0; S.more = 0; S.tq = 0; S.pq = 0; S.last = t;
     const vb = NXvb, k = Math.min(S.gw / vb[2], S.gh / vb[3]) || 1, ox = S.gx + (S.gw - vb[2] * k) / 2 - vb[0] * k, oy = S.gy + (S.gh - vb[3] * k) / 2 - vb[1] * k;
     S.k = k; S.ox = ox; S.oy = oy;
     if (S.lbQ) nxCvLayout();

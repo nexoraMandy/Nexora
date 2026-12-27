@@ -354,7 +354,7 @@ UI = {
     "LAST SYNC": "ÚLTIMA SINC.", "SMART WALLETS × TOKENS": "CARTEIRAS INTELIGENTES × TOKENS",
     "Click a wallet sphere to open the tokens it holds. Rankings below are clickable. Real EVM (Elysium) wallets · metrics are estimates from a static snapshot.":
         "Clique numa esfera pra abrir os tokens dessa carteira. Os rankings abaixo são clicáveis. Carteiras EVM reais (Elysium) · métricas estimadas a partir de uma foto fixa dos dados.",
-    "SIZE = NEXORA SCORE": "TAMANHO = NEXORA SCORE", "BLUE = ELITE (≥90) · SILVER = TOP 50": "AZUL = ELITE (≥90) · PRATA = TOP 50", "SPINNING ARCS = LAST SELECTED": "ARCOS GIRANDO = ÚLTIMA ESCOLHIDA", "GOLD LINE = HOLDING ≥ $20": "DOURADA = SEGURA ≥ $20", "DASHED = TRADED": "TRACEJADA = NEGOCIOU", "RINGED SPHERE = TOKEN": "ESFERA COM ARO = TOKEN", "GLOW = CONFIDENCE": "BRILHO = CONFIANÇA", "DOUBLE OUTLINE = LAST SELECTED": "CONTORNO DUPLO = ÚLTIMA ESCOLHIDA",
+    "SIZE = NEXORA SCORE": "TAMANHO = NEXORA SCORE", "BLUE = ELITE (≥90) · SILVER = TOP 50": "AZUL = ELITE (≥90) · PRATA = TOP 50", "SPINNING ARCS = LAST SELECTED": "ARCOS GIRANDO = ÚLTIMA ESCOLHIDA", "GOLD LINE = HOLDING ≥ $20": "DOURADA = SEGURA ≥ $20", "DASHED = TRADED": "TRACEJADA = NEGOCIOU", "RINGED SPHERE = TOKEN": "ESFERA COM ARO = TOKEN", "OUTER RING = OTHER TOKENS OF THESE WALLETS": "ANEL DE FORA = OUTROS TOKENS DESSAS CARTEIRAS", "OUTER RING = OTHER WALLETS IN THESE TOKENS": "ANEL DE FORA = OUTRAS CARTEIRAS NESSES TOKENS", "GLOW = CONFIDENCE": "BRILHO = CONFIANÇA", "DOUBLE OUTLINE = LAST SELECTED": "CONTORNO DUPLO = ÚLTIMA ESCOLHIDA",
     "BLUE = BASE · GREEN = ROBINHOOD": "AZUL = BASE · VERDE = ROBINHOOD",
     # retrospectiva (research_snapshot.js): os mesmos textos do nxResearchText, para a 1ª montagem da tela já sair em português
     "UNDER OBSERVATION": "EM OBSERVAÇÃO", "PENDING REVIEW": "EM ANÁLISE",
@@ -380,6 +380,10 @@ UI = {
     "HISTORICAL": "HISTÓRICO", "Research sample": "Amostra de pesquisa",
     "WALLETS RANKED BY NEXORA SCORE": "CARTEIRAS PELA NEXORA SCORE", "LOW-CAP TOKEN RADAR": "RADAR DE TOKENS DE BAIXO VALOR",
     "ON-CHAIN · 30D": "ON-CHAIN · 30 DIAS", "SIZE = LINKED WALLETS": "TAMANHO = CARTEIRAS LIGADAS",
+    "Everything this wallet traded in the last 30 days, straight from the chain.": "Tudo o que essa carteira negociou nos últimos 30 dias, direto da blockchain.",
+    "These watched wallets traded this token. Gold line = still holding.": "Essas carteiras vigiadas negociaram este token. Linha dourada = ainda segura.",
+    "Robinhood wallets ranked by NEXORA Score, plus the low-cap token radar.": "Carteiras da Robinhood pela NEXORA Score e o radar de tokens de baixo valor de mercado.",
+    "GREEN = JUST PASSED THE SCAN · SOFT RED = NO VOLUME": "VERDE = ACABOU DE PASSAR NO SCAN · VERMELHO SUAVE = SEM VOLUME",
     "GREEN = JUST PASSED THE SCAN · AMBER = UNDER OBSERVATION": "VERDE = ACABOU DE PASSAR NO SCAN · ÂMBAR = EM OBSERVAÇÃO",
     "SIZE = VERIFIED BUYS": "TAMANHO = COMPRAS VERIFICADAS", "DASHED = VERIFIED BUY": "TRACEJADO = COMPRA VERIFICADA",
     "SIZE = HISTORICAL BUYERS": "TAMANHO = COMPRADORES HISTÓRICOS", "GOLD RING = TOKEN": "ARO DOURADO = TOKEN",

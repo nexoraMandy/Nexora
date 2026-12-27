@@ -185,10 +185,14 @@ if research:
             v3_meta['top10'] = 1
         if features.on('tokens_rejeitados'):   # TOKENS REJEITADOS (Fase AJ): tokens que saíram do top, com o motivo
             v3_meta['rejOn'] = 1
+            if features.on('vermelho_suave'): v3_meta['calm'] = 1   # vermelho forte = alerta; vermelho suave = token sem volume (27/12/2026)
         if features.on('fase2') and features.on('top10_vivo'):   # FASE 2 (24/12/2026): tokens aceitos na fila do scan
             v3_meta['p2'] = 1
         if features.on('rotacao_carteiras'):   # rotação das carteiras do mapa: quem entrou e saiu na última leitura completa
             v3_meta['rot'] = wallets_v3.last_rotation(DATA)
+        if features.on('carteiras_vivas'):   # a última leitura do robô das carteiras: a página já abre com ela
+            import wallet_live
+            v3_meta['life'] = wallet_live.snapshot()
         v3_meta['gate'].setdefault('rapidDrop', json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'risk-intelligence', 'policy.json')))['thresholds']['rapid_drop_15m_pct'])
         print(f"carteiras_v3: {len(ee)} carteiras, {len(te)} tokens, {len(ne)} ligações, posições {v3_size/1024:.0f} KB")
         CHAIN_LABEL = 'Robinhood Chain'
@@ -324,15 +328,22 @@ import galaxy_physics
 if features.on('fisica_bolhas'): s=galaxy_physics.apply(s)  # física e espaçamento das bolhas, roda do mouse dá zoom (19/12/2026)
 import wallet_inside
 if v3_meta and features.on('carteiras_por_dentro'): s=wallet_inside.apply(s)  # estilo de cada carteira e quem ainda está dentro de cada token (25/12/2026)
+import wallet_live
+if v3_meta and features.on('carteiras_vivas'):  # a vida das carteiras: caixa, zeradas e paradas em observação, para onde foi o dinheiro (27/12/2026)
+    s=wallet_live.apply(s)
+    import wallet_card
+    if features.on('ficha_carteira'): s=wallet_card.apply(s)  # o caixa, o lucro e quanto ela ganhou em cada token (27/12/2026)
 import map_canvas
 # o mapa de bolhas pintado num canvas: bolhas e nomes desenhados uma vez, só o que está à vista em cada quadro (26/12/2026)
 if features.on('mapa_canvas') and not features.on('identidade_wallets'): s=map_canvas.apply(s)
-import token_logo, map_look, radar_new, look_new, app_phone, price_chart, token_thesis, feed_short, enter, share_link
+import token_logo, map_look, map_web, radar_new, look_new, app_phone, price_chart, token_thesis, feed_short, enter, share_link
 if v3_meta and features.on('logos_tokens'): s=token_logo.apply(s)  # o logo de cada token (26/12/2026)
 if v3_meta and features.on('mapa_canvas') and not features.on('identidade_wallets') and (features.on('logos_tokens') or features.on('mapa_podio')):
     s=map_look.apply(s,features.on('logos_tokens'),features.on('mapa_podio'))  # logos nas bolhas e o pódio do TOP WALLETS (26/12/2026)
+    if features.on('ficha_carteira') and features.on('carteiras_vivas'): s=wallet_card.apply_look(s)
+    if features.on('mapa_ligacoes'): s=map_web.apply(s)  # o 2º anel do token ou da carteira aberta (27/12/2026)
 if v3_meta and features.on('radar_novo'): s=radar_new.apply(s)  # a lista de tokens: três cartões e linhas (26/12/2026)
-if v3_meta and features.on('grafico_preco'): s=price_chart.apply(s)  # MAPA | PREÇO na ficha do token (26/12/2026)
+if v3_meta and features.on('grafico_preco'): s=price_chart.apply(s, features.on('grafico_periodos'))  # MAPA | PREÇO na ficha do token (26/12/2026)
 if v3_meta and features.on('grafico_preco') and features.on('tese_token'): s=token_thesis.apply(s)  # TESE, DEV, CALLS e RED FLAG do token aberto (26/12/2026)
 if v3_meta and features.on('atividade_resumida'): s=feed_short.apply(s)  # uma linha por carteira e token (26/12/2026)
 import intro_beta
@@ -351,6 +362,13 @@ if features.on('scan_real'):  # FILA DO SCAN: análise real do token / carteira 
     import scan_data; scan_data.main()  # api/_scan_data.json: os números do radar (filtro, dev, carteiras) para o servidor
     if features.on('fila_tvs'): s=scan_queue.apply_tvs(s)  # a fila ao vivo nas TVs laterais (computador) e numa faixa (celular)
     if features.on('fila_terminal'): s=scan_queue.apply_term(s)  # a fila no terminal da Mandy + falas prontas para gravar
+    import tv_live, scan_life
+    if v3_meta and features.on('tvs_vivas'): s=tv_live.apply(s)  # as TVs desenham o trabalho acontecendo (27/12/2026)
+    if v3_meta and features.on('fila_viva'): s=scan_life.apply(s)  # a tela do scan com três desenhos das movimentações de verdade (27/12/2026)
+    import neurons
+    if v3_meta and features.on('neuronios'): s=neurons.apply(s)  # as carteiras operando, como neurônios (27/12/2026)
+    if v3_meta and features.on('leitura_rapida'):  # as carteiras lidas direto da blockchain enquanto alguém olha (27/12/2026)
+        import live_fast; s=live_fast.apply(s)
 import premium
 premium.write_server(features.on('premium'))  # api/_premium.json: o servidor da fila confere o saldo só com a chave ligada
 if features.on('premium'): s=premium.apply(s)  # PREMIUM: 250 mil $NEXORA para digitar no terminal, abrir os mapas do dev e usar a fila
@@ -368,6 +386,9 @@ if features.on('analytics'): s=analytics.apply(s)  # Vercel Web Analytics: visit
 import fresh
 if features.on('pagina_nova'): s=fresh.apply(s)  # a aba aberta antes de uma publicação percebe e se atualiza (24/12/2026)
 import diag
+_cp=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'copy_safe.js'),encoding='utf-8').read()
+if s.count('</head>')!=1: raise SystemExit('copy_safe: </head> não encontrado ou repetido')
+s=s.replace('</head>','<script id="nx-cp">\n'+_cp+'</script></head>',1)  # copiar funciona também no navegador do Telegram e do X (27/12/2026)
 if features.on('diagnostico'): s=diag.apply(s)  # ?diag no endereço: painel que mede o aparelho de quem abre e monta um relatório (26/12/2026)
 if v3_meta and v3_meta.get('mf'): s=mandy_files.head(s)  # quem chega por /mandyfiles não vê o logo do site antes
 import paths

@@ -607,8 +607,9 @@ async function erc20Funding(dp, start, head, infra, deadline, save = () => {}) {
     f.i++;
     save();
   }
-  const k = await kinds(Object.keys(f.found));
-  for (const [t, info] of Object.entries(f.found)) if (k[t] === 'eoa' && !(t in dp.members)) dp.members[t] = info;
+  const k = await kinds(Object.keys(f.found)), eoas = Object.keys(f.found).filter(t => k[t] === 'eoa' && !(t in dp.members));
+  const n = eoas.length ? await nonces(eoas) : {};
+  for (const t of eoas) if ((n[t] || 0) < D.SERVICE_NONCE) dp.members[t] = f.found[t];      // a service it paid is not a wallet of the dev
   return true;
 }
 
@@ -1075,7 +1076,36 @@ function live(job) {
   if (s.place && s.place.st) f.pl = s.place;
   if (s.map && s.map.at) f.mp = { n: s.map.moves, side: s.map.side };
   else if (at === PHASES.indexOf('map') && s.win && s.win.hi > s.win.lo) f.mp = { b: s.win.scanned || 0, of: s.win.hi - s.win.lo };
-  return { ph, f, ...(s.p2 ? { p2: 1 } : {}) };
+  const v = tape(s, cluster);
+  return { ph, f, ...(v ? { v } : {}), ...(s.p2 ? { p2: 1 } : {}) };
 }
 
-module.exports = { say, links, place, deepScan, groupTransfers, firstMint, step, abort, progress, STAGES, PHASES, live, VETO, UNREAD, tradesAgain, splitSales, pairRow, marketStandard, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };
+// What the TVs draw (27/12/2026, owner: "mostrar ele trabalhando em tempo real"), a few letters each, only what was read:
+//   t  the pool's last trades, oldest first, two characters each: b/s (buy, sell; D = a sale by the dev's group) + size (base 36, log of US$)
+//   g  the wallets of the dev's group, in the order they came in: how it is linked (d = the dev, e = got ETH, f = funded the dev, s = sibling,
+//      w/u = WETH/USDG, t = got the token, q = still being followed), where in the launch window (base 36) and ! when it sold
+//   l  the wallets of the site that traded it: the first letters of the address and ! when it still holds
+const VIA = { seed: 'd', eth: 'e', funder: 'f', sibling: 's', weth: 'w', usdg: 'u', token: 't' };
+const LOTS = 48, GROUP = 28;
+function tape(s, cluster) {
+  const v = {}, d = s.dev || {}, dp = s.deep || {};
+  if (s.trades && s.trades.rows && s.trades.rows.length) {
+    v.t = s.trades.rows.slice().sort((a, b) => a.at - b.at).slice(-LOTS)
+      .map(r => (r.kind === 'sell' ? (cluster.has(r.from) ? 'D' : 's') : 'b') + Math.min(35, Math.max(0, Math.round(7 * Math.log10(1 + (r.usd || 0))))).toString(36)).join('');
+  }
+  const pos = b => (dp.hi > dp.lo && b ? Math.max(0, Math.min(35, Math.floor(36 * (b - dp.lo) / (dp.hi - dp.lo + 1)))).toString(36) : '-');
+  const mint = d.mint && d.mint.block;
+  const sold = new Set([...(d.sold || []), ...(dp.sold || [])].map(x => x.wallet).filter(Boolean));
+  const list = dp.members ? Object.entries(dp.members).map(([a, m]) => [a, VIA[m.via] || 'q', m.via === 'seed' ? mint : m.block])
+    : dp.tracked ? Object.entries(dp.tracked).map(([a, x]) => [a, x[2] === 'seed' ? 'd' : x[2] === 'funder' ? 'f' : 'q', x[2] === 'seed' ? mint : x[1]])
+      : [...cluster].map(a => [a, 'd', mint]);
+  // the dev and whoever sold are never left out of the picture
+  const first = list.filter(x => x[1] === 'd' || sold.has(x[0])), rest = list.filter(x => !first.includes(x));
+  const g = [...first, ...rest].slice(0, GROUP).map(([a, k, b]) => k + pos(b) + (sold.has(a) || (k === 'd' && a === d.dev && d.devStatus === 'SOLD') ? '!' : '.')).join('');
+  if (g) v.g = g;
+  if (dp.hi > dp.lo && mint) v.m = pos(mint);
+  if (s.lk && s.lk.links && s.lk.links.length) v.l = s.lk.links.slice(0, 16).map(x => String(x.a).slice(2, 10) + (x.h > 0 ? '!' : '.')).join('');
+  return Object.keys(v).length ? v : null;
+}
+
+module.exports = { say, links, place, deepScan, groupTransfers, firstMint, step, abort, progress, STAGES, PHASES, live, tape, VETO, UNREAD, tradesAgain, splitSales, pairRow, marketStandard, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };

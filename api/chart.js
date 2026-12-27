@@ -1,5 +1,5 @@
-// GET /api/chart?t=0x…&r=d|w|m|a: the price of a token of the site in the last day (every 15 min), week (every hour), month (every 4 hours) or since
-// it was born (r=a: from 15 min to 12 h apart, by its age). Without r, what the page asked before 27/12/2026: its life, up to 30 days.
+// GET /api/chart?t=0x…&r=d|w|m|a: the price of a token of the site in the last day (every 15 min), week or month (every hour) or since
+// it was born (r=a: every hour in its first 41 days, then every 4 and every 12 hours). Without r, what the page asked before 27/12/2026: its life, up to 30 days.
 // From the candles GeckoTerminal has of its pool (the same pool of the quotes), checked against the quote; when they do not come or tell another
 // price, from the swaps of the pool on the chain (_price_path.cjs). An answer is shared by everybody for 10 minutes and, when none comes, the
 // last one is used for up to a day. A line known to be wrong is never sent.
@@ -25,12 +25,12 @@ function rows(data) {
   return list.filter(c => Array.isArray(c) && c.length >= 5 && [0, 2, 3, 4].every(i => Number.isFinite(+c[i])) && +c[4] > 0 && +c[3] > 0)
     .map(c => [Math.floor(+c[0]), short(c[4]), short(c[2]), short(c[3])]).filter(c => !seen.has(c[0]) && seen.add(c[0])).sort((a, b) => a[0] - b[0]);
 }
-const RANGE = {d: [86400, 900, 'minute?aggregate=15&limit=98'], w: [7 * 86400, 3600, 'hour?aggregate=1&limit=170'], m: [30 * 86400, 14400, 'hour?aggregate=4&limit=184']};
+const RANGE = {d: [86400, 900, 'minute?aggregate=15&limit=98'], w: [7 * 86400, 3600, 'hour?aggregate=1&limit=170'], m: [30 * 86400, 3600, 'hour?aggregate=1&limit=722']};
 function range(r, age) {
   if (RANGE[r]) return RANGE[r];
   if (age < 36) return [0, 900, 'minute?aggregate=15&limit=144'];
-  if (age < 288) return [0, 3600, 'hour?aggregate=1&limit=288'];
-  if (r !== 'a' || age < 790) return [0, 14400, 'hour?aggregate=4&limit=' + (r === 'a' ? 200 : 184)];
+  if (age < (r === 'a' ? 990 : 288)) return [0, 3600, 'hour?aggregate=1&limit=' + (r === 'a' ? 1000 : 288)];
+  if (r !== 'a' || age < 3900) return [0, 14400, 'hour?aggregate=4&limit=' + (r === 'a' ? 1000 : 184)];
   return [0, 43200, 'hour?aggregate=12&limit=360'];
 }
 async function load(token, chain, r) {
@@ -87,3 +87,4 @@ module.exports = async (req, res) => {
   }
 };
 module.exports.rows = rows;
+module.exports.range = range;

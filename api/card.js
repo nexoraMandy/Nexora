@@ -42,12 +42,12 @@ function svg(d, pic) {
     <circle cx="240" cy="330" r="270" fill="url(#h)"/>
     <circle cx="240" cy="330" r="136" fill="url(#${tok ? 'k' : green ? 'g' : 'b'})"/>
     ${tok ? pic ? `<image x="104" y="194" width="272" height="272" preserveAspectRatio="xMidYMid slice" clip-path="url(#c)" href="${pic}"/><circle cx="240" cy="330" r="136" fill="url(#l)"/>` : `<text x="240" y="372" ${B} font-size="118" fill="#cfe0ff" text-anchor="middle">${esc(ini)}</text>`
-    : `<text x="240" y="${d.rank > 9 ? 382 : 388}" ${B} font-size="${d.rank > 9 ? 150 : 172}" fill="#ffffff" text-anchor="middle">${d.rank}</text>`}
+    : `<text x="240" y="${d.rank == null ? 362 : d.rank > 9 ? 382 : 388}" ${B} font-size="${d.rank == null ? 96 : d.rank > 9 ? 150 : 172}" fill="#ffffff" text-anchor="middle">${d.rank == null ? 'OBS' : d.rank}</text>`}
     <circle cx="240" cy="330" r="146" fill="none" stroke="${ring}" stroke-width="5"/><circle cx="240" cy="330" r="164" fill="none" stroke="${ring}" stroke-opacity=".34" stroke-width="2"/>
     <text x="56" y="94" ${L} font-size="54" letter-spacing="17" fill="#ffffff">NEXORA</text>
     <text x="1144" y="86" ${M} font-size="21" fill="#93a4d2" text-anchor="end">${tok ? 'TOKEN' : 'WALLET'} · ${net}</text>
     <text x="466" y="${tok ? 262 : 262}" ${B} font-size="${fs1}" letter-spacing="2" fill="#ffffff">${esc(n)}</text>
-    ${tok ? pill(470, 294, d.state, tc, tb, tr) : pill(470, 294, `No. ${d.rank} OF THE NEXORA MAP`, tc, tb, tr)}
+    ${tok ? pill(470, 294, d.state, tc, tb, tr) : pill(470, 294, d.rank == null ? 'UNDER OBSERVATION' : `No. ${d.rank} OF THE NEXORA MAP`, tc, tb, tr)}
     ${tok ? stat(470, 'VALUE', usd(d.fdv)) + stat(720, '24 HOURS', pct(d.c24), d.c24 == null ? '#ffffff' : d.c24 >= 0 ? '#6fe7ad' : '#ff929d') + stat(950, 'LIQUIDITY', usd(d.liq)) + line(d)
     : stat(470, 'NEXORA SCORE', d.score.toFixed(1), '#ffd6a6') + stat(720, 'IN PROFIT', d.wr == null ? '—' : Math.round(d.wr) + '%') + stat(950, '30-DAY RESULT', (d.pnl > 0 ? '+' : '') + usd(d.pnl)) + (S ? `<text x="470" y="532" ${B} font-size="38" letter-spacing="2" fill="#dfe7ff">${S[0]}</text><text x="${470 + S[0].length * 20 + 22}" y="531" ${M} font-size="23" fill="#a3b2de">${S[1]}</text>` : '')}
     <text x="56" y="600" ${M} font-size="19" fill="#93a4d2">${esc(when)}</text><text x="1144" y="600" ${M} font-size="19" fill="#93a4d2" text-anchor="end">Observation, not a recommendation</text></svg>`;

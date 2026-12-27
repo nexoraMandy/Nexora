@@ -780,7 +780,7 @@ function nxResearchContext(context, ct, lt, rt) {
       rt(nxResearchText("DEX SCREENER PRICE","PREÇO DEX SCREENER"),nxMarketSlot(token,"priceUsd")) +
       rt(nxResearchText("QUOTE FETCHED AT","COTAÇÃO CONSULTADA ÀS"),nxMarketSlot(token,"time"));
   }
-  if (nxV3) return ct("ON-CHAIN", nxResearchTime()) + lt(nxResearchText("Watched wallets", "Carteiras vigiadas")) + rt("WALLETS", ee.length) + rt("TOKENS", te.length);
+  if (nxV3) return ct("ON-CHAIN", nxResearchTime()) + lt(nxResearchText("Watched wallets", "Carteiras vigiadas")) + rt("WALLETS", nxV3In().length) + rt("TOKENS", te.length);
   return ct(nxResearchText("HISTORICAL", "HISTÓRICO"), nxResearchTime()) + lt(nxResearchText("Research sample", "Amostra de pesquisa")) +
     rt("WALLETS", ee.length) + rt("TOKENS", te.length);
 }
@@ -842,8 +842,8 @@ function nxResearchAnswer(question) {
     answer = nxResearchNoTokens();
     m(answer);
   } else if (/\b(?:quantas (?:carteiras|wallets)|how many wallets|sobre a amostra|about the sample)\b/.test(text)) {
-    answer = nxV3 ? nxResearchText(`${ee.length} Robinhood wallets are being watched, each with a NEXORA Score. Open a profile to see its trades.`,
-      `${ee.length} carteiras da Robinhood estão sendo vigiadas, cada uma com a NEXORA Score. Abra uma ficha para ver as operações.`) : nxResearchText(
+    answer = nxV3 ? nxResearchText(`${nxV3In().length} active wallets are being watched, each with a NEXORA Score. Open a profile to see its trades.`,
+      `${nxV3In().length} carteiras ativas estão sendo vigiadas, cada uma com a NEXORA Score. Abra uma ficha para ver as operações.`) : nxResearchText(
       `The historical sample contains ${ee.length} wallets. Open a profile to see its verified buys.`,
       `O recorte histórico tem ${ee.length} carteiras. Abra uma ficha para ver as compras verificadas.`
     );

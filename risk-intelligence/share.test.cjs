@@ -2,7 +2,7 @@
 // writes in its name or its picture can reach the page as code.
 const test = require('node:test'), assert = require('node:assert/strict');
 const {logoId, logoUrl} = require('../api/_logo.cjs');
-const {rows} = require('../api/chart.js');
+const {rows, range} = require('../api/chart.js');
 const {mapNow, usd, short} = require('../api/_share.cjs');
 const {svg} = require('../api/card.js');
 const W = require('../api/_share_wallets.json');
@@ -29,6 +29,23 @@ test('the price is only what the candles say: no hole is filled', () => {
   const d = {data: {attributes: {ohlcv_list: [[300, 1, 3, 1, 2, 9], [100, 1, 1, 1, 1, 9], [200, null, null, null, null, 0], [300, 1, 9, 9, 9, 9], [400, 1, 1, 1, 0, 0]]}}};
   assert.deepEqual(rows(d), [[100, 1, 1, 1], [300, 2, 3, 1]]);
   assert.deepEqual(rows({}), []);
+});
+test('the periods of the chart: a day every 15 min, a week and a month every hour, the life hour by hour while it fits', () => {
+  assert.deepEqual(range('d', 500).slice(0, 2), [86400, 900]); assert.deepEqual(range('w', 500).slice(0, 2), [604800, 3600]); assert.deepEqual(range('m', 500).slice(0, 2), [2592000, 3600]);
+  assert.deepEqual([20, 500, 2000, 5000].map(age => range('a', age).slice(0, 2)), [[0, 900], [0, 3600], [0, 14400], [0, 43200]]);
+  for (const [r, age] of [['d', 9], ['w', 9], ['m', 9], ['a', 20], ['a', 980], ['a', 3800], ['a', 9000], ['', 100], ['', 900]]) assert.ok(+range(r, age)[2].match(/limit=(\d+)/)[1] <= 1000, 'GeckoTerminal gives 1000 at most');
+});
+test('a line of another price is never sent', async () => {
+  const S = require('../api/_market_tokens.json'), k = (Array.isArray(S) ? S : S.tokens || []).find(t => t.chain === 'robinhood' && t.pool) , real = global.fetch, now = Math.floor(Date.now() / 1000), at = v => Array.from({length: 40}, (_, i) => [now - i * 3600, v, v, v, v, 1]);
+  const pair = {chainId: 'robinhood', baseToken: {address: k.token || k.address}, quoteToken: {address: '0x0bd7d308f8e1639fab988df18a8011f41eacad73'}, pairAddress: k.pool, priceUsd: '0.001', liquidity: {usd: 9000}, priceChange: {h1: 0, h6: 0, h24: 0}, pairCreatedAt: (now - 40 * 3600) * 1000};
+  let v = .015;
+  global.fetch = async u => /dexscreener/.test(u) ? answer([pair]) : /ohlcv/.test(u) ? answer({data: {attributes: {ohlcv_list: at(v)}}}) : {ok: false, status: 503, json: async () => ({})};
+  const wait = global.setTimeout; global.setTimeout = (f, ms, ...a) => wait(f, Math.min(ms, 5), ...a);
+  try {
+    assert.equal((await call('../api/chart.js', {t: k.token || k.address, r: 'w'})).code, 503);
+    v = .0011; const r = await call('../api/chart.js', {t: k.token || k.address, r: 'w'}); assert.equal(r.code, 200); assert.equal(r.body.step, 3600); assert.equal(r.body.src, 'gecko');
+    assert.equal((await call('../api/chart.js', {t: k.token || k.address, r: 'x'})).code, 400);
+  } finally { global.fetch = real; global.setTimeout = wait; }
 });
 test('what is not on the site has no picture, no chart and no card', async () => {
   const w = world([]);

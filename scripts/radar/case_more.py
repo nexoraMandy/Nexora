@@ -352,6 +352,11 @@ def strings(c, head, log=print):
            'chonk': {'t': J['chonk']['t'], 'dev': [side(F['chonkdev', 'till1']), side(F['chonkdev', 'till2'])], 'gas': [[g['n'], g['ts'], g['h']] for g in J['chonk']['gas']], 'p1': p1, 'p2': p2}, 'vault': v}
     assert len(rows) == 9 and len(J['crowd']) == 80 and tot['b'][0] > 50 * tot['b'][2] and all(r['ts'] - r['hts'] < 30 for r in rows), c['study']                  # what the page says
     assert out['flow']['back'][1] >= out['flow']['out'][1] and p2['fed'] == 0 and v['buys'] == v['signed'] and len(out['flow']['exit']) == 2, c['study']
+    G, never = Path(__file__).resolve().parents[2] / 'data', set()                   # "I learned, I changed my filters": only while the filters really keep them out (wallet_life.py, wallet_rotation.coordinated)
+    never = set(re.findall(r'0x[0-9a-f]{40}', (G / 'nexora_side_wallets.json').read_text()))
+    life = json.loads((G / 'nexora_wallet_life.json').read_text())['life']['w']
+    assert {W['opener'], W['creator'], *J['crowd'], *(W[k] for k in ('till1', 'till2', *payers, 'payer5'))} <= never and life[W['opener']]['k'] == 'side', 'case 013: a wallet of the case is not in nexora_side_wallets.json'
+    out['box'] = sum((life.get(a) or {}).get('k') == 'box' for a in v['wallets'])
     log(f"  {len(rows)} tokens, {tot['b']} buys, till {out['flow']['out'][1]} -> {out['flow']['back'][1]} ETH, CHONK {p1['trades']} trades, {p1['out'][0]} from others")
     return out
 

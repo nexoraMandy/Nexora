@@ -162,6 +162,11 @@ def apply_late(html: str) -> str:
     taxa da tela também no celular e mesmo com a página em descanso; antes, 30 por segundo no celular e 5 no descanso."""
     if MARK not in html:
         return html
+    # já no topo da página: não pede para rolar (a pergunta obrigava a refazer o desenho da página inteira a cada troca de vista; 27/12/2026)
+    ht = 'ht=()=>window.scrollTo({top:0,behavior:j?"auto":"smooth"})'
+    if html.count(ht) != 1:
+        raise SystemExit('map_canvas: ht() mudou')
+    html = html.replace(ht, 'ht=()=>{$t<1||window.scrollTo({top:0,behavior:j?"auto":"smooth"})}')
     html = features.once_any(html, [
         # com o computador_leve: o portão já pergunta ao nxWin
         ('go(w?n+w-n%w+1:n+28);return i', 'go(w?n+w-n%w+1:n+(n<(self.nxHotT||0)?1:28));return i'),

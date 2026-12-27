@@ -23,28 +23,33 @@ function nxLgPic(t) {
   let p = NXLG.by.get(u);
   // not there yet: asked for again after 12 s, 24 s, 36 s… at most once a minute; meanwhile the one it had, if any, stays
   if (p && !(p.bad && performance.now() - p.bad > Math.min(5, p.n) * 12e3)) return p.ok ? (p !== had && NXLG.last.set(t.full, p), p) : had;
-  p = {ok: 0, bad: 0, n: (p ? p.n : 0) + 1, img: new Image(), col: [120, 140, 255], u};
+  p = {ok: 0, bad: 0, n: (p ? p.n : 0) + 1, img: new Image(), col: null, u};
   NXLG.by.set(u, p);
   p.img.decoding = "async";
   p.img.onload = () => {
-    const go = () => { nxLgCol(p); p.ok = 1; if (typeof NXCV !== "undefined" && NXCV.on) { NXCV.dirty = 1; nxCvKick(); } typeof nxTMkick === "function" && nxTMkick(); };
+    const go = () => { p.ok = 1; if (typeof NXCV !== "undefined" && NXCV.on) { NXCV.dirty = 1; nxCvKick(); } typeof nxTMkick === "function" && nxTMkick(); };
     p.img.decode ? p.img.decode().then(go, go) : go();
   };
   p.img.onerror = () => { p.bad = performance.now(); };
   p.img.src = u;
   return had;
 }
-// the colour of the halo: the mean of the picture, where strong colours count more than greys
+// the colour of the picture: its mean, where strong colours count more than greys. Read when the picture is about to be
+// drawn, a few per frame (nxLkSpr) or while nothing moves (nxLkWarm): all of them together were the longest stop on the way to TOP TOKENS (27/12/2026)
 function nxLgCol(p) {
+  if (p.col || !p.ok) return p.col || [120, 140, 255];
+  p.col = [120, 140, 255];
   try {
-    const q = document.createElement("canvas"); q.width = q.height = 12;
-    const z = q.getContext("2d", {willReadFrequently: true}); z.drawImage(p.img, 0, 0, 12, 12);
+    let z = NXLG.z;
+    if (!z) { const q = document.createElement("canvas"); q.width = q.height = 12; z = NXLG.z = q.getContext("2d", {willReadFrequently: true}); }
+    z.clearRect(0, 0, 12, 12); z.drawImage(p.img, 0, 0, 12, 12);
     const d = z.getImageData(0, 0, 12, 12).data; let r = 0, g = 0, b = 0, n = 0;
     for (let k = 0; k < d.length; k += 4) { const mx = Math.max(d[k], d[k + 1], d[k + 2]), mn = Math.min(d[k], d[k + 1], d[k + 2]), w = (.05 + (mx - mn) / 255) * d[k + 3] / 255; r += d[k] * w; g += d[k + 1] * w; b += d[k + 2] * w; n += w; }
     // (bright enough to glow on the dark stage, and in steps, so that few different halos are drawn)
     const m = Math.max(r, g, b) / n || 1, f = Math.max(1, 190 / m);
     p.col = [r, g, b].map(v => Math.min(255, Math.round(v / n * f / 16) * 16));
   } catch (e) {}
+  return p.col;
 }
 // the picture already round, for the map of the terminal (mandy_map.js); the rim of the sphere, with the colour of the moment, stays around it
 function nxLgDisc(t) {

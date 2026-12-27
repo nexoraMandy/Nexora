@@ -28,6 +28,12 @@
     "api/chart.js": {
       "maxDuration": 30
     },
+    "api/live.js": {
+      "maxDuration": 20
+    },
+    "api/moves.js": {
+      "maxDuration": 25
+    },
     "api/card.js": {
       "maxDuration": 30,
       "includeFiles": "{api/_fonts/*.ttf,node_modules/@resvg/resvg-wasm/index_bg.wasm}"

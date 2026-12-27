@@ -104,6 +104,7 @@ async function discover(job, ctx) {
 }
 
 // ---------------------------------------------------------------- 3. the same tokens leaving the wallet
+const OUT_PIECE = 800000;
 async function outgoing(job, ctx) {
   const s = job.s;
   if (!s.outTasks) {
@@ -113,16 +114,20 @@ async function outgoing(job, ctx) {
     const range = s.end - s.from + 1;
     const single = toks.length * Math.ceil(range / 10000000);
     const list = Math.ceil(range / 100000) * Math.ceil(toks.length / 100);
-    s.outTasks = single <= list
-      ? toks.map(t => ({ address: t, span: 10000000 }))
-      : Array.from({ length: Math.ceil(toks.length / 100) }, (_, i) => ({ address: toks.slice(100 * i, 100 * i + 100), span: 100000 }));
+    // With a list of addresses the node takes 100 000 blocks per query: 30 days are ~235 queries, two minutes. As one task it never
+    // fitted in a tick and started over every time (a wallet with ~80 tokens or more ended in SCAN_TIMEOUT, seen on 27/12/2026):
+    // the range goes in pieces, the newest first, each one saved. `g` = which hundred of the tokens.
+    s.outTasks = [];
+    if (single <= list) s.outTasks = toks.map(t => ({ address: t, span: 10000000 }));
+    else for (let hi = s.end; hi >= s.from; hi -= OUT_PIECE) for (let g = 0; 100 * g < toks.length; g++) s.outTasks.push({ g, span: 100000, lo: Math.max(s.from, hi - OUT_PIECE + 1), hi });
     s.outI = 0;
     s.outRows = [];
   }
   while (s.outI < s.outTasks.length) {
     if (ctx.deadline.over(4000)) return 'more';
     const t = s.outTasks[s.outI];
-    const got = await L.logs(s.from, s.end, [L.T.TRANSFER, L.pad(job.address)], { address: t.address, span: t.span, deadline: ctx.deadline });
+    const got = await L.logs(t.lo != null ? t.lo : s.from, t.hi != null ? t.hi : s.end, [L.T.TRANSFER, L.pad(job.address)],
+      { address: t.address || s.tokens.slice(100 * t.g, 100 * t.g + 100), span: t.span, deadline: ctx.deadline });
     for (const lg of got) {
       if (lg.topics.length !== 3) continue;
       s.outRows.push([L.int(lg.blockNumber), L.int(lg.logIndex), lg.transactionHash, lc(lg.address), job.address, L.unpad(lg.topics[2]), lg.data]);
@@ -548,6 +553,7 @@ function progress(job) {
     const byTime = s.spent / DISCOVER_BUDGET_MS;
     return 0.03 + 0.72 * Math.min(1, Math.max(byBlocks, byTime));
   }
+  if (name === 'outgoing' && s.outTasks && s.outTasks.length) return 0.76 + 0.08 * Math.min(1, (s.outI || 0) / s.outTasks.length);
   return { kind: 0, window: 0.02, outgoing: 0.76, receipts: 0.84, pools: 0.9, meta: 0.94, prices: 0.96, market: 0.98, finish: 1 }[name] || 0;
 }
 
@@ -583,9 +589,44 @@ function live(job) {
   else if (s.inRows) f.txs = new Set(s.inRows.map(r => r[2])).size;
   if (s.tokens) f.tok = s.tokens.length;
   if (s.rc && s.txs && s.txs.length) f.rc = [Object.keys(s.rc).length, s.txs.length];
+  if (s.outTasks && s.outTasks.length) f.out = [s.outI || 0, s.outTasks.length];
   if (s.bot) f.bot = true;
   if (s.cut) f.cut = true;
-  return { ph, f };
+  const v = tape(job.address, s);
+  return { ph, f, ...(v ? { v } : {}) };
 }
 
-module.exports = { step, abort, progress, STAGES, PHASES, live, walletScore, makePricer, blockAt, steps: { receipts, pools, meta, prices } };
+// The picture of the 30 days for the TVs (27/12/2026, owner: "mostrar ele trabalhando em tempo real"): how many transactions brought a
+// token in (i) and took one out (o) in each half day, the oldest first, one character each (base 36, 35 = 35 or more).
+const BINS = 60;
+function tape(address, s) {
+  const rows = s.rows || (s.outRows && s.outRows.length ? [...s.inRows, ...s.outRows] : s.inRows);
+  if (!rows || !(s.end > s.start)) return null;
+  const inn = Array.from({ length: BINS }, () => new Set()), out = Array.from({ length: BINS }, () => new Set());
+  for (const r of rows) {
+    const b = Math.max(0, Math.min(BINS - 1, Math.floor(BINS * (r[0] - s.start) / (s.end - s.start + 1))));
+    (r[4] === address && r[5] !== address ? out : inn)[b].add(r[2]);
+  }
+  const line = a => a.map(x => Math.min(35, x.size).toString(36)).join('');
+  return { i: line(inn), ...(s.rows || s.outRows ? { o: line(out) } : {}), mv: lastMoves(address, s, rows) };
+}
+
+// the last 90 movements, for the live screen of one analysis (scripts/scan_life.js; the lists do not carry them): t = the time of both ends,
+// n = tokens (their first 10 digits), m = three numbers for each: where in that time (0 to 9999), in or out, which token
+function lastMoves(address, s, rows) {
+  if (!s.endTs) return undefined;
+  const seen = new Set(), L = [], n = [], ix = new Map();
+  for (const r of rows.slice(-2500).sort((x, y) => y[0] - x[0] || y[1] - x[1])) {
+    const dir = r[4] === address && r[5] !== address ? 0 : 1, id = r[2] + r[3] + dir;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    if (L.push([r[0], dir, r[3]]) >= 90) break;
+  }
+  const m = L.reverse().flatMap(([b, dir, t]) => {
+    if (!ix.has(t)) { ix.set(t, n.length); n.push(t.slice(2, 12)); }
+    return [Math.max(0, Math.min(9999, Math.round(9999 * (b - s.start) / (s.end - s.start)))), dir, ix.get(t)];
+  });
+  return { t: [s.endTs - W.DAYS * 86400, s.endTs], n, m };
+}
+
+module.exports = { step, abort, progress, STAGES, PHASES, live, tape, walletScore, makePricer, blockAt, steps: { outgoing, receipts, pools, meta, prices } };

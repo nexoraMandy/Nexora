@@ -80,3 +80,5 @@
 .nxqt-msg { display: block; margin-top: 5px; color: #c9d4ff; font-size: 11px; line-height: 1.4; letter-spacing: .02em; white-space: normal; text-align: left; }
 .nxqt-msg.p2 { color: #ffd6a6; } .nxqt-msg.w { color: #a9e4ff; } .nxqt-msg.no { color: #ffb1bc; }
 .nxqt-st.two { color: #ffd6a6; }
+/* phone: what scrolls under the suggestions and the box fades out before them (it was read through the words, 27/12/2026) */
+@media (max-width: 860px) { #mt .mt-bot { padding-top: 26px; background: linear-gradient(transparent, rgba(2, 3, 8, .985) 22px); } }

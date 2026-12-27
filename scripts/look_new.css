@@ -23,3 +23,5 @@ html .kv span:first-child { color: #9aa9d6; }
 .nxtv-tv:not(.nxtv-s-run) .nxtv-ic { display: grid; place-items: center; flex: none; width: 27px; height: 27px; border: 1.5px solid currentColor; border-radius: 50%; background: rgba(255, 255, 255, .04); box-shadow: 0 0 16px -4px currentColor; font-size: 14px; letter-spacing: 0; }
 .nxtv-tv:not(.nxtv-s-run) .nxtv-ph { order: 4; margin-top: auto; } .nxtv-tv:not(.nxtv-s-run) .nxtv-v ~ .nxtv-go { display: none; }
 @media (max-height: 820px) and (min-width: 1241px) { .nxtv-tv:not(.nxtv-s-run) .nxtv-v { font-size: 15px; } .nxtv-tv:not(.nxtv-s-run) .nxtv-ic { width: 22px; height: 22px; font-size: 12px; } }
+/* the two lines of the bottom right stay under the TVs: in a small window EFFECTS · AUTO · LITE went over the panel (27/12/2026) */
+@media (min-width: 1241px) and (max-width: 1720px) { footer.ver { letter-spacing: .03em; font-size: 9.5px; white-space: nowrap; } }

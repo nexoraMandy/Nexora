@@ -187,7 +187,7 @@
     var R = NXTV.runs ? NXTV.runs(d) : d.running ? [d.running] : [];
     R = R.slice().sort(function (a, b) { return (a.slot || 0) - (b.slot || 0); });
     var h = '<button type="button" class="nxqt-hd" data-scanq=""><i class="nxqt-dot ' + (R.length ? "run" : "idle") + '"></i><span>' + T("FILA DO SCAN", "SCAN QUEUE") +
-      '</span><small>' + (R.length > 1 ? R.length + T(" analisando · ", " scanning · ") : "") + (d.waiting || 0) + T(" na fila", " waiting") + '</small><span class="nxqt-open">' + T("ABRIR ›", "OPEN ›") + "</span></button>";
+      '</span><small>' + [R.length > 1 && R.length + T(" analisando", " scanning"), (d.waiting || R.length < 2) && (d.waiting || 0) + T(" na fila", " waiting")].filter(Boolean).join(" · ") + '</small><span class="nxqt-open">' + T("ABRIR ›", "OPEN ›") + "</span></button>";
     // up to 3 of the running analyses (the side TVs show all 5); each one opens its live screen
     R.slice(0, 3).forEach(function (r) {
       var dt = (Date.now() - (d.at || NXTV.at)) / 1000, p = r.progress || 0, eta = r.etaSec != null ? Math.max(0, r.etaSec - dt) : null;
@@ -196,7 +196,7 @@
       var now = window.NXSC && NXSC.phaseNow ? NXSC.phaseNow(Object.assign({ status: "running" }, r)) : null;
       var stg = now && now.ph.st === "run" ? now.ph.short + (now.text ? " · " + now.text : "") : window.NXSC && NXSC.stage ? NXSC.stage(Object.assign({ status: "running" }, r)) : "";
       h += '<button type="button" class="nxqt-now' + (mine(r.id) ? " me" : "") + '" data-scanq="' + esc(r.id) + '"><span class="nxqt-r1"><span class="nxqt-k ' + r.kind + '">' +
-        (r.kind === "token" ? "T" : "W") + "</span><b>" + esc(label(r)) + "</b>" + you(r.id) + (R.length > 1 && r.slot != null ? '<span class="nxqt-tv">TV ' + (r.slot + 1) + "</span>" : "") +
+        (r.kind === "token" ? "T" : "W") + "</span><b>" + esc(label(r)) + "</b>" + you(r.id) + (R.length > 1 && r.slot != null ? '<span class="nxqt-tv">TV ' + (self.nxWlTvOf ? self.nxWlTvOf(r.slot) : r.slot + 1) + "</span>" : "") +
         '<span class="nxqt-eta">' + esc(mins(eta)) + "</span></span>" +
         '<span class="nxqt-bar"><i style="width:' + Math.round(100 * p) + '%"></i></span><span class="nxqt-r2"><span class="nxqt-pct">' + Math.round(100 * p) + "%</span>" +
         '<span class="nxqt-stg">' + esc(stg) + "</span></span>" + lineOf(r) + "</button>";
