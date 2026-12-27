@@ -2516,12 +2516,23 @@ as carteiras quando ele trocar", e outras cinco para manter de olho.
   mapa é recusada na rotação (`SAME_HAND`). Endereço não é pessoa: o site diz "pode ser do mesmo dono". Pela ponte Relay o rastro acaba (a leitura dela pede chave).
 - **CARTEIRA LATERAL (`check_side`, `payers`, `side_of`):** comprou até 3 s depois do lançamento com dinheiro que outra carteira mandou nos 40 s anteriores, e essa mesma carteira pagou quem criou o token. Duas vezes = lateral. Foi assim que caiu a **nº 1 do site**
   (`0xe6d4…5994`): em 9 lançamentos, uma transação só pagou o criador e ela, 1 a 3 s antes; ela abria o pool e, na mesma transação, comprava de 37% a 86% do supply para 6 ou 7 carteiras do grupo. As outras 60 da Robinhood foram lidas do mesmo jeito: nenhuma.
-  - **O pagamento não aparece como transferência de ETH:** vai dentro de um contrato que paga várias carteiras (`0x24856bc3` com comandos `05`, ou `disperseEther`), sem evento. Só se acha procurando o endereço nos dados da transação. **O `deep_dev.py` e o `_scan_sends.cjs` ainda não leem isso** (corrigir).
+  - **O pagamento não aparece como transferência de ETH:** vai dentro de um contrato que paga várias carteiras (`0x24856bc3` com comandos `05`, ou `disperseEther`), sem evento. Só se acha procurando o endereço nos dados da transação. O filtro lê isso desde 27/12: seção DINHEIRO POR DENTRO DE UM CONTRATO.
   - `data/nexora_side_wallets.json`: as carteiras das duas redes achadas em 27/12; nunca entram no mapa (`coordinated` na rotação).
 - **Sempre de olho (`EYES`, `keep_eyes`):** as seis que o dono pediu, em qualquer estado. Cada saída de dinheiro é anotada e quem recebe passa a ser vigiado também; dinheiro que entra é anotado com quem mandou. Na página só aparecem as que estão fora do mapa: sobre uma carteira ativa nada é dito.
 - **Na página:** `scripts/wallet_live.*` (prefixo `nxLv`), chave `carteiras_vivas` (precisa da `carteiras_por_dentro`). O número de cada carteira é o lugar entre as ativas; terminal, cartão do link e respostas da Mandy também. **Só fica vivo depois de publicado** (o robô roda do `main`); até lá vale a leitura de
   `data/nexora_wallet_life.json` (refazer: `python3 scripts/radar/wallet_life.py`, 1 a 2 vezes).
 - Testes: `python3 -m unittest scripts/radar/test_life.py`, `risk-intelligence/wallet-life.test.cjs`.
+
+### DINHEIRO POR DENTRO DE UM CONTRATO: o filtro vê quem o dev paga assim (27/12/2026; **ainda não publicada no `main`**)
+Pedido do dono: "cuidado com carteiras fraudulentas, wallets novas feitas para realizar vendas laterais".
+- **O furo:** o filtro só seguia o ETH mandado direto de uma carteira a outra. Uma operação de lançamento manda a um contrato, que reparte, sem gerar evento: os endereços só aparecem nos dados da transação. No lançamento de `0xa8ff8e01…` (18/12), 13 blocos antes, uma
+  transação só pagou sete carteiras novas: 0,01 ETH ao criador do token e 3,11 à que era a nº 1 do site. Depois ela pôs 100% do token no pool e, na mesma transação, comprou de volta 75,6% para as sete.
+- **A leitura (`scripts/radar/inside_pay.py`; na fila, `named` e `paid` no `api/_scan_sends.cjs`, mesmas regras):** todo endereço escrito numa transação com ETH, e só os que tiveram o saldo aumentado naquele bloco. Endereço só citado não conta, e taxa de serviço
+  também não: em transação que troca token só conta carteira que estava nova e zerada; nas outras, migalha perto do que ela já tinha é taxa (o $UPOCH pagou 0,001 ETH a um cofre com 24,5). Vale para o que o grupo do dev manda, para quem pagou o dev e para quem foi pago junto com ele.
+- **`bought_for` (`deep_dev.py`):** carteira que recebeu o token do pool numa transação assinada pelo grupo do dev também é do grupo.
+- Token que já estava limpo é lido de novo uma vez (`in: 1` na análise); se os servidores que guardam o estado antigo não respondem, vale o que já se sabia e ele tenta na próxima. Eles contam pedidos, não perguntas: 100 por pedido (Nodeflare) e 50 (Pocket).
+- **Limites:** dinheiro que vem de ponte ou corretora continua sem dono; repasse por endereço comprimido nos dados não é visto; quem paga mais de 10 carteiras fora do grupo conta como serviço.
+- Testes: `python3 -m unittest scripts/radar/test_inside.py` e `risk-intelligence/scan-sends.test.cjs`. Diagnóstico: `python3 scripts/radar/inside_pay.py robinhood 0xCARTEIRA BLOCO BLOCO`.
 
 ### FICHA DA CARTEIRA: o caixa, o lucro e quanto ganhou em cada token (27/12/2026; **ainda não publicada no `main`**)
 Pedido do dono: "na aba das wallets mostre o caixa da wallet, quanto ele tem, os lucros dela, quanto ela lucrou no token... deixe bem bonito".
@@ -3565,6 +3576,7 @@ scripts/radar/universe.py, wallet_history.py, token_radar.py, export_watchlist.p
 api/activity.js                           → atividade ao vivo das carteiras vigiadas, lida do branch de estado (Fase Y)
 scripts/brand_links.py, radar/launchpads.py → launchpad de cada token e quadrados com logo (launchpad, DEX Screener) (Fase Z)
 scripts/radar/token_gate.py                → filtro duro dos tokens: mercado, contrato, vendedores reais e dev que nunca vendeu (Fase AA)
+scripts/radar/inside_pay.py                → o ETH que passa por dentro de um contrato: quem foi pago, conferido pelo saldo
 scripts/radar/deep_dev.py                  → análise profunda do dev do topo do radar: carteiras abastecidas com ETH e venda lateral (Fase AD)
 scripts/radar/dev_map.py, dev_wallet.js/.css → CARTEIRA DO DEV: mapa de bolhas das movimentações do dev (Fase AE)
 scripts/radar/dev_cases.py, dev_lines.py   → casos reais reprovados e falas da Mandy no mapa do dev (Fase AF)

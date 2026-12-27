@@ -783,12 +783,13 @@ def first_funders(wallets, head):
         res = rpc.batch(CHAIN, [('eth_getBlockByNumber', [hex(b), True]) for b in part], size=5, workers=6)
         for b, blk in zip(part, res):
             if blk:
-                full[b] = [(t['from'].lower(), (t.get('to') or '').lower(), int(t.get('value') or '0x0', 16)) for t in blk['transactions']]
+                full[b] = [(t['from'].lower(), (t.get('to') or '').lower(), int(t.get('value') or '0x0', 16), (t.get('input') or '').lower()) for t in blk['transactions']]
     for w in live:
         txs = full.get(hi[w])
         if txs is None:
             continue
-        paid = [(fr, v) for fr, to, v in txs if to == w and v > 0]
+        paid = [(fr, v) for fr, to, v, _ in txs if to == w and v > 0]
+        paid = paid or [(fr, v) for fr, to, v, data in txs if v > 0 and w[2:] in data]        # inside a contract: its first ETH came in this block
         have[w] = {'block': hi[w], 'from': max(paid, key=lambda x: x[1])[0] if paid else None}
     fr = sorted({v['from'] for v in have.values() if v and v.get('from')})
     nn = rpc.batch(CHAIN, [('eth_getTransactionCount', [a, 'latest']) for a in fr], size=50, workers=6)
