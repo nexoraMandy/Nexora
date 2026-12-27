@@ -3016,6 +3016,12 @@ reacoes sem fala, como surpresa ou tedio bocejo)".
   com cota na ElevenLabs, `python3 scripts/mandy_tts.py en` e `pt` e o build.
 - **Boca:** todo gesto é gravado de boca fechada; o teste reprova se um gesto de espera tiver fala. A boca que fala é outra peça (ver "A boca da Mandy acompanha a voz", abaixo).
 
+### MANDY 3D, melhorada etapa por etapa (desde 27/12/2026; fora do site)
+A Mandy 3D é só a do MANDY FILES (as outras são pré-renderizadas). O modelo de referência agora é `out/mandy-3d/` (o `README.md` de lá tem as etapas, as medidas e como refazer); os clipes da página continuam os de antes.
+- **REGRAS DO DONO:** sobretudo, nunca terno ("A Mandy de terno é feia"); pele só em claro e escuro, sem cor ("combina com a fotografia e identidade, além de disfarçar imperfeições"); "quero manter o aspecto mais frio e ameaçador"; "Não altere nada no site, vamos trabalhar aqui com calma e no longo prazo". Cada etapa só com autorização dele.
+- **Etapa 1, o rosto (feita na bancada, 27/12):** a base passou da foto `b05` (a mais brava) para a `b16`, com a frieza na expressão de repouso (`COLD` no `perform.py`). Todas as medidas do rosto a até 3,2% do oficial (antes, até 15%).
+- Próximas: 2 a luz vermelha com sombra (o risco no nariz), 3 a pele, 4 o sobretudo legível, e o resto na lista de lá.
+
 ### BORDÕES DA MANDY: SAGRADOS (25/12/2026)
 **REGRA DO DONO:** "Mesmo com as falas novas após novos créditos, mantenha os bordões da Mandy, percebi que em vários vídeos ela solta bordões que são padrões, isso deve ser sagrado, tabelado e anotado"; "são importantes nos vídeos, no
 site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, mais prioridades pra esses, não precisa repetir todos pra não ficar chato". Fonte: `scripts/mandy_bordoes.py`; `data/mandy_bordoes.json` tranca o texto e a gravação.
@@ -3709,6 +3715,7 @@ scripts/radar/case_files.py, red_flags.py  → coleta dos casos do MANDY FILES n
 scripts/radar/case_close.py               → a leitura final que fecha um caso (caso 012, 26/12/2026)
 scripts/radar/case_strings.py             → a leitura do caso 013: caixas, pagadoras e as carteiras pagas por elas (27/12/2026)
 scripts/radar/case_shut.py                → a leitura final dos casos 001, 003, 004 e 005 (26/12/2026)
+out/mandy-3d/                              → a Mandy detetive em 3D: o modelo de referência, a bancada e as medidas (fora do site)
 scripts/mandy_noir.py, mandy_files_act.js → a Mandy detetive na mesa do MANDY FILES: dos quadros de out/mandy-site aos clipes (assets/noir/) e o tocador
 scripts/mandy_map.py, mandy_map.js        → mapa de bolhas dentro do terminal da Mandy (Fase D6)
 scripts/galaxy_style.py                   → novo visual das bolhas da página inicial (Fase D7)

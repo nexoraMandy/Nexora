@@ -1,0 +1,60 @@
+# MANDY 3D: a detetive do MANDY FILES, melhorada etapa por etapa
+
+A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqui está no site: a página MANDY FILES continua com os clipes de antes até o dono aprovar a troca.
+
+## Decisões do dono (27/12/2026)
+- "A Mandy 3d é só o do files, as outras são pré renderizadas."
+- "A Mandy de terno é feia quero a do sobretudo."
+- Pele só em claro e escuro: "combina com a fotografia e identidade, além de disfarçar imperfeições". Nada de cor na pele.
+- "Quero manter o aspecto mais frio e ameaçador da Mandy files."
+- "Não altere nada no site, vamos trabalhar aqui com calma e no longo prazo."
+
+## Etapas
+| Nº | O que é | Situação |
+|---|---|---|
+| 1 | Rosto fiel ao oficial, com a frieza na expressão | feita na bancada, esperando o dono |
+| 2 | Luz vermelha com sombra (o risco no nariz) | esperando autorização |
+| 3 | Pele: relevo fino, poros, passagem da luz (sem cor) | esperando |
+| 4 a 11 | Sobretudo legível, olhos, cabelo, luvas, reflexos, expressões, regravar os clipes, pôsteres | esperando |
+
+## Etapa 1: o que mudou
+| O quê | Antes | Agora | Arquivo |
+|---|---|---|---|
+| Foto de base | `b05`, a pose mais brava das 18 do terminal | `b16`, séria e reta, com os olhos no mesmo encaixe (chapéu, cabelo e casaco continuam servindo) | `base.py` → `marks.json` |
+| Proporção em 3D | O relevo empurrava o rosto para a lente e deformava de perto | O ponto que o relevo traz para a frente é recolhido na mesma medida: de frente, valem as proporções da foto em qualquer distância | `lens()` no `mandy.js` |
+| Sobrancelha | Dois blocos chapados, refeitos a cada quadro | Os pelos da foto, tirados uma vez só e levados pelos pontos do rosto; pontas que afinam | `hairs()` no `face.py`, `lashes` no `mandy.js` |
+| Cílios | Compridos e iguais, de boneca | Mais curtos e desiguais | `mandy.js` |
+| Boca | Batom além do canto, vinco escuro, boca aberta cinza por dentro | O vermelho acaba onde o lábio acaba, escuro atrás dos dentes, queixo contido | `tuck()`, `corner()`, `gloss()` no `face.py` |
+| Repouso | Neutro | **Frio**: sobrancelha baixa, pálpebra pesada, boca firme, queixo para baixo. Vale em toda tomada; `cold=0…1` em `SHOTS` diminui | `COLD` no `perform.py` |
+| Roupa | O modelo nascia de trench, camisa e gravata | Nasce sem nada disso; `wear(M, 'overcoat')` | `mandy.js`, `wardrobe.js` |
+
+**Distância até o rosto oficial** (`measure.py`, 203 pontos, rosto neutro, câmera de rosto):
+
+| Medida | Antes | Agora |
+|---|---|---|
+| Nariz, comprimento | +13,9% | +2,3% |
+| Nariz, largura | +0,1% | −2,0% |
+| Boca, largura | −4,1% | −1,6% |
+| Boca, altura no rosto | +9,1% | +2,3% |
+| Lábios, espessura | −5,3% | −1,1% |
+| Olhos, abertura | +7,8% | +0,6% |
+| Sobrancelha até o olho | −15,3% | −3,2% |
+| Queixo | +2,2% | +1,7% |
+
+Antes e depois: `ref/etapa-1.jpg`. Em movimento, com uma fala que já existia: `ref/etapa-1-movimento.mp4`.
+
+**Correção da auditoria:** ela dizia que o nariz 3D era uns 15% mais largo. Medido direito, a largura já estava certa; o errado era o comprimento (14%), herdado da foto `b05`.
+
+**O que ainda se vê, e é de outra etapa:** o risco vermelho no nariz (2), o corte reto do cabelo junto ao rosto e a franja sem as frestas da foto oficial (6), a gola e o pescoço (4).
+
+O pelo da sobrancelha não treme: diferença entre quadros seguidos, já sem o movimento, em níveis de 255 (refeita a cada quadro: 3,3; presa ao rosto: 1,9; a pele parada dá 1,0).
+
+## Refazer (tudo sem placa de vídeo)
+1. `PART=face bash setup.sh PASTA; PART=js bash setup.sh PASTA; source PASTA/env.sh` (~3 GB).
+2. Sobretudo: `uv venv -p 3.13 v; uv pip install -p v bpy numpy scipy scikit-image; for p in overcoat overcoat_front roll pack; do v/bin/python wardrobe.py $p; done` (~1 min 30).
+3. `python3 base.py` (a foto ampliada, o relevo, `marks.json`).
+4. **Bancada, imagem parada:** `python3 bench.py rest cold` e `node shots.js SAIDA '{"k":"cold","v":"face"}'`. `k` = expressão (`KEYS` no `bench.py`), `v` = câmera e `l` = luz (`bench.js`). ~10 s por imagem.
+5. **Medir:** `node shots.js SAIDA '{"k":"rest","v":"face","l":"flat","sp":0,"n":"flat"}'` e `python3 measure.py SAIDA/flat.jpg`.
+6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá) e `FULL=1 FPS=30 node test-rec.js ord=x1 0 6 teste.mp4 3`.
+
+Regra de trabalho: uma mudança por vez, sempre com a mesma câmera, pose e luz, e o antes e o depois lado a lado. Cenários, robôs e música dos filmes continuam em `../strings-attached/`; para um filme novo, juntar as cenas de lá com esta Mandy.
