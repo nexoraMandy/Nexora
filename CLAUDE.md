@@ -2507,19 +2507,18 @@ O dono, com a foto do $RATTLE: "esse token caiu 94%, você ainda tem o filtro pa
 
 ### CARTEIRAS VIVAS: só as ativas no mapa, o rastro do dinheiro e a CARTEIRA LATERAL (27/12/2026; **ainda não publicada no `main`**)
 Pedidos do dono: "várias wallets do site estão zeradas, inativas, quando as wallets zerar tente rastrear para onde foi o dinheiro e deixe para analisar… observação em tempo real… remover wallets inativas, deixe as em observação, caso
-volte a atividade coloque ela de volta… veja se carteiras recém criadas receberam dinheiro de outra smart wallet… cuidado com carteiras fraudulentas, wallets novas feitas para realizar vendas laterais". Depois: "fique de olho nas saídas da
-carteira 1 e rastreie as carteiras quando ele trocar… 4, 15, 30 e 68 permanecem sendo observadas para um possível dossiê… a 18 me parece ser KOL que recebe pra divulgar token ou carteira lateral, vamos ficar de olho".
+volte a atividade coloque ela de volta… veja se carteiras recém criadas receberam dinheiro de outra smart wallet… cuidado com carteiras fraudulentas, wallets novas feitas para realizar vendas laterais". Depois: "fique de olho nas saídas da carteira 1 e rastreie
+as carteiras quando ele trocar", e outras cinco para manter de olho.
 - **`scripts/radar/wallet_life.py`** (a cada leitura da vigia, no `radar-wallets.yml`; ~3 s): lê o caixa nas duas redes, as assinaturas e os tokens de cada carteira do mapa → `radar/life.json`. Um estado para cada:
   - `on` no mapa; `zero` menos de US$ 20 há mais de 1 h; `idle` 72 h sem assinar nada; `box` nunca pagou uma compra (quem paga é um contrato que muitas assinam); `copy` compra junto com outra do mapa (fica só a primeira); **`side` carteira lateral**.
   - Fora do mapa = em observação, no quadro CARTEIRAS EM OBSERVAÇÃO (fim do TOP WALLETS). Zerada, parada e cópia voltam sozinhas quando mudam; `side` nunca volta. 27/12: das 68, 37 ativas, 9 zeradas, 7 paradas, 11 `box`, 3 cópias, 1 lateral.
 - **O rastro:** as últimas transações da carteira zerada dizem para onde foi o dinheiro (outra carteira, ponte, contrato), até 5 passos. A carteira que recebeu entra na fila de análise (`next` → `heirs` no `api/_scan_auto.cjs`), e uma candidata paga por uma do
   mapa é recusada na rotação (`SAME_HAND`). Endereço não é pessoa: o site diz "pode ser do mesmo dono". Pela ponte Relay o rastro acaba (a leitura dela pede chave).
 - **CARTEIRA LATERAL (`check_side`, `payers`, `side_of`):** comprou até 3 s depois do lançamento com dinheiro que outra carteira mandou nos 40 s anteriores, e essa mesma carteira pagou quem criou o token. Duas vezes = lateral. Foi assim que caiu a **nº 1 do site**
-  (`0xe6d4…5994`): em 9 lançamentos, uma transação só pagou o criador e ela, 1 a 3 s antes. As outras 60 da Robinhood foram lidas do mesmo jeito: nenhuma.
+  (`0xe6d4…5994`): em 9 lançamentos, uma transação só pagou o criador e ela, 1 a 3 s antes; ela abria o pool e, na mesma transação, comprava de 37% a 86% do supply para 6 ou 7 carteiras do grupo. As outras 60 da Robinhood foram lidas do mesmo jeito: nenhuma.
   - **O pagamento não aparece como transferência de ETH:** vai dentro de um contrato que paga várias carteiras (`0x24856bc3` com comandos `05`, ou `disperseEther`), sem evento. Só se acha procurando o endereço nos dados da transação. **O `deep_dev.py` e o `_scan_sends.cjs` ainda não leem isso** (corrigir).
   - `data/nexora_side_wallets.json`: as carteiras das duas redes achadas em 27/12; nunca entram no mapa (`coordinated` na rotação).
-- **Sempre de olho (`EYES`, `keep_eyes`):** as seis que o dono pediu, em qualquer estado. Cada saída de dinheiro é anotada e quem recebe passa a ser vigiado também; dinheiro que entra é anotado com quem mandou. Na página só aparecem as que estão fora do mapa (a 18 está ativa: nada
-  é dito sobre ela).
+- **Sempre de olho (`EYES`, `keep_eyes`):** as seis que o dono pediu, em qualquer estado. Cada saída de dinheiro é anotada e quem recebe passa a ser vigiado também; dinheiro que entra é anotado com quem mandou. Na página só aparecem as que estão fora do mapa: sobre uma carteira ativa nada é dito.
 - **Na página:** `scripts/wallet_live.*` (prefixo `nxLv`), chave `carteiras_vivas` (precisa da `carteiras_por_dentro`). O número de cada carteira é o lugar entre as ativas; terminal, cartão do link e respostas da Mandy também. **Só fica vivo depois de publicado** (o robô roda do `main`); até lá vale a leitura de
   `data/nexora_wallet_life.json` (refazer: `python3 scripts/radar/wallet_life.py`, 1 a 2 vezes).
 - Testes: `python3 -m unittest scripts/radar/test_life.py`, `risk-intelligence/wallet-life.test.cjs`.
