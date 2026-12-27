@@ -2610,7 +2610,7 @@ O dono, com o cartão cinza do X: "O site da Nexora tá sem foto, me dê fotos l
 - **Causa:** a página dizia `og:image = "og.jpg"`; o X só aceita o endereço inteiro. O `scripts/link_photo.py` põe `https://nexorapons.app/og.jpg?v=<código da foto>`: foto nova = endereço novo.
 - **Quatro fotos** em `out/link-photo/` (capa, mapa na mão da Mandy, neurônio, app no celular); o dono escolheu a 1, a CAPA (`og.jpg`). Trocar: o `README.md` de lá.
 - Nada escrito nos 18% de baixo à esquerda de uma foto de link: o X põe o título da página ali.
-- **A do MANDY FILES** (27/12, "Agora vamos montar um do Mandy files"; no branch, à espera da escolha dele): quatro em `out/link-photo/mandy-files/` (quadro de detetive, fósforo, neon, papel recortado); a 1 está no `og-mandyfiles.jpg`. O `?v=` dela sai do `deploy.mjs`. Cada caso continua com a imagem dele.
+- **A do MANDY FILES** (27/12, "Agora vamos montar um do Mandy files"; no `main` a pedido do dono: "Quero essa"): quatro em `out/link-photo/mandy-files/` (quadro de detetive, fósforo, neon, papel recortado); o dono escolheu a 3, o NEON (`og-mandyfiles.jpg`). O `?v=` dela sai do `deploy.mjs`. Cada caso continua com a imagem dele.
 
 ### AS TVS AO VIVO: o sistema trabalhando, desenhado na hora (27/12/2026; no `main` desde 27/12, a pedido do dono)
 Pedido do dono: "quero agora uma reformulação nas tvs, o sistema enquanto funciona deve ter alguma forma de mostrar ele trabalhando em tempo real".
