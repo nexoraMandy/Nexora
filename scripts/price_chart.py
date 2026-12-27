@@ -24,4 +24,6 @@ def apply(html: str) -> str:
     if 'function nxCvOff() { return !Je' in html:      # com o preço por cima, o mapa não é desenhado
         once('function nxCvOff() { return !Je', 'function nxCvOff() { return nxPxOn() || !Je')
     once('nxV3RenderFeed();\n  if (ut.view === "tokens" &&', 'nxV3RenderFeed();\n  nxPxOn() && (nxPxLoad(), nxPxLater());\n  if (ut.view === "tokens" &&')
+    # a língua chega depois da primeira montagem: as palavras da chave MAPA | PREÇO são escritas de novo
+    once('side.innerHTML = q(); nxResearchSections(); } catch {}\n})', 'side.innerHTML = q(); nxResearchSections(); nxPxSync(); } catch {}\n})')
     return html

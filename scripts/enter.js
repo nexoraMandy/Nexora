@@ -16,7 +16,7 @@ function nxInCount(els, ms) {
   }
   if (!L.length) return;
   const t0 = performance.now(), go = now => {
-    const k = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - k, 3); let live = 0;
+    const k = Math.max(0, Math.min(1, (now - t0) / ms)), e = 1 - Math.pow(1 - k, 3); let live = 0;
     for (const o of L) { if (o.t.nodeValue !== o.was) continue; o.t.nodeValue = o.was = k < 1 ? o.f(o.v * e) : o.s; live = 1; }      // (a new number arrived meanwhile: it wins)
     k < 1 && live && requestAnimationFrame(go);
   };
