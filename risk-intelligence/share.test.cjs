@@ -100,3 +100,9 @@ test('numbers of a card', () => {
   assert.deepEqual([usd(null), usd(8879), usd(26300), usd(12000), usd(1.25e6), usd(-313)], ['—', '$8,879', '$26.3K', '$12K', '$1.25M', '−$313']);
   assert.equal(short('0xe6d48a2da6107f3e0ed72191072a25236f575994'), '0xE6D4…5994');
 });
+test('the link of the site has its picture: the whole address (X shows a grey box without it), and a new one when the picture changes', () => {
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), jpg = fs.readFileSync(path.join(root, 'og.jpg'));
+  const v = require('crypto').createHash('sha256').update(jpg).digest('hex').slice(0, 8), page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.deepEqual([...page.matchAll(/<meta property="og:image" content="([^"]*)"/g)].map(m => m[1]), ['https://nexorapons.app/og.jpg?v=' + v]);
+  assert.ok(jpg.length < 300e3, 'WhatsApp skips heavy pictures');
+});

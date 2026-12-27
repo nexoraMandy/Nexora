@@ -32,7 +32,7 @@ for(const c of JSON.parse(readFileSync(resolve(root,'wallet-rainbow/files.json')
     'og:description':'$1'+d.replace(/\$/g,'$$$$'),'og:image':'$1'+c.image};
   let one=page;
   for(const [name,from] of files)one=one.replace(from,set[name].startsWith('<')?()=>set[name]:set[name]);
-  one=one.replace('<meta name="twitter:card"',()=>`<meta property="og:url" content="${u}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card"`);
+  one=one.replace('<meta name="twitter:card"',()=>`<meta property="og:url" content="${u}"><meta name="twitter:card"`);
   mkdirSync(resolve(dist,'mandyfiles',c.id),{recursive:true});
   writeFileSync(resolve(dist,'mandyfiles',c.id,'index.html'),one);
 }

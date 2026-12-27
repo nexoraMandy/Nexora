@@ -391,6 +391,8 @@ if s.count('</head>')!=1: raise SystemExit('copy_safe: </head> não encontrado o
 s=s.replace('</head>','<script id="nx-cp">\n'+_cp+'</script></head>',1)  # copiar funciona também no navegador do Telegram e do X (27/12/2026)
 if features.on('diagnostico'): s=diag.apply(s)  # ?diag no endereço: painel que mede o aparelho de quem abre e monta um relatório (26/12/2026)
 if v3_meta and v3_meta.get('mf'): s=mandy_files.head(s)  # quem chega por /mandyfiles não vê o logo do site antes
+import link_photo
+s=link_photo.apply(s)  # a foto do link do site no X, no Telegram e no WhatsApp, com o endereço inteiro (27/12/2026)
 import paths
 s=paths.apply(s)  # /assets/… a partir da raiz: o site também abre em /mandyfiles e /mandyfiles/001 (24/12/2026)
 open(OUT,'w').write(s)

@@ -2605,6 +2605,12 @@ O dono: "lance as atualizações, logo após atualizar otimize, escaneie e busqu
   ficava cortada e a Mandy cobria as perguntas; EFEITOS · AUTO por cima do painel; no terminal do celular o painel da fila aparecia por trás das sugestões; site sem a chave `logos_tokens` parava nos neurônios.
 - **Como foi procurado:** todas as telas (computador e celular, dois idiomas), ~650 toques ao acaso, 17 situações ruins (sem API, API com erro, armazenamento bloqueado, arquivos faltando, links diretos, celular girando, "reduzir movimento"), 8 versões com uma chave desligada e o motor do Safari. Não visto num aparelho de verdade.
 
+### A FOTO DO LINK DO SITE (27/12/2026; feita no branch, ainda não publicada no `main`)
+O dono, com o cartão cinza do X: "O site da Nexora tá sem foto, me dê fotos legais para usar, algo que represente bem o app".
+- **Causa:** a página dizia `og:image = "og.jpg"`; o X só aceita o endereço inteiro. O `scripts/link_photo.py` põe `https://nexorapons.app/og.jpg?v=<código da foto>`: foto nova = endereço novo.
+- **Quatro fotos** em `out/link-photo/` (capa, mapa na mão da Mandy, neurônio, app no celular); a 2 está no `og.jpg`, à espera da escolha dele. Trocar: o `README.md` de lá.
+- Nada escrito nos 18% de baixo à esquerda de uma foto de link: o X põe o título da página ali.
+
 ### AS TVS AO VIVO: o sistema trabalhando, desenhado na hora (27/12/2026; no `main` desde 27/12, a pedido do dono)
 Pedido do dono: "quero agora uma reformulação nas tvs, o sistema enquanto funciona deve ter alguma forma de mostrar ele trabalhando em tempo real".
 - **REGRA: nada é inventado.** Cada desenho sai do que foi lido de verdade; sem o dado, a cena mostra menos. Nenhum movimento é sorteado (há teste) e nenhuma cena mostra peso, corte ou nota (Fase V). Ligação e venda na tela não são sinal de compra.
@@ -3654,6 +3660,7 @@ scripts/perf_pc.py, perf_pc.js             → computador leve: telas de carrega
 scripts/galaxy_physics.py                 → física, espaçamento e zoom com a roda nas bolhas da página (Fase AA)
 scripts/map_canvas.py, .js, .css          → o mapa de bolhas da página pintado num canvas, só quando visto, e as regras de design das bolhas (chave mapa_canvas)
 scripts/map_web.py, map_web.js            → o 2º anel do mapa: as ligações das ligações do token ou da carteira aberta (chave mapa_ligacoes)
+scripts/link_photo.py, out/link-photo/    → a foto do link do site no X, Telegram e WhatsApp (og.jpg)
 scripts/diag.py, diag.js                  → painel de diagnóstico do aparelho, só com ?diag no endereço (chave diagnostico)
 scripts/live_fast.*, api/live.js, _live.cjs → a leitura rápida das carteiras, direto da blockchain (chave leitura_rapida)
 scripts/scan_life.*, api/moves.js, _moves.cjs → a tela da fila do scan com as movimentações reais (chave fila_viva)
