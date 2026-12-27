@@ -1,0 +1,21 @@
+/* the stage in 3D (27/12/2026): the set hung from her, and what used to lift her off the floor taken away */
+#nxs3 { position: absolute; inset: 0; overflow: hidden; opacity: 0; transition: opacity .7s; display: none; }
+html.nxs3 #nxs3 { display: block; } #nxs3.on { opacity: 1; }
+#nxs3m { position: absolute; inset: 0; will-change: transform; } #nxs3m .s { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+#scene #nxs3 img { position: absolute; max-width: none; object-fit: fill; will-change: auto; }
+html.nxs3 #scene { background: #03061a; } html.nxs3 #scene .nxbg, html.nxs3 #nxstg { display: none; }
+/* one movement for both */
+html.nxs3 #mandy { transform-origin: 50% 100%; scale: var(--s3k, 1); translate: var(--s3x, 0) var(--s3y, 0); transition: filter .6s, scale .5s cubic-bezier(.2, .7, .2, 1), translate .5s cubic-bezier(.2, .7, .2, 1); }
+#nxs3m .s { transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+html.nxs3-now #mandy, html.nxs3-now #nxs3m .s { transition: none !important; }
+html.nxs3.lite #nxs3m, html.nxs3.lite #mandy .m-p { transform: none !important; } html.nxs3.lite #nxs3m { will-change: auto; }
+/* her feet stay on the floor: only the body breathes, and a new pose does not hop */
+html.nxs3 #mandy:not(.mv-on) .m-in { animation-name: nxs3b; transform-origin: 45% 98.5%; } @keyframes nxs3b { 50% { transform: scaleY(1.0045); } }
+html.nxs3 #mandy img.hop { animation: none; }
+/* the light comes from above: no outline, no halo, and the shade grows to the shoes (her own dark figure, from the waist down) */
+html.nxs3 #mandy::before, html.nxs3 #mandy .m-in::before, html.nxs3 #mandy .m-in::after { display: none !important; }
+html.nxs3 #mandy picture img { filter: brightness(.98) contrast(1.06) saturate(.96); } html.nxs3 #mandy picture:hover img { filter: brightness(1.05) contrast(1.06); }
+html.nxs3 #mandy:not(.off) img.sil { opacity: .4; filter: brightness(.05); -webkit-mask-image: linear-gradient(transparent 32%, #000); mask-image: linear-gradient(transparent 32%, #000); transition: none; }
+html.nxs3 #mandy.mv-on:not(.off) img.sil { opacity: 0; transition: opacity 0s .45s; }
+/* the words of the menu and the panels rest on a darker part of the set */
+html.nxbg.nxs3 #vig { opacity: 1; background: linear-gradient(90deg, transparent var(--lw), rgba(3, 5, 13, .92) calc(var(--lw) + 36px)), linear-gradient(90deg, rgba(3, 5, 13, .58), rgba(3, 5, 13, .32) calc(var(--lw) * .55), transparent calc(var(--lw) * .92)), linear-gradient(180deg, rgba(3, 5, 13, .72), transparent 34%) !important; }

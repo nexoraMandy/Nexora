@@ -1,4 +1,4 @@
-# O chão da Mandy: três cenários em 3D (27/12/2026, proposta; NADA disto está no site)
+# O chão da Mandy: três cenários em 3D (27/12/2026)
 
 O dono: "sem lancar nada no site quero aprimorar o fundo, a mandy esta sem sombra e parece estar flutuando, o que podemos fazer pra deixar o design mais bonito? (sem alterar nada no principal)".
 
@@ -23,6 +23,10 @@ Numa pasta de trabalho com estes arquivos: `pip install bpy numpy scipy opencv-p
 - Final: `full.sh stage present`, depois `final.sh "stage:1 studio:2 city:3"` (com `python3 -m http.server 8765` na raiz do repositório) e `pics.py`: as telas da página de comparação (`page/`).
 - `lab.js` põe o cenário na página real só no navegador do teste; não muda o `index.html`.
 
-## Para levar ao site (depois da escolha)
-Uma chave nova no `features.py`, no lugar do PALCO desenhado: a imagem do cenário, um pedaço do chão por pose (a sombra e o reflexo de cada uma, trocando junto com a pose), a respiração com os pés presos, chão e figura andando juntos, a luz de cima para baixo no
-shader dos vídeos e na foto parada, e a figura 8% menor e mais alta. No celular a Mandy não aparece de corpo inteiro: muda pouco.
+## O escolhido: o PALCO (27/12/2026, o dono: "Quero o 1, Palco")
+No site (chave `palco_3d`): `scripts/stage3d.*`. As imagens saem daqui, em ~6 min com 4 núcleos (`g/` = pasta dos `.exr`; `f/` = as poses sem fundo):
+1. `python stage.py stage - g/D.exr -620 1250 -900 1700 .70 40` (o cenário) e `... - g/W.exr -900 4600 -1500 2400 .20 40` (o fundo largo).
+2. Para cada pose: `python stage.py stage POSE g/POSE.exr -200 1250 940 1340 .70 40` (o pedaço do chão com a sombra dela). Poses: wave, present, count, point, arms_crossed, finger_up, invite, idle.
+3. `python pack.py g` → `assets/stage/` e `data/stage3d.json`; depois o build do site.
+A luz que só desenha a sombra não acende o ar (`air=False`), e o facho de luz só existe no ar (`lit=False`): assim um não atrapalha o outro.
+Pose nova: sola do pé da frente em y=1083 na foto de 732x1100, como as outras.

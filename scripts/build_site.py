@@ -380,6 +380,8 @@ if features.on('visual_novo'): s=look_new.apply(s)  # a Mandy acesa e calada, o 
 if v3_meta and features.on('celular_app') and features.on('visual_novo'): s=app_phone.apply(s)  # o celular como aplicativo (26/12/2026)
 if v3_meta and features.on('entrada_secoes'): s=enter.apply(s)  # as partes da página entram em sequência, uma vez (26/12/2026)
 if v3_meta and features.on('link_cartao'): s=share_link.apply(s)  # compartilhar um token ou uma carteira, com a imagem dele (26/12/2026)
+import stage3d
+if features.on('fundo_palco') and features.on('palco_3d'): s=stage3d.apply(s)  # o palco em 3D com a sombra da Mandy no chão, uma por pose (27/12/2026)
 import perf_pc
 if features.on('computador_leve'): s=perf_pc.apply(s)  # telas de carregamento escondidas e animações infinitas a ~15 qps (21/12/2026)
 if features.on('mapa_canvas') and not features.on('identidade_wallets'): s=map_canvas.apply_late(s)  # o mapa em movimento segue a taxa da tela, também no celular (26/12/2026)

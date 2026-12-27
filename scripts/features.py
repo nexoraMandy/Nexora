@@ -33,6 +33,9 @@ FEATURES = {
     'clique_terminal': True,  # ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal" (12/12/2026)
     # feitas entre 04 e 07/12/2026 no branch mandy-video e trazidas para o main em 12/12/2026
     'fundo_palco': True,      # Fase O: fundo PALCO (holofote na Mandy, chão com grade; sem a poeira de tela cheia)
+    # 27/12/2026, o dono: "a mandy esta sem sombra e parece estar flutuando" e "Quero o 1, Palco": o palco de verdade, feito no Blender e preso aos pés
+    # dela, com a sombra dela no chão, uma por pose (scripts/stage3d.py; só no computador). Desligada, volta o PALCO desenhado.
+    'palco_3d': True,
     'idioma_portal': True,    # Fase P: animação Portal ao trocar de idioma (globo com a Mandy)
     'faixa_token': True,      # Fase S: faixa embaixo do logo (X @nexora_Pons, Pons, CA) e item ROADMAP no menu
     'fisica_bolhas': True,    # 19/12/2026: bolhas afastadas (sem encostar), física (empurram, arrastar e soltar) e a roda do mouse dá zoom no mapa
