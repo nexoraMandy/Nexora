@@ -45,7 +45,7 @@ A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqu
 | Sobrancelha até o olho | −15,3% | −3,2% |
 | Queixo | +2,2% | +1,7% |
 
-Antes e depois: `ref/etapa-1.jpg`. Em movimento, com uma fala que já existia: `ref/etapa-1-movimento.mp4`.
+Antes e depois: `ref/etapa-1.jpg`. Em movimento: `ref/etapa-1-movimento.mp4` (16,8 s: `x1` com uma fala que já existia e a piscada com harpa, `scan` e `brow`).
 
 **Correção da auditoria:** ela dizia que o nariz 3D era uns 15% mais largo. Medido direito, a largura já estava certa; o errado era o comprimento (14%), herdado da foto `b05`.
 
