@@ -26,7 +26,7 @@ function nxRdSub(t, net = 1) {
 }
 // the volume of the day beside the value (the owner, 26/12/2026: "não aparece volume naquela lista… é importante mostrar o volume do token também"):
 // a column of its own where there is room, under the value where there is not (on a phone: value, change of the day and volume, one under the other)
-function nxRdVol(t) { const none = nxV3VolLevel(t) === 0; return none ? `<i class="q">${nxV3T("no volume", "sem volume")}</i>` : nxV3Usd(t.vol24); }
+function nxRdVol(t) { const none = nxV3VolLevel(t) === 0; return none ? `<i class="q${nxV3.calm ? " calm" : ""}">${nxV3T("no volume", "sem volume")}</i>` : nxV3Usd(t.vol24); }
 function nxRdLogo(t, cls) { return typeof nxLgImg === "function" ? nxLgImg(t, cls) : ""; }
 function nxRdDev(t) {
   if (typeof nxDvOk !== "function" || !nxDvOk(t)) return "";

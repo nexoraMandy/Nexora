@@ -608,7 +608,25 @@ function tape(address, s) {
     (r[4] === address && r[5] !== address ? out : inn)[b].add(r[2]);
   }
   const line = a => a.map(x => Math.min(35, x.size).toString(36)).join('');
-  return { i: line(inn), ...(s.rows || s.outRows ? { o: line(out) } : {}) };
+  return { i: line(inn), ...(s.rows || s.outRows ? { o: line(out) } : {}), mv: lastMoves(address, s, rows) };
+}
+
+// the last 90 movements, for the live screen of one analysis (scripts/scan_life.js; the lists do not carry them): t = the time of both ends,
+// n = tokens (their first 10 digits), m = three numbers for each: where in that time (0 to 9999), in or out, which token
+function lastMoves(address, s, rows) {
+  if (!s.endTs) return undefined;
+  const seen = new Set(), L = [], n = [], ix = new Map();
+  for (const r of rows.slice(-2500).sort((x, y) => y[0] - x[0] || y[1] - x[1])) {
+    const dir = r[4] === address && r[5] !== address ? 0 : 1, id = r[2] + r[3] + dir;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    if (L.push([r[0], dir, r[3]]) >= 90) break;
+  }
+  const m = L.reverse().flatMap(([b, dir, t]) => {
+    if (!ix.has(t)) { ix.set(t, n.length); n.push(t.slice(2, 12)); }
+    return [Math.max(0, Math.min(9999, Math.round(9999 * (b - s.start) / (s.end - s.start)))), dir, ix.get(t)];
+  });
+  return { t: [s.endTs - W.DAYS * 86400, s.endTs], n, m };
 }
 
 module.exports = { step, abort, progress, STAGES, PHASES, live, tape, walletScore, makePricer, blockAt, steps: { outgoing, receipts, pools, meta, prices } };

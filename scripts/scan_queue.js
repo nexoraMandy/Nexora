@@ -796,7 +796,7 @@
       runs.forEach(function (r) {
         var now = phaseNow(r), er = early(r);
         body += '<button type="button" class="nxsc-cur' + (isMine(r.id) ? " me" : "") + (r.id === NXSC.focus ? " hl" : "") + '" data-a="open" data-id="' + esc(r.id) + '"><div class="nxsc-row">' + kindTag(r.kind) + "<b>" + label(r) + "</b>" +
-          (isMine(r.id) ? '<span class="nxsc-me">' + T("SUA", "YOURS") + "</span>" : "") + (n > 1 ? '<span class="nxsc-tvn">TV ' + ((r.slot || 0) + 1) + "</span>" : "") +
+          (isMine(r.id) ? '<span class="nxsc-me">' + T("SUA", "YOURS") + "</span>" : "") + (n > 1 ? '<span class="nxsc-tvn">TV ' + tvOf(r.slot || 0) + "</span>" : "") +
           '<span class="nxsc-sp"></span><span class="nxsc-eta">' + T("falta ", "") + mins(r.etaSec) + T("", " left") + "</span></div>" +
           bar(r.progress) + pips(r) + '<div class="nxsc-st"><i class="nxsc-pulse"></i>' + esc(now && now.ph.st === "run" ? now.ph.name + (now.text ? " · " + now.text : "") : stageText(r)) +
           '</div>' + lastLine(r) + (NXSC.two(r) ? '<span class="nxsc-v p2">' + T("PASSOU · FASE 2", "PASSED · PHASE 2") + "</span> " : "") + (er ? '<span class="nxsc-v ' + er[0] + '">' + esc(er[1]) + '</span> ' : "") + '<span class="nxsc-go">' + T("VER AO VIVO ›", "WATCH LIVE ›") + "</span></button>";
@@ -821,6 +821,7 @@
     var keep = o.querySelector(".nxsc-in input"), val = keep ? keep.value : "", focused = keep && document.activeElement === keep;
     var msgOld = o.querySelector(".nxsc-msg"), msg = msgOld ? msgOld.textContent : "";
     o.innerHTML = '<div class="nxsc-box">' + head + form + '<div class="nxsc-body">' + body + "</div>" + foot() + "</div>";
+    if (self.nxSlCards) nxSlCards(o, s ? NXSC.runs(s) : []);                       // the movements of each one (scripts/scan_life.js)
     var inp = o.querySelector(".nxsc-in input");
     if (inp) { inp.value = val; if (focused) inp.focus(); }
     var m = o.querySelector(".nxsc-msg");

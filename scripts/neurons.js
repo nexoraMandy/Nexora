@@ -32,6 +32,8 @@ function nxNuData() {
     if (!x) E.set(id, x = {id, w, t, n: 0, last: 0, side: "", hold: hold(e.token, e.wallet)});
     x.n++; x.last = e.at; x.side = e.side;
   }
+  // newer than the last reading of the balances: a buy is inside; after a sale nobody knows yet how much is left
+  const hAt = a.holds && a.holds.at || 0; for (const x of E.values()) if (hAt && x.last > hAt) x.hold = x.side === "buy" ? true : null;
   NXNU.hrs = ev.length ? Math.max(1, Math.round((now - ev[0].at) / 3600)) : 0;
   NXNU.W = [...W.values()]; NXNU.T = [...T.values()]; NXNU.E = [...E.values()];
   NXNU.ev = ev.map(e => ({e, x: E.get(e.wallet + e.token), buy: e.side === "buy"}));

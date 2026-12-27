@@ -90,6 +90,7 @@ FEATURES = {
     # 21/12/2026: TOKENS REJEITADOS (Fase AJ): o token que estava no TOP TOKENS e reprovou depois não some: cai para a página
     # TOKENS REJEITADOS (embaixo do TOP TOKENS, mapa e lista com o motivo) e fica vermelho nas galáxias das carteiras.
     # "Saiu de vez" (o dev ou uma carteira dele vendeu, contrato) ou "mercado fraco" (volta para o top quando o mercado passar).
+    'vermelho_suave': True,   # 27/12/2026: vermelho forte só para alerta; vermelho suave para o token sem volume (wallets_v3.js, map_canvas.js)
     'tokens_rejeitados': True,
     # 21/12/2026: NEXORA PREMIUM: com pelo menos 250 mil $NEXORA na carteira conectada (RainbowKit) a pessoa digita no terminal
     # da Mandy, abre todos os mapas do dev (3 grátis) e coloca endereços na fila do scan (o servidor confere o saldo de novo).
@@ -122,6 +123,8 @@ FEATURES = {
     'atividade_resumida': True,  # 7: a atividade ao vivo em uma linha por carteira e token (feed_short.py)
     'entrada_secoes': True,   # 10: cada parte da página entra em sequência, uma vez, e os números contam até o valor (enter.py)
     'carteiras_vivas': True,  # 27/12/2026: caixa e atividade de cada carteira ao vivo; zeradas, paradas e coordenadas fora do mapa, em observação (wallet_live.py, radar/wallet_life.py)
+    'fila_viva': True,        # 27/12/2026: a tela da investigação do scan com três desenhos das movimentações reais, variando (scan_life.py, api/moves.js)
+    'leitura_rapida': True,   # 27/12/2026: neurônios e atividade ao vivo lidos direto da blockchain enquanto alguém olha (live_fast.py, api/live.js)
     'neuronios': True,        # 27/12/2026: a TV dos neurônios (as carteiras ativas operando) e a tela cheia dela (neurons.py)
     'ficha_carteira': True,   # 27/12/2026: o caixa da carteira agora, o lucro dela e quanto ganhou em cada token (wallet_card.py)
     'mapa_ligacoes': True,    # 27/12/2026: o 2º anel do token ou da carteira aberta, com as ligações das ligações (map_web.py)
@@ -130,7 +133,7 @@ FEATURES = {
     'link_cartao': True,      # 9: compartilhar um token ou uma carteira com a imagem dele no link (share_link.py, api/share.js, api/card.js)
 }
 
-NEEDS = {'tvs_vivas': 'fila_tvs', 'neuronios': ('tvs_vivas', 'carteiras_vivas'), 'carteiras_vivas': 'carteiras_por_dentro', 'ficha_carteira': 'carteiras_vivas', 'tese_token': 'grafico_preco', 'logos_tokens': 'carteiras_v3', 'mapa_podio': 'mapa_canvas', 'mapa_ligacoes': 'mapa_podio', 'radar_novo': 'carteiras_v3', 'celular_app': 'mapa_podio', 'grafico_preco': 'carteiras_v3', 'grafico_periodos': 'grafico_preco', 'atividade_resumida': 'carteiras_v3', 'entrada_secoes': 'carteiras_v3', 'link_cartao': 'carteiras_v3', 'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fm_visuais': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'caso_008': 'mandy_files', 'abertura_files': 'mandy_files', 'top10_vivo': 'carteiras_v3', 'rotacao_carteiras': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real', 'mapa_canvas': 'bolhas_novas', 'fisica_bolhas': 'bolhas_novas'}
+NEEDS = {'leitura_rapida': 'neuronios', 'fila_viva': 'tvs_vivas', 'vermelho_suave': 'tokens_rejeitados', 'tvs_vivas': 'fila_tvs', 'neuronios': ('tvs_vivas', 'carteiras_vivas'), 'carteiras_vivas': 'carteiras_por_dentro', 'ficha_carteira': 'carteiras_vivas', 'tese_token': 'grafico_preco', 'logos_tokens': 'carteiras_v3', 'mapa_podio': 'mapa_canvas', 'mapa_ligacoes': 'mapa_podio', 'radar_novo': 'carteiras_v3', 'celular_app': 'mapa_podio', 'grafico_preco': 'carteiras_v3', 'grafico_periodos': 'grafico_preco', 'atividade_resumida': 'carteiras_v3', 'entrada_secoes': 'carteiras_v3', 'link_cartao': 'carteiras_v3', 'sintonizador': 'radio_fm', 'perguntas_radio': 'radio_fm', 'danca_pagina': 'radio_fm', 'fm_visuais': 'radio_fm', 'fomo_mandy': 'fomo', 'carteiras_v3': 'wallets_retrospectiva', 'mapa_dev': 'carteiras_v3', 'mandy_files': 'mapa_dev', 'caso_008': 'mandy_files', 'abertura_files': 'mandy_files', 'top10_vivo': 'carteiras_v3', 'rotacao_carteiras': 'carteiras_v3', 'tokens_rejeitados': 'carteiras_v3', 'premium': 'wallet_icon', 'fila_tvs': 'scan_real', 'fila_terminal': 'fila_tvs', 'fase2': 'scan_real', 'mapa_canvas': 'bolhas_novas', 'fisica_bolhas': 'bolhas_novas'}
 # 'bolhas_vidro' troca a mesma parte que a 'bolhas_novas': só funciona com a 'bolhas_novas' desligada (o build avisa).
 
 _OFF = {x.strip() for x in os.environ.get('NEXORA_OFF', '').split(',') if x.strip()}

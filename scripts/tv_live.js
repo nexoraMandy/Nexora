@@ -416,14 +416,14 @@ function nxWlPaint(s, now) {
   if (s.fit) nxWlFit(s);
   if (!s.W || !s.H) return;
   const c = s.c, big = s.big, pad = big ? 22 : 10, foot = big ? 20 : 0;
-  let scene = "", q = {}, t = Math.max(0, now - s.t0), hd = "TV " + (s.i + 1), tm = "", nm = "", sb = "", tx = "", cls = "", bar = -1, job = "", dot = "rob";
+  let scene = "", q = {}, t = Math.max(0, now - s.t0), hd = "TV " + (big && self.nxWlTvOf ? nxWlTvOf(s.i) : s.i + 1), tm = "", nm = "", sb = "", tx = "", cls = "", bar = -1, job = "", dot = "rob";
   if (a.k === "run") {
     const m = NXWL.job.get(a.j.id), j = m.j, k = nxWlPhase(m, now) || "wait", p = (m.L || []).find(x => x.k === k) || {}, re = m.re;
     if (s.pk !== k) { s.pk = k; s.pt = m.kt || now; }
     t = Math.max(0, now - s.pt);
     q = {j, m, f: (j.live && j.live.f) || {}, v: (j.live && j.live.v) || null, k, st: p.st || "run", r: p.r, p: re ? 1 : m.w ? nxWlNow(m) : 0};
     scene = NXWLS[k] ? k : NXWLB[k] || "wait"; job = j.id; dot = "run";
-    const two = self.NXSC && NXSC.two && NXSC.two(j), l = NXTV.live ? NXTV.live(NXWL.d, j) : null, fact = self.NXSC && NXSC.phaseFact ? NXSC.phaseFact(j, p) : "", why = p.st === "no" && NXSC.phaseWhy ? nxWlFirst(NXSC.phaseWhy(p)) : "", er = NXSC.early && NXSC.early(Object.assign({status: "running"}, j));
+    const two = self.NXSC && NXSC.two && NXSC.two(j), l = NXTV.live && NXWL.d ? NXTV.live(NXWL.d, j) : null, fact = self.NXSC && NXSC.phaseFact ? NXSC.phaseFact(j, p) : "", why = p.st === "no" && NXSC.phaseWhy ? nxWlFirst(NXSC.phaseWhy(p)) : "", er = NXSC.early && NXSC.early(Object.assign({status: "running"}, j));
     if (two) hd += nxV3T(" · PHASE 2", " · FASE 2"); else hd += nxV3T(" · LIVE", " · AO VIVO");
     tm = j.startedAt ? NXSC.clock(Date.now() - j.startedAt) : ""; nm = NXTV.label(j); sb = NXWLP[k] ? nxV3T(NXWLP[k][0], NXWLP[k][1]) : p.short || "";
     tx = !re && k === "sales" && q.f.out && q.f.out[1] > 1 ? nxV3T("sales read ", "vendas lidas ") + q.f.out[0] + "/" + q.f.out[1] + (q.f.tok ? " · " + q.f.tok + " tokens" : "") : re ? (p.st === "no" ? "✕ " : p.st === "ok" ? "✓ " : "") + (why || fact || p.name || "") : k === "days" && m.w && m.w.of > 1e3 ? nxV3NF(nxV3T("en-US", "pt-BR"), {maximumFractionDigits: 0}, "wl0").format(Math.round(m.sh)) + nxV3T(" blocks read", " blocos lidos") + ((q.f.txs != null) ? " · " + q.f.txs + nxV3T(" trades", " transações") : "")
