@@ -26,6 +26,8 @@ entrar no site, quantos deram lucro e o filtro aprimorado (rug rápido sai na ho
 - **"Rugs fast → red flag":** hoje, venda do dev, liquidez retirada ou problema no contrato tiram o token de vez; queda forte do preço tira na hora, mas como "mercado fraco", e ele pode voltar.
 - **O arquivo do dev:** a ligação com outro token aparece no arquivo de caso (`case_files` no `top10.py`). Hoje ela informa; só reprova sozinha quando a carteira já esvaziou outro pool (`LINKED_TO_RUG`) ou lançou
   tokens demais (`DEV_SHARED_DEPLOYER`).
+- **"The wallets caught in it lose points":** hoje só acontece se a carteira perdeu dinheiro no token, na próxima leitura dela; não há desconto próprio por ter entrado num rug.
+- Os três pontos acima viraram objetivo do dono em 27/12/2026 (seção OBJETIVO no `CLAUDE.md`).
 - Carteiras aparecem só pelo endereço curto. $YB aparece com letras (a foto dele é de uma pessoa).
 
 ## Voz e som

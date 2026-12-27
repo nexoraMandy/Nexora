@@ -3038,8 +3038,19 @@ Pedido do dono: as maiores altas das últimas 24 h, quantos tokens ficaram de fo
 arquivo), "no estilo do site, mas sem mostrar o site". `out/filter-video/` (71 s, inglês, voz da Mandy; o `README.md` de lá diz como refazer).
 - **Os números saem do histórico do branch de estado** (cada passo dos robôs): `hist.py`, `funnel.py`, `data.py`. Corte de 26/12, 9:36 PM ET: 576 lidos = 515 que nunca entraram + 61 no site; 19 saíram; 42 ficam, 17 em alta e 25 em baixa.
 - **Desenhado num canvas só** (`kit.js`), sem gravar o site; `hits.js` pergunta ao filme o instante de cada coisa e a música cai em cima (`score.py`).
-- **Rug rápido:** venda do dev, liquidez retirada e contrato tiram de vez; queda forte do preço (`PRICE_COLLAPSE`) tira na hora, mas como mercado fraco, e pode voltar. O vídeo diz RED FLAG para os dois: falta decidir com o dono se a queda forte também vira red flag.
-- **A memória do dev:** hoje o arquivo de caso só **avisa** quando a mesma carteira aparece em outro token; reprova sozinho apenas quem já esvaziou outro pool ou lançou tokens demais. Falta decidir com o dono se qualquer ligação reprova.
+- **Rug rápido:** venda do dev, liquidez retirada e contrato tiram de vez; queda forte do preço (`PRICE_COLLAPSE`) tira na hora, mas como mercado fraco, e pode voltar. O vídeo diz RED FLAG para os dois: **vai ser feito** (objetivo do dono, logo abaixo).
+- **A memória do dev:** hoje o arquivo de caso só **avisa** quando a mesma carteira aparece em outro token; reprova sozinho apenas quem já esvaziou outro pool ou lançou tokens demais. **Vai ser feito** (objetivo do dono, logo abaixo).
+
+### OBJETIVO: o robô faz tudo o que o vídeo "Stopped at the Door" diz (27/12/2026; ainda não feito)
+O dono, depois de ver o que o vídeo promete e o robô ainda não faz: "essas funcoes serao adicionadas, guarda ai como objetivo". Sem data. O pedido de origem: "tokens que rugam muito rapido sao imediatamente descartados,
+marcados como red flag, a wallet perde pontos, e o dev fica em observacao, para que se ele lance algo fradulento seja detectado na memoria".
+- [ ] **1. Rug rápido = RED FLAG para sempre.** Hoje a queda forte (`PRICE_COLLAPSE`) e o pool que ficou sem dinheiro (`POOL_MONEY_LOW`) tiram o token na hora, mas como mercado fraco (`rej_kind` no `top10.py`), e ele pode voltar.
+  A Base usa o mesmo `PERMANENT` (`base_live.py`). A decidir com o dono: o que é "muito rápido" (no vídeo, os três exemplos duraram de 16 a 36 minutos no site); uma queda lenta não deve virar red flag.
+- [ ] **2. O arquivo do dev reprova sozinho.** Hoje o arquivo de caso (`case_files`) só avisa quando a mesma carteira aparece em outro token. Passa a reprovar o token novo quando o dev, uma carteira lateral ou quem pagou o lançamento já
+  está num arquivo; vale para o radar, o top 10, a Base (que ainda não tem arquivo de caso) e a fila do scan. Corretora, ponte, contrato e queima nunca contam como ligação (`people` já tira). Endereço não é pessoa: o motivo fala da carteira.
+- [ ] **3. A carteira que entrou no rug perde pontos.** Hoje isso só acontece de forma indireta: se ela perdeu dinheiro ali, a nota cai na próxima leitura dela. Quem entrou no rug e saiu no lucro não perde nada. Falta um desconto próprio; o
+  tamanho dele é segredo (Fase V). A decidir com o dono: se quem saiu no lucro também perde.
+- **Antes de ligar:** METHODOLOGY_V3, testes (`test_top10.py`, `test_base.py`, `scan-queue.test.cjs`), repetir com o histórico do branch de estado quantos tokens bons sairiam por engano, e o OK do dono para publicar no `main`.
 
 ### Vídeo "Today's Top 10. Reviewed." (24/12/2026)
 Pedido do dono: "um video curto mostrando o top 10 do dia, mas antes revise eles, mostre os melhores e piores, dando destaque ao overdrive falando que o dev sumiu e abandonou a
