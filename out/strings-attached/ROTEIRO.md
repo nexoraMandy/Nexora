@@ -40,7 +40,7 @@ Por que robôs: a gravação que abre o filme ("Robot mode: small, sharp moves, 
 | 56 a 58 s | Os 80 robôs olham para cima, todos juntos | *Who pulls the strings?* |
 | 58 a 60 s | A Mandy aponta a lâmpada para a varanda | *There you are.* |
 | 60 a 64 s | A figura no facho de luz. A lâmpada falha. Quando volta, a varanda está vazia e as madeiras balançam | WHO? |
-| 64 a 68 s | Os fios afrouxam e os robôs caem sentados. Depois os fios esticam sozinhos | Robô: *We do not know.* · CASE STILL OPEN. *The strings are real. The hand has no name.* |
+| 64 a 68 s | Os fios afrouxam, os braços caem e os olhos dos robôs apagam o vermelho. Depois os fios esticam sozinhos | Robô: *We do not know.* · CASE STILL OPEN. *The strings are real. The hand has no name.* |
 | 68 a 76 s | O letreiro MANDY FILES. Um robô acena e os olhos dele ficam vermelhos | CASE 013 · STRINGS ATTACHED · OPEN · nexorapons.app/mandyfiles |
 
 ## De onde vem cada número
