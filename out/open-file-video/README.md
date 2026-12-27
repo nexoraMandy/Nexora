@@ -21,6 +21,7 @@ Embaixo, um fio vermelho com cinco pinos diz em que passo se está. Bordões: "H
 ## O que é de verdade
 - Tudo dentro da janela é a página do repositório rodando (`site.js`), com as respostas do `nexorapons.app` guardadas minutos antes. Os vídeos da página, a boca e a voz dela andam no mesmo relógio (`vclock.js`).
 - A carteira com 250.000 $NEXORA é um endereço de exemplo (`0x1234…5678`): nenhuma carteira foi conectada.
+- Uma única mudança na imagem: o PRESS START, discreto de propósito na página, aparece mais claro no vídeo para dar tempo de ler.
 - `data/explorer.jpg` é a página do explorador da Robinhood Chain para a transação que o arquivo cita (18/12/2026, 19:15:09 UTC), fotografada em 27/12.
 - Só gravações que já existiam: nada foi gasto na ElevenLabs.
 
