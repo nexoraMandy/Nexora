@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Palco da Mandy</title>
+<meta name="claude:search" content="Comparação de três fundos novos para a página inicial da Nexora, com a Mandy pisando no chão, com sombra e reflexo. A pessoa arrasta uma barra para ver o antes e o depois e troca entre palco, estúdio e cidade à noite. Página escura em azul-marinho, com telas do site.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#050919;--up:#0b1233;--ink:#eef2ff;--dim:#aebbe6;--cob:#3d5cff;--warm:#ffdcae;--line:#22306b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}.in{max-width:1240px;margin:auto}
+h1,h2,h3{font-family:'Barlow Condensed',Barlow,sans-serif;font-weight:500;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,38px)}h3{font-size:26px}
+p{margin:.5em 0 0;max-width:66ch;color:var(--dim)}b{color:var(--ink);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 14px;justify-content:space-between}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:500 17px/1 Barlow,sans-serif;min-height:46px;padding:0 18px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--dim);cursor:pointer}
+button[aria-pressed=true]{background:var(--cob);border-color:var(--cob);color:#fff}button:hover{color:#fff;border-color:#6f86ff}
+:focus-visible{outline:2px solid var(--warm);outline-offset:3px}
+#cmp{position:relative;overflow:hidden;border-radius:12px;background:#02040b;aspect-ratio:var(--ar);max-height:88vh;margin:auto;max-width:calc(88vh*var(--ar));touch-action:pan-y;cursor:ew-resize;user-select:none}
+#cmp img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+#old{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+#cmp i{position:absolute;top:0;bottom:0;left:var(--x);width:2px;margin-left:-1px;background:var(--warm);pointer-events:none}
+#cmp i::after{content:"";position:absolute;left:50%;top:62%;width:38px;height:38px;margin:-19px;border-radius:50%;background:var(--warm);box-shadow:0 4px 18px #0009;-webkit-mask:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38'%3E%3Cpath d='M15 12l-7 7 7 7M23 12l7 7-7 7' fill='none' stroke='%23050919' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#cmp span{position:absolute;bottom:12px;padding:5px 11px;border-radius:6px;background:#050919d9;font-size:15px;pointer-events:none}#cmp span:first-of-type{left:12px}#cmp span:last-of-type{right:12px;color:var(--warm)}
+#rg{width:100%;height:44px;accent-color:var(--warm);margin:8px 0 0;display:block}
+#say{min-height:3.2em;margin-top:2px}
+.up{background:var(--up)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:22px}figure{margin:0}figure img{width:100%;display:block;border-radius:10px}figcaption{margin-top:8px;color:var(--dim);font-size:16px}
+ol{list-style:none;padding:0;margin:26px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 44px}li p{margin-top:.25em}
+.op{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:22px}.op img{width:100%;border-radius:10px;display:block;margin-bottom:14px}.op p{font-size:16.5px}.op em{font-style:normal;color:var(--warm)}
+@media(max-width:760px){ol,.op{grid-template-columns:minmax(0,1fr)}.bar{flex-direction:column}button{padding:0 14px;flex:1 1 auto}}
+</style></head><body>
+<div class="band"><div class="in">
+<h1>A Mandy pisando no chão, em três cenários</h1>
+<p>Arraste a barra: à esquerda, o site de hoje; à direita, o novo. As telas são da página real, com os dados ao vivo de 27/12. <b>Nada disto está no site.</b></p>
+<div class="bar"><div class="seg" id="op" role="group" aria-label="Cenário"></div><div class="seg" id="vw" role="group" aria-label="Enquadramento"></div></div>
+<div id="cmp"><img id="new" alt=""><img id="old" alt=""><i></i><span>Hoje</span><span id="nm"></span></div>
+<input id="rg" type="range" min="0" max="100" value="42" aria-label="Comparar hoje e o novo">
+<p id="say"></p>
+</div></div>
+<div class="band up"><div class="in">
+<h2>Por que ela parece flutuar hoje</h2>
+<div class="two"><figure><img src="img/feet-old.webp" alt="Pés da Mandy no site de hoje: a sombra é uma mancha entre os dois tênis"><figcaption>Hoje: a sombra cai no chão vazio, entre os dois pés.</figcaption></figure>
+<figure><img src="img/feet-1.webp" alt="Pés da Mandy no palco novo: cada tênis encosta na própria sombra e aparece no reflexo"><figcaption>Novo: cada tênis encosta na sombra dele, e o chão reflete.</figcaption></figure></div>
+<ol>
+<li><h3>A sombra não é dela</h3><p>É uma mancha oval fixa, igual para todas as poses. Nenhum dos dois tênis toca nela. No novo, a sombra sai do formato do corpo e da posição de cada pé.</p></li>
+<li><h3>Ela sobe e desce de verdade</h3><p>Antes de o vídeo dela entrar, ela é uma foto, e a animação de respirar levanta a foto inteira, com os pés, 4 pixels a cada 4,4 segundos. No novo, os pés ficam presos e só o corpo respira.</p></li>
+<li><h3>O chão foge dela</h3><p>No modo de efeitos ALTO, quando o mouse se mexe, o fundo vai para um lado e ela para o outro. No novo, os dois andam juntos.</p></li>
+<li><h3>Ela parece um adesivo</h3><p>Tem um contorno cinza em volta e a mesma luz da cabeça aos pés. No novo, o contorno sai e a luz vem de cima: rosto claro, tênis mais escuro.</p></li>
+</ol></div></div>
+<div class="band"><div class="in">
+<h2>Os três cenários</h2>
+<div class="op" id="cards"></div>
+</div></div>
+<div class="band up"><div class="in">
+<h2>O que muda quando você escolher</h2>
+<ol>
+<li><h3>Fica igual</h3><p>Menu, mapa, painéis, TVs, textos e a própria Mandy. Ela só fica 8% menor e um pouco mais alta, para o chão aparecer.</p></li>
+<li><h3>Falta fazer</h3><p>A sombra das outras poses (aqui só a de apresentar está pronta), a luz nova nos vídeos dela e o ajuste nas telas grandes, onde a mão ainda passa por trás do mapa, como hoje.</p></li>
+<li><h3>No celular</h3><p>Muda pouco: lá a Mandy fica só no botão redondo e o mapa cobre quase todo o fundo.</p></li>
+<li><h3>Volta fácil</h3><p>Entra com uma chave própria. Se não gostar, é só desligar e o fundo de hoje volta.</p></li>
+</ol></div></div>
+<script>
+{
+const O=[["Palco","1","Palco redondo com luz na borda, cortina ao fundo e um foco de luz de verdade. É o palco que você já escolheu, agora em 3D.","<em>Minha recomendação.</em> Mantém a ideia do fundo atual e é onde ela mais parece estar num lugar. A luz da borda separa bem a Mandy do painel dela."],
+["Estúdio","2","Fundo infinito azul, sem linha de horizonte, com uma luz suave atrás dela.","O mais limpo dos três, estilo Apple, e o que deixa o menu mais fácil de ler. Chama menos atenção."],
+["Cidade","3","Janela grande à noite, com as luzes da cidade desfocadas e o chão polido.","O que tem mais clima. As luzes passam atrás do menu, então ele disputa um pouco a atenção com o texto."]];
+const V=[["De perto","close",420/470],["Página inteira","full",1.6]],$=i=>document.getElementById(i);let o=0,v=0;
+$("op").innerHTML=O.map((x,i)=>`<button data-i="${i}">${x[1]}. ${x[0]}</button>`).join("");$("vw").innerHTML=V.map((x,i)=>`<button data-i="${i}">${x[0]}</button>`).join("");
+$("cards").innerHTML=O.map(x=>`<div><img src="img/${V[0][1]}-${x[1]}.webp" alt="Mandy no cenário ${x[0]}" loading="lazy"><h3>${x[1]}. ${x[0]}</h3><p>${x[2]}</p><p>${x[3]}</p></div>`).join("");
+const show=()=>{const f=V[v][1];$("cmp").style.setProperty("--ar",V[v][2]);$("new").src=`img/${f}-${O[o][1]}.webp`;$("new").alt="Site com o cenário "+O[o][0];$("old").src=`img/${f}-0.webp`;$("old").alt="Site de hoje";$("nm").textContent=O[o][0];$("say").textContent=O[o][2];
+for(const[g,k]of[["op",o],["vw",v]])[...$(g).children].forEach((b,i)=>b.setAttribute("aria-pressed",i===k))},at=x=>{x=Math.max(0,Math.min(100,x));$("cmp").style.setProperty("--x",x+"%");$("rg").value=x};
+$("op").onclick=e=>{const b=e.target.closest("button");if(b){o=+b.dataset.i;show()}};$("vw").onclick=e=>{const b=e.target.closest("button");if(b){v=+b.dataset.i;show()}};$("rg").oninput=e=>at(+e.target.value);
+const mv=e=>{const r=$("cmp").getBoundingClientRect();at((e.clientX-r.left)/r.width*100)};$("cmp").onpointerdown=e=>{$("cmp").setPointerCapture(e.pointerId);mv(e)};$("cmp").onpointermove=e=>{if($("cmp").hasPointerCapture(e.pointerId))mv(e)};
+at(42);show();
+}
+</script></body></html>
