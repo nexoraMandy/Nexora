@@ -4,7 +4,12 @@
 Uso:
   python3 scripts/mandy_tts.py en         grava as falas em inglês (voz da Brittney)
   python3 scripts/mandy_tts.py pt         grava as falas em português (Jessica com pronúncia brasileira)
-  python3 scripts/mandy_tts.py pt --dry   só mostra quantas falas e caracteres faltam
+  python3 scripts/mandy_tts.py pt --dry   só mostra quantas falas e caracteres faltam, e quantos créditos custam
+  python3 scripts/mandy_tts.py pt --so mf          grava só um grupo (files, fm, fo, rm, dv, pr, sq, mf; vários com vírgula)
+  python3 scripts/mandy_tts.py pt --deixa 500      para antes de a conta ficar com menos de 500 créditos
+
+Custo medido em 28/12/2026 (COST): ~0,22 crédito por letra em inglês e ~0,59 em português (Raquel + conversão para a Jessica).
+Parou no meio: rodar de novo continua de onde parou, e o manifesto só cita o que tem arquivo.
 
 As falas vêm de scripts/i18n/pt.py (SAY: chave = inglês, valor = português) e das falas da locutora da
 NEXORA FM (scripts/radio_fm_lines.py, Fase D9), que vão para a chave 'fm' do manifesto (o site só baixa ao abrir a FM), e
@@ -17,7 +22,7 @@ navegadores não toca a voz antiga. Saída em MP3 mono 24 kHz 48 kbps (mesmo for
 A chave fica em ELEVENLABS_API_KEY; no ambiente do Claude, o proxy injeta a chave sozinho.
 Manifesto: data/voice_lines.json (lido por scripts/i18n_site.py).
 """
-import json, os, subprocess, sys, urllib.request, urllib.error, uuid
+import concurrent.futures, json, os, subprocess, sys, threading, urllib.request, urllib.error, uuid
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'scripts', 'i18n'))
@@ -59,6 +64,18 @@ def vk(s):
     for i in range(0, len(b), 2):
         t = ((t ^ int.from_bytes(b[i:i + 2], 'little')) * 16777619) & 0xffffffff
     return '%08x' % t
+
+
+COST = {'en': .23, 'pt': .60}      # credits per letter, measured on the account's own history (28/12/2026)
+
+
+def credits_left(key):
+    d = json.loads(urllib.request.urlopen(urllib.request.Request('https://api.elevenlabs.io/v1/user/subscription', headers={'xi-api-key': key}), timeout=30).read())
+    return d['character_limit'] - d['character_count']
+
+
+def _arg(name, default=None):
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else default
 
 
 def _post(req, what):
@@ -134,29 +151,37 @@ def main():
     lost = [rel for rel in bd.values() if not os.path.exists(os.path.join(ROOT, rel))]
     if lost:
         raise SystemExit(f'bordão sem gravação (scripts/mandy_bordoes.py): {lost}. Traga de volta do histórico do git; não grave de novo.')
-    todo = []
-    for group, src in ((files, lines(lang)), (fm, fm_lines(lang)), (fo, fo_lines(lang)), (rm, rm_lines(lang)), (dv, dv_lines(lang)), (pr, pr_lines(lang)), (sq, sq_lines(lang)), (mf, mf_lines(lang))):
+    todo, only = [], _arg('--so')
+    only = only.split(',') if only else None
+    for name, group, src in (('files', files, lines(lang)), ('fm', fm, fm_lines(lang)), ('fo', fo, fo_lines(lang)), ('rm', rm, rm_lines(lang)), ('dv', dv, dv_lines(lang)), ('pr', pr, pr_lines(lang)), ('sq', sq, sq_lines(lang)), ('mf', mf, mf_lines(lang))):
         for text in src:
             k = vk(text)
             rel = f'assets/vo/{lang}/{k}.{v["tag"]}.mp3'
             group[k] = rel
-            if not os.path.exists(os.path.join(ROOT, rel)) and (text, rel) not in todo:
+            if (not only or name in only) and not os.path.exists(os.path.join(ROOT, rel)) and (text, rel) not in todo:
                 todo.append((text, rel))
     reuse = lambda rel: v.get('reuse') and os.path.join(ROOT, rel.replace('.' + v['tag'] + '.', '.' + v['reuse'] + '.'))
     old = [t for t, rel in todo if reuse(rel) and os.path.exists(reuse(rel))]
     print(f'{lang}: {len(files)} falas + {len(fm)} da NEXORA FM + {len(fo)} do FOMO + {len(rm)} do ROADMAP + {len(dv)} da CARTEIRA DO DEV + {len(pr)} do PREMIUM + {len(sq)} do terminal (token/carteira colados) + {len(mf)} do MANDY FILES, faltam {len(todo)}: {len(old)} reaproveitadas da {v.get("reuse")} (sem custo), '
-          f'{len(todo) - len(old)} novas ({sum(len(t) for t, rel in todo if t not in old)} caracteres), voz {v["name"]}')
+          f'{len(todo) - len(old)} novas ({sum(len(t) for t, rel in todo if t not in old)} caracteres, ~{sum(len(t) for t, rel in todo if t not in old) * COST[lang]:.0f} créditos), voz {v["name"]}')
     if '--dry' in sys.argv:
         return
     key = os.environ.get('ELEVENLABS_API_KEY', 'proxy-injected')
-    for i, (text, rel) in enumerate(todo, 1):
+    room = [credits_left(key) - float(_arg('--deixa', 0))]
+    lock, done = threading.Lock(), []
+
+    def one(item):
+        text, rel = item
         sts = v.get('sts')
         dst = os.path.join(ROOT, rel)
         if reuse(rel) and os.path.exists(reuse(rel)):          # mesma fala já gravada com a tag anterior: só o acabamento
             with open(dst, 'wb') as f:
                 f.write(voice_post.post(open(reuse(rel), 'rb').read(), text))
-            print(f'  [{i}/{len(todo)}] {rel} (acabamento)')
-            continue
+            return True
+        with lock:                                             # the account never goes under what was asked to be left there
+            if room[0] < len(text) * COST[lang] + 1:
+                return False
+            room[0] -= len(text) * COST[lang]
         if sts:
             src = os.path.join(ROOT, rel.replace('.' + v['tag'] + '.', '.' + sts['src_tag'] + '.'))
             base = open(src, 'rb').read() if os.path.exists(src) else tts(key, sts['src_id'], v['model'], None, v['settings'], text)
@@ -164,18 +189,29 @@ def main():
         else:
             raw = tts(key, v['id'], v['model'], v.get('lc', lang), v['settings'], text)
         if v.get('post'):
+            raw = voice_post.post(raw, text)
             with open(dst, 'wb') as f:
-                f.write(voice_post.post(raw, text))
+                f.write(raw)
         else:
             subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', '-', '-ac', '1', '-ar', '24000', '-b:a', '48k', dst],
                            input=raw, check=True)
-        print(f'  [{i}/{len(todo)}] {rel}')
+        return True
+
+    with concurrent.futures.ThreadPoolExecutor(3) as ex:
+        for ok, (text, rel) in zip(ex.map(one, todo), todo):
+            done.append(ok)
+            if ok:
+                print(f'  [{len(done)}/{len(todo)}] {rel}', flush=True)
+    if not all(done):
+        print(f'  FALTOU CRÉDITO: {done.count(False)} falas ficaram para depois')
     mf.update(bd)
     # remove gravações velhas desta língua (voz antiga ou frase que saiu); nunca um bordão, nem o que se ouve nos filmes
     keep = set(files.values()) | set(fm.values()) | set(fo.values()) | set(rm.values()) | set(dv.values()) | set(pr.values()) | set(sq.values()) | set(mf.values()) | mandy_bordoes.keep(lang)
     for fn in os.listdir(out_dir):
         if f'assets/vo/{lang}/{fn}' not in keep:
             os.remove(os.path.join(out_dir, fn))
+    there = lambda g: {k: rel for k, rel in g.items() if os.path.exists(os.path.join(ROOT, rel))}      # a line without its file is text on the page
+    files, fm, fo, rm, dv, pr, sq, mf = map(there, (files, fm, fo, rm, dv, pr, sq, mf))
     man[lang] = {'voice': v['name'], 'voice_id': v['id'], 'model': v['model'], 'files': files, 'fm': fm, 'fo': fo, 'rm': rm, 'dv': dv, 'pr': pr, 'sq': sq, 'mf': mf}
     json.dump(man, open(MANIFEST, 'w'), indent=1, sort_keys=True)
     print('manifesto:', os.path.relpath(MANIFEST, ROOT))
