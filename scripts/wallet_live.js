@@ -49,8 +49,8 @@ function nxLvSync() {
 function nxLvW(k, f, w) { return nxV3T(...NXLVK[k][f || "n"]); }
 function nxLvShort(a) { return "0x" + (a.slice(2, 6) + "..." + a.slice(-4)).toUpperCase(); }
 function nxLvAgo(at) { const s = Date.now() / 1e3 - at; return s < 172800 ? nxV3Mins(at) : nxV3T(`${Math.round(s / 86400)} days ago`, `há ${Math.round(s / 86400)} dias`); }
-function nxLvUrl(a, ch) { return (ch === "base" ? "https://basescan.org/address/" : "https://robinhoodchain.blockscout.com/address/") + a; }
-function nxLvTx(tx, ch) { return (ch === "base" ? "https://basescan.org/tx/" : "https://robinhoodchain.blockscout.com/tx/") + tx; }
+function nxLvUrl(a, ch) { return nxNet(ch).x + "/address/" + a; }
+function nxLvTx(tx, ch) { return nxNet(ch).x + "/tx/" + tx; }
 function nxLvDay(at) { const d = new Date(1e3 * at); return d.toLocaleDateString(nxV3T("en-US", "pt-BR"), {day: "2-digit", month: "2-digit", timeZone: "UTC"}); }
 function nxLvSince(x) {
   const s = x.la ? nxLvAgo(x.la) : "";

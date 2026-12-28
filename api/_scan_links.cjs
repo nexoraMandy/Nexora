@@ -95,8 +95,8 @@ function positions(token, s, price, liquidity, held) {
     const px = d === 0n ? null : P.usdPrice(token, legs, ts);
     if (px == null) continue;
     const usd = Math.abs(Number(d)) / 10 ** ((s.meta[token] || { dec: 18 }).dec) * px;
-    const p = pos[w] || (pos[w] = { a: w, u: 0, s: 0, b: 0, n: 0, at: null, last: 0, tx: null });
-    if (d > 0n) { p.u += usd; p.b++; if (!p.at || ts < p.at) { p.at = ts; p.tx = h; } } else { p.s += usd; p.n++; }
+    const p = pos[w] || (pos[w] = { a: w, u: 0, s: 0, b: 0, n: 0, at: null, last: 0, tx: null, bq: 0n, sq: 0n });
+    if (d > 0n) { p.u += usd; p.b++; p.bq += d; if (!p.at || ts < p.at) { p.at = ts; p.tx = h; } } else { p.s += usd; p.n++; p.sq -= d; }
     p.last = Math.max(p.last, ts);
   }
   const out = [];
@@ -105,6 +105,8 @@ function positions(token, s, price, liquidity, held) {
     const now = Math.min(held[p.a] * (price || 0), liquidity || 0);     // never worth more than the pool can pay
     p.h = now >= MIN_USD ? cents(now) : 0;
     p.u = cents(p.u); p.s = cents(p.s);
+    p.q = Math.min(1, Number(1000n * p.sq / (p.bq || 1n)) / 1000);        // how much of what it bought it sold
+    delete p.bq; delete p.sq;
     if (p.u >= MIN_USD || p.h) out.push(p);
   }
   return out.sort((a, b) => (b.h > 0) - (a.h > 0) || b.u - a.u).slice(0, 40);

@@ -105,6 +105,7 @@ function fall(c, price, now, th) {
   if (c.length < 6 || !(price > 0)) return {day3: null, life: null, out: false};
   const near = c.filter(x => x[0] >= now - 72 * HOUR), t3 = second((near.length ? near : c).map(x => x[2])), t = second(c.map(x => x[1]));
   const pct = x => x ? Math.round(1000 * (1 - price / x)) / 10 : null, day3 = pct(t3), life = pct(t);
-  return {day3, life, out: day3 >= th.max_drawdown_pct || life >= th.critical_drawdown_pct};
+  // floor: under this price it is out at once (the robots' lists carry it to the page)
+  return {day3, life, out: day3 >= th.max_drawdown_pct || life >= th.critical_drawdown_pct, floor: Math.max((1 - th.max_drawdown_pct / 100) * t3, (1 - th.critical_drawdown_pct / 100) * t)};
 }
 module.exports = {agrees, swaps, candles, fall, raw, NET, SWAP_V4, SWAP_V3, SYNC_V2};

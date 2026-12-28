@@ -244,7 +244,7 @@ def new_removals(chain, token, pool, lo, head, manager, group):
     """Liquidity the group took out of the pool in [lo, head] (the live watch)."""
     if len(pool) == 66:
         rows = [modify(x) for x in _logs(chain, lo, head, [MODIFY, pool], manager)]
-        rows, pools = [{'tx': e['tx'], 'block': e['block']} for e in rows if e['delta'] < 0], {manager}
+        rows, pools = [{'tx': e['tx'], 'block': e['block']} for e in rows if e['delta'] < 0], {manager} if isinstance(manager, str) else set(manager)
     else:
         lgs = _logs(chain, lo, head, [BURN_V2], pool) + [x for x in _logs(chain, lo, head, [BURN_V3], pool) if int(x['data'][2:66], 16) > 0]
         rows, pools = [{'tx': x['transactionHash'], 'block': int(x['blockNumber'], 16)} for x in lgs], {pool}

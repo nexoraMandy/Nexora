@@ -12,8 +12,8 @@ tokens of the site, the balance of every watched wallet that bought them is read
 Live veto (owner, 20/12/2026: "o top 5 deve ser 100% limpo"): the tokens on the radar list were deep-checked by
 deep_dev.py, which wrote the wallets linked to each dev to data/nexora_deep_watch.json. Every run reads the transfers
 out of those wallets; a sale (same rule as token_gate._sold_in) puts the token in `veto` for good, and the site takes it
-off the radar list and the buy button at the next poll. The Base tokens of the TOP TOKENS list are watched the same way
-(data/nexora_deep_watch_base.json, written by base_tokens.py).
+off the radar list and the buy button at the next poll. The Base and Ink tokens of the TOP TOKENS list are watched the same way
+(data/nexora_deep_watch_base.json and _ink.json, written by base_tokens.py and ink_live.py).
 
 Uso: python3 scripts/radar/watch.py STATE_DIR [--max-blocks N]
 Grava: STATE_DIR/radar/activity.json
@@ -39,7 +39,8 @@ MIN_USD = 20                  # the dust line of the project
 HORIZON = 48 * 3600
 V4_WINDOW = 10_000_000        # the Robinhood RPC accepts 10M blocks per query when the address is fixed
 V4_CACHE = 4000
-MANAGER = {'robinhood': POOL_MANAGER, 'base': '0x498581ff718922c3f8e6a244956af099b2652b2b'}      # Uniswap V4, for pool_lp
+MANAGER = {'robinhood': POOL_MANAGER, 'base': '0x498581ff718922c3f8e6a244956af099b2652b2b',      # Uniswap V4, for pool_lp; Ink has a second vault (Calamari)
+           'ink': ['0x360e68faccca8ca495c1b759fd9eee466db9fb32', '0x6e4723a612831afb9f5b2a5ae22723c37aab9560']}
 
 
 def get_json(url):
@@ -106,8 +107,10 @@ class WatchPricer(Pricer):
 
 
 DEEP_SPAN = 100_000           # getLogs with the token fixed and a list of wallets in a topic
-BASE_SPAN = 50_000            # the most the public Base node accepts
-BASE_QUOTES = ('0x4200000000000000000000000000000000000006', '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913')   # WETH, USDC
+BASE_SPAN = 50_000            # the most the public nodes of Base and Ink accept
+QUOTES = {'base': ('0x4200000000000000000000000000000000000006', '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'),               # WETH, USDC
+          'ink': ('0x4200000000000000000000000000000000000006', '0x2d270e6886d130d724215a266106e6832161eaed', '0xe343167631d89b6ffc58b88d6b7fb0228795491d',
+                  '0x0200c29006150606b650577bbe7b6248f58470c1', '0xf1815bd50389c46847f0bda824ec8da914045d14')}                # WETH, USDC, USDG, USD₮0, USDC.e
 T_SWAP_AERO = '0xb3e2773606abfd36b5bd91394b3a54d1398336c65005baf7bf7a05efeffaf75b'      # Aerodrome v2 (base_wallets.py)
 
 
@@ -150,27 +153,27 @@ def deep_veto(state, head, state_dir=None):
     return veto, track
 
 
-def base_veto(veto, track, state_dir=None):
-    """The same veto for the Base tokens of the TOP TOKENS list: the last build (data/nexora_deep_watch_base.json) and the live
-    list (radar/base_work.json, base_live.py). Returns (new vetoes, track)."""
-    path = ROOT / 'data/nexora_deep_watch_base.json'
+def list_veto(chain, veto, track, state_dir=None):
+    """The same veto for the Base or Ink tokens of the TOP TOKENS list: the last build (data/nexora_deep_watch_<chain>.json) and the
+    live list (radar/<chain>_work.json, base_live.py and ink_live.py). Returns (new vetoes, track)."""
+    path = ROOT / f'data/nexora_deep_watch_{chain}.json'
     if not path.exists():
         return [], track
     watch = json.loads(path.read_text())
     to = dict(track.get('to') or {}) if track.get('builtAt') == watch['builtAt'] else {}
     try:
-        head = rpc.head('base') - 5                  # nodes behind the public URL are a few blocks apart
+        head = rpc.head(chain) - 5                   # nodes behind the public URL are a few blocks apart
     except Exception as e:  # noqa: BLE001
-        print('base veto failed:', str(e)[:120])
+        print(chain, 'veto failed:', str(e)[:120])
         return [], track
     live = []
     try:
-        live = json.loads((Path(state_dir) / 'radar/base_work.json').read_text()).get('watch') or []
+        live = json.loads((Path(state_dir) / f'radar/{chain}_work.json').read_text()).get('watch') or []
     except (OSError, ValueError, TypeError):
         pass
     mine = {t['token'] for t in live}
     tokens = live + [t for t in watch['tokens'] if t['token'] not in mine]
-    new = side_sales('base', tokens, to, {v['token'] for v in veto}, watch['fromBlock'], head, BASE_SPAN, BASE_QUOTES)
+    new = side_sales(chain, tokens, to, {v['token'] for v in veto}, watch['fromBlock'], head, BASE_SPAN, QUOTES[chain])
     return new, {'builtAt': watch['builtAt'], 'to': to}
 
 
@@ -453,8 +456,9 @@ def main(state_dir, max_blocks=120_000):
         'v4': dict(list(v4.items())[-V4_CACHE:]),
     }
     out['veto'], out['deepWatch'] = deep_veto(state, head, state_dir)
-    more, out['deepWatchBase'] = base_veto(out['veto'], dict(state.get('deepWatchBase') or {}), state_dir)
-    out['veto'] += more
+    for chain, key in (('base', 'deepWatchBase'), ('ink', 'deepWatchInk')):
+        more, out[key] = list_veto(chain, out['veto'], dict(state.get(key) or {}), state_dir)
+        out['veto'] += more
     state_file.write_text(json.dumps(out, separators=(',', ':')) + '\n')
     print(f"blocks {start}-{head} logs {len(rows)} txs {len(hashes)} new events {len(new)} convergence {len(conv)}")
 

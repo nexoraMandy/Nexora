@@ -225,7 +225,7 @@ async function receipts(job, ctx) {
 // Base: the receipts also say what moved. Kept: the transfers of the wallet, the swaps, and the two coins of a V4 swap when both of its
 // amounts are transfers with the pool manager (never a guess from one side: the other may be a coin that did not leave the manager).
 async function receiptsBase(job, ctx) {
-  const s = job.s, w = job.address, me = L.pad(w);
+  const s = job.s, w = job.address, me = w ? L.pad(w) : null;      // without a wallet (_scan_links.cjs) the rows are already there
   s.rc = s.rc || {}; s.coins = s.coins || {};
   while ((s.rcAt || 0) < s.txs.length) {
     if (ctx.deadline.over(5000)) return 'more';
@@ -234,8 +234,8 @@ async function receiptsBase(job, ctx) {
     if (res.some(r => !r)) throw new L.Incomplete('receipts missing');
     part.forEach((h, k) => {
       const r = res[k], logs = (r.logs || []).filter(g => g.topics && g.topics.length), block = L.int(r.blockNumber);
-      const moves = logs.filter(g => g.topics[0] === L.T.TRANSFER && g.topics.length === 3), mine = moves.filter(g => g.topics[1] === me || g.topics[2] === me);
-      if (!mine.length || r.status !== '0x1') return;
+      const moves = logs.filter(g => g.topics[0] === L.T.TRANSFER && g.topics.length === 3), mine = me ? moves.filter(g => g.topics[1] === me || g.topics[2] === me) : [];
+      if ((me && !mine.length) || r.status !== '0x1') return;
       const swapped = logs.filter(g => L.SWAPS.has(g.topics[0]));
       for (const g of mine) s.rows.push([block, L.int(g.logIndex), h, lc(g.address), L.unpad(g.topics[1]), L.unpad(g.topics[2]), g.data]);
       s.rc[h] = {

@@ -13,6 +13,12 @@
   color: #cddaff;
 }
 
+.nx-history-tag[data-network="ink"] {
+  border-color: #9a6bff;
+  background: #261553;
+  color: #e7dcff;
+}
+
 .nx-history-tag[data-network="robinhood"] {
   border-color: #31ce81;
   background: #112e25;

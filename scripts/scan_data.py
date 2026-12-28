@@ -137,6 +137,8 @@ def main():
         # Base: wallets that signed the launch of 4 or more tokens the Base robot read (a launch bot: the dev cannot be known)
         'base': {'sharedDeployers': sorted(a for a, n in Counter(e['mint']['signer'] for e in (load('data/nexora_token_gate_base.json', {'tokens': {}}).get('tokens') or {}).values()
                                                                  if e.get('mint')).items() if n >= token_gate.SHARED_DEPLOYER)},
+        # Ink: the robot counts the launches of each signer it met (scripts/radar/ink_live.py)
+        'ink': {'sharedDeployers': sorted((load('data/nexora_token_radar_ink.json', {}) or {}).get('shared') or [])},
         'deep': {k: getattr(deep_dev, k) for k in ('PRE_HOURS', 'POST_HOURS', 'CHUNK', 'SAFE_BLOCKS', 'MAX_MEMBERS', 'ETH_HOPS',
                                                     'SERVICE_NONCE', 'SERVICE_FANOUT', 'DUST_WEI', 'LIST_SPAN', 'TOKEN_SPAN')},
         'wallet': {

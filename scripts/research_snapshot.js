@@ -5,8 +5,10 @@ function nxResearchText(en, pt) {
   return document.documentElement.lang.toLowerCase().startsWith("pt") ? pt : en;
 }
 
-function nxResearchNetworkLegend() {
-  return nxResearchText("BLUE = BASE · GREEN = ROBINHOOD", "AZUL = BASE · VERDE = ROBINHOOD");
+function nxResearchNetworkLegend(dots) {
+  const ink = !!NXNETS.ink;
+  return nxResearchText("BLUE = BASE · GREEN = ROBINHOOD" + (ink ? " · PURPLE = INK" : "") + (dots ? " · SMALL DOT = ALSO ON THAT NETWORK" : ""),
+    "AZUL = BASE · VERDE = ROBINHOOD" + (ink ? " · ROXO = INK" : "") + (dots ? " · PONTINHO = TAMBÉM NESSA REDE" : ""));
 }
 
 function nxResearchTime(seconds) {
@@ -288,7 +290,7 @@ function nxResearchWalletCommand(question) {
   if (namesNumber || /\b0x[0-9a-f]+\b/.test(text) ||
       !asksBestOfList && !(namesWallet && (opens || asksBest)) && !(pointsToWallet && (opens || asksScore))) return false;
 
-  const network = text.match(/\b(?:na|da|no|do|em|on|from|in) (?:rede )?(base|robinhood|elysium|solana|ethereum)\b/)?.[1];
+  const network = text.match(/\b(?:na|da|no|do|em|on|from|in) (?:rede )?(base|robinhood|ink|elysium|solana|ethereum)\b/)?.[1];
   const wallets = network ? ee.filter(wallet => wallet.net === network) : ee;
   const top = text.match(/\btop (\d{1,2}|cinco|five|dez|ten)\b/)?.[1];
   if (top && (namesWallet || followsWallet)) {
@@ -400,10 +402,23 @@ function nxResearchWalletTag(wallet) {
   return `<span class="nx-history-tag" data-network="${wallet.net}">${_(wallet.cat)}</span>`;
 }
 
+// The same address is the same wallet on every network (28/12/2026, the owner: "não é porque é Base nem tem só Base, não é porque é Robinhood nem tem só
+// Robinhood"): where this one signs transactions, the busiest first, read by the server (scripts/radar/wallet_life.py).
+function nxResearchNetList(wallet) {
+  const life = typeof nxV3Act === "object" && nxV3Act.data && nxV3Act.data.life, now = life && life.w && life.w[wallet.full] && life.w[wallet.full].nt || wallet.nt;
+  const L = now ? Object.entries(now).filter(([c, x]) => NXNETS[c] && x[0] > 0).sort((a, b) => b[1][0] - a[1][0]) : [];
+  if (!L.length) L.push([wallet.net, null], ...(wallet.xb && wallet.net !== "base" ? [["base", null]] : []));
+  return L;
+}
+function nxV3NtOf(wallet) { return nxResearchNetList(wallet).map(x => x[0]); }
+function nxResearchNets(wallet) {
+  return nxResearchNetList(wallet).map(([c, x]) => `<span class="nx-history-tag" data-network="${c}"${x ? ` title="${nxResearchText(`${x[0].toLocaleString("en-US")} transactions signed`, `${x[0].toLocaleString("pt-BR")} transações assinadas`)}"` : ""}>${nxNet(c).s}</span>`).join(" ");
+}
+
 function nxResearchMapLabel(wallet) {
   if (wallet.v3) return nxV3WalletLabel(wallet);
   const n = wallet.evidence.length;
-  const network = wallet.net === "base" ? "Base" : "Robinhood";
+  const network = nxNet(wallet.net).s;
   return `${network} · ${n} ${nxResearchText(n === 1 ? "buy" : "buys", n === 1 ? "compra" : "compras")}`;
 }
 
@@ -418,7 +433,7 @@ function nxResearchTooltip(node) {
       ${item.lead ? `<div>${nxResearchText("HISTORICAL LEAD", "LEAD HISTÓRICO")}<span>${nxResearchText("NOT VALIDATED", "NÃO VALIDADO")}</span></div>` : ""}
       <em>${nxResearchState()}</em>`;
   }
-  return `<h5>${_(item.sym)}</h5><div>${item.chain === "base" ? "Base" : "Robinhood Chain"}</div>
+  return `<h5>${_(item.sym)}</h5><div>${nxNet(item.chain).n}</div>
     <div>${nxResearchPerformanceLabel()}<span>${nxResearchPerformance(item)}</span></div>
     <div>${nxResearchRiskLabel(item)}<span>${nxResearchRiskValue(item)}</span></div>
     <div>${nxResearchText("BUYERS IN SAMPLE", "COMPRADORES NA AMOSTRA")}<span>${item.e.length}</span></div>
@@ -616,7 +631,7 @@ function nxResearchSidebar() {
   if (ut.view === "token" && se[ut.id]?.lot) {
     const token = se[ut.id];
     return `<h3>${nxResearchText("TOKEN UNDER OBSERVATION", "TOKEN EM OBSERVAÇÃO")}</h3>
-      ${st(nxResearchText("NETWORK", "REDE"), token.chain === "base" ? "Base" : "Robinhood Chain")}
+      ${st(nxResearchText("NETWORK", "REDE"), nxNet(token.chain).n)}
       ${st("STATUS", nxRadarSlot(token,"decision"))}
       ${st(nxResearchText("HOURLY MARKET SCORE", "NOTA HORÁRIA DE MERCADO"), nxRadarSlot(token,"marketScore"))}
       ${st(nxResearchText("LAST REVIEW", "ÚLTIMA REVISÃO"), nxRadarSlot(token,"reviewedAt"))}
@@ -631,7 +646,7 @@ function nxResearchSidebar() {
         nxResearchText("SINCE PRIOR MARKET REVIEW", "DESDE A REVISÃO ANTERIOR"), nxResearchReturn(token.performanceReturn))}
       ${st(nxResearchRiskLabel(token), nxResearchRiskValue(token))}
       ${st(nxResearchText("RISK SNAPSHOT", "RECORTE DO RISCO"), nxResearchTime(token.riskAt ? token.riskAt / 1000 : undefined))}
-      ${st(nxResearchText("NETWORK", "REDE"), token.chain === "base" ? "Base" : "Robinhood Chain")}
+      ${st(nxResearchText("NETWORK", "REDE"), nxNet(token.chain).n)}
       ${st("STATUS", token.lot ? nxRadarSlot(token,"decision") : nxResearchState())}
       ${token.lot ? st(nxResearchText("HOURLY MARKET SCORE", "NOTA HORÁRIA DE MERCADO"), nxRadarSlot(token,"marketScore")) +
         st(nxResearchText("LAST REVIEW", "ÚLTIMA REVISÃO"), nxRadarSlot(token,"reviewedAt")) : ""}
@@ -698,7 +713,7 @@ function nxResearchSections() {
   const top = it("TOP TOKENS", `<p class="note" data-nx-top-empty>${nxResearchNoTokens()}</p>`, "half r");
   if (ut.view === "tokens") {
     const body = te.map(token => `<tr data-open="t:${token.id}" data-hl="${token.id}" data-nav tabindex="0">
-      <td>${_(token.sym)}</td><td>${token.chain === "base" ? "Base" : "Robinhood Chain"}</td><td>${token.e.length}</td>
+      <td>${_(token.sym)}</td><td>${nxNet(token.chain).n}</td><td>${token.e.length}</td>
       <td>${nxResearchPerformance(token)}</td>
       <td>${nxResearchRiskValue(token)}</td><td>${nxMarketSlot(token,"priceUsd")}</td>
     </tr>`).join("");

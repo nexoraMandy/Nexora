@@ -10,7 +10,10 @@ import time
 import urllib.request
 import concurrent.futures as cf
 
-RPC = {'robinhood': ['https://rpc.mainnet.chain.robinhood.com'], 'base': ['https://base-rpc.publicnode.com']}
+RPC = {'robinhood': ['https://rpc.mainnet.chain.robinhood.com'], 'base': ['https://base-rpc.publicnode.com'],
+       'ink': ['https://ink-rpc.publicnode.com', 'https://rpc-qnd.inkonchain.com']}
+# eth_getLogs without a contract address: on Ink only one of the nodes answers it, 10 000 blocks at a time (28/12/2026)
+WIDE = {'ink': ['https://rpc-qnd.inkonchain.com']}
 # Blocks and receipts in bulk (batch(..., fast=True)): publicnode serves them fast (2,000 full blocks in 1.4 s, measured
 # 21/12/2026); the official RPC allows ~2 requests a second per cloud IP, and on the GitHub runner the launch window of one
 # token (144k blocks) did not finish in 46 min. eth_getLogs and the head stay on the official RPC (publicnode refuses old
@@ -18,8 +21,8 @@ RPC = {'robinhood': ['https://rpc.mainnet.chain.robinhood.com'], 'base': ['https
 FAST = {'robinhood': ['https://robinhood-rpc.publicnode.com', 'https://rpc.mainnet.chain.robinhood.com']}
 UA = {'content-type': 'application/json', 'user-agent': 'nexora-research/0.1'}
 TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
-LOG_SPAN = {'robinhood': 30_000, 'base': 10_000}     # blocks per getLogs without a contract address
-BLOCK_S = {'robinhood': 0.1, 'base': 0.2}
+LOG_SPAN = {'robinhood': 30_000, 'base': 10_000, 'ink': 10_000}     # blocks per getLogs without a contract address
+BLOCK_S = {'robinhood': 0.1, 'base': 0.2, 'ink': 1.0}
 
 
 def pad(address):
@@ -46,10 +49,10 @@ class RangeTooLarge(RuntimeError):
 _RANGE_WORDS = ('range', 'results', 'too many', 'limit exceeded', 'exceeds limit', 'narrow', 'response size')
 
 
-def call(chain, method, params, tries=5):
+def call(chain, method, params, tries=5, urls=None):
     for i in range(tries):
         try:
-            out = _post(chain, {'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}, attempt=i)
+            out = _post(chain, {'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}, attempt=i, urls=urls)
             if 'error' in out:
                 msg = str(out['error'].get('message', 'rpc error'))
                 if method == 'eth_getLogs' and any(w in msg.lower() for w in _RANGE_WORDS):
@@ -64,7 +67,7 @@ def call(chain, method, params, tries=5):
             time.sleep(2 + 4 * i)
 
 
-MULTICALL = '0xca11bde05977b3631167028862be2a173976ca11'       # Multicall3: the same address on both chains (read 25/12/2026)
+MULTICALL = '0xca11bde05977b3631167028862be2a173976ca11'       # Multicall3: the same address on every chain (read 25/12/2026; Ink 28/12/2026)
 
 
 def multicall(chain, calls, size=300):
@@ -209,7 +212,7 @@ def logs(chain, start, end, topics, address=None, span=None, workers=4, progress
         if address:
             query['address'] = address
         try:
-            res = call(chain, 'eth_getLogs', [query], tries=4)
+            res = call(chain, 'eth_getLogs', [query], tries=4, urls=None if address else WIDE.get(chain))
         except Exception:  # noqa: BLE001
             if hi - lo < 50:
                 raise

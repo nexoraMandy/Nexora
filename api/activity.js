@@ -28,7 +28,7 @@ function cleanTop(d) {
       chg24: num(x.chg24), buys1: num(x.buys1), sells1: num(x.sells1), born: num(x.born),
       cats: (Array.isArray(x.cats) ? x.cats : []).filter(c => CATS.has(c)), band: typeof x.band === 'string' && CODE.test(x.band) ? x.band : null,
       mk: x.mk === 1 ? 1 : 0, vl: [0, 1, 2].includes(x.vl) ? x.vl : null, th: x.th === 1 ? 1 : 0, sc: num(x.sc), rf: num(x.rf), in: num(x.in), ...(num(x.mc) ? {mc: x.mc} : {}), ...(num(x.fp) && x.fp > 0 ? {fp: x.fp, dd: Array.isArray(x.dd) ? x.dd.slice(0, 2).map(num) : null} : {}), ...(x.ip > 0 && x.mp > 0 && num(x.ip) && num(x.mp) ? {ip: x.ip, mp: x.mp, ma: num(x.ma)} : {}),
-      g: {dev: g.dev === 'CLEAN' ? 'CLEAN' : null, sl: num(g.sl), tr: num(g.tr), lt: num(g.lt), hc: num(g.hc), bn: num(g.bn), ck: num(g.ck),
+      g: {dev: g.dev === 'CLEAN' ? 'CLEAN' : null, sl: num(g.sl), tr: num(g.tr), lt: num(g.lt), hc: num(g.hc), bn: num(g.bn), ck: num(g.ck), ...(Array.isArray(g.ts) && g.ts[1] > 0 ? {ts: [num(g.ts[0]), num(g.ts[1])]} : {}),
         dl: num(g.dl), dh: num(g.dh)}};
     if (typeof x.lp === 'string' && LP.test(x.lp)) out.lp = x.lp;
     const web = https(x.web);
@@ -92,6 +92,12 @@ function cleanWallets(d) {
 // The life of the map's wallets (scripts/radar/wallet_life.py): cash, tokens, last signature, who is off the map and why, and where the
 // money of the emptied ones went. Only well-formed fields go to the page.
 const LIFE = new Set(['on', 'side', 'zero', 'idle', 'box', 'copy']), END = new Set(['wallet', 'bridge', 'contract', 'in']), WHAT = new Set(['wallet', 'contract', 'service']);
+// what a wallet signed on each chain, and its cash there: {robinhood: [transactions, US$], base: …, ink: …}
+function nets(x) {
+  const out = {};
+  for (const c of ['robinhood', 'base', 'ink']) if (x && Array.isArray(x[c]) && num(x[c][0]) !== null) out[c] = [x[c][0], num(x[c][1])];
+  return Object.keys(out).length ? out : null;
+}
 function cleanLife(d) {
   if (!d || d.version !== 1 || !num(d.at) || !d.w || typeof d.w !== 'object') return null;
   const step = g => g && ADDR.test(g.a) && num(g.u) !== null && END.has(g.k) ? {a: g.a, u: g.u, k: g.k, at: num(g.at), ch: g.ch === 'base' || g.ch === 'ink' ? g.ch : 'robinhood',
@@ -101,7 +107,8 @@ function cleanLife(d) {
     if (!ADDR.test(a) || !r || !LIFE.has(r.k)) continue;
     count[r.k]++;
     const go = (Array.isArray(r.go) ? r.go : []).map(step).filter(Boolean).slice(0, 6);
-    w[a] = {k: r.k, c: num(r.c), h: num(r.h), la: num(r.la), at: num(r.at), ...(r.lx === 1 ? {lx: 1} : {}), ...(ADDR.test(r.box) ? {box: r.box} : {}), ...(ADDR.test(r.cp) ? {cp: r.cp} : {}), ...(ADDR.test(r.side) ? {side: r.side} : {}), ...(go.length ? {go} : {})};
+    const nt = nets(r.nt);
+    w[a] = {k: r.k, c: num(r.c), h: num(r.h), ...(nt ? {nt} : {}), la: num(r.la), at: num(r.at), ...(r.lx === 1 ? {lx: 1} : {}), ...(ADDR.test(r.box) ? {box: r.box} : {}), ...(ADDR.test(r.cp) ? {cp: r.cp} : {}), ...(ADDR.test(r.side) ? {side: r.side} : {}), ...(go.length ? {go} : {})};
   }
   const moves = (Array.isArray(d.moves) ? d.moves : []).map(m => { const s = step(m); return s && s.at && ADDR.test(m.from) ? {...s, from: m.from} : null; }).filter(Boolean).slice(0, 30);
   // the ones kept in sight for good: shown only while they are off the map

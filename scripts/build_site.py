@@ -81,7 +81,7 @@ CAB=json.load(open(DATA+'/nexora_cabals.json'))['groups']
 N_CABAL=sum(g['size'] for g in CAB)
 # relógio do build = hora do snapshot (build reproduzível: refazer o site não muda dados nem 'há X horas')
 NOW=float(os.environ.get('NEXORA_NOW') or SNAP or time.time())
-NETL={'elysium':'ELYSIUM','robinhood':'ROBINHOOD','base':'BASE','eth':'ETHEREUM'}
+NETL={'elysium':'ELYSIUM','robinhood':'ROBINHOOD','base':'BASE','ink':'INK','eth':'ETHEREUM'}
 chains=sorted({w['chain'] for w in main},key=lambda c:(c!='elysium',c))
 CHAIN_LABEL='EVM ('+', '.join(NETL.get(c,c.upper()).title() for c in chains)+')'
 clamp=lambda x,a,b:max(a,min(b,x))
@@ -266,6 +266,8 @@ rep('DEMO DATA','SNAPSHOT DATA','all')
 rep('<td class="n">+${((e.s-74)/28).toFixed(2)}</td>','<td class="n">+${e.c.toFixed(2)}</td>')
 rep('pe=e=>"$"+(e<.01?e.toFixed(5)','pe=e=>"$"+(e<1e-4?e.toPrecision(3):e<.01?e.toFixed(5)')
 rep('<td class="n">${J(o)}</td><td><span class="pill ${i}">${s}</span></td>','<td class="n">${J(e.ch)}</td><td><span class="pill ${i}">${s}</span></td>')
+import networks
+s=networks.apply(s)  # as redes do site: nome, explorador e cor de cada uma (28/12/2026)
 import mandy_links
 s=mandy_links.apply(s)
 import galaxy

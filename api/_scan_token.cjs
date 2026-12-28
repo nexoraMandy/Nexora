@@ -153,6 +153,7 @@ function marketReasons(r) {
 function setDrawdown(m, v) {
   m.drawdownPct = v ? v.day3 : null;
   m.lifeDropPct = v ? v.life : null;
+  m.floor = (v && v.floor) || null;
   if (v === undefined) m.ddUnread = true; else delete m.ddUnread;
 }
 
@@ -855,7 +856,7 @@ async function links(job, ctx) {
   const s = job.s, d = s.dev || {}, dp = s.deep || {}, m = s.market || {};
   const k = s.lk || (s.lk = {});
   if (k.w || k.done) return;
-  if (!home()) {                                         // Base, Ink: the robot of the chain reads it again, whole, before it goes on the list
+  if (!home() && !job.robot) {                            // Base, Ink: the robot of the chain reads it again, whole, before it goes on the list
     if (finish(job).passed) await LINKS.accept(job, ctx);
     s.lk = { w: 'other chain' };
     return;
@@ -884,7 +885,7 @@ const readTop = createStateReader(60000);
 async function place(job, ctx) {
   const s = job.s;
   if (s.place) return;
-  if (!s.p2) { s.place = { w: home() ? 'not passed' : 'other chain' }; return; }
+  if (!s.p2 || job.robot) { s.place = { w: home() || job.robot ? 'not passed' : 'other chain' }; return; }
   const top = await (ctx.readTop || readTop)('top10.json').catch(() => null);
   const m = s.market || {}, found = (s.lk && s.lk.links) || [];
   const o = LINKS.radarPlace(LINKS.relevance({ ...m, high: volumeLevel((m.volume || {}).h24 || 0, m.std) === 2 }, found));

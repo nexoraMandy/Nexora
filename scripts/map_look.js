@@ -243,7 +243,7 @@ function nxLkGlow(col) {
 function nxLkRim(c, m, b, id) {
   if (!NXLK.pd || !/^g[WB]/.test(id)) return;
   c.save(); c.beginPath(); c.arc(m, m, b, 0, 6.2832); c.clip();
-  const g = c.createRadialGradient(m - b * .3, m - b * .36, b * .95, m - b * .3, m - b * .36, b * 1.5); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, id === "gWr" ? "rgba(110,255,190,.6)" : "rgba(140,170,255,.7)");
+  const g = c.createRadialGradient(m - b * .3, m - b * .36, b * .95, m - b * .3, m - b * .36, b * 1.5); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(1, id === "gWr" ? "rgba(110,255,190,.6)" : id === "gWk" ? "rgba(190,150,255,.65)" : "rgba(140,170,255,.7)");
   c.fillStyle = g; c.fillRect(m - b, m - b, 2 * b, 2 * b); c.restore();
 }
 // ---- what the ten first have over the sphere, and the letters of a token without a picture. x, y, R in px; al = how much of the bubble shows
