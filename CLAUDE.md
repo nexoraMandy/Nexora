@@ -3107,8 +3107,8 @@ diferentes, interações únicas… simples de entender… a Mandy como detetive
 - **Site de teste (22/12/2026, o dono: "coloque no site de teste, o endereço dentro da vercel sem ser o Nexorapons.app"):** a prévia do branch,
   `https://nexora-git-claude-stoic-rama-6b5013-fernandogoulart07s-projects.vercel.app/mandyfiles`, refeita a cada push. O endereço
   `nexora-fernandogoulart07s-projects.vercel.app` **é a produção** (igual ao nexorapons.app); `nexora.vercel.app` é de outra empresa.
-- **Falas:** `scripts/mandy_files_lines.py` (41 por idioma, chave `mf`; mais as já gravadas do mapa do dev). **Sem gravação até a cota da
-  ElevenLabs voltar (~03/01/2027):** `python3 scripts/mandy_tts.py en` e `pt`, depois o build. Ela não fala números.
+- **Falas:** `scripts/mandy_files_lines.py` (194 por idioma, chave `mf`; mais as já gravadas do mapa do dev). **Todas gravadas em inglês e no ar desde 28/12/2026** (lista para os vídeos, com duração e arquivo: `out/mandy-kit/falas-en.md`); as em português estão gravadas na branch `claude/stoic-ramanujan-l9nbma`.
+  Fala nova: `python3 scripts/mandy_tts.py en`, `lips.py words` e o build. Fala que diz que o caso continua aberto só é dita com ele aberto (`mandy_files.py`). Ela não fala números.
 - **Cuidados:** o CSS usa só classes `nxmf-` (as soltas `.big`, `.cd`, `.demo` batiam com outras do site) e nunca `--a/--b/--g/--bg`; a
   página de baixo fica escondida e parada (`html.nxmf-on`). Fontes Limelight e Special Elite em `assets/noir/`.
 - **Chave `mandy_files`** (precisa da `mapa_dev`). Desligada, a página sai do menu e o capítulo dela sai do ROADMAP sozinho.
@@ -3199,7 +3199,7 @@ Pedidos do dono: "No telefone a Mandy não aparece enquanto está olhando os cas
 - **Nomes do quadro** (`nxMfNames`, no mesmo arquivo): nenhum nome fica mais em cima de outro nem de uma bolha; sem espaço, só o fim do endereço, ou o nome espera o toque na bolha.
 - **Falas por contexto** (`scripts/mandy_files_hi.js`; grupos `hi_*`, `from_*`, `wait`, `see_*`, `nofind`, `unlock` no `mandy_files_lines.py`): hora do dia, fim de semana, Natal, Ano-Novo, dias sem vir, caso novo, com ou sem a chave dos 250 mil, volta de um
   caso resolvido, largado ou só espiado, espera de 26 s. Com a voz ligada, só entra o que já tem gravação.
-- **ElevenLabs:** faltam 203 falas por idioma (~45 mil créditos ao todo). O dono vai pagar; uma tarefa agendada confere o saldo de 8 em 8 horas e, quando houver crédito, grava primeiro as do MANDY FILES nos dois idiomas.
+- **ElevenLabs:** o custo medido em 28/12/2026 é ~0,22 crédito por letra em inglês (a conta antiga, de 45 mil créditos, estava errada).
 
 ### Abertura do MANDY FILES: três filmes, um por visita (25/12/2026; no `main` a pedido do dono: "Quero todas as opções menos a 3… coloque no site")
 Pedidos do dono: "uma tela escura com a silhueta da mandy e as letras aparecendo com um som de jazz"; "deixa ela bem grande ocupando grande parte da tela"; "Todas com opções de pular"; "Ao abrir direto no Mandy files pelo /mandyfiles também fazer a intro".
