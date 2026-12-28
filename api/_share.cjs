@@ -5,6 +5,8 @@ const {selectQuote} = require('./_market_data.cjs');
 const {chainOf} = require('./logo.js');
 const {cleanWallets, cleanLife} = require('./activity.js');
 const wallets = require('./_share_wallets.json');
+const said = require('./_share_tokens.json');
+const {chart} = require('./chart.js');
 const tokens = require('./_market_tokens.json');
 const pools = new Map(tokens.map(t => [String(t.address).toLowerCase(), typeof t.pool === 'string' ? t.pool.toLowerCase() : null]));
 const ADDR = /^0x[0-9a-f]{40}$/;
@@ -18,16 +20,36 @@ function usd(v) {
   const a = Math.abs(v), s = v < 0 ? '−$' : '$';
   return a >= 1e6 ? s + (a / 1e6).toFixed(a >= 1e7 ? 1 : 2) + 'M' : a >= 1e4 ? s + (a / 1e3).toFixed(1).replace(/\.0$/, '') + 'K' : s + Math.round(a).toLocaleString('en-US');
 }
-async function token(a) {
+// WHAT IT MADE SINCE THE SITE LISTED IT: the same reading as the PRICE screen (nxPxSince in scripts/price_chart.js). `in` is the moment the server wrote the first time
+// it entered the list; the price of that moment is the one the server kept, or the one of the candles. line = [[when, price], …].
+function since(row, out, line, price) {
+  const at = num(row.in), last = line && line.length > 1 ? line[line.length - 1] : null, val = s => { let v = null; for (const c of line) if (c[0] <= s) v = c[1]; else break; return v; };
+  if (!at) return null;
+  const v0 = num(row.ip) || (last && at >= line[0][0] ? val(at) : null), left = out && out.rk !== 'obs' && num(out.rj) > at ? out.rj : 0;
+  const end = left ? last && left > line[0][0] ? val(left) : null : price || last && last[1];
+  if (!v0 || !end) return null;
+  let top = [at, v0];
+  for (const c of line || []) if (c[0] > at && (!left || c[0] <= left) && c[1] > top[1]) top = c;
+  if (num(row.mp) > top[1]) top = [num(row.ma) || at, row.mp];
+  if (!left && end > top[1]) top = [Date.now() / 1000, end];
+  return {at, v0, top: top[1], topAt: top[0], max: (top[1] / v0 - 1) * 100, end: (end / v0 - 1) * 100};
+}
+// the card needs its life; it does not wait long for it
+const life = (a, chain) => Promise.race([chart(a, chain, 'a'), new Promise(ok => setTimeout(ok, 9000, null))]).then(v => v && Array.isArray(v.o) && v.o.length > 1 ? v.o.map(c => [c[0] + (v.step || 3600), c[1]]) : null).catch(() => null);
+async function token(a, full) {
   const chain = await chainOf(a);
   if (!chain) return null;
-  const [state, r] = await Promise.all([readState({base: 'base.json', ink: 'ink.json'}[chain] || 'top10.json').catch(() => null),
-    fetch('https://api.dexscreener.com/tokens/v1/' + chain + '/' + a, {headers: {Accept: 'application/json'}, redirect: 'error', signal: AbortSignal.timeout(5000)}).then(r => r.ok ? r.json() : []).catch(() => [])]);
+  const [state, r, line] = await Promise.all([readState({base: 'base.json', ink: 'ink.json'}[chain] || 'top10.json').catch(() => null),
+    fetch('https://api.dexscreener.com/tokens/v1/' + chain + '/' + a, {headers: {Accept: 'application/json'}, redirect: 'error', signal: AbortSignal.timeout(5000)}).then(r => r.ok ? r.json() : []).catch(() => []), full ? life(a, chain) : null]);
   const at = k => state && Array.isArray(state[k]) ? state[k].find(x => x && x.token === a) : null, on = at('list'), out = at('rejected');
   const list = Array.isArray(r) ? r : [], now = new Date().toISOString(), q = selectQuote(list, chain, a, now, pools.get(a)) || selectQuote(list, chain, a, now) || {}, p = list.find(p => p && p.baseToken && String(p.baseToken.address).toLowerCase() === a), row = on || out || {};
   // a token that left the list says so, before anything else
   const st = out ? {perm: ['REJECTED', 'no'], obs: ['UNDER OBSERVATION', 'wt'], mkt: ['OUT: WEAK MARKET', 'no']}[out.rk] || ['REJECTED', 'no'] : on ? ['PASSED THE FILTER · WATCH', 'ok'] : ['ON THE NEXORA MAP', 'nd'];
-  return {k: 't', a, chain, name: name(row.sym || p && p.baseToken.symbol, a), state: st[0], tone: st[1], fdv: num(q.fdv) ?? num(row.fdv), liq: num(q.liquidityUsd) ?? num(row.liq), c24: num(q.change24h) ?? num(row.chg24), c6: num(q.change6h), c1: num(q.change1h), born: q.pairCreatedAt || null, ten: on ? state.list.indexOf(on) < 10 : false};
+  const px = num(q.priceUsd) ?? num(row.px), fdv = num(q.fdv) ?? num(row.fdv), S = px && fdv ? fdv / px : null;
+  if (line && px) { const now = Date.now() / 1000; while (line.length && line[line.length - 1][0] >= now) line.pop(); line.push([now, px]); }
+  const more = full && {p: S ? since(row, out, line, px) : null, S, line, out: !!out, no: !!out && out.rk !== 'obs', st: out ? {perm: 'perm', obs: 'obs', mkt: 'mkt'}[out.rk] || 'perm' : on ? 'on' : 'map', why: (out && out.why) || [], g: row.g || {}, at: Date.now() / 1000,
+    th: said.th[a] || null, ds: row.pj && typeof row.pj.d === 'string' ? row.pj.d : null, nw: Math.max(said.nw[a] || 0, Array.isArray(row.lk) ? row.lk.length : 0)};
+  return {...more, k: 't', a, chain, name: name(row.sym || p && p.baseToken.symbol, a), state: st[0], tone: st[1], fdv: num(q.fdv) ?? num(row.fdv), liq: num(q.liquidityUsd) ?? num(row.liq), c24: num(q.change24h) ?? num(row.chg24), c6: num(q.change6h), c1: num(q.change1h), born: q.pairCreatedAt || null, ten: on ? state.list.indexOf(on) < 10 : false};
 }
 // the wallets of the map in the order of now: the ones read again and the changes of the night, as the page does it (nxV3ApplyWallets in scripts/wallets_v3.js)
 function mapNow(built, rot, life) {
@@ -48,6 +70,6 @@ async function wallet(a) {
   const [f, q] = wallets.styles;
   return {k: 'w', a, name: short(a), rank: w.off ? null : i + 1, score: w.score, chain: w.chain, style: w.held == null ? null : w.held < f ? 'f' : w.held < q ? 'q' : 'p', closed: w.closed, wr: w.won == null ? null : 100 * w.won, pnl: w.pnl, ten: !w.off && i < 10};
 }
-async function info(k, a) { return ADDR.test(a) ? k === 't' ? token(a) : k === 'w' ? wallet(a) : null : null; }
+async function info(k, a, full) { return ADDR.test(a) ? k === 't' ? token(a, full) : k === 'w' ? wallet(a) : null : null; }
 const STYLE = {f: ['FLASH', 'up to 5 min in a token'], q: ['FAST', 'up to 60 min in a token'], p: ['PATIENT', 'more than an hour in a token']};
-module.exports = {info, usd, short, mapNow, STYLE, ADDR};
+module.exports = {since, info, usd, short, mapNow, STYLE, ADDR};

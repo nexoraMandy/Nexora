@@ -75,7 +75,7 @@
   const BASE = "#app,#scene,#hud,#mandy,#plinth,#crt,#topr,#vig,#grade,#grain,footer";
   function covered() {
     const c = document.documentElement.classList;
-    if (c.contains("intro-on") || c.contains("mt-on") || c.contains("nxdv-lock") || c.contains("nxmi-out") || c.contains("nx-wm") || c.contains("nxnu-on")) return 1;
+    if (c.contains("intro-on") || c.contains("mt-on") || c.contains("nxdv-lock") || c.contains("nxmi-out") || c.contains("nx-wm") || c.contains("nxnu-on") || c.contains("nxca-on")) return 1;
     if ((self.NXSC && NXSC.open) || (self.NXPR && NXPR.open)) return 1;
     const f = document.getElementById("nxfo");
     return f && f.classList.contains("on") ? 1 : 0;

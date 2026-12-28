@@ -35,7 +35,7 @@ function cleanTop(d) {
     if (web && !/^https:\/\/([^/]*\.)?(x\.com|twitter\.com|t\.me|telegram\.me|dexscreener\.com)(\/|$)/i.test(web)) out.web = web;
     if (typeof x.xu === 'string' && /^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}$/.test(x.xu)) out.xu = x.xu;
     if (typeof x.dv === 'string' && ADDR.test(x.dv)) { out.dv = x.dv; out.dvAt = num(x.dvAt); }
-    if (x.pj && num(x.pj.at)) out.pj = {at: x.pj.at, x: x.pj.x === 1 ? 1 : 0, w: x.pj.w === 1 ? 1 : 0};      // the project's X and website, read once a day
+    if (x.pj && num(x.pj.at)) out.pj = {at: x.pj.at, x: x.pj.x === 1 ? 1 : 0, w: x.pj.w === 1 ? 1 : 0, ...(typeof x.pj.d === 'string' && x.pj.d.length <= 160 && !/[<>"]/.test(x.pj.d) ? {d: x.pj.d} : {})};      // the project's X and website, read once a day
     const lk = linksOf(x.lk);
     if (lk.length) out.lk = lk;
     return out;

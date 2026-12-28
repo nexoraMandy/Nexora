@@ -36,7 +36,7 @@
     },
     "api/card.js": {
       "maxDuration": 30,
-      "includeFiles": "{api/_fonts/*.ttf,node_modules/@resvg/resvg-wasm/index_bg.wasm}"
+      "includeFiles": "{api/_fonts/*.ttf,api/_card/*,node_modules/@resvg/resvg-wasm/index_bg.wasm}"
     }
   },
   "git": {
