@@ -15,4 +15,18 @@ class Root(type(R)):
 
 
 N.ROOT = Root(R)
-if __name__ == '__main__': N.main()
+def one(k):
+    import acting; n, want = len(N.frames(k)), int(round(acting.LEN[k] * 30)); assert abs(n - want) < 2, (k, n, want); return k, N.clip(k, N.frame(N.frames('idle1')[0]))
+
+
+def main(names):
+    """as mandy_noir.main(), several clips at a time"""
+    import acting; from multiprocessing import Pool; ks = names or [k for k in acting.SHOTS if k != 'mouths']; man = json.loads(N.MAN.read_text()) if N.MAN.exists() else {'c': {}, 'm': {}}; base = N.frame(N.frames('idle1')[0])
+    with Pool(int(os.environ.get('NP', 3))) as p:
+        for k, r in p.imap_unordered(one, ks): man['c'][k] = r
+    for i, (q, t) in N.STILL.items():
+        if q in ks: man['m'][str(i)] = N.save(N.still(base if t == 0 else N.frame(N.frames(q)[int(t * 30)])), f'm{i}', 'webp')
+    N.write(man, acting)
+
+
+if __name__ == '__main__': main(sys.argv[1:])

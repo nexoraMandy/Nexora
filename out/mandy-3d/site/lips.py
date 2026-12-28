@@ -68,18 +68,9 @@ def path(E, S, shut=(), stay=.10):
 
 # ---- where the mouth is in the pictures of the page (720 × 690: mandy_noir.frame)
 BOX = (296, 306, 132, 104)                                # the piece of the sheet, in the picture of the pose they all share: left, top, width, height
-def eye(im, q=None, M=[None]):
-    """203 points of the face. q: where they were in the picture before"""
-    import cv2, onnxruntime as ort
-    if M[0] is None: so = ort.SessionOptions(); so.intra_op_num_threads = int(os.environ.get('TH', 4)); M[0] = ort.InferenceSession(os.environ['NXV_MODELS'] + '/landmark.onnx', so, providers=['CPUExecutionProvider'])
-    c, k = ((360, 305), 1.) if q is None else (q[[0, 12, 24, 36, 48, 66]].mean(0) + [0, 6], 224 / (np.linalg.norm(q[[0, 12]].mean(0) - q[[24, 36]].mean(0)) * 2.7)); T = np.array([[k, 0, 112 - c[0] * k], [0, k, 112 - c[1] * k]], np.float32)
-    a = np.clip((im[..., :3].astype(np.float32) / 255) ** .8, 0, 1); return (M[0].run(None, {'input': cv2.warpAffine(a, T, (224, 224), flags=cv2.INTER_AREA).transpose(2, 0, 1)[None]})[2].reshape(-1, 2) * 224 - T[:, 2]) / k
-
-
-def points(A): 
-    o = []
-    for a in A: q = eye(a, o[-1] if o else None); o.append(eye(a, q) if not o else q)
-    return np.stack(o)
+def points(k):
+    """the points of the face in every picture of a clip, where the page shows them. Until 28/12/2026 they were looked for in the finished picture, 260 pixels of a face in the dark: the mouth trembled. The faces she was made of know them four times finer, and the camera never moves"""
+    from acting import LEN; q = np.stack([np.load(f'{W}/raw/{k}/{2 * i + 1:04d}.npy') for i in range(int(round(LEN[k] * 30)))]).astype(float) / 1024; u = 690 / 17.8; return np.stack([360 + (q[..., 0] - .5) * 9 * u, 345 - ((.5 - q[..., 1]) * 9 + .144 + 1.75) * u], -1)
 
 
 MASK = (.50, .54, .39, .44)                              # the soft oval inside the piece: centre and radii (parts of its width and height)
@@ -99,12 +90,12 @@ def slope(p, q): y, x = np.mgrid[0:BOX[3], 0:BOX[2]]; return (1 + p * ((x + .5) 
 
 
 def track(k, ref=None):
-    import cv2, mandy_noir as N; cv2.setNumThreads(1); X, Y, w, h = BOX; r = N.frame(ref or N.frames('mouths')[0]); q0 = eye(r, eye(r)); A = [N.frame(p) for p in N.frames(k)]; P = points(A); I = np.r_[48:108, 112:138, 186:197, 199:203]; wt = np.r_[np.ones(60), np.full(26, .6), np.ones(15)]; c = np.array([X + w / 2, Y + h / 2])
+    import cv2, mandy_noir as N; cv2.setNumThreads(1); X, Y, w, h = BOX; r = N.frame(ref or N.frames('mouths')[0]); q0 = points('mouths')[0]; A = [N.frame(p) for p in N.frames(k)]; P = points(k)[:len(A)]; I = np.r_[48:108, 112:138, 186:197, 199:203]; wt = np.r_[np.ones(60), np.full(26, .6), np.ones(15)]; c = np.array([X + w / 2, Y + h / 2])
     B = np.c_[q0[I] - c, np.ones(len(I))] * wt[:, None]; M = np.stack([np.linalg.lstsq(B, (p[I] - c) * wt[:, None], rcond=None)[0].T.reshape(-1) for p in P]); g = np.exp(-.5 * (np.arange(-4, 5) / 1.1) ** 2); g /= g.sum(); M = np.stack([np.convolve(np.pad(v, 4, 'edge'), g, 'valid') for v in M.T], 1)
     cell = r[Y:Y + h, X:X + w, :3]; one = np.ones_like(cell) * 255; G, E = [], []; U = [np.repeat(((slope(*z) - 1) * 100 + 128).clip(0, 255), 3, 2) for z in ((1, 0), (0, 1))]
     for a, m, p in zip(A, M, P):
         z = np.zeros_like(a); b = lambda i: cv2.GaussianBlur(i, (0, 0), 6); v = lay(z, one, m)[..., :1] / 255; s_ = lay(z, cell, m)[..., :3]; f = a[..., :3].astype(np.float32) * v; u = [(lay(z, q, m)[..., :1] / np.maximum(v, .01) - 128) / 100 for q in U]; at = v[..., 0] > .3
-        S_, F_ = b(s_).mean(-1), b(f).mean(-1); D = np.stack([S_[at], (S_ * u[0][..., 0])[at], (S_ * u[1][..., 0])[at]], 1); q = np.linalg.solve(D.T @ D + np.diag([0, 1, 1]) * (S_[at] ** 2).sum() * .02, D.T @ F_[at]); gx, gy = np.clip(q[1:] / max(q[0], .1), -.45, .45)
+        S_, F_ = b(s_).mean(-1), b(f).mean(-1); D = np.stack([S_[at], (S_ * u[0][..., 0])[at], (S_ * u[1][..., 0])[at]], 1); q = np.linalg.lstsq(D.T @ D + np.diag([0, 1, 1]) * (S_[at] ** 2).sum() * .02, D.T @ F_[at], rcond=None)[0]; gx, gy = np.clip(q[1:] / max(q[0], .1), -.45, .45)
         s_ = s_ * (1 + gx * u[0] + gy * u[1]); ga = f.sum((0, 1)) / (s_.sum((0, 1)) + 1); ga = ga.mean() + .4 * (ga - ga.mean()); G.append([*ga, gx, gy]); e = np.abs(b(f) - b(s_ * ga)).mean(-1); E.append(float((e * v[..., 0]).sum() / (f.mean(-1).sum() + 1)))
     return k, M, np.array(G), np.array(E)
 
