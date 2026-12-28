@@ -55,6 +55,23 @@ self.NXST = (() => {
     S.tap && say("wait");
     again([200, 1500, 4000][n]);
   }
+  // the server took this browser for a robot in the middle of the visit (403 + x-vercel-mitigated): sounds, voices and numbers stop coming, without a word. Only the page itself can
+  // answer that question: it goes there, at most once every ten minutes, and never while something is being typed
+  function refused() {
+    const t = +get(KEY + "c") || 0, a = document.activeElement;
+    if (S.busy || Date.now() - t < 6e5 || (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value)) return;
+    S.busy = 1;
+    put(KEY + "c", Date.now());
+    setTimeout(() => location.reload(), 400);
+  }
+  if (self.fetch) {
+    const f0 = self.fetch;
+    self.fetch = function (...a) {
+      const p = f0.apply(this, a);
+      p.then(r => { if (r && r.status === 403 && r.headers && r.headers.get("x-vercel-mitigated")) S.ok && refused(); }, () => {});
+      return p;
+    };
+  }
   // the end of the page: every script has run
   function ready() {
     if (!self.nxMain) return fail();
@@ -1421,6 +1438,10 @@ html.nxmi-off #mandy { filter: brightness(0) !important; transition: filter .3s 
 @media (max-width: 860px) and (max-height: 480px) { #nxmf .nxmf-m.near { transform: scale(.76); transform-origin: 100% 100%; } }
 /* names that would lie on others (nxMfNames): the short one, or none until the bubble is touched */
 .nxmf-board .nd.nm1 .l1, .nxmf-board .nd.nm0 :is(.l1, .l2) { display: none; } .nxmf-board .nd:is(.nm0, .nm1):is(.sel, .now) :is(.l1, .l2) { display: inline; }
+/* her voice was turned off in some visit: it says so, in words, where it is turned on again (28/12/2026) */
+#nxmf .nxdv-mvo.off { color: #8f1d16; border-color: #8f1d16; }
+#nxmf .nxdv-mvo.off::after { content: attr(aria-label); position: absolute; right: calc(100% + 7px); top: 50%; transform: translateY(-50%); white-space: nowrap; font: 600 11px/1 var(--f2, sans-serif); letter-spacing: .02em; color: #8f1d16; }
+#nxmf .nxdv-mbub:has(.nxdv-mvo.off) small { visibility: hidden; }
 /* CARTEIRA DO DEV (21/12/2026): the dev wallet bubble map, on top of the page (below the custom cursor, layer 9500) */
 .nxdv-entry { display: grid; gap: 5px; margin: 10px 0 6px; }
 .nxdv-cta { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 11px; border: 1px solid rgba(255, 214, 166, .55);
@@ -13489,13 +13510,13 @@ function nxDvMSay(item, done) {
     cancelAnimationFrame(NXDVM.raf);
     NXDVM.raf = requestAnimationFrame(loop);
   };
-  const get = () => {
+  const get = again => {
     const b = NXDVM.buf.get(url);
     if (b) return void play(b);
     fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
       .then(ab => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)))
       .then(buf => { NXDVM.buf.size > 24 && NXDVM.buf.delete(NXDVM.buf.keys().next().value); NXDVM.buf.set(url, buf); play(buf); })
-      .catch(silent);
+      .catch(() => { if (again) return silent(); sp.to = setTimeout(() => NXDVM.sp === sp && get(1), 900); });      // it did not come: once more, and only then the words alone
   };
   if (ctx.state !== "running") {           // the iPhone pauses the site audio: wake it up before speaking
     let tries = 0;

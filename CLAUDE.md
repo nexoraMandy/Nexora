@@ -2057,6 +2057,8 @@ O dono, no Safari do telefone: "quando eu abro ele, tá bugado. A página não a
   telefone; depois, TOQUE PARA TENTAR DE NOVO. Sem internet, espera ela voltar.
 - **O desafio da Vercel (visto em 28/12/2026, 11 h UTC):** o site no ar respondeu `403` com `x-vercel-mitigated: challenge` no `app.<hash>.js` e em sons, para um navegador de teste numa nuvem. Se isso acontecer com uma pessoa, a página fica preta e muda. Agora, com 403, a página recarrega inteira, que é onde o navegador consegue
   responder ao desafio. O nível da proteção fica no painel da Vercel (Firewall), que daqui não dá para ver.
+- **Mandy muda (28/12/2026, o dono: "a Mandy não tá conversando, ela tá muda"):** voz recusada ou que não chegou caía no silêncio sem dizer nada. Agora é pedida de novo; se foi o desafio da Vercel, a página recarrega uma vez (no máximo a cada 10 min, nunca enquanto a pessoa digita). Voz desligada numa visita antiga (`nx_dvv`) aparece escrita no balão dela:
+  LIGAR A VOZ DA MANDY.
 - **Regra:** nada que dependa de um toque pode supor que o código já chegou. `self.nxMain` = o START já responde.
 - Testes: `risk-intelligence/start-sure.test.cjs`; `NXST.dbg()`. Não visto num iPhone de verdade.
 

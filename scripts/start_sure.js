@@ -54,6 +54,23 @@ self.NXST = (() => {
     S.tap && say("wait");
     again([200, 1500, 4000][n]);
   }
+  // the server took this browser for a robot in the middle of the visit (403 + x-vercel-mitigated): sounds, voices and numbers stop coming, without a word. Only the page itself can
+  // answer that question: it goes there, at most once every ten minutes, and never while something is being typed
+  function refused() {
+    const t = +get(KEY + "c") || 0, a = document.activeElement;
+    if (S.busy || Date.now() - t < 6e5 || (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value)) return;
+    S.busy = 1;
+    put(KEY + "c", Date.now());
+    setTimeout(() => location.reload(), 400);
+  }
+  if (self.fetch) {
+    const f0 = self.fetch;
+    self.fetch = function (...a) {
+      const p = f0.apply(this, a);
+      p.then(r => { if (r && r.status === 403 && r.headers && r.headers.get("x-vercel-mitigated")) S.ok && refused(); }, () => {});
+      return p;
+    };
+  }
   // the end of the page: every script has run
   function ready() {
     if (!self.nxMain) return fail();

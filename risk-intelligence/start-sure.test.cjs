@@ -8,7 +8,7 @@ function page({ store = {}, net = true, status = 200 } = {}) {
   const g = { console, AudioContext: AC, performance: { now: () => w.now || 900 }, setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, clearTimeout() {}, sessionStorage: bag, localStorage: { getItem: () => null },
     document: { documentElement: { classList: { contains: c => cls.has(c), toggle: (c, v) => (v ? cls.add(c) : cls.delete(c)) } }, querySelector: q => (q === '#cti' ? cti : label), getElementById: () => null },
     getComputedStyle: () => ({ display: 'block' }), location: { href: 'https://x/#a', reload() { w.reloads++; } }, addEventListener: (k, f) => { (on[k] ||= []).push(f); },
-    fetch: async (u, o) => { w.asked++; assert.equal(o.cache, 'reload'); if (!net) throw new Error('off'); return { ok: status === 200, status }; } };
+    fetch: async (u, o) => { w.asked++; assert.equal(o.cache, 'reload'); if (!net) throw new Error('off'); return { ok: status === 200, status, headers: { get: () => w.head || null } }; } };
   g.self = g; vm.createContext(g); vm.runInContext(JS, g);
   const run = async max => { for (let i = 0; i < 12; i++) { const t = timers.splice(0).filter(x => (x.ms <= max ? (x.f(), 0) : 1)); timers.push(...t); await new Promise(r => setImmediate(r)); } };
   return Object.assign(w, { g, label, touch: k => (on[k || 'click'] || []).forEach(f => f({ type: k || 'click' })), run });
@@ -36,6 +36,12 @@ test('without a connection it does not reload into an error page: it waits', asy
 test('the server asks whether it is a robot: the page goes there to answer, it does not wait for ever', async () => {
   const p = page({ status: 403 }); p.g.NXST.fail(); await p.run(4000); assert.equal(p.reloads, 1);
   const q = page({ status: 500 }); q.g.NXST.fail(); await q.run(4000); assert.equal(q.reloads, 0);
+});
+test('refused in the middle of the visit: the page goes to answer once, not again and again', async () => {
+  const p = page({ status: 403 }); p.g.nxMain = 1; p.g.NXST.ready();
+  const hit = async h => { p.head = h; await p.g.fetch('/assets/vo/en/x.mp3', { cache: 'reload' }); await p.run(400); };
+  await hit(null); assert.equal(p.reloads, 0, 'a common refusal is not the checkpoint');
+  await hit('challenge'); await hit('challenge'); assert.equal(p.reloads, 1);
 });
 test('the page and the deploy use it', () => {
   const h = read('index.html');

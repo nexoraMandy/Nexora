@@ -822,13 +822,13 @@ function nxDvMSay(item, done) {
     cancelAnimationFrame(NXDVM.raf);
     NXDVM.raf = requestAnimationFrame(loop);
   };
-  const get = () => {
+  const get = again => {
     const b = NXDVM.buf.get(url);
     if (b) return void play(b);
     fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
       .then(ab => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)))
       .then(buf => { NXDVM.buf.size > 24 && NXDVM.buf.delete(NXDVM.buf.keys().next().value); NXDVM.buf.set(url, buf); play(buf); })
-      .catch(silent);
+      .catch(() => { if (again) return silent(); sp.to = setTimeout(() => NXDVM.sp === sp && get(1), 900); });      // it did not come: once more, and only then the words alone
   };
   if (ctx.state !== "running") {           // the iPhone pauses the site audio: wake it up before speaking
     let tries = 0;
