@@ -139,7 +139,7 @@
     DEV_REMOVED_LIQUIDITY: ["o dev tirou a liquidez do pool", "the dev took the liquidity out of the pool"],
     WALLET_FARM: ["uma mão só abastece as carteiras que negociam ele", "one hand feeds the wallets that trade it"],
     DEV_HOLDS_SUPPLY: ["quem lançou segura supply demais", "who launched it holds too much of the supply"], GROUP_HOLDS_SUPPLY: ["um grupo de carteiras segura supply demais", "one group of wallets holds too much of the supply"],
-    SNIPER_HOLDS_SUPPLY: ["um sniper do lançamento segura supply demais", "a launch sniper holds too much of the supply"],
+    SNIPER_HOLDS_SUPPLY: ["um sniper do lançamento segura supply demais", "a launch sniper holds too much of the supply"], ONE_PAYER_HOLDS_SUPPLY: ["uma carteira só bancou a maior parte dos maiores donos", "one wallet paid for most of its largest holders"],
     LINKED_TO_RUG: ["ligado a quem já esvaziou outro pool", "linked to a wallet that emptied another pool"],
     POOL_MONEY_LOW: ["quase não há dinheiro de verdade no pool", "almost no real money in the pool"],
     POOL_UNREAD: ["a leitura do pool não terminou", "the pool could not be read"],
@@ -819,6 +819,7 @@
       box = o.firstChild; box._h = html; box._sel = NXSC.sel;
       body = box.querySelector(".nxsc-body");
       stage(o);                                        // before the scroll goes back: the big screen has its height
+      if (self.nxRjReport) nxRjReport.go(o);            // the wallets behind a refused token (rejected_map.js)
       if (same && body) body.scrollTop = top;
       if (key) { var f2 = o.querySelector('[data-a="' + key + '"]'); if (f2) f2.focus({ preventScroll: true }); }
       return;
@@ -915,6 +916,7 @@
     DEV_HOLDS_SUPPLY: ["A carteira que lançou, com as ligadas a ela, segura uma parte grande demais do supply. Não vendeu, mas se vender leva o dinheiro de todo mundo.", "The wallet that launched it, with the ones tied to it, holds too large a part of the supply. It has not sold, but if it does it takes everybody's money."],
     GROUP_HOLDS_SUPPLY: ["Um grupo de carteiras que anda junto segura uma parte grande demais do supply. Se venderem juntas, o preço desaba.", "A group of wallets that move together holds too large a part of the supply. If they sell together, the price collapses."],
     SNIPER_HOLDS_SUPPLY: ["Uma carteira que comprou no primeiro minuto ainda segura uma parte grande demais do supply.", "A wallet that bought in the first minute still holds too large a part of the supply."],
+    ONE_PAYER_HOLDS_SUPPLY: ["A maior parte dos maiores donos recebeu o primeiro dinheiro da mesma carteira. Parecem muitos donos, mas a decisão de vender pode ser de um só.", "Most of the largest holders got their first money from the same wallet. It looks like many holders, but the decision to sell may be of one."],
     LINKED_TO_RUG: ["Uma carteira ligada ao dev abriu o pool de outro token e tirou o dinheiro dele.", "A wallet linked to the dev opened another token's pool and took its money out."],
     POOL_MONEY_LOW: ["Quase não há dinheiro de verdade no pool: a liquidez que aparece é o próprio token, e quem vender não recebe.", "There is almost no real money in the pool: the liquidity shown is the token itself, and sellers would not get paid."],
     PRICE_COLLAPSE: ["O preço despencou nas últimas horas.", "The price collapsed in the last hours."],
@@ -1005,7 +1007,7 @@
     var out = '<div class="nxsc-body">' + back + top + '<div class="nxsc-big ' + v[0] + '">' + esc(v[1]) + "<small>" + ago(j.doneAt) + "</small></div>";
     if (r.unchecked) out += '<p class="nxsc-note">' + T("Nada contra o token foi achado: uma das fontes não respondeu. Sem essa checagem ele não passa no filtro. Você pode mandar de novo para a fila.", "Nothing was found against the token: one of the sources did not answer. Without that check it does not pass the filter. You can send it to the queue again.") + "</p>";
     if (j.kind === "token" && nxNet(j.chain).own && r.passed) out += '<p class="nxsc-note">' + T("Passou em todas as checagens. Agora o robô da " + nxNet(j.chain).s + " faz a análise completa dele; se confirmar, o token entra no TOP TOKENS em alguns minutos.", "It passed every check. Now the " + nxNet(j.chain).s + " robot runs its own full analysis; if that confirms it, the token joins TOP TOKENS in a few minutes.") + "</p>";
-    if (j.kind === "token") out += whyBox(r) + (r.phase2 ? phase2Box(j, r) : mapBtn(j, r));
+    if (j.kind === "token") out += whyBox(r) + (self.nxRjReport ? nxRjReport.html(j.address) : "") + (r.phase2 ? phase2Box(j, r) : mapBtn(j, r));
     if (j.live && j.live.ph) {
       out += '<details class="nxsc-how"><summary>' + T("COMO FOI A ANÁLISE", "HOW THE ANALYSIS WENT") + (j.startedAt && j.doneAt ? " · " + clock(j.doneAt - j.startedAt) : "") + "</summary>" + feed(j) + timeline(j) + "</details>";
     }
@@ -1019,6 +1021,7 @@
         checks("Dev", c.dev, T("o dev nunca vendeu", "the dev never sold")) +
         (dp ? checks(T("Carteiras laterais do dev", "Dev side wallets"), c.deep, T((dp.linked || 0) + " carteiras ligadas ao dev, nenhuma vendeu", (dp.linked || 0) + " wallets linked to the dev, none sold"))
           : '<li class="skip"><b>– ' + T("Carteiras laterais do dev", "Dev side wallets") + "</b><span>" + (SKIP[c.deepSkipped] ? T(SKIP[c.deepSkipped][0], SKIP[c.deepSkipped][1]) : r.unchecked ? T("não checadas: faltou uma checagem antes", "not checked: an earlier check is missing") : T("não checadas: o token já falhou antes", "not checked: the token failed earlier")) + "</span></li>") +
+        (r.hands && r.hands.lv === "alert" && self.nxV3HandText ? '<li class="no"><b>! ' + T("Alerta: quem segura", "Alert: who holds it") + "</b><span>" + esc(r.hands.it.map(self.nxV3HandText).join("; ")) + "</span></li>" : "") +
         "</ul>";
       out += '<div class="nxsc-grid">' + stat("FDV", usd(m.fdv)) + stat(T("Liquidez", "Liquidity"), usd(m.liquidity)) + (m.realUsd != null ? stat(T("Dinheiro real no pool", "Real money in the pool"), usd(m.realUsd)) : "") + stat(T("Volume 24h", "24h volume"), m.volumeLevel === 0 ? T("SEM VOLUME", "NO VOLUME") : usd(m.volume24h)) +
         (m.buys24h != null ? stat(T("Compras / vendas 24h", "Buys / sells 24h"), num(m.buys24h) + " / " + num(m.sells24h)) : stat(T("Compras / vendas 1h", "Buys / sells 1h"), num(m.buys1h) + " / " + num(m.sells1h))) + stat(T("Queda desde o topo", "Below the high"), m.drawdownPct != null ? num(m.drawdownPct, 1) + "%" : "—") +

@@ -354,6 +354,8 @@ if v3_meta and features.on('mapa_canvas') and not features.on('identidade_wallet
 if v3_meta and features.on('radar_novo'): s=radar_new.apply(s)  # a lista de tokens: três cartões e linhas (26/12/2026)
 if v3_meta and features.on('grafico_preco'): s=price_chart.apply(s, features.on('grafico_periodos'))  # MAPA | PREÇO na ficha do token (26/12/2026)
 if v3_meta and features.on('grafico_preco') and features.on('tese_token'): s=token_thesis.apply(s)  # TESE, DEV, CALLS e RED FLAG do token aberto (26/12/2026)
+import rejected_map
+if v3_meta and features.on('rejeitados_mapa') and not features.on('identidade_wallets'): s=rejected_map.apply(s)  # os rejeitados no mapa, com os motivos (28/12/2026)
 if v3_meta and features.on('atividade_resumida'): s=feed_short.apply(s)  # uma linha por carteira e token (26/12/2026)
 import intro_beta
 if features.on('intro_beta'): s=intro_beta.apply(s)  # tela inicial: só o nome NEXORA e um START pequeno (16 e 26/12/2026)
