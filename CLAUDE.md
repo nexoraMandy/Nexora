@@ -2636,7 +2636,7 @@ Pedido do dono: "um videozinho curto de 10 segundos com a identidade do Ink, bem
 O `README.md` de lá diz como refazer. Os oito são os principais da rede por valor de mercado, não tokens aprovados pela NEXORA: o vídeo diz isso.
 
 ### Vídeo "Scan it. Share it." (28/12/2026)
-Pedido do dono: "um vídeo escaneando algum token da rede nova que foi adicionado, mostrando o cartão também… mostra o token e mostra o cartão para ser compartilhado". `out/ink-card-video/NEXORA-Scan-It-Share-It.mp4` (24 s, inglês, sem voz): um celular em 3D com o site de verdade, o CA do $SUMI colado, o scan real dele (54 s,
+Pedido do dono: "um vídeo escaneando algum token da rede nova que foi adicionado, mostrando o cartão também… mostra o token e mostra o cartão para ser compartilhado". `out/ink-card-video/NEXORA-Scan-It-Share-It.mp4` (24 s, inglês, sem voz): um celular em 3D com o site de verdade, o CA do $DAWN colado, o scan real dele (43 s,
 acelerados), PASSED, SHARE, o card saindo da tela, virando (a tese) e indo para o post. O `README.md` de lá diz como refazer com outro token. O `site.js` de lá grava qualquer tela do celular quadro a quadro, com a hora do dia andando mais depressa que a imagem (`__vc.skew`).
 
 ### Vídeo "Got a CA?" (28/12/2026)

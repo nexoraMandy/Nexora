@@ -1,10 +1,10 @@
 // The real site on a phone, recorded frame by frame with a clock moved by hand (vclock.js), for the screen of the phone of the film.
 //   node site.js look SCENE 0,1,2.5      → prev/site_<SCENE>_<t>.jpg      node site.js rec SCENE      → site/<SCENE>/00000.jpg … (30 a second)
-// Scenes: scan = the terminal opens, the CA is pasted and the scan runs (a real one, data/run_SUMI.json: the hours run faster than the picture); token = the page of the token, SHARE, the card and its back.
+// Scenes: scan = the terminal opens, the CA is pasted and the scan runs (a real one, data/run_DAWN.json: the hours run faster than the picture); token = the page of the token, SHARE, the card and its back.
 // Needs the local copy of the site with the functions of api/ (PORT 8766).
 const {chromium, devices} = require('playwright'), fs = require('fs'), path = require('path'), D = __dirname, BASE = 'http://127.0.0.1:' + (process.env.PORT || 8766);
-const [mode, scene, arg] = process.argv.slice(2), FPS = 30, RUN = JSON.parse(fs.readFileSync(path.join(D, 'data/run_SUMI.json'))), CA = RUN.job.address, HOLDER = '0x' + '11'.repeat(20);
-const LEN = {scan: 10.4, token: 6.5}[scene], GO = 2.0, SEE = 2.9, SPAN = 5.8, SPEED = 1.7;      // the scan: sent at GO, its screen opens at SEE and its 54 s pass in SPAN seconds (the page itself moves SPEED times faster there)
+const [mode, scene, arg] = process.argv.slice(2), FPS = 30, RUN = JSON.parse(fs.readFileSync(path.join(D, 'data/run_DAWN.json'))), CA = RUN.job.address, HOLDER = '0x' + '11'.repeat(20);
+const LEN = {scan: 10.4, token: 6.5}[scene], GO = 2.0, SEE = 2.9, SPAN = 5.8, SPEED = 1.7;      // the scan: sent at GO, its screen opens at SEE and its 43 s pass in SPAN seconds (the page itself moves SPEED times faster there)
 const jobAt = date => { const t = date - RUN.t0; let j = null; for (const s of RUN.snaps) if (s.t <= t) j = s.job; return RUN.job.doneAt <= date ? RUN.job : j || RUN.snaps[0].job; };
 (async () => {
   const b = await chromium.launch(), c = await b.newContext({...devices['iPhone 13'], viewport: {width: 390, height: 844}, deviceScaleFactor: 2.5, locale: 'en-US'}), p = await c.newPage(); let date = 0, sent = false, busy = 0;

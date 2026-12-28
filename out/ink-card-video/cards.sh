@@ -1,13 +1,13 @@
 #!/bin/bash
-# the cards of the film, from the site (or another address: ./cards.sh http://127.0.0.1:8766): the front, the back and the picture of the link of $SUMI, its numbers, and the fronts of the others
-B=${1:-https://nexorapons.app}; cd "$(dirname "$0")"; T=0x5541b3dc5fadee471c9726b967b2e2e0bf8f9888; G() { curl -s -m 50 -A nexora-research/0.1 -o "$2" "$B/api/card?k=t&a=$1&s=$3"; }
+# the cards of the film, from the site (or another address: ./cards.sh http://127.0.0.1:8766): the front, the back and the picture of the link of $DAWN, its numbers, and the fronts of the others
+B=${1:-https://nexorapons.app}; cd "$(dirname "$0")"; T=0xca37c9314bf9e57bd19027987fb7509748b18ec8; G() { curl -s -m 50 -A nexora-research/0.1 -o "$2" "$B/api/card?k=t&a=$1&s=$3"; }
 G $T img/front.png front & G $T img/back.png back & G $T img/link.png "" & G $T data/info.json info &
 while read s a; do G $a img/ring_$s.png front & done <<R
-SUMI $T
+DAWN $T
 QYRON 0x480400115cd265dea4f2e692537dcc3dc6378c27
 STAFFA 0xa27fcf47e2fbf82c342f10ce57de7dee3c6bcccc
-MNTA 0x50335be6872b49dbeb9440f6b360a80d88c1957d
-DAWN 0xca37c9314bf9e57bd19027987fb7509748b18ec8
+SIPHON 0xecfef29306bfc7b8d4ce714a289a54f251e06338
+PAWN 0xf5a34b640d5ec57b96bf947fd638899a1256e798
 FILLS 0xa91f07645310e42c3dd6dcef4b434a2fe6db1418
 UNSEE 0x9b25ba0d6f1bf59e4b42c8a3253a074501cd1d88
 PRISM 0x5fd0489393f1219c36d24df9452a1016b03919ed

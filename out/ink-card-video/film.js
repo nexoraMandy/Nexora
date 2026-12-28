@@ -1,5 +1,5 @@
 // "Scan it. Share it." (28/12/2026): 24 seconds, 120 BPM (a beat = 0.5 s). window.__frame(t) draws any instant from the time alone, so the pieces can be recorded apart.
-//   0.0 FOUND A TOKEN ON INK? · 1.0 a phone with the real site: the CA is pasted · 3.9 the real scan of $SUMI (54 s, sped up) · 10.0 PASSED · 11.5 the page of the token, SHARE
+//   0.0 FOUND A TOKEN ON INK? · 1.0 a phone with the real site: the CA is pasted · 3.9 the real scan of $DAWN (43 s, sped up) · 10.0 PASSED · 11.5 the page of the token, SHARE
 //   13.5 the card leaves the phone, turns over (thesis) and back · 18.5 the post with the card · 21.5 SCAN IT. SHARE IT.
 import * as T from '../nexora-cinco/w10-apple/vendor/three.module.js';
 import {FX} from './ink.glsl.js';
@@ -58,7 +58,7 @@ window.__frame = async t => {
     main.position.set(mix(-4.6, 3.9, o), mix(1.3, .06, o) + .05 * Math.sin(t * 1.9) - go * 2, mix(1.36, 0, o) + 1.6 * hop + 2.2 * Math.sin(Math.PI * cl((t - 13.2) / .7))); main.rotation.set(.05 * Math.sin(t * 1.4), mix(.1, -.16, o) + .06 * Math.sin(t * 1.2) + Math.PI * (f1 + f2) + (1 - o) * .0, .03 * Math.sin(t) * o); main.scale.setScalar(mix(.54, 1.16, o) * (1 - .75 * go));
     const s = x => -0.2 + 1.6 * cl(x); g1.material.uniforms.k.value = t < FLIP2 ? s((t - 13.6) / 1.1) : s((t - FLIP2 - .45) / 1); g2.material.uniforms.k.value = s((t - FLIP - .45) / 1); main.traverse(m => { if (m.material) { m.material.transparent = true; m.material.opacity = 1 - go; } }); }
   // the end: the cards of the other tokens go around
-  ring.forEach((g, i) => { g.visible = t >= END - .1; if (!g.visible) return; const k = t - END, o = back((k - .05 * (i % 4)) / .75), side = i < 4 ? -1 : 1, row = i % 4; g.position.set(side * (row % 2 ? 9.1 : 6.75) * o, ((row - 1.5) * 2.75 + side * (.55 - k * .32)) * mix(.2, 1, o) + .08 * Math.sin(t * 2 + i), -2.4 + (row % 2) * .9); g.rotation.set(.1 * Math.sin(t + i), .34 * Math.sin(t * 1.1 + i * 1.7) + (1 - expo(k / .9)) * 6, .12 * Math.sin(t * .9 + i)); });
+  ring.forEach((g, i) => { g.visible = t >= END - .1; if (!g.visible) return; const k = t - END, o = back((k - .05 * (i % 4)) / .75), side = i < 4 ? -1 : 1, row = i % 4; g.position.set(side * (row % 2 ? 9.1 : 6.75) * o, ((row - 1.5) * 2.6 + .5 + side * (.4 - k * .26)) * mix(.2, 1, o) + .08 * Math.sin(t * 2 + i), -2.4 + (row % 2) * .9); g.rotation.set(.1 * Math.sin(t + i), .34 * Math.sin(t * 1.1 + i * 1.7) + (1 - expo(k / .9)) * 6, .12 * Math.sin(t * .9 + i)); });
   R.render(S, cam);
   // words
   put('q1', cl(t * 10 + .75) * (1 - sm(.85, 1.05, t)), -50 * sm(.8, 1.05, t), 1.12 - .12 * expo(t / .45), 6 * (1 - cl(t * 9 + .4))); put('q2', cl(t * 10 + .75) * (1 - sm(.88, 1.08, t)), -50 * sm(.83, 1.08, t), 1.18 - .18 * expo(t / .5), 6 * (1 - cl(t * 9 + .4)));

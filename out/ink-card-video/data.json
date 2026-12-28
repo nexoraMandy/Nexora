@@ -1,9 +1,9 @@
 {
- "ca": "0x5541b3dc5fadee471c9726b967b2e2e0bf8f9888",
+ "ca": "0xca37c9314bf9e57bd19027987fb7509748b18ec8",
  "rows": [
   [
    5.0,
-   "$73.3K",
+   "$59.8K",
    "LIQUIDITY IN THE POOL"
   ],
   [
@@ -13,7 +13,7 @@
   ],
   [
    7.0,
-   "98 REAL SELLERS",
+   "68 REAL SELLERS",
    "IN 24 HOURS"
   ],
   [
@@ -23,20 +23,20 @@
   ],
   [
    9.5,
-   "2 SIDE WALLETS",
-   "LINKED TO THE DEV, NONE SOLD"
+   "NO WALLET FUNDED",
+   "BY THE DEV AROUND THE LAUNCH"
   ]
  ],
- "front": "FOUND BY NEXORA AT  $292K\n28 Dec \u00b7 04:53 UTC\nLAST 24 HOURS  +257%\nVALUE NOW  $290K\nDEV  NEVER SOLD",
+ "front": "FOUND BY NEXORA AT  $181K\n28 Dec \u00b7 04:39 UTC\nLAST 24 HOURS  +3,104%\nVALUE NOW  $183K\nDEV  NEVER SOLD",
  "back": "WHAT IT IS\nTHE BET\nWHAT IS MISSING\nWHAT NEXORA CHECKED\nAND THE RED FLAG",
- "post": "$SUMI  \u00b7  Found by NEXORA at $292K\nNow: $290K\nPart of every trade on the launchpad buys $SUMI and burns it.\nCA 0x5541b3dc5fadee471c9726b967b2e2e0bf8f9888",
- "foot": "A REAL SCAN OF 54 SECONDS, SPED UP  \u00b7  28 DEC 2026  \u00b7  THE SCAN OPENS WITH 250,000 $NEXORA  \u00b7  NOT A RECOMMENDATION",
+ "post": "$DAWN  \u00b7  Found by NEXORA at $181K\nNow: $183K\nA fantasy world you play in the browser, without downloading anything.\nCA 0xca37c9314bf9e57bd19027987fb7509748b18ec8",
+ "foot": "A REAL SCAN OF 43 SECONDS, SPED UP  \u00b7  28 DEC 2026  \u00b7  THE SCAN OPENS WITH 250,000 $NEXORA  \u00b7  NOT A RECOMMENDATION",
  "ring": [
-  "SUMI",
-  "QYRON",
-  "MNTA",
-  "STAFFA",
   "DAWN",
+  "QYRON",
+  "SIPHON",
+  "STAFFA",
+  "PAWN",
   "PRISM",
   "FILLS",
   "UNSEE"
