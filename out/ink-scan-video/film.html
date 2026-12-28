@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Got a CA?</title><style>
+@font-face{font-family:BC;font-weight:300;src:url(../base-video/fonts/bc300.woff2)}@font-face{font-family:BC;font-weight:600;src:url(../base-video/fonts/bc600.woff2)}
+@font-face{font-family:BC;font-weight:700;src:url(../base-video/fonts/bc700.woff2)}@font-face{font-family:BC;font-weight:800;src:url(../base-video/fonts/bc800.woff2)}
+@font-face{font-family:PM;font-weight:400;src:url(../base-video/fonts/pm400.woff2)}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#05010f}canvas,.l{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.t{position:absolute;left:0;width:1920px;text-align:center;white-space:nowrap;opacity:0;color:#fff;transform-origin:50% 50%;will-change:transform}
+#sym{top:770px;font:800 160px/1 BC;letter-spacing:.01em;text-shadow:0 0 60px rgba(150,100,255,.75),0 6px 40px rgba(20,0,60,.7)}#val{top:932px;font:600 58px/1 BC;letter-spacing:.06em;color:#d9c8ff}
+#top{top:54px;font:400 32px/1 PM;letter-spacing:.42em;text-indent:.42em;color:#dccfff}#src{top:1036px;font:400 21px/1 PM;letter-spacing:.08em;color:rgba(220,207,255,.8)}
+#e1{top:240px;font:800 236px/1 BC;letter-spacing:.02em;text-shadow:0 0 90px rgba(150,100,255,.9),0 10px 60px rgba(20,0,60,.6)}#e2{top:532px;font:400 38px/1 PM;letter-spacing:.5em;text-indent:.5em;color:#e6dbff}
+#e3{top:598px;font:300 200px/1 BC;letter-spacing:.3em;text-indent:.3em;text-shadow:0 0 50px rgba(170,130,255,.75)}#bk{position:absolute;inset:0;background:#05010f;opacity:0}#fl{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#d9c4ff 0%,#8a4dff 26%,rgba(90,31,224,.55) 55%,rgba(20,4,60,0) 90%);mix-blend-mode:screen;opacity:0}
+
+#lab{top:290px;font:400 38px/1 PM;letter-spacing:.42em;text-indent:.42em;color:#e6dbff}
+#bar{position:absolute;left:50%;top:540px;height:168px;box-sizing:border-box;border:2.5px solid rgba(214,194,255,.9);border-radius:84px;background:linear-gradient(180deg,rgba(38,14,104,.93),rgba(14,4,46,.95));box-shadow:0 0 90px rgba(138,85,255,.75),0 30px 80px rgba(6,0,30,.7),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -20px 50px rgba(120,70,255,.35);opacity:0;overflow:hidden}
+#ca{position:absolute;left:64px;top:0;font:400 45px/163px PM;letter-spacing:.005em;color:#fff;white-space:pre}#ca .g{color:#a98bff}#ca .d{color:rgba(214,194,255,.62)}#ca i{display:inline-block;width:4px;height:58px;margin:0 0 -12px 6px;background:#fff;border-radius:2px}
+#go{position:absolute;right:22px;top:20px;width:123px;height:123px;border-radius:50%;background:linear-gradient(180deg,#fff,#cdb6ff);box-shadow:0 8px 30px rgba(120,60,255,.8)}#go svg{position:absolute;left:33px;top:33px}
+.key{position:absolute;top:764px;height:112px;box-sizing:border-box;border-radius:24px;border:2px solid rgba(214,194,255,.75);background:linear-gradient(180deg,rgba(92,48,214,.96),rgba(40,14,116,.96));font:600 46px/106px BC;letter-spacing:.06em;text-align:center;color:#fff;opacity:0}
+.tag{position:absolute;opacity:0;color:#fff;white-space:nowrap}.tag b{display:block;font:800 112px/1 BC;letter-spacing:.005em;text-shadow:0 0 50px rgba(150,100,255,.8),0 6px 30px rgba(20,0,60,.8)}.tag span{display:block;margin-top:10px;font:400 31px/1 PM;letter-spacing:.05em;color:#dccfff}.tag.lf{text-align:right}
+.tag svg{display:inline-block;width:34px;height:34px;margin:0 11px -6px 0}
+#big{top:770px;font:800 210px/1 BC;letter-spacing:.015em;text-shadow:0 0 80px rgba(150,100,255,.95),0 8px 50px rgba(20,0,60,.7)}#sub{top:975px;font:400 32px/1 PM;letter-spacing:.2em;text-indent:.2em;color:#e6dbff}
+.gain{position:absolute;opacity:0;width:200px;text-align:center;font:700 48px/1 BC;letter-spacing:.02em;color:#8dffc6;text-shadow:0 2px 14px rgba(10,0,40,.95),0 0 26px rgba(20,0,60,.9)}
+</style></head><body><canvas id="bg" width="1920" height="1080"></canvas><canvas id="c0" width="1920" height="1080"></canvas>
+<div class="l"><div class="t" id="top"></div><div class="t" id="e1">PASTE IT</div><div class="t" id="e2">TOKEN OR WALLET, ON</div><div class="t" id="e3">NEXORA</div></div>
+<canvas id="hud" width="1920" height="1080"></canvas><canvas id="c1" width="1920" height="1080"></canvas><canvas id="over" width="1920" height="1080"></canvas>
+<div class="l" id="ui"><div class="t" id="lab"></div><div id="bar"><div id="ca"></div><div id="go"><svg width="57" height="57" viewBox="0 0 24 24" fill="none" stroke="#3a12b0" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 5.5 19.5 12 13 18.5"/></svg></div></div>
+<div class="key" id="k1" style="left:792px;width:190px">CTRL</div><div class="key" id="k2" style="left:1002px;width:126px">V</div><div class="t" id="big"></div><div class="t" id="sub"></div><div class="t" id="src"></div></div><div id="fl"></div><div id="bk"></div>
+<script type="module" src="film.js"></script></body></html>

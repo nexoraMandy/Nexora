@@ -2639,6 +2639,10 @@ O `README.md` de lá diz como refazer. Os oito são os principais da rede por va
 Pedido do dono: "um vídeo escaneando algum token da rede nova que foi adicionado, mostrando o cartão também… mostra o token e mostra o cartão para ser compartilhado". `out/ink-card-video/NEXORA-Scan-It-Share-It.mp4` (24 s, inglês, sem voz): um celular em 3D com o site de verdade, o CA do $SUMI colado, o scan real dele (54 s,
 acelerados), PASSED, SHARE, o card saindo da tela, virando (a tese) e indo para o post. O `README.md` de lá diz como refazer com outro token. O `site.js` de lá grava qualquer tela do celular quadro a quadro, com a hora do dia andando mais depressa que a imagem (`__vc.skew`).
 
+### Vídeo "Got a CA?" (28/12/2026)
+Pedido do dono: "um vídeo bem rápido também, igual esse, mesma identidade, só que de um CA sendo colado e sendo analisado. Tanto carteira quanto token". `out/ink-scan-video/NEXORA-Got-a-CA.mp4` (12,5 s, inglês, sem voz): o CA do $MNTA é colado, seis checagens, PASSED; o endereço de uma carteira
+é colado, os tokens dela, quatro números e a NEXORA SCORE. Números lidos de verdade em 28/12; o token e a carteira do vídeo já estão no site. O `README.md` de lá diz como refazer.
+
 ### ACHADO AQUI: quando e com quanto o site achou cada token, e o PRIMEIRO LUGAR dado à mão (28/12/2026; no `main` desde 28/12, a pedido do dono)
 O dono, do $QYRON: "ele não aparece enquanto ele foi achado"; "marcar ali no 5.4 mil, às 16h46, falando que ele foi encontrado… onde você traça a linha, no padrão"; e "já coloca ele no top 1 que ele é bom".
 - **Causa:** o robô só gravava a entrada (`in`, `ip`) de quem passava pelos dez primeiros. Agora vale a primeira vez que o token aparece na lista, nos dez ou fora deles.
