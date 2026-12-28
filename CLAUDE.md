@@ -2637,7 +2637,7 @@ O `README.md` de lá diz como refazer. Os oito são os principais da rede por va
 
 ### Vídeo "Got a CA?" (28/12/2026)
 Pedido do dono: "um vídeo bem rápido também, igual esse, mesma identidade, só que de um CA sendo colado e sendo analisado. Tanto carteira quanto token". `out/ink-scan-video/NEXORA-Got-a-CA.mp4` (12,5 s, inglês, sem voz): o CA do $MNTA é colado, seis checagens, PASSED; o endereço de uma carteira
-é colado, os tokens dela, quatro números e a NEXORA SCORE. Números lidos de verdade em 28/12. Mostra a Ink dentro da NEXORA: **postar só depois de a Ink estar no site oficial.** O `README.md` de lá diz como refazer.
+é colado, os tokens dela, quatro números e a NEXORA SCORE. Números lidos de verdade em 28/12. A Ink já está no site; a carteira do vídeo só aparece no mapa depois de AS CARTEIRAS DA INK ser publicada: **postar depois disso.** O `README.md` de lá diz como refazer.
 
 ### ACHADO AQUI: quando e com quanto o site achou cada token, e o PRIMEIRO LUGAR dado à mão (28/12/2026; no `main` desde 28/12, a pedido do dono)
 O dono, do $QYRON: "ele não aparece enquanto ele foi achado"; "marcar ali no 5.4 mil, às 16h46, falando que ele foi encontrado… onde você traça a linha, no padrão"; e "já coloca ele no top 1 que ele é bom".
