@@ -1,4 +1,87 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><script id="nx-start">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><script id="nx-box">
+/* CAIXA-PRETA (28/12/2026). Só existe com ?diag=2 no endereço (e &mudo=1 abre o site sem som nenhum).
+   O dono, no iPhone: a página congela, e daqui não dá para ver onde. Um painel que mede não serve: congelada, a página não escreve mais nada. Aqui cada coisa que a página começa a
+   fazer é anotada ANTES, na memória do navegador; ao abrir de novo, o que ficou anotado por último diz onde ela parou. Nada é enviado para lugar nenhum. */
+(() => {
+  if (!/[?&]diag=2\b/.test(location.search)) return;
+  const K = "nxbb", T0 = performance.now(), R = [], N = {}, now = () => Math.round(performance.now() - T0), short = f => { const n = f && f.name; return (n && n.length > 2 ? n : String(f && f.handleEvent || f).replace(/\s+/g, " ").slice(0, 46)); };
+  let was = null, dead = 0, ctx = null, px = 0;
+  try { was = JSON.parse(localStorage.getItem(K)); } catch (e) {}
+  const save = x => { try { localStorage.setItem(K, JSON.stringify({ t: now(), at: Date.now(), n: N, l: R, bye: x || 0, a: ctx && ctx.state, px })); } catch (e) {} };
+  const mark = s => { if (dead) return; R.push(now() + " " + s); R.length > 14 && R.shift(); save(); };
+  const count = k => { N[k] = (N[k] || 0) + 1; };
+  const run = (k, f) => typeof f !== "function" && !(f && f.handleEvent) ? f : function (...a) { mark("> " + k + " " + short(f)); try { return (f.handleEvent || f).apply(f.handleEvent ? f : this, a); } finally { mark("< " + k); } };
+  const st = self.setTimeout, si = self.setInterval, ra = self.requestAnimationFrame;
+  self.setTimeout = (f, ms, ...a) => st(run("tempo", f), ms, ...a);
+  self.setInterval = (f, ms, ...a) => si(run("relógio", f), ms, ...a);
+  const ch = new MessageChannel(); let wait = 0; ch.port1.onmessage = () => { wait = 0; mark("pintou"); };
+  self.requestAnimationFrame = f => ra(function (t) { mark("> quadro " + short(f)); try { return f.call(this, t); } finally { mark("< quadro"); if (!wait) { wait = 1; ch.port2.postMessage(0); } } });
+  const E = EventTarget.prototype, ad = E.addEventListener, rm = E.removeEventListener, W = new WeakMap();
+  E.addEventListener = function (k, f, o) { if (!f) return ad.call(this, k, f, o); let m = W.get(f); m || W.set(f, m = {}); return ad.call(this, k, m[k] || (m[k] = run("aviso " + k, f)), o); };
+  E.removeEventListener = function (k, f, o) { const m = f && W.get(f); return rm.call(this, k, m && m[k] || f, o); };
+  for (const k of ["ResizeObserver", "IntersectionObserver", "MutationObserver"]) { const O = self[k]; if (O) self[k] = class extends O { constructor(f, o) { super(run(k.slice(0, 6), f), o); } }; }
+  const call = (o, k, n) => { const f = o && o[k]; if (typeof f !== "function") return; o[k] = function (...a) { count(n || k); mark("> " + (n || k)); try { return f.apply(this, a); } finally { mark("< " + (n || k)); } }; };
+  const make = (k, seen) => { const O = self[k]; if (!O) return; self[k] = class extends O { constructor(...a) { mark("> novo " + k); super(...a); count(k); mark("< novo " + k); seen && seen(this); } }; };
+  if (/[?&]mudo=1/.test(location.search)) self.AudioContext = self.webkitAudioContext = self.OfflineAudioContext = undefined;
+  else {
+    const B = self.BaseAudioContext && BaseAudioContext.prototype, A = self.AudioContext && AudioContext.prototype;
+    A && (call(A, "resume"), call(A, "suspend"), call(B, "createConvolver"));
+    self.OfflineAudioContext && call(OfflineAudioContext.prototype, "startRendering");
+    const d = self.ConvolverNode && Object.getOwnPropertyDescriptor(ConvolverNode.prototype, "buffer");
+    d && d.set && Object.defineProperty(ConvolverNode.prototype, "buffer", { ...d, set(v) { mark("> eco"); d.set.call(this, v); mark("< eco"); } });
+    make("AudioContext", c => { ctx = c; }); make("OfflineAudioContext");
+    const s = navigator.audioSession, q = s && Object.getOwnPropertyDescriptor(Object.getPrototypeOf(s), "type");
+    q && q.set && Object.defineProperty(s, "type", { get: () => q.get.call(s), set(v) { mark("> sessão " + v); q.set.call(s, v); mark("< sessão"); } });
+  }
+  const M = self.HTMLMediaElement && HTMLMediaElement.prototype; call(M, "play"); call(M, "load");
+  call(self.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype, "getImageData"); call(HTMLCanvasElement.prototype, "getContext"); call(HTMLCanvasElement.prototype, "toDataURL");
+  call(self, "scrollTo"); call(self, "fetch"); call(history, "replaceState"); call(history, "pushState"); call(self.speechSynthesis && Object.getPrototypeOf(speechSynthesis), "speak", "fala");
+  ad.call(self, "error", e => { mark("ERRO " + String(e.message || (e.target && (e.target.src || e.target.href)) || "").slice(0, 80)); }, true);
+  ad.call(self, "pagehide", () => { mark("saiu"); save(1); dead = 1; });
+  // the report of the visit before this one
+  const show = () => {
+    const b = document.createElement("div"), v = (document.querySelector('meta[name="nx-v"]') || {}).content || "-", ios = (navigator.userAgent.match(/OS (\d+[_\d]*)/) || [])[1] || "?";
+    b.id = "nxbb"; b.setAttribute("data-noi18n", "");
+    b.style.cssText = "position:fixed;left:6px;right:6px;top:64px;z-index:2147483000;background:#fff;color:#111;font:11px/1.35 monospace;padding:8px;border-radius:8px;white-space:pre-wrap;word-break:break-word;max-height:62vh;overflow:auto;cursor:auto";
+    b.textContent = "CAIXA-PRETA " + v + " iOS " + ios + " " + innerWidth + "x" + innerHeight + "\n" + (was ? (was.bye ? "a visita anterior fechou normal" : "A VISITA ANTERIOR PAROU AOS " + was.t + " ms") + " · som " + was.a + "\n" + was.l.join("\n") + "\n" + Object.entries(was.n).map(x => x.join(" ")).join(" · ")
+      : "gravando. Se travar, espere 5 segundos e recarregue a página: o motivo aparece aqui.") + "\n(toque aqui para fechar)";
+    ad.call(b, "click", () => b.remove());
+    document.body.append(b);
+  };
+  document.body ? show() : ad.call(document, "DOMContentLoaded", show);
+  si(() => { px = document.querySelectorAll("canvas").length; }, 2000);
+})();
+</script><script id="nx-sg">
+/* O som nunca congela a página (28/12/2026; o dono, no iPhone, com a tela gravada: a página abre, ele rola, e daí em diante nada é desenhado nem responde ao toque).
+   O defeito: quando o som parava, o aviso de "o som mudou" pedia para religar, e religar gera outro aviso. Num aparelho que não deixa o som ligar (uma chamada, uma conversa de voz,
+   outro app com o som), isso não acabava nunca, e cada pedido ainda segura a página no iPhone.
+   Aqui, num lugar só, para todos os pedidos do site: sem um toque da pessoa, cada tentativa espera mais que a anterior (0,5 s, 1, 2… até 60 s), e um pedido que segurou a página
+   para as tentativas por conta própria. Um toque pode pedir de novo, no máximo 3 vezes por segundo. */
+self.NXSG = (() => {
+  const A = self.AudioContext || self.webkitAudioContext, P = A && A.prototype, r0 = P && P.resume, now = () => performance.now();
+  const S = { n: 0, last: -1e9, rest: 0, hand: -1e9, up: 0, asked: 0, held: 0, slow: 0 };
+  if (!r0) return S;
+  for (const k of ["touchend", "click", "keydown"]) addEventListener(k, () => { S.hand = now(); }, { capture: true, passive: true });
+  P.resume = function () {
+    const c = this, t = now(), hand = t - S.hand < 700;
+    if (c.state === "running") { S.up || (S.up = t); return r0.call(c); }
+    if (S.up && t - S.up > 5e3) { S.n = 0; S.rest = 0; }                    // it played for a while: this is a new stop
+    S.up = 0;
+    if (t - S.last < 330 || (!hand && t < S.rest)) { S.held++; return Promise.resolve(); }
+    S.last = t; S.asked++;
+    let p;
+    try { p = r0.call(c); } finally {
+      const d = now() - t;
+      if (d > S.slow) S.slow = Math.round(d);
+      S.rest = now() + (d > 120 ? 6e4 : Math.min(6e4, 500 * 2 ** S.n));
+      S.n < 8 && S.n++;
+      if (d > 120) S.last = now() + 1500;                                    // even a touch waits a little after one that held the page
+    }
+    return p;
+  };
+  return S;
+})();
+</script><script id="nx-start">
 // The start never gets lost (28/12/2026, the owner, on Safari's phone: "a página não aparece, não aparece o som. Tem que reiniciar o site inteiro").
 // START is on the screen before the code of the site has arrived. Until now a touch in that moment was lost, the page that was to open by itself after 7 s
 // gave up when the code took longer, and a code that failed to arrive left a black screen with a START that did nothing.
@@ -18088,7 +18171,7 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
   var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var EV = ["pointerdown", "touchend", "keydown", "click"];
   var OPT = { capture: true, passive: true };
-  var S = { armed: false, hooked: null, hiddenAt: 0, wakes: 0, taps: 0, music: 0 };
+  var S = { armed: false, hooked: null, hiddenAt: 0, wakes: 0, taps: 0, music: 0, late: 0, tries: 0, good: 0 };
 
   function ctx() { try { return we.ctx || null; } catch (e) { return null; } }
   // the music comes back only where the site itself would have started it (sound on, music on, intro over, page visible)
@@ -18105,8 +18188,9 @@ document.getElementById("nxrtb")?.addEventListener("click",e=>{e.preventDefault(
     try {
       c.addEventListener("statechange", function () {
         if (document.hidden) return;
-        if (c.state === "running") { music(); return; }
-        if (c.state !== "closed") { arm(); wake(); }
+        if (c.state === "running") { clearTimeout(S.good); S.good = setTimeout(function () { running(c) && (S.tries = 0); }, 5000); music(); return; }
+        // never at once, and never two waiting: asking for the sound makes another warning, and on a device that does not give it this had no end (28/12/2026: the page of the owner's iPhone froze)
+        if (c.state !== "closed") { arm(); S.late || (S.late = setTimeout(function () { S.late = 0; wake(); }, Math.min(3e4, 400 * Math.pow(2, S.tries < 7 ? S.tries++ : 7)))); }
       });
     } catch (e) {}
     // whoever comes in without a touch (a link, the entrance that goes by itself): the first touch anywhere starts the sound

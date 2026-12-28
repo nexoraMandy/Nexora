@@ -2057,6 +2057,10 @@ O dono, no iPhone: "ele não clica em nada, ele tá travado a tela inicial". **N
 - **Agora o código vai dentro da página** (`slim.mjs`): se a primeira tela apareceu, o site veio junto. **Não voltar a separar.** Testado com todos os outros arquivos recusados: abre. A página tem ~590 KB comprimida.
 - **START tocado e a entrada que não sai em 5 s:** o site abre sem ela (`rescue`, `self.nxOpen`). Se algo falhar antes, a causa aparece em letras pequenas no pé da primeira tela: um print basta.
 - **Recusa no meio da visita:** `/api/` espera 30 s, depois 1, 2 e 4 min antes de pedir de novo; a página só recarrega se ela mesma for recusada.
+- **Depois disso ele gravou a tela (22:17 UTC): a página ABRE, ele rola, e aí congela** (nada mais é desenhado nem responde), logo depois do primeiro toque, entrando por `/t/0x…`. "Tela inicial" não era o START. O vídeo não tem som nenhum do site.
+  - **Defeito achado e repetido aqui (não confirmado como a causa no aparelho dele):** no `audio_wake.js`, o aviso de que o som mudou pedia para religar, e religar gera outro aviso. Num aparelho que não deixa o som ligar, isso não acabava nunca (página 90% do tempo presa, 168 pedidos em poucos segundos).
+  - **Agora:** `scripts/sound_guard.js` (`NXSG`) segura todo `AudioContext.resume` do site: sem toque, cada tentativa espera mais (0,5 s até 60 s). **Regra: nunca religar o som dentro do aviso `statechange`.** Teste: `sound-guard.test.cjs`.
+  - **Caixa-preta (`scripts/blackbox.js`, só com `?diag=2`):** anota cada coisa antes de fazer; se a página congelar, recarregar mostra onde foi, num painel branco (print basta). `&mudo=1` abre o site sem som nenhum. O `?diag=1` não serve para congelamento: congelada, a página não escreve.
 - **A página voltou para a versão de 28/12 de manhã** (commit `7505025f7`): sem os rejeitados no mapa, sem os recusados no scan e sem os pedaços do eco na música. Os robôs e o servidor continuam os novos. A versão nova está em `c3f60e65b`; volta depois de abrir no iPhone do dono.
   Até lá, 3 testes ficam vermelhos (2 em `scan-hands`, 1 em `scan-refused`): são as palavras da página nova.
 
@@ -3920,6 +3924,7 @@ scripts/identity_pack.mjs                 → roda wallet-labels.mjs e convergen
 scripts/pipeline/identity_sources.py      → pistas de OKX, DeBank, X e fomoapi.io (só servidor; nunca etiquetas)
 scripts/opening.py, opening.js             → a abertura do site: quatro filmes, um por visita (assets/open/, data/site_open.json, feitos em out/nexora-opening/)
 scripts/intro_min.py, intro_min.js        → a entrada minimalista: uma linha de luz e o nome vai para o lugar dele
+scripts/sound_guard.js, blackbox.js       → o som nunca congela a página; a caixa-preta que diz onde ela parou (?diag=2)
 scripts/start_sure.py, start_sure.js      → o toque no START dado antes de o site chegar é guardado, e o que falhou é pedido de novo (chave inicio_firme)
 scripts/intro_beta.py                     → a tela inicial: o nome NEXORA e START
 scripts/bgstage.py, bg_studio.html        → fundo PALCO (data/site_bg.json) e o editor de fundos (Fase O)
