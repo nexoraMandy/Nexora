@@ -7150,7 +7150,8 @@ function nxV3Inject(x, chain = "robinhood") {
   for (const [k, v] of Object.entries(base)) t[k] = Array.isArray(v) ? [] : typeof v === "number" ? 0 : typeof v === "string" ? "" : v && typeof v === "object" ? {} : null;
   let sym = x.sym || "$TOKEN";
   if (te.some(o => o.sym === sym)) sym += "·" + x.token.slice(-4).toUpperCase();
-  Object.assign(t, {id: "tk" + x.token.slice(2, 10), sym, full: x.token, chain, pool: x.pool || null, v3: 1, s: base.s, c: base.c,
+  // the whole address: every B20 token of Base begins with 0xb2000000…, and two tokens with one id were one bubble with the numbers and the CA of the other (28/12/2026)
+  Object.assign(t, {id: "tk" + x.token.slice(2), sym, full: x.token, chain, pool: x.pool || null, v3: 1, s: base.s, c: base.c,
     status: "QUARANTINE", sig: "WATCHLIST", risk: "UNREVIEWED", x: 500, y: 280, comp: [0, 0, 0, 0, 0], e: [], elite: 0, qual: 0, rel: null,
     nw: 0, net: 0, reasons: ["HONEYPOT_SIMULATION_MISSING", "INDEPENDENCE_NOT_VERIFIED"], gate: {}, fl: null, pj: null, kx: 1,
     dex: x.url || "https://dexscreener.com/" + chain + "/" + (x.pool || x.token)});
