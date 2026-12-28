@@ -31,7 +31,13 @@ html.nxrj-c #tip { visibility: hidden; }
 .rjk { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin: 6px 0 0; font: 500 15px/1.2 var(--f1); letter-spacing: .06em; color: #f1dfe3; } .rjk span { display: inline-flex; align-items: center; gap: 7px; }
 .rjk i { width: 9px; height: 9px; border-radius: 50%; } .rjk small { flex: 1 0 100%; text-align: center; font: 400 14px/1.2 var(--f1); letter-spacing: .03em; color: #9fb0e0; }
 #nxth .list.rjc .cd.rf { border-color: rgba(201, 143, 150, .5); background: linear-gradient(180deg, #3a2a35, #171022); }
+.rwt { display: flex; justify-content: center; margin: 0 auto 6px; width: max-content; max-width: 100%; border: 1px solid rgba(143, 163, 255, .3); border-radius: 9px; overflow: hidden; background: rgba(8, 12, 34, .6); }
+.rwt button { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border: 0; background: none; color: #a9b8e6; font: 500 15px/1 var(--f1); letter-spacing: .08em; white-space: nowrap; cursor: pointer; } .rwt button + button { border-left: 1px solid rgba(143, 163, 255, .22); }
+.rwt i { font-style: normal; letter-spacing: 0; opacity: .75; } .rwt button:is(:hover, :focus-visible) { color: #fff; outline: none; background: rgba(214, 54, 76, .2); } .rwt button[aria-pressed="true"] { color: #fff; background: rgba(214, 54, 76, .46); }
+#nxrjc .rwl { list-style: none; margin: 10px 0 8px; padding: 0; } #nxrjc .rwl button { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 8px 2px; border: 0; border-top: 1px solid rgba(143, 163, 255, .16); background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+#nxrjc .rwl strong { font-weight: 500; letter-spacing: .04em; color: #ffb3ba; } #nxrjc .rwl strong { white-space: nowrap; } #nxrjc .rwl span { font-size: 15px; color: #d5dcf5; text-align: right; } #nxrjc .rwl button:is(:hover, :focus-visible) strong { color: #fff; text-decoration: underline; } #nxrjc p.n { font-size: 14.5px; line-height: 1.3; color: #9fb0e0; }
 @media (max-width: 860px) {
+  .rwt { width: 100%; } .rwt button { flex: 1 1 auto; justify-content: center; height: 44px; padding: 0 8px; } #nxrjc .rwl button { min-height: 44px; }
   html .gwrap .fig.nxrj-t:has(#g) { height: calc(var(--nxaph) + var(--nxrjh)); }
   #nxrjs { right: 12px; } #nxrjs button { flex: 1 1 auto; height: 42px; padding: 0 8px; }
   .nxrj-l { max-height: none; -webkit-mask: none; mask: none; padding-bottom: 0; } .nxrj-l button { padding: 12px 4px 12px 12px; } .nxrj-l b { font-size: 20px; } .nxrj-l span { font-size: 16.5px; } .nxrj-l small { font-size: 13px; }

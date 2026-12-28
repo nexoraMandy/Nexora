@@ -26,10 +26,12 @@ test('the wallets of a refused token reach the page clean', () => {
 
 test('no bubble or name covers another, whatever the width and how many they are, and they never fall in rows', () => {
   const W0 = {}, NXLK = {tl: null}, NXRJ = {}, NXRJR = {p: 1, d: 1, g: 1, s: 1, f: 1};
-  const F = new Function('NXRJ', 'NXRJR', 'NXLK', 'W0', cut(src, 'const NXRJS = ', '\nconst nxRjCol') + '\n' + cut(src, 'const nxRjHit = ', '\n') + cut(src, '\nconst nxRjArea = ', ';\n') + ';\nconst nxRjArc = t => t.arc; function nxRjWal(t) { return W0[t.id] || []; }' + ['nxRjSats', 'nxRjBox', 'nxRjPut'].map(fn).join('\n') + '\nreturn {nxRjBox, nxRjHit, nxRjArea, nxRjPut}')(NXRJ, NXRJR, NXLK, W0);
+  // (with ties between the tokens, which change places so that the tied ones come closer: rejected_web.js)
+  const rw = S('rejected_web.js'), BY = new Map(Array.from({length: 40}, (_, i) => ['0x' + i, new Map([['t' + i % 26, 1], ['t' + (i * 7 + 3) % 26, 2], ['t' + (i * 5 + 11) % 26, 3]])]));
+  const F = new Function('BY', 'NXRJ', 'NXRJR', 'NXLK', 'W0', cut(rw, 'const NXRW = ', 'function nxRwLoad') + 'NXRW.by = BY;' + cut(rw, '// every wallet that is in two', 'const nxRwCol') + cut(rw, 'function nxRwNearer', '// the knot:') + cut(src, 'const NXRJS = ', '\nconst nxRjCol') + '\n' + cut(src, 'const nxRjHit = ', '\n') + cut(src, '\nconst nxRjArea = ', ';\n') + ';\nconst nxRjArc = t => t.arc; function nxRjWal(t) { return W0[t.id] || []; }' + ['nxRjSats', 'nxRjBox', 'nxRjPut'].map(fn).join('\n') + '\nreturn {nxRjBox, nxRjHit, nxRjArea, nxRjPut}')(BY, NXRJ, NXRJR, NXLK, W0);
   const cap = new Function('NXRJK', fn('nxRjCap') + ';return nxRjCap')({max: 26}); assert.equal(cap(361, 0), 26);
   for (const [W, H0] of [[291, 0], [361, 0], [545, 520], [631, 600], [900, 700]]) for (const n0 of [1, 3, 8, 16, 26]) {
-    const n = Math.min(n0, cap(W, H0)), slim = W < 520, f = slim ? 10.5 : 13.2, N = Array.from({length: n}, (_, i) => ({id: 't' + i, d: {id: 't' + i, arc: i % 5 === 3 ? {pct: 30} : null, sr: i % 7 === 2 ? {} : null}}));
+    const n = Math.min(n0, cap(W, H0)), slim = W < 520, f = slim ? 10.5 : 13.2, N = Array.from({length: n}, (_, i) => ({id: 't' + i, d: {id: 't' + i, full: 't' + i, arc: i % 5 === 3 ? {pct: 30} : null, sr: i % 7 === 2 ? {} : null}}));
     N.forEach((e, i) => { W0[e.id] = Array.from({length: [1, 3, 0, 24, 2, 7][i % 6]}, (_, k) => ['0x' + (i * 977 + k * 131 + 4096).toString(16).padStart(40, 'c'), k === 0 && i % 4 === 3 ? 'p' : k === 1 ? 'd' : 'g', k % 5, k === 2 ? 1 : 0]); });
     NXLK.tl = slim ? [W, 54] : [290, 56];
     const A = N.map((_, i) => ({i, r: (n <= 9 ? 36 : n <= 16 ? 30 : 25) * (slim ? .74 : .95) * (.8 + i % 4 * .15), lh: 2.4 * f + 3, lw: (11 + i % 8) * .92 * f * .47 + 8, x: 0, y: 0}));

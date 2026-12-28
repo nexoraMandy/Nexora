@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [scripts/radar/hands.py, scripts/radar/behind.py, scripts/radar/base_live.py, scripts/radar/base_map.py, scripts/radar/base_tokens.py, scripts/radar/base_active.py, scripts/radar/b20.py, scripts/radar/dev_map.py, scripts/radar/deep_dev.py, scripts/radar/pool_lp.py, scripts/radar/project_check.py, scripts/radar/token_gate.py, scripts/radar/rpc.py, data/nexora_wallet_scores_base.json, .github/workflows/radar-base.yml]
+    paths: [scripts/radar/hands.py, scripts/radar/behind.py, scripts/radar/cross.py, scripts/radar/base_live.py, scripts/radar/base_map.py, scripts/radar/base_tokens.py, scripts/radar/base_active.py, scripts/radar/b20.py, scripts/radar/dev_map.py, scripts/radar/deep_dev.py, scripts/radar/pool_lp.py, scripts/radar/project_check.py, scripts/radar/token_gate.py, scripts/radar/rpc.py, data/nexora_wallet_scores_base.json, .github/workflows/radar-base.yml]
 permissions:
   contents: write
   actions: write
@@ -49,7 +49,7 @@ jobs:
             t0=$SECONDS
             rm -rf .base-in .base-out; mkdir -p .base-in/radar .base-out
             if git fetch -q --depth 1 origin "$BRANCH"; then
-              for f in base_work.json activity.json behind_top10.json behind_base.json behind_ink.json; do git show "FETCH_HEAD:radar/$f" > ".base-in/radar/$f" 2>/dev/null || rm -f ".base-in/radar/$f"; done
+              for f in base_work.json activity.json behind_top10.json behind_base.json behind_ink.json cross_base.json; do git show "FETCH_HEAD:radar/$f" > ".base-in/radar/$f" 2>/dev/null || rm -f ".base-in/radar/$f"; done
               timeout 1500 python3 scripts/radar/base_live.py .base-in .base-out || echo "the turn did not finish"
               if [ -f .base-out/base.json ] && [ -f .base-out/base_work.json ]; then      # written before the maps and again after them
                 scripts/radar/commit_state.sh "$BRANCH" "radar: base live" 'rm -rf "$STATE/radar/dvb" && cp -r .base-out/. "$STATE/radar/"' || true
