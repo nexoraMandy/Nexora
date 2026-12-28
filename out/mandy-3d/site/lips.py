@@ -136,7 +136,8 @@ if __name__ == '__main__':
         n, i = (int(a[0]), int(a[1])) if a else (1, 0); H = sorted(said())[i::n]
         for h in H: print(h, hear(h).shape, flush=True)
     ch = lambda i: chr(i + 35 + (i + 35 >= 92)); J_ = f'{noir.N.OUT}/mandy_lips.json'
-    if cmd == 'words':
+    if cmd == 'words':          # the list of the page, not the one of the folder of noir.py
+        J_ = f'{R}/data/mandy_lips.json'; assert json.load(open(J_)).get('by') == 'out/mandy-3d/site/lips.py', 'the mouth of the page is still the old one: out/mandy-3d/site/install.py'
         o = json.load(open(J_)); S = np.load(SHAPES); T = said(); o['s'] = {q.split('_')[-1]: o['s'].get(q.split('_')[-1]) or ''.join(ch(i) for i in path(hear(q), S, shuts(q))).rstrip('#') + '#' for q in sorted(T)}; json.dump(o, open(J_, 'w'), separators=(',', ':')); print(len(T), 'recordings')
     if cmd == 'shapes':
         K = int((a + ['90'])[0]) - SHUTS; H = sorted(said()); X = np.concatenate([hear(h) for h in H]); X = X[np.abs(X).max((1, 2)) > 1e-3].reshape(-1, 18); r = np.random.default_rng(4)
