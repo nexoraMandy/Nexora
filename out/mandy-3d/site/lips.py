@@ -14,8 +14,7 @@ W = os.environ['NXV_WORK']; L = f'{W}/lips'; os.makedirs(L, exist_ok=True); SHAP
 import noir                                                # everything is written in the folder of noir.py, outside the site
 LIP = [6, 12, 14, 17, 19, 20]; FPS = 30
 # how much each handle shows on her face: what opens the mouth, what pulls the corners, what purses the lips
-MOOD = 'neutral:.5,contempt:.25,happy:.25'
-smooth = lambda t, a, b: (lambda k: k * k * k * (k * (6 * k - 15) + 10))(np.clip((t - a) / (b - a), 0, 1))
+MOOD = 'neutral:.5,contempt:.5'
 
 
 def said():
@@ -30,24 +29,37 @@ def said():
     return o
 
 
+def letters(h, text=None):
+    """when each letter of a recording is said (align.py), as the lips say it, kept once found"""
+    p = f'{L}/{h}.letters.json'
+    if not os.path.exists(p): from align import align; json.dump([[float(a), float(b), x] for a, b, x in align(h, text or said()[h])[0]], open(p, 'w'))
+    return json.load(open(p))
+
+
 def hear(h):
-    """the handles of the lips, 30 times a second of the recording, shut when she does not speak"""
+    """the handles of the lips, 30 times a second of the recording. As in the films (perform.play): what a voice does to a face, held back (a detective does not shout), and the letters have the last word: open on every vowel, shut on M, B and P, shut when nothing is said"""
     p = f'{L}/{h}.npy'
     if os.path.exists(p): return np.load(p)
-    from move import hear as ear, play; from align import wav; from perform import cubic; x = wav(h); n = f'{W}/move/lip_{h}.npz'
+    from move import hear as ear, play; from align import wav; from perform import cubic, mouth, rest, sm; x = wav(h); n = f'{L}/{h}.npz'
     if os.path.exists(n): e = np.load(n)['e'].astype(float)
     else: e = play(ear(x), MOOD, 1)[0][0].astype(float); np.savez(n, e=e.astype(np.float32))
-    q = np.array([np.sqrt((x[i * 640:i * 640 + 640] ** 2).mean() + 1e-12) for i in range(len(e))]); m = q < q.max() * .012; m &= np.r_[True, m[:-1]]; e = e - (e[m].mean(0) if m.sum() > 3 else e[np.argsort(q)[:5]].mean(0))
-    # where there is a voice
-    v = np.abs(x[:len(x) // 160 * 160]).reshape(-1, 160).max(1); s = np.where(v > .035 * v.max())[0] / 100; t = np.arange(int(np.ceil(len(x) / 16000 * FPS)) + 1) / FPS; k = smooth(t, s[0] - .20, s[0] - .02) * (1 - smooth(t, s[-1] + .04, s[-1] + .27))
-    for a, b in zip(s, s[1:]):
-        if b - a > .42: k *= 1 - smooth(t, a + .04, a + .2) * (1 - smooth(t, b - .2, b - .02))      # a pause: the lips meet
-    E = cubic(e, (t + .03) * 25)[:, LIP] * 1.16; d = np.maximum(E[:, 4, 1] - E[:, 5, 1], 1e-6); E[:, :, 1] *= (np.where(d < .038, d, .038 + .026 * np.tanh((d - .038) / .026)) / d)[:, None]; E *= k[:, None, None]; np.save(p, E.astype(np.float32)); return E
+    A = letters(h); a, b = A[0][0], A[-1][1]; t = np.arange(int(np.ceil(len(x) / 16000 * FPS)) + 1) / FPS; k = sm(t, a - .20, a - .02) * (1 - sm(t, b + .03, b + .26)); E = cubic(e - rest(h, e), (t + .03) * 25)[:, LIP] * 1.22 * k[:, None, None]
+    jaw = lambda: E[:, 4, 1] - E[:, 5, 1]; q = np.maximum(jaw(), 1e-6); E[:, :, 1] *= (np.where(q < .025, q, .025 + .017 * np.tanh((q - .025) / .017)) / q)[:, None]
+    x0 = jaw(); z = np.maximum(x0, 0); y = z + .011 * sm(z, .002, .011); lo, let = mouth(t, A); on = sm(t, a - .12, a - .02) * (1 - sm(t, b + .20, b + .32)); y = y * (1 - on) + np.maximum(y, lo) * let * on; E[:, 4, 1] += (y - x0) * k; np.save(p, E.astype(np.float32)); return E
 
 
-def path(E, S, stay=.10):
-    """the shape of every picture: the nearest one, but not a new one for nothing"""
-    X, Y = E.reshape(len(E), -1), S.reshape(len(S), -1); c = np.linalg.norm(X[:, None] - Y[None], axis=2); u = np.median(np.linalg.norm(np.diff(X, axis=0), axis=1)) + 1e-9; J = np.linalg.norm(Y[:, None] - Y[None], axis=2); A = stay * J + .15 * u * (J > 0); C = c[0].copy(); B = np.zeros(c.shape, int)
+SHUTS = 6                                                 # shapes 1 to 6 of the sheet: the lips together in the middle of a word, pressed (acting.score keeps them so)
+def shuts(h):
+    """the pictures in which the lips have to meet: M, B and P (an average of shapes never shuts them: 111 of 150 stayed ajar, 28/12/2026)"""
+    from perform import SHUT; o = set()
+    for a, b, c in letters(h):
+        if c in 'MBP': f = ((a + b) / 2 + SHUT[c][0]) * FPS; o |= {int(round(f))} | ({int(round(f)) + 1} if c == 'M' and b - a > .03 else set())
+    return sorted(o)
+
+
+def path(E, S, shut=(), stay=.10):
+    """the shape of every picture: the nearest one, but not a new one for nothing; and in the pictures of `shut` one of those with the lips together"""
+    X, Y = E.reshape(len(E), -1), S.reshape(len(S), -1); c = np.linalg.norm(X[:, None] - Y[None], axis=2); c[[f for f in shut if f < len(c)], SHUTS + 1:] += 9; u = np.median(np.linalg.norm(np.diff(X, axis=0), axis=1)) + 1e-9; J = np.linalg.norm(Y[:, None] - Y[None], axis=2); A = stay * J + .15 * u * (J > 0); C = c[0].copy(); B = np.zeros(c.shape, int)
     for i in range(1, len(c)): z = C[:, None] + A; B[i] = z.argmin(0); C = z.min(0) + c[i]
     o = [int(C.argmin())]
     for i in range(len(c) - 1, 0, -1): o.append(int(B[i][o[-1]]))
@@ -99,11 +111,9 @@ def track(k, ref=None):
 
 def judge(say=print):
     """is every recording of the page, in both languages, said by a mouth in time with it? By the letters (align.py), like sync.py: open on A and O, a little open on E, I and U, shut on M, B and P, and shut before and after. The faces of the sheet say how open each shape really is"""
-    from align import align; from sync import gap, OPEN, WEAK, SHUT, STILL; import glob; S = json.load(open(f'{R}/data/mandy_lips.json'))['s']; T = said(); g = np.array([gap(np.load(f'{W}/raw/mouths/{2 * i + 1:04d}.npy')) for i in range(len(np.load(SHAPES)))]); tot = {}
+    from sync import gap, OPEN, WEAK, SHUT, STILL; import glob; S = np.load(SHAPES); T = said(); g = np.array([gap(np.load(f'{W}/raw/mouths/{2 * i + 1:04d}.npy')) for i in range(len(np.load(SHAPES)))]); tot = {}
     for h, text in sorted(T.items()):
-        q = S[h.split('_')[-1]]; c = np.array([ord(x) - 35 - (ord(x) > 92) for x in q]); G = g[c]; at = lambda t: float(np.interp(t * FPS, np.arange(len(G)), G)); near = lambda t, f: f(at(t + d) for d in (-.05, -.025, 0, .025, .05)); p = f'{L}/{h}.letters.json'
-        if not os.path.exists(p): json.dump([[float(a), float(b), x] for a, b, x in align(h, text)[0]], open(p, 'w'))
-        A = [l for l in json.load(open(p)) if l[2] not in "|'"]; bad = []; k = tot.setdefault('pt' if h.startswith('pt_') else 'en', [0, 0, 0, []])
+        c = path(hear(h), S, shuts(h)); G = g[c]; at = lambda t: float(np.interp(t * FPS, np.arange(len(G)), G)); near = lambda t, f: f(at(t + d) for d in (-.05, -.025, 0, .025, .05)); A = [l for l in letters(h, text) if l[2] not in "|'"]; bad = []; k = tot.setdefault('pt' if h.startswith('pt_') else 'en', [0, 0, 0, []])
         for a, b, x in A:
             t = (a + b) / 2; ok = near(t, max) >= OPEN if x in 'AO' else near(t, max) >= WEAK if x in 'EIU' else near(t, min) <= SHUT if x in 'MBP' else None
             if ok is not None: k[0] += 1; k[1] += ok; ok or bad.append(f'{x} {t:.2f}')
@@ -121,17 +131,20 @@ if __name__ == '__main__':
         for h in H: print(h, hear(h).shape, flush=True)
     ch = lambda i: chr(i + 35 + (i + 35 >= 92)); J_ = f'{noir.N.OUT}/mandy_lips.json'
     if cmd == 'words':
-        o = json.load(open(J_)); S = np.load(SHAPES); T = said(); o['s'] = {q.split('_')[-1]: o['s'].get(q.split('_')[-1]) or ''.join(ch(i) for i in path(hear(q), S)).rstrip('#') + '#' for q in sorted(T)}; json.dump(o, open(J_, 'w'), separators=(',', ':')); print(len(T), 'recordings')
+        o = json.load(open(J_)); S = np.load(SHAPES); T = said(); o['s'] = {q.split('_')[-1]: o['s'].get(q.split('_')[-1]) or ''.join(ch(i) for i in path(hear(q), S, shuts(q))).rstrip('#') + '#' for q in sorted(T)}; json.dump(o, open(J_, 'w'), separators=(',', ':')); print(len(T), 'recordings')
     if cmd == 'shapes':
-        K = int((a + ['128'])[0]); X = np.concatenate([hear(h) for h in sorted(said())]); X = X[np.abs(X).max((1, 2)) > 1e-3].reshape(-1, 18); r = np.random.default_rng(4)
-        C = [np.zeros(18)]; d = np.linalg.norm(X, axis=1)
-        for _ in range(K - 1): p = X[r.choice(len(X), p=d ** 2 / (d ** 2).sum())]; C.append(p); d = np.minimum(d, np.linalg.norm(X - p, axis=1))
-        C = np.array(C)
-        for _ in range(40):
-            g = np.linalg.norm(X[:, None] - C[None], axis=2).argmin(1)
-            for j in range(1, K):
-                if (g == j).any(): C[j] = X[g == j].mean(0)      # 0 stays the shut mouth
-        C = C[np.argsort(np.where(np.arange(K) == 0, -9, C[:, 13] - C[:, 16]))]; e = np.linalg.norm(X[:, None] - C[None], axis=2).min(1); print('pictures', len(X), 'error', e.mean().round(4), 'of', np.linalg.norm(X, axis=1).mean().round(4)); np.save(SHAPES, C.reshape(K, 6, 3).astype(np.float32))
+        K = int((a + ['90'])[0]) - SHUTS; H = sorted(said()); X = np.concatenate([hear(h) for h in H]); X = X[np.abs(X).max((1, 2)) > 1e-3].reshape(-1, 18); r = np.random.default_rng(4)
+        Y = np.concatenate([(lambda E, f: E[[q for q in f if q < len(E)]])(hear(h), shuts(h)) for h in H]); Y[:, 4, 1] = Y[:, 5, 1]; Y = Y.reshape(-1, 18)
+        def middles(X, K, C):
+            d = np.linalg.norm(X, axis=1)
+            for _ in range(K): p = X[r.choice(len(X), p=d ** 2 / (d ** 2).sum())]; C.append(p); d = np.minimum(d, np.linalg.norm(X - p, axis=1))
+            C = np.array(C)
+            for _ in range(40):
+                g = np.linalg.norm(X[:, None] - C[None], axis=2).argmin(1)
+                for j in range(1, len(C)):
+                    if (g == j).any(): C[j] = X[g == j].mean(0)      # 0 stays the shut mouth
+            return C
+        B, C = middles(Y, SHUTS, [np.zeros(18)]), middles(X, K - 1, [np.zeros(18)]); C = C[np.argsort(np.where(np.arange(K) == 0, -9, C[:, 13] - C[:, 16]))]; e = np.linalg.norm(X[:, None] - C[None], axis=2).min(1); print('pictures', len(X), 'error', e.mean().round(4), 'of', np.linalg.norm(X, axis=1).mean().round(4), '  shut', len(Y)); np.save(SHAPES, np.concatenate([C[:1], B[1:], C[1:]]).reshape(K + SHUTS, 6, 3).astype(np.float32))
     if cmd == 'track':
         import acting, mandy_noir as N; from multiprocessing import Pool; os.environ['TH'] = '1'; ks = a or [k for k in acting.SHOTS if k != 'mouths']; J = f'{L}/track.json'; o = json.load(open(J)) if os.path.exists(J) else {}
         with Pool(int(os.environ.get('NP', 4))) as p:
@@ -152,7 +165,7 @@ if __name__ == '__main__':
     if cmd == 'write':
         import acting, mandy_noir as N; from PIL import Image; S = np.load(SHAPES); K = len(S); assert K <= 90, 'one letter each'; C = 10; X, Y, w, h = BOX; F = N.frames('mouths')[:K]; assert len(F) == K, (len(F), K)
         im = Image.new('RGB', (C * w, -(-K // C) * h)); [im.paste(Image.fromarray(N.frame(p)[Y:Y + h, X:X + w, :3]), (i % C * w, i // C * h)) for i, p in enumerate(F)]; b = io.BytesIO(); im.save(b, 'WEBP', quality=88, method=6); u = N.save(b.getvalue(), 'lips', 'webp')
-        s = json.load(open(f'{R}/data/mandy_lips.json'))['s']                                        # which shape at which instant of each recording: it hangs on the voice and on shapes.npy, and neither changed
+        s = {q.split('_')[-1]: ''.join(ch(i) for i in path(hear(q), S, shuts(q))).rstrip('#') + '#' for q in sorted(said())}
         T = json.load(open(f'{L}/track.json')); I = np.array([1, 0, 0, 0, 1, 0]); m = {k: dict(m=np.rint(np.c_[np.array(t['M']) - I, np.array(t['G'])][np.r_[0:len(t['M']) - 1:STEP, len(t['M']) - 1]] / np.array(Q)).astype(int).reshape(-1).tolist(), **({'b': t['b']} if t['b'] else {})) for k, t in T.items() if k in acting.SHOTS}
         any_ = ''.join(v for k, v in sorted(s.items()) if 40 < len(v) < 130)[:900]
         json.dump(dict(u=u, n=K, c=C, b=BOX, m=MASK, k=STEP, q=Q, any=any_, s=s, t=m), open(J_, 'w'), separators=(',', ':')); print(u, os.path.getsize(noir.N.ROOT / u) // 1024, 'KB', len(s), 'recordings', len(m), 'clips', os.path.getsize(J_) // 1024, 'KB')

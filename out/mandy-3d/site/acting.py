@@ -29,7 +29,7 @@ def colder(f):
     if 'lid' in o: o['lid'] = o['lid'] if o['lid'] > .4 else max(0., o['lid'] - .07)
     return o
 HA = dict(smile=.62, smirk=1.0, squint=.85, lid=.30, browR=.55)          # laughing
-def clip(d, seed, head=(), look=(), feel=(), **o): return dict(rig='W', mum=1, a=0., b=d, seed=seed, still=o.pop('still', .25), idle=o.pop('idle', ('neutral', seed % 4)), head=[N3(0), *[(h[0], h[1] - 2.5, *h[2:]) for h in head], N3(d - .55), N3(d)], look=[(0, 0, 0), *look], feel=[(-5, BASE, .1), *[(f[0], {**BASE, **colder(f[1])}, *f[2:]) for f in feel], (d - .95, {**{k: 0 for f in feel for k in colder(f[1])}, **BASE}, .42)], **o)
+def clip(d, seed, head=(), look=(), feel=(), **o): new = o.pop('new', 0); cd, dn = (dict, 0) if new else (colder, 2.5); return dict(rig='W', mum=1, a=0., b=d, seed=seed, still=o.pop('still', .25), idle=o.pop('idle', ('neutral', seed % 4)), head=[N3(0), *[(h[0], h[1] - dn, *h[2:]) for h in head], N3(d - .55), N3(d)], look=[(0, 0, 0), *look], feel=[(-5, BASE, .1), *[(f[0], {**BASE, **cd(f[1])}, *f[2:]) for f in feel], (d - .95, {**{k: 0 for f in feel for k in cd(f[1])}, **BASE}, .42)], **o)
 def line(n, seed, mood, take, head=(), feel=(), **o): h, _, x, y = VO[n]; return clip(LEAD + y - x + TAIL, seed, head, o.pop('look', ()), feel, say=[(n, mood, take, .95)], breath=[-.35], **o)
 SHOTS = {
     # she waits, and is never still
@@ -58,7 +58,7 @@ SHOTS = {
     # her chin in her hand; the finger taps
     'chin': clip(4.6, 89, [(.70, -1, 4, 3), (1.25, 1, 7, 6), (2.4, 3, 4, 5), (3.05, 2, -2, 1)], [(.42, -26, 9), (1.45, -18, 13), (2.2, -27, 7), (2.92, 0, 0)], [(.4, dict(squint=.55, browR=.7, press=.2, smirk=.15), .35), (2.95, dict(browR=1.0, press=0, smirk=.85, squint=.3), .3)], blink=[.44, 2.94], breath=[.35], still=.45),
     # she has it: two fingers snap at .94
-    'snap': clip(2.9, 97, [(.55, -2, -3, -3), (1.02, 5, -5, 2), (1.6, 2, -2, 3)], [], [(.3, dict(browR=.8, smirk=.6), .3), (.90, dict(smirk=1.1, smile=.36, browR=.9, squint=.35), .2)], blink=[.86], breath=[-.1], nod=[(1.04, 3.4)], say=[('pick', 'happy:.7,contempt:.3', 1, .95)]),
+    'snap': clip(2.9, 97, [(.55, -2, -3, -3), (1.02, 5, -5, 2), (1.6, 2, -2, 3)], [], [(.3, dict(browR=.8, smirk=.6), .3), (.90, dict(smirk=1.1, smile=.36, browR=.9, squint=.35), .2)], blink=[.56], breath=[-.1], nod=[(1.04, 3.4)], say=[('pick', 'happy:.7,contempt:.3', 1, .95)]),
     # one finger, side to side
     'wag': clip(3.1, 101, [(.62, 3, -6, -3), (1.05, 4, 4, 2), (1.48, 4, -7, -2), (1.95, 3, 2, 1), (2.4, 1, -4, -2)], [], [(.3, dict(squint=.50, browR=.55, smirk=.25, press=.35, frown=.10), .3), (1.9, dict(press=0, smirk=.9, browR=1.0, frown=0, smile=.08), .3)], blink=[.50], breath=[.1], still=.4),
     # three slow claps, at 1.00, 1.50 and 2.00
@@ -84,6 +84,12 @@ SHOTS = {
     'doze': clip(7.2, 163, [(.75, 2, 0, 1), (1.7, 5, 3, 5), (2.5, 4, 3, 5), (3.6, 13, 5, 8), (4.12, -5, -4, -3), (4.6, 1, 6, 1), (5.2, 2, -4, 2), (6.2, 2, -2, 1)], [(4.05, 0, 0), (4.32, -26, 0), (4.60, 22, 0), (4.86, 0, 0)], [(.35, dict(lid=.55, smirk=.15, browR=.05), .6), (1.15, dict(lid=1.0), .5), (2.2, dict(lid=1.0, open=.30, smirk=.15, browR=.05), .6), (3.92, dict(lid=0, open=.7, browR=1.2, browL=.8), .10), (4.45, dict(open=0, browL=0), .25), (4.95, dict(browR=.55, smirk=.95, smile=.22, squint=.25), .35)], blink=[4.34, 4.62, 6.35], breath=[.3, 2.2, 3.98], still=.5, stare=True, say=[('still', 'happy:.6,contempt:.4', 1, .95)]),
     # the music of the page, 76 to the minute: a beat is .79 s
     'groove': clip(4.0, 167, [(.42, 4, -6, -5), (.81, 0, -2, 0), (1.21, 4, 4, 4), (1.60, 0, 0, 1), (2.00, 4, -7, -5), (2.40, 0, -3, 0), (2.79, 4, 2, 4)], [], [(.25, dict(lid=.92, smirk=.95, smile=.24, browR=.5), .35), (2.9, dict(lid=.07, smirk=.8), .35)], breath=[.0, 2.5], still=.3, stare=True),
+    # ---- 28/12/2026: written for the new Mandy (../acting.py, stages 1 and 9), so nothing is made colder here. The two the owner asked for: her eyes half shut, she looks round; and one brow up, weighing it
+    'scan': clip(5.9, 9, [(.42, -1, -1, 0), (.95, 0, 9, 3), (1.9, 1, 12, 4), (2.65, 0, -2, 0), (3.2, 1, -12, -4), (4.0, 1, -13, -4), (4.75, -2, 0, 1)], [(.38, -27, -2), (1.05, -37, -4), (1.62, -29, -5), (2.16, 6, -2), (2.66, 27, -3), (3.22, 38, -4), (3.78, 30, -3), (4.36, 0, 0)], [(.25, dict(squint=.50, lid=.16, press=.15), .35), (4.42, dict(arch=.55, lid=.02, squint=.15, press=0, smirk=.40), .32)], blink=[2.18, 4.38], still=.45, new=1),
+    'brow': clip(5.0, 13, [(.45, 1, -1, 0), (1.05, -4, -3, 5), (2.5, -3.5, -2, 6), (3.5, -1.5, 0, 2)], [(1.32, 5, -8), (1.86, -6, -7), (2.36, 0, 0)], [(.62, dict(arch=.95, press=.15, squint=.10), .30), (2.75, dict(arch=1., smirk=.55, press=0), .3), (3.70, dict(arch=.30, smirk=.40), .5)], blink=[.48, 2.34], breath=[.4], still=.45, new=1),
+    # something smells wrong; and: got you
+    'sneer': clip(4.2, 43, [(.38, 1, 0, 0), (.95, -4, 4, -3), (1.7, -3.5, 5, -4), (2.4, -4, 3, -3), (3.0, -1, 1, -1)], [(1.02, 2, -13), (1.52, -4, -15), (2.02, 0, 0)], [(.42, dict(sneer=.85, press=.95, frown=.45, squint=.45, lid=.14), .30), (2.75, dict(sneer=.15, frown=.10, squint=.15, press=.25), .40)], blink=[2.0], breath=[.3, 2.9], still=.5, new=1),
+    'caught': clip(4.2, 47, [(.36, 2, -3, 0), (.62, -4, -3, -1), (1.15, -3, -4, 0), (1.9, 4, -2, 3), (2.6, 5, -1, 4)], [(.40, 0, 0)], [(.40, dict(browR=.42, browL=.30, open=.34, squint=-.40, lid=-.12, frown=-.12, press=-.3), .16), (1.18, dict(browR=.42, browL=.30, open=0, press=0, squint=-.40, lid=-.12, frown=-.12), .22), (1.42, dict(browR=0, browL=0, frown=.10, squint=.42, lid=.14, smirk=.85), .45)], blink=[1.36, 3.1], breath=[.36, 2.4], still=.45, new=1),
     # the lines
     'clean1': line('clean1', 41, 'neutral:.6,contempt:.4', 0, [(.5, -1, -5, -4), (1.1, 4, 1, 2), (1.75, 3, -1, 5)], [(.2, dict(browR=.55), .3), (1.3, dict(browR=1.0, squint=.35, smirk=.6), .3)], nod=[(.62, 3.2), (1.45, 2.6), (1.85, 3.4)]),
     'clean2': line('clean2', 43, 'happy:.5,contempt:.5', 1, [(.45, 5, -2, 3), (1.1, 0, -6, -3), (2.0, 4, 0, 2)], [(.2, dict(smirk=.7, smile=.15), .3), (1.0, dict(browR=.8), .3)], nod=[(.50, 3.4), (1.55, 2.6), (2.25, 2.6)]),
@@ -112,7 +118,11 @@ def score(k):
     S = SHOTS[k]; n = play(dict(rig='W', a=0., b=1., seed=1, still=1., stare=True, head=[N3(-1)], look=[(0, 0, 0)], feel=[(-5, BASE, .1)], breath=[-9], idle=('neutral', 0)), VO_)
     if k == 'mouths':
         Z = np.load(D + '/shapes.npy'); N = int(round(LEN[k] * 60)) + 1; o = {q: np.repeat(v[30:31], N, 0) for q, v in n.items()}
-        for f in range(1, N, 2): o['E'][f, [6, 12, 14, 17, 19, 20]] += Z[f // 2]
+        from perform import COLD, FACE
+        for f in range(1, N, 2):
+            o['E'][f, [6, 12, 14, 17, 19, 20]] += Z[f // 2]
+            if f // 2 > 6: # with something to say she does not press her lips together (but in the first six, which are for M, B and P: lips.py)
+                for i, j, v in FACE['press']: o['E'][f, i, j] -= COLD['face']['press'] * v
         return o
     o = play(S, VO_); N = len(o['dp']); t = np.arange(N) / 60; e = t[-1]; w = sm(t, 0, .34) * (1 - sm(t, e - .46, e - .05))
     for q, v in o.items(): z = {'br': 0, 'by': 0, 'bz': 0, 'bx': 0, 'talk': 0}.get(q, n[q][30]); k_ = w.reshape(-1, *[1] * (v.ndim - 1)); o[q] = (z + (v - z) * k_).astype(v.dtype)
