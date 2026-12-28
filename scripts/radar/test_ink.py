@@ -1,0 +1,87 @@
+"""python3 -m unittest scripts/radar/test_ink.py   (on its own: ink_live.py sets its chain in the shared engines)"""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).parent))
+import ink_live as I  # noqa: E402
+
+POLICY = json.loads((I.ROOT / 'risk-intelligence/policy.json').read_text())
+NOW = 1_800_000_000
+A = '0x' + 'a' * 40
+
+
+def pair(sym='CAT', fdv=90_000, **o):
+    return dict({'baseToken': {'address': A, 'symbol': sym, 'name': 'Cat'}, 'quoteToken': {'address': '0x4200000000000000000000000000000000000006', 'symbol': 'WETH'}, 'pairAddress': '0x' + 'b' * 64, 'dexId': 'uniswap',
+                 'url': 'https://dexscreener.com/ink/x', 'priceUsd': '0.01', 'fdv': fdv, 'marketCap': fdv, 'liquidity': {'usd': 20_000, 'base': 1, 'quote': 3}, 'volume': {'h24': 9000}, 'txns': {'h24': {'buys': 50, 'sells': 30}},
+                 'priceChange': {'h24': 5}, 'pairCreatedAt': (NOW - 90_000) * 1000, 'chainId': 'ink'}, **o)
+
+
+def got(reasons=(), passed=True, **g):
+    return {'result': {'passed': passed, 'reasons': list(reasons)}, 'row': {'drawdownPct': 12}, 'links': [{'a': A, 'u': 100, 's': 0, 'b': 1, 'n': 0, 'h': 90, 'at': NOW - 50}],
+            'gate': dict({'devStatus': 'CLEAN', 'sellers24h': 20, 'traders24h': 40, 'lastTradeAt': NOW - 60, 'sale': {'sold': 6, 'tried': 6}}, **g), 'entry': {'mint': {'signer': '0xd', 'block': 5, 'tx': '0x1'}}}
+
+
+class Rules(unittest.TestCase):
+    def test_big_coins_and_dollars_are_not_tokens_to_read(self):
+        self.assertIsNone(I.row_of(A, [pair('USDC')], NOW, POLICY, False))
+        self.assertIsNone(I.row_of('0x4200000000000000000000000000000000000006', [pair()], NOW, POLICY, False))
+        r = I.row_of(A, [pair()], NOW, POLICY, False)
+        self.assertEqual((r['chain'], r['symbol'], r['categories']), ('ink', 'CAT', ['NEW']))
+
+    def test_passes_only_with_the_whole_reading(self):
+        r = I.fill(I.row_of(A, [pair()], NOW, POLICY, False), got(), POLICY)
+        self.assertEqual(r['gateReasons'], [])
+        self.assertEqual(r['gate']['saleTest'], [6, 6])
+        self.assertEqual(r['holders'], [{'wallet': A, 'usd': 90}])
+        self.assertEqual(I.fill(I.row_of(A, [pair()], NOW, POLICY, False), got(passed=False), POLICY)['gateReasons'], ['DEEP_INCOMPLETE'])
+
+    def test_unread_is_tried_again_soon_and_a_sale_by_the_dev_is_for_good(self):
+        self.assertEqual(I.outcome(['CONTRACT_UNREAD']), 'unread')
+        self.assertEqual(I.outcome(['SELL_TEST_UNREAD', 'FEW_TRADERS']), 'no')
+        self.assertEqual(I.outcome(['DEV_SOLD', 'FEW_TRADERS']), 'veto')
+        seen = {A: {'at': NOW - 1800, 'k': 'unread'}, 'v': {'at': NOW - 86400, 'k': 'veto'}}
+        self.assertTrue(I.due(seen, A, NOW))
+        self.assertFalse(I.due(seen, 'v', NOW))
+        self.assertTrue(I.due(seen, 'new', NOW))
+
+    def test_four_launches_by_the_same_wallet_is_a_launch_robot(self):
+        self.assertEqual(I.shared({'signers': {str(i): '0xd' if i < 4 else '0xe' for i in range(6)}}), ['0xd'])
+
+
+class Turn(unittest.TestCase):
+    def run_turn(self, work, answers, pairs, d):
+        state = Path(d) / 'in/radar'
+        state.mkdir(parents=True, exist_ok=True)
+        (state / 'ink_work.json').write_text(json.dumps(work)) if work else None
+        with mock.patch.object(I.rpc, 'head', lambda c: 1000), mock.patch.object(I, 'traded_now', lambda: set(pairs)), mock.patch.object(I, 'wallets_got', lambda w, h: {}), \
+             mock.patch.object(I.top10, 'fetch_accepted', lambda c=None: []), mock.patch.object(I.token_radar, 'dex_pairs', lambda t: {k: pairs[k] for k in t if k in pairs}), \
+             mock.patch.object(I.token_radar, 'dex_paid', lambda t: False), mock.patch.object(I, 'scan', lambda t, w, u: {k: answers[k] for k, _ in t if k in answers}), \
+             mock.patch.object(I.B, 'check_projects', lambda w, n: None), mock.patch.object(I.token_gate, 'market_reasons', lambda r, p: []), mock.patch.object(I, 'log', lambda *a: None), \
+             mock.patch.object(I.time, 'time', lambda: NOW):
+            I.main(str(Path(d) / 'in'), str(Path(d) / 'out'))
+        return json.loads((Path(d) / 'out/ink.json').read_text()), json.loads((Path(d) / 'out/ink_work.json').read_text())
+
+    def test_a_clean_token_enters_with_its_wallets_and_falls_when_the_dev_sells(self):
+        with tempfile.TemporaryDirectory() as d:
+            pub, work = self.run_turn(None, {A: dict(got(), entry={'mint': {'signer': '0xd', 'block': 5, 'tx': '0x1'}, 'devStatus': 'CLEAN', 'deep': {'status': 'CLEAN', 'members': {}, 'linked': 0, 'holdPct': 1}})}, {A: [pair()]}, d)
+            self.assertEqual([x['token'] for x in pub['list']], [A])
+            self.assertEqual(pub['list'][0]['lk'][0]['a'], A)
+            self.assertEqual(pub['chain'], 'ink')
+            work['tokens'][A]['try'] = 0
+            pub, work = self.run_turn(work, {A: got(['DEV_SOLD'], False, devStatus='SOLD')}, {A: [pair()]}, d)
+            self.assertEqual(pub['list'], [])
+            self.assertEqual((pub['rejected'][0]['token'], pub['rejected'][0]['rk']), (A, 'perm'))
+
+    def test_a_token_that_never_entered_is_not_shown_as_rejected(self):
+        with tempfile.TemporaryDirectory() as d:
+            pub, work = self.run_turn(None, {A: got(['DEV_SOLD'], False)}, {A: [pair()]}, d)
+            self.assertEqual((pub['list'], pub['rejected']), ([], []))
+            self.assertEqual(work['seen'][A]['k'], 'veto')
+
+
+if __name__ == '__main__':
+    unittest.main()

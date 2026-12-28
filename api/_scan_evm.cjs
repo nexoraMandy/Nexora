@@ -35,7 +35,7 @@ const HARMLESS = /(exempt|exclude|receiver|recipient|wallet|collector|address|ro
 function powerOf(name) {
   const f = name.split('(')[0];
   if (/^(un)?pause(d?)$|^(set|toggle)_?(paused?|trading(enabled|open|status|active)?|transfers?(enabled|allowed)?)$|^(disable|stop|close|halt)_?(trading|transfers?)$|^pause(transfers?|trading)/i.test(f) && !/^paused$/i.test(f)) return 'TRANSFER_PAUSABLE';
-  if (/black_?list|deny_?list|block_?list|(^|[a-z_])bots?($|[A-Z_])|sniper|^(un)?freeze|^frozen|banned?|^ban[A-Z_]/.test(f) || /^(un)?block(ed)?(account|address|wallet|user)s?$/i.test(f)) return 'BLACKLIST';
+  if (/black_?list|deny_?list|block_?list|sniper|banned/i.test(f) || /(^|_)bots?($|[A-Z_])|[a-z]Bots?($|[A-Z_])|^(un)?ban($|[A-Z_])|^(un)?freeze|[a-z_](Un)?[Ff]reeze|^(is_?)?frozen|[a-z]Frozen/.test(f) || /^(un)?block(ed)?(account|address|wallet|user)s?$/i.test(f)) return 'BLACKLIST';
   if (/white_?list/i.test(f)) return 'WHITELIST';
   if (/cooldown/i.test(f)) return 'TRADING_COOLDOWN';
   if (/^(set|update|change|adjust|raise|modify|reduce|lower)/i.test(f) && /(tax|fees?)($|[A-Z_]|percent|rate|bps)/i.test(f) && !HARMLESS.test(f)) return 'TAX_MODIFIABLE';
