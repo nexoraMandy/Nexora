@@ -907,7 +907,7 @@ function nxV3Sidebar() {
       ${st(nxV3T("AGE", "IDADE"), nxV3Age(t.born))}
       ${st(nxV3T("BUYS / SELLS · 1H", "COMPRAS / VENDAS · 1H"), nxV3Num(t.buys1) + " / " + nxV3Num(t.sells1))}
       ${Number.isFinite(t.dd) ? st(nxV3T("BELOW 72H TOP", "ABAIXO DO TOPO DE 72H"), nxV3Num(Math.max(0, t.dd), 1) + "%") : ""}
-      ${Number.isFinite(t.ddl) ? st(nxV3T("BELOW ITS HIGHEST", "ABAIXO DO MÁXIMO"), nxV3Num(Math.max(0, t.ddl), 1) + "%") : ""}
+      ${Number.isFinite(t.ddl) ? st(nxV3T("BELOW ITS HIGHEST", "ABAIXO DO MÁXIMO"), nxV3Num(Math.max(0, t.ddl, t.dd || 0), 1) + "%") : ""}
       ${st(nxV3T("HOLDERS", "HOLDERS"), Number.isFinite(t.gate?.hc) && t.gate.hc ? nxV3Num(t.gate.hc) : "—")}
       <div class="kv nx-v3-mom"><b>${nxV3T("FILTER", "FILTRO")}</b></div>${nxV3Checks(t)}
       ${nxV3Warnings(t)}

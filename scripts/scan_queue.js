@@ -822,7 +822,7 @@
     }
     stage(null);
     var form = '<form class="nxsc-in"><input type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="42" aria-label="' +
-      T("Endereço do token ou da carteira", "Token or wallet address") + '" placeholder="' + T("Cole o contrato do token ou a carteira (Robinhood ou Base)", "Paste a token contract or a wallet (Robinhood or Base)") +
+      T("Endereço do token ou da carteira", "Token or wallet address") + '" placeholder="' + T("Cole o contrato do token ou a carteira (" + (self.nxNetL ? nxNetL(1) : "Robinhood ou Base") + ")", "Paste a token contract or a wallet (" + (self.nxNetL ? nxNetL(0) : "Robinhood or Base") + ")") +
       '"><button type="submit">' + T("ANALISAR", "ANALYSE") + '</button></form><p class="nxsc-msg" aria-live="polite"></p>';
     var body = "";
     if (NXSC.enabled === false) {

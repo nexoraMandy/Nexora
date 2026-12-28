@@ -23,6 +23,6 @@
   #nxca .nxca-in { grid-template-columns: min(80vw, 45vh); justify-content: center; gap: 16px; padding: 62px 16px calc(18px + env(safe-area-inset-bottom)); }
   #nxca .nxca-do { grid-template-columns: 1fr 1fr; width: min(92vw, 420px); margin-left: 50%; transform: translateX(-50%); } #nxca .nxca-do :is(h3, .nxca-t) { display: none; } #nxca .nxca-do :is(.nxca-say, .nxca-go, small) { grid-column: 1 / -1; } #nxca .nxca-say { margin: 0; text-align: center; } #nxca .nxca-do button { padding: 0 8px; font-size: 14px; }
   #nxca .nxca-do small { text-align: center; }
-  #nxca .nxca-c:not(.nxca-seen)::after { content: "↻"; position: absolute; right: -12px; bottom: -12px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(6, 10, 34, .82); border: 1px solid rgba(255, 214, 166, .7); color: #ffd6a6; font: 400 20px/1 var(--f2); z-index: 3; } #nxca .nxca-c { position: relative; }
+  #nxca .nxca-c:not(.nxca-seen)::after { content: "↻"; position: absolute; right: -14px; bottom: -22px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgba(6, 10, 34, .82); border: 1px solid rgba(255, 214, 166, .7); color: #ffd6a6; font: 400 20px/1 var(--f2); z-index: 3; } #nxca .nxca-c { position: relative; }
 }
 @media (prefers-reduced-motion: reduce) { #nxca .nxca-f, #nxca { transition: none; } #nxca .nxca-w { animation: none; } }

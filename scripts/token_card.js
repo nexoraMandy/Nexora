@@ -27,7 +27,7 @@ function nxCaOpen(t, from) {
   requestAnimationFrame(() => el.classList.add("on"));
   (el.querySelector(".nxca-go") || el.querySelector(".nxca-x")).focus({preventScroll: true});
   nxCaLoad("front").then(ok => { if (NXCA.el !== el) return; if (!ok) el.querySelector(".nxca-say").textContent = nxV3T("The card did not come now. Try again in a moment, or copy the link.", "A carta não veio agora. Tente de novo em instantes, ou copie o link."); else nxCaLoad("back"); });
-  fetch(nxCaUrl(t, "info")).then(r => r.ok ? r.json() : null).then(d => { if (!d || NXCA.el !== el) return; L.d = d; el.querySelector(".nxca-say").innerHTML = `<b>${_(d.lab)} ${_(d.v)}</b> · ${nxV3T("now", "agora")} ${_(d.now)}`; }).catch(() => {});
+  fetch(nxCaUrl(t, "info")).then(r => r.ok ? r.json() : null).then(d => { if (!d || NXCA.el !== el) return; L.d = d; el.querySelector(".nxca-say").innerHTML = `<b>${_(d.lab)} ${_(d.v)}</b> · ${nxV3T("now", "agora")} ${_(d.now).replace(/ /g, "&nbsp;")}`; }).catch(() => {});
   fetch(`/api/card?k=t&a=${t.full}&d=${nxCaHour()}`).catch(() => {});              // the picture of the link, ready for when the other side asks
 }
 // one side, as a file: shown, saved and sent without asking the server again
