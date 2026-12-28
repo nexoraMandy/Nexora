@@ -93,11 +93,11 @@ def multicall(chain, calls, size=300):
     return out
 
 
-def batch(chain, calls, size=50, workers=4, tries=5, fast=False):
+def batch(chain, calls, size=50, workers=4, tries=5, fast=False, url=None):
     """calls = [(method, params)]; returns the results in order (None where the node failed).
-    fast=True: blocks, receipts, code and calls from FAST[chain] first (never eth_getLogs)."""
+    fast=True: blocks, receipts, code and calls from FAST[chain] first (never eth_getLogs). url: this node and no other."""
     chunks = [calls[i:i + size] for i in range(0, len(calls), size)]
-    urls = FAST.get(chain) if fast else None
+    urls = [url] if url else FAST.get(chain) if fast else None
 
     def run(chunk):
         for i in range(tries):

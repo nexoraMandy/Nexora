@@ -198,7 +198,7 @@ def v4_pools(ids, end):
 
 def eth_prices():
     def build():
-        url = f'https://api.geckoterminal.com/api/v2/networks/{CHAIN}/pools/{ETH_POOL}/ohlcv/hour?aggregate=1&limit=1000&currency=usd&token=quote'
+        url = f'https://api.geckoterminal.com/api/v2/networks/{CHAIN}/pools/{ETH_POOL}/ohlcv/hour?aggregate=1&limit=1000&currency=usd&token={WETH}'      # by its address: 'base' and 'quote' can change sides
         req = urllib.request.Request(url, headers={'user-agent': 'nexora-research/0.1', 'accept': 'application/json'})
         for i in range(4):          # GeckoTerminal answers 429 when other calls ran just before
             try:

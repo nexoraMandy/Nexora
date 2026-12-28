@@ -538,6 +538,7 @@ const nxV3Why = {
   DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
   POOL_MONEY_LOW: ["almost no real money in the pool", "quase sem dinheiro de verdade no pool"],
   DEV_CONTROLS_LIQUIDITY: ["the dev controls the liquidity", "o dev controla a liquidez"], DEV_CLUSTER_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"],
+  DEEP_CHECK_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"], DEEP_CHECK_ERROR: ["the dev's wallets are being read again", "as carteiras do dev estão sendo lidas de novo"],
   DEEP_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"], FEW_INDEPENDENT_SELLERS: ["few real sellers", "poucos vendedores reais"],
   FEW_TRADERS: ["few different traders", "poucas carteiras negociando"], NO_TRADES_LAST_60_MIN: ["no trade in the last 24 hours", "nenhuma negociação nas últimas 24 horas"],
   TRANSFER_PAUSABLE: ["transfers can be paused", "transferência pausável"], ISSUER_POWERS: ["the issuer can pause, block or make more tokens", "quem emitiu pode pausar, bloquear ou criar mais tokens"], MINTABLE_BY_OWNER: ["the owner can mint", "o dono pode emitir"],

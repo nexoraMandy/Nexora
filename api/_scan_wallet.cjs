@@ -331,7 +331,8 @@ async function prices(job, ctx) {
   const key = ctx.k('ethhourly', true);
   if (ctx.store) hourly = await ctx.store.cmd('GET', key).then(v => (v ? JSON.parse(v) : null)).catch(() => null);
   if (!hourly) {
-    const url = `https://api.geckoterminal.com/api/v2/networks/robinhood/pools/${L.A.ETH_POOL}/ohlcv/hour?aggregate=1&limit=1000&currency=usd&token=quote`;
+    // the WETH of Robinhood Chain (this pool is there, also when the wallet is on Base), by its address: 'base' and 'quote' can change sides
+    const url = `https://api.geckoterminal.com/api/v2/networks/robinhood/pools/${L.A.ETH_POOL}/ohlcv/hour?aggregate=1&limit=1000&currency=usd&token=0x0bd7d308f8e1639fab988df18a8011f41eacad73`;
     const d = await L.fetchJson(url, { tries: 4 });
     const rows = (((d || {}).data || {}).attributes || {}).ohlcv_list || [];
     if (!rows.length) throw new L.Incomplete('ETH prices unavailable');

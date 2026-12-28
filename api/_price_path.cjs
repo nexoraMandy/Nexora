@@ -11,7 +11,7 @@ const NET = {
   base: {url: 'https://base-rpc.publicnode.com', pm: '0x498581ff718922c3f8e6a244956af099b2652b2b', span: 50000, sec: .2, days: 27, at: 8},      // the public node keeps ~28 days
 };
 const ETH = new Set(['0x0000000000000000000000000000000000000000', '0x0bd7d308f8e1639fab988df18a8011f41eacad73', '0x4200000000000000000000000000000000000006']);
-const ETH_URL = 'https://api.geckoterminal.com/api/v2/networks/robinhood/pools/0x52e65b17fb6e5ba00ed806f37afcd2daa50271ca/ohlcv/hour?aggregate=1&limit=1000&currency=usd&token=quote';
+const ETH_URL = 'https://api.geckoterminal.com/api/v2/networks/robinhood/pools/0x52e65b17fb6e5ba00ed806f37afcd2daa50271ca/ohlcv/hour?aggregate=1&limit=1000&currency=usd&token=0x0bd7d308f8e1639fab988df18a8011f41eacad73';
 const OFF = Math.log(2);
 
 // The candles tell the same story as the quote? c = [[when, close, high, low], ...], old to new. change = {h1, h6, h24} in %.
