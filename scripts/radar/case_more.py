@@ -405,6 +405,12 @@ def end(name, case=None):
         if k == 'serial':
             out['all'] = d['soldAll']
         return out
+    if J.get('kind') == 'robot':                                                 # 010, 28/12/2026 (case_robot.py): the whole life of the robot, every trade
+        n = J['nexora']; out = {'k': 'robot', 'at': J['ts'], 'born': J['born'], 'days': J['days'], 'launches': J['launches'], 'n': J['bought'], 'devs': J['devs'], 'late': J['late'], 'fast': J['fastest'], 'hold': J['hold'], 'win': J['win'], 'loss': J['loss'], 'net': J['net'],
+                                'rest': J['withoutBest5'], 'in': J['in'], 'eth': J['holdsEth'], 'hands': J['hands'], 'after': J['after'], 'alone': [J['nobodyAfter'], J['nobodyAfterLost']], 'with': J['winWithSomebodyAfter'], 'last': J['last'], 'day': J['last24h'],
+                                'tok': [J['market']['traded1000'], J['market']['listed']], 'nx': [n['ts'], n['late'], n['pct'], n['ss'], n['paid'], n['back'], n['htx'], n['stx']]}
+        assert J['bought'] == J['sold'] == J['soldAll'] == J['win'] + J['loss'] and J['kept'] == 0 and J['sellers'] == 1 and J['crewIsDev'] == 0, name          # the page says: everything sold, by one wallet, and none of its wallets launched a token
+        return out
     ts = lambda s: calendar.timegm(time.strptime(s[:16], '%Y-%m-%d %H:%M'))
     M, B, L, H = J['market'], J['before'], J['ponsLocker'], J['topHolder']
     out = {'at': ts(J['at']), 'cap': M['capUsd'], 'pool': M['poolLiquidityUsd'], 'v24': M['volume24hUsd'], 'ch': M['change24hPct'], 'tr': [M['buys24h'], M['sells24h']], 'top': [B['peakAt'], B['peakUsd']], 'then': [ts(B['secondLookAt']), B['secondLookUsd']],

@@ -24,7 +24,7 @@ const POSE_ = p => typeof p === 'string' ? POSE[p] : p;
 export const alive = (p, t, s = 0, a = 1) => { const q = {}; for (const [j, n] of N.entries()) q[n] = POSE_(p)[n].map((x, i) => x + a * (i < 3 ? 1.6 : .5) * Math.sin(t * (.9 + .23 * j) + i * .7 + j * 1.9 + s * 5.3)); q.w = [POSE_(p).w[0] + a * 1.1 * Math.sin(t * .8 + s * 3.1), POSE_(p).w[1] + a * .8 * Math.sin(t * .63 + s * 7.7)]; return q; };      // nobody holds a hand quite still
 const TIP = Object.fromEntries(N.map(n => [n, BND[n].P[3]])), JT = N.flatMap(n => [BND[n].P[1], BND[n].P[2]]);
 // ---- the leather. paint: 0 clean, 1 all of it, 2 half of the hand, 3 the tip of one finger. me: how much of it is metal; sm: how smooth (0 = the wool of a white glove)
-const LEATHER = {
+export const LEATHER = {
   brass: {c: col(.86, .60, .30), ro: .26, sp: .9, me: 1, fz: 0, wr: 0, steel: 1},
   white: {c: col(.160, .147, .121), ro: .92, sp: .045, fz: .42, wr: .20, line: 'vec3(.085,.066,.045)', dk: .36, b: 1.2, knit: 1},
   black: {c: col(.030, .024, .021), ro: .62, sp: .105, grain: 1, fz: .28, wr: .10, line: 'vec3(.085,.064,.044)', dk: .42},

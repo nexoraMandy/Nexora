@@ -113,6 +113,11 @@ def play(S, VO):
         E[:, 19, 1] += (y - x0) * talk
     talk *= not S.get('mime')
     I[:, LIP] *= .15                          # no line, no movement of the lips (the owner, 25/12/2026), in every take: after a wink they once came apart by themselves; what she feels still moves them
+    if S.get('seal') and not S.get('mime'):                                        # M, B and P: on the rig W her lips at rest leave a hair between them (the cold press that shuts them is off while she speaks), so there she presses them (28/12/2026, THE FASTEST HAND: sync.py found every one of them ajar)
+        for name, *_ in S.get('say', []):
+            h, text, sh, (p, q0) = VO[name]
+            for x, y, c in spoken(h, text):
+                if c in 'MBP' and p - .05 < x < q0 + .05: k = S['seal'] * np.exp(-((t - sh - (x + y) / 2 - SHUT[c][0]) / .050) ** 4); E[:, 20, 1] += .005 * k; E[:, 19, 1] -= .006 * k
     E += I * (.75 * (1 - talk))[:, None, None]; R += IR * (.8 * (1 - talk))[:, None]; E[:, EYE] = 0
     # ---- what she feels
     V = {}

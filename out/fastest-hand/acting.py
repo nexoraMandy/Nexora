@@ -39,7 +39,7 @@ SHOTS = {
     'f18': dict(a=g(66), b=g(70), seed=69, still=.50, say=[('closed', 'neutral:.6,contempt:.4', 1, .95)], idle=('neutral', 3), breath=[53.35],
                 head=[(51.4, 6, 4, -2), (52.2, 6, 4, -2), (52.65, 1, 0, 1), (53.2, 1, -2, 2), (53.75, 1, -3, 2), (54.25, 11, -3, -2), (55.6, 12, -3, -2)], nod=[(52.95, 2.6)], look=[(51.4, 4, -13), (52.28, 0, 0)],
                 feel=[(51, dict(lid=.15), .2), (52.30, dict(lid=0, smirk=.2), .25), (53.25, dict(smirk=.75, arch=.35), .35), (54.20, dict(smirk=.95, squint=.30, arch=.2), .30)], blink=[52.30, 53.55])}
-for S in SHOTS.values(): S.update(rig='W', mum=S.get('mum', 0))
+for S in SHOTS.values(): S.update(rig='W', mum=S.get('mum', 0), seal=float(os.environ.get('SEAL', 1)))
 
 
 def main(a):
@@ -55,7 +55,7 @@ def main(a):
         for k in ks[i::n]: os.makedirs(f'{W}/tex/{k}', exist_ok=True); [open(f'{W}/tex/{k}/{f:04d}.jpg', 'ab').close() for f in range(0, N(k), 2)]; face.tex(k, 'W', N(k))                   # the even ones are never shown
     if cmd == 'poses':
         os.makedirs(OUT, exist_ok=True); face.poses({k: ('W', SHOTS[k]['a'], P(k)) for k in ks}, OUT); [subprocess.run([sys.executable, f'{K}/{c[0]}', *c[1:]], check=True, env={**os.environ, 'BENCH': OUT, 'SITE_OV': OUT}) for c in (('lash.py',), ('skin.py', 'grid', *ks), ('jaw.py', *ks))]
-    if cmd == 'sync': import sync; print('OK' if all([sync.check(k) for k in ks if SHOTS[k].get('say')]) else 'LOOK AGAIN')
+    if cmd == 'sync': sys.modules['acting'] = sys.modules['__main__']; import sync; print('OK' if all([sync.check(k) for k in ks if SHOTS[k].get('say')]) else 'LOOK AGAIN')
 
 
 if __name__ == '__main__': main(sys.argv[1:])

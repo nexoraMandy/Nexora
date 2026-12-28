@@ -119,7 +119,7 @@ def main():
     mid = lambda v: S.median_low(sorted(v))                        # noqa: E731
     slim = lambda r: {k: (round(v, 5) if isinstance(v, float) else v) for k, v in r.items() if k not in ('pool', 'all')} | {'after': [A[r['t']][0], round(A[r['t']][1], 4)] if r['t'] in A else [0, 0]}      # noqa: E731
     own = slim(next(r for r in rows if r['t'] == OWN))
-    d = {'note': 'The reading that closes case 010: the whole life of the robot. On-chain facts and the public quote only: an address is not a person.', 'at': time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(tm[head])), 'ts': tm[head], 'block': head,
+    d = {'kind': 'robot', 'note': 'The reading that closes case 010: the whole life of the robot. On-chain facts and the public quote only: an address is not a person.', 'at': time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(tm[head])), 'ts': tm[head], 'block': head,
          'wallet': W, 'born': tm[BORN], 'bornTx': BORN_TX, 'creator': tx[done[0]['stx']]['from'].lower(), 'days': round((tm[head] - tm[BORN]) / 86400, 1), 'launches': len(L), 'bought': len(rows), 'sold': len(done), 'soldAll': sum(r['all'] for r in done), 'kept': len(held), 'devs': len({r['dev'] for r in rows}),
          'late': mid([r['late'] for r in rows]), 'fastest': min(r['late'] for r in rows), 'within3s': sum(r['late'] <= 30 for r in rows), 'hold': mid([r['ss'] for r in done]), 'longest': max(r['ss'] for r in done),
          'win': len(win), 'loss': len(done) - len(win), 'paid': round(sum(r['paid'] for r in done), 3), 'back': round(sum(r['back'] for r in done), 3), 'net': round(net, 3), 'best': [slim(r) for r in best[:5]], 'withoutBest5': round(net - sum(r['net'] for r in best[:5]), 3),

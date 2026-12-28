@@ -11,6 +11,6 @@ export function typed(s, size, x, y, t, t0, t1, o = {}) {                       
 }
 export const shadeBox = (x, y, w, h, a) => { ov.save(); ov.globalAlpha = a; ov.translate(x, y); ov.scale(w, h); const g = ov.createRadialGradient(0, 0, .05, 0, 0, 1); g.addColorStop(0, 'rgba(5,3,2,.92)'); g.addColorStop(.6, 'rgba(5,3,2,.5)'); g.addColorStop(1, 'rgba(5,3,2,0)'); ov.fillStyle = g; ov.fillRect(-1, -1, 2, 2); ov.restore(); };
 // a voice, word by word as it is said. l = {t, w, shift}; words a … b of it
-export const says = (l, a, b, size, y, t, t1, o = {}) => { const w = l.t.split(' ').slice(a, b); typed(w.join(' '), size, o.x ?? 960, y, t, l.shift + l.w[a] - .02, t1, {w: l.w.slice(a, b).map(x => x - l.w[a] - .03), ...o}); };
+export const says = (l, a, b, size, y, t, t1, o = {}) => { const w = l.t.split(' ').slice(a, b), q0 = l.shift + l.w[a]; shadeBox(o.x ?? 960, y - size * .3, w.join(' ').length * size * .42 + 120, size * 1.7, .62 * sg(t, q0 - .05, q0 + .2) * (1 - sg(t, t1 - .1, t1))); typed(w.join(' '), size, o.x ?? 960, y, t, l.shift + l.w[a] - .02, t1, {w: l.w.slice(a, b).map(x => x - l.w[a] - .03), ...o}); };
 // one big line that lands, and leaves
 export const big = (s, size, x, y, t, t0, t1, o = {}) => { shadeBox(x, y - size * .33, s.length * size * .42 + 180, size * 1.15, (o.dark ?? .55) * sg(t, t0, t0 + .15) * (1 - sg(t, t1 - .2, t1))); letters(s, size, x, y, t, t0, t1, o); };
