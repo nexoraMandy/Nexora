@@ -100,6 +100,29 @@ class Turn(unittest.TestCase):
         self.assertEqual([t for t, _ in I.order(['acc', 'gone'], {'p2', 'p1', 'no pair'}, ['o1', 'o2'], ['n1'], rows)], ['acc', 'p1', 'p2', 'o1', 'o2', 'n1'])
         self.assertEqual([on for _, on in I.order(['acc'], {'p1'}, ['o1'], ['n1'], rows)], [False, True, True, False])
 
+    def test_a_token_of_the_page_that_is_refused_goes_to_the_rejected_ones(self):
+        for why, kind, said in (['WALLET_FARM'], 'perm', 1), (['LIQUIDITY_BELOW_MIN'], 'mkt', 1), (['DEEP_INCOMPLETE'], None, 0):
+            with self.subTest(why), tempfile.TemporaryDirectory() as d:
+                page = Path(d) / 'page.json'
+                page.write_text(json.dumps({'tokens': [{'token': A}]}))
+                with mock.patch.object(I, 'OUT', page):
+                    pub, work = self.run_turn(None, {A: got(why, False)}, {A: [pair()]}, d)
+                    self.assertEqual((pub['list'], len(pub['rejected'])), ([], said))
+                    if said:
+                        self.assertEqual((pub['rejected'][0]['rk'], pub['rejected'][0]['why'], pub['rejected'][0]['rj']), (kind, why, NOW))
+                        self.assertNotIn(A, work['seen'])
+                        pub, work = self.run_turn(work, {}, {A: [pair()]}, d)      # and it stays there
+                        self.assertEqual(len(pub['rejected']), 1)
+
+    def test_one_refused_before_this_rule_falls_too(self):
+        with tempfile.TemporaryDirectory() as d:
+            page = Path(d) / 'page.json'
+            page.write_text(json.dumps({'tokens': [{'token': A}]}))
+            old = {'version': 1, 'tokens': {}, 'events': [], 'seen': {A: {'at': NOW - 900, 'k': 'veto', 'why': ['WALLET_FARM'], 's': 'CAT'}}}
+            with mock.patch.object(I, 'OUT', page):
+                pub, _ = self.run_turn(old, {A: got()}, {A: [pair()]}, d)            # a veto is not asked again
+            self.assertEqual((pub['list'], [x['token'] for x in pub['rejected']]), ([], [A]))
+
     def test_a_token_that_never_entered_is_not_shown_as_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             pub, work = self.run_turn(None, {A: got(['DEV_SOLD'], False)}, {A: [pair()]}, d)

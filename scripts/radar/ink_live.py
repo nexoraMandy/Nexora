@@ -193,6 +193,18 @@ def watch_rows(ts, head):
             if B.kind(w['why']) != 'perm' and ((w.get('e') or {}).get('deep') or {}).get('status') == 'CLEAN' and w['e'].get('mint')]
 
 
+def fallen(work, shown, rows, now):
+    """A token the page was published with and this robot refused goes to the rejected ones, with the reason: the page still shows it as
+    passed, with a buy button ($SUMI, 28/12/2026). One that was only not read is not a refusal. Pure."""
+    for t in sorted(shown):
+        s = work['seen'].get(t)
+        if t in work['tokens'] or not s or s['k'] not in ('veto', 'no') or t not in rows:
+            continue
+        w = work['tokens'][t] = {'st': 'CLEAN', 'why': [], 'row': {k: rows[t][k] for k in B.ROW if rows[t].get(k) is not None}, 'e': {}, 'try': s['at'], 'mc': int(now)}
+        B.reject(work, t, w, s['why'], now)
+        work['seen'].pop(t)
+
+
 def order(fresh, page, old, new, rows):
     """The reading order of a turn: accepted in the scan queue, on the page but never read here (they stay out of the live list until
     then), the list (oldest reading first), new ones. A turn reads ~17 tokens: whoever is behind the list waits for the next ones."""
@@ -210,7 +222,8 @@ def main(state_dir, out_dir):
     mine = sorted((t for t, w in ts.items() if B.kind(w['why']) != 'perm'), key=lambda t: ts[t].get('try') or 0)
     fresh = B.merge_accepted(work, top10.fetch_accepted(CHAIN) or [], now)
     # what the page was published with and this robot never read: first of all, or it would leave the site until its turn came
-    page = {t['token'] for t in (top10.load_json(OUT, None) or {}).get('tokens', [])} - set(ts) - set(seen)
+    shown = {t['token'] for t in (top10.load_json(OUT, None) or {}).get('tokens', [])}
+    page = shown - set(ts) - set(seen)
     found, bought = set(), {}
     if now - (work.get('full') or 0) >= FIND_S:
         found = traded_now() | {t for t, s in seen.items() if s['k'] != 'veto'}      # one refused before is looked at again even when no list shows it
@@ -219,7 +232,7 @@ def main(state_dir, out_dir):
         except Exception as e:  # noqa: BLE001   the search goes on without the wallets; the same blocks are read next time
             log('wallets on Ink not read:', type(e).__name__, str(e)[:100])
         work['full'] = int(now)
-    want = set(mine) | set(fresh) | page | {t for t in found | set(bought) if t not in ts and due(seen, t, now)}
+    want = set(mine) | set(fresh) | page | {t for t in shown if seen.get(t, {}).get('k') in ('veto', 'no')} | {t for t in found | set(bought) if t not in ts and due(seen, t, now)}
     pairs, rows = token_radar.dex_pairs(sorted(want)), {}
     for t in want:
         r = row_of(t, pairs[t], now, policy, t in ts) if pairs.get(t) else None
@@ -227,6 +240,7 @@ def main(state_dir, out_dir):
             rows[t] = r
     token_gate.mark_market(rows.values(), policy, measure=len(found) > 0)
     work['std'] = token_gate.use_standard()
+    fallen(work, shown, rows, now)                           # refused in a turn before: not read again as if it were new
     new = [t for t in rows if t not in ts and t not in fresh and t not in page and not token_gate.market_reasons(rows[t], policy)]
     new.sort(key=lambda t: (t in seen, -bought.get(t, 0), -((rows[t]['volume'].get('h24')) or 0)))
     old = [t for t in mine if t in rows and now - (ts[t].get('try') or 0) >= LIST_S]
@@ -258,6 +272,7 @@ def main(state_dir, out_dir):
         places = {}
     B.absorb(work, done, {t: g.get('entry') for t, g in got.items()}, places, now)
     B.tried_accepted(work, done, now)
+    fallen(work, shown, rows, now)
     for r in done:
         w, g = ts.get(r['token']), got[r['token']]
         if not w:
