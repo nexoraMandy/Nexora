@@ -15,13 +15,13 @@ def m(s): r = re.match(r'([A-G][#b]?)(-?\d)$', s); return NOTE[r[1]] + 12 * (int
 def ms(s): return [m(q) for q in s.split()]
 class Band:
     def __init__(o, name):
-        o.name = name; o.end = float(re.search(r'END = ([\d.]+)', open(f'{HERE}/{name}.js').read())[1]) * .5; o.N = int((o.end + 6) * SR); o.P = {}; o.fx = np.zeros((o.N, 2)); o.vo = np.zeros(o.N); o.r = np.random.default_rng(5); o.lvl = {}
+        o.name = name; o.end = float(re.search(r'END = ([\d.]+)', open(f'{HERE}/{name}.js').read())[1]) * .5; o.N = int((o.end + 6) * SR); o.P = {}; o.fx = np.zeros((o.N, 2)); o.vo = np.zeros(o.N); o.r = np.random.default_rng(5); o.lvl = {}; o.sh = 0          # sh: how many beats later all that follows is played
     def n(o, ins, b, p, d, v, hum=1.):                                              # one note or a chord: at beat b, d beats long, v = how strong
-        for i, q in enumerate(p if isinstance(p, (list, tuple)) else [p]): o.P.setdefault(ins, []).append((max(0, b * .5 + hum * (o.r.normal(0, .005) + .008 * i)), q, max(.05, d * .5), int(np.clip(v + o.r.normal(0, 2.2) * hum, 6, 124))))
+        for i, q in enumerate(p if isinstance(p, (list, tuple)) else [p]): o.P.setdefault(ins, []).append((max(0, (b + o.sh) * .5 + hum * (o.r.normal(0, .005) + .008 * i)), q, max(.05, d * .5), int(np.clip(v + o.r.normal(0, 2.2) * hum, 6, 124))))
     def line(o, ins, b, s, v, step=1., d=None, up=0):                               # 'D5:2 E5:1 -:1' → notes one after the other, lengths in steps
         for q in s.split(): p, _, l = q.partition(':'); l = float(l or 1); (p != '-') and o.n(ins, b, [m(x) + up for x in p.split('+')], l * step * (d or .96), v); b += l * step
         return b
-    def sfx(o, b, name, g=1.): x = np.fromfile(f'{A}/sfx/{name}.f32', np.float32).reshape(-1, 2) * g; i = int(b * .5 * SR); k = min(len(x), o.N - i); o.fx[i:i + k] += x[:k]
+    def sfx(o, b, name, g=1.): x = np.fromfile(f'{A}/sfx/{name}.f32', np.float32).reshape(-1, 2) * g; i = int((b + o.sh) * .5 * SR); k = min(len(x), o.N - i); o.fx[i:i + k] += x[:k]
     def voice(o, b, text, g=1.):                                                    # a line that Mandy has already recorded for the site; → what the film needs to write it as she says it
         h = 0x811c9dc5
         for c in text: h = ((h ^ ord(c)) * 0x01000193) & 0xffffffff
@@ -383,6 +383,13 @@ def v9(o):
     o.line('bassoon', 16, T1, 78, up=-24); o.line('clar', 16, T1, 60); o.line('clar', 24, T2, 66); o.line('bassoon', 24, 'E3:2 G3:2 A3:2 C#3:2', 62); o.line('clar', 32, T3, 70); o.line('flute', 32, T3, 52, up=12); o.line('bassoon', 32, 'B2:2 F#3:2 A2:2 D3:2', 66)
     [o.n('tuba', b, m(p), .8, 60) for b, p in ((16, 'D2'), (18, 'A1'), (20, 'G1'), (22, 'D2'), (24, 'E2'), (26, 'B1'), (28, 'A1'), (30, 'E2'), (32, 'B1'), (34, 'F#2'), (36, 'A1'), (38, 'D2'))]
     o.sfx(21, 'token', .7); [o.sfx(b, 'tick', .8) for b in (20.8, 23.4, 26)]; [o.sfx(29.7 + .22 * i, 'tick', .35) for i in range(1, 12)]; [o.n('marimba', 29.7 + .22 * i, m('A4') + (0, 4, 7, 5, 9, 7, 4, 9, 12, 9, 7, 12)[i], .2, 46) for i in range(12)]; shake(24, 14, 26)
+    # who bought it: the question in minor, two good wallets, one that is remembered; then the memory first, and an arrow that climbs to the voice
+    for i, c in enumerate(('Bm', 'Em7')): b = 40 + 4 * i; o.n('slow', b, ms(C[c][1]), 4, 44); o.n('cello', b, m(C[c][0]), 3.9, 50); [o.n('pizz', b + j, m(C[c][0]) + (0, 7, 0, 7)[j], .5, 50) for j in range(4)]
+    o.line('bassoon', 40.5, 'F#4:1 D4:.5 E4:.5 F#4:1.5', 66); o.line('clar', 44, 'G5:.5 F#5:.5 E5:1 -:1 D5:1', 56); [(o.sfx(b, 'wallet', .7), o.n('celesta', b, m(q), 1.4, 64)) for b, q in ((42.4, 'D5'), (43.4, 'F#5'))]; o.sfx(44.5, 'wallet', .8); o.n('celesta', 44.5, ms('A#4 E5'), 1.4, 62); run(45.9, 'E4 G4 B4 D5 E5 G5 B5 D6', d=.17, v=44)
+    o.n('trem', 48, ms('F#3 A#3 C#4 E4'), 3, 58); o.n('cello', 48, m('F#2'), 2.9, 66); o.n('timp', 48, m('F#2') + 12, .6, 80); o.n('timp', 48.8, m('F#2') + 12, 1.6, 86); [(o.n('mute', 47.9 + .5 * i, m(q), .4, 74), o.sfx(47.9 + .5 * i, 'tick', .8)) for i, q in enumerate(('C#5', 'A#4', 'F#4'))]; o.sfx(48.9, 'err', .9)
+    o.n('slow', 51.2, ms('G3 B3 D4 F#4'), 2.7, 50); o.n('cello', 51.2, m('G2'), 2.6, 54); o.line('piano', 51.4, 'D5:.5 F#5:.5 A5:.5 B5:1', 68, d=1.6); o.n('glock', 52, m('D6'), 1.6, 42); run(52.6, 'E4 A4 C#5 E5 G5 A5 C#6 E6', d=.17, v=50); o.n('slow', 53.8, ms('A2 E3 G3 C#4'), 2.1, 54); o.n('cello', 53.8, m('A2'), 2.1, 58); o.n('bells', 53.8, m('A4'), 2.6, 58); o.n('celesta', 53.8, ms('C#6 E6'), 2, 66); o.sfx(53.8, 'token', .7)
+    # what follows was written before that scene: 16 beats later
+    o.sh = 16
     # 40 the bird
     bed(40, ('G', 'A'), 52, 40); o.line('flute', 40.5, 'B5:.5 D6:.25 B5:.25 D6:.5 E6:.25 D6:.25 B5:1.5 -:.5 C#6:.5 E6:.25 C#6:.25 E6:.5 F#6:.25 E6:.25 C#6:1.5', 74); o.line('piccolo', 43.4, 'D7:.12 E7:.12 D7:.12 E7:.12 D7:.3', 40); o.line('piccolo', 46.6, 'E7:.12 F#7:.12 E7:.12 F#7:.12 E7:.3', 42); shake(40, 8, 24)
     # 48 the plane finds the phone
@@ -405,9 +412,12 @@ def v9(o):
     run(103.3, 'F#4 A#4 C#5 E5 F#5 A#5 C#6', d=.1, v=46); bed(104, ('G', 'A7'), 62, 52); shake(104, 8, 36); o.line('flute', 104, 'B5:.5 D6:.5 G6:1 F#6:.5 E6:.5 D6:1 C#6:.5 E6:.5 A6:1 G6:.5 F#6:.5 E6:1', 74); o.line('glock', 104, 'B5:.5 D6:.5 G6:1 F#6:.5 E6:.5 D6:1 C#6:.5 E6:.5 A6:1 G6:.5 F#6:.5 E6:1', 38); o.line('horn', 104, 'D4:2 B3:2 E4:2 G4:2', 56); o.sfx(105.8, 'swoosh', .7); msg(107.6)
     # 112 everything
     o.n('timp', 112, m('D3'), 3, 84); o.n('bells', 112, m('D4'), 5, 62); bed(112, ('D', 'G', 'A7'), 66, 62); shake(112, 12, 40); o.line('str', 112, T1 + ' A5:1 C#6:.5 D6:.5 E6:2', 86); o.line('celesta', 112, T1 + ' A5:1 C#6:.5 D6:.5 E6:2', 62); o.line('flute', 112, T1, 60, up=12); o.line('horn', 112, 'D4:2 F#4:2 G4:2 D4:2 E4:2 A4:2', 68); [o.sfx(114.2 + 1.15 * i, 'swoosh', .5) for i in range(4)]; [o.n('celesta', 116.1 + 1.15 * i, m('D6') + (0, 4, 7, 12)[i], 1.4, 60) for i in range(4)]; o.sfx(118.6, 'tick', .8)
-    # 124 the hands, in G: the tune of the elephant once more; a door that opens, a door that does not
-    X = lambda s: s; bed(124, ('Gx', 'Cx', 'Am7x', 'D7x', 'Emx'), 56, 38); bed(144, ('D7x', 'Gx'), 56, 40, step=2); o.line('piano', 124, T1, 70, up=5, d=1.3); o.line('piano', 132, T2, 70, up=5, d=1.3); o.line('piano', 140, T3, 72, up=5, d=1.3); o.line('clar', 132, T2, 50, up=5); o.line('flute', 140, T3, 56, up=5)
-    o.sfx(128, 'token', .7); [o.n('kit', b, 76, .2, v) for b, v in ((129.6, 80), (130, 66), (130.4, 84), (135, 80), (135.4, 66), (135.8, 84))]; run(131.4, 'G4 B4 D5 G5 B5 D6 G6', d=.16, v=50); o.n('glock', 132.6, ms('D6 G6'), 2, 48); o.sfx(134, 'chime', .5); o.n('timp', 137, m('G2') , .6, 84); o.n('kit', 137, 77, .3, 92); o.n('timp', 137.5, m('G2'), .6, 70); o.n('mute', 138.6, ms('F#4 C5'), .5, 60); o.sfx(141.8, 'tick', .8); shake(140, 7, 28)
+    # 124 the hands, in G: the tune of the elephant once more; four things that are already checked; a door that opens, a door that does not
+    bed(124, ('Gx', 'Cx', 'Am7x', 'D7x', 'Gx', 'Cx', 'Emx'), 56, 38); bed(152, ('D7x', 'Gx'), 56, 40, step=2); o.line('piano', 124, T1, 70, up=5, d=1.3); o.line('piano', 132, T2, 70, up=5, d=1.3); o.line('clar', 140, T1, 66, up=5); o.line('piano', 148, T3, 74, up=5, d=1.3); o.line('clar', 132, T2, 50, up=5); o.line('flute', 148, T3, 58, up=5)
+    o.sfx(128, 'token', .7); [(o.sfx(129.9 + 1.05 * i, 'tick', 1.), o.n('kit', 129.9 + 1.05 * i, 76, .2, 70), o.n('marimba', 129.9 + 1.05 * i, m(q), .5, 66), o.n('glock', 129.9 + 1.05 * i, m(q) + 12, 1.2, 36)) for i, q in enumerate(('G4', 'B4', 'D5', 'G5'))]
+    [o.n('kit', b, 76, .2, v) for b, v in ((137.6, 80), (138, 66), (138.4, 84), (142.8, 80), (143.2, 66), (143.6, 84))]; run(139.4, 'G4 B4 D5 G5 B5 D6 G6', d=.16, v=50); o.n('glock', 140.6, ms('D6 G6'), 2, 48); o.sfx(142, 'chime', .5); o.n('timp', 144.8, m('G2'), .6, 84); o.n('kit', 144.8, 77, .3, 92); o.n('timp', 145.3, m('G2'), .6, 70); o.n('mute', 146.4, ms('F#4 C5'), .5, 60); o.sfx(149.2, 'tick', .8); shake(140, 15, 28)
+    # and the end, 24 beats later than it was written
+    o.sh = 24
     # 148 the three of them on one line
     run(147.2, 'A3 C#4 E4 G4 A4 C#5 E5 G5', d=.1, v=48); o.n('timp', 148, m('D3'), 3, 84); o.n('bells', 148, m('D4'), 5, 62); bed(148, ('D', 'G', 'Bm'), 66, 60); bed(160, ('A7', 'D'), 62, 58, step=2); shake(148, 14, 38); o.line('str', 148, T1 + ' ' + T3, 88); o.line('clar', 148, T1 + ' ' + T3, 62); o.line('bassoon', 148, T1, 62, up=-24); o.line('flute', 148, T1 + ' ' + T3, 62, up=12); o.line('horn', 148, 'D4:2 F#4:2 G4:2 D4:2 F#4:2 B3:2 C#4:2 D4:2', 70); o.line('glock', 156, T3, 38, up=12)
     o.n('timp', 157.8, m('B2'), 1.6, 74); o.n('bells', 157.8, m('F#4'), 4, 58)

@@ -3353,7 +3353,8 @@ O 2 diz "All coming next week": as otimizações precisam entrar nessa semana. O
   5. **Página e imagem para cada scan,** prontas para mandar.
   6. **Situação ao vivo:** quais robôs estão rodando, e dizer quando um atrasa.
 - [ ] **ESTA SEMANA, as três primeiras (o dono em 28/12):** 1 Memória (o registro público), 2 Voz e 3 Mãos (o teste de venda), "com ênfase no 2". "Tudo que está sendo feito no site está sendo construído para que tenha sinais no Telegram": um **grupo no Telegram
-  onde a Mandy manda os sinais**: token que entrou na lista (com o market cap), três wallets que entraram (vindo do mapa de neurônios), wallet que vendeu, red flag (o dev vendeu ou está vendendo) e flag boa (o dev queimou). Nada disso está feito ainda; o vídeo que anuncia é
+  onde a Mandy manda os sinais**: token que entrou na lista (com o market cap), três wallets que entraram (vindo do mapa de neurônios), wallet que vendeu, red flag (o dev vendeu ou está vendendo) e flag boa (o dev queimou).
+  **Ordem (o dono, no mesmo dia):** "para que a voz seja adicionada, primeiro tem que trabalhar a memória, pois a memória vai ser o que vai detectar red flags, dependendo de quem comprar o token". Mãos: "essa segurança já existe, ela só vai ser reforçada". Nada disso está feito ainda; o vídeo que anuncia é
   `out/next-week-videos/NEXORA-This-Week-pt.mp4` e `-en.mp4`.
 **Conferido em 25/12, 13:16 UTC:** o contador de visitas continua 404 no ar (ninguém está sendo contado) e a atividade das carteiras estava 28 min parada.
 

@@ -1,12 +1,12 @@
 """Mandy of the site with the hat of Santa: her loop (alpha-stacked video) + the hat of hat.js (30 a second) → pictures with transparency, 60 a second, lit by red on one side and gold on the other.
 python3 mandy.py POSE CLIPS [first/of]   → CLIPS/m-POSE/0000.webp (1152 × 1004: 200 lines more than the loop, above, for the hat)
-HAT=0: without the hat, lit by blue and gold → CLIPS/n-POSE (film 8)"""
+HAT=0: without the hat, lit by blue and gold → CLIPS/n-POSE (film 8); with PART=full, from head to feet → CLIPS/nf-POSE (film 9)"""
 import json, os, subprocess, sys
 import cv2, numpy as np
 cv2.setNumThreads(1)
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); pose, CL = sys.argv[1:3]; J, OF = map(int, (sys.argv[3] if len(sys.argv) > 3 else '0/1').split('/')); HAT = os.environ.get('HAT') != '0'; out = f"{CL}/{'m' if HAT else 'n'}-{pose}"; os.makedirs(out, exist_ok=True); UP = 200
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); pose, CL = sys.argv[1:3]; J, OF = map(int, (sys.argv[3] if len(sys.argv) > 3 else '0/1').split('/')); HAT = os.environ.get('HAT') != '0'; FULL = os.environ.get('PART') == 'full'; out = f"{CL}/{'m' if HAT else 'nf' if FULL else 'n'}-{pose}"; os.makedirs(out, exist_ok=True); UP = 0 if FULL else 200
 L = ((255, 74, 58) if HAT else (86, 128, 255), (255, 214, 150))                                              # light from the left, light from the right
-e = json.load(open(ROOT + '/data/mandy_loops.json'))['loops'][pose]['bust']; w, h = e['w'], e['h']; n = len([f for f in os.listdir(f'{CL}/hat-{pose}') if f.endswith('.webp')]) if HAT else 10 ** 6
+e = json.load(open(ROOT + '/data/mandy_loops.json'))['loops'][pose][os.environ.get('PART', 'bust')]; w, h = e['w'], e['h']; n = len([f for f in os.listdir(f'{CL}/hat-{pose}') if f.endswith('.webp')]) if HAT else 10 ** 6
 raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', f'{ROOT}/{e["avc"]}', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-'], capture_output=True).stdout
 F = np.frombuffer(raw, np.uint8).reshape(-1, h * 2, w, 3); N = min(n, len(F)); dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); H = h + UP
 def rgba(i):
