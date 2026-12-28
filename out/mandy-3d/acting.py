@@ -17,29 +17,29 @@ SHOTS = {
     'brow': dict(rig='T', a=0, b=4.4, seed=13, mum=1, still=.45, idle=('neutral', 2), breath=[.4],
                  head=[(-.5, 1, -1, 0), (.45, 1, -1, 0), (1.05, -4, -3, 5), (2.5, -3.5, -2, 6), (3.5, -1.5, 0, 2), (4.6, -1.5, 0, 2)],
                  look=[(0, 0, 0), (1.32, 5, -8), (1.86, -6, -7), (2.36, 0, 0)], feel=[(.62, dict(arch=.95, press=.15, squint=.10), .30), (2.75, dict(arch=1., smirk=.55, press=0), .3), (3.70, dict(arch=.30, smirk=.40), .5)], blink=[.48, 2.34]),
-    # ---- stage 9 (27/12/2026): what else her face can do, without a word. Each one starts from how the old Mandy of the site did it (../mandy-site/acting.py), colder
+    # ---- stage 9 (28/12/2026; the lengths are whole and half beats of the music of the page, 76 to the minute): what else her face can do, without a word. Each one starts from how the old Mandy of the site did it (../mandy-site/acting.py), colder
     # the brim comes down over her eyes and stays; from under it she looks up, and does not blink (hat of the site)
-    'under': dict(rig='T', a=0, b=4.4, seed=31, mum=1, still=.6, stare=True, idle=('neutral', 0), breath=[.35, 3.6],
+    'under': dict(rig='T', a=0, b=4.342, seed=31, mum=1, still=.6, stare=True, idle=('neutral', 0), breath=[.35, 3.6],
                   head=[(-.5, 1, -2, 0), (.35, 1, -2, 0), (1.05, 12, -3, -2), (1.75, 12.5, -2, -2), (2.6, 7, -1, 1), (3.4, 5.5, 0, 3), (4.6, 5.5, 0, 3)],
                   look=[(0, 0, 0), (.42, 0, -11), (1.86, 0, 0)], feel=[(.45, dict(lid=.62), .35), (1.80, dict(lid=.02, squint=.40, frown=.25), .34), (2.85, dict(smirk=.85, browR=.35, frown=0), .45)], blink=[]),
     # no: small, slow, sure. Her eyes do not leave yours while the head goes from side to side (no of the site)
-    'no': dict(rig='T', a=0, b=3.4, seed=37, mum=1, still=.55, idle=('neutral', 2), breath=[.1, 2.7],
+    'no': dict(rig='T', a=0, b=3.553, seed=37, mum=1, still=.55, idle=('neutral', 2), breath=[.1, 2.7],
                head=[(-.5, 1, -2, 0), (.30, 1, -2, 0), (.78, 4, -10, -2), (1.24, 5, 8, 1), (1.68, 4, -8, -2), (2.10, 3, 2, 0), (2.7, 0, 0, 2), (3.6, 0, 0, 2)],
                look=[(0, 0, 0)], feel=[(.18, dict(squint=.42, frown=.45, press=.55, lid=.12), .3), (2.15, dict(arch=.80, press=.1, frown=0, smirk=.40, lid=0), .32)], blink=[.36, 2.14]),
     # one breath of a laugh, through the nose, at what she has just been told; her eyes do not laugh (laugh of the site)
-    'hah': dict(rig='T', a=0, b=3.8, seed=41, mum=1, still=.45, idle=('neutral', 1), breath=[.15, 2.2],
+    'hah': dict(rig='T', a=0, b=3.947, seed=41, mum=1, still=.45, idle=('neutral', 1), breath=[.15, 2.2],
                 head=[(-.5, 0, -2, 0), (.35, 0, -2, 0), (.72, -3, -4, -2), (1.05, 4, -7, 1), (1.45, 2, -9, 2), (2.0, 3, -8, 2), (2.6, 1, 0, 3), (3.9, 1, 0, 3)], nod=[(.80, 2.6), (1.02, 2.0)],
                 look=[(0, 0, 0), (.98, 16, -9), (1.42, 24, -5), (2.28, 0, 0)], feel=[(.45, dict(smirk=.75, smile=.18, squint=.2), .22), (.78, dict(smirk=1.15, smile=.42, squint=.45, open=.10), .16), (1.35, dict(open=0, smile=.22, squint=.3), .3), (2.25, dict(smile=.02, smirk=.70, arch=.45, squint=.1), .42)], blink=[.95, 2.27]),
     # something smells wrong: the nose wrinkles, one side of the lip goes up, her eyes go down over you and come back
-    'sneer': dict(rig='T', a=0, b=3.8, seed=43, mum=1, still=.5, idle=('neutral', 3), breath=[.3, 2.9],
+    'sneer': dict(rig='T', a=0, b=3.947, seed=43, mum=1, still=.5, idle=('neutral', 3), breath=[.3, 2.9],
                   head=[(-.5, 1, 0, 0), (.38, 1, 0, 0), (.95, -4, 4, -3), (1.7, -3.5, 5, -4), (2.4, -4, 3, -3), (3.0, -1, 1, -1), (3.9, -1, 1, -1)],
                   look=[(0, 0, 0), (1.02, 2, -13), (1.52, -4, -15), (2.02, 0, 0)], feel=[(.42, dict(sneer=.85, press=.95, frown=.45, squint=.45, lid=.14), .30), (2.75, dict(sneer=.15, frown=.10, squint=.15, press=.25), .40)], blink=[2.0]),
     # got you: for an instant everything opens; then the lids come down and the corner of the mouth goes up (wow of the site)
-    'caught': dict(rig='T', a=0, b=3.8, seed=47, mum=1, still=.45, idle=('neutral', 0), breath=[.36, 2.4],
+    'caught': dict(rig='T', a=0, b=3.947, seed=47, mum=1, still=.45, idle=('neutral', 0), breath=[.36, 2.4],
                    head=[(-.5, 2, -3, 0), (.36, 2, -3, 0), (.62, -4, -3, -1), (1.15, -3, -4, 0), (1.9, 4, -2, 3), (2.6, 5, -1, 4), (3.9, 5, -1, 4)],
                    look=[(0, -12, -6), (.40, 0, 0)], feel=[(.40, dict(browR=.42, browL=.30, open=.34, squint=-.40, lid=-.12, frown=-.12, press=-.3), .16), (1.18, dict(open=0, press=0), .22), (1.42, dict(browR=0, browL=0, frown=.10, squint=.42, lid=.14, smirk=.85), .45)], blink=[1.36, 3.1]),
     # she puts two things together: the eyes go up and away, the lips close on it, and there it is (think of the site)
-    'think': dict(rig='T', a=0, b=4.6, seed=53, mum=1, still=.45, idle=('neutral', 1), breath=[.3, 3.3],
+    'think': dict(rig='T', a=0, b=4.737, seed=53, mum=1, still=.45, idle=('neutral', 1), breath=[.3, 3.3],
                   head=[(-.5, 1, -1, 0), (.40, 1, -1, 0), (.98, -3, -8, -4), (1.8, -5, -11, -6), (2.7, -3, -7, -3), (3.25, 3, -1, 0), (4.7, 3, -1, 0)],
                   look=[(0, 0, 0), (.36, 22, 12), (1.20, 15, 15), (1.84, 26, 10), (2.40, 18, 13), (2.92, 0, 0)], feel=[(.42, dict(squint=.45, press=.45, frown=.25), .35), (1.5, dict(press=.7), .4), (2.86, dict(press=0, frown=0, arch=.75, smirk=.65, squint=.15), .30)], blink=[.38, 2.90])}
 

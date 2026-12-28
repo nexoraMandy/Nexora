@@ -21,7 +21,7 @@ A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqu
 | 5 | Olhos com profundidade e brilho, mantendo o olhar frio | aprovada pelo dono em 27/12/2026: "Continue trabalhando aos poucos fazendo todo o processo" (vale para as etapas seguintes, uma de cada vez, só na bancada) |
 | 6 | Cabelo em mechas, franja da foto oficial, nuca fechada | feita na bancada |
 | 7 | Luvas de couro, mãos com carne e braços de verdade em todos os gestos | feita na bancada |
-| 8 | A sala da detetive, espelhada nela | em andamento |
+| 8 | A sala da detetive, espelhada nela | feita na bancada |
 | 9 a 11 | Expressões e tecido, regravar os clipes, pôsteres | na fila |
 
 ## Etapa 1: o que mudou
@@ -234,6 +234,34 @@ Antes e depois: `ref/etapa-7.jpg`. Em movimento: `ref/etapa-7-movimento.mp4` (na
 
 **O que ainda se vê:** no cochicho a mão cobre um olho; baixar um pouco quando os clipes do site forem refeitos (10).
 
+## Etapa 8: a sala que ela espelha
+**O que havia de errado:** ela estava num estúdio vazio. Tudo o que brilha (lábios, olhos, couro, latão, vidro, louça, botões) devolvia um clarão qualquer, igual em toda parte, e o brilho dos lábios era o da foto, pintado: não se mexia quando a lâmpada mudava de lado. Atrás dela, só preto.
+
+| O quê | Agora | Arquivo |
+|---|---|---|
+| A sala | O escritório dela feito só de luz: a janela com persiana na direção do abajur, o letreiro vermelho na da luz vermelha, a porta de vidro na da luz dourada, a mesa com papéis, a pasta vermelha e a luminária, parede de tijolo, arquivos com puxador de latão, o quadro com fios vermelhos, as listras da persiana na parede. Muda a luz da cena, a sala muda junto | `room.js` |
+| O espelho | A sala é fotografada em volta dela e guardada em vários níveis de foco; cada material espelha no foco da sua aspereza: o vidro mostra as lâminas da persiana, o couro só um clarão da janela | `mirror()`, `roomAt()` no `gfx.js` |
+| O que ela mesma tampa | O chapéu e o corpo tiram da frente a parte da sala que ficaria atrás deles, e o rosto iluminado também é espelhado | `her()` no `gfx.js` |
+| Os lábios | Um volume molhado: a forma é lida de onde cada lábio termina, o brilho pintado da foto saiu e no lugar entram a janela e os papéis da mesa | `raw_`, `msk`, `ins`, `lN` no `mandy.js` |
+| Os olhos | A sala no molhado do olho, apagada pela sombra da pálpebra, nunca vermelha | `eye.js` |
+| Latão, vidro, louça | Latão polido de verdade, um vidro por cima do relógio, a xícara com a janela | `office.js` |
+| A pele | Recebe só o claro e o escuro da sala, nenhuma cor (regra do dono) | `pale()` no `gfx.js` |
+| Atrás dela | A sala aparece fora de foco quando o plano pede (`bg` no teste e na bancada) | `pRoom` no `gfx.js` |
+
+**Medido** (`roomlook.py`; `RM=0` julga o clarão de antes):
+
+| | Antes | Agora |
+|---|---|---|
+| O brilho dos lábios anda quando a lâmpada muda de lado (do canto direito dela, 0, ao esquerdo, 1) | 0,35 → 0,37, não segue | 0,38 → 0,65 |
+| No relógio visto de perto, quanto da imagem a janela acende | 0% | 16%, e menos da metade disso (47%) fica no lugar quando a lâmpada muda de lado |
+| Vermelho na pele | 0,0% | 0,0% |
+
+Os juízes das outras etapas (rosto, vermelho, pele, casaco, olhos, cabelo) foram repetidos com a sala ligada e passam.
+
+Antes e depois: `ref/etapa-8.jpg`. Em movimento: `ref/etapa-8-movimento.mp4` (o estúdio vazio vira a sala enquanto ela fala; depois o relógio no meio do olhar em volta, e a lâmpada passa de um lado ao outro do rosto).
+
+**O que ainda se vê:** a sala é uma só e as mãos não aparecem espelhadas nos lábios nem no relógio.
+
 ## Biblioteca de animações (cresce a cada uma)
 Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animação = uma entrada em `SHOTS` (`acting.py`) + uma linha nesta tabela, com o que ela ensinou; o que melhorou nela é aplicado também nas anteriores.
 
@@ -260,6 +288,7 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
    **Medir o casaco:** `python3 coatlook.py SAIDA draw` (~1 min: desenha as onze fotos e julga). Reprova se o pano deixa de ser preto, se o contorno ou o miolo somem, ou se aparece malha por trás. Na bancada, `to` e `fov` apontam a câmera para qualquer lugar e `only` pinta uma peça só.
    **Medir os olhos:** `python3 eyelook.py SAIDA draw` (~40 s: o brilho, o branco e a cor) e `python3 eyelook.py takes` (na hora: a íris contra as pálpebras em cada tomada). A íris é achada sozinha no fim do `faces.sh` e do `bench.py`; à mão, `python3 globe.py` (segundos). Na bancada, `near` põe uma câmera de filme em qualquer ponto e `lp` muda a lâmpada de lugar.
    **Medir o cabelo:** `python3 hairlook.py SAIDA draw` (~30 s). Reprova se deixa de ser preto, se as mechas somem, se a borda do rosto vira um corte, se aparece pele por trás ou se a franja fecha. No teste de movimento, `turn=TOMADA&th=6.8&ty=-.55` faz a câmera dar a volta na cabeça.
+   **Medir os reflexos:** `python3 roomlook.py SAIDA draw` (~40 s). Reprova se o brilho dos lábios ou a janela no relógio não seguem a lâmpada, ou se continuam com ela apagada. Na bancada, `rm` diz quanto da sala ela espelha (0 = o clarão de antes), `ball` põe uma bola de cromo para ver a sala inteira, `bg` e `rb` mostram a sala atrás dela e o quanto está fora de foco; no teste, `rm`, `bg=scan,brow` e `bk`.
    **Medir as mãos:** `python3 handlook.py SAIDA draw` (~40 s). Reprova se faltar dedo, se um osso esticar, se o pulso dobrar além do que dobra ou se o cotovelo saltar. Na bancada, `hand` mostra uma mão sozinha (`rot`, `kind`, `nude`) e `of` com `u_` para um gesto num instante.
 6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 SC=.5 node test-rec.js ord=x1 0 7 teste.mp4 6` (6 amostras: com 3 o cabelo cintila; em pedaços de ~40 quadros, 4 por vez, ~16 min para os 16,8 s) (ou `ord=scan`, `ord=brow`). De perto: `ord=x1&h=4.4&y=-.55` (altura e meio da imagem); `sweep=brow` leva o abajur de um lado ao outro do rosto; `turn=scan` dá a volta em torno dela, com as luzes dos lados indo junto (ali a luz vermelha passa na frente do rosto: `rs: 0` no `lights()` tira o vermelho só da pele; usar em qualquer cena em que a câmera dá a volta). O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
 
