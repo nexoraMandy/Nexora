@@ -1,5 +1,5 @@
 """What Mandy says in MANDY FILES (22/12/2026). As in the dev map she never says a number: a line is recorded once and the
-numbers are on the screen. A line without a recording (ElevenLabs quota back ~03/01/2027) is text only.
+numbers are on the screen. A line without a recording is text only (all of them recorded on 28/12/2026).
 Recording: python3 scripts/mandy_tts.py en | pt (key 'mf' of data/voice_lines.json). Lines of dev_lines.py are reused where they
 say exactly what the step shows (funded, side, clean, hint). 25/12/2026: the ones marked 'old' were already recorded for the terminal of
 the site (same words, same voice), so she says them aloud today; the clip of each one is in scripts/mandy_noir.py (SPOKEN). The owner,

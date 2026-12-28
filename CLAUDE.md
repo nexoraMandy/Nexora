@@ -1831,10 +1831,7 @@ e exigir que a pessoa tenha pelo menos 250 mil tokens."
   que a pessoa é dona da carteira: quem digitar à mão o endereço de alguém que tem 250 mil passa na fila. Os arquivos do mapa do dev
   (`assets/dv-<hash>/`) são públicos e a trava do mapa e do terminal é só na página. Para travar de verdade: uma assinatura
   grátis de "entrar" (mensagem, sem transação) e servir os mapas pela API. Só com o pedido do dono.
-- **Voz:** a ElevenLabs está sem cota até ~03/01/2027 (21 caracteres sobrando), então as 10 falas novas (5 por idioma, chave `pr`
-  do `mandy_tts.py`) estão só em texto. Gravar quando a cota voltar: `python3 scripts/mandy_tts.py en` e `pt` (~370 + ~420
-  caracteres) e rodar o build. A resposta antiga da Mandy "NEXORA is coming soon on Pons" virou "O token NEXORA já está na Pons.
-  Com duzentos e cinquenta mil NEXORA você libera o premium…" (também sem gravação: usa a frase curta gravada).
+- **Voz:** as falas do premium (chave `pr`) e a resposta "O token NEXORA já está na Pons…" estão gravadas nos dois idiomas desde 28/12/2026.
 - **Código:** `scripts/premium.py` (configuração, pacote, remendos; aplicado pelo `build_site.py` depois do `scan_queue`),
   `scripts/premium.js` + `.css` (prefixo `nxpr`/`NXPR`; `nxPrDbg()` para testes), `scripts/premium_lines.py` (falas e textos EN/PT;
   confere que não se repetem e que o português não tem algarismos). O ouvinte de teclas fica no `<head>` (roda antes do terminal,
@@ -3081,8 +3078,8 @@ diferentes, interações únicas… simples de entender… a Mandy como detetive
 - **Site de teste (22/12/2026, o dono: "coloque no site de teste, o endereço dentro da vercel sem ser o Nexorapons.app"):** a prévia do branch,
   `https://nexora-git-claude-stoic-rama-6b5013-fernandogoulart07s-projects.vercel.app/mandyfiles`, refeita a cada push. O endereço
   `nexora-fernandogoulart07s-projects.vercel.app` **é a produção** (igual ao nexorapons.app); `nexora.vercel.app` é de outra empresa.
-- **Falas:** `scripts/mandy_files_lines.py` (41 por idioma, chave `mf`; mais as já gravadas do mapa do dev). **Sem gravação até a cota da
-  ElevenLabs voltar (~03/01/2027):** `python3 scripts/mandy_tts.py en` e `pt`, depois o build. Ela não fala números.
+- **Falas:** `scripts/mandy_files_lines.py` (194 por idioma, chave `mf`; mais as já gravadas do mapa do dev). **Todas gravadas nos dois idiomas em 28/12/2026.** Fala nova:
+  `python3 scripts/mandy_tts.py en --so mf` e `pt`, `lips.py words` e o build. Ela não fala números.
 - **Cuidados:** o CSS usa só classes `nxmf-` (as soltas `.big`, `.cd`, `.demo` batiam com outras do site) e nunca `--a/--b/--g/--bg`; a
   página de baixo fica escondida e parada (`html.nxmf-on`). Fontes Limelight e Special Elite em `assets/noir/`.
 - **Chave `mandy_files`** (precisa da `mapa_dev`). Desligada, a página sai do menu e o capítulo dela sai do ROADMAP sozinho.
@@ -3125,8 +3122,7 @@ reacoes sem fala, como surpresa ou tedio bocejo)".
 - **Falas gravadas:** 29 por idioma, sem gastar ElevenLabs: as que já existiam no site e 6 cortadas do meio de gravações maiores (`scripts/mandy_voice_cuts.py`). Com a voz ligada, ela começa pelas que dá para ouvir e não repete
   nenhuma antes de passar por todas (`nxMfItem`). Quem volta ouve "Welcome back. Where were we?".
 - **REGRA PARA CASO NOVO:** escrever também as falas dela em `CASES` no `scripts/mandy_files_lines.py`, por parte da página: `start` (ao abrir), `how`, `proof`, `dont` (ditas quando a pessoa chega na parte) e `end`. Só o que o arquivo
-  prova, sem números. A página só usa cada uma depois de gravada (`nxMfOwn`), para a boca não se mexer sem voz. Os 11 casos de hoje já têm as deles escritas. Falta gravar 162 falas por idioma (~23 mil caracteres ao todo):
-  com cota na ElevenLabs, `python3 scripts/mandy_tts.py en` e `pt` e o build.
+  prova, sem números. A página só usa cada uma depois de gravada (`nxMfOwn`), para a boca não se mexer sem voz. Os 12 casos com cena (001 a 013, menos o 008, que é filme) já têm as deles escritas e gravadas (28/12/2026).
 - **Boca:** todo gesto é gravado de boca fechada; o teste reprova se um gesto de espera tiver fala. A boca que fala é outra peça (ver "A boca da Mandy acompanha a voz", abaixo).
 
 ### BORDÕES DA MANDY: SAGRADOS (25/12/2026)
@@ -3173,7 +3169,15 @@ Pedidos do dono: "No telefone a Mandy não aparece enquanto está olhando os cas
 - **Nomes do quadro** (`nxMfNames`, no mesmo arquivo): nenhum nome fica mais em cima de outro nem de uma bolha; sem espaço, só o fim do endereço, ou o nome espera o toque na bolha.
 - **Falas por contexto** (`scripts/mandy_files_hi.js`; grupos `hi_*`, `from_*`, `wait`, `see_*`, `nofind`, `unlock` no `mandy_files_lines.py`): hora do dia, fim de semana, Natal, Ano-Novo, dias sem vir, caso novo, com ou sem a chave dos 250 mil, volta de um
   caso resolvido, largado ou só espiado, espera de 26 s. Com a voz ligada, só entra o que já tem gravação.
-- **ElevenLabs:** faltam 203 falas por idioma (~45 mil créditos ao todo). O dono vai pagar; uma tarefa agendada confere o saldo de 8 em 8 horas e, quando houver crédito, grava primeiro as do MANDY FILES nos dois idiomas.
+
+### As falas da Mandy gravadas nos dois idiomas, e quanto custa uma fala (28/12/2026)
+Pedido do dono (25/12): "voce vai primeiro colocar todas as falas tanto em ingles quanto em portugues, ja que sao pre escritas no files".
+- **356 gravações novas:** o MANDY FILES inteiro (casos e página inicial), as gerais, as do ROADMAP e as do PREMIUM, em inglês e em português, com a boca dela no tempo de cada uma. Os bordões não foram tocados.
+- **Quanto custa de verdade (medido no histórico da conta):** ~0,22 crédito por letra em inglês e ~0,59 em português. A conta de "45 mil créditos" que estava escrita aqui era errada, quatro vezes maior: tudo o que faltava custava ~11 mil.
+  Medir sempre no histórico (`/v1/history`, `character_count_change_from` e `_to`), nunca pelo tamanho do texto; o saldo do `/v1/user/subscription` demora alguns minutos para mudar.
+- **`mandy_tts.py`:** `--dry` já diz os créditos, `--so mf` grava só um grupo, `--deixa 500` para antes de a conta ficar com menos que isso. Parou no meio: rodar de novo continua.
+- **Falta gravar:** as 37 falas do terminal (`sq`, token ou carteira colados) em cada idioma, ~2,9 mil créditos. Sobraram ~980 em 28/12; a conta volta a 10 mil em 25/01/2027. Até lá ela fala a frase curta já gravada.
+- **Pronúncia:** conferida sem gastar crédito, com um reconhecedor de fala local (faster-whisper) comparado com o texto de cada fala.
 
 ### Abertura do MANDY FILES: três filmes, um por visita (25/12/2026; no `main` a pedido do dono: "Quero todas as opções menos a 3… coloque no site")
 Pedidos do dono: "uma tela escura com a silhueta da mandy e as letras aparecendo com um som de jazz"; "deixa ela bem grande ocupando grande parte da tela"; "Todas com opções de pular"; "Ao abrir direto no Mandy files pelo /mandyfiles também fazer a intro".
@@ -3224,7 +3228,6 @@ ficou incrivel… padronize isso e smpre deixe o caso mais relevante em evidenci
   parte, os fechados pelo scan ao vivo). `filed: 1` = já arquivado (002, 006 e 007). Ao fechar um caso: tirar o `next` e pôr o `shut`. O caso em evidência continua no cartaz grande.
 - **Imagem de cada caso:** `python3 scripts/mandy_case_art.py ID` → `assets/mfc/`. O build para se faltar.
 - **009:** só contam os 4 valores em ETH que passaram todos pelo mesmo contrato (40 de 40 na amostra); o de 2,511342 é citado à parte e não entra na conta.
-- Falas novas sem gravação até a cota da ElevenLabs voltar.
 
 ### Token aceito entra na hora nos dois mapas (24/12/2026)
 Pedido do dono: "tokens bons entram no mapa de bolhas imediatamente, tanto no mapa das wallets quanto no mapa de tokens, deixando o sistema de revisar sempre ativo".
@@ -3377,7 +3380,7 @@ pessoa misteriosa, para falar do caso"; e, do estilo: "igual o da music box, mas
   do caso sair da lista que nunca entra no mapa (`data/nexora_side_wallets.json`). **Regra: a Mandy só diz que mudou um filtro quando ele existe e está ligado.**
 - **Filme:** `out/strings-attached/` (76 s, inglês, 30 quadros por segundo; `ROTEIRO.md` = a ideia e cada cena, `README.md` = como refazer, `KIT.md` = as peças da Mandy). Robôs de lata (`robots.js`) com voz feita no computador (`tinvoice.py`),
   sem gastar ElevenLabs. Bordões: "Follow the money." e "Names can be faked. Addresses can't.".
-- Falas dela sem gravação até a cota da ElevenLabs voltar.
+- Falas dela gravadas nos dois idiomas em 28/12/2026.
 
 ### Casos 001, 003, 004 e 005 fechados, dois vídeos de fechamento e três vídeos de 10 s (26/12/2026)
 Pedido do dono: "um vídeo de 10 segundos anunciando o canal do telegram, um de 10 segundos direcionando a galera pro altcoinist e um direcionando pro fomo. Depois faça 2 vídeos after efects com a estética da detetive Mandy cada um
@@ -3459,7 +3462,7 @@ O 2 diz "All coming next week": as otimizações precisam entrar nessa semana. O
 - [x] Base: scan completo automático e mapa da CARTEIRA DO DEV (23/12, BASE AO VIVO).
 - [ ] Premium: a trava do mapa do dev e do terminal é só na página; prova de posse exige assinatura grátis (decisão do dono).
 - [ ] Testar num iPhone de verdade: conectar carteira pelo app, som na volta.
-- [ ] Vozes: 10 falas do premium sem gravação até a cota da ElevenLabs voltar (~03/01/2027).
+- [x] Vozes do PREMIUM: gravadas em 28/12/2026. [ ] Faltam as 37 falas do terminal por idioma (~2,9 mil créditos).
 - [ ] 85 carteiras do mapa sem nenhum token aprovado: tirar do mapa ou deixar nas laterais (decisão do dono).
 - [ ] Carregar FM, MANDY FILES e ROADMAP só ao abrir (~70 KB a menos na 1ª visita).
 
