@@ -35,7 +35,7 @@ test('hero: max pnl when it made something, else the day; a loss is never dresse
 
 test('the card: value now beside the max, both languages, a refused one is stamped, and texts stay inside', () => {
   const f = C.front(d(), null, 'en');
-  for (const s of ['MAX PNL', '+300%', 'VALUE NOW', '$150K', '+200%', 'since it was listed']) assert.ok(f.includes(s), s);
+  for (const s of ['MAX PNL', '+300%', 'VALUE NOW', '$150K', '+200%', 'since we found it']) assert.ok(f.includes(s), s);
   assert.ok(C.front(d(), null, 'pt').includes('US$ 150 mil'));
   const no = C.front(d({ no: true, out: true, st: 'perm', why: ['DEV_SOLD'] }), null, 'en');
   assert.ok(no.includes('>REJECTED<') && no.includes('when it left'));
@@ -43,6 +43,18 @@ test('the card: value now beside the max, both languages, a refused one is stamp
   assert.ok(C.back(d(), null, 'en').includes('Sale tested: 6 of 6 holders can sell'));
   for (const t of [C.wrap('word '.repeat(80), 'l', 40, 500, 3), C.wrap('A'.repeat(20) + ' ' + 'b'.repeat(20), 'l', 40, 900, 2)]) assert.ok(t.length <= 3 && t.every(l => C.wide(l, 'l', 40) <= 900));
   assert.ok(!C.front(d({ name: '$<b>&' }), null, 'en').includes('<b>'));
+});
+
+test('a token with a red flag carries it, and no row leaves the card', () => {
+  const said = require('../api/_share_tokens.json').th;
+  for (const th of Object.values(said)) for (const l of ['en', 'pt']) {
+    const svg = C.back(d({ th }), null, l), i = l === 'pt' ? 1 : 0;
+    if (th.con) { assert.ok(svg.includes('Red flag: ')); assert.ok(C.wide('Red flag: ' + th.con[i], 'l', 31) <= 890, th.con[i]); }
+    const ys = [...svg.matchAll(/<text[^>]* y="([\d.]+)"[^>]*>([^<]*)</g)].map(m => [+m[1], m[2]]), h = ys.findIndex(t => /NEXORA CHECKED|NEXORA CONFERIU/.test(t[1]));
+    assert.ok(ys[h][0] - Math.max(...ys.slice(0, h).map(t => t[0])) >= 34, th.line[0]);
+    assert.ok(!/NaN|undefined/.test(svg));
+  }
+  assert.ok(Object.values(said).some(t => t.con));
 });
 
 test('no method on the card', () => {

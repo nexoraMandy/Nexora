@@ -40,7 +40,7 @@ function nxRdBuy(t) {
 function nxRdCard(t, i) {
   const st = !!nxV3Quiet(t), wi = typeof nxWiCount === "function" ? nxWiCount(t) : "";
   return `<article class="nxrd-k k${i + 1}" data-hl="${t.id}">
-    <button class="nxrd-h" data-open="t:${t.id}" data-nav type="button">${nxRdLogo(t, i ? "" : "g")}<span><strong>${_(t.sym)}</strong>${nxRdSub(t)}</span><em>#${i + 1}</em></button>
+    <button class="nxrd-h" data-open="t:${t.id}" data-nav type="button">${nxRdLogo(t, i ? "" : "g")}<span><strong>${_(t.sym)}</strong>${nxRdSub(t)}</span><em>#${i + 1}</em></button>${nxV3Chosen(t) ? `<i class="nx-v3-pick">${nxV3Chosen(t)}</i>` : ""}
     ${nxRdLine(t, 260, 56, 1)}
     <dl><div><dt>24H</dt><dd>${nxRdChg(t)}</dd></div><div><dt>${nxV3T("VALUE", "VALOR")}</dt><dd>${nxV3Usd(nxV3Value(t))}</dd></div><div><dt>${nxV3T("LIQUIDITY", "LIQUIDEZ")}</dt><dd>${nxV3Usd(t.liq || null)}</dd></div><div><dt>${nxV3T("VOLUME 24H", "VOLUME 24H")}</dt><dd>${nxRdVol(t)}</dd></div></dl>
     <div class="nxrd-a"><button class="nxrd-b p" data-open="t:${t.id}" data-nav type="button">${nxV3T("OPEN MAP", "ABRIR MAPA")}</button>${nxRdDev(t)}${nxRdBuy(t)}</div>
@@ -60,7 +60,7 @@ function nxRdRows(list, from, cut) {
 }
 function nxRdNote() {
   const g = nxV3.gate || {};
-  return `<details class="nxrd-n"><summary>${nxV3T("Not approved, not a recommendation. <u>How a token gets on this list</u>", "Não aprovados, não é recomendação. <u>Como um token entra nesta lista</u>")}</summary><p class="note">${nxV3T(
+  return `<details class="nxrd-n"><summary>${nxV3T("Not approved, not a recommendation. <u>How a token gets on this list</u>", "Não aprovados, não é recomendação. <u>Como um token entra nesta lista</u>")}</summary><p class="note">${nxV3RadarList(3).some(nxV3Chosen) ? nxV3T("The place marked NEXORA'S PICK is chosen by hand; the token passes the same filter as the others. ", "O lugar marcado ESCOLHA DA NEXORA é escolhido à mão; o token passa no mesmo filtro dos outros. ") : ""}${nxV3T(
     `Only tokens that passed the filter: value from ${nxV3Usd(g.minFdv || 5000)} to ${nxV3Usd(g.maxFdv || 1e6)}, liquidity of ${nxV3Usd(g.minLiquidity || 2000)} or more, real volume in 24h, recent buys, no price collapse, contract checked (honeypot, taxes, owner traps), real sellers, no volume bot and a dev who never sold, not even through a wallet he funded (checked on-chain around the launch, and watched every 5 minutes). When one falls out, it leaves the list and the ones below move up. Ordered by relevance to the watched wallets. Quotes: DEX Screener, refreshed every 10 s.`,
     `Só tokens que passaram no filtro: valor de ${nxV3Usd(g.minFdv || 5000)} a ${nxV3Usd(g.maxFdv || 1e6)}, liquidez de ${nxV3Usd(g.minLiquidity || 2000)} ou mais, com volume em 24h, compras recentes, sem queda forte, contrato checado (honeypot, taxas, travas do dono), vendedores reais, sem robô de volume e dev que nunca vendeu, nem por carteira que ele abasteceu (checado na blockchain em volta do lançamento e vigiado a cada 5 minutos). Quando um sai do filtro, ele sai da lista e os de baixo sobem. Pela relevância para as carteiras vigiadas. Cotações: DEX Screener, a cada 10 s.`)}</p></details>`;
 }

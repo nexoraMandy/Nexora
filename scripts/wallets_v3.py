@@ -225,7 +225,7 @@ def volume_tags(rows_by_chain):
 
 def graph(v3, ring_layout, short):
     sys.path.insert(0, str(Path(__file__).parent / 'radar'))
-    from token_gate import FLAGGED, KEEP                   # taken out by hand (RED FLAG) / kept in the ranking through quiet spells
+    from token_gate import FIRST, FLAGGED, KEEP                   # taken out by hand (RED FLAG) / kept in the ranking through quiet spells
     scores, radar = v3['scores'], v3['radar']
     now = datetime.fromisoformat(radar['observedAt']).timestamp()
     wallets = kept_wallets(scores)
@@ -439,7 +439,7 @@ def graph(v3, ring_layout, short):
         gate_cfg['floors'] = json.loads(fell.read_text())
     for k in ('minVolume24h', 'minVolume6h', 'std'):    # the standard follows the market and never goes to the page
         gate_cfg.pop(k, None)
-    meta_out = {'gate': dict(gate_cfg, passed=len(passed), checked=len(radar['tokens']),
+    meta_out = {'first': list(FIRST), 'gate': dict(gate_cfg, passed=len(passed), checked=len(radar['tokens']),
                              deep=sum(1 for t in tokens if t.get('dp') and not t.get('fl'))),
                 'lp': brand_links.js_config(), 'scoresAt': scores['observedAt'], 'radarAt': radar['observedAt'], 'days': scores['window']['days'],
                 'universe': len(scores['wallets']), 'kept': len(ee), 'rule': RULE, 'styles': STYLES,

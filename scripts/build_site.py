@@ -212,7 +212,7 @@ if os.path.abspath(OUT) == os.path.join(project_root, 'index.html'):
         # a tese curta de cada token e quantas carteiras do mapa negociaram ele, para a carta (api/_card.cjs, 28/12/2026)
         root_data = os.path.join(project_root, 'data')
         lines = {k: {'line': v['line']} for k, v in json.load(open(os.path.join(root_data, 'nexora_lines.json')))['tokens'].items()}
-        lines |= {k: {'line': v['line'], **{f: v[f] for f in ('is', 'why', 'must') if v.get(f)}} for k, v in json.load(open(os.path.join(root_data, 'nexora_theses.json')))['tokens'].items()}
+        lines |= {k: {'line': v['line'], **{f: v[f] for f in ('is', 'why', 'must') if v.get(f)}, **({'con': v['con'][0]['t']} if v.get('con') else {})} for k, v in json.load(open(os.path.join(root_data, 'nexora_theses.json')))['tokens'].items()}
         with open(os.path.join(project_root, 'api', '_share_tokens.json'), 'w') as share_file:
             json.dump({'th': lines, 'nw': {t['full']: t['nw'] for t in te if t.get('nw')}}, share_file, ensure_ascii=False, separators=(',', ':'))
             share_file.write('\n')

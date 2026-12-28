@@ -6,6 +6,7 @@ const {chainOf} = require('./logo.js');
 const {cleanWallets, cleanLife} = require('./activity.js');
 const wallets = require('./_share_wallets.json');
 const said = require('./_share_tokens.json');
+const FOUND = require('./_found.json');          // when and at what price the site found the tokens shown before the robot kept it (as in api/activity.js)
 const {chart} = require('./chart.js');
 const tokens = require('./_market_tokens.json');
 const pools = new Map(tokens.map(t => [String(t.address).toLowerCase(), typeof t.pool === 'string' ? t.pool.toLowerCase() : null]));
@@ -45,9 +46,10 @@ async function token(a, full) {
   const list = Array.isArray(r) ? r : [], now = new Date().toISOString(), q = selectQuote(list, chain, a, now, pools.get(a)) || selectQuote(list, chain, a, now) || {}, p = list.find(p => p && p.baseToken && String(p.baseToken.address).toLowerCase() === a), row = on || out || {};
   // a token that left the list says so, before anything else
   const st = out ? {perm: ['REJECTED', 'no'], obs: ['UNDER OBSERVATION', 'wt'], mkt: ['OUT: WEAK MARKET', 'no']}[out.rk] || ['REJECTED', 'no'] : on ? ['PASSED THE FILTER · WATCH', 'ok'] : ['ON THE NEXORA MAP', 'nd'];
+  const f = !row.ip && FOUND[a], seen = f && (row.in == null || row.in === f[0]) ? {...row, in: f[0], ip: f[1], mp: f[2] || f[1], ma: f[3] || f[0]} : row;
   const px = num(q.priceUsd) ?? num(row.px), fdv = num(q.fdv) ?? num(row.fdv), S = px && fdv ? fdv / px : null;
   if (line && px) { const now = Date.now() / 1000; while (line.length && line[line.length - 1][0] >= now) line.pop(); line.push([now, px]); }
-  const more = full && {p: S ? since(row, out, line, px) : null, S, line, out: !!out, no: !!out && out.rk !== 'obs', st: out ? {perm: 'perm', obs: 'obs', mkt: 'mkt'}[out.rk] || 'perm' : on ? 'on' : 'map', why: (out && out.why) || [], g: row.g || {}, at: Date.now() / 1000,
+  const more = full && {p: S ? since(seen, out, line, px) : null, S, line, out: !!out, no: !!out && out.rk !== 'obs', st: out ? {perm: 'perm', obs: 'obs', mkt: 'mkt'}[out.rk] || 'perm' : on ? 'on' : 'map', why: (out && out.why) || [], g: row.g || {}, at: Date.now() / 1000,
     th: said.th[a] || null, ds: row.pj && typeof row.pj.d === 'string' ? row.pj.d : null, nw: Math.max(said.nw[a] || 0, Array.isArray(row.lk) ? row.lk.length : 0)};
   return {...more, k: 't', a, chain, name: name(row.sym || p && p.baseToken.symbol, a), state: st[0], tone: st[1], fdv: num(q.fdv) ?? num(row.fdv), liq: num(q.liquidityUsd) ?? num(row.liq), c24: num(q.change24h) ?? num(row.chg24), c6: num(q.change6h), c1: num(q.change1h), born: q.pairCreatedAt || null, ten: on ? state.list.indexOf(on) < 10 : false};
 }

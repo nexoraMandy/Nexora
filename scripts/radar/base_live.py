@@ -247,6 +247,7 @@ def main(state_dir, out_dir):
                cache['tokens'], {}, datetime.fromisoformat(last['observedAt']).timestamp())
         work['events'] = []
     for tok, w in work['tokens'].items():
+        top10.mark_found(tok, w)
         if w.get('e'):
             cache['tokens'][tok] = w['e']
     bt.token_gate.save_cache(cache)

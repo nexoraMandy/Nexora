@@ -33,6 +33,16 @@ test('cleanTop passes the RED FLAG tokens (X or website gone) and the daily read
   assert.deepEqual(t.list[0].pj, {at: now - 50, x: 1, w: 0});
   assert.deepEqual(cleanTop(doc()).gone, []); assert.equal(cleanTop(doc()).list[0].pj, undefined);
 });
+test('a token shown before the robot kept its price says when it was found and at what value', () => {
+  const [T, f] = Object.entries(require('../api/_found.json')).find(e => e[1].length > 3), d = doc();
+  Object.assign(d.list[0], {token: T, in: null});
+  let x = cleanTop(d).list[0];
+  assert.deepEqual([x.in, x.ip, x.mp, x.ma], f);
+  Object.assign(d.list[0], {in: f[0], ip: 5, mp: 6, ma: now});                        // what the robot kept wins
+  x = cleanTop(d).list[0]; assert.deepEqual([x.in, x.ip, x.mp], [f[0], 5, 6]);
+  Object.assign(d.list[0], {in: f[0] + 5000, ip: undefined, mp: undefined});           // found at another moment: nothing is made up
+  assert.equal(cleanTop(d).list[0].ip, undefined);
+});
 test('cleanTop refuses a bad document and marks an old one stale', () => {
   assert.equal(cleanTop(null), null); assert.equal(cleanTop({version: 2, list: [], at: now}), null); assert.equal(cleanTop({version: 1, at: now}), null);
   assert.equal(cleanTop(doc({at: now - 3600})).stale, true);

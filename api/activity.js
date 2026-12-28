@@ -8,6 +8,8 @@ const ADDR = /^0x[0-9a-f]{40}$/, TX = /^0x[0-9a-f]{64}$/, POOL = /^0x(?:[0-9a-f]
 let cached = null, expires = 0, pending = null;
 const num = v => typeof v === 'number' && Number.isFinite(v) ? v : null;
 const readState = createStateReader(30000);
+// when the site found a token and its price then, for the ones shown before the robot kept it: {token: [at, price, highest since, when]}
+const FOUND = require('./_found.json');
 const CODE = /^[A-Z0-9_]{2,40}$/, CATS = new Set(['NEW', 'CURVE', 'GRADUATED', 'VOLUME', 'SUPPORT']);
 const LP = /^[a-z0-9_-]{2,20}$/;
 
@@ -21,7 +23,8 @@ function cleanTop(d) {
   const linksOf = a => (Array.isArray(a) ? a : []).filter(l => l && ADDR.test(l.a) && num(l.u) !== null && num(l.at)).slice(0, 12)
     .map(l => ({a: l.a, u: l.u, s: num(l.s) || 0, h: num(l.h) || 0, n: num(l.n) || 0, at: l.at, ...(typeof l.tx === 'string' && TX.test(l.tx) ? {tx: l.tx} : {})}));
   const one_ = x => {
-    const g = x.g || {};
+    const g = x.g || {}, f = !x.ip && FOUND[x.token];
+    if (f && (x.in == null || x.in === f[0])) x = {...x, in: f[0], ip: f[1], mp: f[2] || f[1], ma: f[3] || f[0]};
     const out = {token: x.token, sym: sym(x.sym), o: num(x.o), pool: typeof x.pool === 'string' && POOL.test(x.pool) ? x.pool : null,
       dexId: typeof x.dexId === 'string' ? x.dexId.replace(/[^\w.-]/g, '').slice(0, 30) : null, url: https(x.url, 'dexscreener.com/'),
       px: num(x.px), fdv: num(x.fdv), mcap: num(x.mcap), liq: num(x.liq), vol1: num(x.vol1), vol24: num(x.vol24), chg1: num(x.chg1),

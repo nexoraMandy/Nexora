@@ -635,6 +635,23 @@ function nxV3Status(token) {
   return nxV3T("NOT REVIEWED", "SEM REVISÃO");
 }
 
+const nxV3Chosen = token => (nxV3.first || []).includes(token.full) && nxV3Rank(token) ? nxV3T("NEXORA'S PICK", "ESCOLHA DA NEXORA") : "";
+// WHERE THE SITE FOUND IT (the owner, 28/12/2026: "você precisa mostrar em quantos que ele foi achado"): what the token was worth when it entered the
+// list, and what it did since. The same moment the chart marks (nxPxSince). null = it was never on the list, or its price then is not known.
+function nxV3Found(token) {
+  const k = token.kr || {in: token.kin, ip: token.kip}, px = nxV3Quote(token)?.priceUsd ?? token.px, v = nxV3Value(token);
+  return k.in && k.ip > 0 && px > 0 && v > 0 ? {at: k.in, v: k.ip * v / px, now: (px / k.ip - 1) * 100} : null;
+}
+function nxV3FoundRows(token) {
+  const f = nxV3Found(token), st = (b, s) => `<div class="kv"><b>${b}</b><span>${s}</span></div>`;
+  if (!f) return "";
+  const up = f.now >= 0;
+  return st(nxV3T("FOUND AT", "ACHADO COM"), nxV3Usd(f.v)) + st(nxV3T("FOUND ON", "ACHADO EM"), _(nxV3When(f.at))) + st(nxV3T("SINCE THEN", "DESDE ENTÃO"), `<em class="nx-v3-fd ${up ? "up" : "dn"}">${up ? "+" : "−"}${nxV3Num(Math.abs(f.now), Math.abs(f.now) >= 100 ? 0 : 1)}%</em>`);
+}
+// A moment in the clock of who reads: Brasília in Portuguese, UTC in English (the chart uses it too: price_chart.js)
+const nxV3Zone = () => nxV3T(["UTC", "UTC", 0], ["America/Sao_Paulo", "Brasília", 10800]);
+function nxV3When(s) { return new Date(s * 1e3).toLocaleString(nxV3T("en-US", "pt-BR"), {...nxV3T({month: "short", day: "numeric"}, {day: "2-digit", month: "2-digit"}), hour: "2-digit", minute: "2-digit", hour12: false, timeZone: nxV3Zone()[0]}).replace(", ", " · "); }
+
 // Mandy: what is known about a token on the map (snapshot facts, never a buy signal).
 function nxV3TokenSummary(token) {
   const rank = nxV3Rank(token);
@@ -895,12 +912,13 @@ function nxV3Sidebar() {
   }
   if (ut.view === "token") {
     const t = se[ut.id], rank = nxV3Rank(t);
-    return `<h3>${rank ? "RADAR · #" + rank : nxV3T("TOKEN IN WATCHED WALLETS", "TOKEN DAS CARTEIRAS VIGIADAS")}</h3>
+    return `<h3>${rank ? "RADAR · #" + rank + (nxV3Chosen(t) ? ` <small class="nx-v3-pick">${nxV3Chosen(t)}</small>` : "") : nxV3T("TOKEN IN WATCHED WALLETS", "TOKEN DAS CARTEIRAS VIGIADAS")}</h3>
       ${nxV3RejBanner(t)}
       ${st("STATUS", `<span class="nx-v3-st">${nxV3Rej(t) ? nxV3Rej(t).k === "obs" ? nxV3T("UNDER OBSERVATION", "EM OBSERVAÇÃO") : nxV3T("REJECTED", "REJEITADO") : nxV3Status(t)}</span>`, 1)}
       ${st(nxV3T("NETWORK", "REDE"), `<span class="nx-history-tag" data-network="${NXNETS[t.chain] ? t.chain : "robinhood"}">${nxNet(t.chain).n}</span>`)}
       <div class="kv nx-v3-mom"><b>${nxV3T("MOMENT", "MOMENTO")}</b><span>${nxV3CatTags(t)}</span></div>
       <div class="nx-v3-act nx-v3-side">${nxV3Links(t, 1)}${nxV3BuyButton(t)}</div>
+      ${nxV3FoundRows(t)}
       ${typeof nxDvCard === "function" ? nxDvCard(t) : ""}
       ${st(nxV3T("LINKED WALLETS", "CARTEIRAS LIGADAS"), t.e.length)}
       ${st(typeof nxWiToken === "function" && nxWiToken(t).live ? nxV3T("STILL IN · NOW", "AINDA DENTRO · AGORA") : nxV3T("HOLDING NOW", "SEGURANDO AGORA"), typeof nxWiToken === "function" && nxWiToken(t).live ? nxWiToken(t).i + " " + nxV3T("of", "de") + " " + t.e.length : t.e.filter(e => e.rc > .5).length)}
@@ -976,7 +994,8 @@ function nxV3RadarAll() {
   const top = nxV3Top();
   const list = top ? te.filter(t => t.dpb ? nxV3BaseOk(t) : nxV3TopOk(t, top)).map(t => [t.dpb ? t.bo : t.ko, t])
     : te.filter(t => t.dpb ? nxV3BaseOk(t) : t.rel && t.dp && !nxV3LiveFail(t)).map(t => [t.dpb ? t.br : t.rel, t]);
-  return list.map(x => [nxV3Thin(x[1]) ? 1 : 0, ...x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+  const first = nxV3.first || [];                                  // the place the owner gave by hand (token_gate.FIRST): it still has to pass everything above
+  return list.map(x => { const i = first.indexOf(x[1].full); return i < 0 ? [nxV3Thin(x[1]) ? 1 : 0, ...x] : [-1, i, x[1]]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
 }
 // Base and Ink tokens are on the same list (owner, 21/12/2026: "os tokens da base não aparecem em top token"). A Base token needs its
 // own live quote inside the filter (no quote = not shown) and, while the live Base list is fresh, to be on it with a full

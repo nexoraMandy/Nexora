@@ -78,6 +78,6 @@ def apply(html):
     once('L.seg.innerHTML !== h && (L.seg.innerHTML = h);\n', 'nxThSync(f, h);\n')
     once('return nxPxOn() || !Je', 'return nxPxOn() || nxThOn() || !Je') if 'return nxPxOn() || !Je' in html else None
     # no celular, com mais de uma aba nova, a chave ocupa a linha inteira: o valor desce e o desenho começa mais embaixo
-    once('Y0 = slim ? 150 : 146,', 'Y0 = (slim ? 150 : 146) + (innerWidth <= 860 && nxThHas(t).length > 1 ? 28 : 0),')
+    once('Y0 = (slim ? 150 : 146) + (', 'Y0 = (slim ? 150 : 146) + (innerWidth <= 860 && nxThHas(t).length > 1 ? 28 : 0) + (')
     once('nxPxOn() && (nxPxLoad(), nxPxLater());\n', 'nxPxOn() && (nxPxLoad(), nxPxLater());\nnxThOn() ? nxThDraw() : ut.view === "token" && nxPxSync();\n')
     return html
