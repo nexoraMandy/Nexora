@@ -22,7 +22,7 @@ DEMO.two = {a: SITE0, b: 11.0, on: 8 * B, draw(g, t) {
   if (t < Z + .2) { g.globalAlpha = 1 - sm(t, A + .1, Z); g.drawImage(room(t, RO), 0, 0, W, H);
     if (fire > .01) { g.globalCompositeOperation = 'lighter'; const [x, y] = AT(1041, 734), q = g.createRadialGradient(x, y, 10, x, y - 60, 900); q.addColorStop(0, `rgba(255,140,50,${.07 * cl(fire, 0, 1.4)})`); q.addColorStop(1, 'rgba(120,40,8,0)'); g.fillStyle = q; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'source-over'; } g.globalAlpha = 1; }
   if (LAYER === 'room') return;
-  if (t < A) { L(i, 1); if (t < 5.7) L(her('match-flame', t, 240), 1, 'lighter'); haze(g, t, RO); shade(g, .72 * sm(t, 3.2, 4.2) + .08 * k);
+  if (t < A) { L(i, 1); if (t < 5.7) L(her('match-flame', t, 240), 1, 'lighter'); haze(g, t, RO, 1 - sm(t, A - .95, A - .25)); shade(g, .72 * sm(t, 3.2, 4.2) + .08 * k);
     if (t > 3.2) { const o = sm(t, on, on + .35); if (o < 1) g.drawImage(smoke.draw(t, sg(t, 3.25, 6.05) * 1.80, o), 0, smoke.y); if (t > on) for (let n = 0; n < 10; n++) lit(g, n, big(n), t - on - .02 * n, {lamp: Math.min(1, k)}); } }
   else { const sv = {...BIG}; BIG.x = 960 + (sv.x - 960) * z; BIG.y = 560 + (sv.y - 560) * z; BIG.w *= z; BIG.h *= z; office(g, t, A, Z, S); Object.assign(BIG, sv); }
 }};

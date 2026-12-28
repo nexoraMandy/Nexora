@@ -96,7 +96,8 @@ function nxMlPlain() {
   x.clearRect(0, 0, W, H);
   nxMl.cv.classList.add("on");
   if (k <= 0) return;
-  const dn = (s.d || 0) * k * bh;
+  if (nxMl.lv !== l.v) { nxMl.lv = l.v; nxMl.lt = now; }
+  const dn = (s.d || 0) * k * bh, up = Math.min(1, (now - nxMl.lt) / 220);          // up: one clip is giving way to another (the fade of the stylesheet), and the piece of the new one comes with it
   if (dn > .4) {                            // the clip itself, drawn again row by row a little lower, with soft sides
     const c = nxMl.c2 ||= [0, 1].map(() => Object.assign(document.createElement("canvas"), {width: W, height: H})), [p, q] = c.map(e => e.getContext("2d")), cx = bx + bw / 2 + A[2] - X + .04 * bw, cy = by + bh / 2 + A[5] - Y;
     p.clearRect(0, 0, W, H); q.globalCompositeOperation = "source-over"; q.clearRect(0, 0, W, H);
@@ -108,7 +109,7 @@ function nxMlPlain() {
     const e = q.createLinearGradient(0, cy - .34 * bh, 0, cy + .69 * bh);        // and soft above and below, where it did not move
     for (const [o, v] of [[0, 0], [.17, 1], [.88, 1], [1, 0]]) e.addColorStop(o, `rgba(0,0,0,${v})`);
     q.fillStyle = e; q.fillRect(0, 0, W, H);
-    x.globalAlpha = 1; x.drawImage(c[1], 0, 0);
+    x.globalAlpha = up; x.drawImage(c[1], 0, 0);
   }
   x.setTransform(A[0], A[3], A[1], A[4], bx + bw / 2 + A[2] - X, by + bh / 2 + A[5] - Y);
   for (const [i, a] of [[s.i, 1], [s.j, s.f]]) { x.globalAlpha = k * a; x.drawImage(nxMl.sh, i % L.c * bw, Math.floor(i / L.c) * bh, bw, bh, -bw / 2, -bh / 2, bw, bh); }

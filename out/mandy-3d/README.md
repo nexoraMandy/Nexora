@@ -24,9 +24,11 @@ A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqu
 | 7 | Luvas de couro, mãos com carne e braços de verdade em todos os gestos | feita na bancada |
 | 8 | A sala da detetive, espelhada nela | feita na bancada |
 | 9 | As expressões e o tecido que se move | **feita na bancada** (28/12): seis atuações novas, dobras na pele, e o casaco e a gola que se mexem com ela |
-| 10 | Regravar os 37 clipes da página com ela, mais 4 novos | feita, pronta em `site/pronto/`, **fora do site** até o dono mandar |
+| 10 | Regravar os 37 clipes da página com ela, mais 4 novos | feita, em `site/pronto/`; no site de testes desde 28/12 ("Pode colocar no site de testes"), no `main` só quando ele mandar |
 | 10b | A pele no tom da Mandy antiga, e um pescoço | feita em 28/12, a pedido do dono; vale para a bancada, os clipes da página e os pôsteres |
 | 11 | Pôsteres com luz calculada | feita na bancada (28/12), em `poster/`; **fora do site** |
+| 12 | O queixo, e o queixo que desce com a fala | feita em 28/12, a pedido do dono ("O queixo dela está muito feio"); no site de testes |
+| 13 | As três aberturas do MANDY FILES com ela, com luz e sombras novas | feita em 28/12, a pedido do dono ("aprimore ao máximo as sombras e etc"); no site de testes |
 
 ## Etapa 1: o que mudou
 | O quê | Antes | Agora | Arquivo |
@@ -406,5 +408,12 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
 6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 SC=.5 node test-rec.js ord=x1 0 7 teste.mp4 6` (6 amostras: com 3 o cabelo cintila; em pedaços de ~40 quadros, 4 por vez, ~16 min para os 16,8 s) (ou `ord=scan`, `ord=brow`). De perto: `ord=x1&h=4.4&y=-.55` (altura e meio da imagem); `sweep=brow` leva o abajur de um lado ao outro do rosto; `turn=scan` dá a volta em torno dela, com as luzes dos lados indo junto (ali a luz vermelha passa na frente do rosto: `rs: 0` no `lights()` tira o vermelho só da pele; usar em qualquer cena em que a câmera dá a volta). O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
 
 7. **Pôster:** `pip install --target PASTA bpy opencv-python-headless` (Blender 5, Python 3.13) e `PYTHONPATH=PASTA`; `SIZE=2000x2500 node poster/dump-run.js SAIDA '{"k":"cold","near":[14.6,-0.1,-1.0],"n":"p1"}'` (`near`: distância, lado, altura; `of` e `u_`: um gesto num instante); `python3 poster/pathlight.py SAIDA/p1.json SAIDA/A.npy '{"w":1600,"h":2000,"spp":80,"lamp":[-9,4.4,12.5],"slat":0.95,"soft":0.25,"haze":0.009,"wall":13,"red":1.3}'` (provas: `w` 720 e `spp` 28, ~45 s); `python3 poster/finish.py SAIDA/A.npy SAIDA/A.png 1.12 .8`; `node poster/title.js SAIDA/A.png SAIDA/A.jpg poster`.
+
+8. **O queixo (etapa 12).** `jaw.py [tomada …]` (~20 s para todas; roda com as poses) escreve em `jaw.bin` a linha do maxilar de cada quadro: 32 pontos, de uma têmpora à outra, tirados dos 203 pontos do rosto, sem o tremor deles, e afinados em direção ao queixo (`SLIM`), em torno da linha do queixo à raiz do nariz. O lado que está virado para trás afina menos: ali a linha é o contorno da bochecha, não o maxilar.
+   No `mandy.js`, `inside()` diz quão dentro do rosto cada ponto está; a pele acaba na linha e vira para a sombra ao chegar nela. `JF` = largura da virada, quanto o lado escurece, a sombra embaixo do lábio (`jf=` no endereço para provar). **Aprendido:** `pow()` de número negativo no shader some calado; nunca elevar uma distância com sinal.
+   **Só o queixo nos clipes já gravados:** `python3 site/jawbox.py` (onde está a metade de baixo do rosto), `node site/loop.js NOME jaw 4` (desenha só essa janela, ~4 s por quadro) e `python3 site/jawfix.py` (assenta no clipe; guarda o quadro de antes em `.oldjaw`). Depois `site/noir.py`, `site/lips.py track` e `write`, `site/install.py PASTA/noir` e o build.
+   **Na página,** `lips.py write` mede quanto o queixo desce com cada uma das 90 formas (`drops`), e o `mandy_files_lips.js` puxa a borda de baixo do rosto do clipe esse tanto, com o pescoço cedendo embaixo.
+9. **As cenas da abertura (etapa 13), em `opening/`.** `acting.py` (as duas atuações, `open` e `match`), `shots.js` e `shot.js` (`node opening/shot.js open 0/4 8 'n=8'`; `FROM=`, `TO=`, `BIG=`). A luz tem tamanho de verdade: `area.js` reparte as amostras de cada quadro por uma lâmpada redonda, uma luz baixa com sombra própria e o ar em volta, então a sombra é nítida perto de quem a faz e se abre longe.
+   A chama do fósforo é uma luz pequena e alta que perde força com a distância (`fall`), treme, e aparece como chama nos olhos (`wick` no `eye.js`). O filme é montado em `../mandy-intro/`.
 
 Regra de trabalho: uma mudança por vez, sempre com a mesma câmera, pose e luz, e o antes e o depois lado a lado. Cenários, robôs e música dos filmes continuam em `../strings-attached/`; para um filme novo, juntar as cenas de lá com esta Mandy.
