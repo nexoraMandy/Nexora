@@ -262,6 +262,27 @@ Antes e depois: `ref/etapa-8.jpg`. Em movimento: `ref/etapa-8-movimento.mp4` (o 
 
 **O que ainda se vê:** a sala é uma só e as mãos não aparecem espelhadas nos lábios nem no relógio.
 
+## Etapa 9: as expressões e o tecido que se move
+**O que havia de errado:** ela só tinha três atuações, e o sobretudo era uma peça rígida: respirava inteiro, como um bloco, e o rosto virava dentro de uma gola parada. O gerador do rosto ainda deixava um risco vertical duro ao lado da boca quando ela sorria de canto.
+
+| O quê | Agora | Arquivo |
+|---|---|---|
+| Seis expressões | `under`, `no`, `hah`, `sneer`, `caught` e `think`, sem fala, cada uma a partir do jeito da Mandy antiga, mais fria. Duram tempos inteiros da música (76 por minuto) | `acting.py` |
+| As dobras da pele | Só duas, limpas: entre as sobrancelhas e do nariz ao canto da boca. Cada uma aparece na medida em que a expressão a puxa, lida nos pontos do rosto quadro a quadro. Só claro e escuro | `folds()` no `skin.py` → `skin.json`; `fold()` no `mandy.js` |
+| O risco ao lado da boca | A área retocada na ponta dos lábios era cortada pequena demais; alargada, a dobra do sorriso termina suave | `paint()`, `corner()` no `face.py` |
+| A gola alta e o pescoço | Torcem com o rosto, mais em cima que embaixo; as nervuras ficam enviesadas | `drape.js` |
+| A gola do casaco | Presa na costura, solta na borda: vem alguns quadros depois do rosto e balança até parar | `swing()` no `drape.js` |
+| O peito e a barra | O peito abre na respiração; a barra chega depois dos ombros; o pano faz pregas quando o corpo vira | `drape.js` |
+| O ombro | Sobe com o braço que sobe, com pregas saindo da axila. A cabeça da manga entra por baixo do braço, como numa manga costurada (antes sobrava uma ponta cortada para fora) | `drape.js` |
+| O fio | A trama fica onde foi tecida: o pano se mexe e o desenho da lã vai junto, não escorrega | `rp` no `wardrobe.js` |
+
+**Medido** (`clothlook.js`, todos os quadros das tomadas, em milímetros de verdade; `DR=0` julga o casaco rígido, e reprova):
+
+
+Antes e depois: `ref/etapa-9.jpg`. Em movimento: `ref/etapa-9-movimento.mp4` (no olhar em volta, o casaco rígido vira o que se move; depois, as seis expressões, com o "não" com o dedo e o estalo dos dedos).
+
+**Uma ideia que não serviu:** tirar as linhas da própria foto, escurecendo o que já era escuro. Sujava a pele inteira e a envelhecia.
+
 ## Biblioteca de animações (cresce a cada uma)
 Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animação = uma entrada em `SHOTS` (`acting.py`) + uma linha nesta tabela, com o que ela ensinou; o que melhorou nela é aplicado também nas anteriores.
 
