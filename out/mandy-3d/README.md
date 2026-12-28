@@ -290,9 +290,32 @@ Antes e depois: `ref/etapa-8.jpg`. Em movimento: `ref/etapa-8-movimento.mp4` (o 
 
 As seis atuações novas passaram no teste da boca (`sync.py`: fechada o tempo todo, menos no riso e no espanto) e no dos olhos (`eyelook.py takes`). Numa delas, `caught`, os dois olhos se aproximam por um instante quando se arregalam (7% da íris; o limite é 6%): não aparece no filme, mas fica anotado.
 
+As medidas das etapas anteriores foram refeitas e continuam: nenhum vermelho na pele nas nove poses, chuvisco 0,47 e 0,49, cor 1,7, olhos, cabelo, casaco, mãos e reflexos passam. O rosto ficou como estava desde a etapa 6.
+
 Antes e depois: `ref/etapa-9.jpg`. Em movimento: `ref/etapa-9-movimento.mp4` (no olhar em volta, o casaco rígido vira o que se move; depois, as seis expressões, com o "não" com o dedo e o estalo dos dedos).
 
 **Uma ideia que não serviu:** tirar as linhas da própria foto, escurecendo o que já era escuro. Sujava a pele inteira e a envelhecia.
+
+## Etapa 10: os clipes da página, com ela (em `site/`, fora do site)
+**Nada disto está no site.** Tudo sai numa pasta à parte; pôr na página é outro passo, só quando o dono mandar.
+
+| O quê | Como | Arquivo |
+|---|---|---|
+| Os 37 clipes | Os mesmos roteiros da Mandy de hoje, com os mesmos tempos, então os trejeitos são os que o dono conhece. `colder()` só desconta a frieza que o rosto novo já tem parado: sem isso ela semicerrava os olhos duas vezes | `site/acting.py` |
+| Quatro atuações novas | `scan` (olhos semicerrados, observa ao redor), `brow` (uma sobrancelha, analisando), `sneer` e `caught` | `site/acting.py` |
+| A cena | A luz dos filmes, com o casaco preto e a sala refletida; sem chuva no chapéu, porque ela está dentro de casa | `site/loops.js` |
+| O pescoço | O rosto da página vem de uma foto mais aberta, que trazia o pescoço junto, por cima da gola alta. Agora ela é cortada na linha do queixo, como a dos filmes | `rg` no `mandy.js` |
+| O cochicho | A mão desceu: cobria um olho | `whisper` no `office.js` |
+| O estalo dos dedos | A piscada vinha junto com o estalo, e ela parecia de olhos fechados; agora vem antes | `site/acting.py` |
+| **A boca que fala** | Seguia só o volume da voz, e com os lábios firmes do rosto novo metade das letras ficava de boca fechada. Agora as letras mandam, como nos filmes: aberta em cada vogal, fechada em M, B e P | `site/lips.py` |
+| **Português** | O reconhecedor de letras agora existe nas duas línguas (o "o" do fim de palavra é dito "u", o "m" de "bem" não fecha a boca, o "u" de "que" não é dito) | `align.py` |
+
+**A boca contra cada letra das 100 gravações da página** (`site/lips.py judge`): 
+
+| | Como era | Agora |
+|---|---|---|
+| Inglês (50 gravações) | 68% das letras certas; 10 falas com mais de um erro em cinco | 96%; nenhuma |
+| Português (50 gravações) | 77%; 12 falas | 96%; nenhuma |
 
 ## Biblioteca de animações (cresce a cada uma)
 Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animação = uma entrada em `SHOTS` (`acting.py`) + uma linha nesta tabela, com o que ela ensinou; o que melhorou nela é aplicado também nas anteriores.
@@ -312,7 +335,7 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
 
 **Trejeitos da Mandy antiga:** o roteiro dos 37 clipes do site (cabeça, olhos, rosto, cada um com a sua hora) está no `acting.py` de `out/mandy-site/` (branch `claude/stoic-ramanujan-l9nbma`). Animação refeita aqui parte de lá, descontando a frieza que o rosto novo já tem no repouso (`COLD`: a cabeça já está 2,5° mais baixa).
 
-**Toda fala passa pelo `python3 sync.py` antes de seguir.** Ele lê os rostos já desenhados e confere, letra por letra: aberta em cada vogal, fechada em M, B e P, parada antes e depois da fala, e **fechada sempre que ela não diz nada**, também nas animações sem fala. Reprova quando a voz sai 0,15 s do lugar (testado para os dois lados) quando a boca não abre e quando os lábios se separam sem fala (foi assim que pegou a boca entreaberta depois da piscada). Serve para qualquer fala nova em inglês. **Em português ainda falta ligar:** o reconhecimento das letras (`align.py`) é do inglês; o site já tem as duas línguas pelo `out/mandy-site/lips.py` (branch `claude/stoic-ramanujan-l9nbma`).
+**Toda fala passa pelo `python3 sync.py` antes de seguir.** Ele lê os rostos já desenhados e confere, letra por letra: aberta em cada vogal, fechada em M, B e P, parada antes e depois da fala, e **fechada sempre que ela não diz nada**, também nas animações sem fala. Reprova quando a voz sai 0,15 s do lugar (testado para os dois lados) quando a boca não abre e quando os lábios se separam sem fala (foi assim que pegou a boca entreaberta depois da piscada). Serve para qualquer fala nova em inglês. **Em português também** (28/12): `align.py` ouve as letras das duas línguas, e a boca da página passa pelo mesmo teste (`site/lips.py judge`).
 
 ## Refazer (tudo sem placa de vídeo)
 1. `PART=face bash setup.sh PASTA; PART=js bash setup.sh PASTA; source PASTA/env.sh` (~3 GB).
@@ -327,6 +350,7 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
    **Medir os olhos:** `python3 eyelook.py SAIDA draw` (~40 s: o brilho, o branco e a cor) e `python3 eyelook.py takes` (na hora: a íris contra as pálpebras em cada tomada). A íris é achada sozinha no fim do `faces.sh` e do `bench.py`; à mão, `python3 globe.py` (segundos). Na bancada, `near` põe uma câmera de filme em qualquer ponto e `lp` muda a lâmpada de lugar.
    **Medir o cabelo:** `python3 hairlook.py SAIDA draw` (~30 s). Reprova se deixa de ser preto, se as mechas somem, se a borda do rosto vira um corte, se aparece pele por trás ou se a franja fecha. No teste de movimento, `turn=TOMADA&th=6.8&ty=-.55` faz a câmera dar a volta na cabeça.
    **Medir os reflexos:** `python3 roomlook.py SAIDA draw` (~40 s). Reprova se o brilho dos lábios ou a janela no relógio não seguem a lâmpada, ou se continuam com ela apagada. Na bancada, `rm` diz quanto da sala ela espelha (0 = o clarão de antes), `ball` põe uma bola de cromo para ver a sala inteira, `bg` e `rb` mostram a sala atrás dela e o quanto está fora de foco; no teste, `rm`, `bg=scan,brow` e `bk`.
+   **Os clipes da página:** com `NXV_WORK` numa pasta só deles e `SITE_OV` numa pasta dentro dela, `python3 site/acting.py takes`, `gen CLIPE… i 4` (quatro mãos), `tex`, `poses`; `OVER=$SITE_OV node site/loop.js CLIPE x 40` (uma prova) e `node site/loop.js CLIPE 0/1 3` (o clipe inteiro, ~1,5 h os 42 em quatro mãos); `python3 site/noir.py` (os arquivos), `python3 site/lips.py hear, shapes, track, write, judge` (a boca) e `python3 site/reel.py SAIDA.mp4 brim coin …` (hoje e nova, lado a lado).
    **Medir o tecido:** `node clothlook.js` (~25 s, sem desenhar nada; `DR=0` julga o casaco rígido). Reprova se a gola não acompanha a cabeça, se o pano salta, se uma costura abre ou se o ombro não sobe com o braço. Na bancada, `dr` 0 prende o pano, `dk` diz quanto ele se mexe e `wk` 0 tira as dobras do rosto.
    **Medir as mãos:** `python3 handlook.py SAIDA draw` (~40 s). Reprova se faltar dedo, se um osso esticar, se o pulso dobrar além do que dobra ou se o cotovelo saltar. Na bancada, `hand` mostra uma mão sozinha (`rot`, `kind`, `nude`) e `of` com `u_` para um gesto num instante.
 6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 SC=.5 node test-rec.js ord=x1 0 7 teste.mp4 6` (6 amostras: com 3 o cabelo cintila; em pedaços de ~40 quadros, 4 por vez, ~16 min para os 16,8 s) (ou `ord=scan`, `ord=brow`). De perto: `ord=x1&h=4.4&y=-.55` (altura e meio da imagem); `sweep=brow` leva o abajur de um lado ao outro do rosto; `turn=scan` dá a volta em torno dela, com as luzes dos lados indo junto (ali a luz vermelha passa na frente do rosto: `rs: 0` no `lights()` tira o vermelho só da pele; usar em qualquer cena em que a câmera dá a volta). O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
