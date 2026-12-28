@@ -865,7 +865,7 @@ async function deep(job, ctx) {
     // Whose hands it is in: a group, a sniper or the dev with too much of it (api/_scan_hands.cjs). Not read after three tries: the robot of the list reads it anyway.
     if (ctx.deadline.over(15000)) return 'more';
     s.handsTry = (s.handsTry || 0) + 1;
-    try { s.hands = await HANDS.read(job.address, d.mint.block, s.head, Object.keys(dp.members), ctx.deadline, s.memo || (s.memo = {})); } catch (e) {
+    try { s.hands = await HANDS.read(job.address, d.mint.block, s.head, Object.keys(dp.members), ctx.deadline, s.memo || (s.memo = {}), (s.market || {}).pool); } catch (e) {
       if (e.soft || e instanceof L.Incomplete) { if (s.handsTry < 3) return 'more'; } else console.error('hands', job.address, String(e.message).slice(0, 120));
     }
   }

@@ -24,6 +24,30 @@ test('wallets that pass the token on are tied; a prize to many is not', () => {
   assert.equal(say(world([[50500, POOL, P[0], 120], [50600, P[0], P[1], 40]], P)).lv, 'alert');
   assert.deepEqual(H.groups(world([[50500, POOL, P[0], 80], ...P.slice(1).map((a, i) => [50600 + i, P[0], a, 1])], P), 2).list, []);
 });
+test('what a contract hands out to its holders is not a trade of theirs, and a robot that trades in every block does not tie the others', () => {
+  const P = Array.from({length: 12}, (_, i) => w(i + 1)), R = '0x' + 'e'.repeat(40), pay = [];
+  const own = P.map((a, i) => [50000 + 9001 * i, POOL, a, 60]);                       // each one bought alone
+  for (let k = 0; k < 9; k++) P.forEach(a => pay.push([200000 + 7000 * k, R, a, 0]));      // and the contract pays them all, nine times
+  const d = world([...own, ...pay], P);
+  d.T.forEach(x => { if (x[3] === R) x[2] = 'pay' + x[0]; });
+  assert.deepEqual([H.groups(d, 2).list, say(d).lv], [[], null]);
+  const bot = w(30), all = [];                                                      // the robot trades in the block of everybody
+  P.slice(0, 4).forEach((a, i) => { for (let k = 0; k < 3; k++) { const b = 300000 + 40000 * i + 9000 * k; all.push([b, POOL, a, 20], [b, POOL, bot, 1]); } });
+  for (let k = 0; k < 40; k++) all.push([600000 + 9000 * k, POOL, bot, 1]);
+  assert.deepEqual(H.groups(world(all, [...P, bot]), 2).list, []);
+});
+test('one order that puts the token in several wallets in the first minute is a group; later it is a delivery', () => {
+  const P = Array.from({length: 5}, (_, i) => w(i + 1)), R = '0x' + 'e'.repeat(40);
+  const bought = (at, n, from = POOL) => { const d = world([[at, from, R, 48 * n], ...P.slice(0, n).map(a => [at, R, a, 48])], P); d.pools = new Set([POOL]); d.T.forEach(x => { x[2] = 'one'; }); return H.groups(d, 2).list.map(g => g[0].size); };
+  assert.deepEqual([bought(150, 5), bought(150, 2), bought(90000, 5), bought(150, 5, w(77))], [[5], [], [], []]);      // the last one: a sale made before the launch ($BRAIN)
+});
+test('who takes a crumb of every buy made through one robot ties nobody ($PRISM)', () => {
+  const P = [w(1), w(2), w(3)], fee = w(50), all = [];
+  P.forEach((a, i) => { for (let k = 0; k < 3; k++) { const b = 50000 + 40000 * i + 9000 * k; all.push([b, POOL, a, 100], [b, POOL, fee, 1]); } });
+  const d = world(all, [...P, fee]);
+  d.T.forEach(x => { x[2] = 'tx' + x[0]; });
+  assert.deepEqual(H.groups(d, 2).list, []);
+});
 test('a sniper still inside is an alert, one that left is nothing; the dev with most of it is refused', () => {
   assert.equal(say(world([[110, POOL, w(1), 70]], [w(1)])).lv, 'alert');
   assert.equal(say(world([[110, POOL, w(1), 170], [4000, w(1), POOL, 170]], [w(1)])).lv, null);

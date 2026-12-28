@@ -3,6 +3,7 @@
 28/12/2026, the owner: a bad wallet does not bring a token down, it raises a suspicion. A strong one (a group getting in together, a sniper still holding, a lot of supply in side
 wallets, many wallets paid by one) is an alert; a very ugly one on the first reading refuses the token, and when those wallets leave the token is read again.
 What counts is who RECEIVES and SENDS the token, never who signs: a deliverer of smart accounts signs for other people ($SUMI). Same block once is chance, twice or more is a pattern.
+What a contract hands out to many wallets at once (rewards to the holders, a delivery) is not a trade of theirs: $INKAT pays its holders like that, and all of them looked like one group.
 An address is not a person: a group may be one hand, or the customers of one copy-trade robot. For whoever buys, it is the same risk: they sell together."""
 import bisect
 import collections
@@ -22,6 +23,8 @@ BPS = {'robinhood': 10, 'base': 5, 'ink': 1}      # blocks per second, more or l
 SPAN = {'robinhood': 5_000_000, 'base': 45_000, 'ink': 9_000}
 TIMES = {'robinhood': 2, 'base': 2, 'ink': 3}     # shared blocks that make a pair (an Ink block lasts a whole second)
 SNIPE_S, SPRAY = 60, 25
+FAN = 3                                           # a transaction that moves the token of this many wallets is a delivery, not a trade of each
+CRUMB = 20                                        # who gets less than one part in this many of what another one got in the same transaction takes a commission
 BURST = 3                                         # trades come in bursts: a block is this many times likelier to be shared than if they were spread evenly
 signed = lambda x: (lambda v: v - (1 << 256) if v >> 255 else v)(int(x, 16))      # noqa: E731
 
@@ -48,7 +51,7 @@ def read(chain, token, birth, pool=None, head=None):
     if any(c is None for c in code):
         raise RuntimeError('what some addresses are was not read')
     people = {a for a, c in zip(every, code) if c is not None and (c == '0x' or c.startswith('0xef0100'))} - {DEAD}
-    return {'T': T, 'S': S, 'people': people, 'supply': whole, 'bal': bal, 'birth': birth, 'head': head, 'near': 300 * BPS[chain]}
+    return {'T': T, 'S': S, 'people': people, 'supply': whole, 'bal': bal, 'birth': birth, 'head': head, 'near': 300 * BPS[chain], 'pools': {PM[chain], pool or ''}}
 
 
 def tail(n, mean):
@@ -63,14 +66,42 @@ def tail(n, mean):
     return max(0.0, left)
 
 
+def trades(d):
+    """{wallet: blocks where it bought or sold}, {wallet: block of its first one}. The other side is a contract. Left out: a contract that hands the token to many wallets at once (the
+    rewards of the holders, a multisender), the deliveries of several wallets in one transaction, which only share the deliverer, and who only takes a commission of the buys of
+    others ($PRISM: a wallet with a crumb of every buy made through one robot tied its customers to one another)."""
+    P, pools, per, crowd, rows, most = d['people'], d.get('pools') or (), collections.defaultdict(dict), collections.defaultdict(set), [], collections.Counter()
+    for _, _, h, x, y, v in d['T']:
+        if (x in P) != (y in P):
+            most[h] = max(most[h], v)
+    for b, _, h, x, y, v in d['T']:
+        if v * CRUMB < most[h]:
+            continue
+        if y in P and x not in P and x != ZERO:
+            per[x].setdefault(h, set()).add(y)
+            crowd[h].add(y)
+            rows.append((b, h, x, y))
+        elif x in P and y not in P and y not in (ZERO, DEAD):
+            crowd[h].add(x)
+            rows.append((b, h, y, x))
+    hands_out = {c for c, t in per.items() if c not in pools and sum(len(v) >= FAN for v in t.values()) >= max(1, .2 * len(t))}
+    ev, first = collections.defaultdict(set), {}
+    for b, h, c, w in rows:
+        first.setdefault(w, b)                         # bought for several at the launch, through a contract: each one is still a sniper
+        if c in hands_out:
+            continue
+        if len(crowd[h]) < FAN:
+            ev[w].add(b)
+    return ev, first
+
+
 def groups(d, times, paid=None, hubs=()):
     """Groups of wallets, as a bubble map ties them: they passed the token to one another, the same wallet gave them their first money (`paid` = {wallet: payer}), or they trade in the
     same block, `times` or more, and in a good part of what they do. A sender with more than SPRAY receivers is a prize or an airdrop, not a tie."""
-    P, ev, by = d['people'], collections.defaultdict(set), collections.defaultdict(set)
-    for b, _, _, x, y, _ in d['T']:
-        w = y if x not in P and y in P and x != ZERO else x if x in P and y not in P and y not in (ZERO, DEAD) else None      # with a contract on the other side: a trade
-        if w:
-            ev[w].add(b)
+    P, by = d['people'], collections.defaultdict(set)
+    ev, start = trades(d)
+    for w, bs in ev.items():
+        for b in bs:
             by[b].add(w)
     pair = collections.Counter()
     for b, ws in by.items():
@@ -89,7 +120,7 @@ def groups(d, times, paid=None, hubs=()):
     near = lambda xs, b: bisect.bisect_right(xs, b + d['near']) - bisect.bisect_left(xs, b - d['near'])      # noqa: E731
     own = {}
     for (a, b), n in pair.items():
-        if n >= times and n >= .4 * min(len(ev[a]), len(ev[b])):
+        if n >= times and n >= .4 * min(len(ev[a]), len(ev[b])) and n >= .25 * max(len(ev[a]), len(ev[b])):      # for both of them: a robot that trades in every block meets everybody
             # by chance? In a busy minute everybody shares blocks: count how many shared blocks this pair would have anyway, trading at that rhythm
             other = own.setdefault(b, sorted(ev[b]))
             chance = BURST * sum(near(other, x) for x in ev[a]) / (2 * d['near'])
@@ -97,6 +128,22 @@ def groups(d, times, paid=None, hubs=()):
                 continue
             up[top(a)] = top(b)
             tie[a, b].add('together')
+    # one transaction of the first minute that takes the token out of the pool for several wallets: one order, not several buyers ($PAWN: five wallets, 32%). A contract that already had it
+    # and hands it out is a sale made before the launch, and those are its customers ($BRAIN: 21 wallets)
+    launch, bought = collections.defaultdict(set), set()
+    for b, _, h, x, y, _ in d['T']:
+        if b - d['birth'] > d['near'] * SNIPE_S / 300:
+            break
+        if x in (d.get('pools') or ()):
+            bought.add(h)
+        if y in P and x not in P:
+            launch[h].add(y)
+    for h, ws in launch.items():
+        if h in bought and FAN <= len(ws) <= SPRAY:
+            a, *rest = sorted(ws)
+            for c in rest:
+                up[top(a)] = top(c)
+                tie[a, c].add('together')
     sent, got = collections.defaultdict(set), collections.defaultdict(set)
     for _, _, _, x, y, v in d['T']:
         if x in P and y in P and x != y and v * 5000 > d['supply']:      # 0.02% of the supply or more: dust is not a tie
@@ -122,7 +169,7 @@ def groups(d, times, paid=None, hubs=()):
     for (a, b), k in tie.items():
         g[top(a)] |= {a, b}
         how[top(a)] |= k
-    return [(v, sorted(how[r])) for r, v in g.items() if len(v) >= 2], ev
+    return [(v, sorted(how[r])) for r, v in g.items() if len(v) >= 2], start
 
 
 def facts(d, W):
@@ -176,7 +223,7 @@ def rise(d, token, quote_first=None):
 
 def judge(chain, d, token, dev=(), bad=(), paid=None, hubs=()):
     """{'level': None | 'watch' | 'alert' | 'refuse', 'why': [(code, numbers)], …}. The numbers of the ruler are here, in one place."""
-    G, ev = groups(d, TIMES[chain], paid, hubs)
+    G, start = groups(d, TIMES[chain], paid, hubs)
     up, times = rise(d, token)
     P, out, dev = d['people'], [], {a for a in dev if a in d['people']}
     for g, how in G:
@@ -186,7 +233,7 @@ def judge(chain, d, token, dev=(), bad=(), paid=None, hubs=()):
         if f['peak'] >= 2:
             out.append(('GROUP', f))
     for w in P:
-        first = min(ev.get(w) or [d['head'] + 1]) - d['birth']
+        first = start.get(w, d['head'] + 1) - d['birth']
         if first <= SNIPE_S * BPS[chain] and w not in dev and not any(w in g for g, _ in G):
             f = facts(d, {w})
             if f['peak'] >= 2:
@@ -198,6 +245,9 @@ def judge(chain, d, token, dev=(), bad=(), paid=None, hubs=()):
     if b:
         out.append(('KNOWN', {**facts(d, b), 'rise': round(100 * sum(up.get(w, 0) for w in b), 1), 'w': sorted(b)}))
     one = max(up.items(), key=lambda x: x[1]) if up else None
+    for _, f in out:
+        f['w'] = sorted(f['w'], key=lambda a: (-d['bal'][a], a))      # the ones with most of it first
+        f['top'] = round(100 * sum(d['bal'][a] for a in f['w'][:KEEP]) / (d['supply'] or 1), 4)
     out.sort(key=lambda x: -x[1]['now'])
     return {'items': out, 'times': times, 'one': one and [one[0], round(100 * one[1], 1)], 'holders': sum(d['bal'][a] > 0 for a in P)}
 
@@ -208,6 +258,8 @@ REFUSE = {'GROUP': 20, 'DEV_GROUP': 20, 'SNIPER': 15}
 ALERT = {'GROUP': 10, 'DEV_GROUP': 10, 'SNIPER': 5}
 PAID = 5                                            # a group paid by one same wallet is worth an alert from here
 SEEN, LEFT, BACK = 2, 10, .75                       # BACK: a refused token is read again when what they hold falls under this part of the limit
+RULE = 2                                            # goes up when the way of counting changes: what was read the old way, a refusal too, is read again (28/12/2026: $INKAT)
+KEEP = 100                                          # wallets of each item that are counted again at every turn: the ones with most of it
 CODES = {'GROUP': 'GROUP_HOLDS_SUPPLY', 'DEV_GROUP': 'DEV_HOLDS_SUPPLY', 'SNIPER': 'SNIPER_HOLDS_SUPPLY'}
 
 
@@ -306,8 +358,9 @@ def verdict(j):
     lv, why = level(j)
     if lv not in ('refuse', 'alert'):
         return {'lv': None}
-    w = list(dict.fromkeys(a for _, f in why for a in f['w']))[:200]
-    return {'lv': lv, 'it': [short(k, f) for k, f in why[:3]], 'w': w, 'i': [[w.index(a) for a in f['w'] if a in w] for _, f in why[:3]]}
+    w = list(dict.fromkeys(a for _, f in why[:3] for a in f['w'][:KEEP]))
+    part = {str(i): [f['now'], f['top']] for i, (_, f) in enumerate(why[:3]) if len(f['w']) > KEEP and f.get('top')}      # too many to keep: what the biggest ones have of it
+    return {'lv': lv, 'it': [short(k, f) for k, f in why[:3]], 'w': w, 'i': [[w.index(a) for a in f['w'][:KEEP]] for _, f in why[:3]], **({'b': part} if part else {})}
 
 
 def codes(hd):
@@ -332,8 +385,9 @@ def recount(chain, token, hd):
         raise RuntimeError('balances not read')
     v = [int(x, 16) for x in got]
     s = max(1, v[0] - v[1] - v[2])
-    for x, ix in zip(hd['it'], hd['i']):
-        x['now'] = round(100 * sum(v[3 + k] for k in ix) / s, 2)
+    for k, (x, ix) in enumerate(zip(hd['it'], hd['i'])):
+        whole, kept = (hd.get('b') or {}).get(str(k)) or (1, 1)      # a group too large to keep whole: it moved as much as its biggest wallets did
+        x['now'] = round(100 * sum(v[3 + q] for q in ix) / s * whole / kept, 2)
     return hd
 
 
@@ -341,9 +395,10 @@ def run(items, chain, now, pay=None, budget=60, log=print, clock=time.time):
     """items = {token: (w, birth, dev wallets)}. Keeps in w['hd'] what was found. Returns {token: codes} for the ones to refuse now, and the set of the ones refused before whose
     wallets left (to be read again from the start)."""
     end, bad, back, pay = clock() + budget, {}, set(), {} if pay is None else pay
+    old = lambda w: bool(w.get('hd')) and w['hd'].get('r') != RULE      # noqa: E731
     for t, (w, _, _) in items.items():                 # the ones with somebody big inside: a look at every turn
         hd = w.get('hd') or {}
-        if hd.get('lv') and clock() < end:
+        if hd.get('lv') and not old(w) and clock() < end:
             try:
                 recount(chain, t, hd)
             except Exception as e:  # noqa: BLE001
@@ -356,18 +411,18 @@ def run(items, chain, now, pay=None, budget=60, log=print, clock=time.time):
             elif hd['lv'] == 'alert' and any(x['now'] >= REFUSE[x['k']] for x in hd['it']):
                 hd['lv'] = 'refuse'
                 bad[t] = codes(hd)
-    due = [t for t, (w, _, _) in items.items() if t not in back and not out(w) and now - (w.get('hd') or {}).get('at', 0) >= max(EVERY_S, 60 * (w.get('hd') or {}).get('s', 0))]      # one that takes long is read less often
+    due = [t for t, (w, _, _) in items.items() if old(w) or t not in back and not out(w) and now - (w.get('hd') or {}).get('at', 0) >= max(EVERY_S, 60 * (w.get('hd') or {}).get('s', 0))]      # one that takes long is read less often
     held = lambda w: ((w.get('e') or {}).get('deep') or {}).get('holdPct') or 0      # noqa: E731   the dev with most of it goes first
-    for t in sorted(due, key=lambda t: ((items[t][0].get('hd') or {}).get('at', 0), -held(items[t][0]))):
+    for t in sorted(due, key=lambda t: (not (old(items[t][0]) and out(items[t][0])), (items[t][0].get('hd') or {}).get('at', 0), -held(items[t][0]))):
         if clock() >= end:
             break
         w, birth, dev = items[t]
-        t0 = clock()
+        t0, was = clock(), codes(w['hd']) if out(w) else None
         try:
             d = read(chain, t, birth)
             big = [a for a, v in d['bal'].most_common(60) if a in d['people'] and v * 200 >= d['supply']][:MAX_PAY]
             left = [a for a in big if a not in pay] if chain in STATE else []
-            w['hd'] = {**verdict(judge(chain, d, t, dev, paid={a: pay.get(a) for a in big})), 'at': int(now), **({'q': left} if left else {})}
+            w['hd'] = {**verdict(judge(chain, d, t, dev, paid={a: pay.get(a) for a in big})), 'at': int(now), 'r': RULE, **({'q': left} if left else {})}
             if clock() - t0 >= 60:
                 w['hd']['s'] = round(clock() - t0)
             w.pop('hf', None)
@@ -376,7 +431,10 @@ def run(items, chain, now, pay=None, budget=60, log=print, clock=time.time):
             log('  hands: not read', t, type(e).__name__, str(e)[:80])
             continue
         if out(w):
-            bad[t] = codes(w['hd'])
+            if codes(w['hd']) != was:
+                bad[t] = codes(w['hd'])
+        elif was:                                      # refused by the old way of counting, and not by this one: the filter reads it again
+            back.add(t)
     # who paid each big holder is slow to read: it takes the time that is left, a few wallets at every turn (`q` = still to read). One that ties two of them has the token judged again
     ask = [t for t, (w, _, _) in items.items() if (w.get('hd') or {}).get('q') and not out(w)]
     while ask and clock() < end - 8:
