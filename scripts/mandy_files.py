@@ -107,9 +107,13 @@ def lines():
     from mandy_tts import vk
     mandy_bordoes.verify()
     man, out, miss = json.loads((ROOT / 'data/voice_lines.json').read_text()), {}, 0
+    shut = {c['id'] for c in json.loads((ROOT / 'data/nexora_mandy_files.json').read_text())['cases'] if not c.get('next')}
     for lang in ml.LANGS:
         files, out[lang] = {k: v for g in ('files', 'dv', 'mf') for k, v in man.get(lang, {}).get(g, {}).items()}, {}
         for key, group in ml.groups().items():
+            group = [ln for ln in group if not (ln.get('open') and key[1:4] in shut)]      # 'the file stays open' is not said of a closed case
+            if not group:
+                continue
             out[lang][key] = []
             for ln in group:
                 f = files.get(vk(ln[lang]), '')
