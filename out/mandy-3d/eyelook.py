@@ -8,13 +8,18 @@ D = os.path.dirname(os.path.abspath(__file__)); B = os.environ.get('BENCH') or D
 def curves(b, k, n=1): J = json.load(open(b + '/lash.json')); return np.fromfile(b + '/lash.bin', '<u2').reshape(-1, 92, 2)[J[k][0]:J[k][0] + n] / 65535.
 
 
+def asked(k, n):
+    """how far up or down the score told her to look, picture by picture: when she looks up her lids open too, and that is not the iris being dragged by them"""
+    import acting; from perform import play; from acting import SHOTS, VO; o = play(SHOTS[k], VO); return np.asarray(o['ay'])[:n, None]
+
+
 def takes(b=D):
     """how much each iris goes up and down with its lids (1: as if it were glued to them), and how far apart the two eyes look"""
     global bad; I, P = json.load(open(os.environ.get('IRIS', b + '/iris.json'))), json.load(open(b + '/poses.json'))['q']
     for k in P:
         n = len(P[k]['f']); q = curves(b, k, n); a, c = [], []
         for e, s in enumerate(('', 'b')):
-            i = np.array(I[k + s])[:, :2] - (q[:, e * 46] + q[:, e * 46 + 12]) / 2; o = np.linalg.norm(q[:, e * 46 + 6] - q[:, e * 46 + 19], axis=1) / np.linalg.norm(q[:, e * 46] - q[:, e * 46 + 12], axis=1); i = i * 1024 / 37.6; see = o > .20; a.append(i); c.append(np.corrcoef(i[see, 1], o[see])[0, 1])
+            i = np.array(I[k + s])[:, :2] - (q[:, e * 46] + q[:, e * 46 + 12]) / 2; o = np.linalg.norm(q[:, e * 46 + 6] - q[:, e * 46 + 19], axis=1) / np.linalg.norm(q[:, e * 46] - q[:, e * 46 + 12], axis=1); i = i * 1024 / 37.6; see = o > .20; a.append(i); w = asked(k, n); z = np.c_[np.ones(n), w][see]; h = i[see, 1] - z @ np.linalg.lstsq(z, i[see, 1], rcond=None)[0]; m = ((q[:, e * 46 + 6] + q[:, e * 46 + 19]) / 2 - (q[:, e * 46] + q[:, e * 46 + 12]) / 2)[see, 1] * 1024 / 37.6; m = m - z @ np.linalg.lstsq(z, m, rcond=None)[0]; c.append((h @ m) / (m @ m))
         d = a[0] - a[1]; t = np.mean([np.abs(x[2:] - 2 * x[1:-1] + x[:-2]).mean() for x in a]); ok = max(c) < .5 and d.std(0).max() < .06; bad += not ok; print(f'{k:8s} goes with the lid {c[0]:+.2f} {c[1]:+.2f}   the two eyes apart {d[:, 0].std():.3f} {d[:, 1].std():.3f} of an iris   tremble {t:.4f}   {"OK" if ok else "NO"}')
 
 

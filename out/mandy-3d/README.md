@@ -22,7 +22,9 @@ A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqu
 | 6 | Cabelo em mechas, franja da foto oficial, nuca fechada | feita na bancada |
 | 7 | Luvas de couro, mãos com carne e braços de verdade em todos os gestos | feita na bancada |
 | 8 | A sala da detetive, espelhada nela | feita na bancada |
-| 9 a 11 | Expressões e tecido, regravar os clipes, pôsteres | na fila |
+| 9 | As expressões e o tecido que se move | **feita na bancada** (28/12): seis atuações novas, dobras na pele, e o casaco e a gola que se mexem com ela |
+| 10 | Regravar os 37 clipes da página com ela | em andamento, na pasta `site/`, fora do site |
+| 11 | Pôsteres | na fila |
 
 ## Etapa 1: o que mudou
 | O quê | Antes | Agora | Arquivo |
@@ -163,7 +165,7 @@ Antes e depois: `ref/etapa-4.jpg` (em cima, a luz de sempre; nas outras duas lin
 
 | | Antes | Agora |
 |---|---|---|
-| A íris vai junto com a pálpebra (1 = colada nela) | 0,62 a 0,93 | nunca (de −0,57 a 0,08) |
+| A íris vai junto com a pálpebra (1 = colada nela) | 0,62 a 0,93 | nunca (de −0,57 a 0,08; em 28/12 a conta passou a descontar para onde ela olha, e nas nove tomadas o maior é 0,46) |
 | Diferença entre os olhares dos dois olhos, em íris | 0,055 a 0,092 | 0,014 a 0,024 |
 | O branco embaixo da pálpebra, perto do meio dele (1 = sem sombra) | 0,40 a 0,54, mas era só a borda do contorno pintado | 0,53 a 0,68, sombra que se desfaz |
 | O brilho atravessa a íris quando a lâmpada muda de lado, em íris | não segue (de −0,24 a −0,06: anda pouco, e para o lado errado) | 0,49 a 0,65 |
@@ -278,6 +280,15 @@ Antes e depois: `ref/etapa-8.jpg`. Em movimento: `ref/etapa-8-movimento.mp4` (o 
 
 **Medido** (`clothlook.js`, todos os quadros das tomadas, em milímetros de verdade; `DR=0` julga o casaco rígido, e reprova):
 
+| O quê | Casaco rígido | Agora, nas nove tomadas |
+|---|---|---|
+| Quanto a gola alta gira com a cabeça, em cima | 0% | 65% a 112% (44% na `brow`, em que ela vira só 3°) |
+| A gola do casaco chega depois do rosto | não chega | 3 a 12 quadros (de 60 por segundo) depois, conforme o gesto |
+| Maior salto do pano entre dois quadros | — | 1,2 mm (a mais agitada, `no`; as outras até 0,8) |
+| Costura que abre | — | até 2,5 mm (o limite é 4, menos que a espessura da lã dobrada) |
+| Braço que sobe | o ombro fica parado | o ombro sobe 16 mm, e o casaco acompanha 82% disso |
+
+As seis atuações novas passaram no teste da boca (`sync.py`: fechada o tempo todo, menos no riso e no espanto) e no dos olhos (`eyelook.py takes`). Numa delas, `caught`, os dois olhos se aproximam por um instante quando se arregalam (7% da íris; o limite é 6%): não aparece no filme, mas fica anotado.
 
 Antes e depois: `ref/etapa-9.jpg`. Em movimento: `ref/etapa-9-movimento.mp4` (no olhar em volta, o casaco rígido vira o que se move; depois, as seis expressões, com o "não" com o dedo e o estalo dos dedos).
 
@@ -291,6 +302,12 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
 | `x1` (7 s) | Ergue a aba, encara, diz "Names can be faked. Addresses can't.", olha de lado, volta e pisca um olho, como no `wink` do site: a cabeça sobe um nada, abaixa de leve, e o olho fecha na volta, com o canto da boca já erguido | Voz + harpa (`wink.py`) | OK | A boca tem de seguir as letras da gravação, não só o volume da voz: o volume deixava metade das palavras de boca fechada. Na piscada a cabeça abaixa, mas o olho só fecha quando ela já está voltando, senão a aba esconde o gesto. Os cílios são refeitos junto com as poses (`acting.py poses` já faz, e `test-rec.js` não filma com cílios velhos): uma vez ficaram soltos do olho |
 | `scan` (5,4 s) | Semicerra os olhos e observa ao redor: um lado, o outro, e volta para você (de `look_l`, `look_r` e `idle2` do site) | — | Sem fala | Os olhos vão antes e a cabeça chega ~0,5 s depois; juntos, pareceria um boneco virando |
 | `brow` (4,4 s) | Uma sobrancelha sobe, o queixo recua, os olhos passam por você e voltam: ela está pesando o que ouviu | — | Sem fala | O modelo só erguia as duas sobrancelhas, e as duas sumiam atrás da franja: `arch()` no `face.py` ergue só a do lado da luz, e os pelos vão junto |
+| `under` (4,3 s) | A aba desce e cobre os olhos; ela olha por baixo dela, sem piscar, e só então o canto da boca sobe (de `hat`) | — | Sem fala | O olhar só mete medo se a cabeça continuar baixa quando os olhos sobem. Sem piscar: uma piscada ali desfaz tudo |
+| `no` (3,6 s) | "Não" com a cabeça: pequeno, devagar, sem tirar os olhos de você; termina numa sobrancelha (de `no`; com `wag`, o dedo) | — | Sem fala | Os olhos têm de compensar o giro inteiro, senão parece que ela se distraiu |
+| `hah` (3,9 s) | Uma risada de um sopro só, pelo nariz; os olhos não riem (de `laugh`) | — | Sem fala | O riso fica no canto da boca e em dois acenos curtos da cabeça; a boca mal abre |
+| `sneer` (3,9 s) | Algo cheira mal: o nariz franze, um lado do lábio sobe, os olhos descem por você e voltam | — | Sem fala | O modelo entende "mostrar os dentes" ao erguer o lábio: só ficou bom com os lábios apertados |
+| `caught` (3,9 s) | Por um instante tudo se abre; depois as pálpebras descem e o canto da boca sobe: te peguei (de `wow`) | — | Sem fala | Espanto de verdade a deixava assustada. Pela metade, e curto, vira cálculo |
+| `think` (4,7 s) | Os olhos sobem para o lado, os lábios se fecham na ideia, e pronto: ela juntou as duas pontas (de `think`; com `snap`, os dedos) | — | Sem fala | O olhar para cima abre as pálpebras junto: o juiz dos olhos confundia isso com a íris presa na pálpebra, e agora desconta o olhar pedido |
 | Os 17 gestos (`gestures.js`, `office.js`) | Os do site e os três dos filmes, por cima de qualquer tomada: `of=wag@1.9,tie@8.6` no teste | — | Fechada | O braço nasce na pose da manga pendurada, senão o ombro dá um salto no quadro em que ele aparece. O gesto que passava do alcance do pulso só foi achado medindo os 17 quadro a quadro |
 
 **Trejeitos da Mandy antiga:** o roteiro dos 37 clipes do site (cabeça, olhos, rosto, cada um com a sua hora) está no `acting.py` de `out/mandy-site/` (branch `claude/stoic-ramanujan-l9nbma`). Animação refeita aqui parte de lá, descontando a frieza que o rosto novo já tem no repouso (`COLD`: a cabeça já está 2,5° mais baixa).
@@ -310,6 +327,7 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
    **Medir os olhos:** `python3 eyelook.py SAIDA draw` (~40 s: o brilho, o branco e a cor) e `python3 eyelook.py takes` (na hora: a íris contra as pálpebras em cada tomada). A íris é achada sozinha no fim do `faces.sh` e do `bench.py`; à mão, `python3 globe.py` (segundos). Na bancada, `near` põe uma câmera de filme em qualquer ponto e `lp` muda a lâmpada de lugar.
    **Medir o cabelo:** `python3 hairlook.py SAIDA draw` (~30 s). Reprova se deixa de ser preto, se as mechas somem, se a borda do rosto vira um corte, se aparece pele por trás ou se a franja fecha. No teste de movimento, `turn=TOMADA&th=6.8&ty=-.55` faz a câmera dar a volta na cabeça.
    **Medir os reflexos:** `python3 roomlook.py SAIDA draw` (~40 s). Reprova se o brilho dos lábios ou a janela no relógio não seguem a lâmpada, ou se continuam com ela apagada. Na bancada, `rm` diz quanto da sala ela espelha (0 = o clarão de antes), `ball` põe uma bola de cromo para ver a sala inteira, `bg` e `rb` mostram a sala atrás dela e o quanto está fora de foco; no teste, `rm`, `bg=scan,brow` e `bk`.
+   **Medir o tecido:** `node clothlook.js` (~25 s, sem desenhar nada; `DR=0` julga o casaco rígido). Reprova se a gola não acompanha a cabeça, se o pano salta, se uma costura abre ou se o ombro não sobe com o braço. Na bancada, `dr` 0 prende o pano, `dk` diz quanto ele se mexe e `wk` 0 tira as dobras do rosto.
    **Medir as mãos:** `python3 handlook.py SAIDA draw` (~40 s). Reprova se faltar dedo, se um osso esticar, se o pulso dobrar além do que dobra ou se o cotovelo saltar. Na bancada, `hand` mostra uma mão sozinha (`rot`, `kind`, `nude`) e `of` com `u_` para um gesto num instante.
 6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 SC=.5 node test-rec.js ord=x1 0 7 teste.mp4 6` (6 amostras: com 3 o cabelo cintila; em pedaços de ~40 quadros, 4 por vez, ~16 min para os 16,8 s) (ou `ord=scan`, `ord=brow`). De perto: `ord=x1&h=4.4&y=-.55` (altura e meio da imagem); `sweep=brow` leva o abajur de um lado ao outro do rosto; `turn=scan` dá a volta em torno dela, com as luzes dos lados indo junto (ali a luz vermelha passa na frente do rosto: `rs: 0` no `lights()` tira o vermelho só da pele; usar em qualquer cena em que a câmera dá a volta). O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
 
