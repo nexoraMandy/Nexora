@@ -76,6 +76,25 @@ class Turn(unittest.TestCase):
             self.assertEqual(pub['list'], [])
             self.assertEqual((pub['rejected'][0]['token'], pub['rejected'][0]['rk']), (A, 'perm'))
 
+    def test_the_list_the_page_was_published_with_is_read_first_and_only_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            page, asked = Path(d) / 'page.json', []
+            page.write_text(json.dumps({'tokens': [{'token': A}]}))
+            clean = dict(got(), entry={'mint': {'signer': '0xd', 'block': 5, 'tx': '0x1'}, 'devStatus': 'CLEAN', 'deep': {'status': 'CLEAN', 'members': {}, 'linked': 0, 'holdPct': 1}})
+            other = '0x' + 'c' * 40
+            with mock.patch.object(I, 'OUT', page):
+                real = self.run_turn
+                class Seen(dict):
+                    def __contains__(self, k):
+                        asked.append(k)
+                        return dict.__contains__(self, k)
+                pub, work = real(None, Seen({A: clean}), {A: [pair()], other: [dict(pair(), baseToken={'address': other, 'symbol': 'DOG', 'name': 'Dog'})]}, d)
+                self.assertEqual(asked[0], A)                      # the one of the page before the new ones
+                self.assertEqual([x['token'] for x in pub['list']], [A])
+                asked.clear()
+                real(work, Seen({}), {A: [pair()]}, d)
+                self.assertNotIn(A, asked)                         # read a moment ago: it waits its turn like the others
+
     def test_a_token_that_never_entered_is_not_shown_as_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             pub, work = self.run_turn(None, {A: got(['DEV_SOLD'], False)}, {A: [pair()]}, d)

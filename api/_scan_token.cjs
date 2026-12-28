@@ -532,7 +532,7 @@ async function deepScan(job, ctx, dp = job.s.deep) {
       if (!(await SENDS.scan(dp, ctx, { seeds: Object.keys(d.cluster), kinds, nonces }))) return false;
       dp.phase = 'done';
     } catch (e) {
-      if (e.soft || !home()) throw e;                    // the blocks of Base are too full for the plan B
+      if (e.soft || L.CHAIN === 'base') throw e;         // the blocks of Base are too full for the plan B; the 4 hours of Ink are 14 thousand blocks
       dp.fast = undefined; dp.slow = String(e.message).slice(0, 80); dp.scanned = 0;      // plan B: every block of the window
       dp.phase = 'scan';
     }
