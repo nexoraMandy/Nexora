@@ -3045,9 +3045,9 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 | Prioridade | Bordão | Em português | Quando | Vídeos |
 |---|---|---|---|---|
 | 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List |
-| 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open |
-| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open |
-| 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect |
+| 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open, One Address |
+| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Address |
+| 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, One Address |
 | 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect |
 | 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue |
 | 2 | He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect |
@@ -3333,6 +3333,13 @@ do site + efeitos do site), `rec.js` (`node rec.js preview 20,30` por batida; `n
 - Números do dev lidos na blockchain em 21/12: carteira `0xc7cc…20c5`, 41.546.707 $NEXORA (4,15%), nenhuma saída desde o lançamento,
   última compra em 21/12. "NOT SELLING" é a palavra do dono; o que a blockchain prova é "0 vendidos até agora".
 - "−66% CPU" = página parada, computador, modo LITE (escrito na tela).
+
+### Vídeo "ONE ADDRESS": como ler qualquer token na NEXORA (28/12/2026)
+Pedido do dono: um vídeo no estilo Apple, com a identidade do site e o próprio site, ensinando a copiar o CA, colar no terminal, ver o scan e abrir tudo o que aparece depois (mapa, preço e onde foi achado, tese, quem chamou no X, dev, DEX Screener, Altcoinist, FOMO,
+DeBank, mapa do dev); a red flag num **outro** token, reprovado; e as 5 telas, a fila e as listas que trabalham sozinhas.
+- `out/one-address-video/` (`NEXORA-One-Address-en.mp4`, 110 s, inglês). O `README.md` de lá diz o que cada parte mostra e como refazer. Telas do site de verdade com as respostas de 28/12, ~03:01 UTC; scan e fila são rodadas de verdade, aceleradas (a tela diz).
+- $PRISM é o exemplo, $MESH (CALLS) e $KOMP (DEV) emprestam as abas que ele não tem, $SIGHT é o reprovado. **Regra que valeu aqui:** conferir no mapa do dev quem vendeu de verdade; "o dev vendeu" escrito num token às vezes é venda de carteira lateral.
+- Bordões: "Here's what I found.", "The dev never sold. Not one cent." e "Red flag: the dev sold." (tabela atualizada e trancada). Nenhum crédito da ElevenLabs gasto.
 
 ### Semana de 28/12/2026: o plano do dono e os seis vídeos (25/12/2026)
 **O plano (palavras do dono; ainda não feito):**
