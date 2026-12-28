@@ -48,6 +48,10 @@ function cleanTop(d) {
     const hd = x.hd || {}, it = (Array.isArray(hd.it) ? hd.it : []).filter(h => h && HAND.has(h.k) && num(h.n) && num(h.now) !== null && (h.k !== 'PAYER' || num(h.of)) && (h.k !== 'RISE' || num(h.rise) && num(h.up))).slice(0, 4)
       .map(h => ({k: h.k, n: h.n, now: h.now, ...(num(h.peak) ? {peak: h.peak} : {}), ...(num(h.was) > h.now ? {was: h.was} : {}), ...(h.k === 'PAYER' ? {of: h.of} : {}), ...(h.k === 'RISE' ? {rise: h.rise, up: h.up} : {}), ...(h.dev ? {dev: 1} : {}), ...(Array.isArray(h.how) ? {how: h.how.filter(w => HOW.has(w))} : {})}));
     if (it.length && (hd.lv === 'alert' || hd.lv === 'refuse')) out.hd = {lv: hd.lv, ck: num(hd.ck), it};
+    // the wallets behind a refused token (scripts/radar/behind.py): [address, role, % it holds, sold, other refused tokens it is behind]
+    const wl = (Array.isArray(x.wl) ? x.wl : []).filter(w => Array.isArray(w) && ADDR.test(w[0]) && 'pdgsf'.includes(w[1]) && w[1].length === 1).slice(0, 24)
+      .map(w => [w[0], w[1], num(w[2]), w[3] ? 1 : 0, ...(Array.isArray(w[4]) && w[4].length ? [w[4].slice(0, 3).map(sym)] : [])]);
+    if (wl.length) { out.wl = wl; if (num(x.wn) > wl.length) out.wn = x.wn; }
     return out;
   };
   const held = x => x && !x.hr && HELD[x.token];

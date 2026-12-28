@@ -27,6 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import base_live as B  # noqa: E402  (its list rules; importing it sets the Base constants of the engines, which are not used here)
+import behind  # noqa: E402
 import pool_lp  # noqa: E402
 import rpc  # noqa: E402
 
@@ -164,7 +165,7 @@ def scan(tokens, work, until):
         return top10.load_json(out, None) or {}
 
 
-def write(work, out_dir, now, head):
+def write(work, out_dir, now, head, state):
     out = Path(out_dir)
     if (out / 'dvi').exists():
         shutil.rmtree(out / 'dvi')
@@ -175,12 +176,15 @@ def write(work, out_dir, now, head):
     for t in clean:
         ts[t]['sh'] = 1                                     # on the list: never hidden again to be read (hands.suspect)
     rej = sorted((t for t, w in ts.items() if w['st'] == 'REJECTED'), key=lambda t: -ts[t]['rj'])
-    top10.write_json(out / 'ink.json', {
+    page = {
         'version': 1, 'chain': CHAIN, 'at': int(now), 'updatedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
         'slow': True, 'fullAt': work.get('full'), 'read': len(work.get('seen') or {}) + len(ts), 'std': token_gate.use_standard(),
         'list': [B.public(t, ts[t]) for t in clean],
         'rejected': [dict(B.public(t, ts[t]), rk=B.kind(ts[t]['why']), why=ts[t]['why'][:4], rj=ts[t]['rj'], **({'ob': ts[t]['rj']} if B.kind(ts[t]['why']) == 'obs' else {})) for t in rej],
-        'events': work['events'], 'note': 'Observation only. Not approved, not a buy signal.'})
+        'events': work['events'], 'note': 'Observation only. Not approved, not a buy signal.'}
+    # the wallets behind each refused one: beside it on the page, and in the robot's own book (behind.py)
+    top10.write_json(out / 'behind_ink.json', {'version': 1, 'at': int(now), 'tokens': behind.add('ink', state, page['rejected'], work)})
+    top10.write_json(out / 'ink.json', page)
     for t, w in ts.items():
         if w.get('map'):
             top10.write_json(out / 'dvi' / f'{t}.json', w['map'])
@@ -312,7 +316,7 @@ def main(state_dir, out_dir):
     B.prune(work, now)
     for t in [t for t, s in seen.items() if now - s['at'] > SEEN_KEEP_S] + sorted(seen, key=lambda t: seen[t]['at'])[:-3000]:
         seen.pop(t, None)
-    write(work, out_dir, now, head)
+    write(work, out_dir, now, head, state)
     log('ink live: turn', round(time.time() - start), 's |', ' '.join(f"{w['row']['symbol']}:{w['st'] if not w['why'] else w['why'][0]}" for w in ts.values()))
 
 

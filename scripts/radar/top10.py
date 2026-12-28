@@ -79,6 +79,7 @@ import pool_lp  # noqa: E402
 import price_path  # noqa: E402
 import project_check  # noqa: E402
 import hands  # noqa: E402
+import behind  # noqa: E402
 import rpc  # noqa: E402
 import token_gate  # noqa: E402
 import token_radar  # noqa: E402
@@ -913,6 +914,8 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
                   'rejected': sum(1 for w in work['tokens'].values() if w.get('st') == 'REJECTED')},
         'note': 'Observation only. Not approved, not a buy signal.',
     }
+    # the wallets behind each refused one: beside it on the page, and in the robot's own book (behind.py)
+    write_json(state / 'behind_top10.json', {'version': 1, 'at': int(now), 'tokens': behind.add('top10', state, out['rejected'], work)})
     write_json(state / 'top10.json', out)
     # Dev maps of the list (one small file per token), the others are removed.
     dv = state / 'dv'

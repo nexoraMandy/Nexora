@@ -32,6 +32,7 @@ import base_map  # noqa: E402  (first: it sets the Base constants of the shared 
 import base_active  # noqa: E402
 import project_check  # noqa: E402
 import hands  # noqa: E402
+import behind  # noqa: E402
 import top10  # noqa: E402
 
 bt, bw, wallets_v3 = base_map.bt, base_map.bw, base_map.bt.wallets_v3
@@ -229,7 +230,7 @@ def public(tok, w):
     return out
 
 
-def write(work, out_dir, now, head):
+def write(work, out_dir, now, head, state):
     out = Path(out_dir)
     if (out / 'dvb').exists():
         shutil.rmtree(out / 'dvb')
@@ -240,13 +241,16 @@ def write(work, out_dir, now, head):
     for t in clean:
         ts[t]['sh'] = 1                                     # on the list: never hidden again to be read (hands.suspect)
     rej = sorted((t for t, w in ts.items() if w['st'] == 'REJECTED'), key=lambda t: -ts[t]['rj'])
-    top10.write_json(out / 'base.json', {
+    page = {
         'version': 1, 'chain': 'base', 'at': int(now), 'updatedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
         'slow': True, 'fullAt': work.get('full'), 'read': work.get('read'),
         'std': bt.token_gate.use_standard(),                # volume asked today (servers only)
         'list': [public(t, ts[t]) for t in clean], 'rejected': [dict(public(t, ts[t]), rk=kind(ts[t]['why']), why=ts[t]['why'][:4], rj=ts[t]['rj'],
                                                            **({'ob': ts[t]['rj']} if kind(ts[t]['why']) == 'obs' else {})) for t in rej],
-        'events': work['events'], 'note': 'Observation only. Not approved, not a buy signal.'})
+        'events': work['events'], 'note': 'Observation only. Not approved, not a buy signal.'}
+    # the wallets behind each refused one: beside it on the page, and in the robot's own book (behind.py)
+    top10.write_json(out / 'behind_base.json', {'version': 1, 'at': int(now), 'tokens': behind.add('base', state, page['rejected'], work)})
+    top10.write_json(out / 'base.json', page)
     for t, w in ts.items():
         if w.get('map'):
             top10.write_json(out / 'dvb' / f'{t}.json', w['map'])
@@ -307,10 +311,10 @@ def main(state_dir, out_dir):
     head = bt.clock()['head']
     bw.CACHE.mkdir(parents=True, exist_ok=True)
     shutil.copy(bt.token_gate.CACHE_FILE, GATE)
-    write(work, out_dir, now, head)                        # the readings are already worth keeping if the maps take too long
+    write(work, out_dir, now, head, state)                        # the readings are already worth keeping if the maps take too long
     log('list written, maps next')
     update_maps(work, head)
-    write(work, out_dir, time.time(), head)
+    write(work, out_dir, time.time(), head, state)
     bt.drop_old_logs()
     log('base live:', 'search' if search else 'list', 'turn', round(time.time() - bt_start), 's |', ' '.join(
         f"{w['row']['symbol']}:{w['st'] if not w['why'] else w['why'][0]}" for w in work['tokens'].values()))

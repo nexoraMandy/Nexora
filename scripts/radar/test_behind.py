@@ -1,0 +1,83 @@
+"""The wallets behind a rejected token (behind.py): who is told, with what role, and what is kept."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import behind
+
+A = lambda n: '0x' + f'{n:040x}'.replace('0', 'a', 5)          # noqa: E731
+DEV, SIDE, SELL, PAYS, FUND = (A(n) for n in (0x11111, 0x22222, 0x33333, 0x44444, 0x55555))
+TOK, TOK2 = '0x' + 'c1' * 20, '0x' + 'c2' * 20
+
+
+def token(**k):
+    return {'why': ['DEV_SIDE_WALLET_SOLD'], 'map': {'dev': DEV, 'now': {'pct': 4.257}, 'side': [{'a': SIDE, 'via': 'eth', 'pct': 0.5}, {'a': FUND, 'via': 'funder'}], 'events': []},
+            'e': {'deep': {'members': {DEV: {'via': 'seed'}, SELL: {'via': 'eth'}}, 'sold': [{'wallet': SELL, 'tx': '0x1'}]}}, **k}
+
+
+class Wallets(unittest.TestCase):
+    def test_roles_and_who_sold(self):
+        L = {x[0]: x[1:] for x in behind.wallets(token())}
+        self.assertEqual(L, {DEV: ['d', 4.26, 0], SELL: ['s', None, 1], SIDE: ['s', 0.5, 0], FUND: ['f', None, 0]})
+
+    def test_the_dev_that_sold_and_a_seller_missing_from_the_map(self):
+        w = token(); w['map']['events'] = [{'k': 'sell', 'a': '0x' + 'ee' * 20}, {'k': 'side_sell', 'a': FUND}]
+        L = {x[0]: x[1:] for x in behind.wallets(w)}
+        self.assertEqual((L[DEV][2], L[FUND]), (1, ['f', None, 1]))
+        self.assertNotIn('0x' + 'ee' * 20, L)                    # the pool on the other side of the dev's sale is not one of his wallets
+
+    def test_group_and_who_paid_it(self):
+        G = [A(0x700000 + n) for n in range(6)]
+        hd = {'lv': 'refuse', 'w': G + [DEV], 'it': [{'k': 'GROUP', 'n': 6, 'now': 27, 'how': ['payer'], 'ix': [0, 1, 2, 3, 4, 5]}, {'k': 'DEV_GROUP', 'n': 1, 'now': 4, 'ix': [6]}]}
+        pay = {**{g: PAYS for g in G[:5]}, G[5]: 0}
+        L = {x[0]: x[1] for x in behind.wallets(token(hd=hd), pay)}
+        self.assertEqual([L[g] for g in G], ['g'] * 6); self.assertEqual((L[PAYS], L[DEV]), ('p', 'd'))
+        self.assertEqual(behind.wallets(token(hd=hd), pay)[0][0], PAYS)
+
+    def test_a_common_suspicion_stays_in_the_robot(self):
+        G = [A(0x700000 + n) for n in range(6)]
+        for hd in ({'lv': None, 'w': G, 'it': [{'k': 'GROUP', 'ix': [0, 1]}]}, {'w': G, 'it': [{'k': 'GROUP', 'ix': [0]}]}):
+            self.assertFalse(set(G) & {x[0] for x in behind.wallets(token(hd=hd))})
+
+    def test_nothing_read(self):
+        self.assertEqual(behind.wallets({}), []); self.assertEqual(behind.wallets({'map': None, 'e': None, 'hd': None}), [])
+
+
+class Book(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+
+    def write(self, robot, book):
+        (Path(self.d) / f'behind_{robot}.json').write_text(json.dumps({'version': 1, 'tokens': book}))
+
+    def test_the_same_wallet_behind_another_token_is_told(self):
+        self.write('top10', behind.add('top10', self.d, [{'token': TOK, 'sym': '$ONE', 'rk': 'perm', 'why': ['DEV_SIDE_WALLET_SOLD'], 'rj': 100}], {'tokens': {TOK: token()}}))
+        row = {'token': TOK2, 'sym': '$TWO', 'rk': 'perm', 'why': ['DEV_SOLD'], 'rj': 200}
+        w = token(why=['DEV_SOLD']); w['map']['dev'] = A(0x99999); del w['e']['deep']['members'][DEV]
+        behind.add('ink', self.d, [row], {'tokens': {TOK2: w}})
+        self.assertEqual({x[0]: x[4] for x in row['wl'] if len(x) > 4}, {SELL: ['$ONE']})      # the one that sold there is here too
+
+    def test_only_what_wallets_did_goes_to_the_book(self):
+        rows = [{'token': TOK, 'sym': '$ONE', 'rk': 'mkt', 'why': ['PRICE_COLLAPSE'], 'rj': 100}, {'token': TOK2, 'sym': '$TWO', 'rk': 'obs', 'why': ['NO_BUYS_LAST_60_MIN'], 'rj': 100}]
+        self.assertEqual(behind.add('base', self.d, rows, {'tokens': {TOK: token(why=['PRICE_COLLAPSE']), TOK2: token(why=['NO_BUYS_LAST_60_MIN'])}}), {})
+        self.assertTrue(rows[0]['wl']); self.assertNotIn('wl', rows[1])             # one under observation has nothing against it
+
+    def test_kept_after_the_token_left_the_page_and_never_taken_back(self):
+        row = lambda: [{'token': TOK, 'sym': '$ONE', 'rk': 'perm', 'why': ['DEV_SIDE_WALLET_SOLD'], 'rj': 100}]          # noqa: E731
+        self.write('top10', behind.add('top10', self.d, row(), {'tokens': {TOK: token()}}))
+        w = token(); w['e'] = {}
+        b = behind.add('top10', self.d, row(), {'tokens': {TOK: w}})
+        self.assertEqual({x[0]: x[2] for x in b[TOK]['w']}, {SELL: 1, DEV: 0}); self.write('top10', b)
+        self.assertIn(TOK, behind.add('top10', self.d, [], {'tokens': {}}))
+
+    def test_large_group_and_broken_book(self):
+        G = [A(0x700000 + n) for n in range(60)]
+        (Path(self.d) / 'behind_base.json').write_text('{broken')
+        row = {'token': TOK, 'sym': '$ONE', 'rk': 'mkt', 'why': ['GROUP_HOLDS_SUPPLY'], 'rj': 100}
+        b = behind.add('base', self.d, [row], {'tokens': {TOK: token(why=['GROUP_HOLDS_SUPPLY'], hd={'lv': 'refuse', 'w': G, 'it': [{'k': 'GROUP', 'ix': list(range(60))}]})}})
+        self.assertEqual((len(row['wl']), row['wn'], len(b[TOK]['w'])), (24, 64, 40))
+
+
+if __name__ == '__main__':
+    unittest.main()
