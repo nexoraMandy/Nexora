@@ -68,7 +68,7 @@ def face():
 
 
 def neck():
-    m = Mat('neck'); cam, win = seen(m); g = m.n('ShaderNodeNewGeometry').outputs['Normal']; return m.end(m.bsdf(Base_Color=m.mix(cam, (.38, .38, .38), m.mix(.55, m.img(G[0], win)[0], (0, 0, 0))), Roughness=.52, Normal=m.mix(cam, g, m.normal(m.img(G[1], win)[0])), Subsurface_Weight=O['sss'], Subsurface_Radius=Vector((1., 1., 1.)), Subsurface_Scale=.075))
+    m = Mat('neck'); cam, win = seen(m); g = m.n('ShaderNodeNewGeometry').outputs['Normal']; return m.end(m.bsdf(Base_Color=m.mix(cam, (.38, .38, .38), m.mix(.42, m.img(G[0], win)[0], (0, 0, 0))), Roughness=.52, Normal=m.mix(cam, g, m.normal(m.img(G[1], win)[0])), Subsurface_Weight=O['sss'], Subsurface_Radius=Vector((1., 1., 1.)), Subsurface_Scale=.075))
 
 
 def mesh(name, p, i, m, uv=None):
@@ -100,7 +100,7 @@ for p in J['parts']:
         P, A, B = f32(p['p']).reshape(-1, 4)[::2], f32(p['a']).reshape(-1, 4)[::2], f32(p['b']).reshape(-1, 4)[::2]; n = 10; brow = A[:, 1] > 1.5; strands('lashes', P[:, :3], P[:, 3] * np.where(brow, .55, .8), np.full(len(P) // n, n, np.int32), hairs(1.0, .35, 'lashes'))
     else:
         P, I = f32(p['p']).reshape(-1, 3), u32(p['i'])
-        if p['n'] == 'neck': I = I.reshape(-1, 3); I = I[(P[I][:, :, 1] > -4.3).all(1)].ravel()          # what is under the roll neck pierced the jersey
+        if p['n'] == 'neck': I = I.reshape(-1, 3); I = I[(P[I][:, :, 1] > -5.35).all(1)].ravel()          # what is under the roll neck pierced the jersey
         mesh(p['n'], P, I, face() if p['n'] == 'face' else neck() if p['n'] == 'neck' else cloth(p), f32(p['uv']).reshape(-1, 2) if 'uv' in p else None)
 
 # the lights. What the engine asks of them is what reaches a surface that faces them; here they are things that stand somewhere and have a size
@@ -129,4 +129,15 @@ c = D.cameras.new('cam'); c.sensor_fit = 'VERTICAL'; c.angle_y = math.radians(J[
 R = S.render; R.engine = 'CYCLES'; R.resolution_x, R.resolution_y = O['w'], O['h']; R.resolution_percentage = 100; R.film_transparent = False; C = S.cycles; C.samples = O['spp']; C.use_adaptive_sampling = True; C.adaptive_threshold = O.get('noise', .02); C.max_bounces = 8; C.diffuse_bounces = 3; C.glossy_bounces = 3; C.transmission_bounces = 6; C.volume_bounces = 1; C.transparent_max_bounces = 12; C.sample_clamp_indirect = 4; C.use_denoising = O.get('clean', 1) > 0; C.denoiser = 'OPENIMAGEDENOISE'; C.seed = O.get('seed', 1); S.cycles_curves.shape = 'RIBBONS' if hasattr(S, 'cycles_curves') else None
 S.view_settings.view_transform = 'Raw' if 'Raw' in [x.identifier for x in S.view_settings.bl_rna.properties['view_transform'].enum_items] else S.view_settings.view_transform; R.image_settings.file_format = 'OPEN_EXR'; R.image_settings.color_depth = '32'; R.filepath = sys.argv[2][:-4] + '.exr'
 if len(D.lights): bpy.ops.render.render(write_still=True)
-im = D.images.load(R.filepath); im.colorspace_settings.name = 'Non-Color'; a = np.empty(O['w'] * O['h'] * 4, np.float32); im.pixels.foreach_get(a); np.save(sys.argv[2], a.reshape(O['h'], O['w'], 4)[::-1, :, :3])
+def read(): im = D.images.load(R.filepath, check_existing=False); im.colorspace_settings.name = 'Non-Color'; a = np.empty(O['w'] * O['h'] * 4, np.float32); im.pixels.foreach_get(a); return a.reshape(O['h'], O['w'], 4)[::-1].copy()
+a = read()
+# how much of every point is skin that nothing hides (finish.py gives it its tone): the same scene again, her skin white and everything else black
+for q in D.materials:
+    t = q.node_tree; o = next(x for x in t.nodes if x.type == 'OUTPUT_MATERIAL'); e = t.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (0, 0, 0, 1)
+    if q.name == 'neck': e.inputs[0].default_value = (1, 1, 1, 1)
+    if q.name == 'face':
+        m = Mat.__new__(Mat); m.m, m.t, m.out = q, t, o; sp = m.n('ShaderNodeSeparateColor'); uv = m.n('ShaderNodeTexCoord').outputs['UV']; m.put(sp.inputs[0], m.img(F[2], uv)[0]); lip, eye, skin = sp.outputs[:3]; k = m.math('MULTIPLY', skin, m.math('MULTIPLY', m.math('SUBTRACT', 1., lip, clamp=True), m.math('SUBTRACT', 1., eye, clamp=True))); c_ = m.n('ShaderNodeCombineColor'); [t.links.new(k, x) for x in c_.inputs[:3]]; t.links.new(c_.outputs[0], e.inputs[0]); tr = m.n('ShaderNodeBsdfTransparent'); mx = m.n('ShaderNodeMixShader'); m.put(mx.inputs[0], m.math('GREATER_THAN', m.img(F[0], uv)[1], .5)); t.links.new(tr.outputs[0], mx.inputs[1]); t.links.new(e.outputs[0], mx.inputs[2]); e = mx
+    t.links.new(e.outputs[0], o.inputs['Surface'])
+for o in list(D.objects):
+    if o.type == 'LIGHT' or o.name.startswith(('haze', 'slat', 'pane')): D.objects.remove(o)
+W.node_tree.nodes['Background'].inputs[1].default_value = 0; C.samples = 24; C.use_denoising = False; C.max_bounces = 0; R.filepath = sys.argv[2][:-4] + '.skin.exr'; bpy.ops.render.render(write_still=True); a[..., 3] = np.clip(read()[..., 0], 0, 1); np.save(sys.argv[2], a)

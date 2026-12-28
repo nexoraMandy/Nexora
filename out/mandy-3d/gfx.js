@@ -32,7 +32,9 @@ float hS=1.;                                                                    
 #define SHT 6
 #endif
 #ifdef FLESH
-float fK=0.,fW=.42;vec3 fN=vec3(0,0,1);                                               // skin (mandy.js): how much of this point is skin, how far the light goes round, and the shape of the face without its pores
+float fK=0.,fW=.42;vec3 fN=vec3(0,0,1);uniform float skA;
+// the tone of her skin (28/12/2026, the owner: "deixe o tom de pele dela igual a da antiga"): one and the same scale from dark to light, measured on the clips of the old Mandy (skintone.py): brown in the shade, gold in the light, ivory only where the lamp is full on it. skA: 1, or 0 for the pale one
+vec3 flesh(vec3 c){float l=1.04*c.r,k=l/(l+2.39);return mix(c,l*vec3(1.,.587+.426*k,max(.008,-.128+.820*k)),skA);}                                               // skin (mandy.js): how much of this point is skin, how far the light goes round, and the shape of the face without its pores
 #endif
 // how a number that runs over a surface (a distance to an edge, a thread) climbs along that surface
 vec3 climb(vec3 P,vec3 N,float h){vec3 x=dFdx(P),y=dFdy(P),a=cross(y,N),b=cross(N,x);float d=dot(x,a);return(dFdx(h)*a+dFdy(h)*b)/(abs(d)+1e-9)*sign(d);}

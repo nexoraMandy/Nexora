@@ -1,7 +1,7 @@
 """What her skin looks like, in numbers, from drawings of the bench (skin.py makes it, this one judges it).
     python3 skinlook.py FOLDER pose …      FOLDER/<pose>_a.jpg and _b.jpg: the same still pose at two moments, without the grain of the film: '{"k":POSE,"v":"close","gr":0,"vg":0,"n":"POSE_a"}' and the same with "t":.05 (vg 0: dark corners change the scale of the colour by themselves)
 detail: what is there in both drawings (pores, net) · noise: what is not (the dirt of the renderer) · colour: how far the skin strays from one and the same scale of light to dark, in levels of 255 · edge: how wide the light takes to
-leave the cheek beside the hair, in thousandths of the height of the picture. Fails when the noise is over .6 or the colour over 2.5"""
+leave the cheek beside the hair, in thousandths of the height of the picture. Fails when the noise is over .6 or the colour over 4.5 (2.5 for the pale skin of before: the tone of the old Mandy, 28/12, has one and a half times as much colour from dark to light, and is warmest at the edges of the shadows)"""
 import sys, numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -24,5 +24,5 @@ def look(D, p):
 
 if __name__ == '__main__':
     bad = 0
-    for p in sys.argv[2:]: d, n, c, e = look(sys.argv[1], p); ok = n < .6 and c < 2.5; bad += not ok; print(f'{p:9s} detail {d:4.2f}   noise {n:4.2f}   colour {c:4.1f}   edge {e:4.0f}   {"OK" if ok else "NO"}')
+    for p in sys.argv[2:]: d, n, c, e = look(sys.argv[1], p); ok = n < .6 and c < 4.5; bad += not ok; print(f'{p:9s} detail {d:4.2f}   noise {n:4.2f}   colour {c:4.1f}   edge {e:4.0f}   {"OK" if ok else "NO"}')
     sys.exit(bad > 0)

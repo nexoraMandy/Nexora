@@ -10,6 +10,7 @@ A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqu
 - "Não altere nada no site, vamos trabalhar aqui com calma e no longo prazo."
 - "Importante que a boca fique sincronizada, lembrando que a cada animação gerada novas animações vão sendo adicionadas e geradas, auto aprimoramento."
 - "Veja se as animações tem os mesmos trejeitos da Mandy antiga, como a piscada, que vinha junto de um leve sorriso de canto de boca e a leve abaixada de cabeça."
+- 28/12/2026: "A Mandy ficou muito branca, deixe o tom de pele dela igual a da antiga." E: "Ela está sem pescoço, corrija isso."
 
 ## Etapas
 | Nº | O que é | Situação |
@@ -24,7 +25,8 @@ A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqu
 | 8 | A sala da detetive, espelhada nela | feita na bancada |
 | 9 | As expressões e o tecido que se move | **feita na bancada** (28/12): seis atuações novas, dobras na pele, e o casaco e a gola que se mexem com ela |
 | 10 | Regravar os 37 clipes da página com ela, mais 4 novos | feita, pronta em `site/pronto/`, **fora do site** até o dono mandar |
-| 11 | Pôsteres | na fila |
+| 10b | A pele no tom da Mandy antiga, e um pescoço | feita em 28/12, a pedido do dono; vale para a bancada, os clipes da página e os pôsteres |
+| 11 | Pôsteres com luz calculada | feita na bancada (28/12), em `poster/`; **fora do site** |
 
 ## Etapa 1: o que mudou
 | O quê | Antes | Agora | Arquivo |
@@ -330,6 +332,39 @@ Antes e depois: `ref/etapa-9.jpg`. Em movimento: `ref/etapa-9-movimento.mp4` (no
 
 **Para pôr no site, quando o dono mandar:** copiar `site/pronto/*` (menos os dois `.json`) para `assets/noir/` e apagar os clipes antigos; os dois `.json` para `data/`; pôr `scan`, `brow`, `sneer` e `caught` nas listas do `nxMnKey` (`scripts/mandy_files_act.js`), que hoje só conhece os 37; trocar as peças da abertura em que a Mandy vira a da mesa (`o-*`, `out/mandy-intro/`), senão a de hoje aparece um instante na chegada; build e testes.
 
+## Etapa 10b: a pele no tom da antiga, e o pescoço (28/12/2026)
+| O quê | O que era | Como ficou | Arquivo |
+|---|---|---|---|
+| A cor da pele | A luz do abajur chegava quase estourada e a pele era forçada a um cinza claro: rosto liso e branco. No meio do rosto, luz 213 contra 177 da antiga, e bem menos dourada | Uma escala só, do escuro ao claro, tirada dos clipes da antiga: marrom na sombra, dourada na luz, marfim só onde o abajur bate de cheio. Continua sendo claro e escuro, sem cor de bochecha e sem o vermelho no nariz | `flesh()` no `gfx.js` (`skA`: 1, ou 0 para a pele de antes) |
+| O pescoço | A gola rolê ia até o queixo: sobrava 1 cm | O corpo desceu 1,6 cm (`DROP`) e a gola foi dobrada mais curta: aparecem uns 4 cm, na sombra do queixo e com o lado oposto ao abajur escuro, para o rosto continuar mandando | `DROP` e `neck` no `mandy.js`, `short()` no `wardrobe.js` |
+| O maxilar | A foto do rosto trazia junto uma faixa de pele por baixo do queixo, que a gola escondia | O rosto termina onde o relevo dele dá o degrau para o pescoço, em qualquer pose | `JAW` no `mandy.js` |
+
+**Medir:** `python3 skintone.py PASTA_DOS_CLIPES` compara com os clipes da antiga, nos mesmos gestos, luz por luz. Reprova se uma cor sai mais de 10 pontos (de 255) ou se a luz do meio do rosto sai mais de 15. Os clipes pálidos reprovam em 8 das 9 luzes.
+
+Nas quatro poses de prova, a cor nova ficou a no máximo 6 pontos da antiga em todas as luzes, e a luz do meio do rosto em 181 contra 178.
+
+Antes e depois: `ref/etapa-10-pele-e-pescoco.jpg`.
+
+## Etapa 11: os pôsteres, com a luz calculada (em `poster/`, fora do site)
+O motor dos filmes desenha a sombra por aproximação. Aqui a mesma Mandy, na mesma pose, vai para um programa que segue a luz da lâmpada até a lente (Cycles, do Blender, sem placa de vídeo): sombra de verdade embaixo da aba, luz que entra um pouco na pele, cada fio de cabelo um fio, fumaça que acende só onde a lâmpada passa.
+
+| Passo | O que faz | Arquivo |
+|---|---|---|
+| 1 | Tira a figura do motor, já na pose: cada ponto passa pelo próprio desenho dele (o relevo do rosto, o cabelo, os cílios) e é lido de volta; junto vão a cor, a trama e o brilho, **sem luz nenhuma**. Nada é modelado de novo, por isso é a mesma Mandy | `poster/dump.js`, `dump-run.js` (~2 min) |
+| 2 | Monta a cena: o abajur (com persiana de verdade, se pedida), a luz vermelha e a dourada, a janela que só aparece no que é molhado, a parede e a fumaça. No fim desenha a máscara da pele, com o cabelo na frente | `poster/pathlight.py` |
+| 3 | O acabamento dos filmes: clarão, as duas escalas de cor, o tom da pele e um grão fino. `fix` tira uma lasca do desenho | `poster/finish.py` |
+| 4 | As palavras, com as fontes da página | `poster/title.js` |
+
+**Os três, em `ref/` (com título) e limpos em `poster/pronto/`:**
+
+| Arquivo | Tamanho | O que é |
+|---|---|---|
+| `mandy-files-1-persiana.jpg` | 1600 × 2000 | Ela encara, com a luz da persiana no chapéu e no rosto. "Names can be faked. Addresses can't." |
+| `mandy-files-2-silencio.jpg` | 1600 × 2000 | O dedo da luva nos lábios. "Follow the money." |
+| `mandy-files-3-capa.jpg` | 2400 × 1260 | Deitada, para link e capa: ela à direita, o título à esquerda, nada escrito nos 18% de baixo à esquerda (ali o X põe o título da página) |
+
+**O que ensinou:** a sombra da aba num olho só, com o outro aceso, é a imagem mais ameaçadora dela; com o abajur mais alto os dois olhos somem. A fumaça não pode receber a luz vermelha (vira um borrão). Filme inteiro assim não compensa: cada quadro leva de 4 a 7 minutos.
+
 ## Biblioteca de animações (cresce a cada uma)
 Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animação = uma entrada em `SHOTS` (`acting.py`) + uma linha nesta tabela, com o que ela ensinou; o que melhorou nela é aplicado também nas anteriores.
 
@@ -358,7 +393,8 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
    **A pele:** `python3 skin.py map` uma vez (~10 s, precisa da pose `rest`). As grades saem junto com as poses, sozinhas; à mão, `BENCH=PASTA python3 skin.py grid`.
 5. **Medir:** `node shots.js SAIDA '{"k":"rest","v":"face","l":"flat","sp":0,"n":"flat"}'` e `python3 measure.py SAIDA/flat.jpg`.
    **Medir o vermelho na pele:** as fotos `POSE_flat` e `POSE_red` de cada pose (o comando está no `red.py`; ~35 s para nove poses, com `SC=.4 N=3`) e `python3 red.py SAIDA cold k_left …`.
-   **Medir a pele:** as fotos `POSE_a` e `POSE_b` de cada pose (o comando está no `skinlook.py`) e `python3 skinlook.py SAIDA cold m_scan …`. Reprova com chuvisco acima de 0,6 ou cor acima de 2,5.
+   **Medir a pele:** as fotos `POSE_a` e `POSE_b` de cada pose (o comando está no `skinlook.py`) e `python3 skinlook.py SAIDA cold m_scan …`. Reprova com chuvisco acima de 0,6 ou cor acima de 4,5 (o tom da antiga tem mais cor do escuro ao claro que a pele pálida de antes, que era medida contra 2,5).
+   **Medir o tom da pele:** `python3 skintone.py [PASTA]` (na hora; contra os clipes da Mandy antiga). Nas fotos de medir (`sp` 0) a bancada usa a pele sem o tom (`sk` 1 liga).
    **Medir o casaco:** `python3 coatlook.py SAIDA draw` (~1 min: desenha as onze fotos e julga). Reprova se o pano deixa de ser preto, se o contorno ou o miolo somem, ou se aparece malha por trás. Na bancada, `to` e `fov` apontam a câmera para qualquer lugar e `only` pinta uma peça só.
    **Medir os olhos:** `python3 eyelook.py SAIDA draw` (~40 s: o brilho, o branco e a cor) e `python3 eyelook.py takes` (na hora: a íris contra as pálpebras em cada tomada). A íris é achada sozinha no fim do `faces.sh` e do `bench.py`; à mão, `python3 globe.py` (segundos). Na bancada, `near` põe uma câmera de filme em qualquer ponto e `lp` muda a lâmpada de lugar.
    **Medir o cabelo:** `python3 hairlook.py SAIDA draw` (~30 s). Reprova se deixa de ser preto, se as mechas somem, se a borda do rosto vira um corte, se aparece pele por trás ou se a franja fecha. No teste de movimento, `turn=TOMADA&th=6.8&ty=-.55` faz a câmera dar a volta na cabeça.
@@ -367,5 +403,7 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
    **Medir o tecido:** `node clothlook.js` (~25 s, sem desenhar nada; `DR=0` julga o casaco rígido). Reprova se a gola não acompanha a cabeça, se o pano salta, se uma costura abre ou se o ombro não sobe com o braço. Na bancada, `dr` 0 prende o pano, `dk` diz quanto ele se mexe e `wk` 0 tira as dobras do rosto.
    **Medir as mãos:** `python3 handlook.py SAIDA draw` (~40 s). Reprova se faltar dedo, se um osso esticar, se o pulso dobrar além do que dobra ou se o cotovelo saltar. Na bancada, `hand` mostra uma mão sozinha (`rot`, `kind`, `nude`) e `of` com `u_` para um gesto num instante.
 6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 SC=.5 node test-rec.js ord=x1 0 7 teste.mp4 6` (6 amostras: com 3 o cabelo cintila; em pedaços de ~40 quadros, 4 por vez, ~16 min para os 16,8 s) (ou `ord=scan`, `ord=brow`). De perto: `ord=x1&h=4.4&y=-.55` (altura e meio da imagem); `sweep=brow` leva o abajur de um lado ao outro do rosto; `turn=scan` dá a volta em torno dela, com as luzes dos lados indo junto (ali a luz vermelha passa na frente do rosto: `rs: 0` no `lights()` tira o vermelho só da pele; usar em qualquer cena em que a câmera dá a volta). O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
+
+7. **Pôster:** `pip install --target PASTA bpy opencv-python-headless` (Blender 5, Python 3.13) e `PYTHONPATH=PASTA`; `SIZE=2000x2500 node poster/dump-run.js SAIDA '{"k":"cold","near":[14.6,-0.1,-1.0],"n":"p1"}'` (`near`: distância, lado, altura; `of` e `u_`: um gesto num instante); `python3 poster/pathlight.py SAIDA/p1.json SAIDA/A.npy '{"w":1600,"h":2000,"spp":80,"lamp":[-9,4.4,12.5],"slat":0.95,"soft":0.25,"haze":0.009,"wall":13,"red":1.3}'` (provas: `w` 720 e `spp` 28, ~45 s); `python3 poster/finish.py SAIDA/A.npy SAIDA/A.png 1.12 .8`; `node poster/title.js SAIDA/A.png SAIDA/A.jpg poster`.
 
 Regra de trabalho: uma mudança por vez, sempre com a mesma câmera, pose e luz, e o antes e o depois lado a lado. Cenários, robôs e música dos filmes continuam em `../strings-attached/`; para um filme novo, juntar as cenas de lá com esta Mandy.
