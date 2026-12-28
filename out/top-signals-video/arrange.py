@@ -1,5 +1,9 @@
-# The score, beat by beat (the beats of film.js). Original, D major, 120 BPM. No riser and no whoosh: what swells are the strings; the only effect is the chime of the site.
+# The score, beat by beat (the beats of film.js; from 66 on everything waits for the 14 beats of $PRISM, which are at the end of this file). Original, D major, 120 BPM. No riser and no whoosh: what swells are the strings; the only effect is the chime of the site.
 CH.clear(); CH.update({'D': (38, (62, 66, 69, 74, 78)), 'Bm': (35, (62, 66, 71, 74, 78)), 'G': (31, (62, 67, 71, 74, 79)), 'A': (33, (61, 64, 69, 73, 76)), 'Em': (40, (59, 64, 67, 71, 79)), 'F#m': (30, (61, 66, 69, 73, 78)), 'Asus': (33, (62, 64, 69, 74, 76))})
+GAP = [66 * B, 14 * B]; put0, K0 = put, K
+def mv(t): return t + (GAP[1] if t >= GAP[0] - 1e-6 else 0)
+def put(b_, t, x, g=1., pan=0.): put0(b_, mv(t), x, g, pan)
+def K(b, g=1.): put0(dr, mv(b * B), kick(), .66 * g); i = int(mv(b * B) * SR); n = int(.24 * SR); e = 1 - .62 * g * (1 - np.linspace(0, 1, n) ** .7); j = min(N, i + n); duck[i:j] = np.minimum(duck[i:j], e[:j - i])
 def sfx(n, b, g): x = np.fromfile(f'{HERE}/../scan-day-video/audio/sfx/{n}.f32', '<f4').reshape(-1, 2); put(fx, b * B, x, g)
 strs = []; NOTE = {k: v[1] for k, v in CH.items()}
 def st(b, name, d, v=52, o=0): [strs.append((b * B + .015 * i, m + o, d * B + .35, v)) for i, m in enumerate(NOTE[name][:4])]; strs.append((b * B, CH[name][0] + 12, d * B + .35, v))
@@ -75,4 +79,16 @@ hit(102, .75, True); pno(102, 'D', 2, 78); groove(102, 108, 3, ['D', 'A']); pno(
 hit(108.2, .65, True); pno(108.2, 'D', 6, 74); st(108.2, 'D', 3, 60); st(111, 'G', 2.2, 50); st(113, 'D', 2, 44); low(108.2, 'D', 2.6, .40); low(111, 'G', 1.9, .30); low(113, 'D', 2., .26); motif(108.2, .7, 0, 82, 4); pno(111, 'G', 2.2, 56); pno(113, 'D', 2., 52)
 for b in np.arange(109, 113, 1.): K(b, .42 - .06 * (b - 109))
 for b in np.arange(108.5, 113, .5): put(dr, b * B, shaker(), .13, .3)
+# ---- 66 → 80, beats of their own · $PRISM: the card leaves the grid · 68.6 the light goes through the glass, seven notes for the colours · 73.2 the line climbs · 76.4 the band
+strs[:] = [(mv(n[0]), *n[1:]) for n in strs]; piano[:] = [(mv(n[0]), *n[1:]) for n in piano]; GAP[0] = 1e9
+put(fx, 66 * B, boom(41, 2.2), .42); st(66, 'Bm', 2.5, 46); pno(66, 'Bm', 2.3, 56); low(66, 'Bm', 2.2, .30)
+for i, b in enumerate(np.arange(67, 68.5, .25)): x = pluck((74, 78, 81, 83, 86, 90)[i], .3, .6); put(mu, b * B, x, .06 + .012 * i, -.6 + .1 * i); put(wet, b * B, x, .08)
+hit(68.6, .95, True); st(68.6, 'D', 4.4, 62); st(68.6, 'D', 4.4, 44, 12); pno(68.6, 'D', 4.2, 84); low(68.6, 'D', 3.6, .44); sfx('chime', 68.65, .24)
+for i, m in enumerate((74, 78, 81, 86, 90, 93, 98)): bell(68.6 + i * .125, m, .22 - .012 * i, -.75 + .25 * i)
+for i, b in enumerate(np.arange(70, 73, .5)): x = pluck(NOTE['D'][(0, 2, 4, 1, 3, 2)[i]] + 12, .45, .7); put(mu, b * B, x, .11, .6 * (-1) ** i); put(wet, b * B, x, .09)
+for b in (70.6, 71.6, 72.6): K(b, .5)
+for b in np.arange(70.1, 73.1, .5): put(dr, b * B, shaker(), .16, .3)
+up(73.45, 76.4, 'G', 14, .14); st(73.3, 'G', 3.2, 52); low(73.3, 'G', 2.6, .36); K(73.45, .7)
+for b in np.arange(74, 76.3, 1.): K(b, .62); put(dr, (b + .5) * B, snap(), .20)
+K(76.4, .9); put(dr, 76.4 * B, clap(), .30); put(wet, 76.4 * B, clap(), .28); sfx('chime', 76.4, .20); pno(76.4, 'D', 2.2, 76); st(76.4, 'D', 2.2, 60, 12); groove(77, 80, 3, ['D']); st(78.7, 'A', 1.6, 58); pno(78.7, 'A', 1.3, 62)
 SX = play(strs, 48, .8); SX = filt(SX, 'low', 4200); mu += SX * (.30 / max(1e-9, np.sqrt((SX ** 2).mean()) * 8)); wet += SX * (.10 / max(1e-9, np.sqrt((SX ** 2).mean()) * 8))
