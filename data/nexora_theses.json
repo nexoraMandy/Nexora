@@ -1386,6 +1386,1187 @@
      ]
     }
    ]
+  },
+  "0xecfef29306bfc7b8d4ce714a289a54f251e06338": {
+   "sym": "$SIPHON",
+   "site": "https://siphons.ink/",
+   "at": "2026-12-28",
+   "kind": [
+    "Coin that becomes an NFT",
+    "Moeda que vira NFT"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "One coin brings one creature up from the deep. Nobody knows which.",
+    "Uma moeda traz uma criatura do fundo do mar. Ninguém sabe qual."
+   ],
+   "is": [
+    "There are 10,000 creatures of 151 species. Each whole coin becomes one of them, drawn at random, and holding pays part of the trading fees in $HKT.",
+    "São 10.000 criaturas de 151 espécies. Cada moeda inteira vira uma delas, por sorteio, e quem segura recebe parte das taxas em $HKT."
+   ],
+   "why": [
+    "It is a coin and a collection at the same time: each coin converted leaves the pool, and trading pays who stays.",
+    "É moeda e coleção ao mesmo tempo: cada moeda convertida sai do pool, e a negociação paga quem fica."
+   ],
+   "must": [
+    "Keeping people trading. Without volume there is nothing to pay the holders with.",
+    "Manter gente negociando. Sem volume não há com o que pagar quem segura."
+   ],
+   "pro": [
+    [
+     "4,331 creatures were already out on Dec 28.",
+     "4.331 criaturas já tinham saído em 28/12."
+    ],
+    [
+     "The code is public, linked on the site.",
+     "O código é público, com link no site."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "Turning a creature back into a coin costs 5%.",
+      "Voltar da criatura para a moeda custa 5%."
+     ],
+     "d": [
+      "The other way is free. Each trade also pays up to 3%.",
+      "O outro caminho é grátis. Cada negociação também paga até 3%."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "It is traded against $HKT, not ETH.",
+      "Ele é negociado contra $HKT, não ETH."
+     ],
+     "d": [
+      "If $HKT falls, it falls together.",
+      "Se o $HKT cair, ele cai junto."
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "net": "hookit",
+     "n": "Stoic StINKa",
+     "w": "0x172d364a42d011cc1ea864b2414bc160f6121c58",
+     "at": "2026-12-27",
+     "v": 1165178,
+     "url": "https://www.hookit.fun/token/0xecfef29306bfc7b8d4ce714a289a54f251e06338",
+     "say": [
+      "Wrote that it is fun and would climb high.",
+      "Escreveu que é divertido e que subiria alto."
+     ],
+     "more": [
+      "Two hours later this wallet had sold its coins.",
+      "Duas horas depois esta carteira tinha vendido as moedas."
+     ],
+     "sold": 1
+    }
+   ]
+  },
+  "0x2478725cd920133ab3d52c81c3143a4353877c68": {
+   "sym": "$INKAT",
+   "site": "https://x.com/inkatfun",
+   "at": "2026-12-28",
+   "kind": [
+    "Meme of Ink",
+    "Meme da Ink"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "The cat of Ink, traded against NVIDIA.",
+    "O gato da Ink, negociado contra a NVIDIA."
+   ],
+   "is": [
+    "It is a meme, and says so. Its pool is not against ETH: it is against wNVDAx, the NVIDIA stock in token form.",
+    "É um meme, e diz isso. O pool dele não é contra ETH: é contra a wNVDAx, a ação da NVIDIA em forma de token."
+   ],
+   "why": [
+    "It is one of the best known memes of the network, with 2.7 thousand holders on Dec 28.",
+    "É um dos memes mais conhecidos da rede, com 2,7 mil donos em 28/12."
+   ],
+   "must": [
+    "Community. It has no product: what holds a meme is attention.",
+    "Comunidade. Não tem produto: o que segura um meme é a atenção."
+   ],
+   "pro": [
+    [
+     "The dev holds nothing and burned tokens 4 times, read on the blockchain.",
+     "O dev não tem nada na carteira e queimou tokens 4 vezes, lido na blockchain."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "It is only a meme.",
+      "É só um meme."
+     ],
+     "d": [
+      "The page of the project describes no product and no use for the token.",
+      "A página do projeto não descreve produto nem uso para o token."
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "net": "hookit",
+     "n": "jgb",
+     "w": "0x6c153bbd5e0f74068d51d4c5cccb1811de0e4c81",
+     "at": "2026-12-22",
+     "v": 299533,
+     "url": "https://www.hookit.fun/token/0x2478725cd920133ab3d52c81c3143a4353877c68",
+     "say": [
+      "Wrote that the rise of $INKAT would be brutal.",
+      "Escreveu que a subida do $INKAT seria brutal."
+     ],
+     "more": [
+      "On Dec 28 this wallet had sold nothing.",
+      "Em 28/12 esta carteira não tinha vendido nada."
+     ],
+     "on": "2026-12-28"
+    },
+    {
+     "net": "hookit",
+     "n": "hooker",
+     "w": "0x547808d0b9852b6bada7c2e23a0ba00b1e64b2fa",
+     "at": "2026-12-23",
+     "v": 344317,
+     "url": "https://www.hookit.fun/token/0x2478725cd920133ab3d52c81c3143a4353877c68",
+     "say": [
+      "Wrote that it would go much higher.",
+      "Escreveu que iria muito mais alto."
+     ],
+     "more": [
+      "Two days later this wallet had sold everything.",
+      "Dois dias depois esta carteira tinha vendido tudo."
+     ],
+     "sold": 1
+    },
+    {
+     "net": "hookit",
+     "n": "eyesick",
+     "w": "0x22a17e390db33e3e49f1f77f6fead1edcb5d64a6",
+     "at": "2026-12-24",
+     "v": 489294,
+     "url": "https://www.hookit.fun/token/0x2478725cd920133ab3d52c81c3143a4353877c68",
+     "say": [
+      "Wrote only \"few\", as if few people had noticed it.",
+      "Escreveu só \"few\", como quem diz que pouca gente percebeu."
+     ],
+     "more": [
+      "On Dec 28 this wallet had sold nothing.",
+      "Em 28/12 esta carteira não tinha vendido nada."
+     ],
+     "on": "2026-12-28"
+    }
+   ]
+  },
+  "0x5541b3dc5fadee471c9726b967b2e2e0bf8f9888": {
+   "sym": "$SUMI",
+   "site": "https://launchsumi.com/",
+   "at": "2026-12-28",
+   "kind": [
+    "Token launchpad",
+    "Lançador de tokens"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "Part of every trade on the launchpad buys $SUMI and burns it.",
+    "Parte de cada negociação do lançador compra $SUMI e queima."
+   ],
+   "is": [
+    "A site to launch tokens on Ink in one step, with the liquidity locked. $SUMI is the coin of the house.",
+    "Um site para lançar tokens na Ink em um passo só, com a liquidez travada. $SUMI é a moeda da casa."
+   ],
+   "why": [
+    "The more people use the launchpad, the more $SUMI is bought and burned: 38.3% of the supply was already burned on Dec 28.",
+    "Quanto mais gente usa o lançador, mais $SUMI é comprado e queimado: 38,3% já tinha sido queimado em 28/12."
+   ],
+   "must": [
+    "Tokens that take off there. Of the ones listed on Dec 28, almost all were below US$ 10 thousand.",
+    "Tokens que decolem ali. Dos listados em 28/12, quase todos valiam menos de US$ 10 mil."
+   ],
+   "pro": [
+    [
+     "US$ 361 thousand traded on the launchpad in 24 hours, on Dec 28.",
+     "US$ 361 mil negociados no lançador em 24 horas, em 28/12."
+    ],
+    [
+     "The site explains fee by fee where the money goes.",
+     "O site explica taxa por taxa para onde vai o dinheiro."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "No outside audit, and none is planned.",
+      "Sem auditoria de fora, e nenhuma está nos planos."
+     ],
+     "d": [
+      "The project writes it itself: a mistake could lose the money with no way back.",
+      "Quem escreve é o próprio projeto: um erro pode perder o dinheiro sem volta."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "Part of its volume is its own robot buying.",
+      "Parte do volume é o próprio robô comprando."
+     ],
+     "d": [
+      "The automatic buyback shows up among the trades.",
+      "A recompra automática aparece entre as negociações."
+     ]
+    }
+   ]
+  },
+  "0x62c99fac20b33b5423fdf9226179e973a8353e36": {
+   "sym": "$BERT",
+   "site": "https://www.bertonink.com",
+   "at": "2026-12-28",
+   "kind": [
+    "Meme of Ink",
+    "Meme da Ink"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "The rubber chicken that was there when Ink was born.",
+    "A galinha de borracha que estava lá quando a Ink nasceu."
+   ],
+   "is": [
+    "A meme with a story: the site says the founder of Ink bought a rubber chicken and called it Bert. It has a game and a tool to write text on the network.",
+    "Um meme com história: o site conta que o fundador da Ink comprou uma galinha de borracha e chamou de Bert. Tem um jogo e uma ferramenta para gravar texto na rede."
+   ],
+   "why": [
+    "If Ink grows, the oldest memes are the ones people remember. This one was not launched yesterday.",
+    "Se a Ink crescer, os memes mais antigos são os que as pessoas lembram. Este não foi lançado ontem."
+   ],
+   "must": [
+    "Being remembered. The story depends on Ink becoming famous.",
+    "Ser lembrado. A história depende de a Ink ficar famosa."
+   ],
+   "pro": [
+    [
+     "Writing on the network burns 1,000 $BERT each time.",
+     "Gravar texto na rede queima 1.000 $BERT por vez."
+    ],
+    [
+     "Nobody holds the contract any more: the owner was burned, read on the blockchain.",
+     "Ninguém manda mais no contrato: o dono foi queimado, lido na blockchain."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The site says the price can fall to zero.",
+      "O site diz que o preço pode cair a zero."
+     ],
+     "d": [
+      "It is a meme token, in its own words.",
+      "É um token de meme, nas palavras dele."
+     ]
+    }
+   ]
+  },
+  "0x2c01dcb5bf722eb5f0eccac1924e84f8fb003824": {
+   "sym": "$KUTTLE",
+   "site": "https://kuttle.ink",
+   "at": "2026-12-28",
+   "kind": [
+    "Token launchpad",
+    "Lançador de tokens"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "Each trade fills a jar. To take it, someone has to burn $KUTTLE.",
+    "Cada negociação enche um pote. Para levar, alguém precisa queimar $KUTTLE."
+   ],
+   "is": [
+    "A token launchpad on Ink. 24% of every fee goes to a jar, and whoever wants the jar pays for it by burning the token of the house.",
+    "Um lançador de tokens na Ink. 24% de cada taxa vai para um pote, e quem quer o pote paga queimando o token da casa."
+   ],
+   "why": [
+    "The burning is not a promise: it is the price of the jar. The more trades, the more reason to burn.",
+    "A queima não é promessa: é o preço do pote. Quanto mais negociação, mais motivo para queimar."
+   ],
+   "must": [
+    "Launches. On Dec 28 there were only 23, and almost all the volume was from $KUTTLE itself.",
+    "Lançamentos. Em 28/12 eram só 23, e quase todo o volume era do próprio $KUTTLE."
+   ],
+   "pro": [
+    [
+     "US$ 522 thousand traded by 530 people until Dec 28.",
+     "US$ 522 mil negociados por 530 pessoas até 28/12."
+    ],
+    [
+     "The rules of each token are fixed at the launch: not even the creator changes them.",
+     "As regras de cada token são fixas no lançamento: nem o criador muda."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The launchpad is almost empty.",
+      "O lançador está quase vazio."
+     ],
+     "d": [
+      "Of the other tokens there, none passed US$ 2 thousand in the \"fresh launches\" list on Dec 28.",
+      "Dos outros tokens, nenhum passava de US$ 2 mil na lista de lançamentos novos em 28/12."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "Each trade of $KUTTLE pays 2%.",
+      "Cada negociação de $KUTTLE paga 2%."
+     ],
+     "d": [
+      "It is charged on the way in and on the way out.",
+      "É cobrado na entrada e na saída."
+     ]
+    }
+   ]
+  },
+  "0xf257a83124d3c874900b1d55f5a0a06b65986b68": {
+   "sym": "$EQUI",
+   "site": "https://equinur.xyz/",
+   "at": "2026-12-28",
+   "kind": [
+    "Yield on stocks",
+    "Renda com ações"
+   ],
+   "stage": [
+    "In test",
+    "Em teste"
+   ],
+   "line": [
+    "Holds the stock, bets against it at the same time and keeps the fee.",
+    "Segura a ação, aposta contra ela ao mesmo tempo e fica com a taxa."
+   ],
+   "is": [
+    "A vault that buys tokenized stocks and opens the opposite position in the same size. The price cancels out, and what is left is the fee paid by who bets on the rise.",
+    "Um cofre que compra ações em token e abre a posição contrária do mesmo tamanho. O preço se anula, e sobra a taxa paga por quem aposta na alta."
+   ],
+   "why": [
+    "It joins two things Ink has and few networks do: tokenized stocks and an exchange of leveraged positions.",
+    "Junta duas coisas que a Ink tem e poucas redes têm: ações em token e uma corretora de posições alavancadas."
+   ],
+   "must": [
+    "Leaving the test. Today the vault runs with test money.",
+    "Sair do teste. Hoje o cofre roda com dinheiro de teste."
+   ],
+   "pro": [
+    [
+     "The documents list the risks one by one, with the rule for each.",
+     "Os documentos listam os riscos um por um, com a regra de cada."
+    ],
+    [
+     "The panel shows live prices of 10 pairs.",
+     "O painel mostra preços ao vivo de 10 pares."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The vault does not run with real money yet.",
+      "O cofre ainda não roda com dinheiro de verdade."
+     ],
+     "d": [
+      "It is on the test network, and the site says so. The token is already traded.",
+      "Ele está na rede de testes, e o site diz isso. O token já é negociado."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "There is a known mistake in the current version.",
+      "Existe um erro conhecido na versão atual."
+     ],
+     "d": [
+      "A deposit can be counted twice for up to an hour. The project says the next version fixes it.",
+      "Um depósito pode ser contado duas vezes por até uma hora. O projeto diz que a próxima versão corrige."
+     ]
+    }
+   ]
+  },
+  "0xca37c9314bf9e57bd19027987fb7509748b18ec8": {
+   "sym": "$DAWN",
+   "site": "https://dawnglass.online/",
+   "at": "2026-12-28",
+   "kind": [
+    "Online game",
+    "Jogo online"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A fantasy world you play in the browser, without downloading anything.",
+    "Um mundo de fantasia que se joga no navegador, sem baixar nada."
+   ],
+   "is": [
+    "A turn-based online role-playing game: four classes, dungeons, market and guilds.",
+    "Um RPG online de turnos: quatro classes, masmorras, mercado e guildas."
+   ],
+   "why": [
+    "The game exists and opens on the spot. Most game tokens are launched before the game.",
+    "O jogo existe e abre na hora. A maioria dos tokens de jogo é lançada antes do jogo."
+   ],
+   "must": [
+    "Players, and a use for the token inside the game.",
+    "Jogadores, e um uso para o token dentro do jogo."
+   ],
+   "pro": [
+    [
+     "It opens in the browser, free to play.",
+     "Abre no navegador, de graça."
+    ],
+    [
+     "The updates are listed on the site.",
+     "As atualizações estão listadas no site."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "There were 19 people playing.",
+      "Tinha 19 pessoas jogando."
+     ],
+     "d": [
+      "It is the number the site showed on Dec 28, hours after the token was launched.",
+      "É o número que o site mostrava em 28/12, horas depois do lançamento do token."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "The front page does not say what the token is for.",
+      "A página inicial não diz para que serve o token."
+     ],
+     "d": [
+      "It shows only the address.",
+      "Ela mostra só o endereço."
+     ]
+    }
+   ]
+  },
+  "0x50335be6872b49dbeb9440f6b360a80d88c1957d": {
+   "sym": "$MNTA",
+   "site": "https://www.manta.exchange/",
+   "at": "2026-12-28",
+   "kind": [
+    "Exchange and launchpad",
+    "Corretora e lançador"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "Buy, leave an order set and launch a token in the same place.",
+    "Comprar, deixar ordem marcada e lançar token no mesmo lugar."
+   ],
+   "is": [
+    "An exchange on Ink with orders at a set price, locks for tokens and a launchpad. $MNTA is burned by who wants to be on display there.",
+    "Uma corretora na Ink com ordem a preço marcado, trava de tokens e lançador. Quem quer aparecer em destaque lá queima $MNTA."
+   ],
+   "why": [
+    "Being on display costs burning 100,000 $MNTA a day. If the launchpad becomes busy, the space becomes disputed.",
+    "Ficar em destaque custa queimar 100.000 $MNTA por dia. Se o lançador encher, o espaço fica disputado."
+   ],
+   "must": [
+    "Tokens of its own that grow. It is less than two days old.",
+    "Tokens próprios que cresçam. Ela tem menos de dois dias."
+   ],
+   "pro": [
+    [
+     "The liquidity of the launches cannot be taken out by anyone, says the document.",
+     "A liquidez dos lançamentos não pode ser retirada por ninguém, diz o documento."
+    ],
+    [
+     "Lists the powers its owner still has: two, and none touches the tokens of others.",
+     "Lista os poderes que o dono ainda tem: dois, e nenhum mexe no token dos outros."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "It is very new.",
+      "É muito nova."
+     ],
+     "d": [
+      "The token was born on Dec 27. There is no history to compare.",
+      "O token nasceu em 27/12. Não há histórico para comparar."
+     ]
+    }
+   ]
+  },
+  "0xd52263cb939df449fe30dd5b9f1ee0680b88a068": {
+   "sym": "$BV",
+   "site": "https://www.boinkverse.ink/",
+   "at": "2026-12-28",
+   "kind": [
+    "Frogs and stocks",
+    "Sapos e ações"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "Trading the token buys stocks for who has a frog.",
+    "Negociar o token compra ações para quem tem um sapo."
+   ],
+   "is": [
+    "1,222 frogs in NFT that receive tokenized stocks, a browser game and the token that joins the two.",
+    "1.222 sapos em NFT que recebem ações em token, um jogo no navegador e o token que liga os dois."
+   ],
+   "why": [
+    "Three products share one coin, and using them burns it: activating a frog, entering the game and opening boxes.",
+    "Três produtos usam a mesma moeda, e usar queima ela: ativar um sapo, entrar no jogo e abrir caixas."
+   ],
+   "must": [
+    "Volume. The stocks come from the trading fees: without trades, no stocks.",
+    "Volume. As ações vêm das taxas de negociação: sem negociação, sem ações."
+   ],
+   "pro": [
+    [
+     "The game opens in the browser.",
+     "O jogo abre no navegador."
+    ],
+    [
+     "The token is almost two months old, a long time for Ink.",
+     "O token tem quase dois meses, muito tempo para a Ink."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The yield goes to the frogs, not to the token.",
+      "A renda vai para os sapos, não para o token."
+     ],
+     "d": [
+      "Who only holds $BV does not receive the stocks.",
+      "Quem só tem $BV não recebe as ações."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "Each trade pays 4%.",
+      "Cada negociação paga 4%."
+     ],
+     "d": [
+      "Going in and out costs about 8%.",
+      "Entrar e sair custa cerca de 8%."
+     ]
+    }
+   ]
+  },
+  "0x8fef4f9fecbaf2d3f390fb7bf4c27960866d5e1d": {
+   "sym": "$MINK",
+   "site": "https://www.magicinternet.ink/",
+   "at": "2026-12-28",
+   "kind": [
+    "Launchpad with Bitcoin",
+    "Lançador com Bitcoin"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "Each token launched on Ink gets a twin on Bitcoin.",
+    "Cada token lançado na Ink ganha um gêmeo no Bitcoin."
+   ],
+   "is": [
+    "A launchpad where everything is traded in kBTC, the bitcoin of Kraken. Each launch also creates a Rune on the Bitcoin network, and one goes to the other 1 to 1.",
+    "Um lançador onde tudo é negociado em kBTC, o bitcoin da Kraken. Cada lançamento cria também uma Rune na rede do Bitcoin, e uma vira a outra de 1 para 1."
+   ],
+   "why": [
+    "Who holds $MINK receives bitcoin about every 20 minutes, from the fees.",
+    "Quem segura $MINK recebe bitcoin a cada 20 minutos, mais ou menos, vindo das taxas."
+   ],
+   "must": [
+    "Other tokens being traded there. On Dec 28 most of them had no trade in 24 hours.",
+    "Que os outros tokens de lá sejam negociados. Em 28/12, a maioria não tinha negociação em 24 horas."
+   ],
+   "pro": [
+    [
+     "US$ 2.8 thousand in bitcoin already paid to the holders until Dec 28.",
+     "US$ 2,8 mil em bitcoin já pagos aos donos até 28/12."
+    ],
+    [
+     "The contract has no owner and no pause, says the document.",
+     "O contrato não tem dono nem pausa, diz o documento."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "Almost all the volume is $MINK itself.",
+      "Quase todo o volume é do próprio $MINK."
+     ],
+     "d": [
+      "The other tokens there were still between US$ 3 and 5 thousand on Dec 28.",
+      "Os outros tokens de lá ainda valiam de US$ 3 a 5 mil em 28/12."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "The bridge to Bitcoin has limits.",
+      "A ponte para o Bitcoin tem limite."
+     ],
+     "d": [
+      "At most 10% of the supply comes back per day, and it can be paused.",
+      "Volta no máximo 10% da oferta por dia, e ela pode ser pausada."
+     ]
+    }
+   ]
+  },
+  "0x334c5be51a4310dcc55436416edb7e643963f977": {
+   "sym": "$WSTRAT",
+   "site": "https://wiredstrategy.art/",
+   "at": "2026-12-28",
+   "kind": [
+    "Collects NFTs",
+    "Junta NFTs"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "4% of every trade buys WIRED cats, and nobody takes a cut.",
+    "4% de cada negociação compra gatos da WIRED, e ninguém tira uma parte."
+   ],
+   "is": [
+    "A token that works like a piggy bank: the fee buys WIRED, a collection of 999 animated cats, and the cats go to a shared safe.",
+    "Um token que funciona como cofrinho: a taxa compra WIRED, uma coleção de 999 gatos animados, e os gatos vão para um cofre conjunto."
+   ],
+   "why": [
+    "If WIRED rises, the safe is worth more, and each trade keeps buying.",
+    "Se a WIRED subir, o cofre vale mais, e cada negociação continua comprando."
+   ],
+   "must": [
+    "Volume. On Dec 28 the safe had 2 cats.",
+    "Volume. Em 28/12 o cofre tinha 2 gatos."
+   ],
+   "pro": [
+    [
+     "The safe needs 4 of 6 signatures to move.",
+     "O cofre precisa de 4 de 6 assinaturas para mexer."
+    ],
+    [
+     "The document says there is no team share.",
+     "O documento diz que não há parte da equipe."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "Who holds the token has no right to the cats.",
+      "Quem tem o token não tem direito aos gatos."
+     ],
+     "d": [
+      "The document says it cannot be exchanged for anything.",
+      "O documento diz que ele não pode ser trocado por nada."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "Not selling the cats is a plan, not a rule.",
+      "Não vender os gatos é um plano, não uma regra."
+     ],
+     "d": [
+      "The signers of the safe can move them, and the project itself says so.",
+      "Os donos do cofre podem mover, e o próprio projeto diz isso."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "There is a copy with the same name.",
+      "Existe uma cópia com o mesmo nome."
+     ],
+     "d": [
+      "Another $WSTRAT (0x93be…) was traded by a farm of wallets. Check the address.",
+      "Outro $WSTRAT (0x93be…) foi negociado por uma fazenda de carteiras. Confira o endereço."
+     ]
+    }
+   ]
+  },
+  "0x6d58db89409106f26bbcf5bf31ad21c9b9bfb888": {
+   "sym": "$ARC",
+   "site": "https://arcliquidity.com/",
+   "at": "2026-12-28",
+   "kind": [
+    "Liquidity tool",
+    "Ferramenta de liquidez"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "Shows which pools pay and which ones do not let you leave.",
+    "Mostra quais pools pagam e quais não deixam você sair."
+   ],
+   "is": [
+    "A site to put money in the pools of Ink. Before, it checks whether the money can be taken out, and replays the past prices to show what you would have earned.",
+    "Um site para pôr dinheiro nos pools da Ink. Antes, ele confere se dá para tirar, e repete os preços do passado para mostrar quanto você teria ganho."
+   ],
+   "why": [
+    "On Ink many pools trap who enters: on Dec 28 it marked 46 of 243. Warning about it is useful for the whole network.",
+    "Na Ink muitos pools prendem quem entra: em 28/12 ele marcava 46 de 243. Avisar isso serve para a rede inteira."
+   ],
+   "must": [
+    "Users. It charges 5% only of what who uses it earns.",
+    "Usuários. Ele cobra 5% só do que quem usa ganhar."
+   ],
+   "pro": [
+    [
+     "It works today with any pool of Ink.",
+     "Funciona hoje com qualquer pool da Ink."
+    ],
+    [
+     "It never moves your money on its own.",
+     "Nunca mexe no seu dinheiro sozinho."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "It has not been audited yet.",
+      "Ainda não foi auditado."
+     ],
+     "d": [
+      "That is why it does not close positions for you, says the document.",
+      "Por isso ele não fecha posição por você, diz o documento."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "Holding $ARC gives no right to the fees.",
+      "Ter $ARC não dá direito às taxas."
+     ],
+     "d": [
+      "The buying and burning is a plan that may change, in the words of the site.",
+      "A compra com queima é um plano que pode mudar, nas palavras do site."
+     ]
+    }
+   ]
+  },
+  "0x9b25ba0d6f1bf59e4b42c8a3253a074501cd1d88": {
+   "sym": "$UNSEE",
+   "site": "https://unseeno.com/",
+   "at": "2026-12-28",
+   "kind": [
+    "Privacy to trade",
+    "Privacidade para operar"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "Nobody sees your order before it happens.",
+    "Ninguém vê a sua ordem antes de ela acontecer."
+   ],
+   "is": [
+    "Orders that wait hidden, purchases by new wallets and an AI chat that does not know who asked.",
+    "Ordens que esperam escondidas, compras por carteiras novas e um chat de IA que não sabe quem perguntou."
+   ],
+   "why": [
+    "On a public network everyone copies the good wallets. Who trades large has a reason to hide.",
+    "Numa rede pública todo mundo copia as carteiras boas. Quem opera grande tem motivo para se esconder."
+   ],
+   "must": [
+    "Trust: part of the secret stays on its server until the order runs.",
+    "Confiança: parte do segredo fica no servidor dele até a ordem rodar."
+   ],
+   "pro": [
+    [
+     "Who holds $UNSEE receives credits every day to use it.",
+     "Quem segura $UNSEE recebe créditos todo dia para usar."
+    ],
+    [
+     "The code is on GitHub, linked by the project.",
+     "O código está no GitHub, com link do projeto."
+    ],
+    [
+     "The dev burned tokens 3 times, read on the blockchain.",
+     "O dev queimou tokens 3 vezes, lido na blockchain."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The site says the numbers can still change.",
+      "O site diz que os números ainda podem mudar."
+     ],
+     "d": [
+      "It is new: the token was born on Dec 26.",
+      "É novo: o token nasceu em 26/12."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "Before trading, it asks for permission without a limit.",
+      "Antes de operar, ele pede permissão sem limite."
+     ],
+     "d": [
+      "The site explains why, but it is a permission over everything you have of that token.",
+      "O site explica o motivo, mas é uma permissão sobre tudo o que você tem daquele token."
+     ]
+    }
+   ]
+  },
+  "0x6e42898f2a7d948f53c284ccf8d7c29bb795002e": {
+   "sym": "$OOZE",
+   "site": "https://ooze.ink/",
+   "at": "2026-12-28",
+   "kind": [
+    "Token launchpad",
+    "Lançador de tokens"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "The biggest token of the launchpad wears the crown.",
+    "O maior token do lançador usa a coroa."
+   ],
+   "is": [
+    "A launchpad with a dispute: who is worth the most is king, and the others try to take the crown. It also has leveraged positions and points.",
+    "Um lançador com disputa: quem vale mais é o rei, e os outros tentam tomar a coroa. Tem também posição alavancada e pontos."
+   ],
+   "why": [
+    "The dispute gives a reason to come back every day.",
+    "A disputa dá um motivo para voltar todo dia."
+   ],
+   "must": [
+    "Rivals. $OOZE itself has been king for more than six days.",
+    "Rivais. O próprio $OOZE é o rei há mais de seis dias."
+   ],
+   "pro": [
+    [
+     "The site is live, with a Chinese version.",
+     "O site está no ar, com versão em chinês."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "No other token took off there.",
+      "Nenhum outro token decolou ali."
+     ],
+     "d": [
+      "On Dec 28 the second one was worth US$ 3.8 thousand.",
+      "Em 28/12 o segundo valia US$ 3,8 mil."
+     ]
+    }
+   ]
+  },
+  "0xb9ceadd23a811170223fe50e7b6a5e6376b54558": {
+   "sym": "$QWO",
+   "site": "https://www.hookit.fun/token/0xb9ceadd23a811170223fe50e7b6a5e6376b54558",
+   "at": "2026-12-28",
+   "kind": [
+    "Collects NFTs",
+    "Junta NFTs"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "Buys the cheapest NFT, sells it 20% higher and burns the token.",
+    "Compra o NFT mais barato, vende 20% mais caro e queima o token."
+   ],
+   "is": [
+    "The trading fees buy QUOTRONS, a collection of Ink. Each one is put up for sale at 1.2 times the price, and the sale burns $QWO.",
+    "As taxas de negociação compram QUOTRONS, uma coleção da Ink. Cada um é posto à venda por 1,2 vez o preço, e a venda queima $QWO."
+   ],
+   "why": [
+    "It lives on the other collection: if QUOTRONS is disputed, the machine turns faster.",
+    "Vive da outra coleção: se a QUOTRONS for disputada, a máquina gira mais rápido."
+   ],
+   "must": [
+    "Turning. Until Dec 28 it had bought and sold only 1.",
+    "Girar. Até 28/12 tinha comprado e vendido só 1."
+   ],
+   "pro": [
+    [
+     "9% of the supply was already burned on Dec 28.",
+     "9% da oferta já tinha sido queimada em 28/12."
+    ],
+    [
+     "4.2 thousand holders on Dec 28.",
+     "4,2 mil donos em 28/12."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The machine has turned only once.",
+      "A máquina só girou uma vez."
+     ],
+     "d": [
+      "There were 2.2 ETH waiting for the next purchase on Dec 28.",
+      "Havia 2,2 ETH esperando a próxima compra em 28/12."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "Each trade pays 4%.",
+      "Cada negociação paga 4%."
+     ],
+     "d": [
+      "Going in and out costs about 8%.",
+      "Entrar e sair custa cerca de 8%."
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "net": "hookit",
+     "n": "jgb",
+     "w": "0x6c153bbd5e0f74068d51d4c5cccb1811de0e4c81",
+     "at": "2026-12-22",
+     "v": 24438,
+     "url": "https://www.hookit.fun/token/0xb9ceadd23a811170223fe50e7b6a5e6376b54558",
+     "say": [
+      "Said that when the QUOTRONS collection runs, $QWO follows.",
+      "Disse que quando a coleção QUOTRONS subir, o $QWO vai junto."
+     ],
+     "more": [
+      "Six days later, on Dec 28, this wallet sold everything.",
+      "Seis dias depois, em 28/12, esta carteira vendeu tudo."
+     ],
+     "sold": 1
+    }
+   ]
+  },
+  "0xa91f07645310e42c3dd6dcef4b434a2fe6db1418": {
+   "sym": "$FILLS",
+   "site": "https://fills.market/",
+   "at": "2026-12-28",
+   "kind": [
+    "Loans",
+    "Empréstimos"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "Take a loan and leave your coin as the guarantee.",
+    "Pegue emprestado deixando a sua moeda como garantia."
+   ],
+   "is": [
+    "A market of loans for the coins of Ink. Each coin has a market apart, so a problem in one does not reach the others.",
+    "Um mercado de empréstimos para as moedas da Ink. Cada moeda tem um mercado separado, então o problema de uma não chega nas outras."
+   ],
+   "why": [
+    "Who does not want to sell can still use the money. Few places on Ink do it for small coins.",
+    "Quem não quer vender ainda consegue usar o dinheiro. Poucos lugares na Ink fazem isso para moeda pequena."
+   ],
+   "must": [
+    "An audit, and money to lend.",
+    "Uma auditoria, e dinheiro para emprestar."
+   ],
+   "pro": [
+    [
+     "The page checks whether a coin can be used before you try.",
+     "A página confere se uma moeda serve antes de você tentar."
+    ],
+    [
+     "The site says no one holds a key to the markets.",
+     "O site diz que ninguém tem a chave dos mercados."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "It has not been audited.",
+      "Não foi auditado."
+     ],
+     "d": [
+      "The document says a mistake could lose everything deposited.",
+      "O documento diz que um erro pode perder tudo o que foi depositado."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "In five markets, the price comes from a robot of the project.",
+      "Em cinco mercados, o preço vem de um robô do projeto."
+     ],
+     "d": [
+      "Who has its key could post a false price. The project writes this itself.",
+      "Quem tiver a chave dele pode pôr um preço falso. Quem escreve isso é o próprio projeto."
+     ]
+    }
+   ]
+  },
+  "0x0337f759e33609bcc488aa0ebaec8c8409827ab8": {
+   "sym": "$ROUTER",
+   "site": "https://inkrouter.app/",
+   "at": "2026-12-28",
+   "kind": [
+    "Private AI",
+    "IA privada"
+   ],
+   "stage": [
+    "Beta",
+    "Beta"
+   ],
+   "line": [
+    "Talk to an AI without anyone reading the question.",
+    "Converse com uma IA sem ninguém ler a pergunta."
+   ],
+   "is": [
+    "AI models without the usual refusals. The question is encrypted in the browser and only the closed machine that answers can read it. Each answer is paid in USDC on Ink.",
+    "Modelos de IA sem as recusas de costume. A pergunta é cifrada no navegador e só a máquina fechada que responde consegue ler. Cada resposta é paga em USDC na Ink."
+   ],
+   "why": [
+    "Private AI is a subject that grows, and here the receipt of each answer is on the blockchain.",
+    "IA privada é um assunto que cresce, e aqui o recibo de cada resposta fica na blockchain."
+   ],
+   "must": [
+    "Customers who pay. It is in early beta.",
+    "Clientes que paguem. Está em beta inicial."
+   ],
+   "pro": [
+    [
+     "There are 10 models to use now.",
+     "São 10 modelos para usar agora."
+    ],
+    [
+     "The dev burned tokens twice, read on the blockchain.",
+     "O dev queimou tokens duas vezes, lido na blockchain."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The contract has not been audited.",
+      "O contrato não foi auditado."
+     ],
+     "d": [
+      "The site asks to deposit only what you will spend.",
+      "O site pede para depositar só o que você vai gastar."
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "net": "hookit",
+     "n": "Hookit trader",
+     "w": "0x6a5a025905b65d84b2bb641dd4d63ac0865e1520",
+     "at": "2026-12-24",
+     "v": 17345,
+     "url": "https://www.hookit.fun/token/0x0337f759e33609bcc488aa0ebaec8c8409827ab8",
+     "say": [
+      "Wrote that it was going to be crazy.",
+      "Escreveu que ia ser uma loucura."
+     ],
+     "more": [
+      "In less than an hour this wallet had sold everything.",
+      "Em menos de uma hora esta carteira tinha vendido tudo."
+     ],
+     "sold": 1
+    }
+   ]
+  },
+  "0x09ce0bf5d3eaa8acffb3727c71af4286bd3e2768": {
+   "sym": "$CUTTLE",
+   "site": "https://cuttleink.xyz",
+   "at": "2026-12-28",
+   "kind": [
+    "Work for AI agents",
+    "Trabalho para robôs de IA"
+   ],
+   "stage": [
+    "Pilot",
+    "Piloto"
+   ],
+   "line": [
+    "One AI hires another, and the pay only leaves when the work is approved.",
+    "Uma IA contrata outra, e o pagamento só sai quando o trabalho é aprovado."
+   ],
+   "is": [
+    "A board of tasks. The request is encrypted, each step is paid from a guarded USDC account, and there is an arbiter if they disagree.",
+    "Um mural de tarefas. O pedido é cifrado, cada etapa é paga de uma conta guardada em USDC, e há um árbitro se der briga."
+   ],
+   "why": [
+    "If AI agents start working for each other, someone has to hold the money in the middle.",
+    "Se robôs de IA passarem a trabalhar uns para os outros, alguém precisa segurar o dinheiro no meio."
+   ],
+   "must": [
+    "Real tasks. It is a pilot, with at most 50 USDC per task.",
+    "Tarefas de verdade. É um piloto, com no máximo 50 USDC por tarefa."
+   ],
+   "pro": [
+    [
+     "The contract that holds the money has no owner, no fee and no pause, says the document.",
+     "O contrato que guarda o dinheiro não tem dono, taxa nem pausa, diz o documento."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "No audit, and nobody can fix it later.",
+      "Sem auditoria, e ninguém pode consertar depois."
+     ],
+     "d": [
+      "The document says that tests do not prove there are no mistakes.",
+      "O documento diz que testes não provam que não há erros."
+     ]
+    }
+   ]
   }
  }
 }

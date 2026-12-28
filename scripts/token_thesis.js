@@ -94,9 +94,9 @@ function nxThCalls(t, k) {
   const now = nxV3Value(t);
   return `<div class="vw"><div class="list n${Math.min(4, k.calls.length)}">${k.calls.map(c => {
     const p = c.v > 0 && now > 0 ? (now / c.v - 1) * 100 : null, cl = p >= 0 ? "up" : "dn";
-    return `<article class="cd"><div class="who"><i>${_(c.n[0].toUpperCase())}</i><div><strong>${_(c.n)}</strong><small>@${_(c.h)} · ${c.net === "x" ? "X" : _(c.net)} · ${nxThDay(c.at)}</small></div></div><p class="say">${_(nxThL(c.say))}</p>
+    return `<article class="cd"><div class="who"><i>${_(c.n[0].toUpperCase())}</i><div><strong>${_(c.n)}</strong><small>${c.w ? c.w.slice(0, 6) + "…" + c.w.slice(-4) : "@" + _(c.h)} · ${{x: "X", hookit: "Hookit"}[c.net] || _(c.net)} · ${nxThDay(c.at)}</small></div></div><p class="say">${_(nxThL(c.say))}</p>
       ${p === null ? "" : `<div class="then ${cl}"><div><b>${nxV3Usd(c.v)}</b><small>${nxV3T("worth when they spoke", "valia quando falou")}</small></div><i></i><div><b class="${cl}">${nxPxPct(p)}</b><small>${nxV3T("until now", "até agora")}</small></div></div>`}
-      <strong class="stp">${nxV3T("NO WALLET PUBLISHED", "NÃO PUBLICOU CARTEIRA")}</strong>${c.more ? `<p class="mo">${_(nxThL(c.more))}</p>` : ""}<nav>${nxThA(c.url, nxV3T("SEE THE POST ↗", "VER O POST ↗"), "bt")}</nav></article>`; }).join("")}</div>
+      <strong class="stp${c.w && !c.sold ? " in" : ""}">${!c.w ? nxV3T("NO WALLET PUBLISHED", "NÃO PUBLICOU CARTEIRA") : c.sold ? nxV3T("SOLD AFTERWARDS", "VENDEU DEPOIS") : nxV3T("HAD NOT SOLD ON ", "NÃO TINHA VENDIDO EM ") + nxThDay(c.on)}</strong>${c.more ? `<p class="mo">${_(nxThL(c.more))}</p>` : ""}<nav>${nxThA(c.url, nxV3T("SEE THE POST ↗", "VER O POST ↗"), "bt")}</nav></article>`; }).join("")}</div>
     <p class="src">${nxV3T("It is what each person said in public, not a signal of the NEXORA. They may hold the token or have been paid to talk about it.", "É o que cada pessoa disse em público, não é sinal da NEXORA. Quem fala pode ter o token ou ter sido pago para falar.")}</p></div>`;
 }
 function nxThFlags(t, k) {

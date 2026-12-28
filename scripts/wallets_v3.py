@@ -36,6 +36,7 @@ TX = re.compile(r'0x[0-9a-f]{64}')
 POOL = re.compile(r'0x(?:[0-9a-f]{40}|[0-9a-f]{64})')     # v2/v3 pair address or v4 pool id
 EXPLORER = 'https://robinhoodchain.blockscout.com'
 EXPLORERS = {'robinhood': EXPLORER, 'base': 'https://basescan.org', 'ink': 'https://explorer.inkonchain.com'}
+MAX_INK_WALLETS = 60          # Ink wallets on the map (scripts/radar/ink_wallets.py)
 MAX_BASE_WALLETS = 60         # Base wallets on the map (scripts/radar/base_wallets.py), next to the Robinhood ones
 
 # The bar of the map. Raised on 25/12/2026 ("O mapa pode cair") after a test of the list of 19/12 against what the same wallets did
@@ -69,9 +70,12 @@ def load(data_dir):
     ik = root / 'nexora_token_radar_ink.json'
     if ik.exists() and features.on('rede_ink'):
         out['ink'] = {'radar': json.loads(ik.read_text())}
+        sc = root / 'nexora_wallet_scores_ink.json'     # and the wallets that got early into the ones that rose the most there (ink_wallets.py)
+        if sc.exists():
+            out['ink']['scores'] = json.loads(sc.read_text())
     life = root / 'nexora_wallet_life.json'             # where each wallet signs: {chain: [transactions, US$]}
     out['nets'] = {a: x['nt'] for a, x in ((json.loads(life.read_text()).get('life') or {}).get('w') or {}).items() if x.get('nt')} if life.exists() else {}
-    for part in [out] + ([out['base']] if 'base' in out else []):
+    for part in [out] + [out[k] for k in ('base', 'ink') if 'scores' in out.get(k, {})]:
         cap_open(part['scores'])
     return out
 
@@ -265,6 +269,12 @@ def graph(v3, ring_layout, short):
                 on_ink.setdefault(x['a'], []).append({'token': r['token'], 'sym': r['symbol'], 'buys': x.get('b') or 1, 'sells': x.get('n') or 0, 'buyUsd': x['u'], 'sellUsd': x.get('s') or 0, 'openUsd': x.get('h') or 0,
                                                      'firstBuyAt': x['at'], 'lastAt': x.get('last') or x['at'], 'firstTx': x.get('tx'), 'lastTx': None, 'closed': done, 'complete': done,
                                                      'multiple': x['s'] / x['u'] if done and x['u'] else None, 'realizedUsd': round(x['s'] - x['u'], 2) if done else None})
+        have = {w['address'] for w in wallets}
+        for w in kept_wallets(ink.get('scores') or {'wallets': []})[:MAX_INK_WALLETS]:
+            if w['address'] not in have:                   # one bubble for each address: the wallet of another network keeps its place there
+                w['_chain'] = 'ink'
+                wallets.append(w)
+        wallets.sort(key=lambda w: -w['score'])
         base_place.update(base_places(radar, ink_passed, datetime.fromisoformat(ink['radar']['observedAt']).timestamp()))
 
     # Tokens: the radar first (relevance order), then what the kept wallets traded or hold.
@@ -279,7 +289,8 @@ def graph(v3, ring_layout, short):
         ps = [dict(p, _k=w['_chain'] + ':' + p['token']) for p in w.get('positions', []) if ok_pos(p)]
         if w['_chain'] == 'robinhood':
             ps += [dict(p, _k='base:' + p['token']) for p in cross.get(w['address'], []) if ok_pos(p) and 'base:' + p['token'] in radar_rows]
-        ps += [dict(p, _k='ink:' + p['token']) for p in on_ink.get(w['address'], []) if ok_pos(p)]
+        read = {p['_k'] for p in ps}
+        ps += [dict(p, _k='ink:' + p['token']) for p in on_ink.get(w['address'], []) if ok_pos(p) and 'ink:' + p['token'] not in read]
         ps.sort(key=lambda p: -position_weight(p, now))
         per_wallet[w['address']] = ps
     for rank in range(PER_WALLET):
@@ -385,7 +396,7 @@ def graph(v3, ring_layout, short):
         ee.append(dict(
             id=wid, a=short(w['address']), full=w['address'], s=round(w['score'], 1), c=0,
             win=round(best, 1) if best else 0, pnl=round(st.get('realized_pnl_usd') or 0), ae=0, risk='UNREVIEWED',
-            early=len(on_map), age=f"{w.get('trades7d') or 0} TRADES 7D", cat='Base' if w['_chain'] == 'base' else 'Robinhood Chain', net=w['_chain'],
+            early=len(on_map), age=f"{w.get('trades7d') or 0} TRADES 7D", cat={'base': 'Base', 'ink': 'Ink'}.get(w['_chain'], 'Robinhood Chain'), net=w['_chain'],
             status='WATCHLIST', v3=1, rank=i + 1, evidence=evidence, performanceScore=round(w['score']), pairedTrades=st.get('closed') or 0,
             closed=st.get('closed') or 0, wr=st.get('win_rate'), x2=st.get('x2') or 0, rpnl=round(st.get('realized_pnl_usd') or 0),
             openUsd=round(total_open), paid=st.get('positions_paid') or 0, delay=st.get('entry_delay_min'),
@@ -394,8 +405,8 @@ def graph(v3, ring_layout, short):
             src=sorted({s.split(':')[0] for s in w.get('sources', [])}), npos=w.get('positionsTotal') or len(ps),
             explorer=f"{EXPLORERS[w['_chain']]}/address/{w['address']}",
         ))
-        if w['_chain'] == 'base' and w.get('earlyIn'):
-            # the Base tokens that rose the most where this wallet bought early (scripts/radar/base_wallets.py)
+        if w['_chain'] in ('base', 'ink') and w.get('earlyIn'):
+            # the tokens of its network that rose the most where this wallet bought early (scripts/radar/base_wallets.py)
             ee[-1]['ein'] = [symbol(x.get('sym')) for x in w['earlyIn'][:6]]
         if w['_chain'] == 'robinhood' and w['address'] in cross:
             ee[-1]['xb'] = 1          # also trades on Base
@@ -454,7 +465,7 @@ def graph(v3, ring_layout, short):
                             'cross': sum(1 for w in ee if w.get('xb') and any(e[0] == w['id'] and e[1] in {t['id'] for t in tokens if t['chain'] == 'base'} for e in edges)),
                             'winners': len((bsc.get('universe') or {}).get('winners') or [])}
     if ink:
-        meta_out['ink'] = {'at': ink['radar']['observedAt'], 'tokens': sum(1 for t in tokens if t['chain'] == 'ink'), 'checked': ink['radar'].get('checked')}
+        meta_out['ink'] = {'wallets': len((ink.get('scores') or {'wallets': []})['wallets']), 'kept': sum(1 for w in ee if w['net'] == 'ink'), 'at': ink['radar']['observedAt'], 'tokens': sum(1 for t in tokens if t['chain'] == 'ink'), 'checked': ink['radar'].get('checked')}
     return ee, tokens, edges, detail, meta_out
 
 

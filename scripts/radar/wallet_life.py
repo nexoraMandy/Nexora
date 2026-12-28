@@ -377,7 +377,7 @@ def ink_tokens(state):
 def histories():
     """{chain: {address: positions}} of the last full reading (the big files: only when something needs them)."""
     out = {}
-    for chain, name in (('robinhood', 'nexora_wallet_scores.json'), ('base', 'nexora_wallet_scores_base.json')):
+    for chain, name in (('robinhood', 'nexora_wallet_scores.json'), ('base', 'nexora_wallet_scores_base.json'), ('ink', 'nexora_wallet_scores_ink.json')):
         d = load(ROOT / 'data' / name, {}) or {}
         out[chain] = {w['address']: w.get('positions') or [] for w in d.get('wallets', [])}
         for a, ps in (d.get('crossChain') or {}).items():
@@ -682,9 +682,9 @@ def round_(state, prev, work, budget=25):
         if late:
             for chain in CHAINS:
                 touched = {a: {p['token'] for p in hist.get(chain, {}).get(a, [])} for a in rows}
-                if chain == 'ink':                               # no history file there: every token of the list of Ink
+                if chain == 'ink':                               # and every token of the list of Ink
                     listed = ink_tokens(state)
-                    touched = {a: set(listed) for a in rows}
+                    touched = {a: set(listed) | touched[a] for a in rows}
                 if chain == 'robinhood':
                     for e in feed:
                         if e['wallet'] in touched:
@@ -703,7 +703,7 @@ def round_(state, prev, work, budget=25):
     held = work.get('held') or {}
     # who launches with side wallets: one wallet per round until all of them were read (once per wallet)
     sides = work.setdefault('side', {})
-    for a in [a for a in rows if a not in sides and rows[a]['ch'] != 'base'][:1 if state else 99]:
+    for a in [a for a in rows if a not in sides and rows[a]['ch'] == 'robinhood'][:1 if state else 99]:
         if time.time() > t0 + budget * .6:
             break
         try:

@@ -203,6 +203,8 @@ def main(state_dir, out_dir):
     head = rpc.head(CHAIN) - 5
     mine = sorted((t for t, w in ts.items() if B.kind(w['why']) != 'perm'), key=lambda t: ts[t].get('try') or 0)
     fresh = B.merge_accepted(work, top10.fetch_accepted(CHAIN) or [], now)
+    # what the page was published with and this robot never read: first of all, or it would leave the site until its turn came
+    page = {t['token'] for t in (top10.load_json(OUT, None) or {}).get('tokens', [])} - set(ts) - set(seen)
     found, bought = set(), {}
     if now - (work.get('full') or 0) >= FIND_S:
         found = traded_now() | {t for t, s in seen.items() if s['k'] != 'veto'}      # one refused before is looked at again even when no list shows it
@@ -211,7 +213,7 @@ def main(state_dir, out_dir):
         except Exception as e:  # noqa: BLE001   the search goes on without the wallets; the same blocks are read next time
             log('wallets on Ink not read:', type(e).__name__, str(e)[:100])
         work['full'] = int(now)
-    want = set(mine) | set(fresh) | {t for t in found | set(bought) if t not in ts and due(seen, t, now)}
+    want = set(mine) | set(fresh) | page | {t for t in found | set(bought) if t not in ts and due(seen, t, now)}
     pairs, rows = token_radar.dex_pairs(sorted(want)), {}
     for t in want:
         r = row_of(t, pairs[t], now, policy, t in ts) if pairs.get(t) else None
@@ -219,11 +221,11 @@ def main(state_dir, out_dir):
             rows[t] = r
     token_gate.mark_market(rows.values(), policy, measure=len(found) > 0)
     work['std'] = token_gate.use_standard()
-    new = [t for t in rows if t not in ts and t not in fresh and not token_gate.market_reasons(rows[t], policy)]
+    new = [t for t in rows if t not in ts and t not in fresh and t not in page and not token_gate.market_reasons(rows[t], policy)]
     new.sort(key=lambda t: (t in seen, -bought.get(t, 0), -((rows[t]['volume'].get('h24')) or 0)))
     old = [t for t in mine if t in rows and now - (ts[t].get('try') or 0) >= LIST_S]
-    log(f'ink turn: {len(found)} trading, {len(bought)} received by wallets of the site, {len(new)} new with a market, {len(old)} of the list, {len(fresh)} accepted')
-    got = scan([(t, False) for t in fresh if t in rows] + [(t, True) for t in old] + [(t, False) for t in new[:MAX_NEW]], work, until)
+    log(f'ink turn: {len(found)} trading, {len(bought)} received by wallets of the site, {len(new)} new with a market, {len(old)} of the list, {len(page)} of the page, {len(fresh)} accepted')
+    got = scan([(t, False) for t in fresh if t in rows] + [(t, True) for t in old] + [(t, True) for t in sorted(page) if t in rows] + [(t, False) for t in new[:MAX_NEW]], work, until)
     now, done = time.time(), []
     for t, g in got.items():
         res = g.get('result')
