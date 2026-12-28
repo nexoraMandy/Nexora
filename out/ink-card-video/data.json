@@ -1,0 +1,94 @@
+{
+ "ca": "0x5541b3dc5fadee471c9726b967b2e2e0bf8f9888",
+ "rows": [
+  [
+   5.0,
+   "$73.3K",
+   "LIQUIDITY IN THE POOL"
+  ],
+  [
+   6.0,
+   "6 OF 6 CAN SELL",
+   "SALE SIMULATED WITH REAL HOLDERS"
+  ],
+  [
+   7.0,
+   "98 REAL SELLERS",
+   "IN 24 HOURS"
+  ],
+  [
+   8.5,
+   "DEV NEVER SOLD",
+   "READ ON THE BLOCKCHAIN"
+  ],
+  [
+   9.5,
+   "2 SIDE WALLETS",
+   "LINKED TO THE DEV, NONE SOLD"
+  ]
+ ],
+ "front": "FOUND BY NEXORA AT  $292K\n28 Dec \u00b7 04:53 UTC\nLAST 24 HOURS  +257%\nVALUE NOW  $290K\nDEV  NEVER SOLD",
+ "back": "WHAT IT IS\nTHE BET\nWHAT IS MISSING\nWHAT NEXORA CHECKED\nAND THE RED FLAG",
+ "post": "$SUMI  \u00b7  Found by NEXORA at $292K\nNow: $290K\nPart of every trade on the launchpad buys $SUMI and burns it.\nCA 0x5541b3dc5fadee471c9726b967b2e2e0bf8f9888",
+ "foot": "A REAL SCAN OF 54 SECONDS, SPED UP  \u00b7  28 DEC 2026  \u00b7  THE SCAN OPENS WITH 250,000 $NEXORA  \u00b7  NOT A RECOMMENDATION",
+ "ring": [
+  "SUMI",
+  "QYRON",
+  "MNTA",
+  "STAFFA",
+  "DAWN",
+  "PRISM",
+  "FILLS",
+  "UNSEE"
+ ],
+ "site": {
+  "scan": {
+   "n": 312,
+   "fps": 30,
+   "taps": [
+    [
+     0.35,
+     [
+      195,
+      812
+     ]
+    ],
+    [
+     1.25,
+     "paste"
+    ],
+    [
+     2,
+     "send"
+    ],
+    [
+     2.9,
+     [
+      195,
+      650
+     ]
+    ]
+   ]
+  },
+  "token": {
+   "n": 195,
+   "fps": 30,
+   "taps": [
+    [
+     1.6,
+     [
+      343,
+      99
+     ]
+    ],
+    [
+     3.6,
+     [
+      195,
+      335
+     ]
+    ]
+   ]
+  }
+ }
+}

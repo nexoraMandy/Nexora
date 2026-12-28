@@ -1,0 +1,7 @@
+audio/
+prev/
+site/scan/
+site/token/
+seg*
+*.log
+img/*.png

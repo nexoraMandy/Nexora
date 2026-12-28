@@ -2635,6 +2635,10 @@ Pedido do dono: "Junto com o link eu quero cards… O card é uma foto da Mandy 
 Pedido do dono: "um videozinho curto de 10 segundos com a identidade do Ink, bem roxa, bonita, mostrando os tokens principais da rede… em inglês". `out/ink-video/NEXORA-Ink.mp4` (10 s, 1920×1080, 60 quadros por segundo, sem voz). Uma gota de tinta cai e vira a palavra INK; oito dos principais passam em moedas 3D; INK IS NOW ON NEXORA.
 O `README.md` de lá diz como refazer. Os oito são os principais da rede por valor de mercado, não tokens aprovados pela NEXORA: o vídeo diz isso.
 
+### Vídeo "Scan it. Share it." (28/12/2026)
+Pedido do dono: "um vídeo escaneando algum token da rede nova que foi adicionado, mostrando o cartão também… mostra o token e mostra o cartão para ser compartilhado". `out/ink-card-video/NEXORA-Scan-It-Share-It.mp4` (24 s, inglês, sem voz): um celular em 3D com o site de verdade, o CA do $SUMI colado, o scan real dele (54 s,
+acelerados), PASSED, SHARE, o card saindo da tela, virando (a tese) e indo para o post. O `README.md` de lá diz como refazer com outro token. O `site.js` de lá grava qualquer tela do celular quadro a quadro, com a hora do dia andando mais depressa que a imagem (`__vc.skew`).
+
 ### ACHADO AQUI: quando e com quanto o site achou cada token, e o PRIMEIRO LUGAR dado à mão (28/12/2026; no `main` desde 28/12, a pedido do dono)
 O dono, do $QYRON: "ele não aparece enquanto ele foi achado"; "marcar ali no 5.4 mil, às 16h46, falando que ele foi encontrado… onde você traça a linha, no padrão"; e "já coloca ele no top 1 que ele é bom".
 - **Causa:** o robô só gravava a entrada (`in`, `ip`) de quem passava pelos dez primeiros. Agora vale a primeira vez que o token aparece na lista, nos dez ou fora deles.
