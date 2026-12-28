@@ -79,6 +79,9 @@ QUIET = {'VOLUME_24H_LOW', 'VOLUME_6H_LOW', 'NO_BUYS_LAST_60_MIN', 'LOW_ACTIVITY
 # the recent high), do not take them out. Everything else does (liquidity, pool money, price collapse, contract, dev).
 # Empty since 24/12/2026: $OVRD, the only one, is in FLAGGED now.
 KEEP = set()
+# The first place, chosen by the owner by hand (28/12/2026, $QYRON: "já coloca ele no top 1 que ele é bom"). It only changes the order: the
+# token passes the same filter as the others and leaves like them, and the page says that the place is a pick, not a measure.
+FIRST = ('0x480400115cd265dea4f2e692537dcc3dc6378c27',)
 KEEP_OK = QUIET | {'WASH_TRADING', 'DRAWDOWN_ABOVE_MAX'}
 # RED FLAG by hand: what the chain does not show. Out for good, whatever the market says, with the reason on the site.
 # (project_check.py reads the X and the website of every token once a day and rejects by itself with the same codes.)

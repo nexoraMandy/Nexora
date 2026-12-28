@@ -126,6 +126,7 @@ MAX_CASES = 40
 SALE = {'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG'}
 CONTRACT = {c for c in token_gate.GOPLUS_VETO.values() if c} | {'ISSUER_POWERS', 'MINTABLE_BY_OWNER', 'DEV_CONTROLS_LIQUIDITY',
                                                                 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH'}
+FOUND = json.loads((ROOT / 'api/_found.json').read_text())
 GONE = set(project_check.CODES.values())      # the project vanished: read every day (project_check.py) or by hand (token_gate.FLAGGED)
 PERMANENT = SALE | CONTRACT | {'DEV_SHARED_DEPLOYER', 'DEV_CLUSTER_TOO_WIDE', 'DEEP_TOO_WIDE', 'HONEYPOT_HOLD_OPEN'} | GONE
 # The source did not answer: says nothing about the token. Alone, the last complete scan stands and the token is tried again.
@@ -348,6 +349,8 @@ def place_accepted(work, market, radar, site, policy, now):
 def place_of(tok, order, work):
     """The place of a token on the list: the last radar's, or the one measured when the queue accepted it, the better one."""
     w = work['tokens'].get(tok) or {}
+    if tok in token_gate.FIRST:
+        return token_gate.FIRST.index(tok) - len(token_gate.FIRST)         # below zero: before the first of the radar
     cm = (w.get('cm') or {}).get('o')
     if tok in order:
         return order[tok] if cm is None else min(order[tok], cm)
@@ -390,7 +393,7 @@ def phase2_board(work, market, live, listed, top_now, scanning, policy, veto, no
 def thin(tok, work, market):
     """On the site with too little trading today: after the tokens that have it (token_gate.thin)."""
     m = market.get(tok) or {}
-    return bool(m.get('on')) and token_gate.thin(m, (work['tokens'].get(tok) or {}).get('g'))
+    return tok not in token_gate.FIRST and bool(m.get('on')) and token_gate.thin(m, (work['tokens'].get(tok) or {}).get('g'))
 
 
 # ------------------------------------------------------------------ plan
@@ -690,6 +693,15 @@ def scan_token(tok, row, work, policy, now, head, cache):
 
 
 # ------------------------------------------------------------------ outputs
+def mark_found(tok, w):
+    """When the site found a token and what it was worth: api/_found.json has it for the ones shown before the robot kept the price (read on
+    28/12/2026 from the history of this very list: time, price, highest price since, when)."""
+    f = FOUND.get(tok)
+    if f and not w.get('ip') and w.get('in') in (None, f[0]):
+        w['in'], w['ip'] = f[0], f[1]
+        w['mp'], w['ma'] = (f[2], f[3]) if len(f) > 3 else (f[1], f[0])
+
+
 def track_price(w, px, now):
     """What the chart of the page tells (26/12/2026): the price of the token when it entered the list (ip) and the highest one the
     robot saw while it was there (mp, at ma). Only from the real moment: a token that entered before this existed has none, and the
@@ -844,10 +856,10 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
             if t not in top_now and not (prev_top and t in prev_top):
                 events.insert(0, {'at': int(now), 'k': 'below', 'token': t, 'sym': wallets_v3.symbol(w.get('sym')), 'why': [], 'p': on.index(t) + 1})
     work['events'] = events[:EVENTS]
-    for t in top_now:
-        if not work['tokens'][t].get('in'):
-            work['tokens'][t]['in'] = int(now)
-    for t in on:
+    for t, w in work['tokens'].items():
+        mark_found(t, w)
+    for t in on:                                           # found = the first time it is shown, in the ten or below them (owner, 28/12/2026)
+        work['tokens'][t].setdefault('in', int(now))
         track_price(work['tokens'][t], (market.get(t) or {}).get('priceUsd'), now)
     queue = [{'token': t, 'sym': wallets_v3.symbol((market.get(t) or {}).get('symbol') or (work['tokens'].get(t) or {}).get('sym')),
               'o': order.get(t), 'k': k} for k, t, slot in todo if k == 'scan'][:4]
