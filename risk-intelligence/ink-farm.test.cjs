@@ -39,3 +39,17 @@ test('the farm is a veto of the filter', () => {
   assert.ok(TOKEN.tradeReasons({...tr, hand: {n: 24, k: 24, by: wallet(7777)}}, new Set()).includes('WALLET_FARM'));
   assert.ok(TOKEN.VETO.has('WALLET_FARM'));
 });
+test('the wallets that deliver the operations of smart accounts are not the ones that trade', async () => {
+  // one transaction to the EntryPoint brings the operations of two accounts, each with its own swap; another one is a plain trade
+  const TR = require('../api/_scan_trades.cjs'), pool = wallet(0xabc), token = wallet(0x111), was = {head: L.head, batch: L.batch, call: L.call, logs: L.logs, blockTimes: L.blockTimes}, EP = '0x4337084d9e255ff0702461cf8895ce9e3b5ff108', word = n => BigInt.asUintN(256, BigInt(n)).toString(16).padStart(64, '0');
+  const OP = '0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f', h = i => '0x' + String(i).repeat(64), swap = (tx, i, n) => ({transactionHash: tx, logIndex: '0x' + i.toString(16), blockNumber: '0x10', topics: [V3], data: '0x' + word(n) + word(-n) + word(1) + word(1) + word(1)});
+  const V3 = [...L.SWAPS].find(t => t === L.T.SWAP_V3) || [...L.SWAPS][0], op = (i, a) => ({address: EP, logIndex: '0x' + i.toString(16), topics: [OP, h(9), '0x' + a.slice(2).padStart(64, '0'), h(8)]});
+  L.head = async () => HEAD; L.call = async () => '0x' + token.slice(2).padStart(64, '0'); L.logs = async () => [swap(h(1), 2, 5e18), swap(h(1), 6, 7e18), swap(h(2), 1, 9e18)]; L.blockTimes = async () => ({16: 1000});
+  L.batch = async calls => calls.map(([m, [x]]) => m === 'eth_getTransactionReceipt' ? {logs: [op(4, wallet(51)), op(8, wallet(52))]} : {from: wallet(x === h(1) ? 90 : 53), to: x === h(1) ? EP : pool});
+  const got = await TR.read({pool, token, priceUsd: 1, head: HEAD});
+  assert.deepEqual([...new Set(got.rows.map(r => r.from))].sort(), [wallet(51), wallet(52), wallet(53)]);      // never wallet 90, who only delivered
+  Object.assign(L, was);
+  chain(() => wallet(7777), {inside: true}); const b = L.batch; L.batch = async c => (await b(c)).map(x => x && x.transactions ? {transactions: x.transactions.map(t => ({...t, to: EP}))} : x);
+  assert.equal((await oneHand(rows(20))).by, null);      // who put the account on the chain is not who feeds it
+  Object.assign(L, keep);
+});

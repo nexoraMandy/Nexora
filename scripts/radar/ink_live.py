@@ -45,6 +45,7 @@ ASK = ('HKT%20ink', 'HKT', 'wNVDAx', 'wSPYx', 'wQQQx', 'wTSLAx', 'ink')      # w
 MAX_NEW = 14                     # new tokens read in one turn
 AGAIN = {'veto': 30 * 86400, 'no': 3 * 3600, 'unread': 1200}      # a token that did not enter is read again after this
 SEEN_KEEP_S = 30 * 86400
+FARM_FIXED = 1798459200          # 28/12/2026, 12:00 UTC: a farm refusal before this came from the old count (farm_again)
 WALLET_SPAN = 10_000             # blocks per query without a contract address (rpc-qnd, 28/12/2026)
 DAY_BLOCKS = 86400
 MONEY = {'0x4200000000000000000000000000000000000006', '0x2d270e6886d130d724215a266106e6832161eaed', '0xe343167631d89b6ffc58b88d6b7fb0228795491d',
@@ -205,6 +206,17 @@ def fallen(work, shown, rows, now):
         work['seen'].pop(t)
 
 
+def farm_again(work):
+    """Refused as a farm by the count that took the wallets that deliver the operations of smart accounts (ERC-4337) for buyers of one owner
+    (28/12/2026, $SUMI; corrected in api/_scan_trades.cjs). Whoever has no other reason to be out for good is read again, once."""
+    alone = lambda why, at: 'WALLET_FARM' in why and at < FARM_FIXED and not (set(why) - {'WALLET_FARM'}) & B.PERMANENT  # noqa: E731
+    for t in [t for t, s in work['seen'].items() if alone(s['why'], s['at'])]:
+        work['seen'].pop(t)
+    for t in [t for t, w in work['tokens'].items() if w['st'] == 'REJECTED' and alone(w['why'], w.get('try') or w['rj'])]:
+        work['tokens'].pop(t)
+        work['events'] = [e for e in work['events'] if e['token'] != t]
+
+
 def order(fresh, page, old, new, rows):
     """The reading order of a turn: accepted in the scan queue, on the page but never read here (they stay out of the live list until
     then), the list (oldest reading first), new ones. A turn reads ~17 tokens: whoever is behind the list waits for the next ones."""
@@ -216,6 +228,7 @@ def main(state_dir, out_dir):
     policy = json.loads((ROOT / 'risk-intelligence/policy.json').read_text())
     work = top10.load_json(state / 'ink_work.json', None) or {'version': 1, 'tokens': {}, 'events': []}
     ts, seen, signers = work['tokens'], work.setdefault('seen', {}), work.setdefault('signers', {})
+    farm_again(work)
     B.veto(work, (top10.load_json(state / 'activity.json', None) or {}).get('veto') or [], now)
     token_gate.use_standard(work.get('std'))
     head = rpc.head(CHAIN) - 5

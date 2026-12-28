@@ -7,6 +7,11 @@ const L = require('./_scan_lib.cjs');
 const POOL = require('./_scan_pool.cjs');
 const DAY = 86400, MOST = 400;                       // trades looked at (GeckoTerminal gives 300)
 const sig = (h, i) => BigInt.asIntN(256, BigInt('0x' + (h.slice(2 + 64 * i, 66 + 64 * i) || '0')));
+// The EntryPoint of ERC-4337 (v0.6 to v0.9), the contract every smart account goes through. Who signs a transaction to it only delivers the operations of
+// other people's accounts: a service has dozens of such wallets, all fed by one (28/12/2026: $SUMI was refused as a farm for that; 98 deliverers had
+// brought the trades of 253 different accounts in 8 hours).
+const ENTRY = new Set(['0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789', '0x0000000071727de22e5e9d8baf0edac6f37da032', '0x4337084d9e255ff0702461cf8895ce9e3b5ff108', '0x433709009b8330fda32311df1c2afa402ed8d009']);
+const USER_OP = '0x49628fd1471006c1482da88028e9ce4dbb080b815c9b0344d39e5a8e6ec1419f', delivery = t => !!t && ENTRY.has(String(t.to).toLowerCase());
 const V2 = new Set([L.T.SWAP_V2, L.T.SWAP_AERO]);
 
 // Is the token the first coin of the pool? V4: as the pool was made (the pair of DEX Screener says WETH for a pool of plain ETH, and that changes the order).
@@ -43,9 +48,17 @@ async function read({ pool, token, quote, priceUsd, decimals = 18, createdAt, he
   rows = rows.filter(r => keep.has(r.transactionHash));
   const txs = await L.batch(hs.map(h => ['eth_getTransactionByHash', [h]])), from = new Map(hs.map((h, i) => [h, txs[i] && String(txs[i].from).toLowerCase()]));
   if (hs.length && [...from.values()].filter(Boolean).length < hs.length * 0.9) return null;
+  // of a delivery, who asked for each trade: the account of the first operation that ends after it in the same transaction
+  const brought = hs.filter((h, i) => delivery(txs[i])), ops = new Map();
+  if (brought.length) {
+    const rc = await L.batch(brought.map(h => ['eth_getTransactionReceipt', [h]]));
+    if (rc.filter(Boolean).length < brought.length * 0.9) return null;
+    brought.forEach((h, i) => ops.set(h, ((rc[i] || {}).logs || []).filter(l => l.topics[0] === USER_OP && ENTRY.has(String(l.address).toLowerCase())).map(l => [L.int(l.logIndex), L.unpad(l.topics[2])]).sort((a, b) => a[0] - b[0])));
+  }
+  const asked = r => { const o = ops.get(r.transactionHash); return o ? (o.find(x => x[0] > L.int(r.logIndex)) || [])[1] : from.get(r.transactionHash); };
   const at = await L.blockTimes(rows.map(r => L.int(r.blockNumber))), out = [];
   for (const r of rows) {
-    const who = from.get(r.transactionHash), t = at[L.int(r.blockNumber)];
+    const who = asked(r), t = at[L.int(r.blockNumber)];
     if (!who || !t) continue;
     // how much of the token went into the pool (a sale) or came out of it (a buy); V4 counts from the side of who trades
     let n;
@@ -80,7 +93,7 @@ async function oneHand(rows, skip = new Set()) {
   if (read.length < ws.length * 0.8) return null;
   const blocks = new Map((await L.batch(nums.map(n => ['eth_getBlockByNumber', ['0x' + n.toString(16), true]]), { size: 4 })).map((b, i) => [nums[i], b])), by = new Map();
   for (const w of read) {
-    const txs = (blocks.get(hi.get(w)) || {}).transactions || [], paid = txs.filter(t => String(t.to).toLowerCase() === w && BigInt(t.value)), inside = paid.length ? paid : txs.filter(t => String(t.input).toLowerCase().includes(w.slice(2)));
+    const txs = (blocks.get(hi.get(w)) || {}).transactions || [], paid = txs.filter(t => String(t.to).toLowerCase() === w && BigInt(t.value)), inside = paid.length ? paid : txs.filter(t => !delivery(t) && String(t.input).toLowerCase().includes(w.slice(2)));
     if (inside.length) { const f = String(inside[0].from).toLowerCase(); if (f !== w) by.set(f, (by.get(f) || 0) + 1); }
   }
   const top = [...by].sort((a, b) => b[1] - a[1])[0];

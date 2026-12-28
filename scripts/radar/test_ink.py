@@ -114,11 +114,19 @@ class Turn(unittest.TestCase):
                         pub, work = self.run_turn(work, {}, {A: [pair()]}, d)      # and it stays there
                         self.assertEqual(len(pub['rejected']), 1)
 
+    def test_a_farm_refusal_of_the_old_count_is_read_again_once(self):
+        s = lambda why, at: {'at': at, 'k': 'veto', 'why': why, 's': 'X'}  # noqa: E731
+        w = {'st': 'REJECTED', 'why': ['WALLET_FARM'], 'rj': I.FARM_FIXED - 5, 'row': {}}
+        work = {'events': [{'token': 'c'}, {'token': 'd'}], 'seen': {'a': s(['WALLET_FARM'], I.FARM_FIXED - 5), 'b': s(['WALLET_FARM', 'DEV_SOLD'], I.FARM_FIXED - 5), 'n': s(['WALLET_FARM'], I.FARM_FIXED + 5)},
+                'tokens': {'c': w, 'd': dict(w, why=['DEV_SOLD', 'WALLET_FARM'])}}
+        I.farm_again(work)
+        self.assertEqual((set(work['seen']), set(work['tokens']), work['events']), ({'b', 'n'}, {'d'}, [{'token': 'd'}]))
+
     def test_one_refused_before_this_rule_falls_too(self):
         with tempfile.TemporaryDirectory() as d:
             page = Path(d) / 'page.json'
             page.write_text(json.dumps({'tokens': [{'token': A}]}))
-            old = {'version': 1, 'tokens': {}, 'events': [], 'seen': {A: {'at': NOW - 900, 'k': 'veto', 'why': ['WALLET_FARM'], 's': 'CAT'}}}
+            old = {'version': 1, 'tokens': {}, 'events': [], 'seen': {A: {'at': NOW - 900, 'k': 'veto', 'why': ['DEV_SOLD'], 's': 'CAT'}}}
             with mock.patch.object(I, 'OUT', page):
                 pub, _ = self.run_turn(old, {A: got()}, {A: [pair()]}, d)            # a veto is not asked again
             self.assertEqual((pub['list'], [x['token'] for x in pub['rejected']]), ([], [A]))
