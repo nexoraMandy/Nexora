@@ -99,22 +99,35 @@ function nxSfRun(ctx, S, T, W) {
 }
 
 // ---- the telephone: the bars are drawn ahead and played as a recording
-const NXSFB = {n: 32, lead: .05, tail: 8, ahead: 4, slow: 9e3};
+const NXSFB = {n: 64, lead: .05, tail: 8, ahead: 4, slow: 9e3, room: 24576};
+// The echo of the room is by far the dearest part to get ready: given whole to each drawing, the page stood still for ~27 ms (a tenth of a second on a slow phone) every few seconds
+// (28/12/2026, the owner: "Parece estar muito travado"). It goes in by pieces of half a second, one at each turn of the engine (from the third recording on); together they are the same room, at the same volume
+// (the calibration that the browser does by itself when it gets it whole).
+function nxSfRoom(c, B) {
+  const M = nxSf; if (!B || !B.getChannelData) return [];
+  if (M.room && M.room.B === B) return M.room.P;
+  const ch = B.numberOfChannels, len = B.length, P = []; let q = 0;
+  for (let k = 0; k < ch; k++) { const d = B.getChannelData(k); for (let i = 0; i < len; i++) q += d[i] * d[i]; }
+  const g = .00125 * 44100 / B.sampleRate / Math.max(.000125, Math.sqrt(q / (ch * len)));
+  for (let o = 0; o < len; o += NXSFB.room) { const n = Math.min(NXSFB.room, len - o), b = c.createBuffer(ch, n, B.sampleRate); for (let k = 0; k < ch; k++) { const d = b.getChannelData(k), z = B.getChannelData(k); for (let i = 0; i < n; i++) d[i] = z[o + i] * g; } P.push([b, o / B.sampleRate]); }
+  M.room = {B, P}; return P;
+}
 const nxSfPre = S => nxSf.tel && !nxSf.plain && !S.early && !!self.OfflineAudioContext;
 // one stretch of the music (n steps from the step `from`): the notes go in a few at a time, so the page never stops for them, and then the browser draws it by itself
 function nxSfDraw(c, S, from, n, now) {
   const M = nxSf, T = S.e || Ee, W = S.sw || 1.1, at = [];
   let dur = 0;
   for (let i = 0; i < n; i++) { at.push(dur); dur += T * ((from + i + 1) % 2 ? W : 2 - W); }
+  M.ln = n;
   const b = {S, from, n, at, dur, k: 0, t0: performance.now(), buf: null};
   try {
     const o = b.o = new OfflineAudioContext(2, Math.ceil((dur + NXSFB.lead + NXSFB.tail) * c.sampleRate), c.sampleRate), D = o.destination;
-    const bus = o.createGain(), dl = o.createDelay(1), fb = o.createGain(), lp = o.createBiquadFilter(), rv = o.createConvolver(), g = o.createGain();
+    const bus = o.createGain(), dl = o.createDelay(1), fb = o.createGain(), lp = o.createBiquadFilter(), rv = o.createGain(), g = o.createGain();
     bus.connect(D);
     dl.delayTime.value = 3 * Ee; fb.gain.value = .38; lp.type = "lowpass"; lp.frequency.value = 2200;      // the same echo and the same room as the engine of the site (d())
     dl.connect(lp).connect(fb).connect(dl); lp.connect(D);
-    rv.buffer = M.base.rv.buffer; g.gain.value = .5; rv.connect(g).connect(D);
-    b.in = [bus, rv, dl];
+    g.gain.value = .5; g.connect(D);
+    b.in = [bus, rv, dl]; b.R = n > 32 ? nxSfRoom(c, M.base.rv.buffer) : [[M.base.rv.buffer, 0, 1]]; b.v = 0; b.g = g;      // (the short ones, at the beginning, are in a hurry: whole)
   } catch (e) { M.plain = 1; return null; }
   M.bars.push(b);
   nxSfWrite(b, now ? n : 4);
@@ -131,10 +144,14 @@ function nxSfWrite(b, n) {
     }
     b.mt = [NXR.mt, NXR.mtb];
   } finally { [we.ctx, we.m, xe.bus, xe.rv, xe.dl, NXR.mt, NXR.mtb] = kept; }
-  if (b.k < b.n) return;
+  if (b.v < b.R.length) {
+    const [B, at, whole] = b.R[b.v++], v = b.o.createConvolver(); v.normalize = !!whole; v.buffer = B; v.connect(b.g);
+    if (at) { const d = b.o.createDelay(at + .1); d.delayTime.value = at; b.in[1].connect(d); d.connect(v); } else b.in[1].connect(v);
+  }
+  if (b.k < b.n || b.v < b.R.length) return;
   b.t0 = performance.now();
   const no = () => { M.plain = 1; };
-  try { b.o.startRendering().then(x => { b.buf = x; M.drawn++; M.ms += performance.now() - b.t0; b.o = b.in = b.mt = null; }, no); } catch (e) { no(); }
+  try { b.o.startRendering().then(x => { b.buf = x; M.drawn++; M.ms += performance.now() - b.t0; b.o = b.in = b.mt = b.g = null; }, no); } catch (e) { no(); }
 }
 function nxSfBars(c, S, T, W) {
   const M = nxSf, B = NXSFB, now = c.currentTime;
@@ -152,9 +169,9 @@ function nxSfBars(c, S, T, W) {
     M.S = S; M.step = xe.step; M.t = xe.t;
   }
   const L = M.bars[M.bars.length - 1];
-  if (L && L.k < L.n) nxSfWrite(L, 4);
+  if (L && !L.buf && L.o && (L.k < L.n || L.v < L.R.length)) nxSfWrite(L, 4);
   else if (L && !L.buf) { if (performance.now() - L.t0 > B.slow) M.plain = 1; }
-  else if (M.bars.length < 2) nxSfDraw(c, S, L ? L.from + L.n : xe.step, M.S === S ? B.n : 16, M.S !== S);
+  else if (M.bars.length < 2) nxSfDraw(c, S, L ? L.from + L.n : xe.step, M.S !== S ? 16 : M.ln > 16 ? B.n : 32, M.S !== S);      // short ones to begin with, then long ones: fewer times to get ready
   while (M.q.length && M.q[0][1] < now - 1) M.q.shift();
 }
 

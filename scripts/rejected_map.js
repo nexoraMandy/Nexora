@@ -199,11 +199,16 @@ function nxRjPut(A, W, H, N) {
   const mark = (x, y, q) => { for (let v = Math.max(0, Math.floor((y + q[1]) / C)), v1 = Math.min(gh - 2, Math.ceil((y + q[3]) / C) - 1); v <= v1; v++) on.fill(1, v * gw + Math.max(0, Math.floor((x + q[0]) / C)), v * gw + Math.min(gw - 1, Math.max(0, Math.ceil((x + q[2]) / C)))); };
   const add = v0 => { for (let v = Math.max(1, v0 || 1); v < gh; v++) { let r = 0; for (let u = 1; u < gw; u++) { r += on[(v - 1) * gw + u - 1]; sum[v * gw + u] = sum[(v - 1) * gw + u] + r; } } };
   const free = (x, y, q) => { const a = Math.max(0, Math.floor((x + q[0]) / C)), b = Math.max(0, Math.floor((y + q[1]) / C)), c = Math.min(gw - 1, Math.ceil((x + q[2]) / C)), d = Math.min(gh - 1, Math.ceil((y + q[3]) / C)); return !(sum[d * gw + c] - sum[b * gw + c] - sum[d * gw + a] + sum[b * gw + a]); };
-  let f = 1, B;
-  for (; f > .3; f -= .045) {
-    A.forEach((a, i) => { a.r = R0[i] * f; nxRjBox(a, N[i].d); }); B = []; if (f > .36 && nxRjArea(A) > .74 * W * (H - top)) continue; on.fill(0); wall.forEach(w => mark(w.x, w.y, w.box[0])); add();
-    if (ord.every(i => { const a = A[i], q = P.find(q => inn(a, q[0], q[1]) && a.box.every(z => free(q[0], q[1], z))); if (!q) return false; a.x = q[0]; a.y = q[1]; a.box.forEach(z => mark(a.x, a.y, z)); add(Math.floor((a.y + a.box[0][1]) / C)); B.push(a); return true; })) break;
-  }
+  // one try with the bubbles at f of their size: everybody found a place, or how many did. The first try is at the size where the boxes take six tenths of the frame, and from there up or down
+  const size = f => A.forEach((a, i) => { a.r = R0[i] * f; nxRjBox(a, N[i].d); }), full = W * (H - top), K = 15, F = k => 1 - .045 * k;
+  const fits = k => {
+    const B = []; size(F(k)); on.fill(0); wall.forEach(w => mark(w.x, w.y, w.box[0])); add(); let P1 = P;      // (the places that are left: one that is already covered is not asked again)
+    return ord.every(i => { const a = A[i], q = P1.find(q => inn(a, q[0], q[1]) && a.box.every(z => free(q[0], q[1], z))); if (!q) return false; a.x = q[0]; a.y = q[1]; a.box.forEach(z => mark(a.x, a.y, z)); add(Math.floor((a.y + a.box[0][1]) / C)); P1 = P1.filter(q => !on[Math.floor(q[1] / C) * gw + Math.floor(q[0] / C)]); B.push(a); return true; }) ? A.map(a => [a.x, a.y]) : (last = B, null);
+  };
+  let k = 0, last = [], best = null; for (; k < K; k++) { size(F(k)); if (nxRjArea(A) <= .6 * full) break; }
+  if (best = fits(k)) while (k > 0) { const q = fits(k - 1); if (!q) break; best = q; k--; }
+  else while (++k <= K && !(best = fits(k)));
+  const f = F(Math.min(k, K)), B = best ? A : last; size(f); best && A.forEach((a, i) => { [a.x, a.y] = best[i]; });
   if (B.length < A.length) A.forEach((a, i) => { if (!B.includes(a)) { a.x = Math.min(W - a.hw, Math.max(a.hw, W * nxRjHash(N[i].id))); a.y = Math.min(H - a.dn, Math.max(top + a.up, H * nxRjHash(N[i].id + "y"))); } });
   // then each one drifts away from its neighbours while there is room, so the whole of it breathes and fills the frame
   else for (let k = 0; k < 26; k++) for (const i of ord) {
@@ -217,16 +222,20 @@ function nxRjPut(A, W, H, N) {
 }
 // on a phone the frame grows: with the switch the map of the list keeps the size it had, and the rejected ones need room for their reasons
 function nxRjTall(f, n, on) {
-  const nar = NXCV.nar || (NXCV.nar = matchMedia("(max-width:860px)")), W = NXCV.gw || f.clientWidth || 360;
+  let nar = NXRJ.nar;      // (asked once and then told: asking in the middle of a tap makes the browser work out the whole page there)
+  if (!nar) { const m = matchMedia("(max-width:860px)"); nar = NXRJ.nar = {matches: m.matches, h: innerHeight}; addEventListener("resize", () => { nar.matches = m.matches; nar.h = innerHeight; }); }
+  const W = NXCV.gw || f.clientWidth || 360;
   let h = 0;
   if (n && nar.matches) {
     h = 54;
     if (on) {
-      const F = 9.5, B = nxRjList().map((t, i) => { const a = {r: nxRjSize(t, i, n) * .72, lh: 2.3 * F + 3, lw: nxRjLw(t, F)}; nxRjBox(a, t); return a; }), base = Math.max(360, Math.min(620, innerHeight - 262));
+      const F = 9.5, B = nxRjList().map((t, i) => { const a = {r: nxRjSize(t, i, n) * .72, lh: 2.3 * F + 3, lw: nxRjLw(t, F)}; nxRjBox(a, t); return a; }), base = Math.max(360, Math.min(620, nar.h - 262));
       h = Math.max(54, Math.round(nxRjArea(B) / W * 1.32 + 106 - base));
     }
   }
   if (NXRJ.tall === h) return;
+  // the frame is about to be this much taller: the bubbles are placed for it at once, and not a second time when it is measured
+  if (NXCV.gh) NXCV.gh = Math.max(200, NXCV.gh + h - (NXRJ.tall || 0));
   NXRJ.tall = h; f.classList.toggle("nxrj-t", !!h); f.style.setProperty("--nxrjh", h + "px"); nxCvSize();
 }
 // a wallet: a small lit sphere with a light that fades around it, drawn once for each colour
