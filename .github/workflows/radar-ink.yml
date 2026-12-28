@@ -24,15 +24,17 @@ concurrency:
 jobs:
   keep:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90      # more than all the steps together: a job that reaches it counts as cancelled and does not start the next run
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 8      # normally 40 s; on 28/12/2026 it took 63 min and the chain of radar-ink stopped there: better a new machine
         with:
           fetch-depth: 1
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Rounds
+        timeout-minutes: 70
         env:
           BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}
         run: |
@@ -57,5 +59,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [ -f .github/keeper-off ] && { echo "keeper-off: the chain stops here"; exit 0; }
-          gh workflow run radar-ink.yml --repo "$GITHUB_REPOSITORY" --ref main || echo "could not start the next run (the schedule will)"
+          # keeper-off is asked of GitHub: the download of the project may be what failed
+          gh api "repos/$GITHUB_REPOSITORY/contents/.github/keeper-off?ref=main" >/dev/null 2>&1 && { echo "keeper-off: the chain stops here"; exit 0; }
+          for i in 1 2 3; do gh workflow run radar-ink.yml --repo "$GITHUB_REPOSITORY" --ref main && break; echo "could not start the next run ($i)"; sleep 20; done
+          [ ! -f scripts/radar/keepers.sh ] || bash scripts/radar/keepers.sh radar-ink

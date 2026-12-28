@@ -39,7 +39,7 @@ ACTIVE_S = 45 * 60
 LIST_S = 5 * 60                 # a list read less than this ago leaves the turn to the search
 TURN_S = 8 * 60                 # no new token (or map) is started after this
 STALE_S = 2 * 3600
-MAX_LIST, MAX_REJ, EVENTS = 25, 20, 20
+MAX_LIST, MAX_REJ, EVENTS = 60, 20, 20      # 60 = what the page takes (api/activity.js). It was 25: on 28/12/2026 Ink had more clean tokens than that and the last ones stayed out
 ACC_KEEP_S, ACC_MAX, ACC_AGAIN_S = 7 * 86400, 40, 3600         # accepted by the queue: how long, how many, and when one that failed is read again
 UNREAD = top10.UNREAD | {'DEEP_CHECK_ERROR', 'GOPLUS_NO_DATA', 'DEV_UNKNOWN', bt.NOT_READ}      # for a token that was already read whole once
 WIDE = 'DEEP_CHECK_TOO_WIDE'     # the dev's group was too large to read: a count, not something the dev did

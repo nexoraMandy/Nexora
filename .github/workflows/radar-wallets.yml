@@ -22,18 +22,21 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 58
+    timeout-minutes: 80      # more than all the steps together: a job that reaches it counts as cancelled and does not start the next run
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 8      # normally 40 s; on 28/12/2026 it took 63 min and the chain of radar-ink stopped there: better a new machine
         with:
           fetch-depth: 1
       # Rotation of the map's wallets (24/12/2026): who is no longer interesting, who may enter, and the turn at 00:00 in Brasília.
       - name: Rotate wallets
+        timeout-minutes: 10
         env:
           BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}
         run: |
           timeout 480 scripts/radar/commit_state.sh "$BRANCH" "radar: wallet rotation" 'python3 scripts/radar/wallet_rotation.py "$STATE"' || true
       - name: Watch wallets
+        timeout-minutes: 58
         env:
           BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}
           TRIGGER: ${{ github.event_name }}
@@ -60,5 +63,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [ -f .github/keeper-off ] && { echo "keeper-off: the chain stops here"; exit 0; }
-          gh workflow run radar-wallets.yml --repo "$GITHUB_REPOSITORY" --ref main || echo "could not start the next run (the schedule will)"
+          # keeper-off is asked of GitHub: the download of the project may be what failed
+          gh api "repos/$GITHUB_REPOSITORY/contents/.github/keeper-off?ref=main" >/dev/null 2>&1 && { echo "keeper-off: the chain stops here"; exit 0; }
+          for i in 1 2 3; do gh workflow run radar-wallets.yml --repo "$GITHUB_REPOSITORY" --ref main && break; echo "could not start the next run ($i)"; sleep 20; done
+          [ ! -f scripts/radar/keepers.sh ] || bash scripts/radar/keepers.sh radar-wallets
