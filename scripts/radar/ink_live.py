@@ -81,9 +81,10 @@ def row_of(tok, ps, now, policy, on):
 def traded_now():
     """Tokens of the pools that trade today, and those that paid for a profile on DEX Screener."""
     found = set()
-    for path in ('trending_pools?page=1', 'trending_pools?page=2', 'new_pools?page=1', 'pools?page=1&sort=h24_volume_usd_desc', 'pools?page=2&sort=h24_volume_usd_desc', 'pools?page=1&sort=h24_tx_count_desc'):
+    for path in ('trending_pools?page=1', 'trending_pools?page=2', 'new_pools?page=1', 'pools?page=1&sort=h24_volume_usd_desc', 'pools?page=2&sort=h24_volume_usd_desc', 'pools?page=3&sort=h24_volume_usd_desc', 'pools?page=1&sort=h24_tx_count_desc'):
         for p in (get(f'https://api.geckoterminal.com/api/v2/networks/{CHAIN}/{path}', 2.3) or {}).get('data', []):
-            found.add(str((((p.get('relationships') or {}).get('base_token') or {}).get('data') or {}).get('id', '')).split('_')[-1].lower())
+            for side in ('base_token', 'quote_token'):         # of a pool of two tokens (many are quoted in $HKT) either one can be the token
+                found.add(str((((p.get('relationships') or {}).get(side) or {}).get('data') or {}).get('id', '')).split('_')[-1].lower())
     for path in ('token-profiles/latest/v1', 'token-boosts/latest/v1', 'token-boosts/top/v1'):
         for p in get('https://api.dexscreener.com/' + path) or []:
             if p.get('chainId') == CHAIN:
@@ -197,7 +198,7 @@ def main(state_dir, out_dir):
     fresh = B.merge_accepted(work, top10.fetch_accepted(CHAIN) or [], now)
     found, bought = set(), {}
     if now - (work.get('full') or 0) >= FIND_S:
-        found = traded_now()
+        found = traded_now() | {t for t, s in seen.items() if s['k'] != 'veto'}      # one refused before is looked at again even when no list shows it
         try:
             bought = wallets_got(work, head)
         except Exception as e:  # noqa: BLE001   the search goes on without the wallets; the same blocks are read next time
