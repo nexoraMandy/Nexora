@@ -65,7 +65,7 @@ const NETS = {
     wide: urls('SCAN_RPC_INK_WIDE', 'https://rpc-qnd.inkonchain.com'), wideSpan: 10000,          // logs of a wallet in every contract
     main: urls('SCAN_RPC_INK_MAIN', 'https://ink-rpc.publicnode.com,https://rpc-qnd.inkonchain.com'),
     signed: urls('SCAN_RPC_INK_SIGNED', 'https://ink-rpc.publicnode.com,https://rpc-qnd.inkonchain.com'),
-    state: urls('SCAN_RPC_INK_STATE', 'https://rpc-qnd.inkonchain.com,https://ink-rpc.publicnode.com'),
+    state: urls('SCAN_RPC_INK_STATE', 'https://ink-rpc.publicnode.com,https://rpc-qnd.inkonchain.com'),      // the second one takes 20 questions a second (28/12/2026)
   },
 };
 const CHAINS = Object.keys(NETS);
@@ -273,20 +273,22 @@ const oldest = () => { const n = net(); return n.days && n.seen ? Math.max(0, n.
 // address and one value per topic, 100 000 with a list). One request at a time on the official RPC, newest windows
 // first; a window with too many results is split. Throws Incomplete when out of time or a window cannot be read.
 // `memo` (saved with the analysis) keeps the windows already read, so a read cut by the end of a tick goes on where it was.
-async function logs(from, to, topics, { address, span = 30000, deadline, workers = 2, onProgress, memo } = {}) {
+async function logs(from, to, topics, { address, span = 30000, deadline, workers = 2, onProgress, memo, most, slim } = {}) {
   const wide = !address && net().wide;                       // Ink: only one of the nodes answers without a contract address
   span = Math.min(span, wide ? net().wideSpan : net().span); workers = Math.max(workers, net().workers); from = Math.max(from, oldest());
   const wins = [];
   for (let hi = to; hi >= from; hi -= span) wins.push([Math.max(from, hi - span + 1), hi]);
-  const out = [];
-  let next = 0, done = 0, failure = null;
+  const out = [], put = l => { for (const x of l) { const y = slim ? slim(x) : x; if (y) out.push(y); } };      // `slim` = what the caller keeps of each one: a busy token does not fit in memory as it comes
+  let next = 0, done = 0, count = 0, failure = null;
   async function one([lo, hi], depth = 0) {
     const key = memo && [address, topics.join(), lo, hi].join('|');
-    if (key && memo[key]) { out.push(...memo[key]); return; }
+    if (key && memo[key]) { count += memo[key].length; put(memo[key]); return; }
     if (deadline && deadline.over(1200)) throw outOfTime('logs');
+    if (most && count > most) throw Object.assign(new Incomplete('logs: more than ' + most), { many: true });      // what a function can hold in memory
     try {
       const res = await call('eth_getLogs', [{ fromBlock: hex(lo), toBlock: hex(hi), topics, ...(address ? { address } : {}) }], { tries: 8, ...(wide ? { urls: wide } : {}) });
-      out.push(...res);
+      count += res.length;
+      put(res);
       if (key && res.length <= 2000) {
         memo[key] = res.map(r => ({ address: r.address, topics: r.topics, data: r.data, blockNumber: r.blockNumber, logIndex: r.logIndex, transactionHash: r.transactionHash }));
       }

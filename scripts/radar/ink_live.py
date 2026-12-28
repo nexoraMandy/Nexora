@@ -172,6 +172,8 @@ def write(work, out_dir, now, head):
     ts = work['tokens']
     clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not project_check.suspect(w) and not B.hands.suspect(w, now)),
                    key=lambda t: (token_gate.thin(ts[t]['row'], ts[t].get('g')), ts[t].get('o') if ts[t].get('o') is not None else 1e9))[:B.MAX_LIST]
+    for t in clean:
+        ts[t]['sh'] = 1                                     # on the list: never hidden again to be read (hands.suspect)
     rej = sorted((t for t, w in ts.items() if w['st'] == 'REJECTED'), key=lambda t: -ts[t]['rj'])
     top10.write_json(out / 'ink.json', {
         'version': 1, 'chain': CHAIN, 'at': int(now), 'updatedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),

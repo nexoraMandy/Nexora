@@ -131,6 +131,15 @@ function line(d, x, y, W, H, N, w) {
   return `<linearGradient id="ln" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${N.c}" stop-opacity=".34"/><stop offset="1" stop-color="${N.c}" stop-opacity="0"/></linearGradient><path d="M${pt.join('L')}L${x + W},${y + H + 8}L${x},${y + H + 8}Z" fill="url(#ln)"/><path d="M${pt.join('L')}" fill="none" stroke="${N.c}" stroke-width="4" stroke-linejoin="round"/>`
     + (p && p.at > t0 && !near ? mark(p.at, p.v0, w.t('FOUND ', 'ACHADO ') + w.usd(p.v0 * d.S), GOLD, 0) : '') + (p && p.max >= 1 ? mark(p.topAt, p.top, 'MAX ' + w.pct(p.max), UP, 1) : '') + `<circle cx="${x + W}" cy="${Y(P[P.length - 1][1]).toFixed(1)}" r="8" fill="#ffffff"/>`;
 }
+// the strong suspicion of the token in one line: what the wallets did, never who they are, and "leaving", never "sold"
+function hand(h, pt) {
+  const of = v => { const x = Math.round(v * 10) / 10 + '%'; return pt ? x.replace('.', ',') : x; }, p = of(h.now), s = h.was ? pt ? `tinham ${of(h.was)} do supply, agora ${p}` : `had ${of(h.was)} of the supply, now ${p}` : pt ? `seguram ${p} do supply` : `hold ${p} of the supply`;
+  if (h.k === 'PAYER') return pt ? `uma carteira bancou ${h.n} dos ${h.of} maiores donos` : `one wallet paid for ${h.n} of the ${h.of} largest holders`;
+  if (h.k === 'RISE') return pt ? `uma mão só fez ${Math.round(h.rise)}% da subida e segura ${p}` : `one hand made ${Math.round(h.rise)}% of the climb and holds ${p}`;
+  if (h.k === 'GROUP' && h.n > 1) return pt ? `${h.n} carteiras ligadas ${s}` : `${h.n} linked wallets ${s}`;
+  const who = h.k === 'DEV_GROUP' ? pt ? 'quem lançou' : 'its launcher' : h.k === 'SNIPER' ? pt ? 'um sniper' : 'a sniper' : pt ? 'uma carteira de um grupo' : 'a wallet of a group';
+  return who + ' ' + (pt ? s.replace('tinham', 'tinha').replace('seguram', 'segura') : s.replace(/^hold /, 'holds '));
+}
 function back(d, img, l) {
   const w = words(l), N = NET[d.chain] || NET.robinhood, i = w.pt ? 1 : 0, x = 68, W = 944, out = [], g = d.g || {};
   let y = 270;
@@ -149,6 +158,7 @@ function back(d, img, l) {
     if (g.ts) C.push([1, w.t(`Sale tested: ${g.ts[0]} of ${g.ts[1]} holders can sell`, `Venda testada: ${g.ts[0]} de ${g.ts[1]} donos conseguem vender`)]);
     if (g.sl) C.push([1, w.t(`${g.sl} real sellers in 24 hours`, `${g.sl} vendedores de verdade em 24 horas`) + (d.liq ? w.t(` · liquidity ${w.usd(d.liq)}`, ` · liquidez ${w.usd(d.liq)}`) : '')]);
     if (d.nw) C.push([2, w.t(d.nw > 1 ? `${d.nw} wallets of the NEXORA map traded it` : 'A wallet of the NEXORA map traded it', d.nw > 1 ? `${d.nw} carteiras do mapa da NEXORA negociaram` : 'Uma carteira do mapa da NEXORA negociou')]);
+    if (d.hd) C.push([0, w.t('Alert: ', 'Alerta: ') + hand(d.hd, i)]);      // whose hands it is in (scripts/radar/hands.py)
     if (d.th && d.th.con) C.push([0, 'Red flag: ' + d.th.con[i]]);      // what the project itself admits: a card never shows only the good side
   }
   const bottom = 1166, tight = () => bottom - y - C.length * 50 - 44 < 26;
@@ -170,7 +180,7 @@ function back(d, img, l) {
   ${tx(x, 1296, w.t('Observation, not a recommendation', 'Observação, não é recomendação'), 'm', 20, DIM)}${tx(1012, 1296, w.when(d.at), 'm', 20, DIM, 'text-anchor="end"')}${frame(1080, 1350)}`);
 }
 const WHY = {DEV_SOLD: ['The dev sold tokens', 'O dev vendeu tokens'], DEV_SIDE_WALLET_SOLD: ['A wallet the dev funded sold', 'Uma carteira abastecida pelo dev vendeu'], DEV_SIBLING_SOLD: ['A wallet linked to the dev sold', 'Uma carteira ligada ao dev vendeu'], DEV_REMOVED_LIQUIDITY: ['The dev took liquidity out', 'O dev tirou liquidez do pool'],
-  DEV_HOLDS_SUPPLY: ['Its launcher holds too much of it', 'Quem lançou segura supply demais'], GROUP_HOLDS_SUPPLY: ['One group holds too much of it', 'Um grupo segura supply demais'], SNIPER_HOLDS_SUPPLY: ['A sniper holds too much of it', 'Um sniper segura supply demais'],
+  DEV_HOLDS_SUPPLY: ['Its launcher holds too much of it', 'Quem lançou segura supply demais'], GROUP_HOLDS_SUPPLY: ['One group holds too much of it', 'Um grupo segura supply demais'], SNIPER_HOLDS_SUPPLY: ['A sniper holds too much of it', 'Um sniper segura supply demais'], ONE_PAYER_HOLDS_SUPPLY: ['One wallet paid for most top holders', 'Uma carteira bancou os maiores donos'],
   X_GONE: ['The project\'s X account is gone', 'A conta do projeto no X sumiu'], SITE_GONE: ['The project\'s website is gone', 'O site do projeto saiu do ar'], PRICE_COLLAPSE: ['The price collapsed', 'O preço despencou'], DRAWDOWN_ABOVE_MAX: ['It fell too far from its top', 'Caiu demais desde o topo'], NO_BUYS_LAST_60_MIN: ['No buys in 24 hours', 'Nenhuma compra em 24 horas'], LIQUIDITY_BELOW_MIN: ['Too little liquidity', 'Liquidez baixa demais']};
 const st0 = (d, i) => { for (const c of d.why || []) if (WHY[c]) return WHY[c][i]; return i ? 'Saiu do filtro da NEXORA' : 'It fell out of the NEXORA filter'; };
 

@@ -620,14 +620,14 @@ def check_projects(work, market, rows, now, prev_top=()):
     flag_tokens(work, gone, now, prev_top)
 
 
-def check_hands(work, now, budget=60):
+def check_hands(work, now, budget=60, market=None, pay_s=60):
     """Whose hands each token is in (hands.py; owner, 28/12/2026): one group, one sniper or the dev with most of it = out; when they leave, the whole scan again."""
     items = {}
     for t, w in work['tokens'].items():
         e = w.get('e') or {}
         if e.get('mint') and (w.get('st') == 'CLEAN' or hands.out(w)) and not (w.get('st') == 'REJECTED' and rej_kind(w.get('why')) == 'perm'):
-            items[t] = (w, e['mint']['block'], {e['mint']['signer']} | set((e.get('deep') or {}).get('members') or {}))
-    bad, back = hands.run(items, CHAIN, now, work.setdefault('pay', {}), budget, log)
+            items[t] = (w, e['mint']['block'], {e['mint']['signer']} | set((e.get('deep') or {}).get('members') or {}), ((market or {}).get(t) or {}).get('pool'))
+    bad, back = hands.run(items, CHAIN, now, work.setdefault('pay', {}), budget, log, pay_s=pay_s)
     for t, why in bad.items():
         w = work['tokens'][t]
         w.update(st='REJECTED', why=why, sc=int(now))
@@ -768,7 +768,7 @@ def public_token(tok, w, m, launchpads):
     if hd:
         out['hr'] = 1                                      # whose hands it is in was read (api/activity.js)
     if hd.get('lv'):                                       # only a strong suspicion is public (hands.py)
-        out['hd'] = {'lv': hd['lv'], 'at': hd['at'], 'ck': hd.get('ck') or hd['at'], 'it': hd['it']}
+        out['hd'] = hands.public(hd)
     if w.get('lk'):                                        # FASE 2: the wallets of the site that traded it
         out['lk'] = w['lk'][:12]
     if tok in launchpads:
@@ -1046,7 +1046,7 @@ def main(mode, state_dir, done_file=None):
     place_accepted(work, market, radar, site, policy, now)
     if mode == 'step':
         check_projects(work, market, rows, now, prev_top)
-        check_hands(work, now)
+        check_hands(work, now, market=market)
     head = rpc.head(CHAIN)
     todo, live = plan(rows, work, market, veto, policy, now)
     log(f'plan: {len(market)} quoted, {len(live)} pass the market now, standard {token_gate.use_standard()}, work {[(k, (market.get(t) or {}).get("symbol"), s) for k, t, s in todo]}')
@@ -1079,7 +1079,7 @@ def main(mode, state_dir, done_file=None):
     token_gate.mark_market(market.values(), policy)
     place_accepted(work, market, radar, site, policy, now)
     check_projects(work, market, rows, now, prev_top)          # the tokens that just passed, before they are shown
-    check_hands(work, now, 40)
+    check_hands(work, now, 40, market, 40)
     todo, live = plan(rows, work, market, veto, policy, now)
     nxt = next((x for x in todo if x[0] == 'scan'), None)
     scanning = {'token': nxt[1], 'sym': wallets_v3.symbol(market[nxt[1]]['symbol']), 'k': 'scan', 'at': int(now)} if nxt else None

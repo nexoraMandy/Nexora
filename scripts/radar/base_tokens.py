@@ -88,7 +88,7 @@ def block_of(ts):
     return max(0, c['head'] - int(round((c['ts'] - ts) / bw.BLOCK_S)))
 
 
-def base_logs(chain, start, end, topics, address=None, span=None, workers=4, progress=None):
+def base_logs(chain, start, end, topics, address=None, span=None, workers=4, progress=None, slim=None, most=None):
     """rpc.logs within what the public Base node serves: 50 000 blocks per query, the last ~28 days."""
     if chain == CHAIN:
         span = min(span or bw.SPAN, bw.SPAN)
@@ -96,8 +96,9 @@ def base_logs(chain, start, end, topics, address=None, span=None, workers=4, pro
         if start > end:
             return []
         if address and end - start > KEEP_FROM:
-            return kept_logs(start, end, topics, address, span, workers)
-    return _logs(chain, start, end, topics, address=address, span=span, workers=workers, progress=progress)
+            rows = kept_logs(start, end, topics, address, span, workers, most)
+            return [y for y in map(slim, rows) if y is not None] if slim else rows
+    return _logs(chain, start, end, topics, address=address, span=span, workers=workers, progress=progress, slim=slim, most=most)
 
 
 # Logs of old blocks never change, and base_live.py asks for the same ones again and again (the life of the token, for the
@@ -109,7 +110,7 @@ KEEP_BACK = 600                 # ~2 minutes: the newest blocks could still chan
 LOGS_DIR = bw.CACHE / 'logs'
 
 
-def kept_logs(start, end, topics, address, span, workers=4):
+def kept_logs(start, end, topics, address, span, workers=4, most=None):
     name = hashlib.sha256(json.dumps([address, topics]).encode()).hexdigest()[:32]
     path, old = LOGS_DIR / f'{name}.json', None
     try:
@@ -119,8 +120,10 @@ def kept_logs(start, end, topics, address, span, workers=4):
     if old and not (old['lo'] <= start <= old['hi']):
         old = None
     lo = old['hi'] + 1 if old else start
-    new = _logs(CHAIN, lo, end, topics, address=address, span=span, workers=workers) if lo <= end else []
+    new = _logs(CHAIN, lo, end, topics, address=address, span=span, workers=workers, most=most) if lo <= end else []
     rows = (old['logs'] if old else []) + new
+    if most and len(rows) > most:
+        raise rpc.TooMany(f'more than {most} results')
     upto = max(end - KEEP_BACK, old['hi'] if old else 0)
     LOGS_DIR.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(f'.{threading.get_ident()}.tmp')

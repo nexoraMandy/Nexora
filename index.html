@@ -7133,7 +7133,7 @@ const nxV3Reasons = {
   LOW_ACTIVITY_6H: ["few trades in 24h", "poucas negociações em 24h"],
   WASH_TRADING: ["tiny trades in bulk (volume bot)", "negociações minúsculas em massa (robô de volume)"],
   PRICE_COLLAPSE: ["price collapsed", "preço desabou"],
-  DEV_HOLDS_SUPPLY: ["who launched it holds too much of the supply", "quem lançou segura supply demais"], GROUP_HOLDS_SUPPLY: ["one group of wallets holds too much of the supply", "um grupo de carteiras segura supply demais"], SNIPER_HOLDS_SUPPLY: ["a launch sniper holds too much of the supply", "um sniper do lançamento segura supply demais"],
+  DEV_HOLDS_SUPPLY: ["who launched it holds too much of the supply", "quem lançou segura supply demais"], GROUP_HOLDS_SUPPLY: ["one group of wallets holds too much of the supply", "um grupo de carteiras segura supply demais"], SNIPER_HOLDS_SUPPLY: ["a launch sniper holds too much of the supply", "um sniper do lançamento segura supply demais"], ONE_PAYER_HOLDS_SUPPLY: ["one wallet paid for most of its largest holders", "uma carteira só bancou a maior parte dos maiores donos"],
   DEV_SOLD: ["the dev sold", "o dev vendeu"],
   FEW_TRADERS: ["few different traders", "poucas carteiras diferentes negociando"],
   FEW_INDEPENDENT_SELLERS: ["few real sellers", "poucos vendedores reais"],
@@ -7604,7 +7604,7 @@ const nxV3Why = {
   LIQUIDITY_TO_VALUATION_LOW: ["liquidity too low for its value", "liquidez baixa para o valor"], VALUATION_BELOW_MIN: ["value below US$ 5 thousand", "valor abaixo de US$ 5 mil"],
   VALUATION_ABOVE_MAX: ["value above US$ 1 million", "valor acima de US$ 1 milhão"], PRICE_COLLAPSE: ["price collapse", "queda forte do preço"],
   DRAWDOWN_ABOVE_MAX: ["too far below its recent high", "muito abaixo do topo recente"], BELOW_THE_TOP: ["a better-ranked token came in", "um token mais bem colocado entrou"],
-  DEV_HOLDS_SUPPLY: ["who launched it holds too much of the supply", "quem lançou segura supply demais"], GROUP_HOLDS_SUPPLY: ["one group of wallets holds too much of the supply", "um grupo de carteiras segura supply demais"], SNIPER_HOLDS_SUPPLY: ["a launch sniper holds too much of the supply", "um sniper do lançamento segura supply demais"],
+  DEV_HOLDS_SUPPLY: ["who launched it holds too much of the supply", "quem lançou segura supply demais"], GROUP_HOLDS_SUPPLY: ["one group of wallets holds too much of the supply", "um grupo de carteiras segura supply demais"], SNIPER_HOLDS_SUPPLY: ["a launch sniper holds too much of the supply", "um sniper do lançamento segura supply demais"], ONE_PAYER_HOLDS_SUPPLY: ["one wallet paid for most of its largest holders", "uma carteira só bancou a maior parte dos maiores donos"],
   DEV_SOLD: ["the dev sold", "o dev vendeu"], DEV_SIDE_WALLET_SOLD: ["a side wallet of the dev sold", "uma carteira lateral do dev vendeu"],
   DEV_SIBLING_SOLD: ["a wallet of the dev's funder sold", "uma carteira do financiador do dev vendeu"], DEV_SHARED_DEPLOYER: ["launch bot (dev unknown)", "robô de lançamento (dev desconhecido)"],
   WALLET_FARM: ["one hand feeds the wallets that trade it", "uma mão só abastece as carteiras que negociam ele"], DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
@@ -8190,14 +8190,21 @@ function nxV3ObsWord() { return nxV3T("UNDER OBSERVATION · 24 H WITHOUT A BUY",
 // A common one never gets here. An address is not a person: the words say what the wallets did, never who they are.
 const nxV3Held = r => !!r && (r.why || []).some(c => /_HOLDS_SUPPLY$/.test(c));
 function nxV3HandText(h) {
-  const n = h.n, p = nxV3Num(h.now, 1) + "%", how = h.how || [];
-  if (h.k === "SNIPER") return nxV3T(`a wallet that bought in the first minute still holds ${p} of the supply`, `uma carteira que comprou no primeiro minuto ainda segura ${p} do supply`);
-  if (h.k === "DEV_GROUP") return n > 1 ? nxV3T(`the wallet that launched it and ${n - 1} tied to it hold ${p} of the supply`, `a carteira que lançou e ${n - 1 > 1 ? n - 1 + " ligadas" : "uma ligada"} a ela seguram ${p} do supply`)
-    : nxV3T(`the wallet that launched it holds ${p} of the supply`, `a carteira que lançou segura ${p} do supply`);
+  const n = h.n, p = nxV3Num(h.now, 1) + "%", how = h.how || [], one = h.k === "SNIPER" || n < 2;
+  // `was`: what they had when the alert came. Only their balance was read: "leaving", never "sold". What the creator parts with may be burned or locked: only the two numbers
+  const w = Number.isFinite(h.was) ? nxV3Num(h.was, 1) + "%" : "", out = w && !h.dev && h.k !== "DEV_GROUP";
+  const holds = (many, still) => w ? nxV3T(`held ${w} of the supply and now ${many ? "hold" : "holds"} ${p}${out ? many ? ": they are leaving" : ": it is leaving" : ""}`, `${many ? "seguravam" : "segurava"} ${w} do supply e agora ${many ? "seguram" : "segura"} ${p}${out ? many ? ": estão saindo" : ": está saindo" : ""}`)
+    : nxV3T(`${still ? "still " : ""}${many ? "hold" : "holds"} ${p} of the supply`, `${still ? "ainda " : ""}${many ? "seguram" : "segura"} ${p} do supply`);
+  if (h.k === "SNIPER") return nxV3T("a wallet that bought in the first minute ", "uma carteira que comprou no primeiro minuto ") + holds(0, 1);
+  if (h.k === "PAYER") return nxV3T(`one wallet gave their first money to ${n} of the ${h.of} largest holders; together they `, `uma carteira só deu o primeiro dinheiro a ${n} dos ${h.of} maiores donos; somadas, essas carteiras `) + holds(1);
+  if (h.k === "RISE") return (h.dev && n < 2 ? nxV3T("the wallet that launched it", "a carteira que lançou") : one ? nxV3T("one wallet", "uma carteira") : nxV3T(`a group of ${n} wallets${h.dev ? " (the one that launched it is among them)" : ""}`, `um grupo de ${n} carteiras${h.dev ? " (a que lançou está entre elas)" : ""}`))
+    + nxV3T(` put ${nxV3Num(h.rise, 0)}% of the money that took the price up ${nxV3Num(h.up, 1)}×, and `, ` pôs ${nxV3Num(h.rise, 0)}% do dinheiro que fez o preço subir ${nxV3Num(h.up, 1)}×, e `) + holds(0, 1);
+  if (h.k === "DEV_GROUP") return (n > 1 ? nxV3T(`the wallet that launched it and ${n - 1} tied to it `, `a carteira que lançou e ${n - 1 > 1 ? n - 1 + " ligadas" : "uma ligada"} a ela `) : nxV3T("the wallet that launched it ", "a carteira que lançou ")) + holds(n > 1);
   const tie = how.length > 1 || how[0] === "token" ? nxV3T("tied to each other", "ligadas entre si") : how[0] === "payer" ? nxV3T("paid by the same wallet", "pagas pela mesma carteira") : nxV3T("that buy and sell in the same instant", "que compram e vendem no mesmo instante");
-  if (n < 2) return nxV3T(`one wallet of a group (wallets ${tie}) holds ${p} of the supply`, `uma carteira de um grupo (carteiras ${tie}) segura ${p} do supply`);
-  return nxV3T(`${n} wallets ${tie} hold ${p} of the supply${h.dev ? " (the one that launched it is among them)" : ""}`, `${n} carteiras ${tie} seguram ${p} do supply${h.dev ? " (a que lançou está entre elas)" : ""}`);
+  if (one) return nxV3T(`one wallet of a group (wallets ${tie}) `, `uma carteira de um grupo (carteiras ${tie}) `) + holds(0);
+  return nxV3T(`${n} wallets ${tie}${h.dev ? " (the one that launched it is among them)" : ""} `, `${n} carteiras ${tie}${h.dev ? " (a que lançou está entre elas)" : ""} `) + holds(1);
 }
+self.nxV3HandText = nxV3HandText;                         // the scan report says it too (scan_queue.js)
 const nxV3Hands = t => t && t.hd && t.hd.it.length ? t.hd.it.map(nxV3HandText) : [];
 const nxV3Up = s => s.charAt(0).toUpperCase() + s.slice(1);
 function nxV3RejKind(r) {
@@ -18699,7 +18706,7 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     DEV_REMOVED_LIQUIDITY: ["o dev tirou a liquidez do pool", "the dev took the liquidity out of the pool"],
     WALLET_FARM: ["uma mão só abastece as carteiras que negociam ele", "one hand feeds the wallets that trade it"],
     DEV_HOLDS_SUPPLY: ["quem lançou segura supply demais", "who launched it holds too much of the supply"], GROUP_HOLDS_SUPPLY: ["um grupo de carteiras segura supply demais", "one group of wallets holds too much of the supply"],
-    SNIPER_HOLDS_SUPPLY: ["um sniper do lançamento segura supply demais", "a launch sniper holds too much of the supply"],
+    SNIPER_HOLDS_SUPPLY: ["um sniper do lançamento segura supply demais", "a launch sniper holds too much of the supply"], ONE_PAYER_HOLDS_SUPPLY: ["uma carteira só bancou a maior parte dos maiores donos", "one wallet paid for most of its largest holders"],
     LINKED_TO_RUG: ["ligado a quem já esvaziou outro pool", "linked to a wallet that emptied another pool"],
     POOL_MONEY_LOW: ["quase não há dinheiro de verdade no pool", "almost no real money in the pool"],
     POOL_UNREAD: ["a leitura do pool não terminou", "the pool could not be read"],
@@ -19475,6 +19482,7 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     DEV_HOLDS_SUPPLY: ["A carteira que lançou, com as ligadas a ela, segura uma parte grande demais do supply. Não vendeu, mas se vender leva o dinheiro de todo mundo.", "The wallet that launched it, with the ones tied to it, holds too large a part of the supply. It has not sold, but if it does it takes everybody's money."],
     GROUP_HOLDS_SUPPLY: ["Um grupo de carteiras que anda junto segura uma parte grande demais do supply. Se venderem juntas, o preço desaba.", "A group of wallets that move together holds too large a part of the supply. If they sell together, the price collapses."],
     SNIPER_HOLDS_SUPPLY: ["Uma carteira que comprou no primeiro minuto ainda segura uma parte grande demais do supply.", "A wallet that bought in the first minute still holds too large a part of the supply."],
+    ONE_PAYER_HOLDS_SUPPLY: ["A maior parte dos maiores donos recebeu o primeiro dinheiro da mesma carteira. Parecem muitos donos, mas a decisão de vender pode ser de um só.", "Most of the largest holders got their first money from the same wallet. It looks like many holders, but the decision to sell may be of one."],
     LINKED_TO_RUG: ["Uma carteira ligada ao dev abriu o pool de outro token e tirou o dinheiro dele.", "A wallet linked to the dev opened another token's pool and took its money out."],
     POOL_MONEY_LOW: ["Quase não há dinheiro de verdade no pool: a liquidez que aparece é o próprio token, e quem vender não recebe.", "There is almost no real money in the pool: the liquidity shown is the token itself, and sellers would not get paid."],
     PRICE_COLLAPSE: ["O preço despencou nas últimas horas.", "The price collapsed in the last hours."],
@@ -19579,6 +19587,7 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
         checks("Dev", c.dev, T("o dev nunca vendeu", "the dev never sold")) +
         (dp ? checks(T("Carteiras laterais do dev", "Dev side wallets"), c.deep, T((dp.linked || 0) + " carteiras ligadas ao dev, nenhuma vendeu", (dp.linked || 0) + " wallets linked to the dev, none sold"))
           : '<li class="skip"><b>– ' + T("Carteiras laterais do dev", "Dev side wallets") + "</b><span>" + (SKIP[c.deepSkipped] ? T(SKIP[c.deepSkipped][0], SKIP[c.deepSkipped][1]) : r.unchecked ? T("não checadas: faltou uma checagem antes", "not checked: an earlier check is missing") : T("não checadas: o token já falhou antes", "not checked: the token failed earlier")) + "</span></li>") +
+        (r.hands && r.hands.lv === "alert" && self.nxV3HandText ? '<li class="no"><b>! ' + T("Alerta: quem segura", "Alert: who holds it") + "</b><span>" + esc(r.hands.it.map(self.nxV3HandText).join("; ")) + "</span></li>" : "") +
         "</ul>";
       out += '<div class="nxsc-grid">' + stat("FDV", usd(m.fdv)) + stat(T("Liquidez", "Liquidity"), usd(m.liquidity)) + (m.realUsd != null ? stat(T("Dinheiro real no pool", "Real money in the pool"), usd(m.realUsd)) : "") + stat(T("Volume 24h", "24h volume"), m.volumeLevel === 0 ? T("SEM VOLUME", "NO VOLUME") : usd(m.volume24h)) +
         (m.buys24h != null ? stat(T("Compras / vendas 24h", "Buys / sells 24h"), num(m.buys24h) + " / " + num(m.sells24h)) : stat(T("Compras / vendas 1h", "Buys / sells 1h"), num(m.buys1h) + " / " + num(m.sells1h))) + stat(T("Queda desde o topo", "Below the high"), m.drawdownPct != null ? num(m.drawdownPct, 1) + "%" : "—") +

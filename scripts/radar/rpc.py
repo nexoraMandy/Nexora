@@ -200,19 +200,31 @@ def head(chain):
     return int(call(chain, 'eth_blockNumber', []), 16)
 
 
-def logs(chain, start, end, topics, address=None, span=None, workers=4, progress=None):
-    """getLogs over [start, end] in windows the node accepts; splits a window that fails."""
+class TooMany(RuntimeError):
+    """more results than the caller said it can hold"""
+
+
+def logs(chain, start, end, topics, address=None, span=None, workers=4, progress=None, slim=None, most=None):
+    """getLogs over [start, end] in windows the node accepts; splits a window that fails. `slim` turns each one into what the caller keeps (None = dropped) as soon as it comes: the
+    raw answer of a busy token takes gigabytes, and the machine of a robot has 7. More than `most` = TooMany."""
     span = span or LOG_SPAN[chain]
     windows = [(a, min(a + span - 1, end)) for a in range(start, end + 1, span)]
-    done = [0]
+    done, count = [0], [0]
 
     def one(win):
         lo, hi = win
+        if most and count[0] > most:
+            raise TooMany(f'more than {most} results')
         query = {'fromBlock': hex(lo), 'toBlock': hex(hi), 'topics': topics}
         if address:
             query['address'] = address
         try:
             res = call(chain, 'eth_getLogs', [query], tries=4, urls=None if address else WIDE.get(chain))
+            count[0] += len(res)
+            if slim:
+                res = [y for y in map(slim, res) if y is not None]
+        except TooMany:
+            raise
         except Exception:  # noqa: BLE001
             if hi - lo < 50:
                 raise

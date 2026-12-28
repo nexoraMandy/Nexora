@@ -32,7 +32,7 @@ const GOPLUS_VETO = {
 const VETO = new Set([...Object.values(GOPLUS_VETO), 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH', 'MINTABLE_BY_OWNER',
   'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_CONTROLS_LIQUIDITY', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG', 'POOL_MONEY_LOW', 'PRICE_COLLAPSE', 'DRAWDOWN_ABOVE_MAX',
   'ISSUER_POWERS', 'LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW', 'VALUATION_BELOW_MIN', 'WASH_TRADING', 'HONEYPOT_HOLD_OPEN', 'X_GONE', 'SITE_GONE',
-  'WALLETS_BLOCKED', 'SELL_GIVES_LITTLE', 'WALLET_FARM', 'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY', 'SNIPER_HOLDS_SUPPLY']);
+  'WALLETS_BLOCKED', 'SELL_GIVES_LITTLE', 'WALLET_FARM', 'ONE_PAYER_HOLDS_SUPPLY', 'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY', 'SNIPER_HOLDS_SUPPLY']);
 // Checks that could not be read (the source did not answer). They still keep the token from passing, but they are not a fault
 // of the token: a result with nothing else against it is shown as "could not check", not as outside the filter.
 const UNREAD = new Set(['TRADES_UNAVAILABLE', 'DRAWDOWN_UNREAD', 'GOPLUS_NO_DATA', 'DEV_CHECK_FAILED', 'DEEP_INCOMPLETE', 'SCAN_TIMEOUT', 'POOL_UNREAD', 'DEV_TOO_OLD', 'CONTRACT_UNREAD', 'SELL_TEST_UNREAD']);
@@ -862,11 +862,13 @@ async function deep(job, ctx) {
     }
   }
   if (!dp.sold.length && !own.length && !s.mapOnly && !s.hands && (s.handsTry || 0) < 3) {
-    // Whose hands it is in: a group, a sniper or the dev with too much of it (api/_scan_hands.cjs). Not read after three tries: the robot of the list reads it anyway.
-    if (ctx.deadline.over(15000)) return 'more';
+    // Whose hands it is in: a group, a sniper or the dev with too much of it, or one wallet that paid the largest holders (api/_scan_hands.cjs). Not read after three tries: the robot
+    // of the list reads it anyway.
+    if (ctx.deadline.over(25000)) return 'more';
     s.handsTry = (s.handsTry || 0) + 1;
     try { s.hands = await HANDS.read(job.address, d.mint.block, s.head, Object.keys(dp.members), ctx.deadline, s.memo || (s.memo = {}), (s.market || {}).pool); } catch (e) {
-      if (e.soft || e instanceof L.Incomplete) { if (s.handsTry < 3) return 'more'; } else console.error('hands', job.address, String(e.message).slice(0, 120));
+      if (e.many) s.handsTry = 3;                        // too many transfers to hold: the same at every try
+      else if (e.soft || e instanceof L.Incomplete) { if (s.handsTry < 3) return 'more'; } else console.error('hands', job.address, String(e.message).slice(0, 120));
     }
   }
   dp.status = dp.sold.length ? 'SOLD' : 'CLEAN';

@@ -15,7 +15,7 @@ const LP = /^[a-z0-9_-]{2,20}$/;
 
 // Refused by scripts/radar/hands.py on 28/12/2026 (the owner: "agora reprova"): out of the list from the moment of the publication, until a robot has read whose hands that very token is in (`hr`): its first list comes out before the reading.
 const HELD = require('./_held.json');
-const HAND = new Set(['GROUP', 'DEV_GROUP', 'SNIPER']), HOW = new Set(['token', 'payer', 'together']);
+const HAND = new Set(['GROUP', 'DEV_GROUP', 'SNIPER', 'PAYER', 'RISE']), HOW = new Set(['token', 'payer', 'together']);
 // The live top 10 (radar/top10.json): only well-formed fields go to the page.
 function cleanTop(d) {
   if (!d || d.version !== 1 || !Array.isArray(d.list) || !num(d.at)) return null;
@@ -45,8 +45,8 @@ function cleanTop(d) {
     const lk = linksOf(x.lk);
     if (lk.length) out.lk = lk;
     // whose hands it is in (scripts/radar/hands.py): only the strong suspicions come this far
-    const hd = x.hd || {}, it = (Array.isArray(hd.it) ? hd.it : []).filter(h => h && HAND.has(h.k) && num(h.n) && num(h.now) !== null).slice(0, 3)
-      .map(h => ({k: h.k, n: h.n, now: h.now, ...(num(h.peak) ? {peak: h.peak} : {}), ...(h.dev ? {dev: 1} : {}), ...(Array.isArray(h.how) ? {how: h.how.filter(w => HOW.has(w))} : {})}));
+    const hd = x.hd || {}, it = (Array.isArray(hd.it) ? hd.it : []).filter(h => h && HAND.has(h.k) && num(h.n) && num(h.now) !== null && (h.k !== 'PAYER' || num(h.of)) && (h.k !== 'RISE' || num(h.rise) && num(h.up))).slice(0, 4)
+      .map(h => ({k: h.k, n: h.n, now: h.now, ...(num(h.peak) ? {peak: h.peak} : {}), ...(num(h.was) > h.now ? {was: h.was} : {}), ...(h.k === 'PAYER' ? {of: h.of} : {}), ...(h.k === 'RISE' ? {rise: h.rise, up: h.up} : {}), ...(h.dev ? {dev: 1} : {}), ...(Array.isArray(h.how) ? {how: h.how.filter(w => HOW.has(w))} : {})}));
     if (it.length && (hd.lv === 'alert' || hd.lv === 'refuse')) out.hd = {lv: hd.lv, ck: num(hd.ck), it};
     return out;
   };

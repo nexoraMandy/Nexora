@@ -145,11 +145,16 @@ def check_projects(work, now):
         reject(work, tok, work['tokens'][tok], why, now)
 
 
-def check_hands(work, now, chain='base', budget=60):
+def check_hands(work, now, chain='base', budget=60, pay_s=90):
     """Whose hands each token is in (hands.py): one group, one sniper or the dev with most of it = out; when they leave, the token is read again."""
-    items = {t: (w, w['e']['mint']['block'], {w['e']['mint']['signer']} | set((w['e'].get('deep') or {}).get('members') or {})) for t, w in work['tokens'].items()
+    if not work.get('sh'):                                  # the first turn that marks what is on the list: what was there before is not hidden to be read
+        work['sh'] = 1
+        for w in work['tokens'].values():
+            if w['st'] == 'CLEAN' and (w.get('in') or 0) < now - 1:
+                w['sh'] = 1
+    items = {t: (w, w['e']['mint']['block'], {w['e']['mint']['signer']} | set((w['e'].get('deep') or {}).get('members') or {}), w['row'].get('pool')) for t, w in work['tokens'].items()
              if (w.get('e') or {}).get('mint') and kind(w['why']) != 'perm' and (w['st'] == 'CLEAN' or hands.out(w))}
-    bad, back = hands.run(items, chain, now, work.setdefault('pay', {}), budget, log)
+    bad, back = hands.run(items, chain, now, work.setdefault('pay', {}), budget, log, pay_s=pay_s)
     for t, w in work['tokens'].items():
         why = bad.get(t) or (hands.codes(w['hd']) if hands.out(w) and w['st'] == 'CLEAN' else None)      # read again by the filter while they still hold it
         if why:
@@ -232,6 +237,8 @@ def write(work, out_dir, now, head):
     ts = work['tokens']
     clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not project_check.suspect(w) and not hands.suspect(w, now)),
                    key=lambda t: (bt.token_gate.thin(ts[t]['row'], ts[t].get('g')), ts[t].get('o') if ts[t].get('o') is not None else 1e9))[:MAX_LIST]
+    for t in clean:
+        ts[t]['sh'] = 1                                     # on the list: never hidden again to be read (hands.suspect)
     rej = sorted((t for t, w in ts.items() if w['st'] == 'REJECTED'), key=lambda t: -ts[t]['rj'])
     top10.write_json(out / 'base.json', {
         'version': 1, 'chain': 'base', 'at': int(now), 'updatedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
