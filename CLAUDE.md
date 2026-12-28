@@ -1852,7 +1852,7 @@ foco especial na base… tokens da base que mais subiu… as wallets que entrou 
 tokens, filtre o que for melhor e atualize o site" e, sobre os tokens que somem da página: os que o dev vendeu saem; os bons vão
 para o TOP TOKENS; os que ganham red flag "caem" para uma página TOKENS REJEITADOS embaixo do TOP TOKENS, com mapa de bolhas e o
 motivo, ficam vermelhos nas galáxias das carteiras com "REJEITADO" bem grande, e todo token em destaque (top ou rejeitado) tem o
-mapa da CARTEIRA DO DEV. "Nunca colocar no site token que sempre foi rejeitado." Tipos confirmados pelo dono ("mercado fraco volta
+mapa da CARTEIRA DO DEV. "Nunca colocar no site token que sempre foi rejeitado" (desde 28/12/2026 há uma exceção pedida por ele: o que alguém manda no scan e é recusado aparece no mapa dos REJEITADOS). Tipos confirmados pelo dono ("mercado fraco volta
 pro top"). Regra guardada na memória do projeto (`feedback_tokens_rejeitados`).
 
 **TOKENS REJEITADOS**
@@ -2628,15 +2628,20 @@ Pedido do dono: "bota para trabalhar na potência máxima… pode escanear vári
 ### OS REJEITADOS NO MAPA, COM AS CARTEIRAS (28/12/2026; pronto numa worktree, ainda não publicado)
 Pedidos do dono: "eu quero que eles apareçam no mapa, mesmo estando rejeitados. Nem que seja outra aba, porque eu quero que as pessoas vejam… o token foi rejeitado por isso, por isso, por isso… pelo menos 24 horas"; depois de ver uma versão em fileiras:
 "você colocou eles tudo em ordem. É pra ser um mapa de bolha. E outra, já vê a possibilidade de colocar as wallets junto também. Pra elas ficar salvas".
-- **A chave NA LISTA | REJEITADOS** no mapa dos tokens. Em REJEITADOS, o mesmo mapa em vermelho, com o motivo em duas ou três palavras embaixo de cada bolha, e o painel POR QUE CADA UM SAIU. O link antigo `#rejected-tokens` abre ali.
+- **A chave NA LISTA | REJEITADOS** no mapa dos tokens. Em REJEITADOS, o mesmo mapa em vermelho, com o motivo em duas ou três palavras embaixo de cada bolha, e o painel POR QUE REJEITAMOS. O link antigo `#rejected-tokens` abre ali.
 - **Quem está lá:** todo token que esteve na lista e caiu nas últimas 24 h, e nunca menos de 8 (os mais novos). Fora: quem só cresceu demais e quem está em observação.
 - **Tocar num token** abre direto nos motivos, uma carta para cada um, com a CARTEIRA DO DEV ao lado. Motivo novo no filtro = uma linha no `NXRJW` do `rejected_map.js` (há teste).
-- **REGRA DO DONO: bolhas soltas, nunca em fileiras.** O `nxRjPut` procura um encaixe solto; só quando não cabe de jeito nenhum ele arruma por linhas, com desvios.
+- **REGRA DO DONO: bolhas soltas, nunca em fileiras.** O `nxRjPut` põe a pior no meio e cada uma das outras no lugar livre mais perto, com as carteiras e as palavras dela; depois todas se afastam até encher o quadro. Se não cabem, as bolhas diminuem (há teste).
+- **O visual** (o dono: "Mais bonito, deixa mais bonito"): bolha de vidro escuro com a luz na borda; tamanho = quanto o robô achou contra o token; anel em volta = a parte do supply que está em poucas mãos (tracejado = quantos dos maiores donos foram bancados pela mesma
+  carteira); fios curvos. **Tudo o que se mexe foi lido:** a luz corre de quem pagou para quem recebeu, e a onda vermelha sai de quem vendeu. O token aberto mostra o mesmo desenho, grande, em cima dos motivos (`nxRjArt`).
+- **MANDADO NO SCAN E RECUSADO** (o dono: "Aparecesse, porque eu queria que as pessoas soubessem porque foi rejeitado"; vale no lugar da regra antiga de só mostrar quem já esteve na lista): o token que uma pessoa manda na fila e é recusado entra no mapa por 24 h, com a moldura do scan em
+  volta; tocar abre o relatório inteiro dele. Até 8 por vez. Não entram: análise automática das TVs, fonte que não respondeu, quem só é grande demais, e quem já está ou esteve na lista (vale o que o site diz). Passou num scan novo: sai. Lista: hash `ref` no Redis, `refused` em
+  `/api/scan?passed=1` (`api/_scan_refused.cjs`).
 - **As carteiras em volta de cada token:** quem lançou (dourada), quem vendeu (vermelha), o grupo que segura (rosa), quem bancou as outras (laranja, com um fio para cada uma) e as ligadas ao dev (azul). Tocar mostra o que ela fez, o endereço e o link da blockchain. A mesma carteira em dois tokens ganha um fio dourado entre eles.
   Endereço não é pessoa: a página diz o que a carteira fez, nunca quem é.
 - **Salvas:** `scripts/radar/behind.py` anota as carteiras de cada rejeitado (`wl` nas três listas) e guarda num livro por robô (`radar/behind_*.json`, até 600 tokens), só quando o motivo é sobre carteiras. Se ela aparecer atrás de outro token rejeitado, a página diz em qual. Suspeita comum continua sem sair do robô.
 - **Venda do dev não é "carteira lateral"** (corrigido junto): o vigia dava esse nome a toda venda que via ao vivo, e em 5 dos 13 rejeitados por venda quem vendeu foi o próprio dev ($DAVE, $BENI, $HOLLOW, $SIGHT, $BOHM). Agora o motivo sai de quem vendeu (`behind.right`, `behind.sale`, `nxV3VetoWhy`).
-- Chave `rejeitados_mapa` (precisa da `tokens_rejeitados`, da `mapa_canvas` e da `logos_tokens`); desligada, a página sai idêntica. Código: `scripts/rejected_map.*` (prefixo `nxRj`; `nxRjDbg()`). Testes: `risk-intelligence/rejected-map.test.cjs`, `test_behind.py`.
+- Chave `rejeitados_mapa` (precisa da `tokens_rejeitados`, da `mapa_canvas` e da `logos_tokens`); desligada, a página sai idêntica. Código: `scripts/rejected_map.*` (prefixo `nxRj`; `nxRjDbg()`). Testes: `risk-intelligence/rejected-map.test.cjs`, `scan-refused.test.cjs`, `test_behind.py`.
 
 ### AS ROBÔS NÃO PARAM SOZINHAS, E O TOKEN QUE SAI, SAI DA PÁGINA (28/12/2026; no `main` a pedido do dono)
 O dono, do $SUMI: "tem que corrigir isso daí… tem que corrigir o bug, né? Porque os tokens têm que entrar e sair automaticamente". Eram cinco falhas:
@@ -3851,6 +3856,7 @@ scripts/map_canvas.py, .js, .css          → o mapa de bolhas da página pintad
 scripts/map_web.py, map_web.js            → o 2º anel do mapa: as ligações das ligações do token ou da carteira aberta (chave mapa_ligacoes)
 scripts/link_photo.py, out/link-photo/    → a foto do link do site no X, Telegram e WhatsApp (og.jpg)
 scripts/rejected_map.*, radar/behind.py    → os rejeitados no mapa com as carteiras em volta, e o livro delas (chave rejeitados_mapa)
+api/_scan_refused.cjs                     → os tokens mandados no scan e recusados, com o motivo e as carteiras, para o mapa dos rejeitados
 scripts/diag.py, diag.js                  → painel de diagnóstico do aparelho, só com ?diag no endereço (chave diagnostico)
 scripts/live_fast.*, api/live.js, _live.cjs → a leitura rápida das carteiras, direto da blockchain (chave leitura_rapida)
 scripts/scan_life.*, api/moves.js, _moves.cjs → a tela da fila do scan com as movimentações reais (chave fila_viva)

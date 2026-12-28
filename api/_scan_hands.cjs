@@ -84,6 +84,8 @@ function groups(d, times, paid = {}) {
   return {list: [...g].filter(([, v]) => v.size >= 2).map(([r, v]) => [v, [...how.get(r)].sort()]), first};
 }
 
+// the wallets of an item, for the map of the rejected tokens: not part of what is compared or told (non-enumerable)
+const mark = (x, W, by) => Object.defineProperty(x, 'ws', {value: {W: [...W], by}});
 function facts(d, W) {
   let now = 0n, most = 0n;
   for (const [, , , x, y, v] of d.T) {
@@ -133,22 +135,23 @@ function judge(chain, d, dev0 = [], paid = {}) {
     if (fed >= 3) f.fed = fed;
     g.forEach(a => inside.add(a));
     if ([...g].some(a => dev.has(a))) f.dev = 1;
+    mark(f, g, fed >= 3 ? [...byPayer(g, paid)].sort((a, b) => b[1].size - a[1].size)[0][0] : null);
     if (f.peak >= 2) items.push(f);
   }
   for (const w of P) {
     const first = start.has(w) ? start.get(w) - d.birth : Infinity;
     if (first > SNIPE_S * BPS[chain] || dev.has(w) || inside.has(w)) continue;
     const f = facts(d, new Set([w]));
-    if (f.peak >= 2) items.push({k: 'SNIPER', ...f});
+    if (f.peak >= 2) items.push(mark({k: 'SNIPER', ...f}, [w]));
   }
-  if (dev.size) items.push({k: 'DEV_GROUP', ...facts(d, dev)});
+  if (dev.size) items.push(mark({k: 'DEV_GROUP', ...facts(d, dev)}, dev));
   const {up, times} = rise(d);
   for (const [g, how] of [...list, [dev, null], ...[...up.keys()].filter(w => w !== '?' && !inside.has(w) && !dev.has(w)).map(w => [new Set([w]), null])]) {
     const share = Math.round([...g].reduce((a, w) => a + (up.get(w) || 0), 0) * 1000) / 10;
     if (share >= RISEN && times >= CLIMB) items.push({k: 'RISE', ...facts(d, g), ...(how ? {how} : {}), ...([...g].some(a => dev.has(a)) ? {dev: 1} : {}), rise: share, up: times});
   }
   const top = largest(d, LOOK).filter(a => a in paid), [f, ws] = [...byPayer(top, paid)].sort((a, b) => b[1].size - a[1].size)[0] || [];
-  if (f && ws.size >= 3) items.push({k: 'PAYER', ...facts(d, new Set(Object.keys(paid).filter(a => paid[a] === f && P.has(a)))), n: ws.size, of: top.length, how: ['payer']});
+  if (f && ws.size >= 3) { const all = new Set(Object.keys(paid).filter(a => paid[a] === f && P.has(a))); items.push(mark({k: 'PAYER', ...facts(d, all), n: ws.size, of: top.length, how: ['payer']}, all, f)); }
   return items.sort((a, b) => b.now - a.now);
 }
 
@@ -250,7 +253,18 @@ async function read(token, birth, head, dev, deadline, memo, pool) {
     const S = await L.logs(birth, head, [L.T.SWAP_V4, pool], {address: L.A.POOL_MANAGER, span: SPAN[chain], deadline: spare, workers: 3, most: MOST, slim: x => [parseInt(x.blockNumber, 16), parseInt(x.logIndex, 16), x.transactionHash, signed(x.data.slice(2, 66)), signed(x.data.slice(66, 130)), BigInt('0x' + x.data.slice(130, 194))]}).catch(() => []);
     d.S = S.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   }
-  return {...verdict(judge(chain, d, dev, memo.pay || {})), ...(left ? {nopay: left} : {})};
+  const items = judge(chain, d, dev, memo.pay || {}), v = verdict(items);
+  return {...v, ...(v.lv === 'refuse' ? {wl: behind(d, items, v)} : {}), ...(left ? {nopay: left} : {})};
 }
 
-module.exports = {read, world, judge, verdict, groups, payers, rise, tail, REFUSE, ALERT};
+// the wallets behind a refusal: [address, role (g group, d of the dev, p paid the others), % of the supply now], the ones with most of it first
+function behind(d, items, v) {
+  const M = new Map(), of = a => pct(d.bal.get(a) || 0n, d.supply);
+  for (const x of items) if (x.ws && x.k !== 'RISE' && v.codes.includes(CODES[x.k]) && v.it.some(y => y.k === x.k && y.now === x.now)) {
+    for (const a of x.ws.W) M.has(a) || M.set(a, [a, x.k === 'DEV_GROUP' ? 'd' : 'g', of(a)]);
+    x.ws.by && M.set(x.ws.by, [x.ws.by, 'p', of(x.ws.by)]);
+  }
+  return [...M.values()].sort((a, b) => (b[1] === 'p') - (a[1] === 'p') || b[2] - a[2]).slice(0, 40);
+}
+
+module.exports = {behind, read, world, judge, verdict, groups, payers, rise, tail, REFUSE, ALERT};

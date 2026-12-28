@@ -24,26 +24,28 @@ test('the wallets of a refused token reach the page clean', () => {
   assert.deepEqual(run({}), {}); assert.equal(run({wl: Array(90).fill([a, 'g', null, 0])}).wl.length, 24);
 });
 
-test('no bubble, wallet or name covers another, whatever the width and how many they are', () => {
+test('no bubble, wallet or name covers another, whatever the width and how many they are, and they never fall in rows', () => {
   const W0 = {}, NXLK = {tl: null}, NXRJ = {}, NXRJR = {p: 1, d: 1, g: 1, s: 1, f: 1};
-  const F = new Function('NXRJ', 'NXRJR', 'NXLK', 'W0', cut(src, 'const NXRJS = ', '\nconst nxRjCol') + '\nfunction nxRjWal(t) { return W0[t.id] || []; }' + ['nxRjSats', 'nxRjBox', 'nxRjLines', 'nxRjPut'].map(fn).join('\n') + '\nreturn {nxRjBox, nxRjLines, nxRjPut};')(NXRJ, NXRJR, NXLK, W0);
-  for (const [W, H0] of [[291, 0], [361, 0], [545, 520], [631, 600], [900, 700]]) for (const n of [1, 3, 8, 16, 26]) {
-    const slim = W < 520, f = slim ? 9.5 : 11.7, N = Array.from({length: n}, (_, i) => ({id: 't' + i, d: {id: 't' + i}}));
+  const F = new Function('NXRJ', 'NXRJR', 'NXLK', 'W0', cut(src, 'const NXRJS = ', '\nconst nxRjCol') + '\n' + cut(src, 'const nxRjHit = ', '\n') + cut(src, '\nconst nxRjArea = ', ';\n') + ';\nconst nxRjArc = t => t.arc; function nxRjWal(t) { return W0[t.id] || []; }' + ['nxRjSats', 'nxRjBox', 'nxRjPut'].map(fn).join('\n') + '\nreturn {nxRjBox, nxRjHit, nxRjArea, nxRjPut}')(NXRJ, NXRJR, NXLK, W0);
+  const cap = new Function('NXRJK', fn('nxRjCap') + ';return nxRjCap')({max: 26}); assert.equal(cap(361, 0), 26);
+  for (const [W, H0] of [[291, 0], [361, 0], [545, 520], [631, 600], [900, 700]]) for (const n0 of [1, 3, 8, 16, 26]) {
+    const n = Math.min(n0, cap(W, H0)), slim = W < 520, f = slim ? 10.5 : 13.2, N = Array.from({length: n}, (_, i) => ({id: 't' + i, d: {id: 't' + i, arc: i % 5 === 3 ? {pct: 30} : null, sr: i % 7 === 2 ? {} : null}}));
     N.forEach((e, i) => { W0[e.id] = Array.from({length: [1, 3, 0, 24, 2, 7][i % 6]}, (_, k) => ['0x' + (i * 977 + k * 131 + 4096).toString(16).padStart(40, 'c'), k === 0 && i % 4 === 3 ? 'p' : k === 1 ? 'd' : 'g', k % 5, k === 2 ? 1 : 0]); });
     NXLK.tl = slim ? [W, 54] : [290, 56];
-    const A = N.map((_, i) => ({i, r: (n <= 9 ? 36 : n <= 16 ? 30 : 25) * (slim ? .74 : .95), lh: 2.3 * f + 3, lw: (11 + i % 8) * .78 * f * .62 + 8, x: 0, y: 0}));
-    let H = H0; if (!H) { const B = A.map(a => ({...a, r: a.r * .973})); B.forEach((b, i) => F.nxRjBox(b, N[i].d)); H = Math.max(470, F.nxRjLines(B, W).h * 1.1 + 106); }
-    F.nxRjPut(A, W, H, N);
+    const A = N.map((_, i) => ({i, r: (n <= 9 ? 36 : n <= 16 ? 30 : 25) * (slim ? .74 : .95) * (.8 + i % 4 * .15), lh: 2.4 * f + 3, lw: (11 + i % 8) * .92 * f * .47 + 8, x: 0, y: 0}));
+    let H = H0; if (!H) { const B = A.map(a => ({...a, r: a.r * .973})); B.forEach((b, i) => F.nxRjBox(b, N[i].d)); H = Math.max(470, F.nxRjArea(B) / W * 1.32 + 106); }
+    F.nxRjPut(A, W, H, N); assert.equal(NXRJ.fit[1], n, `${W}/${n}: only ${NXRJ.fit[1]} found a place`);
     for (let i = 0; i < n; i++) {
-      const a = A[i]; assert.ok(a.x - a.hw > -4 && a.x + a.hw < W + 4 && a.y - a.up > -4 && a.y + a.dn < H + 6, `${W}/${n}: out of the frame`);
-      for (let j = i + 1; j < n; j++) { const b = A[j]; assert.ok(a.hw + b.hw - Math.abs(a.x - b.x) <= 1.5 || Math.min(a.y + a.dn, b.y + b.dn) - Math.max(a.y - a.up, b.y - b.up) <= 1.5, `${W}/${n}: ${i} and ${j} touch`); }
+      const a = A[i]; assert.ok(a.x - a.hw > -1 && a.x + a.hw < W + 1 && a.y - a.up > -1 && a.y + a.dn < H + 1, `${W}/${n}: out of the frame`);
+      for (let j = i + 1; j < n; j++) assert.ok(!F.nxRjHit(a, a.x, a.y, A[j]), `${W}/${n}: ${i} and ${j} touch`);
     }
+    if (n >= 16 && !slim) { const y = A.map(a => a.y).sort((p, q) => p - q), same = y.filter((v, i) => i && v - y[i - 1] < 1.5).length; assert.ok(same < n / 3, `${W}/${n}: ${same} on the same line`); }
   }
 });
 
 test('the switch, the reasons and the wallets are in the page, and the key takes all of it out', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  for (const s of ['function nxRjDraw(', 'id="nxrj-css"', 'nxRjDraw(c, k, ox, oy, T, dimN);', 'if (nxRjOn()) return nxRjList();']) assert.equal(html.split(s).length, 2, s);
+  for (const s of ['function nxRjDraw(', 'id="nxrj-css"', 'if (nxRjDraw(c, k, ox, oy, T, dimN)) busy = 1;', 'if (nxRjOn()) return nxRjList();']) assert.equal(html.split(s).length, 2, s);
   assert.match(S('features.py'), /'rejeitados_mapa': \('tokens_rejeitados', 'mapa_canvas', 'logos_tokens'\)/);
 });
 

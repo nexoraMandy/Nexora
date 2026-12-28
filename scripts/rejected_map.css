@@ -9,7 +9,7 @@ html.nxrj-c #tip { visibility: hidden; }
 #nxrjs button[aria-pressed="true"] { color: #fff; background: rgba(79, 109, 255, .34); }
 #nxrjs .rj:is(:hover, :focus-visible) { background: rgba(214, 54, 76, .26); }
 #nxrjs .rj[aria-pressed="true"] { background: rgba(214, 54, 76, .5); }
-.fig.nxrj-on { background-image: radial-gradient(60% 60% at 50% 46%, rgba(150, 24, 44, .2), transparent 72%); }
+.fig.nxrj-on { background-image: radial-gradient(46% 52% at 50% 44%, rgba(168, 22, 52, .24), transparent 74%), radial-gradient(38% 42% at 14% 88%, rgba(92, 40, 150, .2), transparent 72%), radial-gradient(36% 40% at 88% 14%, rgba(150, 60, 40, .15), transparent 72%); }
 .fig.nxrj-w, .fig.nxrj-w * { cursor: pointer !important; }
 #nxrjc { position: absolute; z-index: 9; width: min(290px, calc(100% - 16px)); padding: 14px 16px; border: 1px solid rgba(255, 120, 134, .5); border-radius: 11px; background: rgba(16, 6, 18, .96); font: 400 16px/1.35 var(--f1); letter-spacing: .02em; color: #eef1ff; }
 #nxrjc[hidden] { display: none; } #nxrjc b { display: block; padding-right: 26px; font-weight: 500; letter-spacing: .08em; font-size: 15px; }
@@ -22,16 +22,18 @@ html.nxrj-c #tip { visibility: hidden; }
 .nxrj-l button.calm { border-left-color: #a8757c; }
 .nxrj-l button:is(:hover, :focus-visible) { background: rgba(214, 54, 76, .13); outline: none; }
 .nxrj-l b { font: 500 18px/1.1 var(--f1); letter-spacing: .04em; color: #ffd2d6; } .nxrj-l .calm b { color: #efd9dc; }
-.nxrj-l small { font-size: 12px; color: #9fb0e0; white-space: nowrap; }
+.nxrj-l b i { display: inline-block; white-space: nowrap; margin-left: 8px; padding: 3px 6px 2px; border: 1px solid rgba(185, 200, 255, .55); border-radius: 4px; font: 500 11px/1 var(--f1); font-style: normal; letter-spacing: .08em; vertical-align: 2px; color: #c5d2ff; } .nxrj-l small { font-size: 12px; color: #9fb0e0; white-space: nowrap; }
 .nxrj-l span { grid-column: 1 / -1; font: 400 15px/1.35 var(--f1); letter-spacing: .02em; color: #d5dcf5; }
 #nxth .rjh { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 12px; font: 400 16px/1.2 var(--f1); letter-spacing: .03em; color: #e9c3c8; }
 #nxth .rjh b { padding: 5px 10px 4px; border-radius: 6px; background: #b3263b; color: #fff; font-weight: 600; letter-spacing: .1em; } #nxth .rjh.calm b { background: #7b5a60; }
 #nxth .rjh > button { margin-left: auto; position: relative; } :is(#nxth .rjh, #nxrjc div) .nxdv-rbtn svg { position: static; flex: none; }
 #nxth .rjh:has(+ .n1) { max-width: 520px; margin-inline: auto; }
+#nxth .rja { display: block; width: 100%; height: clamp(176px, 51cqh, 360px); margin: -4px 0 10px; } #nxth .vw:has(.rja) .list { max-width: 100%; }
 #nxth .list.rjc .cd.rf { border-color: rgba(201, 143, 150, .5); background: linear-gradient(180deg, #3a2a35, #171022); }
 @media (max-width: 860px) {
   html .gwrap .fig.nxrj-t:has(#g) { height: calc(var(--nxaph) + var(--nxrjh)); }
   #nxrjs { right: 12px; } #nxrjs button { flex: 1 1 auto; height: 42px; padding: 0 8px; }
   .nxrj-l { max-height: none; -webkit-mask: none; mask: none; padding-bottom: 0; } .nxrj-l button { padding: 12px 4px 12px 12px; } .nxrj-l b { font-size: 20px; } .nxrj-l span { font-size: 16.5px; } .nxrj-l small { font-size: 13px; }
+  #nxth .rja { height: 292px; margin: -6px 0 6px; }
   #nxth .rjh > button { margin-left: 0; min-height: 44px; }
 }
