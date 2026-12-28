@@ -261,6 +261,33 @@
     "Vaults that hold tokenized stocks and short the same ones, to collect the funding.",
     "Cofres que guardam ações tokenizadas e ficam vendidos nas mesmas, para receber o funding."
    ]
+  },
+  "0x50335be6872b49dbeb9440f6b360a80d88c1957d": {
+   "sym": "$MNTA",
+   "site": "https://www.manta.exchange/",
+   "at": "2026-12-28",
+   "line": [
+    "A place to trade and launch tokens on Ink, with orders that fill while you sleep.",
+    "Um lugar para negociar e lançar tokens na Ink, com ordens que se cumprem enquanto você dorme."
+   ]
+  },
+  "0x5541b3dc5fadee471c9726b967b2e2e0bf8f9888": {
+   "sym": "$SUMI",
+   "site": "https://launchsumi.com/",
+   "at": "2026-12-28",
+   "line": [
+    "A site to launch and trade coins on Ink, with duels and races between them.",
+    "Um site para lançar e negociar moedas na Ink, com duelos e corridas entre elas."
+   ]
+  },
+  "0x62c99fac20b33b5423fdf9226179e973a8353e36": {
+   "sym": "$BERT",
+   "site": "https://www.bertonink.com",
+   "at": "2026-12-28",
+   "line": [
+    "A meme about a real rubber chicken, bought when Ink was being launched.",
+    "Um meme sobre um frango de borracha de verdade, comprado quando a Ink estava nascendo."
+   ]
   }
  }
 }

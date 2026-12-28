@@ -225,6 +225,11 @@
     "pool": "0x6cbb18c621cf4c0c1023eb4124fc2180adcf0824eeaf3ad827942e320c22a5bd"
   },
   {
+    "chain": "ink",
+    "address": "0x5541b3dc5fadee471c9726b967b2e2e0bf8f9888",
+    "pool": "0xaace10b76480a9c9c2d8bd29a99bac848441d408106c47a2e9f0bef3a7593ddf"
+  },
+  {
     "chain": "base",
     "address": "0x76f7674aa43801a9403b55e7c314b247a32ecba3",
     "pool": "0xbd9403be1ad6a690725186ef89ee304e7a4a50160be32896510a47fcd1840de1"
@@ -236,8 +241,8 @@
   },
   {
     "chain": "ink",
-    "address": "0xd52263cb939df449fe30dd5b9f1ee0680b88a068",
-    "pool": "0xfc9619e08b1cb2c46349019c8a71e899e7f1a7f1c9bdaa7898c3570effe38e8d"
+    "address": "0x62c99fac20b33b5423fdf9226179e973a8353e36",
+    "pool": "0xbe5f0cdf57fc2f9186a3187e59dedb1b7a02476b"
   },
   {
     "chain": "ink",
@@ -245,9 +250,19 @@
     "pool": "0x21a3b9c3de1096618f1f5d375de295743a459e5779ff4419b0f4ab621f06d828"
   },
   {
+    "chain": "ink",
+    "address": "0xd52263cb939df449fe30dd5b9f1ee0680b88a068",
+    "pool": "0xfc9619e08b1cb2c46349019c8a71e899e7f1a7f1c9bdaa7898c3570effe38e8d"
+  },
+  {
     "chain": "base",
     "address": "0xbc1dc156865167912cf9ea322e7e093928456ae5",
     "pool": "0x787d6253a4ca35d56198593e1e6ad556e9041335"
+  },
+  {
+    "chain": "ink",
+    "address": "0x50335be6872b49dbeb9440f6b360a80d88c1957d",
+    "pool": "0x11b5d399f0dcfaca00ab551bdb2e306ad6f9883422ec00805be4e9369f2b2707"
   },
   {
     "chain": "ink",
@@ -288,11 +303,6 @@
     "chain": "ink",
     "address": "0x09ce0bf5d3eaa8acffb3727c71af4286bd3e2768",
     "pool": "0x48f0e506a73873872b1568df24e563012dbbcf30eaa7ea6bdae268e50bb0ce07"
-  },
-  {
-    "chain": "ink",
-    "address": "0xf5a34b640d5ec57b96bf947fd638899a1256e798",
-    "pool": "0x1820dc621f5cf24ce6debf72aefdc842f2bc309d7d11f4aadec849461fddb77c"
   },
   {
     "chain": "ink",
