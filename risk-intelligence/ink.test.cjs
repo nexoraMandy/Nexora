@@ -77,3 +77,18 @@ test('activity: the networks of each wallet and the sale test reach the page, cl
   assert.deepEqual(top.list[0].g.ts, [6, 6]);
   assert.equal(top.list[1].g.ts, undefined);
 });
+
+test('who trades it: read on the chain, buys and sales by the side of the token, who signed counted; unread is null, never "nobody"', async () => {
+  const L = require('../api/_scan_lib.cjs'), TR = require('../api/_scan_trades.cjs'), POOL = require('../api/_scan_pool.cjs');
+  const pool = '0x' + 'a1'.repeat(20), tok = A(7), now = Math.floor(Date.now() / 1000), w = n => BigInt.asUintN(256, BigInt(n)).toString(16).padStart(64, '0');
+  // the token is the second coin of a V3 pool: into the pool (+) = a sale, out of it (-) = a buy
+  const row = (h, b, a0, a1) => ({ transactionHash: h, blockNumber: '0x' + b.toString(16), logIndex: '0x1', topics: [L.T.SWAP_V3], data: '0x' + w(a0) + w(a1) });
+  const keep = { call: L.call, logs: L.logs, batch: L.batch, blockTimes: L.blockTimes }; let miss = 0;
+  Object.assign(L, { call: async () => L.pad(A(3)), logs: async (lo, hi) => [row('0xaa', 1000, -5n, 10n ** 18n), row('0xbb', 990, 5n, -2n * 10n ** 18n)].filter(r => parseInt(r.blockNumber, 16) >= lo && parseInt(r.blockNumber, 16) <= hi),
+    batch: async c => c.map((x, i) => (miss ? null : { from: A(20 + i) })), blockTimes: async bs => Object.fromEntries(bs.map(b => [b, now - 60])) });
+  try {
+    const r = await TR.read({ pool, token: tok, quote: A(3), priceUsd: 3, decimals: 18, createdAt: now - 9e5, head: 1000 });
+    assert.deepEqual(r.rows.map(x => [x.kind, x.usd, x.from]), [['sell', 3, A(20)], ['buy', 6, A(21)]]);
+    miss = 1; assert.equal(await TR.read({ pool, token: tok, quote: A(3), priceUsd: 3, createdAt: now - 9e5, head: 1000 }), null);
+  } finally { Object.assign(L, keep); }
+});

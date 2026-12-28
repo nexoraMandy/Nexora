@@ -218,9 +218,19 @@ async function trades(job) {
   const pool = job.s.market && job.s.market.pool;
   if (!pool) { job.s.trades = null; return; }
   job.s.trTry = (job.s.trTry || 0) + 1;
+  // Ink: read on the chain. GeckoTerminal answers with an empty list for the pools quoted in $HKT or in stocks, and good tokens were refused as "nobody trades it".
+  if (L.CHAIN === 'ink') {
+    const m = job.s.market;
+    job.s.trades = await require('./_scan_trades.cjs').read({pool, token: job.address, quote: m.quote, priceUsd: m.priceUsd, decimals: job.s.decimals ?? 18, createdAt: m.createdAt}).catch(e => { if (e.soft) throw e; return null; });
+    job.s.trAt = Date.now();
+    return;
+  }
   const d = await L.fetchJson(`https://api.geckoterminal.com/api/v2/networks/${L.CHAIN}/pools/${pool}/trades`, { timeout: 10000, tries: 1 }).catch(() => null);
   job.s.trAt = Date.now();
   if (!d) { job.s.trades = null; return; }
+  // an empty list for a pool that DEX Screener sees trading was not read: it is asked again, never told as "nobody trades it"
+  const h1 = ((job.s.market.txns || {}).h24) || {};
+  if (!(d.data || []).length && (h1.buys || 0) + (h1.sells || 0) > 0) { job.s.trades = null; return; }
   const nowS = Date.now() / 1000, rows = [];
   for (const t of d.data || []) {
     const a = t.attributes || {}, at = Date.parse(a.block_timestamp) / 1000;
