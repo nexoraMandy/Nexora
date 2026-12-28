@@ -6,7 +6,12 @@ D = os.path.dirname(os.path.abspath(__file__)); M = os.environ['NXV_MODELS']; EN
 EAR, PTS = {}, 'ÀÁÂÃÇÉÊÍÓÔÕÚÜ'
 
 
-def wav(h, sr=16000): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f"{D}/../../assets/vo/{'pt/' + h[3:] + '.js3' if h.startswith('pt_') else 'en/' + h + '.bt1'}.mp3", '-ac', '1', '-ar', str(sr), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32)
+def file(h):
+    """a line of the site by its hash, or one recorded for a film (NXV_VO = the folder where it is, NAME.mp3)"""
+    f = f"{os.environ.get('NXV_VO', '')}/{h}.mp3"; return f if os.environ.get('NXV_VO') and os.path.exists(f) else f"{D}/../../assets/vo/{'pt/' + h[3:] + '.js3' if h.startswith('pt_') else 'en/' + h + '.bt1'}.mp3"
+
+
+def wav(h, sr=16000): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', file(h), '-ac', '1', '-ar', str(sr), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32)
 
 
 def lips_pt(A):
