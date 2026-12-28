@@ -175,7 +175,7 @@ Antes e depois: `ref/etapa-5.jpg`. Em movimento: `ref/etapa-5-movimento.mp4` (as
 
 | O quê | Agora | Arquivo |
 |---|---|---|
-| Os fios | Um arquivo só para o cabelo. Mais ou menos 25 mil fios em mechas redondas, cada uma com comprimento e caimento próprios, em duas camadas: a de cima cobre as emendas da de baixo | `hair()` no `hair.js` |
+| Os fios | Um arquivo só para o cabelo. Perto de 28 mil fios em mechas redondas, cada uma com comprimento e caimento próprios, em duas camadas: a de cima cobre as emendas da de baixo | `hair()` no `hair.js` |
 | O corte | O chanel da oficial: abre devagar até o maxilar e vira para dentro. Largura em cada altura em `KY`; a borda junto ao rosto, da têmpora à ponta que aponta para o queixo, em `EY` | `hair.js` |
 | A borda do rosto | Fios soltos que acompanham a borda, e uns cinco de cada lado que fogem. Nunca mais uma linha | `hair.js` |
 | A franja | As mechas da foto oficial, com as mesmas frestas (`FR`), cortadas retas, em tufos | `hair.js` |
