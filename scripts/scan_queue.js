@@ -1,4 +1,4 @@
-/* NEXORA · FILA DO SCAN (Fase AG). Real analysis of a pasted token or wallet (Robinhood Chain), in order; since 22/12/2026
+/* NEXORA · FILA DO SCAN (Fase AG). Real analysis of a pasted token or wallet (Robinhood Chain; Base since 28/12/2026), in order; since 22/12/2026
    up to 5 at a time, one on each side TV, and each job has a live screen with its phases (openQ(id)).
    The terminal of Mandy and the box on the home page call nxScanLookup(query, show, fallback): the address goes to
    /api/scan, Mandy says it is being analysed and where it is in the queue, and "VER NA FILA ›" opens this overlay.
@@ -58,8 +58,8 @@
       .then(function (r) { return r.json().catch(function () { return { error: "unavailable" }; }); })
       .catch(function () { return { error: "network" }; });
   }
-  function submit(address, kind) {
-    return api("", { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify({ address: address, kind: kind, holder: self.nxPrHolder ? nxPrHolder() : null }) });
+  function submit(address, kind, chain) {
+    return api("", { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify({ address: address, kind: kind, chain: chain || null, holder: self.nxPrHolder ? nxPrHolder() : null }) });
   }
 
   // ------------------------------------------------------------- labels
@@ -101,7 +101,7 @@
     return s;
   }
   var REASON = {
-    NO_PAIR: ["sem par de negociação na Robinhood", "no trading pair on Robinhood"],
+    NO_PAIR: ["sem par de negociação", "no trading pair"],
     NO_PRICE: ["sem preço", "no price"], NO_VALUATION: ["sem valor de mercado", "no market value"],
     LIQUIDITY_BELOW_MIN: ["liquidez abaixo do mínimo", "liquidity below the minimum"],
     LIQUIDITY_TO_VALUATION_LOW: ["liquidez pequena para o valor do token", "liquidity too small for the token's value"],
@@ -114,6 +114,7 @@
     DRAWDOWN_UNREAD: ["o histórico de preço não carregou", "the price history did not load"],
     HONEYPOT_HOLD_OPEN: ["suspeita de honeypot em revisão", "honeypot suspicion under review"],
     GOPLUS_NO_DATA: ["a verificação do contrato não respondeu", "the contract check did not answer"],
+    ISSUER_POWERS: ["quem emitiu pode pausar, bloquear ou criar mais tokens", "the issuer can pause, block or make more tokens"],
     HONEYPOT: ["honeypot", "honeypot"], CANNOT_BUY: ["não dá para comprar", "cannot buy"], CANNOT_SELL_ALL: ["não dá para vender tudo", "cannot sell everything"],
     OWNER_CAN_CHANGE_BALANCE: ["dono pode mudar saldos", "owner can change balances"], HIDDEN_OWNER: ["dono escondido", "hidden owner"],
     CAN_TAKE_BACK_OWNERSHIP: ["dono pode retomar o contrato", "owner can take the contract back"], SELF_DESTRUCT: ["contrato pode se destruir", "contract can self-destruct"],
@@ -126,6 +127,7 @@
     TRADES_UNAVAILABLE: ["a lista de negociações não carregou", "the trade list did not load"], NO_TRADES_LAST_60_MIN: ["nenhuma negociação em 24 horas", "no trades in 24 hours"],
     FEW_INDEPENDENT_SELLERS: ["poucos vendedores de verdade", "few real sellers"], FEW_TRADERS: ["poucas carteiras negociando", "few wallets trading"],
     DEV_SOLD: ["o dev vendeu", "the dev sold"], DEV_UNKNOWN: ["não deu para achar o dev", "the dev could not be found"],
+    DEV_TOO_OLD: ["o lançamento é antigo demais para ler o dev (a rede Base guarda ~28 dias)", "the launch is too old to read the dev (Base keeps ~28 days)"],
     DEV_SHARED_DEPLOYER: ["lançado por robô de lançamento (dev desconhecido)", "launched by a launch bot (dev unknown)"],
     DEV_CLUSTER_TOO_WIDE: ["grupo do dev grande demais para checar", "dev group too large to check"],
     DEV_CONTROLS_LIQUIDITY: ["o dev controla a liquidez (pode puxar)", "the dev controls the liquidity (can pull it)"],
@@ -146,7 +148,9 @@
     NET_LOSS_LOW_WIN_RATE: ["prejuízo com acerto baixo", "net loss with a low hit rate"], HEAVY_LOSSES: ["perdas pesadas", "heavy losses"],
   };
   // the source did not answer: not a fault of the token (same list as UNREAD in api/_scan_token.cjs)
-  var UNREAD = { TRADES_UNAVAILABLE: 1, DRAWDOWN_UNREAD: 1, GOPLUS_NO_DATA: 1, DEV_CHECK_FAILED: 1, DEEP_INCOMPLETE: 1, SCAN_TIMEOUT: 1, POOL_UNREAD: 1 };
+  var UNREAD = { TRADES_UNAVAILABLE: 1, DRAWDOWN_UNREAD: 1, GOPLUS_NO_DATA: 1, DEV_CHECK_FAILED: 1, DEEP_INCOMPLETE: 1, SCAN_TIMEOUT: 1, POOL_UNREAD: 1, DEV_TOO_OLD: 1 };
+  // B20, the native token of Base: read on chain who can act on it (api/_scan_b20.cjs)
+  function NOBODY() { return T("ninguém pode pausar, bloquear ou criar mais tokens", "nobody can pause, block or make more tokens"); }
   function reason(code) { var r = REASON[code]; return r ? T(r[0], r[1]) : T("outra checagem", "another check"); }
 
   // ------------------------------------------------------------- the phases of an analysis (5 TVs and the live screen)
@@ -170,6 +174,7 @@
     "failed earlier checks": ["não checadas: o token já falhou antes", "not checked: the token failed earlier"],
     "no pair": ["não checadas: sem par de negociação", "not checked: no trading pair"], "no market data": ["não checadas: sem dados de mercado", "not checked: no market data"],
     "dev unknown": ["não checadas: o dev não foi achado", "not checked: the dev was not found"],
+    "too old": ["não checadas: o token foi lançado antes do que a rede Base guarda (~28 dias)", "not checked: the token was launched before what Base keeps (~28 days)"],
     "shared deployer": ["não checadas: lançado por robô de lançamento", "not checked: launched by a launch bot"],
     "dev check failed": ["não checadas: a checagem do dev falhou", "not checked: the dev check failed"],
     "analysis timed out": ["não checadas: a análise passou do tempo", "not checked: the analysis ran out of time"],
@@ -179,6 +184,7 @@
     passed: ["o mapa não foi montado nesta análise: mande o token de novo", "the map was not built in this analysis: send the token again"],
     automatic: ["análise automática: cole o CA para montar o mapa", "automatic analysis: paste the CA to build the map"],
     "dev unknown": ["sem mapa: o dev não foi achado", "no map: the dev was not found"],
+    "too old": ["sem mapa: o token foi lançado antes do que a rede Base guarda (~28 dias)", "no map: the token was launched before what Base keeps (~28 days)"],
     "shared deployer": ["sem mapa: lançado por robô de lançamento, não dá para saber quem é o dev", "no map: launched by a launch bot, the dev cannot be known"],
     "dev check failed": ["sem mapa: a checagem do dev falhou", "no map: the dev check failed"],
     "analysis timed out": ["sem mapa: a análise passou do tempo", "no map: the analysis ran out of time"],
@@ -228,7 +234,7 @@
     if (k === "contract") {
       if (f.c === null) return T("sem registro de segurança", "no security record");
       if (!f.c) return run ? T("honeypot, taxas e poderes do dono", "honeypot, taxes and owner powers") : "";
-      return (f.c.h ? num(f.c.h) + " holders · " : "") + T("taxa ", "tax ") + tax(f.c.tax && f.c.tax[0]) + " / " + tax(f.c.tax && f.c.tax[1]);
+      return (f.c.h ? num(f.c.h) + " holders · " : "") + T("taxa ", "tax ") + tax(f.c.tax && f.c.tax[0]) + " / " + tax(f.c.tax && f.c.tax[1]) + (f.c.b20 === 1 ? " · " + NOBODY() : "");
     }
     if (k === "trades") {
       if (ph.st === "skip") return T("não precisou: o token já falhou antes", "not needed: the token already failed");
@@ -402,7 +408,15 @@
     if (j.kind === "token") return j.symbol ? "$" + esc(String(j.symbol).replace(/^\$/, "")) : short(j.address);
     return isMine(j.id) ? short(j.address) : short(j.address);
   }
-  function kindTag(k) { return '<span class="nxsc-k ' + k + '">' + (k === "token" ? "TOKEN" : T("CARTEIRA", "WALLET")) + "</span>"; }
+  function kindTag(j) { return '<span class="nxsc-k ' + j.kind + '">' + (j.kind === "token" ? "TOKEN" : T("CARTEIRA", "WALLET")) + "</span>" + (j.chain === "base" ? '<span class="nxsc-k base">BASE</span>' : ""); }
+  function dexUrl(j) { return "https://dexscreener.com/" + (j.chain || "robinhood") + "/" + j.address; }
+  function scanUrl(j) { return (j.chain === "base" ? "https://basescan.org/address/" : "https://robinhoodchain.blockscout.com/address/") + j.address; }
+  function scanName(j) { return j.chain === "base" ? "BASESCAN ↗" : "BLOCKSCOUT ↗"; }
+  function when(job) {
+    if (job.status === "running" || !job.position) return T("analisando agora · resultado em ", "analysing now · result in ") + mins(job.etaSec) + ".";
+    return T("posição " + job.position + " · começa em " + mins(job.startsInSec) + " · resultado em " + mins(job.etaSec) + ".",
+      "position " + job.position + " · starts in " + mins(job.startsInSec) + " · result in " + mins(job.etaSec) + ".");
+  }
 
   // ------------------------------------------------------------- Mandy's replies
   function message(job, asked, reused) {
@@ -445,33 +459,38 @@
     if (!job) return [];
     var A = [{ html: '<button type="button" class="mt-act-b go" data-scanq="' + esc(job.id) + '">' + T("VER NA FILA ›", "SEE THE QUEUE ›") + "</button>" }];
     if (self.nxqtCard) A.unshift({ html: nxqtCard(job) });      // the live card of this analysis, inside the terminal
-    if (job.kind === "token") A.push({ href: "https://dexscreener.com/robinhood/" + job.address, l: "DEXSCREENER ↗" });
+    if (n.known) return A;                                       // the buttons of the profile come next (nxActs)
+    if (job.kind === "token") A.push({ href: dexUrl(job), l: "DEXSCREENER ↗" });
     else A.push({ href: "https://debank.com/profile/" + job.address, l: "DEBANK ↗" });
-    A.push({ href: "https://robinhoodchain.blockscout.com/address/" + job.address, l: "BLOCKSCOUT ↗" });
+    A.push({ href: scanUrl(job), l: scanName(job) });
     return A;
   };
 
   // query: from nxMandyAssetQuery; show(text, ctx) writes Mandy's answer; fallback() runs the old lookup.
-  window.nxScanLookup = function (query, show, fallback) {
+  // profile(text, job): the address is already on the site. Its page is shown as always, and the new analysis goes under it (owner,
+  // 28/12/2026: "sempre que um endereco for colado ela vai escanear sim, mesmo que ja tenha recusado ela recusa de novo").
+  window.nxScanLookup = function (query, show, fallback, profile) {
     if (NXSC.skip || !query || !ADDR.test(query.reference || "")) return false;
-    if (query.chain && query.chain !== "unknown" && query.chain !== "robinhood") return false;
+    if (query.chain && query.chain !== "unknown" && query.chain !== "robinhood" && query.chain !== "base") return false;
+    if (query.known && (!profile || (self.nxPrOk && !nxPrOk()))) return false;
     if (NXSC.enabled === false) return false;
     var asked = query.kind === "token" || query.kind === "wallet" ? query.kind : null;
-    var again = function () { window.nxScanLookup(query, show, fallback); };
+    var again = function () { window.nxScanLookup(query, show, fallback, profile); };
     var premium = function () {
       show(T("Colocar na fila do scan é premium: precisa de 250 mil $NEXORA na carteira conectada.",
         "Putting it in the scan queue is premium: you need 250,000 $NEXORA in the connected wallet."), { k: "scan", job: null });
     };
     // PREMIUM (21/12/2026): putting a token or a wallet in the queue needs the $NEXORA balance (scripts/premium.js)
     if (self.nxPrGate && nxPrGate("queue", null, again)) { premium(); return true; }
-    submit(query.reference.toLowerCase(), asked).then(function (r) {
+    submit(query.reference.toLowerCase(), asked, query.chain === "unknown" ? null : query.chain).then(function (r) {
+      if (query.known && !(r && r.ok && r.job)) return fallback();
       if (r && r.error === "premium_required") { premium(); return self.nxPrDenied && nxPrDenied("queue", again); }
       if (!r || r.enabled === false) { NXSC.enabled = false; return fallback(); }
       if (r.error === "network" || r.error === "unavailable" || r.error === "no_activity" || r.error === "bad_address") return fallback();
       NXSC.enabled = true;
       if (r.error === "not_a_token") {
-        return show(T("Esse endereço é um contrato da Robinhood Chain, mas não é um token nem uma carteira. Não há o que analisar nele.",
-          "That address is a Robinhood Chain contract, but it is neither a token nor a wallet. There is nothing to analyse there."),
+        return show(T("Esse endereço é um contrato da rede " + (r.chain === "base" ? "Base" : "Robinhood") + ", mas não é um token nem uma carteira. Não há o que analisar nele.",
+          "That address is a contract on " + (r.chain === "base" ? "Base" : "Robinhood Chain") + ", but it is neither a token nor a wallet. There is nothing to analyse there."),
           { k: "lookup", results: [] });
       }
       if (r.error === "rate_limited") {
@@ -485,6 +504,11 @@
       remember(r.job);
       NXSC.st[r.job.id] = { job: r.job, at: Date.now() };
       watch();
+      if (query.known) {
+        profile((r.reused ? T("Já está na fila do scan: ", "It is already in the scan queue: ") : T("Escaneando de novo agora: ", "Scanning it again now: ")) + when(r.job), r.job);
+        if (window.NXTV && NXTV.fresh) NXTV.fresh(r.job.id);
+        return;
+      }
       var msg = message(r.job, asked, r.reused);
       if (typeof msg === "string") msg = { text: msg, say: "" };
       show(msg.text, { k: "scan", job: r.job, sayAs: msg.say });
@@ -578,7 +602,7 @@
       e.preventDefault();
       var inp = o.querySelector(".nxsc-in input"), v = (inp.value || "").trim();
       var msg = o.querySelector(".nxsc-msg");
-      if (!ADDR.test(v)) { msg.textContent = T("Cole um endereço 0x… de 42 caracteres (token ou carteira da Robinhood Chain).", "Paste a 42-character 0x… address (a Robinhood Chain token or wallet)."); return; }
+      if (!ADDR.test(v)) { msg.textContent = T("Cole um endereço 0x… de 42 caracteres (token ou carteira, Robinhood ou Base).", "Paste a 42-character 0x… address (token or wallet, Robinhood or Base)."); return; }
       var resend = function () { var f = o.querySelector(".nxsc-in"); if (f) { o.querySelector(".nxsc-in input").value = v; f.requestSubmit ? f.requestSubmit() : f.dispatchEvent(new Event("submit", { cancelable: true })); } };
       var premiumMsg = T("Colocar na fila é premium: conecte uma carteira com 250 mil $NEXORA.", "Putting it in the queue is premium: connect a wallet with 250,000 $NEXORA.");
       if (self.nxPrGate && nxPrGate("queue", null, resend)) { msg.textContent = premiumMsg; return; }
@@ -592,7 +616,7 @@
           refresh();
         } else if (r && r.enabled === false) msg.textContent = T("A fila do scan ainda não está ligada neste site.", "The scan queue is not switched on for this site yet.");
         else if (r && r.error === "not_a_token") msg.textContent = T("É um contrato, mas não é um token nem uma carteira.", "It is a contract, but neither a token nor a wallet.");
-        else if (r && r.error === "no_activity") msg.textContent = T("Esse endereço não tem nenhuma atividade na Robinhood Chain.", "That address has no activity on Robinhood Chain.");
+        else if (r && r.error === "no_activity") msg.textContent = T("Esse endereço não tem nenhuma atividade na Robinhood nem na Base.", "That address has no activity on Robinhood or Base.");
         else if (r && r.error === "rate_limited") msg.textContent = T("Você já mandou várias análises nesta hora. Espere um pouco.", "You sent several analyses this hour. Wait a little.");
         else if (r && r.error === "queue_full") msg.textContent = T("A fila está cheia agora. Tente de novo em alguns minutos.", "The queue is full right now. Try again in a few minutes.");
         else msg.textContent = T("A fila não respondeu agora. Tente de novo em instantes.", "The queue did not answer. Try again in a moment.");
@@ -603,6 +627,15 @@
 
   // id: a job to show, on its own screen: the live investigation while it waits or runs (22/12/2026: "ao clicar na tv mostra
   // o token sendo investigado em tempo real"), the result when it is done.
+  // The link /t/0x… or /w/0x… of an address that is not on the list: its newest analysis (scripts/share_link.js).
+  NXSC.openOf = function (address) {
+    return api("?of=" + address).then(function (r) {
+      if (!r || !r.ok || !r.job) return false;
+      NXSC.full[r.job.id] = r.job;
+      openQ(r.job.id);
+      return true;
+    });
+  };
   function openQ(id) {
     var o = el();
     if (!NXSC.open) NXSC.opener = document.activeElement;
@@ -748,7 +781,7 @@
   function item(j, extra) {
     var me = isMine(j.id) ? '<span class="nxsc-me">' + T("SUA", "YOURS") + "</span>" : "";
     return '<li class="nxsc-it' + (isMine(j.id) ? " me" : "") + (j.id === NXSC.focus ? " hl" : "") + '"><button type="button" data-a="open" data-id="' + esc(j.id) + '">' +
-      kindTag(j.kind) + "<b>" + label(j) + "</b>" + me + '<span class="nxsc-sp"></span>' + (extra || "") + "</button></li>";
+      kindTag(j) + "<b>" + label(j) + "</b>" + me + '<span class="nxsc-sp"></span>' + (extra || "") + "</button></li>";
   }
 
   // the big screen of the live investigation: what is being read, drawn (scripts/tv_live.js, key tvs_vivas)
@@ -784,7 +817,7 @@
     }
     stage(null);
     var form = '<form class="nxsc-in"><input type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="42" aria-label="' +
-      T("Endereço do token ou da carteira", "Token or wallet address") + '" placeholder="' + T("Cole o contrato do token ou a carteira (Robinhood)", "Paste a token contract or a wallet (Robinhood)") +
+      T("Endereço do token ou da carteira", "Token or wallet address") + '" placeholder="' + T("Cole o contrato do token ou a carteira (Robinhood ou Base)", "Paste a token contract or a wallet (Robinhood or Base)") +
       '"><button type="submit">' + T("ANALISAR", "ANALYSE") + '</button></form><p class="nxsc-msg" aria-live="polite"></p>';
     var body = "";
     if (NXSC.enabled === false) {
@@ -796,7 +829,7 @@
       body += '<section class="nxsc-now"><h4>' + T("ANALISANDO AGORA", "ANALYSING NOW") + (runs.length ? " · " + runs.length + " / " + n : "") + "</h4>";
       runs.forEach(function (r) {
         var now = phaseNow(r), er = early(r);
-        body += '<button type="button" class="nxsc-cur' + (isMine(r.id) ? " me" : "") + (r.id === NXSC.focus ? " hl" : "") + '" data-a="open" data-id="' + esc(r.id) + '"><div class="nxsc-row">' + kindTag(r.kind) + "<b>" + label(r) + "</b>" +
+        body += '<button type="button" class="nxsc-cur' + (isMine(r.id) ? " me" : "") + (r.id === NXSC.focus ? " hl" : "") + '" data-a="open" data-id="' + esc(r.id) + '"><div class="nxsc-row">' + kindTag(r) + "<b>" + label(r) + "</b>" +
           (isMine(r.id) ? '<span class="nxsc-me">' + T("SUA", "YOURS") + "</span>" : "") + (n > 1 ? '<span class="nxsc-tvn">TV ' + tvOf(r.slot || 0) + "</span>" : "") +
           '<span class="nxsc-sp"></span><span class="nxsc-eta">' + T("falta ", "") + mins(r.etaSec) + T("", " left") + "</span></div>" +
           bar(r.progress) + pips(r) + '<div class="nxsc-st"><i class="nxsc-pulse"></i>' + esc(now && now.ph.st === "run" ? now.ph.name + (now.text ? " · " + now.text : "") : stageText(r)) +
@@ -881,6 +914,8 @@
     HONEYPOT_HOLD_OPEN: ["Há uma suspeita de honeypot em revisão.", "A honeypot suspicion is under review."],
     X_GONE: ["A conta do projeto no X sumiu: o X responde que ela não existe.", "The project's X account is gone: X answers that it does not exist."],
     SITE_GONE: ["O site do projeto está fora do ar.", "The project's website is offline."],
+    ISSUER_POWERS: ["Quem emitiu este token ainda tem poder sobre ele: pode pausar as transferências, bloquear carteiras ou criar mais tokens.", "Whoever issued this token still has power over it: they can pause transfers, block wallets or make more tokens."],
+    DEV_TOO_OLD: ["O token foi lançado antes do histórico que a rede Base guarda (~28 dias). Não dá para ler quem lançou nem se vendeu.", "The token was launched before the history Base keeps (~28 days). There is no way to read who launched it or whether they sold."],
     DEV_SHARED_DEPLOYER: ["Foi lançado por um robô de lançamento: não dá para saber quem é o dev nem se ele vendeu.", "It was launched by a launch bot: there is no way to know who the dev is or whether they sold."],
   };
   // "no volume" says it all: the 6 hours do not need a line of their own
@@ -913,10 +948,10 @@
     var j = pick(id);
     var back = '<button type="button" class="nxsc-back" data-a="back">‹ ' + T("VOLTAR À FILA", "BACK TO THE QUEUE") + "</button>";
     if (!j) return '<div class="nxsc-body">' + back + '<p class="nxsc-empty">' + T("Carregando…", "Loading…") + "</p></div>";
-    var top = '<div class="nxsc-dh">' + kindTag(j.kind) + "<b>" + label(j) + '</b><button type="button" class="nxsc-cp" data-a="copy" data-v="' + esc(j.address) + '">' + esc(short(j.address)) + " ⧉</button>" +
-      '<span class="nxsc-sp"></span>' + (j.kind === "token" ? '<a href="https://dexscreener.com/robinhood/' + esc(j.address) + '" target="_blank" rel="noopener noreferrer">DEXSCREENER ↗</a>'
+    var top = '<div class="nxsc-dh">' + kindTag(j) + "<b>" + label(j) + '</b><button type="button" class="nxsc-cp" data-a="copy" data-v="' + esc(j.address) + '">' + esc(short(j.address)) + " ⧉</button>" +
+      '<span class="nxsc-sp"></span>' + (j.kind === "token" ? '<a href="' + esc(dexUrl(j)) + '" target="_blank" rel="noopener noreferrer">DEXSCREENER ↗</a>'
         : '<a href="https://debank.com/profile/' + esc(j.address) + '" target="_blank" rel="noopener noreferrer">DEBANK ↗</a>') +
-      '<a href="https://robinhoodchain.blockscout.com/address/' + esc(j.address) + '" target="_blank" rel="noopener noreferrer">BLOCKSCOUT ↗</a></div>';
+      '<a href="' + esc(scanUrl(j)) + '" target="_blank" rel="noopener noreferrer">' + scanName(j) + '</a></div>';
     if (j.status !== "done") {
       var note = '<p class="nxsc-note">' + T("Cada fase aparece na hora em que é lida da blockchain e do mercado. Esta tela se atualiza sozinha.",
         "Each phase shows up as it is read from the chain and the market. This screen updates by itself.") + "</p>";
@@ -940,6 +975,7 @@
     var v = verdict(j.kind, r);
     var out = '<div class="nxsc-body">' + back + top + '<div class="nxsc-big ' + v[0] + '">' + esc(v[1]) + "<small>" + ago(j.doneAt) + "</small></div>";
     if (r.unchecked) out += '<p class="nxsc-note">' + T("Nada contra o token foi achado: uma das fontes não respondeu. Sem essa checagem ele não passa no filtro. Você pode mandar de novo para a fila.", "Nothing was found against the token: one of the sources did not answer. Without that check it does not pass the filter. You can send it to the queue again.") + "</p>";
+    if (j.kind === "token" && j.chain === "base" && r.passed) out += '<p class="nxsc-note">' + T("Passou em todas as checagens. Quem põe um token da Base no TOP TOKENS é o robô da Base, depois da análise dele.", "It passed every check. The Base robot puts a Base token in TOP TOKENS, after its own analysis.") + "</p>";
     if (j.kind === "token") out += whyBox(r) + (r.phase2 ? phase2Box(j, r) : mapBtn(j, r));
     if (j.live && j.live.ph) {
       out += '<details class="nxsc-how"><summary>' + T("COMO FOI A ANÁLISE", "HOW THE ANALYSIS WENT") + (j.startedAt && j.doneAt ? " · " + clock(j.doneAt - j.startedAt) : "") + "</summary>" + feed(j) + timeline(j) + "</details>";
@@ -948,7 +984,7 @@
       var c = r.checks || {}, m = r.market || {}, d = r.dev || {}, dp = r.deep;
       out += '<ul class="nxsc-ck">' +
         checks(T("Mercado", "Market"), c.market, T("liquidez, volume, compras e preço dentro do filtro", "liquidity, volume, buys and price inside the filter")) +
-        checks(T("Contrato", "Contract"), c.contract, T("sem honeypot, taxa alta ou poder do dono", "no honeypot, high tax or owner powers")) +
+        checks(T("Contrato", "Contract"), c.contract, r.contract && r.contract.b20 ? NOBODY() : T("sem honeypot, taxa alta ou poder do dono", "no honeypot, high tax or owner powers")) +
         (r.checks && c.trades === null ? '<li class="skip"><b>– ' + T("Negociação", "Trading") + "</b><span>" + T("não precisou: o token já falhou antes", "not needed: the token already failed") + "</span></li>"
           : checks(T("Negociação", "Trading"), c.trades, T("vendedores de verdade e negociação nas últimas 24 horas", "real sellers and trades in the last 24 hours"))) +
         checks("Dev", c.dev, T("o dev nunca vendeu", "the dev never sold")) +
@@ -973,7 +1009,8 @@
       if ((r.reasons || []).length) out += '<ul class="nxsc-ck">' + checks(T("Filtros da carteira", "Wallet filters"), r.reasons, "") + "</ul>";
       if (r.onMap) out += '<p class="nxsc-note">' + T("Essa carteira já está no mapa da NEXORA (#" + r.onMap + ").", "This wallet is already on the NEXORA map (#" + r.onMap + ").") + "</p>";
       else if (r.candidate) out += '<p class="nxsc-note">' + T("Pode entrar no mapa numa próxima atualização: ainda precisa da checagem de independência.", "It may join the map in a future update: it still needs the independence check.") + "</p>";
-      if (cov.complete === false) out += '<p class="nxsc-note">' + T("Li " + num(cov.days, 1) + " dos 30 dias no tempo da análise (carteira com muitas operações).", "I read " + num(cov.days, 1) + " of the 30 days within the analysis time (a very active wallet).") + "</p>";
+      if (cov.signed) out += '<p class="nxsc-note">' + T("Na Base li todas as transações que a carteira assinou em " + num(cov.fullDays) + " dias, o que a rede guarda. Token que alguém mandou para ela não entra na conta.", "On Base I read every transaction the wallet signed in " + num(cov.fullDays) + " days, which is what the network keeps. A token somebody sent to it is not counted.") + "</p>";
+      if (cov.complete === false) out += '<p class="nxsc-note">' + T("Li " + num(cov.days, 1) + " dos " + (cov.fullDays || 30) + " dias no tempo da análise (carteira com muitas operações).", "I read " + num(cov.days, 1) + " of the " + (cov.fullDays || 30) + " days within the analysis time (a very active wallet).") + "</p>";
       var ps = r.positions || [];
       if (ps.length) {
         out += '<div class="nxsc-tb"><table><thead><tr><th>Token</th><th>' + T("Compra", "Bought") + "</th><th>" + T("Venda", "Sold") + "</th><th>" + T("Resultado", "Result") + "</th><th>×</th></tr></thead><tbody>" +

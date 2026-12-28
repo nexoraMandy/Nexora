@@ -14,13 +14,11 @@ const LINKS = require('./_scan_links.cjs');
 
 const MOD = { token: TOKEN, wallet: WALLET };
 const MAX_WAITING = Number(process.env.SCAN_MAX_WAITING || 40);
-const PER_IP_HOUR = Number(process.env.SCAN_PER_IP_HOUR || 6);
+const PER_IP_HOUR = Number(process.env.SCAN_PER_IP_HOUR || 20);     // it was 6 until every pasted address was scanned again (28/12/2026)
 const JOB_MAX_MS = Number(process.env.SCAN_JOB_MAX_MS || 40 * 60 * 1000);   // owner, 22/12/2026 (it was 16)
 const IDLE_MS = 90 * 1000;                // no tick for this long = nobody was working on the job: not counted in its time
 const KEEP_MS = 2000;                    // a step's work is kept at most this often, in case the step is dropped
 const RESULT_TTL = 3 * 86400;
-const REUSE_UNREAD_MS = 60 * 1000;         // ...but one that could not be checked can be asked again after a minute
-const REUSE_MS = 30 * 60 * 1000;          // the same address sent again within 30 min gets the same result
 const LOCK_MS = 75000;
 const OVERRUN_MS = 3000;                 // a step still running this long after its deadline is dropped (see tick)
 const DEFAULT_MS = { token: 9 * 60 * 1000, wallet: 9 * 60 * 1000 };   // measured 21/12: a full token check ~9 min, a wallet ~9 min
@@ -69,13 +67,22 @@ class Queue {
 
   ipKey(ip) { return crypto.createHash('sha256').update(this.salt + '|' + (ip || '?')).digest('hex').slice(0, 16); }
 
-  // Adds an address (or returns the job already waiting / just finished for it).
-  async submit({ address, kind, symbol, ip }) {
-    const dedupe = this.k('addr:' + kind + ':' + address);
+  // The newest analysis of an address (the last 3 days), for the link /t/0x… of a token that is not on the list.
+  async lastOf(address) {
+    const ks = ['token', 'base:token', 'wallet', 'base:wallet'].map(k => ['GET', this.k('addr:' + k + ':' + address)]);
+    const id = (await this.pipe(ks)).find(Boolean);
+    return id ? this.status(id) : null;
+  }
+
+  // Adds an address. It is always read again, also one that was refused a minute ago (owner, 28/12/2026: "sempre que um endereco for
+  // colado ela vai escanear sim, mesmo que ja tenha recusado"); only one that is still in the queue is not put there twice.
+  async submit({ address, kind, symbol, ip, chain }) {
+    const base = chain && chain !== 'robinhood' ? { chain } : {};
+    const dedupe = this.k('addr:' + (base.chain ? base.chain + ':' : '') + kind + ':' + address);
     const prev = await this.cmd('GET', dedupe);
     if (prev) {
       const job = await this.getJob(prev);
-      if (job && (job.status !== 'done' || Date.now() - job.doneAt < (job.result && job.result.unchecked ? REUSE_UNREAD_MS : REUSE_MS))) return { job, reused: true };
+      if (job && job.status !== 'done') return { job, reused: true };
     }
     const who = this.ipKey(ip);
     const [count, waiting] = await this.pipe([['INCR', this.k('rl:' + who)], ['LLEN', this.k('q')]]);
@@ -83,7 +90,7 @@ class Queue {
     if (Number(count) > PER_IP_HOUR) return { error: 'rate_limited' };
     if (Number(waiting) >= MAX_WAITING) return { error: 'queue_full' };
     const job = {
-      id: crypto.randomBytes(6).toString('hex'), kind, address, symbol: symbol || null, status: 'queued',
+      id: crypto.randomBytes(6).toString('hex'), kind, address, ...base, symbol: symbol || null, status: 'queued',
       createdAt: Date.now(), startedAt: null, doneAt: null, stage: null, progress: 0, by: who.slice(0, 6),
     };
     await this.pipe([
@@ -242,6 +249,7 @@ class Queue {
   pub(j, full) {
     const o = { id: j.id, kind: j.kind, address: j.address, symbol: j.symbol, status: j.status, stage: j.stage, progress: j.progress,
       detail: j.detail || null, createdAt: j.createdAt, startedAt: j.startedAt, doneAt: j.doneAt };
+    if (j.chain) o.chain = j.chain;                          // absent = Robinhood Chain
     if (j.slot != null) o.slot = j.slot;
     if (j.earlyAt) o.earlyAt = j.earlyAt;
     if (j.early && j.status === 'running') o.early = j.early;   // it cannot pass any more: the reason is known, the rest goes on
@@ -287,6 +295,7 @@ class Queue {
   }
 
   async runSlot(slot, lock, deadline, log, free) {
+    const at = (job, fn) => L.on(job.chain, fn);             // the chain of the analysis, for everything that reads it
     const curKey = this.curK(slot);
     let more = false, fanout = false;
     try {
@@ -330,7 +339,7 @@ class Queue {
       // The time limit is checked before the work too, and a step that outlives its deadline is dropped with the last saved
       // state: a function killed by the platform saves nothing, and the same job would hold the queue forever (21/12/2026).
       const expired = () => Date.now() - job.startedAt > JOB_MAX_MS;
-      const close = () => ({ done: true, late: true, result: mod.abort ? mod.abort(job) : failed(job, 'SCAN_TIMEOUT') });
+      const close = () => ({ done: true, late: true, result: at(job, () => (mod.abort ? mod.abort(job) : failed(job, 'SCAN_TIMEOUT'))) });
       let r, timer, beat, saving = null;
       try {
         if (expired()) r = close();
@@ -348,7 +357,7 @@ class Queue {
           beat = setInterval(show, LIVE_MS);
           ctx.show = show;                   // something worth seeing now (the early answer): not in 8 s
           const late = new Promise(ok => { timer = setTimeout(ok, Math.max(0, deadline.left()) + OVERRUN_MS, 'late'); });
-          const step = mod.step(work, ctx);
+          const step = at(job, () => mod.step(work, ctx));
           step.catch(() => {});
           const got = await Promise.race([step, late]);
           clearInterval(beat);
@@ -365,7 +374,7 @@ class Queue {
       } catch (e) {
         log('step crashed: ' + (e && e.stack || e));
         job.crashes = (job.crashes || 0) + 1;
-        r = job.crashes >= 3 ? { done: true, result: failed(job, 'SCAN_FAILED') } : { done: false };
+        r = job.crashes >= 3 ? { done: true, result: at(job, () => failed(job, 'SCAN_FAILED')) } : { done: false };
       } finally { clearTimeout(timer); clearInterval(beat); if (saving) await saving; }
       if (!r.done && expired()) r = close();
       job.progress = r.done ? 1 : Math.round(mod.progress(job) * 1000) / 1000;
@@ -394,12 +403,12 @@ class Queue {
         ];
         // The waiting time follows full analyses only (a token that fails the first checks ends in seconds).
         if (took >= 120000 && !r.late) cmds.push(['SET', avgKey, String(Math.round(0.7 * prev + 0.3 * took))]);
-        if (job.kind === 'wallet' && r.result && r.result.candidate) {
+        if (job.kind === 'wallet' && !job.chain && r.result && r.result.candidate) {      // the rotation of the map is of Robinhood Chain
           cmds.push(['HSET', this.k('cand'), job.address, JSON.stringify({ score: r.result.score, at: job.doneAt, id })]);
         }
         // every wallet read again: the ones of the map (still good?) and the approved ones that may take a place there
-        if (job.kind === 'wallet' && keep) cmds.push(['HSET', this.k('wr'), job.address, JSON.stringify({ ...keep, at: Math.floor(job.doneAt / 1000), id })]);
-        else if (job.kind === 'wallet' && r.result && r.result.coverage && r.result.coverage.complete) cmds.push(['HDEL', this.k('wr'), job.address]);
+        if (job.kind === 'wallet' && !job.chain && keep) cmds.push(['HSET', this.k('wr'), job.address, JSON.stringify({ ...keep, at: Math.floor(job.doneAt / 1000), id })]);
+        else if (job.kind === 'wallet' && !job.chain && r.result && r.result.coverage && r.result.coverage.complete) cmds.push(['HDEL', this.k('wr'), job.address]);
         await this.pipe(cmds);
         more = Number(await this.cmd('LLEN', this.k('q'))) > 0;
       } else {
@@ -441,7 +450,7 @@ class Queue {
       if (j.kind === 'wallet') return r.status === 'WATCHLIST' ? 'watch' : 'q';
       return r.passed ? 'ok' : r.unchecked ? 'nc' : 'watch';
     };
-    const brief = j => ({ id: j.id, kind: j.kind, address: j.address, symbol: j.symbol || null });
+    const brief = j => ({ id: j.id, kind: j.kind, address: j.address, symbol: j.symbol || null, ...(j.chain ? { chain: j.chain } : {}) });
     const run = r => Object.assign(brief(r), { slot: r.slot, stage: r.stage, progress: r.progress || 0, etaSec: r.etaSec, startedAt: r.startedAt,
       detail: r.detail || null, live: r.live || null, ...(r.log ? { log: r.log.slice(-2) } : {}), ...(r.early ? { early: r.early } : {}) });
     const runs = snap.runs.map(run);

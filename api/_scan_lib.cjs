@@ -1,11 +1,9 @@
 'use strict';
-// Shared pieces of the NEXORA scan (api/scan.js): Robinhood RPC client, Upstash Redis REST store, small helpers.
-// Public endpoints only (no keys): the official Robinhood RPC, DEX Screener, GeckoTerminal and GoPlus.
+// Shared pieces of the NEXORA scan (api/scan.js): RPC client, Upstash Redis REST store, small helpers.
+// Public endpoints only (no keys): the nodes of Robinhood Chain and Base, DEX Screener, GeckoTerminal and GoPlus.
 const zlib = require('node:zlib');
 const { AsyncLocalStorage } = require('node:async_hooks');
 
-const CHAIN = 'robinhood';
-const CHAIN_ID = 4663;
 const UA = 'nexora-scan/1.0';
 
 const T = {
@@ -16,14 +14,42 @@ const T = {
   SWAP_V2: '0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822',
   INIT_V4: '0xdd466e674ea557f56295e2d0218a125ea4b4f0f6f3307b95f85e6110838d6438',
 };
+T.SWAP_AERO = '0xb3e2773606abfd36b5bd91394b3a54d1398336c65005baf7bf7a05efeffaf75b';      // Aerodrome (Base), the same numbers as V2
 const SWAPS = new Set([T.SWAP_V4, T.SWAP_V3, T.SWAP_PCS, T.SWAP_V2]);
-const A = {
-  WETH: '0x0bd7d308f8e1639fab988df18a8011f41eacad73',
-  USDG: '0x5fc5360d0400a0fd4f2af552add042d716f1d168',
-  POOL_MANAGER: '0x8366a39cc670b4001a1121b8f6a443a643e40951',
-  ETH_POOL: '0x52e65b17fb6e5ba00ed806f37afcd2daa50271ca',
-  NATIVE: '0x0000000000000000000000000000000000000000',
+const NATIVE = '0x0000000000000000000000000000000000000000';
+const urls = (name, list) => (process.env[name] || list).split(',').map(s => s.trim()).filter(Boolean);
+
+// The chains the scan reads (Base since 28/12/2026, owner: "sempre que um endereco for colado ela vai escanear"). Everything run
+// inside on(chain, fn) sees that chain: L.CHAIN, L.A, L.NET and the nodes. Outside it, Robinhood Chain.
+//   logs / main / state : nodes for eth_getLogs, for everything else and for the balance and nonce at an old block
+//   span  : most blocks a node takes per eth_getLogs; days: how far back the public nodes keep logs (0 = since genesis)
+//   sec   : seconds per block; USDG is the dollar of the chain (USDC on Base)
+const NETS = {
+  robinhood: {
+    chain: 'robinhood', id: 4663, sec: 0.1, span: Infinity, days: 0, workers: 0, dollar: 'USDG', swaps: SWAPS,
+    A: { WETH: '0x0bd7d308f8e1639fab988df18a8011f41eacad73', USDG: '0x5fc5360d0400a0fd4f2af552add042d716f1d168',
+      POOL_MANAGER: '0x8366a39cc670b4001a1121b8f6a443a643e40951', POSM: '0x58daec3116aae6d93017baaea7749052e8a04fa7',
+      ETH_POOL: '0x52e65b17fb6e5ba00ed806f37afcd2daa50271ca', NATIVE },
+    logs: urls('SCAN_RPC_LOGS', 'https://rpc.mainnet.chain.robinhood.com'),
+    main: urls('SCAN_RPC_MAIN', 'https://robinhood-rpc.publicnode.com,https://rpc.mainnet.chain.robinhood.com'),
+    state: urls('SCAN_RPC_STATE', 'https://rpc.nodeflare.app/robinhood/public,https://robinhood.api.pocket.network'),
+  },
+  // Measured 28/12/2026: publicnode and Nodeflare take 50 000 blocks per query, but only with a contract address, and keep ~28 days.
+  base: {
+    chain: 'base', id: 8453, sec: 0.2, span: 50000, days: 27, workers: 6, dollar: 'USDC',
+    swaps: new Set([...SWAPS, T.SWAP_AERO]),
+    A: { WETH: '0x4200000000000000000000000000000000000006', USDG: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913',
+      POOL_MANAGER: '0x498581ff718922c3f8e6a244956af099b2652b2b', POSM: '0x7c5f5a4bbd8fd63184577525326123b519429bdc',
+      ETH_POOL: '0x52e65b17fb6e5ba00ed806f37afcd2daa50271ca', NATIVE },
+    logs: urls('SCAN_RPC_BASE_LOGS', 'https://base-rpc.publicnode.com,https://rpc.nodeflare.app/base/public'),
+    main: urls('SCAN_RPC_BASE_MAIN', 'https://base-rpc.publicnode.com,https://rpc.nodeflare.app/base/public'),
+    signed: urls('SCAN_RPC_BASE_SIGNED', 'https://base.gateway.tenderly.co,https://base-rpc.publicnode.com'),      // eth_getTransactionBySenderAndNonce
+    state: urls('SCAN_RPC_BASE_STATE', 'https://base-rpc.publicnode.com,https://rpc.nodeflare.app/base/public'),
+  },
 };
+const WHERE = new AsyncLocalStorage();
+const net = () => WHERE.getStore() || NETS.robinhood;
+const on = (chain, fn) => WHERE.run(NETS[chain] || NETS.robinhood, fn);
 const BURN = new Set(['0x' + '0'.repeat(40), '0x000000000000000000000000000000000000dead', '0xdead000000000000000042069420694206942069']);
 const ADDRESS = /^0x[0-9a-f]{40}$/;
 
@@ -81,9 +107,6 @@ async function fetchJson(url, { method = 'GET', body, headers = {}, timeout = 15
 //  - publicnode serves blocks, receipts, code and calls fast, but refuses eth_getLogs on old ranges ("archive").
 // eth_getLogs goes to the official RPC, everything else to publicnode first. Each endpoint has its own pace: a 429 pauses it
 // and widens the gap between requests; successes narrow it again.
-const LOGS_URLS = (process.env.SCAN_RPC_LOGS || 'https://rpc.mainnet.chain.robinhood.com').split(',').map(s => s.trim()).filter(Boolean);
-const MAIN_URLS = (process.env.SCAN_RPC_MAIN || 'https://robinhood-rpc.publicnode.com,https://rpc.mainnet.chain.robinhood.com')
-  .split(',').map(s => s.trim()).filter(Boolean);
 const RANGE_WORDS = ['range', 'results', 'too many', 'limit exceeded', 'exceeds limit', 'narrow', 'response size', 'query spans', 'beyond current head'];
 const PACE = {};
 const stats = { requests: 0, limited: 0, byUrl: {} };
@@ -140,7 +163,7 @@ async function post(url, payload, timeout = 30000, weight = 1) {
   return j;
 }
 
-const urlsFor = method => (method === 'eth_getLogs' ? LOGS_URLS : MAIN_URLS);
+const urlsFor = method => (method === 'eth_getLogs' ? net().logs : net().main);
 
 async function call(method, params, { tries = 6, timeout = 30000 } = {}) {
   const urls = urlsFor(method);
@@ -169,7 +192,7 @@ async function call(method, params, { tries = 6, timeout = 30000 } = {}) {
 }
 
 // calls = [[method, params]] (never eth_getLogs); results in order, null where every endpoint failed.
-async function batch(calls, { size = 50, workers = 4, tries = 6, timeout = 30000, urls = MAIN_URLS } = {}) {
+async function batch(calls, { size = 50, workers = 4, tries = 6, timeout = 30000, urls = net().main } = {}) {
   const out = new Array(calls.length).fill(null);
   const starts = [];
   for (let i = 0; i < calls.length; i += size) starts.push(i);
@@ -208,18 +231,21 @@ async function batch(calls, { size = 50, workers = 4, tries = 6, timeout = 30000
 async function logsHead() {
   let last;
   for (let i = 0; i < 6; i++) {
-    try { return int((await post(LOGS_URLS[0], { jsonrpc: '2.0', id: 1, method: 'eth_blockNumber', params: [] })).result); }
+    try { const n = net(), b = int((await post(n.logs[i % n.logs.length], { jsonrpc: '2.0', id: 1, method: 'eth_blockNumber', params: [] })).result); if (n.days && b) n.seen = b; return b; }
     catch (e) { if (e.soft) throw e; last = e; if (!(e instanceof Limited)) await pause(500 + 800 * i); }
   }
   throw last;
 }
 const head = logsHead;
+// The oldest block whose logs the public nodes of this chain still have (0 = all of them). Known after head().
+const oldest = () => { const n = net(); return n.days && n.seen ? Math.max(0, n.seen - Math.round(n.days * 86400 / n.sec)) : 0; };
 
 // eth_getLogs over [from, to] in windows the node accepts (30 000 blocks without a contract address, 10 million with one
 // address and one value per topic, 100 000 with a list). One request at a time on the official RPC, newest windows
 // first; a window with too many results is split. Throws Incomplete when out of time or a window cannot be read.
 // `memo` (saved with the analysis) keeps the windows already read, so a read cut by the end of a tick goes on where it was.
 async function logs(from, to, topics, { address, span = 30000, deadline, workers = 2, onProgress, memo } = {}) {
+  span = Math.min(span, net().span); workers = Math.max(workers, net().workers); from = Math.max(from, oldest());
   const wins = [];
   for (let hi = to; hi >= from; hi -= span) wins.push([Math.max(from, hi - span + 1), hi]);
   const out = [];
@@ -271,6 +297,11 @@ async function codeKinds(addresses) {
 
 async function blockTimes(numbers) {
   const list = [...new Set(numbers)].sort((a, b) => a - b);
+  if (net().days) {                                      // Base: a block every 0.2 s, always; its blocks are too full to read them for the time
+    const [b] = await batch([['eth_getBlockByNumber', ['latest', false]]], { workers: 1 });
+    if (!b) return {};
+    return Object.fromEntries(list.map(n => [n, Math.round(int(b.timestamp) - (int(b.number) - n) * net().sec)]));
+  }
   const res = await batch(list.map(n => ['eth_getBlockByNumber', [hex(n), false]]), { workers: 6 });
   const out = {};
   list.forEach((n, k) => { if (res[k]) out[n] = int(res[k].timestamp); });
@@ -344,8 +375,12 @@ const pack = obj => zlib.deflateRawSync(Buffer.from(JSON.stringify(obj))).toStri
 const unpack = s => (s ? JSON.parse(zlib.inflateRawSync(Buffer.from(s, 'base64')).toString()) : null);
 
 module.exports = {
-  CHAIN, CHAIN_ID, T, A, SWAPS, BURN, ADDRESS, UA,
+  NETS, on, oldest, T, BURN, ADDRESS, UA,
   sleep, within, pad, unpad, hex, int, big, num, now, Deadline, Incomplete, fetchJson,
   call, batch, head, logsHead, logs, stats, Limited, codeKinds, blockTimes, decodeString, cleanSymbol,
   RestStore, storeFromEnv, envValue, storeWhy, pack, unpack,
 };
+// What depends on the chain is read at the time of use, never copied when a module loads.
+for (const [k, f] of Object.entries({ NET: net, CHAIN: () => net().chain, CHAIN_ID: () => net().id, A: () => net().A, SWAPS: () => net().swaps })) {
+  Object.defineProperty(module.exports, k, { get: f, enumerable: true });
+}

@@ -39,6 +39,8 @@ function nxShBoot() {
   const t0 = Date.now(), end = () => { NXSH.ask = null; try { history.replaceState(null, "", nxShTo()); } catch (e) {} }, go = () => {
     if (ut.view !== "wallets" && ut.view !== "tokens") return end();                  // the person already opened something else
     if (nxShOpen(k, a)) return end();
+    // not on the list: the newest scan of that address, if there is one (28/12/2026)
+    if (!NXSH.sc && Date.now() - t0 > 2500 && self.NXSC && NXSC.openOf) NXSH.sc = NXSC.openOf(a).then(ok => { if (ok) { clearTimeout(NXSH.t); end(); } }).catch(() => 0);
     if (Date.now() - t0 < 12000) return void (NXSH.t = setTimeout(go, 400));          // a token that came in after the last build: it comes with the live list
     end(); typeof nxToast === "function" && nxToast(k === "t" ? nxV3T("THIS TOKEN IS NOT ON NEXORA NOW", "ESTE TOKEN NÃO ESTÁ NA NEXORA AGORA") : nxV3T("THIS WALLET IS NOT ON THE MAP NOW", "ESTA CARTEIRA NÃO ESTÁ NO MAPA AGORA"));
   };

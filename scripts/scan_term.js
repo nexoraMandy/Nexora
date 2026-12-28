@@ -112,7 +112,7 @@
   function cardHTML(id) {
     var s = stateOf(id);
     if (!s) return "";
-    var j = s.job, dt = (Date.now() - s.at) / 1000, tag = '<span class="nxqt-k ' + j.kind + '">' + (j.kind === "token" ? "TOKEN" : T("CARTEIRA", "WALLET")) + "</span>";
+    var j = s.job, dt = (Date.now() - s.at) / 1000, tag = '<span class="nxqt-k ' + j.kind + '">' + (j.kind === "token" ? "TOKEN" : T("CARTEIRA", "WALLET")) + (j.chain === "base" ? " · BASE" : "") + "</span>";
     var name = "<b>" + esc(label(j)) + "</b>";
     if (j.status === "done") {
       var v = j.result && window.NXSC && NXSC.verdict ? NXSC.verdict(j.kind, j.result) : [s.v || "q", { no: T("REPROVADO", "REJECTED"), ok: T("PASSOU NO FILTRO", "PASSED THE FILTER"),

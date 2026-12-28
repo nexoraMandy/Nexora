@@ -10,7 +10,7 @@ const NXSL = {by: new Map(), step: 230, hop: 900};
 // ---- the movements of one address
 function nxSlOf(j) {
   let r = NXSL.by.get(j.address);
-  if (!r) { r = {a: j.address, kind: j.kind, M: [], N: new Map(), seen: new Set(), next: 0, cur: 0, n: 0, v: 0, t0: performance.now(), pool: new Set(), lay: new Map()}; NXSL.by.set(j.address, r); if (NXSL.by.size > 12) NXSL.by.delete(NXSL.by.keys().next().value); }
+  if (!r) { r = {a: j.address, kind: j.kind, ch: j.chain || "", M: [], N: new Map(), seen: new Set(), next: 0, cur: 0, n: 0, v: 0, t0: performance.now(), pool: new Set(), lay: new Map()}; NXSL.by.set(j.address, r); if (NXSL.by.size > 12) NXSL.by.delete(NXSL.by.keys().next().value); }
   return r;
 }
 // L: [at, from or token, to, size 0-9, tx, in (wallet: 1 it received, 0 it sent)]
@@ -42,9 +42,9 @@ function nxSlNeed(j, now, first) {
   }
   if (!first && (NXSL.fly || 0) > 1) return r;                               // the big screen goes first; the others two at a time
   if (r.busy || now < r.next || r.mv && r.M.length > 24 || document.hidden) return r;
-  if (r.kind === "wallet" && (r.n > 20 || r.M.length > 150)) return r;
+  if (r.kind === "wallet" && (r.ch || r.n > 20 || r.M.length > 150)) return r;     // the nodes of Base do not answer for a wallet: only what the analysis reads
   r.busy = 1; NXSL.fly = (NXSL.fly || 0) + 1;
-  fetch("/api/moves?a=" + r.a + "&k=" + r.kind + (r.cur ? "&b=" + r.cur : ""), {signal: AbortSignal.timeout(12000)}).then(x => x.ok ? x.json() : Promise.reject()).then(d => {
+  fetch("/api/moves?a=" + r.a + "&k=" + r.kind + (r.ch ? "&c=" + r.ch : "") + (r.cur ? "&b=" + r.cur : ""), {signal: AbortSignal.timeout(12000)}).then(x => x.ok ? x.json() : Promise.reject()).then(d => {
     r.block = Math.max(r.block || 0, d.block || 0); r.n++; r.bad = 0;
     if (r.kind === "token") { r.pool = new Set((d.pool || []).map(i => d.n[i])); nxSlAdd(r, d.m.map(([at, f, t, z, tx]) => [at, d.n[f], d.n[t], z, tx, r.pool.has(d.n[f]) ? 1 : r.pool.has(d.n[t]) ? 0 : 2])); r.next = performance.now() + 25e3; }
     else { r.cur = d.next; r.since = d.since; nxSlAdd(r, d.m.map(([at, dir, t, z, tx]) => [at, d.n[t], "", 4, tx, dir])); r.next = performance.now() + (r.M.length < 40 ? 1600 : 5e3); }

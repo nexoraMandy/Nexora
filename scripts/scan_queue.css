@@ -33,6 +33,7 @@
 #nxsc .nxsc-row b, #nxsc .nxsc-it b { color: #f2f5ff; font-weight: 500; font-size: 12.5px; letter-spacing: .03em; white-space: nowrap; }
 #nxsc .nxsc-sp { flex: 1; }
 #nxsc .nxsc-k { flex: none; padding: 2px 6px; border-radius: 2px; font-size: 9px; letter-spacing: .14em; border: 1px solid rgba(143, 163, 255, .45); color: #c9d4ff; background: rgba(79, 109, 255, .12); }
+#nxsc .nxsc-k.base { border-color: rgba(70, 120, 255, .8); color: #dfe8ff; background: rgba(30, 80, 255, .34); }
 #nxsc .nxsc-k.wallet { border-color: rgba(127, 214, 255, .45); color: #bfe9ff; background: rgba(60, 170, 230, .1); }
 #nxsc .nxsc-me { flex: none; padding: 1px 6px; border-radius: 10px; font-size: 9px; letter-spacing: .12em; color: #1a1305; background: #ffd6a6; }
 #nxsc .nxsc-eta { flex: none; color: #8f9bc4; font-size: 10.5px; white-space: nowrap; }

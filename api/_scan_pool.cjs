@@ -9,8 +9,7 @@ const MODIFY = '0xf208f4912782fd25c7f114ca3723a2d5dd6f3bcc3ac8db5af63baa85f711d5
 const BURN_V2 = '0xdccd412f0b1252819cb1fd330b93224ca42612892bb3f4f789976e6d81936496';
 const BURN_V3 = '0x0c396cd989a39f4459b5fa1aed6a9a8dcdbc45908acfd67e028cd568da98982c';
 const ADDS = new Set(['0x4c209b5fc8ad50758f13e2e1088ba56a560dff690a1c6fef26394f4c03821c4f', '0x7a53080ba414158be7ec69b987b5fb7d07dee101fe85488f0853ae16239d0bde']);
-const POSM = '0x58daec3116aae6d93017baaea7749052e8a04fa7';       // Uniswap V4 PositionManager on Robinhood
-const SPAN = 10000000, BEFORE = 3000, LOOKBACK = 7 * 86400 * 10; // 0.1 s blocks
+const SPAN = 10000000, BEFORE = 3000, LOOKBACK = 7 * 86400;
 const MAX_WALLETS = 24, MAX_POOLS = 12, MAX_TXS = 600, MIN_SHARE = 0.2;
 const VIA = { seed: 0, funder: 1, eth: 2, weth: 3, usdg: 3, sibling: 4, token: 5 };
 const lc = a => String(a || '').toLowerCase();
@@ -76,7 +75,7 @@ const KEEP_ROWS = 300;
 async function logs(lo, head, topics, address, deadline, keep) {
   const key = keep && [address, topics.join(), lo, head].join('|');
   if (key && keep[key]) return keep[key];
-  const rows = await L.logs(Math.max(0, lo), head, topics, { address, span: SPAN, deadline }).catch(e => rethrow(e, 'logs'));
+  const rows = await L.logs(Math.max(0, lo), head, topics, { address, span: SPAN, deadline, memo: L.NET.days ? keep : undefined }).catch(e => rethrow(e, 'logs'));
   if (key && rows.length <= KEEP_ROWS) keep[key] = rows.map(r => ({ topics: r.topics, data: r.data, blockNumber: r.blockNumber, transactionHash: r.transactionHash }));
   return rows;
 }
@@ -169,8 +168,12 @@ async function linked(token, pool, members, mintBlock, head, deadline, keep) {
   const out = await removed(token, st.list, st.pools, new Set(Object.keys(members)));
   if (out.length) return out.map(x => ({ wallet: x.wallet, via: 'lp', tx: x.tx, block: x.block }));
   const order = Object.keys(members).sort((a, b) => (VIA[members[a].via] ?? 9) - (VIA[members[b].via] ?? 9)).slice(0, MAX_WALLETS), found = new Map();
-  for (const w of order) {
-    for (const lg of await logs(mintBlock - LOOKBACK, head, [L.T.TRANSFER, L.pad(L.A.NATIVE), L.pad(w)], POSM, deadline)) if (!found.has(lg.transactionHash)) found.set(lg.transactionHash, w);
+  // Base takes 50 000 blocks per query: all the wallets in one list, not one reading of the days for each
+  const back = Math.round(LOOKBACK / L.NET.sec);
+  for (const w of L.NET.days ? [order] : order) {
+    for (const lg of await logs(mintBlock - back, head, [L.T.TRANSFER, L.pad(L.A.NATIVE), Array.isArray(w) ? w.map(L.pad) : L.pad(w)], L.A.POSM, deadline, L.NET.days ? keep : undefined)) {
+      if (!found.has(lg.transactionHash)) found.set(lg.transactionHash, Array.isArray(w) ? L.unpad(lg.topics[2]) : w);
+    }
   }
   const hs = [...found.keys()].slice(0, 80), rc = await many(hs.map(h => ['eth_getTransactionReceipt', [h]]), 'position receipt'), pools = new Map();
   hs.forEach((h, i) => {

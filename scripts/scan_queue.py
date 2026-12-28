@@ -30,14 +30,18 @@ def apply(html: str) -> str:
 
     if "NXSC" in html or "nxsc" in html:
         raise SystemExit("scan_queue: o prefixo nxsc / NXSC já existe na página")
-    # terminal.js (mandy_backend): an address that is not on the map goes to the queue; the old lookup is the fallback.
+    # terminal.js (mandy_backend): every pasted address goes to the queue, on Robinhood Chain or Base (owner, 28/12/2026); the old
+    # lookup is the fallback. One that is already on the site shows its page as before, with the new analysis under it.
     once('  const task = nxMandySubmitLookup(query).catch(',
-         '  if (!query.known && typeof nxScanLookup === "function" && nxScanLookup(query, show, () => { NXSC.skip = 1;'
-         ' try { nxMandyLookup(question, show) } finally { NXSC.skip = 0 } })) return true;\n'
+         '  const nxOld = (put) => { NXSC.skip = 1; try { nxMandyLookup(question, put || show) } finally { NXSC.skip = 0 } };\n'
+         '  if (typeof nxScanLookup === "function" && (!query.known || /0x[0-9a-f]{40}/i.test(question)) && nxScanLookup(query, show, () => nxOld(),\n'
+         '    (say, job) => nxOld((text, ctx) => show(text + " " + say, { ...ctx, scan: job })))) return true;\n'
          '  const task = nxMandySubmitLookup(query).catch(')
     # The buttons under Mandy's answer ("VER NA FILA ›", DEX Screener / DeBank, Blockscout).
     once('case"lookup":return nxMandyLookupLinks(n.results);',
          'case"scan":return nxScanActs(n);case"lookup":return nxMandyLookupLinks(n.results);')
+    once('case"token":T(n.t);break;case"wallet":W(n.w);break;',
+         'case"token":n.scan&&A.push(...nxScanActs({job:n.scan,known:1}));T(n.t);break;case"wallet":n.scan&&A.push(...nxScanActs({job:n.scan,known:1}));W(n.w);break;')
     # (the start of the loop exists with and without the key trade, which adds the x.bot and x.sq branches after it)
     once('A.forEach(x=>{let b;', 'A.forEach(x=>{let b;if(x.html){d.insertAdjacentHTML("beforeend",x.html);return}')
     # With the queue open, the terminal does not take the keys (Esc closes only the queue).

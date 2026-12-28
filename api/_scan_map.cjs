@@ -12,10 +12,11 @@ const PONS_CREATED = '0x842c5bda411a0e2bd89d5c6ff6127908991b5ace838b8ffea2934180
 const PONS_START = 120000000;
 // the tokens a wallet launched on Pons, oldest first
 async function launched(a, head, deadline) {
+  if (L.CHAIN !== 'robinhood') return [];                  // the index of who launched what exists only for Pons
   const got = await L.logs(PONS_START, head, [PONS_CREATED, null, L.pad(a)], { address: PONS, span: D.TOKEN_SPAN, deadline });
   return [...new Set(got.sort((x, y) => L.int(x.blockNumber) - L.int(y.blockNumber)).map(lg => L.unpad(lg.topics[1])))];
 }
-const KNOWN = { [L.A.WETH]: 'WETH', [L.A.USDG]: 'USDG', [L.A.POOL_MANAGER]: 'Uniswap v4', [PONS]: 'Pons' };
+const nameOf = a => ({ [L.A.WETH]: 'WETH', [L.A.USDG]: L.NET.dollar, [L.A.POOL_MANAGER]: 'Uniswap v4', [PONS]: 'Pons', '0x4e59b44847b379578588920ca78fbf26c0b4956c': 'CREATE2' })[a];
 const lc = a => String(a || '').toLowerCase();
 const rnd = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
 const units = (raw, dec) => Number(raw) / 10 ** dec;
@@ -109,7 +110,7 @@ async function core(job, ctx, rows, members, soldIn) {
     const f = L.unpad(lg.topics[1]), t = L.unpad(lg.topics[2]), weth = lc(lg.address) === L.A.WETH, side = t === dev ? 'in' : 'out', swap = hasSwap(rc[h]);
     const g = [h, side, weth, ...(swap ? [] : [f, t])].join();
     if (!grouped[g]) {
-      events.push(grouped[g] = { k: (swap ? 'swap_' : weth ? 'weth_' : 'usdg_') + side, b: L.int(lg.blockNumber), tx: h, a: side === 'in' ? f : t, asset: weth ? 'WETH' : 'USDG', amt: 0 });
+      events.push(grouped[g] = { k: (swap ? 'swap_' : weth ? 'weth_' : 'usdg_') + side, b: L.int(lg.blockNumber), tx: h, a: side === 'in' ? f : t, asset: weth ? 'WETH' : L.NET.dollar, amt: 0 });
     }
     grouped[g].amt += units(data(lg), weth ? 18 : usdgDec);
     if (swap && (f === L.A.POOL_MANAGER || t === L.A.POOL_MANAGER)) grouped[g].a = L.A.POOL_MANAGER;
@@ -156,7 +157,7 @@ async function places(job, c) {
     const i = eoas.indexOf(a), n = i >= 0 && nn[i] ? L.int(nn[i]) : null;
     nodes[a] = { k: a in c.members ? 'side' : services.has(a) || (n != null && n >= D.SERVICE_NONCE) ? 'service' : kinds[a] === 'contract' ? 'contract' : 'wallet' };
     if (n != null) nodes[a].n = n;
-    const label = KNOWN[a] || (a === token && s.meta && s.meta.symbol) || (a === mint.factory && 'launchpad');
+    const label = nameOf(a) || (a === token && s.meta && s.meta.symbol) || (a === mint.factory && 'launchpad');
     if (label) nodes[a].l = label;
   }
   for (const e of c.events) {
@@ -189,7 +190,7 @@ async function closing(job, c, p) {
   const [bal, nonce] = await L.batch([['eth_getBalance', [dev, 'latest']], ['eth_getTransactionCount', [dev, 'latest']]], { workers: 1 });
   const dp = s.deep || {}, sym = (s.meta || {}).symbol;
   return {
-    v: 1, token, sym: '$' + String(sym || token.slice(0, 8)).replace(/^\$/, ''), dev, builtAt: Math.round(Date.now() / 1000), head: s.head,
+    v: 1, ...(L.CHAIN === 'robinhood' ? {} : { chain: L.CHAIN }), token, sym: '$' + String(sym || token.slice(0, 8)).replace(/^\$/, ''), dev, builtAt: Math.round(Date.now() / 1000), head: s.head,
     launch: { b: mint.block, ts: times[mint.block] ?? null, tx: mint.tx, factory: mint.factory || null },
     win: { lo, hi, loTs: times[lo] ?? null, hiTs: times[hi] ?? null, pre: D.PRE_HOURS, post: D.POST_HOURS },
     now: { eth: bal ? eth(bal) : null, nonce: nonce ? L.int(nonce) : null, pct: p.held },
