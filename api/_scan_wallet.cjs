@@ -123,7 +123,11 @@ async function signed(job, ctx) {
   while (s.n1 > s.n0) {
     if (ctx.deadline.over(6000)) return 'more';
     const lo = Math.max(s.n0, s.n1 - 200), part = Array.from({ length: s.n1 - lo }, (_, i) => lo + i);
-    const got = await L.batch(part.map(n => ['eth_getTransactionBySenderAndNonce', [w, L.hex(n)]]), { urls: L.NET.signed, size: 10, workers: 5, tries: 4 });
+    const ask = (ns, urls, o) => L.batch(ns.map(n => ['eth_getTransactionBySenderAndNonce', [w, L.hex(n)]]), { urls, ...o });
+    const got = s.far ? part.map(() => null) : await ask(part, L.NET.signed.slice(0, 1), { size: 50, workers: 4, tries: 1 });
+    if (got.every(t => !t)) s.far = 1;                       // from here back only the second node has them
+    const left = part.filter((n, i) => !got[i]);
+    if (left.length) { const more = await ask(left, L.NET.signed.slice(-1), { size: 10, workers: 3, tries: 5 }); left.forEach((n, i) => { got[n - lo] = more[i]; }); }
     const ok = got.filter(t => t && t.hash && t.blockNumber);
     if (!ok.length) throw new L.Incomplete('signed transactions unread');
     s.gone += part.length - ok.length;                       // a number spent without a transaction (EIP-7702), or one the node did not give

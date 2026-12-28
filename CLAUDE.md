@@ -2586,7 +2586,7 @@ O caso: `0xb200…a833` ($HYDRA, um token B20 da Base) "não foi identificado no
 - **Base na fila:** `L.on(rede, fn)` no `_scan_lib.cjs` diz de que rede é cada leitura (`L.CHAIN`, `L.A`, `L.NET`; sem ele, Robinhood). A rede é achada sozinha: Robinhood primeiro, depois Base; carteira que usa as duas vai para a Base se assinou lá mais de 5 vezes o que
   assinou aqui; "na base" no texto escolhe. Mesmas regras do robô da Base. $HYDRA: ~1 min daqui, 4 min no ar.
   - Os nós públicos guardam ~28 dias. Token lançado antes: `DEV_TOO_OLD` (não deu para ler, não é defeito). O nascimento é achado pelo código do contrato (`_scan_sends.born`).
-  - **Carteira da Base:** cada transação que ela assinou em 27 dias (por nonce, `base.gateway.tenderly.co`, lotes de 10) e os recibos. Token que alguém mandou para ela não entra. As moedas de um pool V4 nunca são adivinhadas por um lado só.
+  - **Carteira da Base:** cada transação que ela assinou em 27 dias (por nonce: as recentes pelo publicnode, as antigas pelo `base.gateway.tenderly.co`, em lotes de 10) e os recibos. Token que alguém mandou para ela não entra. As moedas de um pool V4 nunca são adivinhadas por um lado só.
 - **B20** (`api/_scan_b20.cjs`, `scripts/radar/b20.py`): quem tem cada cargo, listas de bloqueio e pausa. Alguém no comando = `ISSUER_POWERS`, reprovado de vez. Nascido sem administrador = ninguém nunca pode pausar, bloquear nem criar mais.
 - **FASE 2 da Base:** token aceito vai para `accb` no Redis (`base` em `?passed=1`), e o `base_live.py` lê ele inteiro antes de pôr na lista; se falhar no mercado, tenta de novo de hora em hora por 7 dias.
 - **Link:** `/t/0x…` de um endereço fora da lista abre o último scan dele (`?of=0x…`; os resultados ficam 3 dias).

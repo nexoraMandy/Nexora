@@ -43,7 +43,7 @@ const NETS = {
       ETH_POOL: '0x52e65b17fb6e5ba00ed806f37afcd2daa50271ca', NATIVE },
     logs: urls('SCAN_RPC_BASE_LOGS', 'https://base-rpc.publicnode.com,https://rpc.nodeflare.app/base/public'),
     main: urls('SCAN_RPC_BASE_MAIN', 'https://base-rpc.publicnode.com,https://rpc.nodeflare.app/base/public'),
-    signed: urls('SCAN_RPC_BASE_SIGNED', 'https://base.gateway.tenderly.co,https://base-rpc.publicnode.com'),      // eth_getTransactionBySenderAndNonce
+    signed: urls('SCAN_RPC_BASE_SIGNED', 'https://base-rpc.publicnode.com,https://base.gateway.tenderly.co'),      // eth_getTransactionBySenderAndNonce: the first is fast and only knows the last days, the second knows them all and counts each question
     state: urls('SCAN_RPC_BASE_STATE', 'https://base-rpc.publicnode.com,https://rpc.nodeflare.app/base/public'),
   },
 };
