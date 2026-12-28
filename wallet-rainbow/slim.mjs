@@ -39,7 +39,7 @@ export async function slim(html, dist) {
         if (src) throw new Error('two main scripts');
         src = '/assets/app.' + createHash('sha256').update(min).digest('hex').slice(0, 10) + '.js';
         writeFileSync(resolve(dist, '.' + src), min);
-        out += `<script${attrs} src="${src}"></script>`;
+        out += `<script${attrs} src="${src}" onerror="self.NXST&&NXST.fail()"></script>`;   // it did not arrive: scripts/start_sure.js asks again
       } else out += `<${tag}${attrs}>${min}</${tag}>`;
     }
     out += html.slice(last);

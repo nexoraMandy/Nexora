@@ -24,6 +24,7 @@ function nxImGo() {
   };
   const go = () => {      // the page is laid out and painted under the black first: on a slow telephone that takes a moment, and it must not be seen
     if (!o.go) return; o.go = null; const D = o.F, E = document.documentElement, fly = D.F.every(f => f.ok); I.classList.add("nxim-hold"); E.classList.toggle("nxim-fly", fly); K();
+    setTimeout(() => { if (nxIm.F === D && I.classList.contains("nxim-hold")) { I.classList.remove("nxim-hold"); nxImEnd(); } }, 2600);      // the page went to the back in this very moment (no frames are drawn there): never left in black
     requestAnimationFrame(() => requestAnimationFrame(() => {
       I.classList.remove("nxim-hold"); if (!fly) { D.B.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: "both" }); return void setTimeout(nxImEnd, 460); }
       let left = 7; const done = () => { if (--left) return; E.classList.remove("nxim-fly"); setTimeout(nxImEnd, 60); }, an = (e, a, d, T, x) => e.animate(a, { duration: T, delay: d, easing: x || ez, fill: "both" });

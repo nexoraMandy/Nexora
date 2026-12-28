@@ -2052,6 +2052,15 @@ O dono: "o som tá bugado no telefone". **Causa provável, achada medindo o moto
 - **Regra para estação nova:** a função dela só pode usar `we.ctx`, `xe.bus`, `xe.rv`, `xe.dl` e os `nxTone`/`nxNoise`/`nxChord`/`NXD`, lidos na hora: durante o desenho eles apontam para a gravação.
 - **Não visto num iPhone de verdade.** Se ele disser que continua: `?diag=1`, linha SOM ("compassos gravados").
 
+### O COMEÇO NÃO SE PERDE (28/12/2026)
+O dono, no Safari do telefone: "quando eu abro ele, tá bugado. A página não aparece, não aparece o som. Tem que reiniciar o site inteiro".
+- **Causa, repetida no motor do Safari:** o START aparece antes de o código do site (`assets/app.<hash>.js`) chegar. O toque dado nessa hora se perdia: com o código demorando 4 s, a página abria aos 13,9 s, sem som. Se demorasse mais de 7 s, ela nunca abria sozinha. Se o arquivo falhasse, sobrava uma tela
+  preta com um START que não fazia nada. **Cada publicação troca esse arquivo,** e o telefone baixa tudo de novo.
+- **Agora (`scripts/start_sure.js`, no `<head>`; chave `inicio_firme`):** o toque é guardado e o som é aberto dentro dele (o iPhone só deixa nessa hora; `nxSfCtx` usa esse som); START vira CARREGANDO e o site abre assim que pode (7,5 s no mesmo teste, com música). O que falhou é pedido de novo sozinho, até 3 vezes, sem usar a memória do
+  telefone; depois, TOQUE PARA TENTAR DE NOVO. Sem internet, espera ela voltar.
+- **Regra:** nada que dependa de um toque pode supor que o código já chegou. `self.nxMain` = o START já responde.
+- Testes: `risk-intelligence/start-sure.test.cjs`; `NXST.dbg()`. Não visto num iPhone de verdade.
+
 ### Fase AK: computador leve (21/12/2026; pedido do dono: "o site está extremamente pesado no computador, comece a otimizar o site")
 Medido no Chromium sem placa de vídeo (1440×900; scripts no rascunho, não no repositório). A CPU foi medida somando todos os
 processos do navegador, não só o JavaScript da página. O JavaScript gastava pouco (~0,4 s a cada 5 s). O navegador inteiro
@@ -3860,6 +3869,7 @@ scripts/identity_pack.mjs                 → roda wallet-labels.mjs e convergen
 scripts/pipeline/identity_sources.py      → pistas de OKX, DeBank, X e fomoapi.io (só servidor; nunca etiquetas)
 scripts/opening.py, opening.js             → a abertura do site: quatro filmes, um por visita (assets/open/, data/site_open.json, feitos em out/nexora-opening/)
 scripts/intro_min.py, intro_min.js        → a entrada minimalista: uma linha de luz e o nome vai para o lugar dele
+scripts/start_sure.py, start_sure.js      → o toque no START dado antes de o site chegar é guardado, e o que falhou é pedido de novo (chave inicio_firme)
 scripts/intro_beta.py                     → a tela inicial: o nome NEXORA e START
 scripts/bgstage.py, bg_studio.html        → fundo PALCO (data/site_bg.json) e o editor de fundos (Fase O)
 scripts/lang_portal.py, lang_proto.html   → animação Portal ao trocar de idioma e o protótipo das 5 opções (Fase P)
