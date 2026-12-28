@@ -1,0 +1,95 @@
+{
+ "read": "2026-12-28",
+ "token": {
+  "sym": "MNTA",
+  "ca": "0x50335be6872b49dbeb9440f6b360a80d88c1957d"
+ },
+ "wallet": {
+  "ca": "0xf7b80b9e2ff27c7edc61fbcdcfa12eca68fc483a",
+  "score": 78.3
+ },
+ "checks": [
+  [
+   "$107K",
+   "MARKET VALUE"
+  ],
+  [
+   "95",
+   "REAL SELLERS IN 24 H"
+  ],
+  [
+   "$18K",
+   "REAL MONEY IN THE POOL"
+  ],
+  [
+   "0",
+   "DEV SALES"
+  ],
+  [
+   "6 / 6",
+   "TEST SALES WENT THROUGH"
+  ],
+  [
+   "0",
+   "SIDE-WALLET SALES"
+  ]
+ ],
+ "stats": [
+  [
+   "40",
+   "CLOSED POSITIONS"
+  ],
+  [
+   "65%",
+   "CLOSED IN PROFIT"
+  ],
+  [
+   "7",
+   "MADE 2\u00d7 OR MORE"
+  ],
+  [
+   "+$15,017",
+   "IN 30 DAYS"
+  ]
+ ],
+ "orbit": [
+  [
+   "SIPHON",
+   "+$10.6K"
+  ],
+  [
+   "DAWN",
+   "+$661"
+  ],
+  [
+   "MNTA",
+   "+$550"
+  ],
+  [
+   "ARC",
+   "+$229"
+  ],
+  [
+   "QWO",
+   "+$102"
+  ]
+ ],
+ "end": [
+  "MNTA",
+  "BERT",
+  "SUMI",
+  "INKAT",
+  "KUTTLE",
+  "WSTRAT",
+  "EQUI",
+  "DAWN",
+  "BV",
+  "MINK",
+  "ARC",
+  "QWO",
+  "UNSEE",
+  "OOZE",
+  "FILLS",
+  "CUTTLE"
+ ]
+}

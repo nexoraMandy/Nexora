@@ -306,6 +306,24 @@
     "The coin of DawnGlass, an online fantasy game to explore, fight and craft together.",
     "A moeda do DawnGlass, um jogo de fantasia online para explorar, lutar e criar em grupo."
    ]
+  },
+  "0x2c01dcb5bf722eb5f0eccac1924e84f8fb003824": {
+   "sym": "$KUTTLE",
+   "site": "https://kuttle.ink",
+   "at": "2026-12-28",
+   "line": [
+    "A place to launch and trade tokens on Ink, where the creator picks who gets each trading fee.",
+    "Um lugar para lançar e negociar tokens na Ink, onde o criador escolhe quem recebe cada taxa."
+   ]
+  },
+  "0x9fa192f485c2edbff420e068854b4d476d454fc7": {
+   "sym": "$IKA",
+   "site": "https://kaijinika.ink",
+   "at": "2026-12-28",
+   "line": [
+    "A character coin: Kaijin Ika, the giant squid god of the deep, with its own arcade.",
+    "Uma moeda de personagem: Kaijin Ika, a lula gigante, deus das profundezas, com o próprio fliperama."
+   ]
   }
  }
 }

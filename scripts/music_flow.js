@@ -9,9 +9,13 @@
       Duas abas do site abertas: só toca a que está à vista.
    5. No iPhone o site toca como um tocador de música: a chave de silencioso não cala mais o site (só o MANDY FILES já era assim).
    6. A cada 1,5 s o som é conferido (nxSfWatch): parado, travado ou baixo demais, ele volta sozinho.
+   7. NO TELEFONE A MÚSICA É GRAVADA ANTES DE TOCAR (28/12/2026; o dono: "o som tá bugado no telefone"). O iPhone pede o som em pedaços de 3 milésimos de segundo,
+      peça o site o que pedir, e a música inteira (dezenas de osciladores, eco e reverberação) era feita dentro de cada um: um pedaço que atrasa é um estalo.
+      Agora o mesmo motor desenha os compassos seguintes à parte, com calma (OfflineAudioContext), e o que toca é a gravação deles (nxSfBars). As notas são as mesmas.
+      Se o aparelho não souber fazer isso, ou demorar, a música volta a ser tocada nota por nota (M.plain).
    Roda dentro do bloco principal do site (inserido antes de function P): usa we, xe, NXR, Ht, Oe, Tt, d(), u(), c(), h() e r(). Testes: nxSfDbg(). */
 const nxSf = {A: 1.6, HID: 4, MIN: .3, base: null, gen: null, S: null, step: 0, t: 0, q: [], hold: 0, k: 0, n: 0, at: null, clk: -1, still: 0, off: 0, spk: 0, mic: 0,
-  late: 0, lost: 0, bad: 0, cuts: 0, fix: 0, up: 0,
+  late: 0, lost: 0, bad: 0, cuts: 0, fix: 0, up: 0, bars: [], plain: 0, drawn: 0, ms: 0, wait: 0,
   tel: /iPhone|iPad|iPod|Android/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)};
 
 // the engine of the sound, with blocks a busy machine can keep up with
@@ -52,6 +56,8 @@ function nxSfSwap(rise) {
   G.setTargetAtTime(1e-4, c.currentTime, .12);
   M.gen && nxSfGen(.12);
   M.S = null;
+  M.bars = [];
+  { const S = nxSfSt(); nxSfPre(S) && nxSfDraw(c, S, 0, 16, 1); }                    // the first bar of the new one is drawn while the old one goes down
   setTimeout(() => {
     if (k !== M.k) return;
     M.hold = 0;
@@ -77,8 +83,10 @@ function nxSfRun(ctx, S, T, W) {
         xe.t = now + .06;
       }
       nxSfGen();
+      if (nxSfPre(S)) M.S = null;                                        // cut once; the bars of the new one are on their way
     }
   }
+  if (nxSfPre(S)) return nxSfBars(ctx, S, T, W);
   if (xe.t < now - .01 && !S.early) { M.late++; M.lost += now - xe.t; xe.t = now + .05; }      // the page stood still for longer than what was ready: it goes on from the same note
   for (let n = 0; xe.t < now + M.MIN || ((away || n < 3) && xe.t < now + (away ? M.HID : M.A) && (away || !S.early || S.early(xe.step))); n++) {
     M.q.push([xe.step, xe.t]);
@@ -90,6 +98,66 @@ function nxSfRun(ctx, S, T, W) {
   M.S = S; M.step = xe.step; M.t = xe.t;
 }
 
+// ---- the telephone: the bars are drawn ahead and played as a recording
+const NXSFB = {n: 32, lead: .05, tail: 8, ahead: 4, slow: 9e3};
+const nxSfPre = S => nxSf.tel && !nxSf.plain && !S.early && !!self.OfflineAudioContext;
+// one stretch of the music (n steps from the step `from`): the notes go in a few at a time, so the page never stops for them, and then the browser draws it by itself
+function nxSfDraw(c, S, from, n, now) {
+  const M = nxSf, T = S.e || Ee, W = S.sw || 1.1, at = [];
+  let dur = 0;
+  for (let i = 0; i < n; i++) { at.push(dur); dur += T * ((from + i + 1) % 2 ? W : 2 - W); }
+  const b = {S, from, n, at, dur, k: 0, t0: performance.now(), buf: null};
+  try {
+    const o = b.o = new OfflineAudioContext(2, Math.ceil((dur + NXSFB.lead + NXSFB.tail) * c.sampleRate), c.sampleRate), D = o.destination;
+    const bus = o.createGain(), dl = o.createDelay(1), fb = o.createGain(), lp = o.createBiquadFilter(), rv = o.createConvolver(), g = o.createGain();
+    bus.connect(D);
+    dl.delayTime.value = 3 * Ee; fb.gain.value = .38; lp.type = "lowpass"; lp.frequency.value = 2200;      // the same echo and the same room as the engine of the site (d())
+    dl.connect(lp).connect(fb).connect(dl); lp.connect(D);
+    rv.buffer = M.base.rv.buffer; g.gain.value = .5; rv.connect(g).connect(D);
+    b.in = [bus, rv, dl];
+  } catch (e) { M.plain = 1; return null; }
+  M.bars.push(b);
+  nxSfWrite(b, now ? n : 4);
+  return b;
+}
+function nxSfWrite(b, n) {
+  const M = nxSf, kept = [we.ctx, we.m, xe.bus, xe.rv, xe.dl, NXR.mt, NXR.mtb];
+  we.ctx = b.o; we.m = b.in[0]; [xe.bus, xe.rv, xe.dl] = b.in;
+  if (b.mt) [NXR.mt, NXR.mtb] = b.mt;
+  try {
+    for (const end = Math.min(b.n, b.k + n); b.k < end; b.k++) {
+      const s = b.from + b.k, t = NXSFB.lead + b.at[b.k];
+      try { b.S.f ? b.S.f(s, t) : r(s, t); } catch (e) { M.bad++; }
+    }
+    b.mt = [NXR.mt, NXR.mtb];
+  } finally { [we.ctx, we.m, xe.bus, xe.rv, xe.dl, NXR.mt, NXR.mtb] = kept; }
+  if (b.k < b.n) return;
+  b.t0 = performance.now();
+  const no = () => { M.plain = 1; };
+  try { b.o.startRendering().then(x => { b.buf = x; M.drawn++; M.ms += performance.now() - b.t0; b.o = b.in = b.mt = null; }, no); } catch (e) { no(); }
+}
+function nxSfBars(c, S, T, W) {
+  const M = nxSf, B = NXSFB, now = c.currentTime;
+  if (M.bars.length && (M.bars[0].S !== S || M.bars[0].from !== xe.step)) M.bars = [];
+  while (M.bars.length && M.bars[0].buf && xe.t < now + B.ahead) {
+    const b = M.bars.shift();
+    if (xe.t < now + .07) {
+      if (M.S === S && M.step === xe.step) { M.wait++; M.lost += Math.max(0, now + .07 - xe.t); }                // it was not ready in time: it goes on from the same bar
+      xe.t = now + .07;
+    }
+    const x = c.createBufferSource();
+    x.buffer = b.buf; x.connect(xe.bus); x.start(xe.t - B.lead);
+    for (let i = 0; i < b.n; i++) M.q.push([b.from + i, xe.t + b.at[i]]);
+    xe.step += b.n; xe.t += b.dur;
+    M.S = S; M.step = xe.step; M.t = xe.t;
+  }
+  const L = M.bars[M.bars.length - 1];
+  if (L && L.k < L.n) nxSfWrite(L, 4);
+  else if (L && !L.buf) { if (performance.now() - L.t0 > B.slow) M.plain = 1; }
+  else if (M.bars.length < 2) nxSfDraw(c, S, L ? L.from + L.n : xe.step, M.S === S ? B.n : 16, M.S !== S);
+  while (M.q.length && M.q[0][1] < now - 1) M.q.shift();
+}
+
 // ---- leaving the page and coming back
 const nxSfSt = () => NXR.alt || NXR.st[NXR.i] || NXR.st[0];
 function nxSfLeave() {
@@ -97,7 +165,8 @@ function nxSfLeave() {
   if (!xe.run || !we.ctx) return;
   if (!M.tel) return nxSfTick();                                         // a computer: it goes on, with more notes ready (the browser slows the page down)
   const i = M.q.find(x => x[1] >= we.ctx.currentTime);
-  M.at = [nxSfSt(), (i ? i[0] : xe.step) & ~15];
+  M.at = [nxSfSt(), (i ? i[0] : xe.step) & ~31];                          // two bars: a long chord is asked for only in the first of them
+  M.S = null; M.bars = []; M.gen && nxSfGen(.3);
   u();
 }
 // the step from which the music begins (d()): the bar where it was left, or the first one
@@ -140,5 +209,6 @@ self.nxSfDbg = () => {
   const c = we.ctx, M = nxSf, s = c && c.playbackStats;
   return {state: c ? c.state : "none", run: xe.run, on: xe.on && we.on, ahead: c && xe.run ? +(xe.t - c.currentTime).toFixed(2) : 0, step: xe.step, st: nxSfSt().n, g: xe.g ? +xe.g.gain.value.toFixed(3) : 0,
     late: M.late, lost: +M.lost.toFixed(2), bad: M.bad, cuts: M.cuts, fix: M.fix, up: M.up, tel: M.tel, lat: c ? [c.baseLatency || 0, c.outputLatency || 0].map(x => Math.round(x * 1000)) : null,
+    bars: M.tel ? (M.plain ? "note by note" : [M.drawn, Math.round(M.ms / (M.drawn || 1)), M.wait]) : null,
     under: s ? [s.underrunEvents, +(s.underrunDuration || 0).toFixed(3), +(s.totalDuration || 0).toFixed(0)] : null, rate: c ? c.sampleRate : 0};
 };

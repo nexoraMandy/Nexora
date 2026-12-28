@@ -251,11 +251,6 @@
   },
   {
     "chain": "ink",
-    "address": "0x3e00a742c5182c45888691a27246282115fe81ac",
-    "pool": "0x8ffa31901251d711c479ccae1c98a1d3ff34fd1e"
-  },
-  {
-    "chain": "ink",
     "address": "0xf257a83124d3c874900b1d55f5a0a06b65986b68",
     "pool": "0x60b5626da27626b6783cf86a75c71cf7bcaef0ff86f3ced7efc3282c20b5ed77"
   },
