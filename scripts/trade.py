@@ -210,7 +210,7 @@ def apply(html: str) -> str:
     once('rel="noopener noreferrer">DEXSCREENER ↗</a>`}c.innerHTML=h;',
          'rel="noopener noreferrer" class="nxsq" title="DEX Screener" aria-label="DEX Screener"><img src="${NXLP.dex.lg}" alt="" width="18" height="18"></a>'
          '${(()=>{const l=o.lp&&NXLP[o.lp],u=l&&(l.u?l.u.replace("{ca}",o.full):l.s);return u?`<a href="${_(u)}" target="_blank" rel="noopener noreferrer" class="nxsq" title="${_(l.n)}" aria-label="${_(l.n)}"><img src="${l.lg}" alt="" width="18" height="18"></a>`:""})()}'
-         '<button type="button" class="nxtrp nxtrb" data-tr="${id}" data-buy="1" aria-haspopup="dialog">BUY TOKEN ▾</button>`}c.innerHTML=h;')
+         '<button type="button" class="nxtrp nxtrb" data-tr="${id}" data-buy="1" aria-haspopup="dialog">BUY TOKEN ▾</button>`}typeof nxV3BuyBar==="function"&&queueMicrotask(nxV3BuyBar);c.innerHTML=h;')
     once('c.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;ev.stopPropagation();',
          'c.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b||b.dataset.tr)return;ev.stopPropagation();')
     return html

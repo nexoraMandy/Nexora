@@ -113,6 +113,7 @@ function nxV3BuyButton(token) {
   if ((nxV3Rej(token) || {}).k === "obs") return `<span class="nx-v3-shop nx-v3-off">${nxV3T("UNDER OBSERVATION · NO BUY", "EM OBSERVAÇÃO · SEM COMPRA")}</span>`;
   if (nxV3Rej(token)) return `<span class="nx-v3-shop nx-v3-off nx-v3-rejbuy">${nxV3T("REJECTED · NO BUY", "REJEITADO · SEM COMPRA")}</span>`;
   if (nxV3LiveFail(token)) return `<span class="nx-v3-shop nx-v3-off" title="${_(nxV3T(...nxV3LiveWhy[nxV3LiveFail(token)]))}">${nxV3T("OUT OF THE FILTER NOW", "FORA DO FILTRO AGORA")}</span>`;
+  if (nxV3Unseen(token)) return `<span class="nx-v3-shop nx-v3-off" style="text-decoration:none">${nxV3T("OFF THE LIST NOW · NO BUY", "FORA DA LISTA AGORA · SEM COMPRA")}</span>`;
   if (token.acc) return `<span class="nx-v3-shop nx-v3-off">${nxV3T("FULL ANALYSIS RUNNING · NO BUY YET", "ANÁLISE COMPLETA RODANDO · AINDA SEM COMPRA")}</span>`;
   return `<button class="nx-v3-shop" type="button" data-shop="${token.id}" data-tr="${token.id}" aria-haspopup="dialog">${nxV3T("BUY TOKEN ▾", "COMPRAR TOKEN ▾")}</button>`;
 }
@@ -244,6 +245,7 @@ function nxV3OnMarket() {
   if (!nxV3) return;
   nxV3LiveValues();
   nxV3Map.at = 0;
+  nxV3BuyBar();
   const list = nxV3RadarList(10);
   // redraw when a token leaves or enters, the live top 10 changes or a number shown in the radar list changes
   const fails = te.map(t => nxV3LiveFail(t) ? t.id : "").join(",") + (nxV3.rejOn ? "|" + nxV3RejList().map(t => t.id + nxV3Rej(t).k).join(",") : "");
@@ -459,12 +461,16 @@ if (nxV3 && nxV3.p2) self.nxP2 = {     // for the queue's screens (scripts/scan_
 };
 function nxV3ApplyTop() {
   const top = nxV3Top(), own = NXV3OWN.map(c => [c, nxV3Base(c)]);
-  const sig = [top, ...own.map(o => o[1])].map(d => d ? d.at + ":" + d.list.map(x => x.token + (x.mk ? "+" : "-") + (x.rf || 0)).join() + "|" +
+  const late = nxV3.top10 && nxV3.rejOn ? ["top", ...NXV3OWN].filter(c => !(c === "top" ? top : nxV3Base(c))).flatMap(c => ((nxV3Act.data || {})[c] || {}).rejected || []).filter(x => x.rk === "perm") : [];
+  const sig = late.map(x => x.token).join() + "||" + [top, ...own.map(o => o[1])].map(d => d ? d.at + ":" + d.list.map(x => x.token + (x.mk ? "+" : "-") + (x.rf || 0)).join() + "|" +
     (d.rejected || []).map(x => x.token + x.rk + x.rj + (x.fn || 0)).join() + "|" + (d.phase2 || []).map(x => x.token + x.st + (x.p || 0)).join() : "").join("||");
   if (sig === nxV3TopSig) return false;
   nxV3TopSig = sig;
   const by = Object.fromEntries(te.map(t => [t.full, t]));
   te.forEach(t => { if (t.kl !== 2) t.kl = 0; t.kr = null; t.bl = t.kth = 0; });
+  // a list that stopped arriving still says who is out for good: without this the page went back to the list it was published with, and a token already
+  // refused passed again (28/12/2026: the Ink robot stood still for 90 min)
+  for (const x of late) if (by[x.token]) by[x.token].kr = x;
   // numbers of the server's last scan: a token injected now, or one without a live quote
   const nums = (t, x) => {
     if (!t.kx && nxV3Quote(t)) return;
@@ -631,6 +637,7 @@ function nxV3Status(token) {
   const live = nxV3LiveFail(token);
   if (live === "dead") return nxV3ObsWord();
   if (token.status === "REJECTED" || nxV3LiveFail(token)) return nxV3T("REJECTED", "REPROVADO");
+  if (nxV3Unseen(token)) return nxV3T("OFF THE LIST NOW · WAITING FOR A NEW READING", "FORA DA LISTA AGORA · ESPERANDO NOVA LEITURA");
   if (token.status === "QUARANTINE") return nxV3T("PASSED THE FILTER · WATCH", "PASSOU NO FILTRO · OBSERVAÇÃO");
   return nxV3T("NOT REVIEWED", "SEM REVISÃO");
 }
@@ -993,7 +1000,7 @@ function nxV3RadarList(limit) {
 function nxV3RadarAll() {
   const top = nxV3Top();
   const list = top ? te.filter(t => t.dpb ? nxV3BaseOk(t) : nxV3TopOk(t, top)).map(t => [t.dpb ? t.bo : t.ko, t])
-    : te.filter(t => t.dpb ? nxV3BaseOk(t) : t.rel && t.dp && !nxV3LiveFail(t)).map(t => [t.dpb ? t.br : t.rel, t]);
+    : te.filter(t => t.dpb ? nxV3BaseOk(t) : t.rel && t.dp && !nxV3LiveFail(t) && !(t.kr && t.kr.rk === "perm")).map(t => [t.dpb ? t.br : t.rel, t]);
   const first = nxV3.first || [];                                  // the place the owner gave by hand (token_gate.FIRST): it still has to pass everything above
   return list.map(x => { const i = first.indexOf(x[1].full); return i < 0 ? [nxV3Thin(x[1]) ? 1 : 0, ...x] : [-1, i, x[1]]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
 }
@@ -1002,7 +1009,7 @@ function nxV3RadarAll() {
 // reading of the last 2 hours; its place (bo / br, wallets_v3.base_places) comes from the same relevance as the Robinhood ones.
 function nxV3BaseOk(t) {
   const b = nxV3Base(t.chain);
-  return !!nxV3Quote(t) && !nxV3LiveFail(t) && (!b || t.bl === 1 && b.at - (t.krf || 0) <= 2 * 3600);
+  return !!nxV3Quote(t) && !nxV3LiveFail(t) && !(t.kr && t.kr.rk === "perm") && (!b || t.bl === 1 && b.at - (t.krf || 0) <= 2 * 3600);
 }
 function nxV3Net(t) {
   return `<span class="nx-history-tag" data-network="${NXNETS[t.chain] ? t.chain : "robinhood"}">${nxNet(t.chain).s}</span>`;
@@ -1080,7 +1087,7 @@ const nxV3RejSeen = {};          // first time this page saw a token fall (no ti
 function nxV3Rej(t) {
   if (!nxV3.rejOn || !t) return null;
   if (t.fl) return {k: "perm", why: t.fl.why.concat(nxV3Vetoed(t) || t.kl === 2 ? ["DEV_SIDE_WALLET_SOLD"] : []), at: t.fl.at, list: !t.fl.g};      // before the server's list: it holds without it too
-  if (t.kr && (t.dpb ? nxV3Base(t.chain) : nxV3Top())) return {k: t.kr.rk || "mkt", why: t.kr.why || [], at: t.kr.rj, ob: t.kr.ob, fn: t.kr.fn, nx: t.kr.nx, list: 1};
+  if (t.kr && (t.kr.rk === "perm" || (t.dpb ? nxV3Base(t.chain) : nxV3Top()))) return {k: t.kr.rk || "mkt", why: t.kr.why || [], at: t.kr.rj, ob: t.kr.ob, fn: t.kr.fn, nx: t.kr.nx, list: 1};
   const live = nxV3LiveFail(t);
   if (!live) { delete nxV3RejSeen[t.id]; return null; }
   const at = nxV3RejSeen[t.id] || (nxV3RejSeen[t.id] = Math.floor(Date.now() / 1000));
@@ -1089,6 +1096,16 @@ function nxV3Rej(t) {
   // with the server's list, only a token on it falls here; one the server discarded (48 h without volume) does not come back
   const list = nxV3Top() && !t.dpb ? !!t.kl : t.dpb && nxV3Base(t.chain) ? t.bl === 1 : !!(t.dp || t.dpb || t.kl || t.kr);
   return {k: live === "dev" ? "perm" : live === "dead" ? "obs" : "mkt", why: t.kr && t.kr.why || nxV3RejCodes[live], at, list};
+}
+// A token the page was published with, while the server's list of now neither has it nor says why it left: nobody vouches for it at this moment, so it
+// does not read PASSED and has no buy button ($SUMI, 28/12/2026: refused by the robot and still sold by the page).
+function nxV3Unseen(t) {
+  if (!t || !nxV3.top10 || t.acc || t.kr || t.fl) return false;
+  return t.dpb ? !!nxV3Base(t.chain) && t.bl !== 1 : !!t.dp && !!nxV3Top() && !t.kl;
+}
+// the BUY button of the bar under the map: gone while the token on the screen is rejected, out of the filter or off the list
+function nxV3BuyBar() {
+  document.querySelectorAll("#nxgal .nxtrb").forEach(b => { const t = se[b.dataset.tr]; b.style.display = t && (nxV3Rej(t) || nxV3Unseen(t) || nxV3LiveFail(t)) ? "none" : ""; });
 }
 function nxV3RejList() {
   return te.filter(t => { const r = nxV3Rej(t); return r && r.list && !(!t.dpb && nxV3Top() && nxV3TopOk(t, nxV3Top())); })
@@ -1176,9 +1193,9 @@ if (nxV3 && nxV3.rejOn) {
   document.addEventListener("click", ev => {
     const b = ev.target.closest && ev.target.closest("[data-tr],[data-bot]");
     const t = b && se[b.dataset.tr || b.dataset.t];
-    if (!t || !nxV3Rej(t)) return;
+    if (!t || !nxV3Rej(t) && !nxV3Unseen(t)) return;
     ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
-    typeof nxToast === "function" && nxToast(nxV3Rej(t).k === "obs" ? nxV3T("UNDER OBSERVATION · NO BUY", "EM OBSERVAÇÃO · SEM COMPRA") : nxV3T("REJECTED TOKEN · NO BUY", "TOKEN REJEITADO · SEM COMPRA"));
+    typeof nxToast === "function" && nxToast(!nxV3Rej(t) ? nxV3T("OFF THE LIST NOW · NO BUY", "FORA DA LISTA AGORA · SEM COMPRA") : nxV3Rej(t).k === "obs" ? nxV3T("UNDER OBSERVATION · NO BUY", "EM OBSERVAÇÃO · SEM COMPRA") : nxV3T("REJECTED TOKEN · NO BUY", "TOKEN REJEITADO · SEM COMPRA"));
   }, true);
 }
 
