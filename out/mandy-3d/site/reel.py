@@ -32,14 +32,14 @@ def ground(w, h):
 def main(out, *Q):
     one = 'one' in Q; Q = [q for q in Q if q != 'one']; new = Her(noir.N.ROOT, noir.N.MAN, f'{noir.N.OUT}/mandy_lips.json'); old = None if one else Her(noir.R, f'{noir.R}/data/mandy_noir.json', f'{noir.R}/data/mandy_lips.json'); S = 1.32; W, H = 1920, 1080; w, h = int(720 * S), int(690 * S); BG = ground(960, H); snd = []; t = 0
     p = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', '30', '-i', '-', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-pix_fmt', 'yuv420p', out + '.v.mp4'], stdin=subprocess.PIPE)
-    tag = [None, None]
-    for j, n in enumerate(('HOJE', 'NOVA')): im = Image.new('L', (960, 90)); ImageDraw.Draw(im).text((60, 24), n, font=F, fill=255); tag[j] = np.asarray(im).astype(np.float32)[..., None] / 255
+    tag = [None] * 3
+    for j, n in enumerate(('HOJE', 'NOVA', 'GESTO NOVO')): im = Image.new('L', (960, 90)); ImageDraw.Draw(im).text((60, 24), n, font=F, fill=255); tag[j] = np.asarray(im).astype(np.float32)[..., None] / 255
     for q in Q:
-        k, _, r = q.partition(':'); r and snd.append((t + LEAD, r)); A = [x.play(k, r) for x in (old, new) if x]; n = min(map(len, A)); print(k, r, n, 'frames', flush=True)
+        k, _, r = q.partition(':'); r and snd.append((t + LEAD, r)); A = [x.play(k, r) for x in (old, new) if x and k in x.c]; lone = len(A) < 2 and not one; n = min(map(len, A)); print(k, r, n, 'frames', flush=True)
         for i in range(n):
             o = []
             for j, a in enumerate(A):
-                b = BG.copy(); z = cv2.resize(a[i], (w, h), interpolation=cv2.INTER_CUBIC); y0, x0 = H - h, (960 - w) // 2; z = z[:, max(0, -x0):][:, :960]; x0 = max(0, x0); c = b[y0:, x0:x0 + z.shape[1]]; c[:] = z[..., :3] + c * (1 - z[..., 3:] / 255); g = tag[1 if one else j]; b[:90] = b[:90] * (1 - g) + g * np.array([232, 217, 176]); o.append(b)
+                b = BG.copy(); z = cv2.resize(a[i], (w, h), interpolation=cv2.INTER_CUBIC); y0, x0 = H - h, (960 - w) // 2; z = z[:, max(0, -x0):][:, :960]; x0 = max(0, x0); c = b[y0:, x0:x0 + z.shape[1]]; c[:] = z[..., :3] + c * (1 - z[..., 3:] / 255); g = tag[2 if lone else 1 if one else j]; b[:90] = b[:90] * (1 - g) + g * np.array([232, 217, 176]); o.append(b)
             f = np.hstack(o) if len(o) > 1 else np.hstack([np.repeat(BG[:, :1], 480, 1), o[0], np.repeat(BG[:, -1:], 480, 1)]); f[:, 959:961] *= .35 if len(o) > 1 else 1; p.stdin.write(f.clip(0, 255).astype(np.uint8).tobytes())
         t += n / 30
     p.stdin.close(); p.wait(); from align import wav

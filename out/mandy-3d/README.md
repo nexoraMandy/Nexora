@@ -23,7 +23,7 @@ A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqu
 | 7 | Luvas de couro, mãos com carne e braços de verdade em todos os gestos | feita na bancada |
 | 8 | A sala da detetive, espelhada nela | feita na bancada |
 | 9 | As expressões e o tecido que se move | **feita na bancada** (28/12): seis atuações novas, dobras na pele, e o casaco e a gola que se mexem com ela |
-| 10 | Regravar os 37 clipes da página com ela | em andamento, na pasta `site/`, fora do site |
+| 10 | Regravar os 37 clipes da página com ela, mais 4 novos | feita, pronta em `site/pronto/`, **fora do site** até o dono mandar |
 | 11 | Pôsteres | na fila |
 
 ## Etapa 1: o que mudou
@@ -317,6 +317,19 @@ Antes e depois: `ref/etapa-9.jpg`. Em movimento: `ref/etapa-9-movimento.mp4` (no
 | Inglês (50 gravações) | 68% das letras certas; 10 falas com mais de um erro em cinco | 96%; nenhuma |
 | Português (50 gravações) | 77%; 12 falas | 96%; nenhuma |
 
+**O que ainda apareceu na gravação, e ficou resolvido:**
+
+| O quê | O que era | Como ficou |
+|---|---|---|
+| Batom em cima dos dentes | O programa fechava o brilho antigo do lábio procurando vermelho em volta; no rosto da página, que é menor na imagem, ele procurava longe demais e pintava os dentes. Nos filmes acontecia um pouco, no "ó" | `msk` no `mandy.js` mede a distância pelo tamanho do rosto. O lábio fechado também ficou mais liso |
+| Refazer sem gravar tudo | Só a região da boca foi desenhada de novo nos 4.872 quadros e posta no lugar (40 min em vez de 2 h). Comparado com o quadro inteiro refeito: igual, só a diferença da compressão | `loop.js CLIPE lips`, `site/mouthbox.py`, `site/lipfix.py` |
+| Boca que tremia | O lugar da boca era procurado no quadro pronto, pequeno e escuro. Agora vem dos pontos do rosto de origem, quatro vezes mais fino | `points` no `site/lips.py` |
+| Casaco cinza | Sobre a parede marrom da página a lã lia como cinza (brilho 25 contra 8,5 da de hoje) | `cloth` no `site/noir.py`: 11, preto de novo, contado pelas bordas dourada e vermelha |
+
+**Peso dos 41 clipes:** 3,0 MB em AV1, 4,3 MB em H.264 e 2,9 MB em WebM (o teste do site aceita até 6 e 9,5). Vista na página de verdade só nesta máquina: `site/preview.js` abre o MANDY FILES do repositório trocando as Mandys na hora, sem mexer em nenhum arquivo do site.
+
+**Para pôr no site, quando o dono mandar:** copiar `site/pronto/*` (menos os dois `.json`) para `assets/noir/` e apagar os clipes antigos; os dois `.json` para `data/`; pôr `scan`, `brow`, `sneer` e `caught` nas listas do `nxMnKey` (`scripts/mandy_files_act.js`), que hoje só conhece os 37; trocar as peças da abertura em que a Mandy vira a da mesa (`o-*`, `out/mandy-intro/`), senão a de hoje aparece um instante na chegada; build e testes.
+
 ## Biblioteca de animações (cresce a cada uma)
 Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animação = uma entrada em `SHOTS` (`acting.py`) + uma linha nesta tabela, com o que ela ensinou; o que melhorou nela é aplicado também nas anteriores.
 
@@ -350,7 +363,7 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
    **Medir os olhos:** `python3 eyelook.py SAIDA draw` (~40 s: o brilho, o branco e a cor) e `python3 eyelook.py takes` (na hora: a íris contra as pálpebras em cada tomada). A íris é achada sozinha no fim do `faces.sh` e do `bench.py`; à mão, `python3 globe.py` (segundos). Na bancada, `near` põe uma câmera de filme em qualquer ponto e `lp` muda a lâmpada de lugar.
    **Medir o cabelo:** `python3 hairlook.py SAIDA draw` (~30 s). Reprova se deixa de ser preto, se as mechas somem, se a borda do rosto vira um corte, se aparece pele por trás ou se a franja fecha. No teste de movimento, `turn=TOMADA&th=6.8&ty=-.55` faz a câmera dar a volta na cabeça.
    **Medir os reflexos:** `python3 roomlook.py SAIDA draw` (~40 s). Reprova se o brilho dos lábios ou a janela no relógio não seguem a lâmpada, ou se continuam com ela apagada. Na bancada, `rm` diz quanto da sala ela espelha (0 = o clarão de antes), `ball` põe uma bola de cromo para ver a sala inteira, `bg` e `rb` mostram a sala atrás dela e o quanto está fora de foco; no teste, `rm`, `bg=scan,brow` e `bk`.
-   **Os clipes da página:** com `NXV_WORK` numa pasta só deles e `SITE_OV` numa pasta dentro dela, `python3 site/acting.py takes`, `gen CLIPE… i 4` (quatro mãos), `tex`, `poses`; `OVER=$SITE_OV node site/loop.js CLIPE x 40` (uma prova) e `node site/loop.js CLIPE 0/1 3` (o clipe inteiro, ~1,5 h os 42 em quatro mãos); `python3 site/noir.py` (os arquivos), `python3 site/lips.py hear, shapes, track, write, judge` (a boca) e `python3 site/reel.py SAIDA.mp4 brim coin …` (hoje e nova, lado a lado).
+   **Os clipes da página:** com `NXV_WORK` numa pasta só deles e `SITE_OV` numa pasta dentro dela, `python3 site/acting.py takes`, `gen CLIPE… i 4` (quatro mãos), `tex`, `poses`; `OVER=$SITE_OV node site/loop.js CLIPE x 40` (uma prova) e `node site/loop.js CLIPE 0/1 3` (o clipe inteiro, ~1,5 h os 42 em quatro mãos); `python3 site/noir.py` (os arquivos; `KEEP=1` continua de onde parou), `python3 site/lips.py hear, shapes, track, write, judge` (a boca) e `python3 site/reel.py SAIDA.mp4 brim coin …` (hoje e nova, lado a lado).
    **Medir o tecido:** `node clothlook.js` (~25 s, sem desenhar nada; `DR=0` julga o casaco rígido). Reprova se a gola não acompanha a cabeça, se o pano salta, se uma costura abre ou se o ombro não sobe com o braço. Na bancada, `dr` 0 prende o pano, `dk` diz quanto ele se mexe e `wk` 0 tira as dobras do rosto.
    **Medir as mãos:** `python3 handlook.py SAIDA draw` (~40 s). Reprova se faltar dedo, se um osso esticar, se o pulso dobrar além do que dobra ou se o cotovelo saltar. Na bancada, `hand` mostra uma mão sozinha (`rot`, `kind`, `nude`) e `of` com `u_` para um gesto num instante.
 6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 SC=.5 node test-rec.js ord=x1 0 7 teste.mp4 6` (6 amostras: com 3 o cabelo cintila; em pedaços de ~40 quadros, 4 por vez, ~16 min para os 16,8 s) (ou `ord=scan`, `ord=brow`). De perto: `ord=x1&h=4.4&y=-.55` (altura e meio da imagem); `sweep=brow` leva o abajur de um lado ao outro do rosto; `turn=scan` dá a volta em torno dela, com as luzes dos lados indo junto (ali a luz vermelha passa na frente do rosto: `rs: 0` no `lights()` tira o vermelho só da pele; usar em qualquer cena em que a câmera dá a volta). O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
