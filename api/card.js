@@ -72,11 +72,11 @@ module.exports = async (req, res) => {
     const d = await info(q.k, a, 1);
     if (!d) return plain(302);
     if (q.s === 'info') {      // the words of the card, for the page that shows it
-      const w = CARD.words(q.l), H = CARD.hero(d, w);
+      const w = CARD.words('en'), H = CARD.hero(d, w), p = d.p;
       res.setHeader('Cache-Control', 'public, max-age=60'); res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
-      return res.status(200).json({name: d.name, lab: H.lab, v: H.v, now: w.usd(d.fdv), say: d.th ? d.th.line[q.l === 'pt' ? 1 : 0] : null, state: d.state});
+      return res.status(200).json({name: d.name, lab: H.lab, v: H.v, x: H.x, found: H.found && H.found.v, on: H.found && H.found.sub, ath: p && H.k === 'max' ? w.usd(p.top * d.S) : null, now: w.usd(d.fdv), say: d.th ? d.th.line[0] : null, state: d.state});
     }
-    const png = await render(d, q.s, q.l);
+    const png = await render(d, q.s, 'en');       // the cards are always in English (the owner, 28/12/2026)
     res.setHeader('Content-Type', 'image/png');
     res.setHeader('Cache-Control', 'public, max-age=600');
     // drawn without its life (the candles did not come): asked again soon

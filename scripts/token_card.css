@@ -13,7 +13,7 @@
 #nxca .nxca-w { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(160, 178, 255, .22) 50%, transparent 70%); background-size: 220% 100%; animation: nxcaw 1.3s linear infinite; }
 @keyframes nxcaw { from { background-position: 160% 0; } to { background-position: -60% 0; } }
 #nxca .nxca-do { display: grid; gap: 10px; } #nxca h3 { margin: 0; font: 500 44px/1 var(--f1); letter-spacing: .02em; color: #fff; }
-#nxca .nxca-say { margin: 0 0 8px; font: 400 13.5px/1.5 var(--f2); color: #cbd6fb; } #nxca .nxca-say b { font-weight: 500; color: #7ff0b4; }
+#nxca .nxca-say { margin: 0 0 8px; font: 400 13.5px/1.5 var(--f2); color: #cbd6fb; } #nxca .nxca-say b { font-weight: 500; color: #7ff0b4; white-space: nowrap; } #nxca .nxca-say b.g { color: #ffd6a6; } #nxca .nxca-say b.n { color: #fff; }
 #nxca .nxca-do button { min-height: 46px; padding: 0 18px; border: 1px solid rgba(143, 163, 255, .42); border-radius: 10px; background: rgba(79, 109, 255, .13); color: #eaf0ff; font: 500 15px/1 var(--f1); letter-spacing: .12em; cursor: pointer; }
 #nxca .nxca-do button:is(:hover, :focus-visible) { background: rgba(79, 109, 255, .32); color: #fff; outline: none; border-color: #c9d4ff; }
 #nxca .nxca-do .nxca-go { min-height: 54px; border: 0; background: linear-gradient(180deg, #ffe2bd, #ffc98f); color: #1b1205; font-size: 17px; } #nxca .nxca-do .nxca-go:is(:hover, :focus-visible) { background: #fff0dc; color: #1b1205; box-shadow: 0 0 0 3px rgba(255, 214, 166, .35); }

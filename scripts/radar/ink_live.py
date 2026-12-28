@@ -49,7 +49,8 @@ WALLET_SPAN = 10_000             # blocks per query without a contract address (
 DAY_BLOCKS = 86400
 MONEY = {'0x4200000000000000000000000000000000000006', '0x2d270e6886d130d724215a266106e6832161eaed', '0xe343167631d89b6ffc58b88d6b7fb0228795491d',
          '0x0200c29006150606b650577bbe7b6248f58470c1', '0xf1815bd50389c46847f0bda824ec8da914045d14', '0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98'}      # ETH, dollars and kBTC
-SKIP = {'KHYPE', 'WHYPE', 'WETH', 'USDC', 'USDT', 'USDG', 'USD₮0', 'KBTC', 'WBTC', 'CBBTC', 'WSTETH', 'WEETH', 'RSETH', 'EZETH'}
+SKIP = {'KHYPE', 'WHYPE', 'WETH', 'USDC', 'USDT', 'USDG', 'USD₮0', 'KBTC', 'WBTC', 'CBBTC', 'WSTETH', 'WEETH', 'RSETH', 'EZETH',
+        'INK'}      # a token that carries the network's own name would be taken for the token of the network
 log = B.log
 start = time.time()
 

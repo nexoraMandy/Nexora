@@ -60,16 +60,25 @@ function words(l) {
   when: s => { const d = new Date((s - (pt ? 10800 : 0)) * 1000), z = n => String(n).padStart(2, '0'); return pt ? `${z(d.getUTCDate())}/${z(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} · ${z(d.getUTCHours())}:${z(d.getUTCMinutes())} BRT`
     : `${d.getUTCDate()} ${'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.getUTCMonth()]} ${d.getUTCFullYear()} · ${z(d.getUTCHours())}:${z(d.getUTCMinutes())} UTC`; }};
 }
-// The number of the card. The most it made since it entered the list, when it made something; a token that entered a moment ago, or never was on the list,
-// tells its last 24 hours; and when neither went up, what it is worth now. Always said by its name.
+// THE NUMBERS OF THE CARD (the owner, 28/12/2026: "se o Nexora encontrou o token em 10k, ele mostra, encontrado em 10k, ATH, 10x … e embaixo o valor atual, dev e tal"):
+// what it was worth when the site found it, with the day; the highest since then, in % and in times; and below them what it is worth now, 24 hours, dev, liquidity.
+// "ATH" is always "since found": before that it may have been worth more. A token found a moment ago has no story yet: its last 24 hours take that place, by their name.
+// (the arrow goes only from the found value to the top since then, never to the last 24 hours, which began before it was found)
+const times = q => (q >= 9.95 ? Math.round(q).toLocaleString('en-US') : q.toFixed(1)) + 'x';
 function hero(d, w) {
-  const p = d.p;
-  if (d.no && p) return {k: 'max', lab: w.t('MAX PNL', 'PNL MÁXIMO'), sub: '', v: w.pct(Math.max(0, p.max)), c: '#ffffff'};
-  if (p && p.max >= 10) return {k: 'max', lab: w.t('MAX PNL', 'PNL MÁXIMO'), sub: w.t('since NEXORA found it', 'desde que a NEXORA achou'), v: w.pct(p.max), c: UP};
-  if (d.c24 != null && d.c24 >= 10) return {k: 'day', lab: w.t('LAST 24 HOURS', 'ÚLTIMAS 24 HORAS'), sub: '', v: w.pct(d.c24), c: UP};
-  if (p) return {k: 'max', lab: w.t('MAX PNL', 'PNL MÁXIMO'), sub: w.t('since NEXORA found it', 'desde que a NEXORA achou'), v: w.pct(Math.max(0, p.max)), c: '#ffffff'};
-  return {k: 'day', lab: w.t('LAST 24 HOURS', 'ÚLTIMAS 24 HORAS'), sub: '', v: d.c24 == null ? '—' : w.pct(d.c24), c: d.c24 == null ? '#ffffff' : d.c24 >= 0 ? UP : DOWN};
+  const p = d.p, day = d.c24 == null ? '—' : w.pct(d.c24), found = p ? {lab: w.t('FOUND BY NEXORA AT', 'ACHADO PELA NEXORA COM'), v: w.usd(p.v0 * d.S), sub: w.when(p.at).replace(/ \d{4}(?= ·)/, '')} : null;
+  if (p && (d.no || p.max >= 10 || !(d.c24 >= 10))) return {k: 'max', found, lab: w.t('ATH SINCE FOUND', 'TOPO DESDE O ACHADO'), v: w.pct(Math.max(0, p.max)), x: p.max >= 10 ? times(p.top / p.v0) : '', sub: w.t('TOP ', 'TOPO ') + w.usd(p.top * d.S), c: d.no || p.max < 1 ? '#ffffff' : UP};
+  return {k: 'day', found, lab: w.t('LAST 24 HOURS', 'ÚLTIMAS 24 HORAS'), v: day, x: '', sub: p ? w.t('JUST FOUND', 'ACABOU DE SER ACHADO') : '', c: d.c24 == null ? '#ffffff' : d.c24 >= 0 ? UP : DOWN};
 }
+// the row under them: [name, value, colour]
+function facts(d, w, H) {
+  const p = d.p, g = d.g || {}, sold = (d.why || []).some(c => /^DEV_|LINKED_TO_RUG/.test(c));
+  return [[w.t('VALUE NOW', 'VALE AGORA'), w.usd(d.fdv), '#ffffff'],
+    p && H.k === 'day' ? [w.t('SINCE FOUND', 'DESDE O ACHADO'), w.pct(p.end), p.end >= 0 ? UP : DOWN] : p && d.out ? [w.t('WHEN IT LEFT', 'QUANDO SAIU'), w.pct(p.end), p.end >= 0 ? UP : DOWN] : [w.t('LAST 24 HOURS', 'ÚLTIMAS 24 HORAS'), d.c24 == null ? '—' : w.pct(d.c24), d.c24 == null ? '#ffffff' : d.c24 >= 0 ? UP : DOWN],
+    ['DEV', sold ? w.t('OUT', 'FORA') : g.dev === 'CLEAN' ? w.t('NEVER SOLD', 'NUNCA VENDEU') : g.dev === 'SOLD' ? w.t('SOLD', 'VENDEU') : '—', sold || g.dev === 'SOLD' ? DOWN : g.dev === 'CLEAN' ? UP : '#ffffff'],
+    [w.t('LIQUIDITY', 'LIQUIDEZ'), w.usd(d.liq), '#ffffff']];
+}
+const arrow = (x, y, c, k = 1) => `<path d="M${x},${y}h${44 * k}m${-17 * k},${-15 * k}l${17 * k},${15 * k}l${-17 * k},${15 * k}" fill="none" stroke="${c}" stroke-width="${5 * k}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const STATE = {perm: ['REJECTED', 'REJEITADO', 1], mkt: ['OUT: WEAK MARKET', 'FORA: MERCADO FRACO', 1], obs: ['UNDER OBSERVATION', 'EM OBSERVAÇÃO', 0], on: ['PASSED THE FILTER · WATCH', 'PASSOU NO FILTRO · OBSERVAÇÃO', 0], map: ['ON THE NEXORA MAP', 'NO MAPA DA NEXORA', 0]};
 
 function defs(d, N, foil) {
@@ -96,21 +105,21 @@ const foilOf = d => d.no ? 0 : d.p ? d.p.max : 0;
 
 function front(d, img, l) {
   const w = words(l), N = NET[d.chain] || NET.robinhood, H = hero(d, w), st = STATE[d.st] || STATE.map, i = w.pt ? 1 : 0, say = thesis(d, i), L = wrap(say, 'l', 43, 944, 2), x = 68, p = d.p;
-  const nm = fit(d.name, 'b', 944, 148), hv = fit(H.v, 'b', 500, 172), X2 = 640, now = w.usd(d.fdv), nv = fit(now, 'b', 372, 98), y0 = L.length ? 0 : 40;
-  const small = [p && w.t('FOUND AT ', 'ACHADO COM ') + w.usd(p.v0 * d.S), p && w.t('HIGHEST ', 'TOPO ') + w.usd(p.top * d.S), H.k !== 'day' && d.c24 != null && '24H ' + w.pct(d.c24)].filter(Boolean).join('  ·  ');
+  const F = H.found, C = facts(d, w, H), nm = fit(d.name, 'b', 944, 148), fv = F ? fit(F.v, 'b', 330, 112) : 0, AX = F ? x + Math.max(wide(F.v, 'b', fv), wide(F.lab, 'm', 23)) + 34 : 0, X2 = F ? AX + 78 : x, room = 1012 - X2, xw = H.x ? wide(H.x, 'b', 74) + 22 : 0;
+  const hv = fit(H.v, 'b', room - xw, 134), y0 = L.length ? 0 : 36, CX = [68, 312, 574, 838];
   return svg(1080, 1350, `<defs>${defs(d, N, foilOf(d))}<linearGradient id="fd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${N.deep}" stop-opacity="0"/><stop offset=".42" stop-color="${N.deep}" stop-opacity=".9"/><stop offset=".62" stop-color="${N.deep}"/></linearGradient></defs>
   <image width="1080" height="1350" href="${pic('front-' + d.chain + '.jpg')}"/>
   ${d.no ? mandy(d.chain, 392, 122, 640, 'stop') : mandy(d.chain, 128, 130, 906, 'hold')}
   <rect y="500" width="1080" height="850" fill="url(#fd)"/>
   ${coin(d, d.no ? 268 : 258, d.no ? 410 : 318, 118, N, img)}
   ${tx(x, 112, 'NEXORA', 'l', 56, '#ffffff', 'letter-spacing="17"')}${pill(1012, 70, N.n, N.c, N, 1)}
-  ${tx(x, 868 + y0, d.name, 'b', nm, '#ffffff', 'letter-spacing="1"')}${para(x, 930, L, 'l', 43, '#e3e8ff')}
-  <rect x="${x}" y="1012" width="944" height="2" fill="${N.c}" fill-opacity=".34"/>
-  ${tx(x, 1058, H.lab, 'm', 25, N.c)}${tx(x - 5, 1058 + 24 + hv * .74, H.v, 'b', hv, H.c)}
-  ${tx(X2, 1058, w.t('VALUE NOW', 'VALE AGORA'), 'm', 25, N.c)}${tx(X2 - 2, 1058 + 22 + nv * .74, now, 'b', nv, '#ffffff')}
-  ${p ? tx(X2, 1202, w.pct(p.end), 'b', 40, p.end >= 0 ? UP : DOWN) + tx(X2 + wide(w.pct(p.end), 'b', 40) + 12, 1201, d.out ? w.t('when it left', 'quando saiu') : w.t('since we found it', 'desde que achamos'), 'l', 34, DIM) : ''}
-  ${small ? tx(x, 1254, small, 'm', fit(small, 'm', 944, 23), DIM) : ''}
-  ${tx(x, 1294, st[i], 'm', 20, d.no ? DOWN : d.st === 'on' ? UP : GOLD)}${tx(1012, 1294, w.when(d.at), 'm', 20, DIM, 'text-anchor="end"')}
+  ${tx(x, 850 + y0, d.name, 'b', nm, '#ffffff', 'letter-spacing="1"')}${para(x, 910, L, 'l', 42, '#e3e8ff')}
+  <rect x="${x}" y="986" width="944" height="2" fill="${N.c}" fill-opacity=".34"/>
+  ${F ? tx(x, 1026, F.lab, 'm', 23, GOLD) + tx(x - 3, 1136, F.v, 'b', fv, '#ffffff') + tx(x, 1177, F.sub, 'm', 23, '#d5dcf7') + (H.k === 'max' ? arrow(AX, 1104, GOLD) : `<rect x="${AX + 22}" y="1044" width="2" height="126" fill="${N.c}" fill-opacity=".5"/>`) : ''}
+  ${tx(X2, 1026, H.lab, 'm', 23, N.c)}${tx(X2 - 4, 1136, H.v, 'b', hv, H.c)}${H.x ? tx(X2 + wide(H.v, 'b', hv) + 18, 1136, H.x, 'b', 74, GOLD) : ''}${H.sub ? tx(X2, 1177, H.sub, 'm', 23, '#d5dcf7') : ''}
+  <rect x="${x}" y="1190" width="944" height="2" fill="${N.c}" fill-opacity=".34"/>
+  ${C.map((c, k) => tx(CX[k], 1221, c[0], 'm', 18, DIM) + tx(CX[k] - 1, 1262, c[1], 'b', fit(c[1], 'b', (CX[k + 1] || 1030) - CX[k] - 18, 41), c[2])).join('')}
+  ${tx(x, 1299, st[i], 'm', 18, d.no ? DOWN : d.st === 'on' ? UP : GOLD)}${tx(1012, 1299, w.when(d.at), 'm', 18, DIM, 'text-anchor="end"')}
   ${d.no ? `<g transform="rotate(-7 770 668)"><rect x="560" y="622" width="420" height="92" rx="10" fill="${N.deep}" fill-opacity=".6" stroke="#ff4d5e" stroke-width="6"/>${tx(770, 690, w.t(...(d.st === 'mkt' ? ['OUT FOR NOW', 'FORA POR ORA'] : ['REJECTED', 'REJEITADO'])), 'b', 66, '#ff7280', 'text-anchor="middle" letter-spacing="6"')}</g>` : ''}${frame(1080, 1350)}`);
 }
 
@@ -166,16 +175,17 @@ const st0 = (d, i) => { for (const c of d.why || []) if (WHY[c]) return WHY[c][i
 
 // the picture X, Telegram and WhatsApp show with the link. Nothing is written in the 18% at the bottom left: X puts the title of the page there.
 function link(d, img) {
-  const w = words('en'), N = NET[d.chain] || NET.robinhood, H = hero(d, w), L = wrap(thesis(d, 0), 'l', 36, 500, 3), p = d.p, now = w.usd(d.fdv), x = 52, hv = fit(H.v, 'b', 330, 138), X2 = Math.max(330, x + wide(H.v, 'b', hv) + 44), yn = L.length > 2 ? 196 : L.length ? 214 : 246, nv = fit(now, 'b', 610 - X2, 72);
+  const w = words('en'), N = NET[d.chain] || NET.robinhood, H = hero(d, w), L = wrap(thesis(d, 0), 'l', 36, 500, 3), x = 52, F = H.found, yn = L.length > 2 ? 190 : L.length ? 206 : 236;
+  const fv = F ? fit(F.v, 'b', 190, 76) : 0, AX = F ? x + Math.max(wide(F.v, 'b', fv), wide('FOUND AT', 'm', 21)) + 22 : 0, X2 = F ? AX + 52 : x, xw = H.x ? wide(H.x, 'b', 52) + 14 : 0, hv = fit(H.v, 'b', 590 - X2 - xw, 116), C = facts(d, w, H);
   return svg(1200, 630, `<defs>${defs(d, N, foilOf(d))}<linearGradient id="lf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${N.deep}" stop-opacity=".86"/><stop offset=".42" stop-color="${N.deep}" stop-opacity=".5"/><stop offset=".62" stop-color="${N.deep}" stop-opacity="0"/></linearGradient></defs>
   <image width="1200" height="630" href="${pic('wide-' + d.chain + '.jpg')}"/><rect width="1200" height="630" fill="url(#lf)"/>
   ${d.no ? mandy(d.chain, 770, 40, 430, 'stop') : mandy(d.chain, 606, 34, 602, 'hold')}
   ${coin(d, d.no ? 690 : 690, d.no ? 250 : 150, 82, N, img)}
   ${tx(x, 74, 'NEXORA', 'l', 38, '#ffffff', 'letter-spacing="11"')}${pill(262, 38, N.n, N.c, N)}
   ${tx(x, yn, d.name, 'b', fit(d.name, 'b', 520, 112), '#ffffff')}${para(x, yn + 46, L, 'l', 35, '#e6eaff')}
-  ${tx(x, 372, H.lab, 'm', 22, N.c)}${tx(x - 4, 372 + 18 + hv * .74, H.v, 'b', hv, H.c)}
-  ${tx(X2, 372, w.t('VALUE NOW', ''), 'm', 22, N.c)}${tx(X2 - 2, 372 + 18 + nv * .74, now, 'b', nv, '#ffffff')}
-  ${p ? tx(X2, 488, w.pct(p.end), 'b', 32, p.end >= 0 ? UP : DOWN) + tx(X2 + wide(w.pct(p.end), 'b', 32) + 9, 487, d.out ? 'when it left' : 'since found', 'l', 28, DIM) : ''}
+  ${F ? tx(x, 362, 'FOUND AT', 'm', 21, GOLD) + tx(x - 2, 452, F.v, 'b', fv, '#ffffff') + (H.k === 'max' ? arrow(AX, 428, GOLD, .7) : `<rect x="${AX + 14}" y="376" width="2" height="80" fill="${N.c}" fill-opacity=".5"/>`) : ''}
+  ${tx(X2, 362, H.lab, 'm', 21, N.c)}${tx(X2 - 3, 452, H.v, 'b', hv, H.c)}${H.x ? tx(X2 + wide(H.v, 'b', hv) + 12, 452, H.x, 'b', 52, GOLD) : ''}
+  ${[C[0], C[2]].map((c, k) => tx(x + 232 * k, 486, c[0], 'm', 16, DIM) + tx(x + 232 * k, 516, c[1], 'b', 32, c[2])).join('')}
   ${tx(1164, 606, w.when(d.at) + ' · not a recommendation', 'm', 17, '#c3cbee', 'text-anchor="end"')}<rect x="5" y="5" width="1190" height="620" fill="none" stroke="url(#fr)" stroke-width="10"/>`);
 }
-module.exports = {front, back, link, hero, words, wrap, wide, clean, NET};
+module.exports = {front, back, link, hero, facts, times, words, wrap, wide, clean, NET};

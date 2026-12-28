@@ -23,26 +23,29 @@ test('since: for one that left, only while it was on the list', () => {
   assert.deepEqual([p.top, Math.round(p.end)], [2, 50]);
 });
 
-test('hero: max pnl when it made something, else the day; a loss is never dressed as a gain', () => {
-  const w = C.words('en');
-  assert.deepEqual([C.hero(d(), w).lab, C.hero(d(), w).v], ['MAX PNL', '+300%']);
-  const just = d({ p: { ...d().p, max: 0, end: -1 }, c24: 562 });
-  assert.deepEqual([C.hero(just, w).lab, C.hero(just, w).v], ['LAST 24 HOURS', '+562%']);
+test('the numbers: found at, the highest since then in % and in times, and now; a loss is never dressed as a gain', () => {
+  const w = C.words('en'), h = C.hero(d(), w);
+  assert.deepEqual([h.found.lab, h.found.v, h.lab, h.v, h.x, h.sub], ['FOUND BY NEXORA AT', w.usd(1e6), 'ATH SINCE FOUND', '+300%', '4.0x', 'TOP ' + w.usd(4e6)]);
+  assert.deepEqual([C.times(10.2), C.times(3001)], ['10x', '3,001x']);
+  const just = d({ p: { ...d().p, max: 0, end: -1 }, c24: 562 }), j = C.hero(just, w);                    // found a moment ago: its last 24 hours, by their name, and no arrow to them
+  assert.deepEqual([j.lab, j.v, j.sub], ['LAST 24 HOURS', '+562%', 'JUST FOUND']);
+  assert.deepEqual(C.facts(just, w, j)[1].slice(0, 2), ['SINCE FOUND', '−1%']);
   const down = C.hero(d({ p: null, c24: -40 }), w);
-  assert.equal(down.v, '−40%');
-  assert.notEqual(down.c, C.hero(d(), w).c);
+  assert.deepEqual([down.v, down.found], ['−40%', null]);
+  assert.notEqual(down.c, h.c);
 });
 
-test('the card: value now beside the max, both languages, a refused one is stamped, and texts stay inside', () => {
+test('the card: what it is worth now and the dev under the numbers; a refused one is stamped; texts stay inside', () => {
   const f = C.front(d(), null, 'en');
-  for (const s of ['MAX PNL', '+300%', 'VALUE NOW', '$150K', '+200%', 'since we found it']) assert.ok(f.includes(s), s);
-  assert.ok(C.front(d(), null, 'pt').includes('US$ 150 mil'));
-  const no = C.front(d({ no: true, out: true, st: 'perm', why: ['DEV_SOLD'] }), null, 'en');
-  assert.ok(no.includes('>REJECTED<') && no.includes('when it left'));
-  assert.ok(C.back(d({ no: true, out: true, st: 'perm', why: ['DEV_SOLD'] }), null, 'pt').includes('O dev vendeu tokens'));
+  for (const s of ['FOUND BY NEXORA AT', 'ATH SINCE FOUND', '+300%', '4.0x', 'VALUE NOW', '$150K', 'NEVER SOLD', 'LIQUIDITY']) assert.ok(f.includes(s), s);
+  const no = C.front(d({ no: true, out: true, st: 'perm', why: ['DEV_SOLD'], g: { dev: 'SOLD' } }), null, 'en');
+  assert.ok(no.includes('>REJECTED<') && no.includes('WHEN IT LEFT') && !no.includes('NEVER SOLD'));
+  assert.ok(!C.front(d({ no: true, out: true, st: 'perm', why: ['DEV_SIDE_WALLET_SOLD'] }), null, 'en').includes('NEVER SOLD'));      // a side wallet sold: the card does not praise the dev
+  assert.ok(C.back(d({ no: true, out: true, st: 'perm', why: ['DEV_SOLD'] }), null, 'en').includes('The dev sold tokens'));
   assert.ok(C.back(d(), null, 'en').includes('Sale tested: 6 of 6 holders can sell'));
   for (const t of [C.wrap('word '.repeat(80), 'l', 40, 500, 3), C.wrap('A'.repeat(20) + ' ' + 'b'.repeat(20), 'l', 40, 900, 2)]) assert.ok(t.length <= 3 && t.every(l => C.wide(l, 'l', 40) <= 900));
   assert.ok(!C.front(d({ name: '$<b>&' }), null, 'en').includes('<b>'));
+  assert.ok(C.link(d(), null).includes('FOUND AT'));
 });
 
 test('a token with a red flag carries it, and no row leaves the card', () => {

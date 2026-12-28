@@ -3,8 +3,8 @@
 // the token, the most it made and what it is worth now; it turns over (thesis, price, what was checked). Drawn by the server (api/card.js), the same picture the link
 // carries. From here it is posted on X, sent from the phone with both sides, saved, or only the link is copied.
 const NXCA = {el: null, t: null, back: 0, img: {}, d: null, from: null};
-const nxCaL = () => nxV3T("en", "pt"), nxCaHour = () => new Date().toISOString().slice(0, 13).replace(/\D/g, "");
-const nxCaUrl = (t, s) => `/api/card?k=t&a=${t.full}&s=${s}&l=${nxCaL()}&d=${nxCaHour()}`, nxCaLink = t => "https://nexorapons.app/t/" + t.full;
+const nxCaHour = () => new Date().toISOString().slice(0, 13).replace(/\D/g, "");
+const nxCaUrl = (t, s) => `/api/card?k=t&a=${t.full}&s=${s}&d=${nxCaHour()}`, nxCaLink = t => "https://nexorapons.app/t/" + t.full;
 function nxCaOpen(t, from) {
   nxCaClose(1);
   const L = NXCA; L.t = t; L.back = 0; L.img = {}; L.d = null; L.from = from || document.activeElement;
@@ -27,7 +27,7 @@ function nxCaOpen(t, from) {
   requestAnimationFrame(() => el.classList.add("on"));
   (el.querySelector(".nxca-go") || el.querySelector(".nxca-x")).focus({preventScroll: true});
   nxCaLoad("front").then(ok => { if (NXCA.el !== el) return; if (!ok) el.querySelector(".nxca-say").textContent = nxV3T("The card did not come now. Try again in a moment, or copy the link.", "A carta não veio agora. Tente de novo em instantes, ou copie o link."); else nxCaLoad("back"); });
-  fetch(nxCaUrl(t, "info")).then(r => r.ok ? r.json() : null).then(d => { if (!d || NXCA.el !== el) return; L.d = d; el.querySelector(".nxca-say").innerHTML = `<b>${_(d.lab)} ${_(d.v)}</b> · ${nxV3T("now", "agora")} ${_(d.now).replace(/ /g, "&nbsp;")}`; }).catch(() => {});
+  fetch(nxCaUrl(t, "info")).then(r => r.ok ? r.json() : null).then(d => { if (!d || NXCA.el !== el) return; L.d = d; el.querySelector(".nxca-say").innerHTML = (d.found ? `${nxV3T("Found at", "Achado com")} <b class="g">${_(d.found)}</b> · ` : "") + `<b>${_(d.v)}${d.x ? " · " + _(d.x) : ""}</b> · ${nxV3T("now", "agora")} <b class="n">${_(d.now)}</b>`; }).catch(() => {});
   fetch(`/api/card?k=t&a=${t.full}&d=${nxCaHour()}`).catch(() => {});              // the picture of the link, ready for when the other side asks
 }
 // one side, as a file: shown, saved and sent without asking the server again
@@ -35,11 +35,12 @@ function nxCaLoad(s) {
   const L = NXCA, el = L.el, t = L.t;
   return L.img[s] || (L.img[s] = fetch(nxCaUrl(t, s)).then(r => { if (!r.ok || !/^image\/png/.test(r.headers.get("content-type") || "")) throw 0; return r.blob(); }).then(b => {
     if (NXCA.el !== el) return null;
-    const box = el.querySelector(`[data-s="${s}"]`), im = new Image(); im.alt = t.sym + (s === "front" ? "" : nxV3T(", back", ", verso")); im.src = URL.createObjectURL(b); im.decode ? im.decode().then(() => box.replaceChildren(im), () => box.replaceChildren(im)) : box.replaceChildren(im);
+    const box = el.querySelector(`[data-s="${s}"]`), im = new Image(); im.alt = t.sym + (s === "front" ? "" : ", back"); im.src = URL.createObjectURL(b); im.decode ? im.decode().then(() => box.replaceChildren(im), () => box.replaceChildren(im)) : box.replaceChildren(im);
     return new File([b], `NEXORA-${t.sym.replace(/[^\w-]/g, "")}-${s === "front" ? "1" : "2"}.png`, {type: "image/png"});
   }).catch(() => { delete L.img[s]; return null; }));
 }
-const nxCaText = () => { const d = NXCA.d, t = NXCA.t; return t.sym + (d ? ` · ${d.lab} ${d.v} · ${nxV3T("now", "agora")} ${d.now}` : "") + (d && d.say ? "\n\n" + d.say : "") + "\n\nCA " + t.full; };
+// what goes with the card on X: in English, like the card
+const nxCaText = () => { const d = NXCA.d, t = NXCA.t; return t.sym + (!d ? "" : d.found ? `\n\nFound by NEXORA at ${d.found}${d.ath ? `\nATH since found: ${d.ath} (${d.v}${d.x ? ", " + d.x : ""})` : ""}\nNow: ${d.now}` : ` · now ${d.now}`) + (d && d.say ? "\n\n" + d.say : "") + "\n\nCA " + t.full; };
 async function nxCaDo(e) {
   if (e.target === NXCA.el) return nxCaClose();
   const b = e.target.closest("[data-ca]"), L = NXCA, t = L.t, say = s => typeof nxToast === "function" && nxToast(s); if (!b) return;
