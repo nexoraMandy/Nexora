@@ -2718,6 +2718,11 @@ O caso: o $HOP estava na lista com a carteira que lançou segurando 70,1% do sup
 - `api/_held.json`: os dois reprovados saem da lista já na publicação e só voltam se o robô tiver lido aquele token (`hr`). Na 1ª rodada a lista sai antes da leitura: o $HOP voltou por alguns minutos.
 - Endereço não é pessoa: os textos dizem o que as carteiras fizeram. Testes: `python3 -m unittest scripts/radar/test_hands.py`, `risk-intelligence/scan-hands.test.cjs`.
 
+### Vídeo "Top gainers" (28/12/2026)
+Pedido do dono: "quais tokens subiram mais nas 24 horas desde que a Nexora encontrou eles", com destaque para "o token da Nexora que mais subiu", os outros em cartas com o PNL, "estética do site, no estilo Apple" e música sincronizada. `out/top-gainers-video/NEXORA-Top-Gainers.mp4` (47 s, 1920×1080, 60 quadros por segundo, inglês, sem voz).
+Os três do dia ($ARC, $STAX, $QYRON), mais sete em cartas, e a $STAFFA (+391% no topo desde que foi achada, sempre com o valor de agora ao lado). Token com alerta aberto no site não entra. O `README.md` de lá diz como refazer com os números de outro dia.
+A legenda dele leva nome, @ e ticker de cada um dos três e da $STAFFA, e o dev só quando o próprio projeto publicou quem é.
+
 ### Vídeo "Who Holds It?" (28/12/2026)
 Pedido do dono: "faz o vídeo bonitinho… usa a identidade do site. Coloca a musiquinha… bate sincronizado. Mostra esses dois tokens, mostra que tá segurando os devs lá". `out/devs-hold-video/NEXORA-Who-Holds-It.mp4` (29 s, inglês): $HOP e $FCC REWARD, os dois devs que nunca venderam e quanto cada um segura. O `README.md` de lá diz
 como refazer.
