@@ -33,7 +33,7 @@ const MIRROR = 'https://nexorapons.app/api/scan';
 async function mirror(q) {
   if (process.env.VERCEL_ENV !== 'preview' || process.env.SCAN_MIRROR === '0' || q.kick) return null;
   const p = new URLSearchParams();
-  for (const k of ['id', 'map', 'passed', 'live', 'tv', 'wallets']) if (typeof q[k] === 'string' && /^[0-9a-zA-Z]{1,64}$/.test(q[k])) p.set(k, q[k]);
+  for (const k of ['id', 'of', 'map', 'passed', 'live', 'tv', 'wallets']) if (typeof q[k] === 'string' && /^[0-9a-zA-Z]{1,64}$/.test(q[k])) p.set(k, q[k]);
   const r = await fetch(MIRROR + (p.size ? '?' + p : ''), { headers: { accept: 'application/json', 'user-agent': 'nexora-preview' }, signal: AbortSignal.timeout(9000) }).catch(() => null);
   const body = r && await r.json().catch(() => null);
   return body ? { code: r.status, body } : null;
@@ -87,7 +87,7 @@ async function kick(req) {
   await Promise.race([fetch(o + '/api/scan?kick=' + Date.now(), { headers, cache: 'no-store' }).catch(() => null), L.sleep(2500)]);
 }
 
-// Token (ERC-20 contract), wallet (no code or an EIP-7702 delegation) or neither, on Robinhood Chain.
+// Token (ERC-20 contract), wallet (no code or an EIP-7702 delegation) or neither, on the chain of the context.
 async function classify(address) {
   const [code, supply, nonce, balance] = await L.batch([
     ['eth_getCode', [address, 'latest']], ['eth_call', [{ to: address, data: ERC20_SUPPLY }, 'latest']],
@@ -97,10 +97,25 @@ async function classify(address) {
   const isWallet = code === '0x' || code === '0x0' || code.startsWith('0xef0100');
   if (isWallet) {
     const active = L.int(nonce) > 0 || L.big(balance) > 0n;
-    return active ? { kind: 'wallet' } : { kind: 'wallet', empty: true };
+    return active ? { kind: 'wallet', ...(L.int(nonce) > 0 ? { signs: L.int(nonce) } : {}) } : { kind: 'wallet', empty: true };
   }
   if (supply && supply.length >= 66) return { kind: 'token' };
   return { kind: 'contract' };
+}
+
+// The chain where the address lives: Robinhood Chain first, then Base and Ink (28/12/2026). `asked` = the visitor named the chain.
+async function locate(address, asked) {
+  const see = async chain => ({ ...await L.on(chain, () => classify(address)), chain });
+  if (asked) return see(asked);
+  const r = await see('robinhood');
+  if (r.kind === 'token' || r.kind === 'contract') return r;
+  const others = await Promise.all(['base', 'ink'].map(see));
+  const code = others.find(x => x.kind === 'token') || others.find(x => x.kind === 'contract');
+  if (code) return code;
+  const best = others.filter(x => x.signs).sort((x, y) => y.signs - x.signs)[0];
+  if (r.signs) return best && best.signs > 5 * r.signs ? best : r;                  // the same wallet on all of them: where it clearly works
+  // Nothing signed on Robinhood Chain (a token of another chain can still have dust sent to its address there): what the others say
+  return best || [r, ...others].find(x => x.error) || [...others, r].find(x => !x.empty) || r;
 }
 
 module.exports = async function handler(req, res) {
@@ -126,14 +141,14 @@ module.exports = async function handler(req, res) {
         if (p.reason === 'unavailable') return send(res, 503, { error: 'unavailable' });
         return send(res, 403, { error: 'premium_required', reason: p.reason, min: Premium.CFG.min, have: p.tokens == null ? null : p.tokens });
       }
-      const c = await classify(a);
+      const c = await locate(a, L.CHAINS.includes(body.chain) ? body.chain : null);
       if (c.error) return send(res, 503, { error: 'unavailable' });
-      if (c.kind === 'contract') return send(res, 200, { error: 'not_a_token', kind: 'contract' });
+      if (c.kind === 'contract') return send(res, 200, { error: 'not_a_token', kind: 'contract', chain: c.chain });
       if (c.empty) return send(res, 200, { error: 'no_activity', kind: 'wallet' });
       if (want && want !== c.kind) {
         // Asked for a token but it is a wallet (or the other way round): the chain decides, the page says so.
       }
-      const r = await queue.submit({ address: a, kind: c.kind, symbol: null, ip: clientIp(req) });
+      const r = await queue.submit({ address: a, kind: c.kind, chain: c.chain, symbol: null, ip: clientIp(req) });
       if (r.error) return send(res, 429, { error: r.error });
       if (!r.reused) TVMEM.tv = null;          // this instance's copy of the TV data is old now
       const status = await queue.status(r.job.id);
@@ -146,6 +161,12 @@ module.exports = async function handler(req, res) {
       const w = await queue.hasWork();
       if (w.work && !w.locked) later(work(queue, req, t0));
       return send(res, 200, { ok: true, job: status });
+    }
+    if (q.of) {
+      const a = String(q.of).toLowerCase();
+      if (!ADDRESS.test(a)) return send(res, 400, { error: 'bad_address' });
+      const job = await queue.lastOf(a);
+      return job ? send(res, 200, { ok: true, job }, 'public, s-maxage=20') : send(res, 404, { error: 'not_found' }, 'public, s-maxage=20');
     }
     if (q.map) {
       // The bubble map of the dev's wallet of a token the queue analysed and did not pass (api/_scan_map.cjs).
@@ -207,4 +228,5 @@ module.exports = async function handler(req, res) {
 };
 
 module.exports.classify = classify;
+module.exports.locate = locate;
 module.exports[started] = true;

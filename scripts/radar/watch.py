@@ -6,11 +6,14 @@ swaps the wallet signed (same rule as wallet_history.py) and prices them from th
 Observation feed, not signals: tokens bought by two or more watched wallets in the last 6 h are listed as
 convergence, still unapproved (no honeypot checks here).
 
+Who is still in (`holds`, 25/12/2026): most of these wallets leave a token within minutes, so "3 wallets bought" says little. For the
+tokens of the site, the balance of every watched wallet that bought them is read on the chain at each round.
+
 Live veto (owner, 20/12/2026: "o top 5 deve ser 100% limpo"): the tokens on the radar list were deep-checked by
 deep_dev.py, which wrote the wallets linked to each dev to data/nexora_deep_watch.json. Every run reads the transfers
 out of those wallets; a sale (same rule as token_gate._sold_in) puts the token in `veto` for good, and the site takes it
-off the radar list and the buy button at the next poll. The Base tokens of the TOP TOKENS list are watched the same way
-(data/nexora_deep_watch_base.json, written by base_tokens.py).
+off the radar list and the buy button at the next poll. The Base and Ink tokens of the TOP TOKENS list are watched the same way
+(data/nexora_deep_watch_base.json and _ink.json, written by base_tokens.py and ink_live.py).
 
 Uso: python3 scripts/radar/watch.py STATE_DIR [--max-blocks N]
 Grava: STATE_DIR/radar/activity.json
@@ -32,10 +35,12 @@ from wallet_history import (CHAIN, KEEP, NATIVE, POOL_MANAGER, T_INIT_V4, T_SWAP
 
 ROOT = Path(__file__).resolve().parents[2]
 MAX_EVENTS = 400
+MIN_USD = 20                  # the dust line of the project
 HORIZON = 48 * 3600
 V4_WINDOW = 10_000_000        # the Robinhood RPC accepts 10M blocks per query when the address is fixed
 V4_CACHE = 4000
-MANAGER = {'robinhood': POOL_MANAGER, 'base': '0x498581ff718922c3f8e6a244956af099b2652b2b'}      # Uniswap V4, for pool_lp
+MANAGER = {'robinhood': POOL_MANAGER, 'base': '0x498581ff718922c3f8e6a244956af099b2652b2b',      # Uniswap V4, for pool_lp; Ink has a second vault (Calamari)
+           'ink': ['0x360e68faccca8ca495c1b759fd9eee466db9fb32', '0x6e4723a612831afb9f5b2a5ae22723c37aab9560']}
 
 
 def get_json(url):
@@ -102,8 +107,10 @@ class WatchPricer(Pricer):
 
 
 DEEP_SPAN = 100_000           # getLogs with the token fixed and a list of wallets in a topic
-BASE_SPAN = 50_000            # the most the public Base node accepts
-BASE_QUOTES = ('0x4200000000000000000000000000000000000006', '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913')   # WETH, USDC
+BASE_SPAN = 50_000            # the most the public nodes of Base and Ink accept
+QUOTES = {'base': ('0x4200000000000000000000000000000000000006', '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'),               # WETH, USDC
+          'ink': ('0x4200000000000000000000000000000000000006', '0x2d270e6886d130d724215a266106e6832161eaed', '0xe343167631d89b6ffc58b88d6b7fb0228795491d',
+                  '0x0200c29006150606b650577bbe7b6248f58470c1', '0xf1815bd50389c46847f0bda824ec8da914045d14')}                # WETH, USDC, USDG, USD₮0, USDC.e
 T_SWAP_AERO = '0xb3e2773606abfd36b5bd91394b3a54d1398336c65005baf7bf7a05efeffaf75b'      # Aerodrome v2 (base_wallets.py)
 
 
@@ -146,27 +153,27 @@ def deep_veto(state, head, state_dir=None):
     return veto, track
 
 
-def base_veto(veto, track, state_dir=None):
-    """The same veto for the Base tokens of the TOP TOKENS list: the last build (data/nexora_deep_watch_base.json) and the live
-    list (radar/base_work.json, base_live.py). Returns (new vetoes, track)."""
-    path = ROOT / 'data/nexora_deep_watch_base.json'
+def list_veto(chain, veto, track, state_dir=None):
+    """The same veto for the Base or Ink tokens of the TOP TOKENS list: the last build (data/nexora_deep_watch_<chain>.json) and the
+    live list (radar/<chain>_work.json, base_live.py and ink_live.py). Returns (new vetoes, track)."""
+    path = ROOT / f'data/nexora_deep_watch_{chain}.json'
     if not path.exists():
         return [], track
     watch = json.loads(path.read_text())
     to = dict(track.get('to') or {}) if track.get('builtAt') == watch['builtAt'] else {}
     try:
-        head = rpc.head('base') - 5                  # nodes behind the public URL are a few blocks apart
+        head = rpc.head(chain) - 5                   # nodes behind the public URL are a few blocks apart
     except Exception as e:  # noqa: BLE001
-        print('base veto failed:', str(e)[:120])
+        print(chain, 'veto failed:', str(e)[:120])
         return [], track
     live = []
     try:
-        live = json.loads((Path(state_dir) / 'radar/base_work.json').read_text()).get('watch') or []
+        live = json.loads((Path(state_dir) / f'radar/{chain}_work.json').read_text()).get('watch') or []
     except (OSError, ValueError, TypeError):
         pass
     mine = {t['token'] for t in live}
     tokens = live + [t for t in watch['tokens'] if t['token'] not in mine]
-    new = side_sales('base', tokens, to, {v['token'] for v in veto}, watch['fromBlock'], head, BASE_SPAN, BASE_QUOTES)
+    new = side_sales(chain, tokens, to, {v['token'] for v in veto}, watch['fromBlock'], head, BASE_SPAN, QUOTES[chain])
     return new, {'builtAt': watch['builtAt'], 'to': to}
 
 
@@ -219,6 +226,103 @@ def keep(events, wallets, now):
     return sorted([e for e in events if e.get('at') and now - e['at'] <= HORIZON and e['wallet'] in wallets], key=lambda e: -e['at'])[:MAX_EVENTS]
 
 
+def rounds(events, start=0.0, since=0):
+    """The most a wallet had of a token in the round it is in (from its operations, oldest first, after `since`): a round ends when
+    it sells down to a tenth. start = what it had at the last reading."""
+    have = peak = start
+    for e in events:
+        if (e.get('at') or 0) <= since:
+            continue
+        if e['side'] == 'buy':
+            if have <= 0.1 * peak:
+                peak = have
+            have += e['qty']
+            peak = max(peak, have)
+        else:
+            have = max(0.0, have - e['qty'])
+    return peak
+
+
+def is_in(qty, peak, usd):
+    """Still in: it kept more than a tenth of what it had. Nothing known of its round: only a balance worth something counts."""
+    return qty > 0.1 * peak if peak > 0 else (usd or 0) >= MIN_USD
+
+
+def still_in(chain, links, events, tokens, wallets, quotes, dec, since):
+    """{token: {'i': [[wallet, US$]], 'o': [wallet]}} for every wallet that bought each token: links of the last build + the feed.
+    quotes = {token: (price, liquidity)}; dec = decimals already known (filled in here)."""
+    pairs, ops = {}, defaultdict(list)
+    for e in sorted(events, key=lambda e: e.get('at') or 0):
+        if e['token'] in tokens:
+            ops[(e['token'], e['wallet'])].append(e)
+    for tok, ws in links.items():
+        for w, q in ws.items():
+            if tok in tokens and w in wallets:
+                pairs[(tok, w)] = rounds(ops.get((tok, w), []), q or 0.0, since)
+    for k, es in ops.items():
+        if k not in pairs and any(e['side'] == 'buy' for e in es):
+            pairs[k] = rounds(es)
+    if not pairs:
+        return {}
+    keys = sorted(pairs)
+    new = sorted({t for t, _ in keys} - set(dec))
+    got = rpc.multicall(chain, [(t, '0x313ce567') for t in new] + [(t, '0x70a08231' + rpc.pad(w)[2:]) for t, w in keys])
+    for t, d in zip(new, got, strict=False):
+        if d and len(d) == 66:
+            dec[t] = int(d, 16)
+    out = {}
+    for (t, w), raw in zip(keys, got[len(new):], strict=True):
+        if raw is None or len(raw) != 66 or t not in dec:
+            continue                                   # unread: the page says nothing about it
+        qty = int(raw, 16) / 10 ** dec[t]
+        px, liq = quotes.get(t) or (None, None)
+        usd = round(min(qty * px, liq) if liq is not None else qty * px, 2) if px else None
+        row = out.setdefault(t, {'i': [], 'o': []})
+        if is_in(qty, pairs[(t, w)], usd):
+            row['i'].append([w, usd])
+        else:
+            row['o'].append(w)
+    return out
+
+
+def site_holds(state_dir, state, watch, wallets, events, conv, market, now):
+    """`holds` of the feed, for both chains. A reading that fails keeps the last one, with its own time."""
+    def read(name):
+        try:
+            return json.loads((Path(state_dir) / 'radar' / name).read_text())
+        except (OSError, ValueError):
+            return {}
+    links, dec = watch.get('links') or {}, dict(state.get('dec') or {})
+    since = datetime.fromisoformat(watch['scoresAt']).timestamp()
+    top, base = read('top10.json'), read('base.json')
+    out = dict(state.get('holds') or {})
+    try:
+        got = {}
+        for chain, live, ev in (('robinhood', top, events), ('base', base, [])):
+            rows = [x for x in (live.get('list') or []) + (live.get('rejected') or []) if x.get('token')]
+            quotes = {x['token']: (x.get('px'), x.get('liq')) for x in rows}
+            tokens = set(links.get(chain) or {}) | set(quotes)
+            if chain == 'robinhood':
+                quotes |= {t: (float(m['price']) if m.get('price') else None, m.get('liq')) for t, m in market.items()}
+                tokens |= {c['token'] for c in conv}
+            who = wallets if chain == 'robinhood' else {w for ws in (links.get(chain) or {}).values() for w in ws}
+            known = {t: dict(ws) for t, ws in (links.get(chain) or {}).items()}
+            for x in rows:                              # and the wallets the scan queue found in a token it accepted (FASE 2)
+                for l in x.get('lk') or []:
+                    if l.get('a') in who:
+                        known.setdefault(x['token'], {}).setdefault(l['a'], 0)
+            got |= still_in(chain, known, ev, tokens, who, quotes, dec, since)
+        out = {'at': int(now), 't': got}
+    except Exception as e:  # noqa: BLE001
+        print('balances unread:', str(e)[:120])
+    for c in conv:                                     # of the ones that bought in the last 6 hours, how many are still in
+        row = (out.get('t') or {}).get(c['token'])
+        buyers = set(c.pop('who'))
+        if row and now - out.get('at', 0) < 900 and buyers <= {w for w, _ in row['i']} | set(row['o']):
+            c['still'] = len(buyers & {w for w, _ in row['i']})
+    return out, {t: d for t, d in dec.items() if t in (out.get('t') or {})}
+
+
 def convergence(events, wallets, now):
     """Two or more watched wallets that bought the same token in the last 6 hours."""
     by_tok = defaultdict(lambda: {'buyers': {}, 'sellers': set(), 'usd': 0.0, 'last': 0})
@@ -233,7 +337,7 @@ def convergence(events, wallets, now):
         else:
             t['sellers'].add(e['wallet'])
         t['last'] = max(t['last'], e['at'])
-    conv = [{'token': tok, 'symbol': t['symbol'], 'buyers': len(t['buyers']), 'sellers': len(t['sellers']),
+    conv = [{'token': tok, 'symbol': t['symbol'], 'buyers': len(t['buyers']), 'sellers': len(t['sellers']), 'who': sorted(t['buyers']),
              'scoreSum': round(sum((wallets.get(w) or {}).get('score') or 0 for w in t['buyers']), 1), 'usd': round(t['usd'], 2),
              'lastAt': t['last'], 'status': 'QUARANTINE'} for tok, t in by_tok.items() if len(t['buyers']) >= 2]
     return sorted(conv, key=lambda c: (-c['buyers'], -c['scoreSum']))
@@ -247,7 +351,7 @@ def main(state_dir, max_blocks=120_000):
     wallets = {w['address']: w for w in watch['wallets']}
     rot = Path(state_dir) / 'radar' / 'wallets.json'          # the rotation of the map (wallet_rotation.py): who entered is watched too
     rot = json.loads(rot.read_text()) if rot.exists() else {}
-    if rot.get('scoresAt') == watch['scoresAt']:
+    if rot.get('scoresAt') == watch['scoresAt'] and rot.get('rule', 1) == watch.get('rule', 1):
         for x in rot.get('swaps', []):
             wallets.setdefault(x['in']['a'], {'address': x['in']['a'], 'score': x['in']['s']})
     head = rpc.head(CHAIN)
@@ -340,18 +444,21 @@ def main(state_dir, max_blocks=120_000):
             if a not in market or liq > market[a]['liq']:
                 market[a] = {'fdv': p.get('fdv'), 'mcap': p.get('marketCap'), 'liq': liq, 'price': p.get('priceUsd'),
                              'pool': p.get('pairAddress', '').lower(), 'url': p.get('url'), 'created': p.get('pairCreatedAt')}
+    conv = conv[:30]
+    holds, dec = site_holds(state_dir, state, watch, wallets, events, conv, market, now)
     out = {
         'version': 1, 'chain': CHAIN, 'updatedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
         'fromBlock': start, 'lastBlock': head, 'ethUsd': eth_now, 'watched': len(wallets), 'watchlistAt': watch['builtAt'],
         'note': 'Observation feed of watched wallets. Not approved, not a buy signal.',
-        'events': events, 'convergence': conv[:30], 'market': market,
+        'events': events, 'convergence': conv, 'market': market, 'holds': holds, 'dec': dec,
         'meta': {k: v for k, v in meta.items() if k in {e['token'] for e in events}},
         'known': {k: v for k, v in known_pos.items() if v and now - v <= 30 * 86400},
         'v4': dict(list(v4.items())[-V4_CACHE:]),
     }
     out['veto'], out['deepWatch'] = deep_veto(state, head, state_dir)
-    more, out['deepWatchBase'] = base_veto(out['veto'], dict(state.get('deepWatchBase') or {}), state_dir)
-    out['veto'] += more
+    for chain, key in (('base', 'deepWatchBase'), ('ink', 'deepWatchInk')):
+        more, out[key] = list_veto(chain, out['veto'], dict(state.get(key) or {}), state_dir)
+        out['veto'] += more
     state_file.write_text(json.dumps(out, separators=(',', ':')) + '\n')
     print(f"blocks {start}-{head} logs {len(rows)} txs {len(hashes)} new events {len(new)} convergence {len(conv)}")
 

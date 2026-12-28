@@ -78,7 +78,7 @@ def auto_pool(cache, scores):
     radar = load('data/nexora_token_radar.json', {'tokens': []})
     wallets = scores.get('wallets', [])
     kept = {w['address'] for w in wallets_v3.kept_wallets(scores)}
-    smart = Counter(t for w in wallets if w.get('status') == 'WATCHLIST' and (w.get('score') or 0) >= wallets_v3.MIN_SCORE
+    smart = Counter(t for w in wallets if w.get('status') == 'WATCHLIST' and (w.get('score') or 0) >= wallets_v3.WIDE_SCORE
                     for t in {(p.get('token') or '').lower() for p in w.get('positions') or []} if t)
     tokens = {t['token'].lower() for t in radar['tokens']} | {t for t, n in smart.items() if n >= 3}
     skip = {t['token'].lower() for t in radar['tokens'] if t.get('gate') and not t.get('gateReasons')}
@@ -100,10 +100,12 @@ def auto_pool(cache, scores):
 
 
 def site_wallets():
-    """The wallets of the site's map, [address, score] (both chains: the same address works on Robinhood)."""
+    """The wallets of the site's map, [address, score] (every network: the same address works on all of them)."""
     v3 = wallets_v3.load(ROOT / 'data') or {}
     out = {w['address']: w['score'] for w in wallets_v3.kept_wallets(v3.get('scores') or {'wallets': []})}
     for w in wallets_v3.kept_wallets((v3.get('base') or {}).get('scores') or {'wallets': []})[:wallets_v3.MAX_BASE_WALLETS]:
+        out.setdefault(w['address'], w['score'])
+    for w in wallets_v3.kept_wallets((v3.get('ink') or {}).get('scores') or {'wallets': []})[:wallets_v3.MAX_INK_WALLETS]:
         out.setdefault(w['address'], w['score'])
     return [[a, round(s, 1)] for a, s in out.items()]
 
@@ -133,13 +135,19 @@ def main():
         'gate': {k: getattr(token_gate, k) for k in ('MIN_FDV', 'MAX_FDV', 'MIN_VOLUME_24H', 'MAX_VOLUME_24H', 'HIGH_VOLUME_24H', 'MIN_TXNS_24H',
                                                       'MIN_AVG_TRADE', 'MIN_BUYS_24H', 'MAX_IDLE_MIN', 'MIN_SELLERS', 'MIN_TRADERS',
                                                       'MAX_TAX', 'MAX_CLUSTER', 'MAX_HOPS', 'SHARED_DEPLOYER')} | {'MIN_REAL_USD': pool_lp.MIN_REAL_USD},
-        'policy': {k: th[k] for k in ('min_liquidity_usd', 'min_liquidity_to_valuation_ratio', 'rapid_drop_15m_pct', 'max_drawdown_pct')},
+        'policy': {k: th[k] for k in ('min_liquidity_usd', 'min_liquidity_to_valuation_ratio', 'rapid_drop_15m_pct', 'max_drawdown_pct', 'critical_drawdown_pct')},
+        # Base: wallets that signed the launch of 4 or more tokens the Base robot read (a launch bot: the dev cannot be known)
+        'base': {'sharedDeployers': sorted(a for a, n in Counter(e['mint']['signer'] for e in (load('data/nexora_token_gate_base.json', {'tokens': {}}).get('tokens') or {}).values()
+                                                                 if e.get('mint')).items() if n >= token_gate.SHARED_DEPLOYER)},
+        # Ink: the robot counts the launches of each signer it met (scripts/radar/ink_live.py)
+        'ink': {'sharedDeployers': sorted((load('data/nexora_token_radar_ink.json', {}) or {}).get('shared') or [])},
         'deep': {k: getattr(deep_dev, k) for k in ('PRE_HOURS', 'POST_HOURS', 'CHUNK', 'SAFE_BLOCKS', 'MAX_MEMBERS', 'ETH_HOPS',
                                                     'SERVICE_NONCE', 'SERVICE_FANOUT', 'DUST_WEI', 'LIST_SPAN', 'TOKEN_SPAN')},
         'wallet': {
             'BOT_TXS': wallet_history.BOT_TXS, 'BOT_SWAPS_ONE_TOKEN': wallet_history.BOT_SWAPS_ONE_TOKEN,
             'MIN_PAID_USD': wallet_history.MIN_PAID_USD, 'STABLE_SYMBOLS': sorted(wallet_history.STABLE_SYMBOLS),
-            'MAP_MIN_SCORE': wallets_v3.MIN_SCORE, 'MAP_MIN_CLOSED': wallets_v3.MIN_CLOSED, 'DAYS': 30,
+            'MAP_MIN_SCORE': wallets_v3.MIN_SCORE, 'MAP_MIN_CLOSED': wallets_v3.MIN_CLOSED,
+            'MAP_WITHOUT_BEST': 1 if wallets_v3.STRICT else 0, 'DAYS': 30,
             'policy': {k: wpolicy.get(k) for k in ('version', 'min_distinct_tokens', 'min_verified_closed_positions',
                                                     'min_realized_2x_tokens', 'min_closed_win_rate',
                                                     'min_net_realized_pnl_usd_exclusive', 'min_history_days')},

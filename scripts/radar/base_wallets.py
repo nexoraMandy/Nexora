@@ -28,6 +28,7 @@ Uso: NEXORA_CACHE=PASTA python3 scripts/radar/base_wallets.py [discover|early|hi
 Saída: data/nexora_wallet_scores_base.json (+ data/nexora_base_universe.json)
 """
 import bisect
+import concurrent.futures as cf
 import json
 import math
 import os
@@ -54,6 +55,9 @@ WETH = '0x4200000000000000000000000000000000000006'
 USDC = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'
 NATIVE = '0x0000000000000000000000000000000000000000'
 POOL_MANAGER = '0x498581ff718922c3f8e6a244956af099b2652b2b'
+LAST_NODE = 'https://base.gateway.tenderly.co'
+rpc.SPREAD.setdefault(CHAIN, [('https://base-rpc.publicnode.com', 4, 0.1, 1.0), ('https://base-mainnet.public.blastapi.io', 2, 0.6, 2.0)])
+POSM = '0x7c5f5a4bbd8fd63184577525326123b519429bdc'              # Uniswap V4 position manager: poolKeys(id) = the coins of a pool
 ETH_POOL = '0xd0b53d9277642d899df5c87a3966a349a798f224'          # WETH / USDC, Uniswap V3 (Base)
 MAJORS = {'WETH', 'ETH', 'USDC', 'USDT', 'USDBC', 'CBBTC', 'CBETH', 'WSTETH', 'DAI', 'EURC', 'AERO', 'VIRTUAL', 'WBTC',
           'RETH', 'EZETH', 'WEETH', 'LBTC', 'TBTC', 'USDE', 'SUSDE', 'USDS', 'GHO', 'USD+', 'USDZ', 'MORPHO', 'WELL', 'ZRO',
@@ -182,7 +186,7 @@ def discover():
     clock = Clock()
     oldest_ts = clock.ts(clock.oldest)
     for i, (tok, r) in enumerate(sorted(pools.items(), key=lambda kv: -kv[1]['vol24'])):
-        url = f"{GK}/networks/base/pools/{r['pool']}/ohlcv/hour?aggregate=1&limit=720&currency=usd&token=base"
+        url = f"{GK}/networks/base/pools/{r['pool']}/ohlcv/hour?aggregate=1&limit=720&currency=usd&token={r['token']}"
         rows = sorted(((get(url) or {}).get('data') or {}).get('attributes', {}).get('ohlcv_list') or [], key=lambda c: c[0])
         if not rows:
             continue
@@ -255,7 +259,6 @@ def token_logs(tokens, lo, hi, topics=None, workers=6):
             m = (a + b) // 2
             return one(a, m) + one(m + 1, b)
 
-    import concurrent.futures as cf
     wins = [(a, min(a + SPAN - 1, hi)) for a in range(lo, hi + 1, SPAN)]
     out = []
     with cf.ThreadPoolExecutor(workers) as pool:
@@ -264,11 +267,11 @@ def token_logs(tokens, lo, hi, topics=None, workers=6):
     return out
 
 
-def candles5(pool, start, end):
+def candles5(pool, token, start, end):
     """5-minute closes from start to end (several pages of 1000 when needed)."""
     out, before = {}, int(end) + 300
     while before > start:
-        url = f'{GK}/networks/base/pools/{pool}/ohlcv/minute?aggregate=5&limit=1000&currency=usd&token=base&before_timestamp={before}'
+        url = f'{GK}/networks/base/pools/{pool}/ohlcv/minute?aggregate=5&limit=1000&currency=usd&token={token}&before_timestamp={before}'
         rows = ((get(url) or {}).get('data') or {}).get('attributes', {}).get('ohlcv_list') or []
         if not rows:
             break
@@ -298,12 +301,12 @@ def early():
             continue
         t0 = r['born'] - 1800
         # the end of the early window: the first hour whose close reached 1/4 of the peak (then the buys are not early)
-        url = f"{GK}/networks/base/pools/{r['pool']}/ohlcv/hour?aggregate=1&limit=720&currency=usd&token=base"
+        url = f"{GK}/networks/base/pools/{r['pool']}/ohlcv/hour?aggregate=1&limit=720&currency=usd&token={r['token']}"
         hours = sorted(((get(url) or {}).get('data') or {}).get('attributes', {}).get('ohlcv_list') or [], key=lambda c: c[0])
         limit = r['peak'] * EARLY_FRACTION
         t1 = next((c[0] + 3600 for c in hours if c[4] >= limit), None) or min(r['peakAt'], t0 + 7 * 86400)
         t1 = min(t1, r['born'] + 7 * 86400)
-        c5 = candles5(r['pool'], t0, t1)
+        c5 = candles5(r['pool'], r['token'], t0, t1)
         if not c5:
             done[tok] = {'error': 'no candles'}
             continue
@@ -404,37 +407,19 @@ def universe(disc):
 
 
 class BasePricer(wh.Pricer):
-    """wallet_history.Pricer with the Base venues: Aerodrome V2 swaps (same amounts as Uniswap V2) and V4 pools whose
-    currencies come from their Initialize event; when that is not known, the side of the token is the one whose amount
-    matches a transfer of the token in the same receipt."""
-
-    def __init__(self, meta, pairs, v4, eth_at, v4_guess):
-        super().__init__(meta, pairs, v4, eth_at)
-        self.v4_guess = v4_guess
+    """wallet_history.Pricer with the Base venues: Aerodrome V2 swaps (same amounts as Uniswap V2). A V4 pool whose two coins
+    are not known (v4_coins) gives no price."""
 
     def legs(self, rlogs):
         out = []
-        moved = defaultdict(set)
-        for addr, topics, data in rlogs:
-            if topics[0] == T_TRANSFER and data not in ('0x', ''):
-                moved[addr].add(int(data, 16))
         for addr, topics, data in rlogs:
             t0 = topics[0]
             try:
                 if t0 == T_SWAP_V4 and addr == POOL_MANAGER:
-                    a0, a1 = wh.sint(wh.word(data, 0)), wh.sint(wh.word(data, 1))
                     cur = self.v4.get(topics[1])
                     if not cur:
-                        g = self.v4_guess.get(topics[1])
-                        if not g:
-                            continue
-                        tok, quote = g
-                        if abs(a0) in moved.get(tok, ()):
-                            cur = (tok, NATIVE if quote == WETH else quote)
-                        elif abs(a1) in moved.get(tok, ()):
-                            cur = (NATIVE if quote == WETH else quote, tok)
-                        else:
-                            continue
+                        continue
+                    a0, a1 = wh.sint(wh.word(data, 0)), wh.sint(wh.word(data, 1))
                 elif t0 in (T_SWAP_V3, T_SWAP_PCS):
                     cur = self.pairs.get(addr)
                     if not cur:
@@ -455,6 +440,66 @@ class BasePricer(wh.Pricer):
         return out
 
 
+def coins_moved(rlogs):
+    """pool id -> its two coins, for the V4 swaps whose BOTH amounts are transfers with the pool manager. Never from one side
+    only: the other one may be a coin that did not leave the manager. (Same rule in api/_scan_wallet.cjs.)"""
+    moved = defaultdict(set)
+    for addr, t, data in rlogs:
+        if t[0] == T_TRANSFER and len(t) == 3 and data not in ('0x', '') and POOL_MANAGER in (rpc.unpad(t[1]), rpc.unpad(t[2])):
+            moved[int(data, 16)].add(addr)
+    out = {}
+    for addr, t, data in rlogs:
+        if t[0] == T_SWAP_V4 and addr == POOL_MANAGER:
+            a, b = (moved.get(abs(wh.sint(wh.word(data, k))), set()) for k in (0, 1))
+            if len(a) == len(b) == 1 and min(a) < min(b):
+                out[t[1]] = [min(a), min(b)]
+    return out
+
+
+def v4_coins(rc, dx, clock, v4):
+    """The two coins of every V4 pool of the receipts, in this order: the position manager, DEX Screener, what the swaps moved, the
+    birth of the pool. The coins of a V4 pool are always sorted by address. Fills and returns v4."""
+    first, moved = {}, {}
+    for r in rc.values():
+        swaps = [t[1] for addr, t, _ in r['logs'] if t[0] == T_SWAP_V4 and addr == POOL_MANAGER]
+        for pid in swaps:
+            first[pid] = min(first.get(pid, r['block']), r['block'])
+        if any(pid not in v4 and pid not in moved for pid in swaps):
+            moved.update(coins_moved(r['logs']))
+    ask = sorted(p for p in first if p not in v4)
+    res = rpc.batch(CHAIN, [('eth_call', [{'to': POSM, 'data': '0x86b6be7d' + p[2:52].ljust(64, '0')}, 'latest']) for p in ask], size=50, workers=6)
+    for p, r in zip(ask, res):
+        if r and len(r) >= 130 and int(r[66:130], 16):
+            v4[p] = [rpc.unpad(r[:66]), rpc.unpad('0x' + r[66:130])]
+    listed = {}
+    for ps in dx.values():
+        for x in ps:
+            two = [((x.get(k) or {}).get('address') or '').lower() for k in ('baseToken', 'quoteToken')]
+            if len(x.get('pairAddress') or '') == 66 and all(len(a) == 42 for a in two):
+                listed[x['pairAddress'].lower()] = sorted(two)
+    for p in ask:
+        if p not in v4 and (listed.get(p) or moved.get(p)):
+            v4[p] = listed.get(p) or moved[p]
+    rest = [p for p in ask if p not in v4]
+    log('v4 pools: asked', len(ask), 'left for their birth', len(rest))
+
+    def birth(p):                                              # at most a day before the first swap read in it
+        for hi in range(first[p], max(clock.oldest, first[p] - 8 * SPAN), -SPAN):
+            try:
+                got = rpc.call(CHAIN, 'eth_getLogs', [{'fromBlock': hex(max(clock.oldest, hi - SPAN + 1)), 'toBlock': hex(hi),
+                                                       'address': POOL_MANAGER, 'topics': [T_INIT_V4, p]}], tries=3)
+            except Exception:  # noqa: BLE001
+                continue
+            if got:
+                return [rpc.unpad(got[0]['topics'][2]), rpc.unpad(got[0]['topics'][3])]
+        return None
+    with cf.ThreadPoolExecutor(6) as pool:
+        for p, c in zip(rest, pool.map(birth, rest)):
+            if c:
+                v4[p] = c
+    return v4
+
+
 def dex_pairs(tokens):
     out = {}
     tokens = sorted(set(tokens))
@@ -466,8 +511,12 @@ def dex_pairs(tokens):
 
 
 def eth_hourly():
-    url = f'{GK}/networks/base/pools/{ETH_POOL}/ohlcv/hour?aggregate=1&limit=720&currency=usd&token=base'
-    rows = ((get(url) or {}).get('data') or {}).get('attributes', {}).get('ohlcv_list') or []
+    """ETH in US$ by the hour. WETH is asked by its address: which coin of the pool is 'base' is GeckoTerminal's choice, and on
+    24/12/2026 it was USDC, so every buy in ETH was read at US$ 1 per ETH."""
+    d = get(f'{GK}/networks/base/pools/{ETH_POOL}/ohlcv/hour?aggregate=1&limit=720&currency=usd&token={WETH}') or {}
+    rows = (d.get('data') or {}).get('attributes', {}).get('ohlcv_list') or []
+    if not rows or (((d.get('meta') or {}).get('base') or {}).get('address') or '').lower() != WETH:
+        raise SystemExit('the price of ETH was not read')
     p = {int(r[0]): float(r[4]) for r in rows}
     hours = sorted(p)
 
@@ -477,6 +526,26 @@ def eth_hourly():
             return p[h]
         return p[min(hours, key=lambda x: abs(x - h))]
     return at
+
+
+def ask_again(calls):
+    """Many questions shared by the two public nodes that answer them (rpc.SPREAD), asked again until they come; what is still
+    missing goes once to a third one, which counts every question."""
+    out = rpc.batch_spread(CHAIN, calls, size=40)
+    miss = [i for i, r in enumerate(out) if r is None]
+    if miss:
+        for i, r in zip(miss, rpc.batch(CHAIN, [calls[i] for i in miss], size=10, workers=2, url=LAST_NODE)):
+            out[i] = r
+    return out
+
+
+def holes(state, rc):
+    """The wallets whose transactions did not all come (more than 5 and more than 3 in 100, as in the queue of the site). A number
+    spent without a transaction (EIP-7702) counts too. Their positions may miss a sale: they get no score."""
+    gone = Counter(state.get('gone') or {})
+    for h, w in state['hashes'].items():
+        gone[w] += h not in rc
+    return sorted({w for w, k in gone.items() if k > 5 and k > 0.03 * (state.get('n') or {}).get(w, k)} | set(state.get('unread') or []))
 
 
 def signed_rows(cands, clock, rows, rc):
@@ -491,10 +560,11 @@ def signed_rows(cands, clock, rows, rc):
         old = clock.oldest
         res = rpc.batch(CHAIN, [c for w in cands for c in (('eth_getTransactionCount', [w, hex(old)]), ('eth_getTransactionCount', [w, hex(clock.head)]))],
                         size=50, workers=6)
-        want = []
+        want, gone, unread = [], Counter(), []
         for k, w in enumerate(cands):
             a, b = res[2 * k], res[2 * k + 1]
             if a is None or b is None:
+                unread.append(w)
                 continue
             n0, n1 = int(a, 16), int(b, 16)
             if n1 - n0 > BOT_TXS:
@@ -504,19 +574,21 @@ def signed_rows(cands, clock, rows, rc):
         hashes = {}
         for i in range(0, len(want), 5000):
             part = want[i:i + 5000]
-            got = rpc.batch(CHAIN, [('eth_getTransactionBySenderAndNonce', [w, hex(n)]) for w, n in part], size=50, workers=6)
+            got = ask_again([('eth_getTransactionBySenderAndNonce', [w, hex(n)]) for w, n in part])
             for (w, _n), t in zip(part, got):
                 if t and t.get('hash') and t.get('blockNumber'):
                     hashes[t['hash']] = w
-            log(f'  signed {min(i + 5000, len(want))}/{len(want)}')
-        state = {'head': clock.head, 'hashes': hashes}
+                else:
+                    gone[w] += 1
+            log(f'  signed {min(i + 5000, len(want))}/{len(want)}, not given {sum(gone.values())}')
+        state = {'head': clock.head, 'hashes': hashes, 'gone': gone, 'n': Counter(w for w, _ in want), 'unread': unread}
         save('signed.json', state)
     hashes = state['hashes']
     todo = [h for h in hashes if h not in rc]
     log('signed receipts to fetch', len(todo))
     for i in range(0, len(todo), 4000):
         part = todo[i:i + 4000]
-        res = rpc.batch(CHAIN, [('eth_getTransactionReceipt', [h]) for h in part], size=40, workers=6)
+        res = ask_again([('eth_getTransactionReceipt', [h]) for h in part])
         for h, r in zip(part, res):
             if not r:
                 continue
@@ -537,6 +609,7 @@ def signed_rows(cands, clock, rows, rc):
         log(f'  signed receipts {min(i + 4000, len(todo))}/{len(todo)}')
     if todo:
         save('receipts.json', rc)
+    save('holes.json', holes(state, rc))
     wset = set(cands)
     have = {(r[2], r[3], r[4], r[5], r[6]) for r in rows}     # the same transfer from the universe logs
     extra = 0
@@ -645,22 +718,7 @@ def history():
         for t in traded:
             dx[t] = got.get(t, [])
         save('hist_dex.json', dx)
-    v4, guess = load('v4.json', {}), {}
-    for tok, ps in dx.items():
-        for p in ps:
-            pid = (p.get('pairAddress') or '').lower()
-            if len(pid) == 66:
-                guess[pid] = (tok, (p.get('quoteToken') or {}).get('address', '').lower())
-                if pid in ids and pid not in v4 and p.get('pairCreatedAt'):
-                    b = clock.block(p['pairCreatedAt'] / 1000)
-                    if b >= clock.oldest:
-                        try:
-                            got = rpc.call(CHAIN, 'eth_getLogs', [{'fromBlock': hex(max(clock.oldest, b - 6000)), 'toBlock': hex(min(clock.head, b + 6000)),
-                                                                    'address': POOL_MANAGER, 'topics': [T_INIT_V4, pid]}], tries=3)
-                            if got:
-                                v4[pid] = [rpc.unpad(got[0]['topics'][2]), rpc.unpad(got[0]['topics'][3])]
-                        except Exception:  # noqa: BLE001
-                            pass
+    v4 = v4_coins(rc, dx, clock, load('v4.json', {}))
     save('v4.json', v4)
     for c in v4.values():
         tokens.update(c)
@@ -673,9 +731,9 @@ def history():
     meta[NATIVE] = {'sym': 'ETH', 'dec': 18}
     save('tokens.json', meta)
     eth_at = eth_hourly()
-    pricer = BasePricer(meta, pairs, v4, eth_at, guess)
+    pricer = BasePricer(meta, pairs, v4, eth_at)
     quote_like = {WETH, NATIVE} | pricer.stables
-    log('venues: pairs', len(pairs), 'v4 known', len(v4), 'v4 guessed', len(guess), 'tokens', len(meta))
+    log('venues: pairs', len(pairs), 'v4', len(v4), 'of', len(ids), 'tokens', len(meta))
     events = defaultdict(list)
     by_tx = defaultdict(list)
     for r in rows:
@@ -783,12 +841,13 @@ def first_funders(wallets, head):
         res = rpc.batch(CHAIN, [('eth_getBlockByNumber', [hex(b), True]) for b in part], size=5, workers=6)
         for b, blk in zip(part, res):
             if blk:
-                full[b] = [(t['from'].lower(), (t.get('to') or '').lower(), int(t.get('value') or '0x0', 16)) for t in blk['transactions']]
+                full[b] = [(t['from'].lower(), (t.get('to') or '').lower(), int(t.get('value') or '0x0', 16), (t.get('input') or '').lower()) for t in blk['transactions']]
     for w in live:
         txs = full.get(hi[w])
         if txs is None:
             continue
-        paid = [(fr, v) for fr, to, v in txs if to == w and v > 0]
+        paid = [(fr, v) for fr, to, v, _ in txs if to == w and v > 0]
+        paid = paid or [(fr, v) for fr, to, v, data in txs if v > 0 and w[2:] in data]        # inside a contract: its first ETH came in this block
         have[w] = {'block': hi[w], 'from': max(paid, key=lambda x: x[1])[0] if paid else None}
     fr = sorted({v['from'] for v in have.values() if v and v.get('from')})
     nn = rpc.batch(CHAIN, [('eth_getTransactionCount', [a, 'latest']) for a in fr], size=50, workers=6)
@@ -802,7 +861,7 @@ def first_funders(wallets, head):
     return have
 
 
-def score():
+def score(write=True):
     disc = load('discover.json')
     ev = load('events.json')
     if not ev:
@@ -859,12 +918,16 @@ def score():
         save('market.json', market)
     market = {k: v for k, v in market.items() if not k.startswith('_')}
     meta = load('tokens.json', {})
+    unread = set(load('holes.json', []))
     days = HISTORY_DAYS
     rows = []
     for w in wallets:
         positions, st, gas_usd, last_trade, t24, t7 = wh.wallet_positions(events.get(w, []), market, meta, now)
         sc, parts = wh.wallet_score(st)
         reasons = []
+        if w in unread:                     # transactions missing: a sale may be among them, so no score (fail closed)
+            sc, parts = None, None
+            reasons.append('HISTORY_INCOMPLETE')
         if w in bots:
             reasons.append('BOT_HIGH_FREQUENCY')
         if snipes[w] >= 2:
@@ -949,21 +1012,57 @@ def score():
         'market': {k: v for k, v in market.items() if k in used},
         'tokenMeta': {k: v for k, v in meta.items() if k in used},
     }
-    (ROOT / 'data/nexora_wallet_scores_base.json').write_text(json.dumps(result, separators=(',', ':')) + '\n')
+    if write:
+        (ROOT / 'data/nexora_wallet_scores_base.json').write_text(json.dumps(result, separators=(',', ':')) + '\n')
     log('score done', result['counts'], result['reasons'])
     return result
+
+
+def kept_wallets(scores):
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    import wallets_v3
+    return wallets_v3.kept_wallets(scores)
+
+
+def other_chain(path=ROOT / 'data/nexora_wallet_scores.json'):
+    """wallet -> (who it enters with, funding groups) on Robinhood Chain: the same address is the same hand on both chains."""
+    rows = json.loads(path.read_text())['wallets'] if path.exists() else []
+    return {w['address']: (set(w.get('syncWith') or []), {x for x in w.get('reasons') or [] if x.startswith('SHARED_FUNDING_GROUP')}) for w in rows}
+
+
+def same_block_as(rows, others):
+    """wallet -> the known coordinated wallets that got the same token in the block of its first purchase, in 3 or more tokens."""
+    out, events, topic_ = {}, load('events.json')['events'], [rpc.pad(a) for a in others]
+
+    def ask(x):
+        got = rpc.call(CHAIN, 'eth_getLogs', [{'fromBlock': hex(x[1]), 'toBlock': hex(x[1]), 'address': x[0], 'topics': [T_TRANSFER, None, topic_]}], tries=8)
+        return {rpc.unpad(g['topics'][2]) for g in got if len(g['topics']) == 3}
+    for w in rows:
+        first = {}
+        for _ts, b, _h, tok, _q, kind, _u, _g in sorted(events.get(w['address'], []), key=lambda e: e[1]):
+            if kind == 'buy':
+                first.setdefault(tok, b)
+        n = Counter()
+        with cf.ThreadPoolExecutor(4) as pool:
+            for got in pool.map(ask, list(first.items()) if others else []):
+                n.update(got)
+        out[w['address']] = {a for a, k in n.items() if k >= 3}
+        log('  same block check', w['address'], len(first), 'tokens', len(out[w['address']]), 'coordinated')
+    return out
 
 
 def refresh():
     """The wallets already studied, read again up to now (scores, positions, links to tokens) without looking for new ones.
     Run base_active.py first: its farms (4+ wallets buying the same tokens) count as synchronized and stay off the map.
-    What was found when the winners were read block by block (snipers, synchronized entries) stays with the wallet."""
+    What was found when the winners were read block by block (snipers, synchronized entries) stays with the wallet, and the ones
+    known to enter together are not read: nothing they did could put them on the map."""
     f = ROOT / 'data/nexora_wallet_scores_base.json'
     old = json.loads(f.read_text())
     active = load('active.json')
     if not active:
         raise SystemExit('run base_active.py first')
-    save('candidates.json', {w['address']: [e['token'] for e in w.get('earlyIn') or []] for w in old['wallets']})
+    known = [w for w in old['wallets'] if w.get('syncWith')]    # wallets that enter together stay off the map for good (cabal rule)
+    save('candidates.json', {w['address']: [e['token'] for e in w.get('earlyIn') or []] for w in old['wallets'] if w not in known})
     save('discover.json', {'tokens': []})
     early_d = {}
     for w in old['wallets']:
@@ -971,20 +1070,26 @@ def refresh():
             early_d.setdefault(e['token'], {'sym': e['sym'], 'early': {}})['early'][w['address']] = {'room': e['room'], 'first': w['address']}
     save('early.json', early_d)
     history()
-    new = score()
+    new = score(write=False)                                   # the file is written once, at the end: until then the last reading stays
     was, farm = {w['address']: w for w in old['wallets']}, defaultdict(set)
+    there = other_chain()
+    close = same_block_as(kept_wallets(new), [w['address'] for w in known])
     for x in active['wallets']:
         if x.get('farm'):
             farm[x['group']].add(x['w'])
     group = {w: ws for ws in farm.values() for w in ws}
     for w in new['wallets']:
         a = w['address']
-        together = set(w['syncWith']) | set(was[a].get('syncWith') or []) | (group.get(a, set()) - {a})
+        pals, funded = there.get(a, (set(), set()))
+        together = set(w['syncWith']) | (group.get(a, set()) - {a}) | close.get(a, set()) | pals
         w['syncWith'] = sorted(together)
-        keep = {'LAUNCH_SNIPER'} & set(was[a]['reasons']) | ({'SYNCHRONIZED_ENTRIES'} if together else set())
+        keep = {'LAUNCH_SNIPER'} & set(was[a]['reasons']) | ({'SYNCHRONIZED_ENTRIES'} if together else set()) | funded
         w['reasons'] += sorted(keep - set(w['reasons']))
-        if 'LAUNCH_SNIPER' in w['reasons']:
+        if 'LAUNCH_SNIPER' in w['reasons'] or funded:
             w['status'] = 'REJECTED'
+    for w in known:                                            # never on the map: only what names them is kept, no score and no positions
+        new['wallets'].append({**{k: w.get(k) for k in ('address', 'chain', 'sources', 'reasons', 'syncWith', 'earlyIn', 'funder')}, 'status': 'NO_DATA', 'score': None,
+                               'parts': None, 'stats': {}, 'positions': [], 'positionsTotal': 0, 'notRead': 1})
     new['wallets'].sort(key=lambda x: (x['status'] != 'WATCHLIST', -(x.get('score') or -1)))
     new['universe'] = dict(old['universe'], refreshed=True)
     new['counts'] = dict(Counter(x['status'] for x in new['wallets']))

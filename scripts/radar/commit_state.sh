@@ -22,11 +22,15 @@ for attempt in 1 2 3 4 5; do
   if git -C "$STATE" diff --cached --quiet; then echo "nothing to commit"; exit $FAILED; fi
   git -C "$STATE" commit -q -m "$MSG"
   if git -C "$STATE" push -q origin "HEAD:refs/heads/$BRANCH"; then exit $FAILED; fi
-  # The other radar job writes different files: replay this commit on top of it.
-  for replay in 1 2 3; do
-    sleep $((replay * 3))
-    git -C "$STATE" fetch -q --depth 5 origin "$BRANCH" || break
-    git -C "$STATE" rebase -q FETCH_HEAD || { git -C "$STATE" rebase --abort; break; }
+  # Another robot wrote first, in other files: this one commit goes on top of what is there now. A cherry-pick, never a rebase: the fetch is
+  # shallow, and when the others pushed more than 5 times in the meantime a rebase found no common past, replayed old commits, hit a conflict
+  # and threw the whole round away (28/12/2026: the wallets, and the neurons with them, stood still from 08:34 to 09:14 UTC).
+  MINE=$(git -C "$STATE" rev-parse HEAD)
+  for replay in 1 2 3 4 5 6; do
+    sleep $((replay * 2))
+    git -C "$STATE" fetch -q --depth 5 origin "$BRANCH" || continue
+    git -C "$STATE" checkout -q --detach FETCH_HEAD || break
+    git -C "$STATE" cherry-pick "$MINE" >/dev/null || { git -C "$STATE" cherry-pick --abort || true; break; }
     if git -C "$STATE" push -q origin "HEAD:refs/heads/$BRANCH"; then exit $FAILED; fi
   done
   echo "push conflict, full retry $attempt"; sleep $((attempt * 7))

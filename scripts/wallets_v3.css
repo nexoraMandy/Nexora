@@ -252,6 +252,46 @@
 .nx-v3-rot small, .nx-v3-swaps small { font: 10px/1.35 var(--f2); color: #9aa8d4; }
 .nx-v3-rotb { margin-top: 16px; } .nx-v3-rotb summary { cursor: pointer; font: 11px var(--f2); letter-spacing: .06em; color: #b9c7f2; padding: 8px 0; }
 .nx-v3-rotb .two { max-height: 420px; overflow: auto; }
+.nx-v3-bar { margin: 14px 0 0; font: 12px/1.6 var(--f2); color: #b9c7f2; max-width: 78ch; } .nx-v3-bar b { display: block; font: 600 14px var(--f1); letter-spacing: .12em; color: #ffd6a6; margin-bottom: 2px; }
+.nx-v3-rot.all { grid-template-columns: 1fr; } .nx-v3-rot.all > div { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); max-height: 260px; overflow: auto; }
 @media (max-width: 860px) { .nx-v3-rot, .nx-v3-rot.two { grid-template-columns: 1fr; } .nx-v3-swaps > div { grid-template-columns: 1fr; gap: 4px; } }
 /* the live activity line ran out of the side panel in Portuguese */
 #side .kv:has([data-nx-v3-feed-status]) > * { min-width: 0; } #side [data-nx-v3-feed-status] { white-space: normal; text-align: right; }
+
+/* TWO REDS (owner, 27/12/2026, key vermelho_suave): the strong red is an alert; the soft one is a token without volume */
+#g .node.token.nx-calm .body { fill: url(#gCm); }
+#g .node.token.nx-calm .glow { fill: url(#gCmG); opacity: .4; }
+#g .node.token.nx-calm .ring1 { stroke: #c98f96; stroke-width: 1.6; }
+#g .node.token.nx-calm .spin circle { stroke: rgba(201, 143, 150, .5); }
+#g .node.token.nx-calm .spin + circle { stroke: rgba(201, 143, 150, .18); }
+#g .node.token.nx-calm .sym, #g .node.token.nx-calm .nxlb .n1 { fill: #efd9dc; }
+#g .node.token.nx-calm .nxlb .n2 { fill: #c39aa0; }
+.nx-v3-rejb.mkt.alert { border-color: rgba(255, 77, 94, .75); background: linear-gradient(180deg, rgba(120, 10, 24, .55), rgba(50, 4, 12, .5)); }
+.nx-v3-rejb.mkt.alert b { color: #ff5466; text-shadow: 0 0 14px rgba(255, 60, 80, .55); }
+.nx-v3-rejk.mkt.alert { border-color: rgba(255, 77, 94, .7); color: #ffd2d6; background: rgba(255, 50, 70, .14); }
+.nx-v3-rejb.calm { border-color: rgba(201, 143, 150, .5); background: linear-gradient(180deg, rgba(74, 46, 52, .5), rgba(34, 22, 28, .5)); box-shadow: none; }
+.nx-v3-rejb.calm b { color: #dcaeb4; text-shadow: none; }
+.nx-v3-rejb.calm span, .nx-v3-rejb.calm small { color: #ecdadd; }
+.nx-v3-rejb.calm em { color: #c9a0a6; }
+.nx-v3-rejk.calm, .nx-v3-qt.calm { border-color: rgba(201, 143, 150, .5); color: #e2bfc4; background: rgba(201, 143, 150, .1); }
+.nx-v3-rejr.calm td:first-child, .nx-v3-rejr.calm .nx-v3-rejw { color: #dfbcc1; }
+.nx-v3-rejr.calm .nx-v3-obst { color: #b99aa0; }
+.nx-v3-tiprej.calm { color: #dfb3b9; }
+.nx-v3-checks li.no.calm .mk { color: #dcaeb4; background: rgba(201, 143, 150, .13); box-shadow: inset 0 0 0 1px rgba(201, 143, 150, .45); }
+.nx-v3-rejmap .alert i { border-style: solid; }
+.nx-v3-rejmap .calm i { border: 1.5px solid #c98f96; background: radial-gradient(circle at 32% 30%, #f1dfe1, #95616a 45%, #291a20); box-shadow: 0 0 12px rgba(201, 143, 150, .16); }
+.nx-v3-rejmap .obs.calm i { border-style: dashed; }
+.nx-v3-rejmap .calm b { color: #ead6d9; }
+.nx-v3-rejmap .calm small { color: #b9949a; }
+.nx-v3-rejp + .nx-v3-rejp { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(143, 163, 255, .16); }
+.nx-v3-rejp h4 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; font: 400 15px/1.3 var(--f1, inherit); letter-spacing: .14em; color: #ff7d89; }
+.nx-v3-rejp.calm h4 { color: #dcaeb4; }
+.nx-v3-rejp h4 b { font-weight: 500; }
+.nx-v3-rejp h4 i { font: 400 12px/1 var(--f2); font-style: normal; letter-spacing: 0; opacity: .85; }
+.nx-v3-rejp h4 span { flex: 1 1 260px; font: 400 11.5px/1.45 var(--f2); letter-spacing: 0; color: #a9b6de; }
+.nx-v3-own { white-space: nowrap; }
+#side .kv:has(.nx-v3-own) .v, #side .kv:has(.nx-v3-own) > :last-child { white-space: normal; text-align: right; }
+/* where the site found the token, and the place given by hand */
+#side .nx-v3-fd { font-style: normal; font-weight: 500; } #side .nx-v3-fd.up { color: #6fe7ad; } #side .nx-v3-fd.dn { color: #ff929d; }
+#side .nx-v3-pick, .nxrd .nx-v3-pick { display: inline-block; padding: 3px 7px; border: 1px solid rgba(255, 215, 154, .55); border-radius: 5px; color: #ffd79a; font: 500 11px/1 var(--f1); letter-spacing: .1em; font-style: normal; white-space: nowrap; vertical-align: middle; }
+.nxrd-k > .nx-v3-pick { width: fit-content; justify-self: start; align-self: flex-start; }

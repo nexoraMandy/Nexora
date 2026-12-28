@@ -80,7 +80,7 @@
   window.nxqtSite = function (kind, o) {
     if (kind === "wallet") return nxqtSay("site_w", { debank: !!(o && o.full) });
     var rej = false;
-    try { rej = !!((typeof nxV3Rej === "function" && nxV3Rej(o)) || (typeof nxV3LiveFail === "function" && nxV3LiveFail(o))); } catch (e) {}
+    try { rej = !!((typeof nxV3Rej === "function" && nxV3Rej(o)) || (typeof nxV3LiveFail === "function" && nxV3LiveFail(o)) || (typeof nxV3Unseen === "function" && nxV3Unseen(o))); } catch (e) {}
     var dev = false;
     try { dev = typeof nxDvOk === "function" && nxDvOk(o); } catch (e) {}
     return nxqtSay(rej ? "site_rj" : "site_t", { dev: dev, buy: !!(o && o.full) && !rej });
@@ -112,7 +112,7 @@
   function cardHTML(id) {
     var s = stateOf(id);
     if (!s) return "";
-    var j = s.job, dt = (Date.now() - s.at) / 1000, tag = '<span class="nxqt-k ' + j.kind + '">' + (j.kind === "token" ? "TOKEN" : T("CARTEIRA", "WALLET")) + "</span>";
+    var j = s.job, dt = (Date.now() - s.at) / 1000, tag = '<span class="nxqt-k ' + j.kind + '">' + (j.kind === "token" ? "TOKEN" : T("CARTEIRA", "WALLET")) + (j.chain && j.chain !== "robinhood" ? " · " + nxNet(j.chain).s.toUpperCase() : "") + "</span>";
     var name = "<b>" + esc(label(j)) + "</b>";
     if (j.status === "done") {
       var v = j.result && window.NXSC && NXSC.verdict ? NXSC.verdict(j.kind, j.result) : [s.v || "q", { no: T("REPROVADO", "REJECTED"), ok: T("PASSOU NO FILTRO", "PASSED THE FILTER"),
@@ -187,7 +187,7 @@
     var R = NXTV.runs ? NXTV.runs(d) : d.running ? [d.running] : [];
     R = R.slice().sort(function (a, b) { return (a.slot || 0) - (b.slot || 0); });
     var h = '<button type="button" class="nxqt-hd" data-scanq=""><i class="nxqt-dot ' + (R.length ? "run" : "idle") + '"></i><span>' + T("FILA DO SCAN", "SCAN QUEUE") +
-      '</span><small>' + (R.length > 1 ? R.length + T(" analisando · ", " scanning · ") : "") + (d.waiting || 0) + T(" na fila", " waiting") + '</small><span class="nxqt-open">' + T("ABRIR ›", "OPEN ›") + "</span></button>";
+      '</span><small>' + [R.length > 1 && R.length + T(" analisando", " scanning"), (d.waiting || R.length < 2) && (d.waiting || 0) + T(" na fila", " waiting")].filter(Boolean).join(" · ") + '</small><span class="nxqt-open">' + T("ABRIR ›", "OPEN ›") + "</span></button>";
     // up to 3 of the running analyses (the side TVs show all 5); each one opens its live screen
     R.slice(0, 3).forEach(function (r) {
       var dt = (Date.now() - (d.at || NXTV.at)) / 1000, p = r.progress || 0, eta = r.etaSec != null ? Math.max(0, r.etaSec - dt) : null;
@@ -196,7 +196,7 @@
       var now = window.NXSC && NXSC.phaseNow ? NXSC.phaseNow(Object.assign({ status: "running" }, r)) : null;
       var stg = now && now.ph.st === "run" ? now.ph.short + (now.text ? " · " + now.text : "") : window.NXSC && NXSC.stage ? NXSC.stage(Object.assign({ status: "running" }, r)) : "";
       h += '<button type="button" class="nxqt-now' + (mine(r.id) ? " me" : "") + '" data-scanq="' + esc(r.id) + '"><span class="nxqt-r1"><span class="nxqt-k ' + r.kind + '">' +
-        (r.kind === "token" ? "T" : "W") + "</span><b>" + esc(label(r)) + "</b>" + you(r.id) + (R.length > 1 && r.slot != null ? '<span class="nxqt-tv">TV ' + (r.slot + 1) + "</span>" : "") +
+        (r.kind === "token" ? "T" : "W") + "</span><b>" + esc(label(r)) + "</b>" + you(r.id) + (R.length > 1 && r.slot != null ? '<span class="nxqt-tv">TV ' + (self.nxWlTvOf ? self.nxWlTvOf(r.slot) : r.slot + 1) + "</span>" : "") +
         '<span class="nxqt-eta">' + esc(mins(eta)) + "</span></span>" +
         '<span class="nxqt-bar"><i style="width:' + Math.round(100 * p) + '%"></i></span><span class="nxqt-r2"><span class="nxqt-pct">' + Math.round(100 * p) + "%</span>" +
         '<span class="nxqt-stg">' + esc(stg) + "</span></span>" + lineOf(r) + "</button>";

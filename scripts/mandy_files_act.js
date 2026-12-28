@@ -11,9 +11,9 @@ const nxMn = {box: null, L: [], f: 0, mix: 1, name: "", q: [], pre: null, on: fa
 // what goes with each line: one of these, the one she has not done for longest ("point" = to the side of the board; "groove" only with the music on)
 const nxMnNo = "no wag sigh", nxMnYes = "yes snap wink";
 const nxMnKey = {hello: "brim hat groove", again: "brim hat", sus_look: "loupe", show: "point", mus: "groove", won: "clap laugh", badge: "clap brim", closed: "hat brim", peek: "hush whisper", hint: "point think", poke: "wow laugh wag", taste: "wink",  still: "think", arc: "read", seen: "sigh", cleared: "wink yes",
-  boss_open: "loupe photo", spr_open: "loupe", twin_open: "photo loupe", ser_open: "read", sec_open: "read", cup_open: "think", sus_open: "tie", whl_open: "groove", ser_all: "sigh no", bread_none: "sigh no",
-  clk_early: nxMnYes, spr_found: nxMnYes, sec_match: nxMnYes, whl_ok: nxMnYes, cup_ok: nxMnYes, duel_win: nxMnYes, twin_found: nxMnYes, bread_left: nxMnYes};
-for (const k of ["clk_late", "ser_mid", "spr_miss", "sec_wrong", "sus_no", "cup_miss", "duel_lose", "twin_miss", "bread_miss"]) nxMnKey[k] = nxMnNo;
+  boss_open: "loupe photo", spr_open: "loupe", twin_open: "photo loupe", str_open: "loupe", ser_open: "read", sec_open: "read", cup_open: "think", sus_open: "tie", whl_open: "groove", ser_all: "sigh no", bread_none: "sigh no",
+  clk_early: nxMnYes, spr_found: nxMnYes, sec_match: nxMnYes, whl_ok: nxMnYes, cup_ok: nxMnYes, duel_win: nxMnYes, twin_found: nxMnYes, bread_left: nxMnYes, str_found: nxMnYes};
+for (const k of ["clk_late", "ser_mid", "spr_miss", "sec_wrong", "sus_no", "cup_miss", "duel_lose", "twin_miss", "bread_miss", "str_miss"]) nxMnKey[k] = nxMnNo;
 const nxMnAfter = {clk_open: "watch", clk_run: "watch", bread_open: "coffee"};            // once the line is over
 // (chin: the hand is before her mouth for almost three seconds, so it is only for when she says nothing)
 // the small noises of her hands: [second of the clip, noise, how loud]

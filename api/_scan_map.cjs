@@ -12,10 +12,14 @@ const PONS_CREATED = '0x842c5bda411a0e2bd89d5c6ff6127908991b5ace838b8ffea2934180
 const PONS_START = 120000000;
 // the tokens a wallet launched on Pons, oldest first
 async function launched(a, head, deadline) {
+  if (L.CHAIN !== 'robinhood') return [];                  // the index of who launched what exists only for Pons
   const got = await L.logs(PONS_START, head, [PONS_CREATED, null, L.pad(a)], { address: PONS, span: D.TOKEN_SPAN, deadline });
   return [...new Set(got.sort((x, y) => L.int(x.blockNumber) - L.int(y.blockNumber)).map(lg => L.unpad(lg.topics[1])))];
 }
-const KNOWN = { [L.A.WETH]: 'WETH', [L.A.USDG]: 'USDG', [L.A.POOL_MANAGER]: 'Uniswap v4', [PONS]: 'Pons' };
+const NAMED = { [PONS]: 'Pons', '0x4e59b44847b379578588920ca78fbf26c0b4956c': 'CREATE2', '0x6e4723a612831afb9f5b2a5ae22723c37aab9560': 'Calamari',
+  '0xe343167631d89b6ffc58b88d6b7fb0228795491d': 'USDG', '0x0200c29006150606b650577bbe7b6248f58470c1': 'USDT0', '0xf1815bd50389c46847f0bda824ec8da914045d14': 'USDC.e' };      // the last four are of Ink
+const nameOf = a => ({ [L.A.WETH]: 'WETH', [L.A.USDG]: L.NET.dollar, [L.A.POOL_MANAGER]: 'Uniswap v4' })[a] || NAMED[a];
+const vault = a => L.vaults().some(v => v[0] === a);
 const lc = a => String(a || '').toLowerCase();
 const rnd = (v, d) => Math.round(v * 10 ** d) / 10 ** d;
 const units = (raw, dec) => Number(raw) / 10 ** dec;
@@ -64,7 +68,7 @@ async function core(job, ctx, rows, members, soldIn) {
   const opt = a => ({ address: a, span: D.TOKEN_SPAN, deadline: ctx.deadline, memo: s.memo || (s.memo = {}) });
   let tok = [...await L.logs(mint.block, head, [L.T.TRANSFER, me], opt(token)), ...await L.logs(mint.block, head, [L.T.TRANSFER, null, me], opt(token))];
   let erc = [];
-  for (const a of [L.A.WETH, L.A.USDG]) {
+  for (const a of L.money()) {
     erc.push(...await L.logs(lo, head, [L.T.TRANSFER, me], opt(a)), ...await L.logs(lo, head, [L.T.TRANSFER, null, me], opt(a)));
   }
   const byPlace = (a, b) => L.int(a.blockNumber) - L.int(b.blockNumber) || L.int(a.logIndex) - L.int(b.logIndex);
@@ -86,7 +90,7 @@ async function core(job, ctx, rows, members, soldIn) {
     if (h === mint.tx) events.push({ k: 'launch', ...e, pct: mine ? pct(mine, total) : null });
     else if (mine) events.push({ k: 'buy', ...e, pct: pct(mine, total) });
     else if (t === L.A.WETH) events.push({ k: 'wrap', ...e });
-    else if (back.length && ![L.A.WETH, L.A.USDG].includes(back[0][0])) events.push({ k: 'buy_other', ...e, tk: back[0][0] });
+    else if (back.length && !L.money().includes(back[0][0])) events.push({ k: 'buy_other', ...e, tk: back[0][0] });
     else events.push({ k: t in members ? 'fund' : 'eth_out', ...e });
   }
   if (!events.some(e => e.k === 'launch')) {              // a launch paid with no ETH: still the launch
@@ -107,12 +111,12 @@ async function core(job, ctx, rows, members, soldIn) {
     const h = lg.transactionHash;
     if (tokTx.has(h) || paid.has(h) || wraps.has(h)) continue;
     const f = L.unpad(lg.topics[1]), t = L.unpad(lg.topics[2]), weth = lc(lg.address) === L.A.WETH, side = t === dev ? 'in' : 'out', swap = hasSwap(rc[h]);
-    const g = [h, side, weth, ...(swap ? [] : [f, t])].join();
+    const g = [h, side, lc(lg.address), ...(swap ? [] : [f, t])].join();
     if (!grouped[g]) {
-      events.push(grouped[g] = { k: (swap ? 'swap_' : weth ? 'weth_' : 'usdg_') + side, b: L.int(lg.blockNumber), tx: h, a: side === 'in' ? f : t, asset: weth ? 'WETH' : 'USDG', amt: 0 });
+      events.push(grouped[g] = { k: (swap ? 'swap_' : weth ? 'weth_' : 'usdg_') + side, b: L.int(lg.blockNumber), tx: h, a: side === 'in' ? f : t, asset: weth ? 'WETH' : nameOf(lc(lg.address)) || L.NET.dollar, amt: 0 });
     }
     grouped[g].amt += units(data(lg), weth ? 18 : usdgDec);
-    if (swap && (f === L.A.POOL_MANAGER || t === L.A.POOL_MANAGER)) grouped[g].a = L.A.POOL_MANAGER;
+    if (swap && (vault(f) || vault(t))) grouped[g].a = vault(f) ? f : t;
   }
   for (const g of Object.values(grouped)) g.amt = rnd(g.amt, g.asset === 'WETH' ? 6 : 2);
   // Sales by the wallets of the dev's group.
@@ -127,7 +131,7 @@ async function core(job, ctx, rows, members, soldIn) {
   const sr = hs.length ? await receipts(hs) : {};
   for (const h of hs) {
     const w = side[h].wallet, m = members[w];
-    const raw = sr[h].logs.filter(lg => lc(lg.address) === token && (lg.topics || []).length === 3 && L.unpad(lg.topics[1]) === w).reduce((a, lg) => a + data(lg), 0n);
+    const raw = sr[h].logs.filter(lg => lc(lg.address) === token && lg.topics[0] === L.T.TRANSFER && lg.topics.length === 3 && L.unpad(lg.topics[1]) === w).reduce((a, lg) => a + data(lg), 0n);
     events.push({ k: 'side_sell', b: L.int(sr[h].blockNumber), tx: h, a: w, pct: pct(raw, total), via: m && m.via !== 'seed' ? m.via : 'token' });
     if (!m) members[w] = { via: 'token', hop: 1 };
   }
@@ -156,7 +160,7 @@ async function places(job, c) {
     const i = eoas.indexOf(a), n = i >= 0 && nn[i] ? L.int(nn[i]) : null;
     nodes[a] = { k: a in c.members ? 'side' : services.has(a) || (n != null && n >= D.SERVICE_NONCE) ? 'service' : kinds[a] === 'contract' ? 'contract' : 'wallet' };
     if (n != null) nodes[a].n = n;
-    const label = KNOWN[a] || (a === token && s.meta && s.meta.symbol) || (a === mint.factory && 'launchpad');
+    const label = nameOf(a) || (a === token && s.meta && s.meta.symbol) || (a === mint.factory && 'launchpad');
     if (label) nodes[a].l = label;
   }
   for (const e of c.events) {
@@ -189,7 +193,7 @@ async function closing(job, c, p) {
   const [bal, nonce] = await L.batch([['eth_getBalance', [dev, 'latest']], ['eth_getTransactionCount', [dev, 'latest']]], { workers: 1 });
   const dp = s.deep || {}, sym = (s.meta || {}).symbol;
   return {
-    v: 1, token, sym: '$' + String(sym || token.slice(0, 8)).replace(/^\$/, ''), dev, builtAt: Math.round(Date.now() / 1000), head: s.head,
+    v: 1, ...(L.CHAIN === 'robinhood' ? {} : { chain: L.CHAIN }), token, sym: '$' + String(sym || token.slice(0, 8)).replace(/^\$/, ''), dev, builtAt: Math.round(Date.now() / 1000), head: s.head,
     launch: { b: mint.block, ts: times[mint.block] ?? null, tx: mint.tx, factory: mint.factory || null },
     win: { lo, hi, loTs: times[lo] ?? null, hiTs: times[hi] ?? null, pre: D.PRE_HOURS, post: D.POST_HOURS },
     now: { eth: bal ? eth(bal) : null, nonce: nonce ? L.int(nonce) : null, pct: p.held },

@@ -16,8 +16,9 @@ MARKET_URL = re.compile(r'https://(?:dexscreener\.com|www\.geckoterminal\.com)/[
 EXPLORER = {
     'robinhood': 'https://robinhoodchain.blockscout.com',
     'base': 'https://basescan.org',
+    'ink': 'https://explorer.inkonchain.com',
 }
-LABEL = {'robinhood': 'Robinhood Chain', 'base': 'Base'}
+LABEL = {'robinhood': 'Robinhood Chain', 'base': 'Base', 'ink': 'Ink'}
 
 
 def load(data_dir):
@@ -359,15 +360,17 @@ def apply(html, snapshot, v3=None):
     once('b.textContent="#"+(j+1)+" · "+d.s.toFixed(1)', 'b.textContent=nxResearchMapLabel(d)')
     once('.textContent="#"+(nxk+1)+" · "+t.s.toFixed(1)', '.textContent=nxResearchMapLabel(t)')
     once('["size","SIZE = WEIGHTED SCORE"],["hold","GOLD LINE = HOLDING ≥ $20"],["trd","DASHED = TRADED"]',
-         '["elite",nxResearchNetworkLegend()],["hold","GOLD LINE = HOLDING ≥ $20"],["trd","DASHED = TRADED"]' if v3 else
-         '["elite",nxResearchNetworkLegend()],["trd",nxResearchText("DASHED = VERIFIED BUY","TRACEJADO = COMPRA VERIFICADA")]')
-    once('["elite","BLUE = ELITE (≥90) · SILVER = TOP 50"]', '["elite",nxResearchNetworkLegend()]')
+         '["elite",nxResearchNetworkLegend(nxV3)],["hold","GOLD LINE = HOLDING ≥ $20"],["trd","DASHED = TRADED"]' if v3 else
+         '["elite",nxResearchNetworkLegend(nxV3)],["trd",nxResearchText("DASHED = VERIFIED BUY","TRACEJADO = COMPRA VERIFICADA")]')
+    once('["elite","BLUE = ELITE (≥90) · SILVER = TOP 50"]', '["elite",nxResearchNetworkLegend(nxV3)]')
     once('<radialGradient id="gWs"',
          '<radialGradient id="gWr" cx="50%" cy="50%" r="50%" fx="32%" fy="30%">'
          '<stop offset="0" stop-color="#e5ffed"/><stop offset=".45" stop-color="#31ce81"/>'
-         '<stop offset="1" stop-color="#073f2b"/></radialGradient><radialGradient id="gWs"')
+         '<stop offset="1" stop-color="#073f2b"/></radialGradient><radialGradient id="gWk" cx="50%" cy="50%" r="50%" fx="32%" fy="30%">'
+         '<stop offset="0" stop-color="#f1eaff"/><stop offset=".45" stop-color="#8f5bff"/>'
+         '<stop offset="1" stop-color="#2a0f6e"/></radialGradient><radialGradient id="gWs"')
     once('cx="16" cy="7" r="3.4" fill="#9aa3bd"', 'cx="16" cy="7" r="3.4" fill="#31ce81"')
-    once('fill:t.s>=90?"url(#gW)":"url(#gWs)"', 'fill:t.net==="base"?"url(#gW)":"url(#gWr)"')
+    once('fill:t.s>=90?"url(#gW)":"url(#gWs)"', 'fill:t.net==="base"?"url(#gW)":t.net==="ink"?"url(#gWk)":"url(#gWr)"')
     if v3 and v3.get('rejOn'):   # TOKENS REJEITADOS: a section under TOP TOKENS, no menu item (owner, 21/12/2026)
         # links to the page it had for a few hours open TOP TOKENS
         once('"#top-tokens"===e?B("tokens"):', '"#top-tokens"===e||"#rejected-tokens"===e?B("tokens"):')
@@ -386,12 +389,18 @@ def apply(html, snapshot, v3=None):
              '<stop offset=".45" stop-color="#b9781a"/><stop offset="1" stop-color="#2e1c04"/></radialGradient>'
              '<radialGradient id="gObG"><stop offset="0" stop-color="#ffb43b" stop-opacity=".45"/><stop offset=".4" stop-color="#ffb43b" stop-opacity=".14"/>'
              '<stop offset="1" stop-color="#ffb43b" stop-opacity="0"/></radialGradient><radialGradient id="gWs"')
+        if v3.get('calm'):      # the soft red of a token without volume (owner, 27/12/2026)
+            once('<radialGradient id="gWs"',
+                 '<radialGradient id="gCm" cx="50%" cy="50%" r="50%" fx="32%" fy="30%"><stop offset="0" stop-color="#f1dfe1"/>'
+                 '<stop offset=".45" stop-color="#95616a"/><stop offset="1" stop-color="#291a20"/></radialGradient>'
+                 '<radialGradient id="gCmG"><stop offset="0" stop-color="#d79aa2" stop-opacity=".4"/><stop offset=".4" stop-color="#d79aa2" stop-opacity=".12"/>'
+                 '<stop offset="1" stop-color="#d79aa2" stop-opacity="0"/></radialGradient><radialGradient id="gWs"')
     html = html.replace("fe=e=>30+1.4*(e.s-74),me=e=>21+1.02*(e.s-65)", "fe=e=>Math.max(12,30+1.4*(e.s-74)),me=e=>Math.max(12,21+1.02*(e.s-65))")
     html = html.replace("2*Math.PI*n/t.qual-6+\" 6\"", "Math.max(1,2*Math.PI*n/Math.max(1,t.qual)-6)+\" 6\"")
     if not v3:
         html = html.replace("SIZE = NEXORA SCORE", "SIZE = VERIFIED BUYS")
     html = html.replace("SIZE = INTELLIGENCE SCORE", "SIZE = LINKED WALLETS" if v3 else "SIZE = HISTORICAL BUYERS")
-    html = html.replace("RING SEGMENTS = QUALIFIED WALLETS", "GREEN = JUST PASSED THE SCAN · AMBER = UNDER OBSERVATION" if v3 else "RING = HISTORICAL TOKEN")
+    html = html.replace("RING SEGMENTS = QUALIFIED WALLETS", ("GREEN = JUST PASSED THE SCAN · SOFT RED = NO VOLUME" if v3.get("calm") else "GREEN = JUST PASSED THE SCAN · AMBER = UNDER OBSERVATION") if v3 else "RING = HISTORICAL TOKEN")
     html = html.replace("GLOW = CONFIDENCE", "GOLD RING = TOKEN")
     if not v3:
         html = html.replace("TAMANHO = NEXORA SCORE", "TAMANHO = COMPRAS VERIFICADAS")

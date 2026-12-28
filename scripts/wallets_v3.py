@@ -22,23 +22,32 @@ import math
 import os
 import re
 import shutil
+import statistics
 import sys
 from datetime import datetime
 from pathlib import Path
 
 import brand_links
+import features
 
 ROOT = Path(__file__).resolve().parent.parent
 ADDRESS = re.compile(r'0x[0-9a-f]{40}')
 TX = re.compile(r'0x[0-9a-f]{64}')
 POOL = re.compile(r'0x(?:[0-9a-f]{40}|[0-9a-f]{64})')     # v2/v3 pair address or v4 pool id
 EXPLORER = 'https://robinhoodchain.blockscout.com'
-EXPLORERS = {'robinhood': EXPLORER, 'base': 'https://basescan.org'}
+EXPLORERS = {'robinhood': EXPLORER, 'base': 'https://basescan.org', 'ink': 'https://explorer.inkonchain.com'}
+MAX_INK_WALLETS = 60          # Ink wallets on the map (scripts/radar/ink_wallets.py)
 MAX_BASE_WALLETS = 60         # Base wallets on the map (scripts/radar/base_wallets.py), next to the Robinhood ones
 
-MIN_SCORE = float(os.environ.get('NEXORA_V3_MIN_SCORE', 55))  # map cut, set after looking at the distribution
+# The bar of the map. Raised on 25/12/2026 ("O mapa pode cair") after a test of the list of 19/12 against what the same wallets did
+# until 24/12: a short record and a profit made by a single trade were luck. Stays on the server: the page never says the numbers.
+STRICT = features.on('regua_carteiras')
+RULE = 2 if STRICT else 1     # which bar made the map: the live rotation counts only for the map it was made for
+WIDE_SCORE, WIDE_CLOSED = 55, 3                     # the bar before, still used to look for tokens (token_radar.py)
+MIN_SCORE = float(os.environ.get('NEXORA_V3_MIN_SCORE', 65 if STRICT else WIDE_SCORE))
+MIN_CLOSED = 5 if STRICT else WIDE_CLOSED           # closed positions in the 30 days
 MAX_WALLETS = 150
-MIN_CLOSED = 3                # closed positions in the 30 days
+STYLES = (5, 60)              # minutes: up to 5 = in and out in moments, up to 60 = within the hour, more = patient
 EDGES_PER_WALLET = 30         # the wallet galaxy shows 12, then up to 30
 RADAR_TOKENS = 150            # radar tokens nobody on the map traded yet (the linked ones always enter)
 PER_WALLET = 16               # each wallet brings its own top tokens, even outside the radar
@@ -57,7 +66,16 @@ def load(data_dir):
     bs, br = root / 'nexora_wallet_scores_base.json', root / 'nexora_token_radar_base.json'
     if bs.exists() and br.exists():
         out['base'] = {'scores': json.loads(bs.read_text()), 'radar': json.loads(br.read_text())}
-    for part in [out] + ([out['base']] if 'base' in out else []):
+    # Ink (owner, 28/12/2026): the tokens of its robot (scripts/radar/ink_live.py), each one with the wallets of the map that traded it there.
+    ik = root / 'nexora_token_radar_ink.json'
+    if ik.exists() and features.on('rede_ink'):
+        out['ink'] = {'radar': json.loads(ik.read_text())}
+        sc = root / 'nexora_wallet_scores_ink.json'     # and the wallets that got early into the ones that rose the most there (ink_wallets.py)
+        if sc.exists():
+            out['ink']['scores'] = json.loads(sc.read_text())
+    life = root / 'nexora_wallet_life.json'             # where each wallet signs: {chain: [transactions, US$]}
+    out['nets'] = {a: x['nt'] for a, x in ((json.loads(life.read_text()).get('life') or {}).get('w') or {}).items() if x.get('nt')} if life.exists() else {}
+    for part in [out] + [out[k] for k in ('base', 'ink') if 'scores' in out.get(k, {})]:
         cap_open(part['scores'])
     return out
 
@@ -81,15 +99,46 @@ def symbol(value):
     return '$' + (clean or 'TOKEN').upper()
 
 
-def kept_wallets(scores):
+def closed_trades(w):
+    """The positions that opened and closed, with everything read. The file keeps the 60 biggest of each wallet."""
+    return [p for p in w.get('positions') or [] if p.get('closed') and p.get('complete') and p['buyUsd'] >= MIN_POSITION_USD]
+
+
+def without_best(w):
+    """What the wallet made without its best trade, in US$: one lucky hit is not a record."""
+    st = w.get('stats') or {}
+    if num(st.get('without_best_usd')) is not None:
+        return st['without_best_usd']
+    made = sorted((p.get('realizedUsd') or 0 for p in closed_trades(w)), reverse=True)
+    return round(sum(made[1:]), 2)
+
+
+def hold_minutes(w):
+    """How long it usually stays in a token: the middle one of its closed positions, from the first buy to the last sale."""
+    st = w.get('stats') or {}
+    if num(st.get('hold_min')) is not None:
+        return st['hold_min']
+    took = [(p['lastAt'] - p['firstBuyAt']) / 60 for p in closed_trades(w) if p.get('firstBuyAt') and p.get('lastAt')]
+    return round(statistics.median(took), 1) if took else None
+
+
+def fits(score, closed, without, wide=False):
+    """Does the record reach the bar of the map? The other rules (coordinated groups, losses) are in kept_wallets."""
+    if wide:
+        return (score or 0) >= WIDE_SCORE and (closed or 0) >= WIDE_CLOSED
+    return (score or 0) >= MIN_SCORE and (closed or 0) >= MIN_CLOSED and (not STRICT or without is None or without > 0)
+
+
+def kept_wallets(scores, wide=False):
+    """The wallets of the map, best score first. wide = the bar before 25/12/2026, only to look for tokens."""
     out = []
     for w in scores['wallets']:
-        if w['status'] != 'WATCHLIST' or (w.get('score') or 0) < MIN_SCORE or not ADDRESS.fullmatch(w['address']):
+        if w['status'] != 'WATCHLIST' or not ADDRESS.fullmatch(w['address']):
             continue
         if any(r.startswith('SHARED_FUNDING_GROUP') for r in w.get('reasons', [])) or w.get('syncWith'):
             continue      # cabal rule: coordinated wallets never go on the main map
         st = w.get('stats') or {}
-        if (st.get('closed') or 0) < MIN_CLOSED or (st.get('realized_pnl_usd') or 0) <= 0:
+        if not fits(w.get('score'), st.get('closed'), None if wide else without_best(w), wide) or (st.get('realized_pnl_usd') or 0) <= 0:
             continue      # losing or untested wallets stay out
         out.append(w)
     out.sort(key=lambda w: -w['score'])
@@ -101,7 +150,7 @@ def last_rotation(data_dir):
     board. Always an object: the board also follows the live rotation (scripts/radar/wallet_rotation.py)."""
     src = Path(data_dir) / 'nexora_wallet_rotation.json'
     d = json.loads(src.read_text()) if src.exists() else {}
-    return {'at': d.get('at'), 'in': d.get('in', [])[:200], 'out': d.get('out', [])[:200], 'read': d.get('read')}
+    return {'at': d.get('at'), 'in': d.get('in', [])[:200], 'out': d.get('out', [])[:200], 'read': d.get('read'), 'bar': d.get('bar', 0)}
 
 
 def position_weight(p, now):
@@ -180,7 +229,7 @@ def volume_tags(rows_by_chain):
 
 def graph(v3, ring_layout, short):
     sys.path.insert(0, str(Path(__file__).parent / 'radar'))
-    from token_gate import FLAGGED, KEEP                   # taken out by hand (RED FLAG) / kept in the ranking through quiet spells
+    from token_gate import FIRST, FLAGGED, KEEP                   # taken out by hand (RED FLAG) / kept in the ranking through quiet spells
     scores, radar = v3['scores'], v3['radar']
     now = datetime.fromisoformat(radar['observedAt']).timestamp()
     wallets = kept_wallets(scores)
@@ -208,6 +257,25 @@ def graph(v3, ring_layout, short):
         wallets = sorted(wallets + bw, key=lambda w: -w['score'])
         # Robinhood map wallets that also bought on Base: their real Base buys link them to approved Base tokens
         cross = {a: ps for a, ps in (base['scores'].get('crossChain') or {}).items() if ADDRESS.fullmatch(a)}
+    # Ink: the same address on another network. Any wallet of the map that signed a trade there is linked, whatever its first network is
+    ink, ink_passed, on_ink = v3.get('ink'), [], {}
+    if ink:
+        ink_passed = [r for r in ink['radar']['tokens'] if r['status'] == 'QUARANTINE' and r.get('gateReasons') == [] and (r.get('deep') or {}).get('status') == 'CLEAN' and ADDRESS.fullmatch(r['token'])]
+        for r in ink_passed:
+            r['_chain'] = 'ink'
+            radar_rows['ink:' + r['token']] = r
+            for x in r.get('links') or []:
+                done = not x.get('h') and (x.get('q') or 0) >= 0.98
+                on_ink.setdefault(x['a'], []).append({'token': r['token'], 'sym': r['symbol'], 'buys': x.get('b') or 1, 'sells': x.get('n') or 0, 'buyUsd': x['u'], 'sellUsd': x.get('s') or 0, 'openUsd': x.get('h') or 0,
+                                                     'firstBuyAt': x['at'], 'lastAt': x.get('last') or x['at'], 'firstTx': x.get('tx'), 'lastTx': None, 'closed': done, 'complete': done,
+                                                     'multiple': x['s'] / x['u'] if done and x['u'] else None, 'realizedUsd': round(x['s'] - x['u'], 2) if done else None})
+        have = {w['address'] for w in wallets}
+        for w in kept_wallets(ink.get('scores') or {'wallets': []})[:MAX_INK_WALLETS]:
+            if w['address'] not in have:                   # one bubble for each address: the wallet of another network keeps its place there
+                w['_chain'] = 'ink'
+                wallets.append(w)
+        wallets.sort(key=lambda w: -w['score'])
+        base_place.update(base_places(radar, ink_passed, datetime.fromisoformat(ink['radar']['observedAt']).timestamp()))
 
     # Tokens: the radar first (relevance order), then what the kept wallets traded or hold.
     order, seen = [], set()
@@ -221,6 +289,8 @@ def graph(v3, ring_layout, short):
         ps = [dict(p, _k=w['_chain'] + ':' + p['token']) for p in w.get('positions', []) if ok_pos(p)]
         if w['_chain'] == 'robinhood':
             ps += [dict(p, _k='base:' + p['token']) for p in cross.get(w['address'], []) if ok_pos(p) and 'base:' + p['token'] in radar_rows]
+        read = {p['_k'] for p in ps}
+        ps += [dict(p, _k='ink:' + p['token']) for p in on_ink.get(w['address'], []) if ok_pos(p) and 'ink:' + p['token'] not in read]
         ps.sort(key=lambda p: -position_weight(p, now))
         per_wallet[w['address']] = ps
     for rank in range(PER_WALLET):
@@ -229,13 +299,14 @@ def graph(v3, ring_layout, short):
             if rank < len(ps) and ps[rank]['_k'] in radar_rows and ps[rank]['_k'] not in seen:
                 order.append(ps[rank]['_k']); seen.add(ps[rank]['_k'])
 
-    for r in base_passed:                      # on TOP TOKENS even when no wallet of the map traded it
-        if 'base:' + r['token'] not in seen:
-            order.append('base:' + r['token']); seen.add('base:' + r['token'])
+    for r in base_passed + ink_passed:         # on TOP TOKENS even when no wallet of the map traded it
+        k = r['_chain'] + ':' + r['token']
+        if k not in seen:
+            order.append(k); seen.add(k)
 
     launchpads = brand_links.load_tokens()     # token -> launchpad id (scripts/radar/launchpads.py)
     tokens, token_ids = [], {}
-    high_volume = volume_tags({'robinhood': radar['tokens'], 'base': base['radar']['tokens'] if base else []})
+    high_volume = volume_tags({'robinhood': radar['tokens'], 'base': base['radar']['tokens'] if base else [], 'ink': ink['radar']['tokens'] if ink else []})
     for i, key in enumerate(order):
         r = radar_rows[key]
         chain, tok = r['_chain'], r['token']
@@ -261,7 +332,7 @@ def graph(v3, ring_layout, short):
             reasons=reasons, dd=dd, dexId=dex_id, rel=i + 1 if chain == 'robinhood' else None,
             # gate evidence: dev status, independent sellers 24 h, last trade, holders, burns by the dev
             gate=dict(dev=g.get('devStatus'), sl=g.get('sellers24h'), tr=g.get('traders24h'), lt=g.get('lastTradeAt'), hc=g.get('holders'),
-                      bn=g.get('burns'), ck=g.get('checkedAt')),
+                      bn=g.get('burns'), ck=g.get('checkedAt'), **({'ts': g['saleTest']} if g.get('saleTest') else {})),
             dex=url if url and url.startswith('https://dexscreener.com/') else f'https://dexscreener.com/{chain}/{pool or tok}',
         ))
         deep = r.get('deep') or {}
@@ -269,7 +340,7 @@ def graph(v3, ring_layout, short):
             # deep dev check passed (deep_dev.py): only these may be on the radar list and its top 5. Base tokens
             # (dpb, checked by the dev's nonce) join the list with their place (bo / br); the live keeper is Robinhood only
             tokens[-1]['dp' if chain == 'robinhood' else 'dpb'] = 1
-            if chain == 'base':
+            if chain != 'robinhood':
                 tokens[-1]['bo'], tokens[-1]['br'] = (round(x, 4) for x in base_place[tok])
             tokens[-1]['gate'].update(dl=deep.get('linked'), dh=deep.get('holdPct'))
         flag = FLAGGED.get(tok)
@@ -315,30 +386,32 @@ def graph(v3, ring_layout, short):
             if held:
                 ev['open'] = round(open_usd, 2)
             evidence.append(ev)
-        # the 17th field: 'b' = a Base trade (the explorer of its transactions is Basescan)
+        # the 17th field: 'b' = a Base trade, 'k' = an Ink trade (each network has its own explorer)
         detail[wid] = [[token_ids.get(p['_k'], ''), p['token'], symbol(p['sym']), p['buys'], p['sells'], p['buyUsd'], p['sellUsd'],
                         p.get('multiple'), p.get('realizedUsd'), p.get('openUsd'), p.get('firstBuyAt'), p.get('lastAt'),
                         p.get('firstTx') if TX.fullmatch(p.get('firstTx') or '') else None,
                         p.get('lastTx') if p['sells'] and TX.fullmatch(p.get('lastTx') or '') else None,
-                        1 if p.get('closed') else 0, 1 if p.get('complete') else 0, 'b' if p['_k'].startswith('base:') else ''] for p in ps]
+                        1 if p.get('closed') else 0, 1 if p.get('complete') else 0, {'base': 'b', 'ink': 'k'}.get(p['_k'].split(':')[0], '')] for p in ps]
         best = max((p['multiple'] for p in ps if p.get('multiple') is not None), default=None)
         ee.append(dict(
             id=wid, a=short(w['address']), full=w['address'], s=round(w['score'], 1), c=0,
             win=round(best, 1) if best else 0, pnl=round(st.get('realized_pnl_usd') or 0), ae=0, risk='UNREVIEWED',
-            early=len(on_map), age=f"{w.get('trades7d') or 0} TRADES 7D", cat='Base' if w['_chain'] == 'base' else 'Robinhood Chain', net=w['_chain'],
+            early=len(on_map), age=f"{w.get('trades7d') or 0} TRADES 7D", cat={'base': 'Base', 'ink': 'Ink'}.get(w['_chain'], 'Robinhood Chain'), net=w['_chain'],
             status='WATCHLIST', v3=1, rank=i + 1, evidence=evidence, performanceScore=round(w['score']), pairedTrades=st.get('closed') or 0,
             closed=st.get('closed') or 0, wr=st.get('win_rate'), x2=st.get('x2') or 0, rpnl=round(st.get('realized_pnl_usd') or 0),
             openUsd=round(total_open), paid=st.get('positions_paid') or 0, delay=st.get('entry_delay_min'),
-            lastAt=w.get('lastTradeAt'), t24=w.get('trades24h') or 0, t7=w.get('trades7d') or 0,
+            hd=hold_minutes(w), lastAt=w.get('lastTradeAt'), t24=w.get('trades24h') or 0, t7=w.get('trades7d') or 0,
             sync=1 if w.get('syncWith') else 0, meets=1 if w.get('meetsNumericCriteria') else 0,
             src=sorted({s.split(':')[0] for s in w.get('sources', [])}), npos=w.get('positionsTotal') or len(ps),
             explorer=f"{EXPLORERS[w['_chain']]}/address/{w['address']}",
         ))
-        if w['_chain'] == 'base' and w.get('earlyIn'):
-            # the Base tokens that rose the most where this wallet bought early (scripts/radar/base_wallets.py)
+        if w['_chain'] in ('base', 'ink') and w.get('earlyIn'):
+            # the tokens of its network that rose the most where this wallet bought early (scripts/radar/base_wallets.py)
             ee[-1]['ein'] = [symbol(x.get('sym')) for x in w['earlyIn'][:6]]
         if w['_chain'] == 'robinhood' and w['address'] in cross:
             ee[-1]['xb'] = 1          # also trades on Base
+        if (v3.get('nets') or {}).get(w['address']):
+            ee[-1]['nt'] = v3['nets'][w['address']]      # the networks this address signs on (wallet_life.py), read again by the robot
 
     # Token links in wallet-score order (the token view lists the first wallets first).
     used = {e[1] for e in edges}
@@ -372,12 +445,15 @@ def graph(v3, ring_layout, short):
             elif row[0]:
                 row[0] = ''
     gate_cfg = dict(radar.get('gate') or {}, keep=sorted(KEEP))
+    fell = ROOT / 'data/nexora_price_floor.json'        # scripts/radar/price_path.py: the page uses it until the servers' lists bring their own
+    if fell.exists():
+        gate_cfg['floors'] = json.loads(fell.read_text())
     for k in ('minVolume24h', 'minVolume6h', 'std'):    # the standard follows the market and never goes to the page
         gate_cfg.pop(k, None)
-    meta_out = {'gate': dict(gate_cfg, passed=len(passed), checked=len(radar['tokens']),
+    meta_out = {'first': list(FIRST), 'gate': dict(gate_cfg, passed=len(passed), checked=len(radar['tokens']),
                              deep=sum(1 for t in tokens if t.get('dp') and not t.get('fl'))),
                 'lp': brand_links.js_config(), 'scoresAt': scores['observedAt'], 'radarAt': radar['observedAt'], 'days': scores['window']['days'],
-                'universe': len(scores['wallets']), 'kept': len(ee),
+                'universe': len(scores['wallets']), 'kept': len(ee), 'rule': RULE, 'styles': STYLES,
                 'rejected': sum(1 for w in scores['wallets'] if w['status'] == 'REJECTED'),
                 'noData': sum(1 for w in scores['wallets'] if w['status'] == 'NO_DATA'),
                 'watch': sum(1 for w in scores['wallets'] if w['status'] == 'WATCHLIST')}
@@ -388,6 +464,8 @@ def graph(v3, ring_layout, short):
                             'passed': len(base_passed), 'gateChecked': len(base['radar']['tokens']),
                             'cross': sum(1 for w in ee if w.get('xb') and any(e[0] == w['id'] and e[1] in {t['id'] for t in tokens if t['chain'] == 'base'} for e in edges)),
                             'winners': len((bsc.get('universe') or {}).get('winners') or [])}
+    if ink:
+        meta_out['ink'] = {'wallets': len((ink.get('scores') or {'wallets': []})['wallets']), 'kept': sum(1 for w in ee if w['net'] == 'ink'), 'at': ink['radar']['observedAt'], 'tokens': sum(1 for t in tokens if t['chain'] == 'ink'), 'checked': ink['radar'].get('checked')}
     return ee, tokens, edges, detail, meta_out
 
 
@@ -463,9 +541,10 @@ def write_devmaps(tokens, data_dir, enabled=True):
     out = ROOT / 'assets'
     src = Path(data_dir) / 'nexora_dev_maps.json'
     maps = json.loads(src.read_text()).get('tokens', {}) if enabled and src.exists() else {}
-    bsrc = Path(data_dir) / 'nexora_dev_maps_base.json'      # Base (scripts/radar/base_live.py)
-    if maps and bsrc.exists():
-        maps.update(json.loads(bsrc.read_text()).get('tokens', {}))
+    for net in ('base', 'ink'):                              # scripts/radar/base_live.py, ink_live.py
+        nsrc = Path(data_dir) / f'nexora_dev_maps_{net}.json'
+        if maps and nsrc.exists():
+            maps.update(json.loads(nsrc.read_text()).get('tokens', {}))
     files, cases = {}, []
     for t in tokens:
         m = maps.get(t['full'])

@@ -9,7 +9,7 @@ run counts as a failure (fail_closed, policy.json): the token stays off the site
    volume" line of the market now (market_standard, US$ 1 to 5 thousand), at least one buy in the last 24 h (policy require_recent_real_buys), at least
    MIN_TXNS_24H transactions in 24 h with an average trade >= MIN_AVG_TRADE (tiny trades in bulk = volume bot),
    and no price collapse (the 5 min rapid drop of the policy, -40 % in 1 h, -50 % in 6 h or -70 % in 24 h).
-   The hourly-candle drawdown of the policy is applied by token_radar.py where candles exist.
+   The fall from its own top (72 h and whole life) is measured by price_path.py, with a price history that was checked.
 2. Contract (GoPlus token security, chain 4663): honeypot, cannot buy / sell all, taxes >= MAX_TAX, owner can
    change balances, hidden owner, take back ownership, self destruct, pausable transfers, blacklist or whitelist,
    modifiable slippage, trading cooldown, upgradeable proxy, mintable with a live owner, creator with past
@@ -42,6 +42,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import rpc  # noqa: E402
 import pool_lp  # noqa: E402
+import price_path  # noqa: E402
 from keccak import topic  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -78,6 +79,9 @@ QUIET = {'VOLUME_24H_LOW', 'VOLUME_6H_LOW', 'NO_BUYS_LAST_60_MIN', 'LOW_ACTIVITY
 # the recent high), do not take them out. Everything else does (liquidity, pool money, price collapse, contract, dev).
 # Empty since 24/12/2026: $OVRD, the only one, is in FLAGGED now.
 KEEP = set()
+# The first place, chosen by the owner by hand (28/12/2026, $QYRON: "já coloca ele no top 1 que ele é bom"). It only changes the order: the
+# token passes the same filter as the others and leaves like them, and the page says that the place is a pick, not a measure.
+FIRST = ('0x480400115cd265dea4f2e692537dcc3dc6378c27',)
 KEEP_OK = QUIET | {'WASH_TRADING', 'DRAWDOWN_ABOVE_MAX'}
 # RED FLAG by hand: what the chain does not show. Out for good, whatever the market says, with the reason on the site.
 # (project_check.py reads the X and the website of every token once a day and rejects by itself with the same codes.)
@@ -244,6 +248,8 @@ def market_reasons(r, policy):
     if (num(chg.get('m5')) or 0) <= -th['rapid_drop_15m_pct'] or (num(chg.get('h1')) or 0) <= -40 \
             or (num(chg.get('h6')) or 0) <= -50 or (num(chg.get('h24')) or 0) <= -70:
         out.append('PRICE_COLLAPSE')
+    if r.get('floor') and r.get('priceUsd') and r['priceUsd'] <= r['floor']:
+        out.append('DRAWDOWN_ABOVE_MAX')     # far below its own top, as the last full scan measured it (price_path.py)
     flag = FLAGGED.get(r.get('token'))
     return (list(flag['why']) if flag else []) + excused(r, out)
 
@@ -513,10 +519,9 @@ def gate(rows, policy, now, progress=True):
     """Applies the four checks to radar rows (in place): r['gate'] = summary, r['gateReasons'] = failures."""
     cache = load_cache()
     head = rpc.head(CHAIN)
-    th_drawdown = policy['thresholds']['max_drawdown_pct']
     for r in rows:
         r['gateReasons'] = market_reasons(r, policy)
-        if r.get('drawdownPct') is not None and r['drawdownPct'] >= th_drawdown:
+        if price_path.fell(r, policy['thresholds']) and 'DRAWDOWN_ABOVE_MAX' not in r['gateReasons']:
             r['gateReasons'] += excused(r, ['DRAWDOWN_ABOVE_MAX'])
     live = [r for r in rows if not r['gateReasons']]
     if progress:

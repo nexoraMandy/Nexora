@@ -33,6 +33,14 @@
 #nxsc .nxsc-row b, #nxsc .nxsc-it b { color: #f2f5ff; font-weight: 500; font-size: 12.5px; letter-spacing: .03em; white-space: nowrap; }
 #nxsc .nxsc-sp { flex: 1; }
 #nxsc .nxsc-k { flex: none; padding: 2px 6px; border-radius: 2px; font-size: 9px; letter-spacing: .14em; border: 1px solid rgba(143, 163, 255, .45); color: #c9d4ff; background: rgba(79, 109, 255, .12); }
+#nxsc .nxsc-k.base { border-color: rgba(70, 120, 255, .8); color: #dfe8ff; background: rgba(30, 80, 255, .34); }
+#nxsc .nxsc-k.ink { border-color: rgba(154, 107, 255, .85); color: #ece2ff; background: rgba(122, 69, 238, .36); }
+#nxsc .nxsc-nets { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin: 12px 0 0; }
+#nxsc .nxsc-nets > b { flex: 1 0 100%; font: 500 11px/1.2 var(--f1); letter-spacing: .14em; color: #b9c7f2; }
+#nxsc .nxsc-nets span, #nxsc .nxsc-nets button { display: grid; gap: 3px; flex: 1 1 130px; max-width: 220px; padding: 9px 12px; border: 1px solid var(--nc, #31ce81); border-left-width: 3px; border-radius: 8px; background: rgba(9, 15, 40, .6); color: #fff; text-align: left; font: 400 11.5px/1.3 var(--f2); }
+#nxsc .nxsc-nets .base { --nc: #4f6dff; } #nxsc .nxsc-nets .ink { --nc: #9a6bff; }
+#nxsc .nxsc-nets span b, #nxsc .nxsc-nets button b { font: 500 16px/1.1 var(--f1); letter-spacing: .02em; } #nxsc .nxsc-nets small { color: #b4c0e6; font-size: 11px; } #nxsc .nxsc-nets i { font-style: normal; color: #8fa3ff; font-size: 10.5px; }
+#nxsc .nxsc-nets button { cursor: pointer; } #nxsc .nxsc-nets button:hover, #nxsc .nxsc-nets button:focus-visible { background: rgba(79, 109, 255, .22); }
 #nxsc .nxsc-k.wallet { border-color: rgba(127, 214, 255, .45); color: #bfe9ff; background: rgba(60, 170, 230, .1); }
 #nxsc .nxsc-me { flex: none; padding: 1px 6px; border-radius: 10px; font-size: 9px; letter-spacing: .12em; color: #1a1305; background: #ffd6a6; }
 #nxsc .nxsc-eta { flex: none; color: #8f9bc4; font-size: 10.5px; white-space: nowrap; }

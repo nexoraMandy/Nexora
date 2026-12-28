@@ -83,7 +83,7 @@
   }
   // every analysis running now (one per slot / TV); a copy from before the 5 TVs has only `running`
   function runsOf(d) { return d ? d.runs || (d.running ? [Object.assign({ slot: 0 }, d.running)] : []) : []; }
-  NXTV.runs = runsOf;
+  NXTV.runs = runsOf; NXTV.verdict = verdict; NXTV.label = label;
 
   function busyPage() {
     var c = document.documentElement.className + " " + (document.body ? document.body.className : "");
@@ -128,6 +128,8 @@
     var t = Math.floor(ms / 1000);
     return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
   };
+
+  NXTV.live = live;
 
   // ---------------------------------------------------------------- desktop: the 5 TVs
   var tvs = null;
@@ -302,6 +304,7 @@
     var a = aria(d);
     if (NXTV.term) NXTV.term(d);
     if (termPage()) return;                         // the page behind the terminal is hidden: the TVs wait
+    if (self.nxWlRender && nxWlRender(d)) return;   // the TVs that draw the work (scripts/tv_live.js, key tvs_vivas)
     if (!MQ.matches) drawTVs(d);
     var s = setupStrip();
     if (s) {
@@ -314,6 +317,7 @@
     if (!NXTV.on) return;
     NXTV.on = false;
     document.documentElement.classList.remove("nxtv-on");
+    if (self.nxWlRender) nxWlRender(null);          // the robots go on without the queue
     if (tvs) tvs.forEach(function (x) {
       x.el.innerHTML = ""; x.el._h = ""; x.job = null; x.dyn = null; x.el.setAttribute("data-scanq", "");
       x.tv.className = x.tv.className.replace(/\s*nxtv-(tv|s-\w+)\b/g, ""); if (x.cv) x.cv.style.display = "";

@@ -43,6 +43,7 @@ import dev_map  # noqa: E402
 import rpc  # noqa: E402
 import token_gate  # noqa: E402
 import pool_lp  # noqa: E402
+import price_path  # noqa: E402
 import wallets_v3  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -123,7 +124,7 @@ def venue_categories(pools, now, min_liq):
 
 
 def candles(pool):
-    url = f'https://api.geckoterminal.com/api/v2/networks/{CHAIN}/pools/{pool}/ohlcv/hour?aggregate=1&limit=168&currency=usd'
+    url = f'https://api.geckoterminal.com/api/v2/networks/{CHAIN}/pools/{pool}/ohlcv/hour?aggregate=1&limit=1000&currency=usd'
     data = get(url, spacing=2.3) or {}
     rows = ((data.get('data') or {}).get('attributes') or {}).get('ohlcv_list') or []
     return sorted(rows, key=lambda r: r[0])
@@ -188,8 +189,11 @@ def main():
                 holders.setdefault(p['token'], []).append({'wallet': w['address'], 'qty': p['openQty']})
     seeds = {t['token']: t['symbol'] for t in report['tokens']}
     gk = gecko_candidates()
-    own = set()           # the tokens each kept wallet brings to the map (wallets_v3.PER_WALLET per wallet)
-    for w in kept:
+    own = set()           # the tokens each wallet brings (wallets_v3.PER_WALLET per wallet)
+    # Tokens are looked for with more wallets than the map shows (the bar of the map went up on 25/12/2026): finding a token there says
+    # nothing in its favour, it goes through the same filter, and only the wallets of the map count in its place on the list.
+    for w in wallets_v3.kept_wallets(scores, wide=True):
+        own |= {p['token'] for p in w.get('positions', []) if p['buys'] and p.get('firstBuyAt') and now - p['firstBuyAt'] <= 7 * 86400}
         ps = [p for p in w.get('positions', []) if wallets_v3.ADDRESS.fullmatch(p['token'])
               and (p['buyUsd'] >= wallets_v3.MIN_POSITION_USD or (p.get('openUsd') or 0) >= wallets_v3.MIN_POSITION_USD)]
         ps.sort(key=lambda p: -wallets_v3.position_weight(p, now))
@@ -226,7 +230,7 @@ def main():
         rows.append({
             'token': tok, 'symbol': sym[:20], 'name': (p['baseToken'].get('name') or '')[:40], 'pool': p['pairAddress'].lower(),
             'dex': p.get('dexId'), 'labels': p.get('labels') or [], 'dexes': sorted(d for d in dexes if d), 'url': p.get('url'),
-            'priceUsd': num(p.get('priceUsd')), 'fdv': fdv, 'marketCap': mcap, 'liquidity': liq, 'quoteUsd': pool_lp.quote_usd(p),
+            'priceUsd': num(p.get('priceUsd')), 'fdv': fdv, 'marketCap': mcap, 'liquidity': liq, 'quoteUsd': pool_lp.quote_usd(p), 'quote': ((p.get('quoteToken') or {}).get('address') or '').lower(),
             'volume': {k: num(vol.get(k)) for k in ('m5', 'h1', 'h6', 'h24')}, 'change': {k: num(chg.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
             'txns': {k: (txn.get(k) or {}) for k in ('m5', 'h1', 'h6', 'h24')}, 'createdAt': int(created), 'categories': cats,
             'band': 'EARLY' if value and value <= policy['market_cap']['early_upper_usd'] else 'ALPHA' if value and value <= policy['market_cap']['alpha_upper_usd'] else 'ABOVE_ALPHA' if value else 'UNKNOWN',
@@ -262,17 +266,11 @@ def main():
     # Hourly candles for the top candidates: support zone and drawdown since the robust high.
     for r in alive[:60]:
         c = candles(r['pool'])
-        if len(c) < 6:
-            r['drawdownPct'] = None
+        r['ddUnread'] = not price_path.measure(r, c, CHAIN, token_gate.POOL_MANAGER, th, now)     # candles that tell another price are not used
+        if len(c) < 6 or r['ddUnread'] or r['pathFrom'] != 'candles':
             continue
-        recent = [x for x in c if x[0] >= now - 72 * 3600] or c
-        highs = sorted(x[2] for x in recent)
-        robust_high = highs[-2] if len(highs) >= 2 else highs[-1]     # second highest hour, not a single wick
-        close = c[-1][4]
-        dd = 100 * (1 - close / robust_high) if robust_high else None
+        close, dd = c[-1][4], r['drawdownPct']
         lows = [x[3] for x in c[-6:]]
-        r['drawdownPct'] = round(dd, 1) if dd is not None else None
-        r['high72h'] = robust_high
         r['candles'] = [[int(x[0]), x[4]] for x in c[-72:]]
         buys1h = (r['txns']['h1'].get('buys') or 0)
         if dd is not None and 15 <= dd <= 45 and min(lows) >= 0.85 * close and buys1h > 0 and r['liquidity'] >= th['min_liquidity_usd']:
@@ -280,6 +278,8 @@ def main():
 
     token_gate.gate(rows, policy, now)
     for r in rows:
+        if r.pop('ddUnread', False):
+            r['gateReasons'].append('DRAWDOWN_UNREAD')
         if r['token'] in holds and 'HONEYPOT_HOLD_OPEN' not in r['gateReasons']:
             r['gateReasons'].append('HONEYPOT_HOLD_OPEN')
     # Deep dev check (deep_dev.py): ETH-funded side wallets of the dev must never have sold. Runs in radar order until

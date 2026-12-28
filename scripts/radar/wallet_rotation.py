@@ -43,7 +43,10 @@ SYNC_TOKENS, SYNC_S = 3, 1      # entries in the same second in 3 or more tokens
 SERVICE_TXS = 1000              # a funder with this many transactions is a service (bridge, exchange), not a person
 BRT = 3 * 3600                  # Brasília is UTC-3 all year
 BUDGET_S = float(os.environ.get('NEXORA_ROTATION_S', 240))
-WHY = ('FAILED_REVIEW', 'SHARED_FUNDER', 'IDLE', 'NO_TOKENS')      # in this order, who leaves first
+WHY = ('SIDE_WALLET', 'SHARED_BOX', 'COPIES_ANOTHER', 'EMPTIED', 'FAILED_REVIEW', 'SHARED_FUNDER', 'IDLE', 'NO_TOKENS')      # in this order, who leaves first
+OFF = {'side': 'SIDE_WALLET', 'box': 'SHARED_BOX', 'copy': 'COPIES_ANOTHER', 'zero': 'EMPTIED', 'idle': 'IDLE'}      # the states of wallet_life.py that are already off the map
+ANY = {'SIDE_WALLET', 'SHARED_BOX', 'COPIES_ANOTHER', 'EMPTIED', 'IDLE'}      # they are off the map already: any approved wallet may take the place, whatever its score
+WAIT_S = 14 * 86400             # an emptied or stopped wallet keeps its place this long: it comes back by itself if it moves (owner, 27/12/2026)
 
 
 def log(*a):
@@ -130,8 +133,8 @@ def synchronized(entries, others):
     return sorted(a for a, e in others.items() if sum(1 for t, at in entries.items() if at and e.get(t) and abs(e[t] - at) <= SYNC_S) >= SYNC_TOKENS)
 
 
-def weak_list(current, reviews, idle, funders, live_tokens):
-    """[{a, s, why}] from the first to leave to the last. current = {address: {'s', 'tokens', 'rank'}}."""
+def weak_list(current, reviews, idle, funders, live_tokens, life=None, now=0):
+    """[{a, s, why}] from the first to leave to the last. current = {address: {'s', 'tokens', 'rank'}}; life = the rows of wallet_life.py."""
     out, by_funder = [], {}
     for a in current:
         f = funders.get(a) or {}
@@ -144,16 +147,31 @@ def weak_list(current, reviews, idle, funders, live_tokens):
     last = sorted(current, key=lambda a: current[a]['s'])[:max(10, len(current) // 3)]
     for a, w in current.items():
         r = reviews.get(a)
-        if r and not r['ok']:
+        x = (life or {}).get(a) or {}
+        if x.get('k') in ('zero', 'idle') and now - (x.get('at') or now) < WAIT_S:
+            continue                                     # under observation
+        if x.get('k') in OFF:
+            out.append({'a': a, 's': w['s'], 'why': OFF[x['k']]})
+        elif r and not r['ok']:
             out.append({'a': a, 's': r['s'], 'was': w['s'], 'why': 'FAILED_REVIEW', 'r': r['r'][:3]})
         elif a in shared:
             out.append({'a': a, 's': w['s'], 'why': 'SHARED_FUNDER'})
-        elif idle.get(a) == 0:
+        elif idle.get(a) == 0 and not x:
             out.append({'a': a, 's': w['s'], 'why': 'IDLE'})
         elif a in last and not set(w['tokens']) & live_tokens:
             out.append({'a': a, 's': w['s'], 'why': 'NO_TOKENS'})
     out.sort(key=lambda x: (WHY.index(x['why']), x['s'] or 0))
     return out
+
+
+def reaches(r):
+    """Does a reading of the queue reach the bar of the map? The queue answered with the bar of its day, and the bar can go up
+    (25/12/2026): the reading is measured again here, with its result without the best trade when it was kept (or from its positions)."""
+    without = r.get('xb')
+    if without is None and r.get('ps'):
+        made = sorted(((p[5] or 0) - (p[4] or 0) for p in r['ps'] if p[6] is not None), reverse=True)
+        without = sum(made[1:])
+    return bool(r.get('ok', 1)) and wallets_v3.fits(r.get('s'), r.get('n'), without)
 
 
 def turn(ready, weak, limit=MAX_DAY):
@@ -163,7 +181,7 @@ def turn(ready, weak, limit=MAX_DAY):
     for c in sorted(ready, key=lambda c: -c['s']):
         if len(out) >= limit:
             break
-        k = next((i for i, w in enumerate(left) if c['s'] > (w['s'] or 0) and (w['why'] != 'NO_TOKENS' or c.get('live'))), None)
+        k = next((i for i, w in enumerate(left) if (w['why'] in ANY or c['s'] > (w['s'] or 0)) and (w['why'] != 'NO_TOKENS' or c.get('live'))), None)
         if k is not None:
             out.append((c, left.pop(k)))
     return out
@@ -205,6 +223,8 @@ def coordinated():
     out = set()
     for g in (load(ROOT / 'data/research/cubs-2026-12-18.json', {}) or {}).get('groups', []):
         out.update(m.lower() for m in g.get('members', []))
+    for g in (load(ROOT / 'data/nexora_side_wallets.json', {}) or {}).get('groups', []):      # who launches with paid wallets (27/12/2026)
+        out.update(a for k in ('payers', 'makers', 'sides', 'wallets') for a in g.get(k, []))
     for name in ('nexora_cabals.json', 'nexora_cabals_robinhood.json'):
         for g in (load(ROOT / 'data' / name, {}) or {}).get('cabals', []):
             for m in g.get('wallets', []) or g.get('members', []):
@@ -222,7 +242,7 @@ def main(state_dir):
     entries = {w['address']: {p['token']: p.get('firstBuyAt') for p in w.get('positions', [])} for w in scores['wallets']}
     current = {w['address']: {'s': w['score'], 'tokens': [p['token'] for p in w.get('positions', [])]} for w in kept}
     # the changes since the last build of the map; a new build starts from its own list
-    swaps = [x for x in prev.get('swaps', []) if prev.get('scoresAt') == scores['observedAt']]
+    swaps = [x for x in prev.get('swaps', []) if prev.get('scoresAt') == scores['observedAt'] and prev.get('rule', 1) == wallets_v3.RULE]
     for x in swaps:
         current.pop(x['out']['a'], None)
         current[x['in']['a']] = {'s': x['in']['s'], 'tokens': [p[0] for p in x['in'].get('ps', [])]}
@@ -232,7 +252,7 @@ def main(state_dir):
 
     q = feed(work)
     scored_at = time.mktime(time.strptime(scores['observedAt'][:19], '%Y-%m-%dT%H:%M:%S')) - time.timezone
-    reviews = {r['a']: r for r in q['rev'] if r['a'] in current and r['at'] > scored_at}
+    reviews = {r['a']: {**r, 'ok': 1 if reaches(r) else 0} for r in q['rev'] if r['a'] in current and r['at'] > scored_at}
     for a, r in reviews.items():
         current[a]['s'] = r['s'] if r['ok'] else current[a]['s']
 
@@ -252,9 +272,10 @@ def main(state_dir):
     live = {t['token'].lower() for t in (load(ROOT / 'data/nexora_token_radar.json', {}) or {}).get('tokens', []) if t.get('gate') and not t.get('gateReasons')}
     live |= {t['token'] for t in (load(radar / 'top10.json', {}) or {}).get('list', [])}
 
+    states = (load(radar / 'life.json') or (load(ROOT / 'data/nexora_wallet_life.json') or {}).get('life') or {}).get('w') or {}
     # the approved ones: independence, best score first
     cabal, line, refused = coordinated(), [], []
-    for c in sorted((c for c in q['cand'] if c['a'] not in current and c['a'] not in gone), key=lambda c: -c['s']):
+    for c in sorted((c for c in q['cand'] if c['a'] not in current and c['a'] not in gone and reaches(c)), key=lambda c: -c['s']):
         a = c['a']
         k = checks.get(a)
         if not k or now - k['at'] > CHECK_S or k.get('wait'):
@@ -275,7 +296,8 @@ def main(state_dir):
             checks[a] = k
         f = funders.get(a) or {}
         twin = next((x for x in current if f.get('f') and not f.get('svc') and (funders.get(x) or {}).get('f') == f['f']), None)
-        why = k.get('why') or ('SHARED_FUNDER' if twin else None)
+        home = f.get('f') if f.get('f') in current and (states.get(f['f']) or {}).get('k', 'on') == 'on' else None      # born with the money of one that is on the map: may be the same owner, counted once
+        why = k.get('why') or ('SAME_HAND' if home else 'SHARED_FUNDER' if twin else None)
         if why:
             refused.append({'a': a, 's': c['s'], 'why': why})
         else:
@@ -290,12 +312,12 @@ def main(state_dir):
         except Exception as e:  # noqa: BLE001
             log('funder unread', a, str(e)[:80])
 
-    weak = weak_list(current, reviews, work.get('sent') or {}, funders, live)
+    weak = weak_list(current, reviews, work.get('sent') or {}, funders, live, states, now)
     ready = [c for c in line if c['st'] == 'ready']
     day, done = turn_day(now), work.get('turnDay')
     if done != day and (done or ready):                       # the first turn ever waits for somebody to enter
         for c, w in turn(ready, weak):
-            swaps.append({'at': now, 'in': {k: c.get(k) for k in ('a', 's', 'n', 'w', 'x2', 'pnl', 'open', 'last', 't24', 't7', 'paid', 'np', 'delay', 'ps', 'fund')},
+            swaps.append({'at': now, 'in': {k: c.get(k) for k in ('a', 's', 'n', 'w', 'x2', 'pnl', 'open', 'last', 't24', 't7', 'paid', 'np', 'delay', 'hd', 'ps', 'fund')},
                           'out': {k: w[k] for k in ('a', 's', 'was', 'why', 'r') if k in w}})
             gone[w['a']] = now
             line = [x for x in line if x['a'] != c['a']]
@@ -307,9 +329,9 @@ def main(state_dir):
         if a in funders:
             search.pop(a)
     slim = ('a', 's', 'n', 'w', 'pnl', 'at', 'st', 'live')
-    out = {'version': 1, 'at': int(time.time()), 'scoresAt': scores['observedAt'], 'nextTurn': next_turn(now), 'perDay': MAX_DAY,
+    out = {'version': 1, 'at': int(time.time()), 'scoresAt': scores['observedAt'], 'rule': wallets_v3.RULE, 'nextTurn': next_turn(now), 'perDay': MAX_DAY,
            'map': len(current), 'read': len(reviews), 'funders': sum(1 for a in current if a in funders), 'swaps': swaps[-40:],
-           'now': [{k: r.get(k) for k in ('a', 's', 'n', 'w', 'x2', 'pnl', 'open', 'last', 't24', 't7', 'np', 'at')} for r in reviews.values() if r['ok']],
+           'now': [{k: r.get(k) for k in ('a', 's', 'n', 'w', 'x2', 'pnl', 'open', 'last', 't24', 't7', 'np', 'hd', 'at')} for r in reviews.values() if r['ok']],
            'line': [{k: c[k] for k in slim if k in c} for c in line[:20]], 'refused': refused[:20], 'weak': weak[:30]}
     radar.mkdir(parents=True, exist_ok=True)
     (radar / 'wallets.json').write_text(json.dumps(out, separators=(',', ':')) + '\n')

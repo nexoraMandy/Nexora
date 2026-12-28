@@ -64,7 +64,7 @@
   addEventListener("focus", wake);
   function resting() {
     const c = document.documentElement.classList;
-    if (c.contains("mt-on") || c.contains("fm-on") || c.contains("nxmf-on") || c.contains("nxmi-out") || c.contains("nxdv-lock") || c.contains("nx-wm")) return 0;
+    if (c.contains("mt-on") || c.contains("fm-on") || c.contains("nxmf-on") || c.contains("nxmi-out") || c.contains("nxdv-lock") || c.contains("nx-wm") || c.contains("nxnu-on")) return 0;
     if ((self.nxOvl && nxOvl()) || (self.NXRT && NXRT.mode) || document.querySelector(".talk")) return 0;
     return performance.now() - lastIn > (c.contains("lite") ? IDLE_LITE : IDLE) || !document.hasFocus() ? 1 : 0;
   }
@@ -75,12 +75,13 @@
   const BASE = "#app,#scene,#hud,#mandy,#plinth,#crt,#topr,#vig,#grade,#grain,footer";
   function covered() {
     const c = document.documentElement.classList;
-    if (c.contains("intro-on") || c.contains("mt-on") || c.contains("nxdv-lock") || c.contains("nxmi-out") || c.contains("nx-wm")) return 1;
+    if (c.contains("intro-on") || c.contains("mt-on") || c.contains("nxdv-lock") || c.contains("nxmi-out") || c.contains("nx-wm") || c.contains("nxnu-on") || c.contains("nxca-on")) return 1;
     if ((self.NXSC && NXSC.open) || (self.NXPR && NXPR.open)) return 1;
     const f = document.getElementById("nxfo");
     return f && f.classList.contains("on") ? 1 : 0;
   }
   self.nxCov = () => cov;
+  self.nxPcRest = () => rest;                          // nobody moving: the TVs draw slower (scripts/tv_live.js)
   // parallax: one easing step per ~33 ms window (the site eased 7% per screen refresh); the step grows with the time since
   // the last one, so the background reaches the mouse in the same time as before. force = the page scrolled (full rate).
   let pxLast = 0;

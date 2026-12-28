@@ -331,6 +331,36 @@ def bread(c, head, log=print):
             'peak': [max(px, key=lambda x: x[2])[0], round(max(x[2] for x in px) * supply)], 'px': [[x[0], round(x[4] * supply)] for x in px[::step]]}
 
 
+def strings(c, head, log=print):
+    """Case 013: everything comes from the reading in data/research/ (case_strings.py, on-chain, up to one block); here it is made small and checked again."""
+    J = json.loads((Path(__file__).resolve().parents[2] / 'data/research' / c['study']).read_text())
+    W, F = J['roles'], collections.defaultdict(list)
+    for f in J['flows']:
+        F[f['from'], f['to']].append(f)
+    three = lambda d: [d.get(k, 0) for k in ('crowd', 'crew', 'out')]      # noqa: E731
+    rows = [{'t': r['t'], 's': r['s'], 'dev': W['creator'], 'ts': r['ts'], 'tx': r['tx'], 'hts': r['payTs'], 'htx': r['pay'], 'eth': r['eth'], 'took': r['took'], 'tookN': r['took_n'], 'b': three(r['buys']), 'eb': three(r['eBuy']), 'es': three(r['eSell']), 'ow': r['outWallets'], 'sold': 0} for r in J['rows']]
+    tot = {k: [round(sum(r[k][i] for r in rows), 4) for i in range(3)] for k in ('b', 'eb', 'es')}
+    payers = ['payer1', 'payer2', 'payer3', 'payer4']
+    side = lambda P: [sum(f['n'] for f in P), round(sum(f['eth'] for f in P), 4), min(f['first'] for f in P), max(f['last'] for f in P), max(P, key=lambda f: f['txEth'])['tx']]      # noqa: E731
+    pool = lambda q: {'pool': q['pool'], 'tx': q['openTx'], 'ex': q['tx'], 'from': q['from'], 'to': q['to'], 'trades': q['trades'], 'out': [q['by'].get('out', 0), q['wallets'].get('out', 0), q['eth'].get('out', 0)], 'fed': q['wallets'].get('till2', 0) + q['wallets'].get('payer5', 0), 'fedBy': [q['wallets'].get('till2', 0), q['wallets'].get('payer5', 0)], 'eth': round(q['eth'].get('till2', 0) + q['eth'].get('payer5', 0), 1)}      # noqa: E731
+    p1, p2 = map(pool, J['chonk']['pools'])
+    day = max(e['ts'] for e in J['exits']) - 3600
+    v = J['vault']
+    out = {'wallet': W['till1'], 'at': J['at'], 'block': J['block'], 'roles': W, 'rows': rows, 'tot': tot, 'crowd': J['crowd'], 'crew': J['crew'], 'paid': min(J['crowdPaid'].values()), 'crowdPaid': J['crowdPaid'],
+           'flow': {'out': side([f for p in payers for f in F['till1', p]]), 'back': side([f for p in payers for f in F[p, 'till1']]), 'by': [[p, *(round(sum(f['eth'] for f in F[k]), 4) for k in (('till1', p), (p, 'till1')))] for p in payers],
+                    'next': side(F['till1', 'till2']), 'p5': side(F['till2', 'payer5']), 'exit': [[a, round(sum(e['eth'] for e in J['exits'] if e['to'] == a and e['ts'] > day), 4), next(e['ts'] for e in J['exits'] if e['to'] == a and e['ts'] > day), max((e for e in J['exits'] if e['to'] == a and e['ts'] > day), key=lambda e: e['eth'])['tx']] for a in dict.fromkeys(e['to'] for e in J['exits'] if e['ts'] > day)]},
+           'chonk': {'t': J['chonk']['t'], 'dev': [side(F['chonkdev', 'till1']), side(F['chonkdev', 'till2'])], 'gas': [[g['n'], g['ts'], g['h']] for g in J['chonk']['gas']], 'p1': p1, 'p2': p2}, 'vault': v}
+    assert len(rows) == 9 and len(J['crowd']) == 80 and tot['b'][0] > 50 * tot['b'][2] and all(r['ts'] - r['hts'] < 30 for r in rows), c['study']                  # what the page says
+    assert out['flow']['back'][1] >= out['flow']['out'][1] and p2['fed'] == 0 and v['buys'] == v['signed'] and len(out['flow']['exit']) == 2, c['study']
+    G, never = Path(__file__).resolve().parents[2] / 'data', set()                   # "I learned, I changed my filters": only while the filters really keep them out (wallet_life.py, wallet_rotation.coordinated)
+    never = set(re.findall(r'0x[0-9a-f]{40}', (G / 'nexora_side_wallets.json').read_text()))
+    life = json.loads((G / 'nexora_wallet_life.json').read_text())['life']['w']
+    assert {W['opener'], W['creator'], *J['crowd'], *(W[k] for k in ('till1', 'till2', *payers, 'payer5'))} <= never and life[W['opener']]['k'] == 'side', 'case 013: a wallet of the case is not in nexora_side_wallets.json'
+    out['box'] = sum((life.get(a) or {}).get('k') == 'box' for a in v['wallets'])
+    log(f"  {len(rows)} tokens, {tot['b']} buys, till {out['flow']['out'][1]} -> {out['flow']['back'][1]} ETH, CHONK {p1['trades']} trades, {p1['out'][0]} from others")
+    return out
+
+
 def look(name):
     """The second look at a case: who bought with the launcher, where their money came from and who holds the token now. Everything comes
     from the study in data/research/ (on-chain facts, read once at the hour it says); here it is only made small and checked again."""
@@ -353,4 +383,31 @@ def look(name):
            'past': [g['pastLaunchersWhoEmptiedAShare'][k] for k in ('wallets', 'pctOfSupply', 'usd')], 'all': [g['allWithoutDoubleCount'][k] for k in ('pctOfSupply', 'usd')]}
     assert len(crew) == out['n'] == 30 and sum(bool(r[3]) for r in crew) == out['thrown'][0] and all(re.fullmatch('0x[0-9a-f]{64}', h) for r in crew for h in r[4:]), name
     assert J['sharesNow']['pct']['operation'] == 0 and J['holders']['linked_to_the_launcher_found'] == 0 and curve[max(curve)] == 0 and out['last'] - ts(J['operationCurve']['launch']) == max(curve), name      # the page says: they hold nothing, no link found
+    return out
+
+
+def end(name, case=None):
+    """The reading that closes a case (data/research/, made by case_close.py): what the token is worth, and what of the file is still true.
+    A file with several cases (case_shut.py, 26/12/2026) gives the small record of one of them: k its kind, the page writes the last page from it."""
+    J = json.loads((Path(__file__).resolve().parents[2] / 'data/research' / name).read_text())
+    if 'cases' in J:
+        d = J['cases'][case]; k = d['kind']
+        if k == 'spread':
+            out = {'k': k, 'at': J['ts'], 'n': d['addresses'], 'sold': d['sold'], 'zero': d['soldToZero'], 'eth': d['soldEth'], 'last': d['lastSale'], 'quiet': d['quietHours'], 'never': [d['neverSold'], d['neverSoldPct']],
+                   'cap': d['market']['capUsd'], 'pool': d['market']['poolLiquidityUsd'], 'v24': d['market']['volume24hUsd']}
+            assert d['devSales'] == 0 and d['devPctNow'] == 0 and d['sold'] + d['neverSold'] == d['addresses'], name
+            return out
+        out = {'k': k, 'at': J['ts'], 'n': d['rows'], 'last': d['last'], 'quiet': d['quietHours'], 'tx24': d['walletTx24h'], 'eth': d['walletEth'], 'tok': [d['traded'], d['tokens'], d['listed'], d['topCapUsd']]}
+        if k == 'hub':
+            out['s60'] = d['soldWithin60s']; assert d['sold'] == d['rows'] == d['devs'], name            # the page says: every bag sold, one dev each
+        if k == 'second':
+            out['role'] = [d['roles'][x] for x in ('paid', 'buy', 'bag')]
+        if k == 'serial':
+            out['all'] = d['soldAll']
+        return out
+    ts = lambda s: calendar.timegm(time.strptime(s[:16], '%Y-%m-%d %H:%M'))
+    M, B, L, H = J['market'], J['before'], J['ponsLocker'], J['topHolder']
+    out = {'at': ts(J['at']), 'cap': M['capUsd'], 'pool': M['poolLiquidityUsd'], 'v24': M['volume24hUsd'], 'ch': M['change24hPct'], 'tr': [M['buys24h'], M['sells24h']], 'top': [B['peakAt'], B['peakUsd']], 'then': [ts(B['secondLookAt']), B['secondLookUsd']],
+           'fall': [J['fall']['fromPeakPct'], J['fall']['fromSecondLookPct']], 'crew': J['launchWallets']['pctNow'], 'lock': [int(L['stillThere']), L['tokenTransfersOutSince'], L['pctNow']], 'big': [*H['pctThen'], *H['pctNow']]}
+    assert out['crew'] == 0 and out['lock'][:2] == [1, 0] and abs((1 - out['cap'] / out['top'][1]) * 100 - out['fall'][0]) < .06 and abs((1 - out['cap'] / out['then'][1]) * 100 - out['fall'][1]) < .06, name      # the page says: they hold nothing, the liquidity never left
     return out

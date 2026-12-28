@@ -24,6 +24,19 @@
   "functions": {
     "api/scan.js": {
       "maxDuration": 60
+    },
+    "api/chart.js": {
+      "maxDuration": 30
+    },
+    "api/live.js": {
+      "maxDuration": 20
+    },
+    "api/moves.js": {
+      "maxDuration": 25
+    },
+    "api/card.js": {
+      "maxDuration": 30,
+      "includeFiles": "{api/_fonts/*.ttf,api/_card/*,node_modules/@resvg/resvg-wasm/index_bg.wasm}"
     }
   },
   "git": {
@@ -50,6 +63,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/:k(t|w)/:a(0x[0-9a-fA-F]{40})",
+      "destination": "/api/share?k=:k&a=:a"
+    },
     {
       "source": "/mandyfiles/assets/:f*",
       "destination": "/assets/:f*"

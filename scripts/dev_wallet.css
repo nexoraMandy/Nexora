@@ -7,7 +7,7 @@
 .nxdv-cta-ico { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; color: #ffd6a6;
   background: radial-gradient(circle at 35% 30%, rgba(255, 240, 220, .35), rgba(79, 109, 255, .25) 60%, rgba(6, 9, 22, .6)); border: 1px solid rgba(255, 214, 166, .45); }
 .nxdv-cta-tx { display: grid; gap: 2px; min-width: 0; }
-.nxdv-cta-tx b { font-weight: 500; color: #fff3e2; letter-spacing: .12em; white-space: nowrap; }
+.nxdv-cta-tx b { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 0; font-weight: 500; color: #fff3e2; letter-spacing: .12em; white-space: nowrap; }
 .nxdv-cta-tx small { color: #c9b99f; font-size: 10px; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nxdv-cta-go { margin-left: auto; font-size: 20px; color: #ffd6a6; }
 .nxdv-db { display: block; padding: 5px 9px; text-align: center; border: 1px solid rgba(143, 163, 255, .4); border-radius: 4px; background: rgba(79, 109, 255, .1);

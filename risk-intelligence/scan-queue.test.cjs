@@ -262,7 +262,7 @@ test('queue: a tick does not run on a slot another tick holds, and with every sl
 
 test('queue: limits per visitor and queue size', async () => {
   await withQueue(async q => {
-    for (let i = 0; i < 6; i++) assert.ok((await q.submit({ address: A(100 + i), kind: 'token', ip: '9.9.9.9' })).job);
+    for (let i = 0; i < 20; i++) assert.ok((await q.submit({ address: A(100 + i), kind: 'token', ip: '9.9.9.9' })).job);
     assert.equal((await q.submit({ address: A(200), kind: 'token', ip: '9.9.9.9' })).error, 'rate_limited');
     assert.ok((await q.submit({ address: A(201), kind: 'token', ip: '8.8.8.8' })).job);
   }, { token: fakeMod(2) });

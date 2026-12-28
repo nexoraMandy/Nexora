@@ -1,6 +1,7 @@
 // Display-only Dex Screener adapter. Never changes risk, wallet history or scores.
+const {logoId} = require('./_logo.cjs');
 const ADDRESS = /^0x[0-9a-f]{40}$/i;
-const CHAINS = new Set(['robinhood', 'base']);
+const CHAINS = new Set(['robinhood', 'base', 'ink']);
 const TTL = 10000;
 const finite = (v, positive = false) => {
   if (typeof v !== 'number' && (typeof v !== 'string' || !v.trim())) return null;
@@ -35,7 +36,9 @@ function selectQuote(pairs, chain, address, queriedAt, preferredPool = null) {
     // the rest of the market part of the hard gate (scripts/radar/token_gate.market_reasons), checked again live by the page
     volume6h: nonnegative(p.volume?.h6), buys6h: nonnegative(p.txns?.h6?.buys), sells6h: nonnegative(p.txns?.h6?.sells),
     buys24h: nonnegative(p.txns?.h24?.buys), sells24h: nonnegative(p.txns?.h24?.sells),
-    change5m: finite(p.priceChange?.m5) };
+    change5m: finite(p.priceChange?.m5),
+    // the id of the picture the project gave the token there (api/logo.js serves it)
+    logo: logoId(p.info?.imageUrl, address) };
 }
 
 // The 24 h volume the filter asks today, by the strength of the market of the chain (scripts/radar/token_gate.market_standard

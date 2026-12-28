@@ -76,6 +76,7 @@ import brand_links  # noqa: E402
 import deep_dev  # noqa: E402
 import dev_map  # noqa: E402
 import pool_lp  # noqa: E402
+import price_path  # noqa: E402
 import project_check  # noqa: E402
 import rpc  # noqa: E402
 import token_gate  # noqa: E402
@@ -123,10 +124,11 @@ MAX_CASES = 40
 # Reasons that never go away: the token is out for good (the same as the radar and the live veto). Owner (21/12/2026):
 # the dev or a side wallet sold, honeypot, a problem in the contract.
 SALE = {'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG'}
-CONTRACT = {c for c in token_gate.GOPLUS_VETO.values() if c} | {'MINTABLE_BY_OWNER', 'DEV_CONTROLS_LIQUIDITY',
+CONTRACT = {c for c in token_gate.GOPLUS_VETO.values() if c} | {'ISSUER_POWERS', 'WALLETS_BLOCKED', 'MINTABLE_BY_OWNER', 'DEV_CONTROLS_LIQUIDITY',
                                                                 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH'}
+FOUND = json.loads((ROOT / 'api/_found.json').read_text())
 GONE = set(project_check.CODES.values())      # the project vanished: read every day (project_check.py) or by hand (token_gate.FLAGGED)
-PERMANENT = SALE | CONTRACT | {'DEV_SHARED_DEPLOYER', 'DEV_CLUSTER_TOO_WIDE', 'DEEP_TOO_WIDE', 'HONEYPOT_HOLD_OPEN'} | GONE
+PERMANENT = SALE | CONTRACT | {'WALLET_FARM', 'DEV_SHARED_DEPLOYER', 'DEV_CLUSTER_TOO_WIDE', 'DEEP_TOO_WIDE', 'HONEYPOT_HOLD_OPEN'} | GONE
 # The source did not answer: says nothing about the token. Alone, the last complete scan stands and the token is tried again.
 UNREAD = {'TRADES_UNAVAILABLE', 'DRAWDOWN_UNREAD', 'DEV_CHECK_FAILED', 'POOL_UNREAD'}
 STAGES = {'gate': 'filter', 'deep': 'deep', 'map': 'map'}
@@ -232,7 +234,7 @@ def market_rows(tokens, base):
         out[tok] = {
             'token': tok, 'symbol': (p['baseToken'].get('symbol') or b.get('symbol') or tok[:8])[:20], 'pool': p['pairAddress'].lower(),
             'dex': p.get('dexId'), 'url': p.get('url'), 'priceUsd': num(p.get('priceUsd')), 'fdv': fdv, 'marketCap': mcap,
-            'liquidity': liq, 'quoteUsd': pool_lp.quote_usd(p), 'volume': {k: num(vol.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
+            'liquidity': liq, 'quoteUsd': pool_lp.quote_usd(p), 'quote': ((p.get('quoteToken') or {}).get('address') or '').lower(), 'volume': {k: num(vol.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
             'change': {k: num(chg.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
             'txns': {k: (txn.get(k) or {}) for k in ('m5', 'h1', 'h6', 'h24')}, 'createdAt': int(created),
             'categories': list(dict.fromkeys(cats)), 'band': b.get('band'), 'info': token_radar.project_links(ps),
@@ -244,7 +246,10 @@ def market_rows(tokens, base):
 def mark_on(market, work):
     """The tokens already shown on the site (`on`): lack of trades alone never takes them out while somebody buys."""
     for t, m in market.items():
-        m['on'] = 1 if (work['tokens'].get(t) or {}).get('was') else 0
+        w = work['tokens'].get(t) or {}
+        m['on'] = 1 if w.get('was') else 0
+        # the price under which it is out (price_path.py), from its last full scan; an old one is measured again, not trusted
+        m['floor'] = w.get('fp') if time.time() - (w.get('sc') or 0) < 72 * 3600 else None
 
 
 # ------------------------------------------------------------------ FASE 2: tokens accepted by the scan queue
@@ -253,13 +258,13 @@ def site_wallets():
     return dict(load_json(ROOT / 'api/_scan_data.json', {}).get('site') or [])
 
 
-def fetch_accepted():
-    """What the queue accepted, or None when the site does not answer (what is already known stands)."""
+def fetch_accepted(key='tokens'):
+    """What the queue accepted (tokens: Robinhood Chain, base: Base), or None when the site does not answer (what is already known stands)."""
     try:
         req = urllib.request.Request(SITE + '/api/scan?passed=1', headers={'User-Agent': 'nexora-research/0.1', 'Accept': 'application/json'})
         with urllib.request.urlopen(req, timeout=12) as r:
             d = json.loads(r.read(600_000))
-        return d['tokens'] if isinstance(d.get('tokens'), list) else None
+        return d[key] if isinstance(d.get(key), list) else None
     except Exception as e:  # noqa: BLE001   the top 10 goes on without it
         log('accepted tokens unavailable:', type(e).__name__, str(e)[:80])
         return None
@@ -344,6 +349,8 @@ def place_accepted(work, market, radar, site, policy, now):
 def place_of(tok, order, work):
     """The place of a token on the list: the last radar's, or the one measured when the queue accepted it, the better one."""
     w = work['tokens'].get(tok) or {}
+    if tok in token_gate.FIRST:
+        return token_gate.FIRST.index(tok) - len(token_gate.FIRST)         # below zero: before the first of the radar
     cm = (w.get('cm') or {}).get('o')
     if tok in order:
         return order[tok] if cm is None else min(order[tok], cm)
@@ -386,7 +393,7 @@ def phase2_board(work, market, live, listed, top_now, scanning, policy, veto, no
 def thin(tok, work, market):
     """On the site with too little trading today: after the tokens that have it (token_gate.thin)."""
     m = market.get(tok) or {}
-    return bool(m.get('on')) and token_gate.thin(m, (work['tokens'].get(tok) or {}).get('g'))
+    return tok not in token_gate.FIRST and bool(m.get('on')) and token_gate.thin(m, (work['tokens'].get(tok) or {}).get('g'))
 
 
 # ------------------------------------------------------------------ plan
@@ -473,6 +480,21 @@ def round_of(todo, work, now):
     quick += [x for x in rest if x not in top and not is_slow(w(x))]
     slow = sorted((x for x in rest if is_slow(w(x))), key=lambda x: (x not in top, last(x)))
     return late + quick + slow[:max(0, SLOW_MAX - sum(1 for x in late if is_slow(w(x))))] + [x for x in todo if x[0] == 'follow']
+
+
+def wide_again(work, market, policy):
+    """A group of the dev that was too large to read is a count, not something the dev did. When a later whole reading (follow_token)
+    finds the group small and clean, the token is no longer out for good: with the market back it gets the whole scan, like a new one.
+    (Until 27/12/2026 the count took the clients of a service for wallets of the dev: $MOTH and $ATTESTA.)"""
+    for t, w in work['tokens'].items():
+        d = (w.get('e') or {}).get('deep') or {}
+        if w.get('st') != 'REJECTED' or set(w.get('why') or []) & PERMANENT != {'DEEP_TOO_WIDE'} or d.get('status') != 'CLEAN' or not d.get('in'):
+            continue
+        why = token_gate.market_reasons(market[t], policy) if t in market else ['NO_QUOTE']
+        w.update(st='REJECTED' if why else 'ERROR', why=why, sc=0)
+        for k in ('er', 'go', 'case'):
+            w.pop(k, None)
+        log(f"  {w.get('sym')}: the group of the dev is {len(d['members'])} wallets, clean: out of the ones rejected for good")
 
 
 def follow_due(w):
@@ -624,19 +646,16 @@ def scan_token(tok, row, work, policy, now, head, cache):
         cache['tokens'][tok] = w['e']
     token_gate.save_cache(cache)
     # 1. the hard gate (drawdown from the hourly candles, like the radar)
-    c = token_radar.candles(row['pool'])
-    if len(c) >= 6:
-        recent = [x for x in c if x[0] >= now - 72 * 3600] or c
-        highs = sorted(x[2] for x in recent)
-        hi = highs[-2] if len(highs) >= 2 else highs[-1]
-        row['drawdownPct'] = round(100 * (1 - c[-1][4] / hi), 1) if hi else None
+    read = price_path.measure(row, token_radar.candles(row['pool']), token_radar.CHAIN, token_gate.POOL_MANAGER, policy['thresholds'], now)
+    if row.get('floor'):
+        w['fp'], w['dd'] = row['floor'], [row['drawdownPct'], row['lifeDropPct']]
     token_gate.gate([row], policy, now, progress=False)
     cache.clear()
     cache.update(token_gate.load_cache())
     entry = cache['tokens'].get(tok) or {}
     reasons = list(row.get('gateReasons') or [])
     w['e'] = entry
-    if not c:                                              # the price history did not load: the drop from the high is unknown
+    if not read:                                           # the price history did not load: the drop from the high is unknown
         reasons.append('DRAWDOWN_UNREAD')
     if reasons and set(reasons) <= UNREAD:
         return 'ERROR', reasons
@@ -674,6 +693,29 @@ def scan_token(tok, row, work, policy, now, head, cache):
 
 
 # ------------------------------------------------------------------ outputs
+def mark_found(tok, w):
+    """When the site found a token and what it was worth: api/_found.json has it for the ones shown before the robot kept the price (read on
+    28/12/2026 from the history of this very list: time, price, highest price since, when)."""
+    f = FOUND.get(tok)
+    if f and not w.get('ip') and w.get('in') in (None, f[0]):
+        w['in'], w['ip'] = f[0], f[1]
+        w['mp'], w['ma'] = (f[2], f[3]) if len(f) > 3 else (f[1], f[0])
+
+
+def track_price(w, px, now):
+    """What the chart of the page tells (26/12/2026): the price of the token when it entered the list (ip) and the highest one the
+    robot saw while it was there (mp, at ma). Only from the real moment: a token that entered before this existed has none, and the
+    page reads that from the candles."""
+    if not w.get('in') or not isinstance(px, (int, float)) or not px > 0:
+        return
+    if not w.get('ip'):
+        if now - w['in'] > 900:
+            return
+        w['ip'] = px
+    if px > (w.get('mp') or 0):
+        w['mp'], w['ma'] = px, int(now)
+
+
 def public_token(tok, w, m, launchpads):
     g, e = w.get('g') or {}, w.get('e') or {}
     deep = e.get('deep') or {}
@@ -686,13 +728,18 @@ def public_token(tok, w, m, launchpads):
         'buys1': tx1.get('buys'), 'sells1': tx1.get('sells'), 'born': m.get('createdAt'), 'cats': m.get('categories') or [],
         'band': m.get('band'), 'mk': 1 if m.get('_ok') else 0, 'vl': m.get('vl'), 'th': 1 if m.get('on') and token_gate.thin(m, g) else 0,
         'g': {'dev': g.get('devStatus') or e.get('devStatus'), 'sl': g.get('sellers24h'), 'tr': g.get('traders24h'),
-              'lt': g.get('lastTradeAt'), 'hc': g.get('holders'), 'bn': g.get('burns'), 'ck': g.get('checkedAt'),
+              'lt': g.get('lastTradeAt'), 'hc': g.get('holders'), 'bn': g.get('burns'), 'ck': g.get('checkedAt'), **({'ts': g['saleTest']} if g.get('saleTest') else {}),
               'dl': deep.get('linked'), 'dh': deep.get('holdPct')},
         'sc': w.get('sc'), 'rf': w.get('rf') or w.get('sc'), 'in': w.get('in'),
     }
+    if w.get('fp'):
+        out['fp'] = float(f"{w['fp']:.6g}")                # under this price the page takes it out at once (price_path.py)
+        out['dd'] = w.get('dd') or [None, None]            # % below the top of 72 h and below the highest of its life
+    if w.get('ip'):                                        # the price when it entered and the highest since (track_price)
+        out.update(ip=w['ip'], mp=w['mp'], ma=w['ma'])
     pj = w.get('pj') or {}
     if pj.get('at') and not pj.get('n'):                   # the X and the website were there at the last daily reading
-        out['pj'] = {'at': pj['at'], 'x': 1 if pj.get('x') else 0, 'w': 1 if pj.get('web') else 0}
+        out['pj'] = {'at': pj['at'], 'x': 1 if pj.get('x') else 0, 'w': 1 if pj.get('web') else 0, **({'d': pj['d']} if pj.get('d') else {})}
     if w.get('lk'):                                        # FASE 2: the wallets of the site that traded it
         out['lk'] = w['lk'][:12]
     if tok in launchpads:
@@ -761,7 +808,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
             if now - w['ob'] > OBS_S:                      # the volume did not come back: discarded
                 dropped.append(t)
                 w.update(st='REJECTED', why=['NO_VOLUME_48H'], sc=int(now))
-                for k in ('was', 'rj', 'rk', 'ob', 'in', 'fn', 'fa', 'fe', 'ft'):
+                for k in ('was', 'rj', 'rk', 'ob', 'in', 'ip', 'mp', 'ma', 'fn', 'fa', 'fe', 'ft'):
                     w.pop(k, None)
                 continue
         elif kind == 'perm':
@@ -809,9 +856,11 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
             if t not in top_now and not (prev_top and t in prev_top):
                 events.insert(0, {'at': int(now), 'k': 'below', 'token': t, 'sym': wallets_v3.symbol(w.get('sym')), 'why': [], 'p': on.index(t) + 1})
     work['events'] = events[:EVENTS]
-    for t in top_now:
-        if not work['tokens'][t].get('in'):
-            work['tokens'][t]['in'] = int(now)
+    for t, w in work['tokens'].items():
+        mark_found(t, w)
+    for t in on:                                           # found = the first time it is shown, in the ten or below them (owner, 28/12/2026)
+        work['tokens'][t].setdefault('in', int(now))
+        track_price(work['tokens'][t], (market.get(t) or {}).get('priceUsd'), now)
     queue = [{'token': t, 'sym': wallets_v3.symbol((market.get(t) or {}).get('symbol') or (work['tokens'].get(t) or {}).get('sym')),
               'o': order.get(t), 'k': k} for k, t, slot in todo if k == 'scan'][:4]
     cases = case_files(work, now, load_json(ROOT / 'data/nexora_dev_cases.json', {}).get('cases', []))
@@ -964,6 +1013,7 @@ def main(mode, state_dir, done_file=None):
     mark_on(market, work)
     token_gate.use_standard(before.get('std'))
     token_gate.mark_market(market.values(), policy)
+    wide_again(work, market, policy)
     place_accepted(work, market, radar, site, policy, now)
     if mode == 'step':
         check_projects(work, market, rows, now, prev_top)

@@ -30,11 +30,12 @@ concurrency:
 jobs:
   keep:
     runs-on: ubuntu-latest
-    timeout-minutes: 58
+    timeout-minutes: 75      # more than all the steps together: a job that reaches it counts as cancelled and does not start the next run
     env:
       NEXORA_CACHE: ${{ github.workspace }}/.nexora-cache
     steps:
       - uses: actions/checkout@v4
+        timeout-minutes: 8      # normally 40 s; on 28/12/2026 it took 63 min and the chain of radar-ink stopped there: better a new machine
         with:
           fetch-depth: 1
       # The ETH transfers of the launch windows already read (small: ~80 KB per 2,000 blocks): a token that enters
@@ -45,6 +46,7 @@ jobs:
           key: deep-blocks-${{ github.run_id }}
           restore-keys: deep-blocks-
       - name: Plan and scan
+        timeout-minutes: 57
         env:
           BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}
         run: |
@@ -77,5 +79,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [ -f .github/keeper-off ] && { echo "keeper-off: the chain stops here"; exit 0; }
-          gh workflow run radar-top10.yml --repo "$GITHUB_REPOSITORY" --ref main || echo "could not start the next run (the schedule will)"
+          # keeper-off is asked of GitHub: the download of the project may be what failed
+          gh api "repos/$GITHUB_REPOSITORY/contents/.github/keeper-off?ref=main" >/dev/null 2>&1 && { echo "keeper-off: the chain stops here"; exit 0; }
+          for i in 1 2 3; do gh workflow run radar-top10.yml --repo "$GITHUB_REPOSITORY" --ref main && break; echo "could not start the next run ($i)"; sleep 20; done
+          [ ! -f scripts/radar/keepers.sh ] || bash scripts/radar/keepers.sh radar-top10

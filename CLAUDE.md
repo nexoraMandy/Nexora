@@ -4,9 +4,10 @@
 > Este arquivo é o `CLAUDE.md` do repositório e é lido automaticamente no início de cada sessão.
 > Ele está no `.vercelignore` e não fica público no site.
 > O dono do projeto fala português: responda sempre em português.
-> Última atualização: 25/12/2026 (no telefone a Mandy acompanha quem lê os casos, a boca dela segue a voz nos dois idiomas, falas por contexto na página inicial do MANDY FILES e a pasta ARQUIVADOS que travava ao abrir pelo link; publicada no `main` a pedido do dono: "Pública"). Antes, no mesmo dia (MANDY FILES corrigido no iPhone: a pasta fecha sempre que se aperta o X, o filme não congela depois do PRESS START, a página não pisca, os ruídos da entrada pelo menu tocam e dão para ouvir, e tudo abre antes; publicada no `main` a pedido do dono: "corrija todos os erros todos e otimize pra abrir mais rapido com animação mais fluida"). Antes, no mesmo dia (quem chega ao MANDY FILES pelo link encontra ela no escuro e um PRESS START pequeno; um toque e o filme começa já com a música; publicada no `main` a pedido do dono: "volte com o botão, mas nele tem que ter o press start, bem discreto"). Antes, no mesmo dia (quem chega pelo link entra direto no filme do MANDY FILES, sem o botão ABRIR OS ARQUIVOS; publicada no `main` a pedido do dono: "Tire isso, a pessoa já deve entrar de uma vez"). Antes, no mesmo dia (a saída do MANDY FILES: a pasta fecha com o carimbo CLOSED e cai da tela, 0,6 s; publicada no `main` a pedido do dono: "Use o 3"). Antes, no mesmo dia (a abertura do MANDY FILES: três filmes sorteados, um na primeira vez que a página abre, com PULAR; publicada no `main` a pedido do dono). Antes, no mesmo dia (a banda dos filmes no MANDY FILES e na estação JAZZ LOUNGE, falas já gravadas na Mandy detetive e boca que só se mexe quando há fala; publicada no `main` a pedido do dono). Antes, no mesmo dia (a Mandy detetive de sobretudo preto na mesa do MANDY FILES, em 38 clipes, com fumaça e luz de persiana, e a sombra atrás dela corrigida nas placas de vídeo em que virava um recorte serrilhado; publicada no `main` a pedido do dono: "essa mandy ficou muito boa"). Antes, 24/12/2026 (Natal: filme THE NAUGHTY LIST, vídeo das novidades TWENTY-FOUR DOORS no branch `claude/stoic-ramanujan-l9nbma`; no `main`, a pedido do dono ("pode corrigir"), a correção da bolha do token aceito que nascia escondida). Antes, no mesmo dia (RED FLAG: $OVRD fora de vez porque o projeto sumiu, e o X e o site de todos os tokens conferidos a cada 24 h; publicada no `main` a pedido do dono: "Pode publicar no main"). Antes, no mesmo dia (caso 012 atualizado com a segunda leitura: as 30 carteiras do lançamento, quem segura agora e o veredito "caso aberto"; publicada no `main` a pedido do dono: "Atualizar e publicar"). Antes, no mesmo dia (caso 012 do MANDY FILES, $PARICHKA, PREMIUM, com o vídeo; publicada no `main` a pedido do dono: "Publicar caso 012"). Antes, no mesmo dia (só entra EM OBSERVAÇÃO o token que ficou 24 horas sem nenhuma compra; publicada no `main` a pedido do dono: "Publicar no main"). Antes, no mesmo dia (o MANDY FILES tem endereço próprio: `/mandyfiles` e `/mandyfiles/001`). Antes, no mesmo dia (MANDY FILES: caso novo fica 12 h na faixa e vai sozinho para as pastas; os fechados vão para ARQUIVADOS depois de 3 dias). Antes, no mesmo dia (publicada no `main` em 24/12 a pedido do dono, "Publicar no site oficial": casos 009 a 011, dossiê completo em todos os casos, ARQUIVADOS, faixa padrão com o caso mais relevante, rotação das carteiras do mapa, token aceito na hora nos dois mapas, carteiras e tokens lidos de novo e a rodada de 12 h nas mini TVs; chave `rotacao_carteiras`). Antes, no mesmo dia (os casos PREMIUM do MANDY FILES mostram uma prévia e o caso completo abre com 250 mil $NEXORA). Antes, no mesmo dia (a aba aberta com o site antigo percebe a versão nova e se atualiza sozinha; chave `pagina_nova`). Antes, no mesmo dia (MANDY FILES no site, no item 03 do menu, com o caso 008 em destaque (filme e dossiê), e NEXORA CABALS removida por completo; chave `mandy_files`). Antes, no mesmo dia (FASE 2 da fila do scan: todo token aceito ganha as carteiras do site que negociaram ele, um lugar na lista fora do TOP 10, o mapa do dev, a análise completa do servidor e, se couber, o TOP 10; mensagens do processo em toda a pesquisa; chave `fase2`). Antes, 22/12/2026 (Fase AM: as 5 TVs laterais com uma análise em cada, até 5 ao mesmo tempo, com as fases ao vivo; tocar numa TV abre a investigação ao vivo; notebook leve, carteira que abre no PC em qualquer rede e mapa do token na tela). Antes, 21/12/2026 (FILA DO SCAN dentro do terminal da Mandy: cartão ao vivo da análise na resposta e painel da fila; 37 falas por idioma prontas para gravar na ElevenLabs, token ou carteira que já está no site com os caminhos ou que entra na fila; chave `fila_terminal`). Antes, 21/12/2026 (Fase AL: BETA 1.1: junção da fila corrigida, do computador leve, da carteira e do som na volta; laços sem quadros vazios, intro leve, página publicada minificada com o código em arquivo próprio (`wallet-rainbow/slim.mjs`); saldos falsos das carteiras corrigidos; vídeo "last 24 hours", `out/update-video/`; branch `claude/zen-pasteur-4p2yi3`, publicada no `main` em 21/12 a pedido do dono: "Pode publicar no main"). Antes, 21/12/2026 (FILA DO SCAN ligada na produção com o Upstash; a fila ao vivo nas TVs laterais e numa faixa no celular, chave `fila_tvs`; vigias do top 10 e das carteiras que começam a próxima execução sozinhos). Antes, 21/12/2026 (TOKENS REJEITADOS sem item de menu nem página própria: seção embaixo da tabela do TOP TOKENS, com as bolhas vermelhas; tokens da Base no TOP TOKENS e no radar, na mesma lista dos da Robinhood, com o dev vigiado pelo `watch.py`; publicada no `main` em 21/12 a pedido do dono: "Publicar no site"). Antes, 21/12/2026 (Fase AJ: TOKENS REJEITADOS + foco na Base: o token que estava no TOP TOKENS e reprova depois cai para a página TOKENS REJEITADOS (embaixo do TOP TOKENS, mapa e lista com o motivo), fica vermelho nas galáxias das carteiras com REJEITADO bem grande na ficha e sem botão de compra; "saiu de vez" (venda do dev ou de carteira lateral, contrato) ou "mercado fraco" (volta para o top); também no `top10.py` e na `/api/activity`; chave `tokens_rejeitados`. Base: compradores cedo dos 15 tokens da Base que mais subiram, cruzados em 2+ tokens, com todas as transações assinadas em ~28 dias, nota V3 e o filtro duro com a análise do dev pelo nonce: 15 carteiras da Base (azuis) e 4 tokens da Base no mapa; publicada no `main` em 21/12 a pedido do dono: "Publique"; depois, o vídeo "Base na NEXORA", 22 s em inglês e português, só música e legendas, `out/base-video/`). Antes, 21/12/2026 (vídeo rápido "copie o CA", só em inglês e sem voz, `out/scan-flow-video/`). Antes, 21/12/2026 (Fase AI: NEXORA PREMIUM: CA do $NEXORA confirmado pelo dono (`0xe3dc…7fd6`); com a carteira conectada segurando 250 mil $NEXORA ou mais, libera digitar no terminal da Mandy, todos os mapas da CARTEIRA DO DEV (3 grátis) e mandar token ou carteira para a FILA DO SCAN; sem pagamento e sem assinatura, só a leitura do saldo; chave `premium`; publicada no `main` em 21/12 a pedido do dono: "pode publicar no main"). Antes, 21/12/2026 (vídeo da FILA DO SCAN e do TOP 10 AO VIVO, 58 s em inglês e português, `out/scan-video/`, com os resultados de uma rodada de verdade da fila). Antes, 21/12/2026 (Fase AH: TOP 10 AO VIVO: o servidor (GitHub Actions a cada 10 min, `scripts/radar/top10.py`) refaz o scan completo dos tokens do top 10 e, quando um token sai, faz o scan completo do que entra (filtro duro, dev, carteiras laterais, mapa do dev) antes de mostrar; o site segue essa lista com a barra TOP 10 AO VIVO, o selo SCAN ✓ e os números da cotação ao vivo; chave `top10_vivo`; publicada no `main`). Antes, 21/12/2026 (Fase AG: FILA DO SCAN: token ou carteira colados no terminal ou na caixinha da Mandy entram numa fila de verdade, um por vez, ~4 a 10 min cada, com as mesmas regras do radar (filtro duro, dev, carteiras laterais do dev; Score V3 da carteira) e a tela FILA DO SCAN (`#fila`) com a posição, o tempo e o resultado; precisa do Upstash Redis na Vercel; publicada no `main` em 21/12). Antes, 21/12/2026 (Fase AF: a Mandy fala no mapa do dev (o dev vendeu / nunca vendeu / queimou…, 21 falas por idioma), etiquetas de verificação animadas (CHECANDO VENDAS… → ✓/✕ no tempo da fala) e 4 casos reais reprovados (NYSE, HRGL, Mike, HARAMBE), publicada no `main`). Antes, 21/12/2026 (Fase AE: CARTEIRA DO DEV, um mapa de bolhas que abre por cima da página com o que a carteira que lançou cada token da lista do radar fez: quem mandou dinheiro antes do lançamento, o lançamento, as compras, para onde foi o ETH/WETH/USDG e cada movimento do token (queima, contratos, outras carteiras, venda em vermelho), com link do DeBank; publicada no `main` em 21/12). Antes, 21/12/2026 (Fase AD: a aba TOP TOKENS segue a lista do radar ao vivo, sem token riscado, e a posição mostrada é a de agora: quando um token sai, os de baixo sobem, também no mapa). Antes, 20/12/2026 (Fase AD: top 5 do radar 100% limpo: análise profunda do dev com as carteiras que ele abasteceu de ETH (venda lateral reprova o token; $HRGL reprovado), 10 tokens limpos na lista do radar (top 5 + reserva), vigia ao vivo dessas carteiras a cada 5 min e site/X do projeto quando a Dex está paga; branch `claude/top5-deep-dev`, ainda não publicada). Antes, 20/12/2026 (Vercel Web Analytics no site para contar visitas e pessoas diferentes; precisa ser ativado no painel da Vercel). Antes, 19/12/2026 (Fase AC: carteiras sem token nas laterais do mapa e as com mais tokens no meio; teto de FDV de US$ 1 milhão no filtro (regra de assimetria do dono); histórico das carteiras e radar refeitos às 20:36 UTC: 135 carteiras, 30 tokens, 56 carteiras sem token). Antes, no mesmo dia (2ª rodada de otimização: no celular os arcos do mapa não giram mais para sempre depois de um toque (−55% de CPU parada nesse caso), o balanço só mexe nas bolhas à vista e as cotações ao vivo saem do cache enquanto atualizam; Fase AB). Antes, no mesmo dia (Mandy em vídeo: 5 animações novas do Grok publicadas, 3 antigas refeitas a 30 qps sem tranco nem mão fantasma na emenda, e o estúdio `mandy_studio.py`; Fase M). Antes, no mesmo dia (Fases Y, Z e AA publicadas no `main` a pedido do dono, e Fase AB: otimização do site: carregamento no celular com 3× menos travadas, metade da CPU com a página parada, uma ficha de carteira baixa só as operações dela). Antes, no mesmo dia (Fase AA: filtro duro dos tokens com liquidez, volume, atividade, contrato, vendedores reais e dev que nunca vendeu (39 de 482 passaram); física e espaçamento das bolhas e zoom com a roda do mouse na página e no terminal). Antes, 19/12/2026 (Fase Z no branch `claude/adoring-meitner-6tqz44`, ainda não publicada: botão BUBBLE MAP no topo do terminal com os mapas RADAR e TOP CARTEIRAS, comandos da Mandy sem falas repetidas, logos do launchpad e da DEX Screener clicáveis, Pons/Telegram/Dex ao lado do X e COMPRAR TOKEN com FOMO, Altcoinist e BasedBot). Antes, 18/12/2026 (Fase Y no branch `claude/adoring-meitner-6tqz44`, ainda não publicada: 139 carteiras da Robinhood pontuadas em 30 dias de operações on-chain, radar de tokens de baixo valor com ABRIR GALÁXIA e atividade ao vivo das carteiras vigiadas; chave `carteiras_v3`). Antes, 16/12/2026 (site de volta na Vercel, Cloudflare tirada do repositório; Fase W: conexão opcional com RainbowKit a pedido do dono; sem trava de saldo). Antes, 15/12/2026 (Roadmap finalizado para a retrospectiva: a visita abre uma carteira com compras, "Esses dados são de agora?" acende também o HISTÓRICO e os textos da retrospectiva saem em português já na 1ª montagem; no terminal da Mandy, "Onde vejo a nota?" ganhou resposta gravada e o botão depois da fala de sigilo abre uma carteira com compras; vídeo do Roadmap regravado). Antes, 14/12/2026 (o main ganhou a retrospectiva: mapa com 100 wallets históricas da Robinhood e da Base, chave `wallets_retrospectiva`, e trouxe o ROADMAP do branch de revisão; juntados: o sigilo completo da Fase V no lugar do `score_secret`, o destaque da coluna da nota do Roadmap na tabela nova e a frase das redes gravada). Antes, 13/12/2026 (ROADMAP no ar com a Mandy: visita guiada em tela cheia, 8 capítulos, perguntas prontas com voz e destaque nas telas de verdade (Fase U; substituiu o guia falado do branch `codex/mandy-roadmap`); o método da nota é segredo da NEXORA: fala fixa a qualquer pergunta sobre ele em todas as telas da Mandy e na API (Fase V, sempre ligada; substituiu a chave `pontuacao_secreta`); antes, no mesmo dia: o TOP 5 FOMO saiu a pedido do dono: no lugar, traders do FOMO sorteados no meio das bolhas e "Bolhas do FOMO" no terminal da Mandy, ainda com a chave `identidade_wallets` desligada; o V3 RESEARCH / WATCHLIST saiu do menu e do site; corrigidos os nomes postos ao lado das bolhas, que ficavam em cima da própria bolha; antes, revisão da identidade + FOMO juntada no main; NEXORA CABALS: o aviso da Mandy aparece só uma vez a cada abertura do site, não mais a cada entrada na página; cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve" (Fase D8b); identidade global das carteiras + FOMO, Fase T, no main com a chave `identidade_wallets` desligada (só prévia de demonstração); NEXORA CABALS: a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
+> Última atualização: 28/12/2026 (AS ROBÔS NÃO PARAM SOZINHAS e o token que sai da lista sai da página na hora; publicada no `main` a pedido do dono: "tem que corrigir isso daí"). Antes, no mesmo dia (AS CARTEIRAS DA INK no mapa, a FAZENDA de 11,8 mil carteiras e a red flag que pega ela, e as teses de 18 tokens da Ink, com quem recomendou e vendeu; publicada no `main` a pedido do dono: "pode publicar no site"). Antes, no mesmo dia (REDE INK: tokens e carteiras da Ink lidos em todo o site, robô próprio da rede e as redes de cada carteira; A CARTA DE CADA TOKEN, frente e verso, sempre em inglês, com o valor em que a NEXORA achou o token; o som do telefone, com a música gravada antes de tocar; e o vídeo "Ink is now on NEXORA"; chaves `rede_ink` e `carta_token`; publicada no `main` a pedido do dono: "pode publicar"). Antes, no mesmo dia (ACHADO AQUI: todo token da lista mostra quando e com quanto o site achou ele, e $QYRON no primeiro lugar, com tese e red flag; publicada no `main` a pedido do dono). Antes, no mesmo dia (NOTAS DA BASE refeitas com o preço certo do ETH e $KELD, $MOTH e $ATTESTA relidos depois de saírem por uma contagem errada; publicada no `main` a pedido do dono). Antes, no mesmo dia (TODO ENDEREÇO COLADO É ESCANEADO, Robinhood e Base, com o relatório inteiro mesmo se for recusado; token aceito da Base entra na lista pelo robô; publicada no `main` a pedido do dono). Antes, 27/12/2026 (A MÚSICA NÃO PARA: a música e os sons não falham mais quando a página trava; chave `musica_firme`; publicada no `main` em 27/12 a pedido do dono: "Publicar no site"). Antes, no mesmo dia (caso 013 do MANDY FILES, QUEM PUXA OS FIOS, ABERTO, e o filme STRINGS ATTACHED; publicado no `main` em 27/12 a pedido do dono: "Publicar o caso 013"). Antes, no mesmo dia (NEURÔNIOS lidos da blockchain em segundos, OS DOIS VERMELHOS e a FILA DO SCAN com três desenhos das movimentações reais; NEURÔNIOS: as carteiras operando em tempo real numa TV e em tela cheia; CARTEIRAS VIVAS: só as ativas no mapa, o rastro do dinheiro e a carteira lateral; FICHA DA CARTEIRA com caixa e lucros; 2º anel do mapa; períodos do gráfico; publicadas no `main` em 27/12 a pedido do dono; QUEDA DESDE O TOPO, esta já no `main`). Antes, no mesmo dia (AS TVS AO VIVO: cada TV desenha o que o sistema está fazendo naquela hora, com o que ele acabou de ler, e os robôs aparecem nas TVs livres; no celular, uma fileira de telas; chave `tvs_vivas`; publicada no `main` em 27/12 a pedido do dono). Antes, no mesmo dia (A TESE DO TOKEN: abas TESE, DEV, CALLS e RED FLAG ao lado de MAPA e PREÇO, só no token que tem o que mostrar, chave `tese_token`; volume na lista dos tokens no celular; EN | PT no topo do celular; publicada no `main` em 27/12 a pedido do dono). Antes, 26/12/2026 (AS DEZ IDEIAS DE VISUAL, todas escolhidas pelo dono: foto do token na bolha, três primeiros em destaque, mapa com pódio, Mandy acesa em silêncio, gráfico de preço, celular como aplicativo, atividade resumida, tabela que cabe, link com cartão e entrada das seções; nove chaves; publicada no `main` em 27/12 a pedido do dono). Antes, no mesmo dia (mapa de bolhas da página pintado num canvas: só desenha o que está à vista, bolhas e nomes pré-desenhados, zoom que desliza, arrasto com inércia, botões do mapa com faixa própria no celular e as REGRAS DE DESIGN DAS BOLHAS; 2ª rodada depois do "Ainda trava" do dono: o mapa em movimento é pintado a cada atualização da tela também no celular, trocar de vista quase não trava mais e o painel `?diag` mede o aparelho de quem abre; chaves `mapa_canvas` e `diagnostico`; publicado no `main` em 27/12 a pedido do dono). Antes, no mesmo dia (CARTEIRAS POR DENTRO: régua mais alta, o estilo de cada uma e quem ainda está dentro do token, com os oito vídeos da semana de 28/12; publicada no `main` a pedido do dono: "Pública e me de uma legenda pra esse vídeo"). Antes, no mesmo dia (casos 001, 003, 004 e 005 do MANDY FILES FECHADOS com a última leitura, dois vídeos de fechamento e três vídeos de 10 s: canal do Telegram, Altcoinist e FOMO; publicados no `main` a pedido do dono: "depois postar no site os casos fechados"). Antes, no mesmo dia (os filmes de abertura com a Mandy saíram do site a pedido do dono e no lugar deles entrou a entrada minimalista; publicada no `main` a pedido do dono: "Pode"). Antes, no mesmo dia (NEXORA FM aprimorada: o design moderno de sempre com as visualizações de música atrás da Mandy, tocar/pausar e volume, menu de estações com a cor de cada estação, 26 animações com a dança presa na batida e coreografia por parte da música; publicada no `main` a pedido do dono: "Pode publicar"). Antes, no mesmo dia (a abertura do site: a tela inicial só com o nome NEXORA e um START pequeno, e quatro filmes da mesma ideia, o holofote, um por visita; publicada no `main` a pedido do dono: "Faça os 3 aprimorados e suba no site"). Antes, no mesmo dia (caso 012 FECHADO: a última página no arquivo, com o mcap em US$ 12,7 mil, e o vídeo CASE CLOSED; publicado no `main` a pedido do dono: "pode ser fechado no site"). Antes, 25/12/2026 (no telefone a Mandy acompanha quem lê os casos, a boca dela segue a voz nos dois idiomas, falas por contexto na página inicial do MANDY FILES e a pasta ARQUIVADOS que travava ao abrir pelo link; publicada no `main` a pedido do dono: "Pública"). Antes, no mesmo dia (MANDY FILES corrigido no iPhone: a pasta fecha sempre que se aperta o X, o filme não congela depois do PRESS START, a página não pisca, os ruídos da entrada pelo menu tocam e dão para ouvir, e tudo abre antes; publicada no `main` a pedido do dono: "corrija todos os erros todos e otimize pra abrir mais rapido com animação mais fluida"). Antes, no mesmo dia (quem chega ao MANDY FILES pelo link encontra ela no escuro e um PRESS START pequeno; um toque e o filme começa já com a música; publicada no `main` a pedido do dono: "volte com o botão, mas nele tem que ter o press start, bem discreto"). Antes, no mesmo dia (quem chega pelo link entra direto no filme do MANDY FILES, sem o botão ABRIR OS ARQUIVOS; publicada no `main` a pedido do dono: "Tire isso, a pessoa já deve entrar de uma vez"). Antes, no mesmo dia (a saída do MANDY FILES: a pasta fecha com o carimbo CLOSED e cai da tela, 0,6 s; publicada no `main` a pedido do dono: "Use o 3"). Antes, no mesmo dia (a abertura do MANDY FILES: três filmes sorteados, um na primeira vez que a página abre, com PULAR; publicada no `main` a pedido do dono). Antes, no mesmo dia (a banda dos filmes no MANDY FILES e na estação JAZZ LOUNGE, falas já gravadas na Mandy detetive e boca que só se mexe quando há fala; publicada no `main` a pedido do dono). Antes, no mesmo dia (a Mandy detetive de sobretudo preto na mesa do MANDY FILES, em 38 clipes, com fumaça e luz de persiana, e a sombra atrás dela corrigida nas placas de vídeo em que virava um recorte serrilhado; publicada no `main` a pedido do dono: "essa mandy ficou muito boa"). Antes, 24/12/2026 (Natal: filme THE NAUGHTY LIST, vídeo das novidades TWENTY-FOUR DOORS no branch `claude/stoic-ramanujan-l9nbma`; no `main`, a pedido do dono ("pode corrigir"), a correção da bolha do token aceito que nascia escondida). Antes, no mesmo dia (RED FLAG: $OVRD fora de vez porque o projeto sumiu, e o X e o site de todos os tokens conferidos a cada 24 h; publicada no `main` a pedido do dono: "Pode publicar no main"). Antes, no mesmo dia (caso 012 atualizado com a segunda leitura: as 30 carteiras do lançamento, quem segura agora e o veredito "caso aberto"; publicada no `main` a pedido do dono: "Atualizar e publicar"). Antes, no mesmo dia (caso 012 do MANDY FILES, $PARICHKA, PREMIUM, com o vídeo; publicada no `main` a pedido do dono: "Publicar caso 012"). Antes, no mesmo dia (só entra EM OBSERVAÇÃO o token que ficou 24 horas sem nenhuma compra; publicada no `main` a pedido do dono: "Publicar no main"). Antes, no mesmo dia (o MANDY FILES tem endereço próprio: `/mandyfiles` e `/mandyfiles/001`). Antes, no mesmo dia (MANDY FILES: caso novo fica 12 h na faixa e vai sozinho para as pastas; os fechados vão para ARQUIVADOS depois de 3 dias). Antes, no mesmo dia (publicada no `main` em 24/12 a pedido do dono, "Publicar no site oficial": casos 009 a 011, dossiê completo em todos os casos, ARQUIVADOS, faixa padrão com o caso mais relevante, rotação das carteiras do mapa, token aceito na hora nos dois mapas, carteiras e tokens lidos de novo e a rodada de 12 h nas mini TVs; chave `rotacao_carteiras`). Antes, no mesmo dia (os casos PREMIUM do MANDY FILES mostram uma prévia e o caso completo abre com 250 mil $NEXORA). Antes, no mesmo dia (a aba aberta com o site antigo percebe a versão nova e se atualiza sozinha; chave `pagina_nova`). Antes, no mesmo dia (MANDY FILES no site, no item 03 do menu, com o caso 008 em destaque (filme e dossiê), e NEXORA CABALS removida por completo; chave `mandy_files`). Antes, no mesmo dia (FASE 2 da fila do scan: todo token aceito ganha as carteiras do site que negociaram ele, um lugar na lista fora do TOP 10, o mapa do dev, a análise completa do servidor e, se couber, o TOP 10; mensagens do processo em toda a pesquisa; chave `fase2`). Antes, 22/12/2026 (Fase AM: as 5 TVs laterais com uma análise em cada, até 5 ao mesmo tempo, com as fases ao vivo; tocar numa TV abre a investigação ao vivo; notebook leve, carteira que abre no PC em qualquer rede e mapa do token na tela). Antes, 21/12/2026 (FILA DO SCAN dentro do terminal da Mandy: cartão ao vivo da análise na resposta e painel da fila; 37 falas por idioma prontas para gravar na ElevenLabs, token ou carteira que já está no site com os caminhos ou que entra na fila; chave `fila_terminal`). Antes, 21/12/2026 (Fase AL: BETA 1.1: junção da fila corrigida, do computador leve, da carteira e do som na volta; laços sem quadros vazios, intro leve, página publicada minificada com o código em arquivo próprio (`wallet-rainbow/slim.mjs`); saldos falsos das carteiras corrigidos; vídeo "last 24 hours", `out/update-video/`; branch `claude/zen-pasteur-4p2yi3`, publicada no `main` em 21/12 a pedido do dono: "Pode publicar no main"). Antes, 21/12/2026 (FILA DO SCAN ligada na produção com o Upstash; a fila ao vivo nas TVs laterais e numa faixa no celular, chave `fila_tvs`; vigias do top 10 e das carteiras que começam a próxima execução sozinhos). Antes, 21/12/2026 (TOKENS REJEITADOS sem item de menu nem página própria: seção embaixo da tabela do TOP TOKENS, com as bolhas vermelhas; tokens da Base no TOP TOKENS e no radar, na mesma lista dos da Robinhood, com o dev vigiado pelo `watch.py`; publicada no `main` em 21/12 a pedido do dono: "Publicar no site"). Antes, 21/12/2026 (Fase AJ: TOKENS REJEITADOS + foco na Base: o token que estava no TOP TOKENS e reprova depois cai para a página TOKENS REJEITADOS (embaixo do TOP TOKENS, mapa e lista com o motivo), fica vermelho nas galáxias das carteiras com REJEITADO bem grande na ficha e sem botão de compra; "saiu de vez" (venda do dev ou de carteira lateral, contrato) ou "mercado fraco" (volta para o top); também no `top10.py` e na `/api/activity`; chave `tokens_rejeitados`. Base: compradores cedo dos 15 tokens da Base que mais subiram, cruzados em 2+ tokens, com todas as transações assinadas em ~28 dias, nota V3 e o filtro duro com a análise do dev pelo nonce: 15 carteiras da Base (azuis) e 4 tokens da Base no mapa; publicada no `main` em 21/12 a pedido do dono: "Publique"; depois, o vídeo "Base na NEXORA", 22 s em inglês e português, só música e legendas, `out/base-video/`). Antes, 21/12/2026 (vídeo rápido "copie o CA", só em inglês e sem voz, `out/scan-flow-video/`). Antes, 21/12/2026 (Fase AI: NEXORA PREMIUM: CA do $NEXORA confirmado pelo dono (`0xe3dc…7fd6`); com a carteira conectada segurando 250 mil $NEXORA ou mais, libera digitar no terminal da Mandy, todos os mapas da CARTEIRA DO DEV (3 grátis) e mandar token ou carteira para a FILA DO SCAN; sem pagamento e sem assinatura, só a leitura do saldo; chave `premium`; publicada no `main` em 21/12 a pedido do dono: "pode publicar no main"). Antes, 21/12/2026 (vídeo da FILA DO SCAN e do TOP 10 AO VIVO, 58 s em inglês e português, `out/scan-video/`, com os resultados de uma rodada de verdade da fila). Antes, 21/12/2026 (Fase AH: TOP 10 AO VIVO: o servidor (GitHub Actions a cada 10 min, `scripts/radar/top10.py`) refaz o scan completo dos tokens do top 10 e, quando um token sai, faz o scan completo do que entra (filtro duro, dev, carteiras laterais, mapa do dev) antes de mostrar; o site segue essa lista com a barra TOP 10 AO VIVO, o selo SCAN ✓ e os números da cotação ao vivo; chave `top10_vivo`; publicada no `main`). Antes, 21/12/2026 (Fase AG: FILA DO SCAN: token ou carteira colados no terminal ou na caixinha da Mandy entram numa fila de verdade, um por vez, ~4 a 10 min cada, com as mesmas regras do radar (filtro duro, dev, carteiras laterais do dev; Score V3 da carteira) e a tela FILA DO SCAN (`#fila`) com a posição, o tempo e o resultado; precisa do Upstash Redis na Vercel; publicada no `main` em 21/12). Antes, 21/12/2026 (Fase AF: a Mandy fala no mapa do dev (o dev vendeu / nunca vendeu / queimou…, 21 falas por idioma), etiquetas de verificação animadas (CHECANDO VENDAS… → ✓/✕ no tempo da fala) e 4 casos reais reprovados (NYSE, HRGL, Mike, HARAMBE), publicada no `main`). Antes, 21/12/2026 (Fase AE: CARTEIRA DO DEV, um mapa de bolhas que abre por cima da página com o que a carteira que lançou cada token da lista do radar fez: quem mandou dinheiro antes do lançamento, o lançamento, as compras, para onde foi o ETH/WETH/USDG e cada movimento do token (queima, contratos, outras carteiras, venda em vermelho), com link do DeBank; publicada no `main` em 21/12). Antes, 21/12/2026 (Fase AD: a aba TOP TOKENS segue a lista do radar ao vivo, sem token riscado, e a posição mostrada é a de agora: quando um token sai, os de baixo sobem, também no mapa). Antes, 20/12/2026 (Fase AD: top 5 do radar 100% limpo: análise profunda do dev com as carteiras que ele abasteceu de ETH (venda lateral reprova o token; $HRGL reprovado), 10 tokens limpos na lista do radar (top 5 + reserva), vigia ao vivo dessas carteiras a cada 5 min e site/X do projeto quando a Dex está paga; branch `claude/top5-deep-dev`, ainda não publicada). Antes, 20/12/2026 (Vercel Web Analytics no site para contar visitas e pessoas diferentes; precisa ser ativado no painel da Vercel). Antes, 19/12/2026 (Fase AC: carteiras sem token nas laterais do mapa e as com mais tokens no meio; teto de FDV de US$ 1 milhão no filtro (regra de assimetria do dono); histórico das carteiras e radar refeitos às 20:36 UTC: 135 carteiras, 30 tokens, 56 carteiras sem token). Antes, no mesmo dia (2ª rodada de otimização: no celular os arcos do mapa não giram mais para sempre depois de um toque (−55% de CPU parada nesse caso), o balanço só mexe nas bolhas à vista e as cotações ao vivo saem do cache enquanto atualizam; Fase AB). Antes, no mesmo dia (Mandy em vídeo: 5 animações novas do Grok publicadas, 3 antigas refeitas a 30 qps sem tranco nem mão fantasma na emenda, e o estúdio `mandy_studio.py`; Fase M). Antes, no mesmo dia (Fases Y, Z e AA publicadas no `main` a pedido do dono, e Fase AB: otimização do site: carregamento no celular com 3× menos travadas, metade da CPU com a página parada, uma ficha de carteira baixa só as operações dela). Antes, no mesmo dia (Fase AA: filtro duro dos tokens com liquidez, volume, atividade, contrato, vendedores reais e dev que nunca vendeu (39 de 482 passaram); física e espaçamento das bolhas e zoom com a roda do mouse na página e no terminal). Antes, 19/12/2026 (Fase Z no branch `claude/adoring-meitner-6tqz44`, ainda não publicada: botão BUBBLE MAP no topo do terminal com os mapas RADAR e TOP CARTEIRAS, comandos da Mandy sem falas repetidas, logos do launchpad e da DEX Screener clicáveis, Pons/Telegram/Dex ao lado do X e COMPRAR TOKEN com FOMO, Altcoinist e BasedBot). Antes, 18/12/2026 (Fase Y no branch `claude/adoring-meitner-6tqz44`, ainda não publicada: 139 carteiras da Robinhood pontuadas em 30 dias de operações on-chain, radar de tokens de baixo valor com ABRIR GALÁXIA e atividade ao vivo das carteiras vigiadas; chave `carteiras_v3`). Antes, 16/12/2026 (site de volta na Vercel, Cloudflare tirada do repositório; Fase W: conexão opcional com RainbowKit a pedido do dono; sem trava de saldo). Antes, 15/12/2026 (Roadmap finalizado para a retrospectiva: a visita abre uma carteira com compras, "Esses dados são de agora?" acende também o HISTÓRICO e os textos da retrospectiva saem em português já na 1ª montagem; no terminal da Mandy, "Onde vejo a nota?" ganhou resposta gravada e o botão depois da fala de sigilo abre uma carteira com compras; vídeo do Roadmap regravado). Antes, 14/12/2026 (o main ganhou a retrospectiva: mapa com 100 wallets históricas da Robinhood e da Base, chave `wallets_retrospectiva`, e trouxe o ROADMAP do branch de revisão; juntados: o sigilo completo da Fase V no lugar do `score_secret`, o destaque da coluna da nota do Roadmap na tabela nova e a frase das redes gravada). Antes, 13/12/2026 (ROADMAP no ar com a Mandy: visita guiada em tela cheia, 8 capítulos, perguntas prontas com voz e destaque nas telas de verdade (Fase U; substituiu o guia falado do branch `codex/mandy-roadmap`); o método da nota é segredo da NEXORA: fala fixa a qualquer pergunta sobre ele em todas as telas da Mandy e na API (Fase V, sempre ligada; substituiu a chave `pontuacao_secreta`); antes, no mesmo dia: o TOP 5 FOMO saiu a pedido do dono: no lugar, traders do FOMO sorteados no meio das bolhas e "Bolhas do FOMO" no terminal da Mandy, ainda com a chave `identidade_wallets` desligada; o V3 RESEARCH / WATCHLIST saiu do menu e do site; corrigidos os nomes postos ao lado das bolhas, que ficavam em cima da própria bolha; antes, revisão da identidade + FOMO juntada no main; NEXORA CABALS: o aviso da Mandy aparece só uma vez a cada abertura do site, não mais a cada entrada na página; cartão MANDY NO FOMO refeito: a Mandy fala na bolinha, com voz, uma fala diferente a cada abertura (5 falas), botão grande com a logo do FOMO, sem os 3 tokens e sem "em breve" (Fase D8b); identidade global das carteiras + FOMO, Fase T, no main com a chave `identidade_wallets` desligada (só prévia de demonstração); NEXORA CABALS: a Mandy avisa que a página é um teste e está sendo melhorada, com PULAR e TUTORIAL COMPLETO de 11 passos com voz; corrigido o dourado da NEXORA CABALS, que a NEXORA FM apagava. Antes, no mesmo dia: NEXORA FM com 3 falas diferentes em cada botão O QUE É? / VOCÊ GOSTA? / DANÇA! de cada estação, sorteadas sem repetir; várias animações por estação encadeadas pelo sequenciador, com a biblioteca de animações do dono). Antes, 12/12/2026 (dança da página DESLIGADA e dança da Mandy dentro da NEXORA FM de volta em todos os modos; ao ser ligada, a Mandy diz "clique em mim para ser direcionado ao terminal"; NEXORA FM com PERGUNTAR; na página a Mandy dança a cada troca, dentro do quadro, e comenta só de vez em quando; voz em português tratada (ritmo, pausas, volume); publicados no main o fundo PALCO, a animação Portal do idioma, a faixa com o X e a Pons + ROADMAP, que tinham ficado no branch `mandy-video`, e as logos do Altcoinist e do BasedBot; duas contas da Cloudflare publicando)
 >
 > **DECISÃO DO DONO (01/12/2026): BNB Chain está FORA do projeto.** Não usar BNB/BSC em nada: sem wallets, tokens, cabalas, RPCs ou análises da BNB.
+> **Ink (decisão do dono em 28/12/2026): entra no site, com prioridade para os tokens.** A carteira é a mesma em todas as redes EVM: "não é porque é Base nem tem só Base".
 > **Foco (decisão do dono em 08/12/2026): a NEXORA é multirrede: Robinhood Chain em primeiro, depois Base e Elysium.** A Elysium não é a única rede: o filme de 58 s e o snapshot atual são só o caso da Elysium. Ethereum depois; Solana fica para depois.
 
 ## 0. REGRA OBRIGATÓRIA — NEXORA INTELLIGENCE V3 (13/12/2026)
@@ -52,7 +53,7 @@
   restaurar os arquivos do checkpoint num commit novo no `main` (nunca force-push).
 - **Chaves** em `scripts/features.py` (`True`/`False`): `bolhas_novas` (D7), `mapa_terminal` (D6), `trade` e
   `fomo` (D8), `radio_fm`, `sintonizador`, `perguntas_radio` e `danca_pagina` (D9), `clique_terminal` (D4), `fomo_mandy` (D8b), `fundo_palco` (O), `idioma_portal` (P),
-  `faixa_token` (S), `roadmap_mandy` (U, visita guiada do ROADMAP), `wallets_retrospectiva` (mapa com as 100 wallets históricas da Robinhood e da Base; ligada), `carteiras_v3` (Fase Y: carteiras pontuadas da Robinhood, radar de tokens e atividade ao vivo; precisa da `wallets_retrospectiva`), `mapa_dev` (AE: mapa de bolhas da carteira do dev de cada token da lista do radar; precisa da `carteiras_v3`), `mandy_files` (página MANDY FILES, menu 03; precisa da `mapa_dev`), `caso_008` (o caso com filme em destaque nela), `abertura_files` (os três filmes de abertura dela), `top10_vivo` (AH: a lista do radar segue o top 10 ao vivo do servidor, `radar/top10.json`; precisa da `carteiras_v3`), `fase2` (24/12: FASE 2 dos tokens aceitos na fila do scan; precisa da `scan_real`), `rotacao_carteiras` (24/12: rotação das carteiras do mapa; precisa da `carteiras_v3`), `tokens_rejeitados` (AJ: página TOKENS REJEITADOS e tokens vermelhos nas galáxias; precisa da `carteiras_v3`), `fisica_bolhas` (AA: física, espaçamento e zoom com a roda nas bolhas da página), `bolhas_vidro` (R, desligada; só funciona com a `bolhas_novas` desligada) e `identidade_wallets` (T, desligada). Desligar = trocar para `False`, rodar o build e publicar. Desligada, a parte
+  `faixa_token` (S), `roadmap_mandy` (U, visita guiada do ROADMAP), `wallets_retrospectiva` (mapa com as 100 wallets históricas da Robinhood e da Base; ligada), `carteiras_v3` (Fase Y: carteiras pontuadas da Robinhood, radar de tokens e atividade ao vivo; precisa da `wallets_retrospectiva`), `mapa_dev` (AE: mapa de bolhas da carteira do dev de cada token da lista do radar; precisa da `carteiras_v3`), `mandy_files` (página MANDY FILES, menu 03; precisa da `mapa_dev`), `caso_008` (o caso com filme em destaque nela), `abertura_files` (os três filmes de abertura dela), `regua_carteiras` (25/12: a régua mais alta do mapa de carteiras), `carteiras_por_dentro` (25/12: estilo de cada carteira e quem ainda está dentro; precisa da `carteiras_v3`), `top10_vivo` (AH: a lista do radar segue o top 10 ao vivo do servidor, `radar/top10.json`; precisa da `carteiras_v3`), `fase2` (24/12: FASE 2 dos tokens aceitos na fila do scan; precisa da `scan_real`), `rotacao_carteiras` (24/12: rotação das carteiras do mapa; precisa da `carteiras_v3`), `tokens_rejeitados` (AJ: página TOKENS REJEITADOS e tokens vermelhos nas galáxias; precisa da `carteiras_v3`), `fisica_bolhas` (AA: física, espaçamento e zoom com a roda nas bolhas da página; precisa da `bolhas_novas`), `mapa_canvas` (26/12: o mapa de bolhas da página pintado num canvas, só quando visto, com as regras de design das bolhas; precisa da `bolhas_novas`), `rede_ink` (28/12: a rede Ink em todas as telas; precisa da `carteiras_v3`), `carta_token` (28/12: a carta de cada token, frente e verso, no COMPARTILHAR; precisa da `link_cartao`), `musica_firme` (27/12: a música não falha quando a página trava e o som volta sozinho; precisa da `audio_volta`), `diagnostico` (26/12: painel que mede o aparelho de quem abre; só aparece com `?diag` no endereço), `carteiras_vivas` (27/12: só as carteiras ativas no mapa, as outras em observação com o rastro do dinheiro; precisa da `carteiras_por_dentro`), `ficha_carteira` (27/12: caixa, lucro e lucro por token; precisa da `carteiras_vivas`), `neuronios` (27/12: a TV e a tela dos neurônios; precisa da `tvs_vivas` e da `carteiras_vivas`), `leitura_rapida` (27/12: as carteiras lidas da blockchain em segundos; precisa da `neuronios`), `vermelho_suave` (27/12: vermelho forte = alerta, suave = sem volume; precisa da `tokens_rejeitados`), `fila_viva` (27/12: a tela do scan com as movimentações; precisa da `tvs_vivas`), `mapa_ligacoes` (27/12: o 2º anel do token ou da carteira aberta no mapa; precisa da `mapa_podio`), `grafico_periodos` (27/12: 1 DIA, 1 SEMANA, 1 MÊS e TUDO no gráfico de preço; precisa da `grafico_preco`), `tese_token` (26/12: TESE, DEV, CALLS e RED FLAG no token aberto; precisa da `grafico_preco`), `tvs_vivas` (27/12: as TVs desenham o sistema trabalhando ao vivo; precisa da `fila_tvs`), as nove das DEZ IDEIAS DE VISUAL (26/12: `logos_tokens`, `mapa_podio`, `radar_novo`, `visual_novo`, `celular_app`, `grafico_preco`, `atividade_resumida`, `entrada_secoes` e `link_cartao`), `fm_visuais` (26/12: visualizações de música atrás da Mandy na NEXORA FM, tocar/pausar, volume e o acabamento novo da tela e do menu de estações; precisa da `radio_fm`), `bolhas_vidro` (R, desligada; só funciona com a `bolhas_novas` desligada) e `identidade_wallets` (T, desligada). Desligar = trocar para `False`, rodar o build e publicar. Desligada, a parte
   some e o site volta ao que era antes dela (menu com LOCKED, botões das respostas levando para a página…); as outras seguem
   funcionando. `sintonizador`, `perguntas_radio` e `danca_pagina` precisam da `radio_fm`; sem o `trade`, o FOMO e a Mandy não mostram TRADE. Teste sem mexer no
   arquivo: `NEXORA_OFF=trade,fomo python3 scripts/build_site.py …`.
@@ -230,6 +231,7 @@ Mandy, onde eu vou criar um perfil para ela e soltar sinais de tokens lá".
     (`nxOvl()`), então o Esc fecha só o que está por cima.
   - Na barra do gráfico o botão cobria o rótulo da bolha de baixo, por isso foi para o painel. **Problema antigo (desde a
     Fase D3):** a barra de controles do gráfico fica por cima do anel e cobre rótulos em algumas vistas (mais no celular).
+    (26/12/2026: resolvido nas telas estreitas com a chave `mapa_canvas`: os botões ganharam uma faixa própria embaixo do desenho.)
 - **Página "Mandy no FOMO"**: o último "LOCKED" do menu virou **04 MANDY FOMO** (selo NEW). Abre um cartão: retrato da Mandy,
   "MANDY ON FOMO", @ do perfil, botão "OPEN MANDY'S FOMO ↗" (+ QR code no computador, se o pacote `segno` estiver instalado na hora do build),
   "WHAT IS FOMO? ↗" (fomo.family) e "TODAY ON NEXORA": os 3 primeiros tokens do snapshot com MAP › e TRADE ▾ (marcado
@@ -560,6 +562,52 @@ podcast, explica o gênero, diz se gosta e dança.
   com `NXFM.on`, `nxOvl()` devolve verdadeiro com a FM aberta. Tudo com prefixo `nxfm`/`NXFM`. Para testes, `NXFM.dbg()`
   mostra o estado (loop, codec, fala, volume).
 
+### NEXORA FM aprimorada: efeitos de música atrás da Mandy e dança na batida (26/12/2026; no `main` desde 26/12, a pedido do dono: "Pode publicar")
+Pedidos do dono: "Vamos começar pela radio… Quero que melhore as animações da Mandy, colocando mais variações encaixadas nas músicas, mas as
+danças tem que ser condizentes com a música, com bons loopings e bons encaixes aonde troca o ciclo da animação… aprimore toda a parte da
+rádio, todo o design". A 1ª tentativa (uma tela com cara de player de 2002) ele recusou: "Não, a rádio tem que permanecer moderna, com design
+moderno. Só com os efeitos de som, que é do Windows antigo, que é esses efeitos atrás da [Mandy]. O resto permanece normal. Só tem que ser aprimorado."
+- **REGRA DO DONO:** a NEXORA FM é moderna. Do player antigo ficam só as visualizações de música, atrás da Mandy. Nada de moldura, abas ou
+  visor com cara de programa antigo.
+- **Visualizações** (`scripts/radio_fm_vis.js`, prefixo `nxfv`/`NXFV`): um canvas atrás da Mandy (metade da resolução, ~30 qps; 20 sem placa de
+  vídeo ou no LITE), com 7 desenhos próprios que seguem o som de verdade: SKYLINE (barras), ONDA VIVA, AURORA, EXPLOSÃO (raios), TÚNEL, MARÉ e
+  DOBRA (estrelas), mais DESLIGADO. AUTO usa a de cada estação (`NXFVA`). Seletor pequeno "‹ VISUAIS · NOME ›" no canto do palco e tecla V; a
+  escolha fica em `nx_fmz`. Com os efeitos ligados, o halo e o cenário da estação ficam mais apagados. "Reduzir movimento": sem o canvas.
+- **Tocar / pausar** no disco do TOCANDO AGORA (ou espaço) e **volume** (barra e sem som, tecla M; `nx_fmvol`). Com a música parada a Mandy
+  descansa. Saíram as linhas de varredura da tela; painéis com a borda na cor da estação, entrada em cascata e foco visível.
+- **Dial:** cada nome numa linha só, em dois andares alternados (antes os nomes quebravam em 2 ou 3 linhas); nas telas estreitas as pontas somem aos poucos.
+- **Menu de estações e widget do topo:** cada estação com a bolinha da cor dela (`nxfvMenu`), a que toca destacada na cor dela, cantos
+  arredondados; no widget, um equalizador pequeno que só se mexe com a música tocando.
+- **Chave `fm_visuais`** (precisa da `radio_fm`). Desligada, voltam a tela e o menu de antes. A dança nova não depende dela.
+- **Dança (vale com ou sem a chave):**
+  - **26 animações** (eram 16). Novas: `hip` (g04), `wave` (g05), `sing` e `sing2` (g12), `dj` (g13), `bang`, `horns`, `grin` e `mrest` (g02; o
+    `bang` de 8 batidas entrou no lugar do `metal` de 4), `peek` e `mhold` (g03). Os clipes g01 a g05 e g13 entraram na biblioteca (`clipe.mp4`
+    e `info.json`; as prévias não foram guardadas).
+  - **Batida medida** (`fm_dances.py`: `signals`, `beat_fit`, `beat_grid`): em cada loop, onde a batida aparece (cabeça, corpo, rosto, mãos) e
+    quantas são. No catálogo `conexoes.json`: `batidas`, `sinal`, `ciclo`, `grade`. Várias contagens estavam erradas: a `house` tem 10 batidas no
+    loop (não 8); `pump`, `party`, `groove`, `claps` e `dj` vão em meio tempo (um extremo do movimento a cada dois tempos). Loop novo com batida
+    clara é reamostrado na grade (mapa de tempo suave, sem degrau); os que já estavam no site ficam como estão, para não codificar duas vezes.
+  - **No site** a batida da dança fica em cima da batida da música (`nxfmSync`: corrige a velocidade aos poucos, até 10%). Erro medido: ~0,03 de
+    batida. No pacote, `bt` e `ph` de cada loop.
+  - **Troca de animação:** na virada da frase de 8 tempos ou do compasso. Pelo próprio vídeo quando há caminho curto que termina perto da virada
+    (`nxfmSwitch`; a ponte toca até ~20% mais rápida ou lenta para chegar na batida); senão **corte casado**: `cuts` do manifesto (`X` no
+    pacote) diz, para cada batida de A, a batida de B com a pose mais parecida (`nxfmAim`). O "soco" da câmera acompanha a diferença das poses.
+  - **Coreografia por parte da música** (`FORMS` no `radio_fm.py`, `F` no pacote): METAL (chifres para cima na intro, nos arpejos e na quebra;
+    bate cabeça no riff, no refrão e no solo), AKU AKU (6 compassos de máscara no rosto, 2 mostrando o rosto, pelo trecho natural do vídeo),
+    ORQUESTRAL (calma → groove → mãos → punho) e NY (4 compassos mais vazios, 4 mais cheios).
+  - **Listas por estação** (`POOLS`), agora escritas à mão: `b` = as de sempre, `d` = botão DANÇA!, `r` = música parada, mais uma por parte da
+    música. De cada lista entram as que tocam perto da velocidade natural (0,74× a 1,34×).
+  - Sintonizando ou no chiado o sequenciador não mexe (`nxfmLive`).
+- **Refazer as animações:** `NXFM_CACHE=PASTA python3 scripts/fm_dances.py --folhas PASTA2` (~12 min; `--plano` só mostra) e o build. Conferir as
+  folhas: `loop_*.jpg` (emenda), `batida_*.jpg` (ela tem de estar no mesmo ponto do movimento em toda batida) e `A-B.jpg` (as vias).
+- **Medido** (Chromium sem placa de vídeo, FM aberta no DEEP HOUSE, todos os processos): ~2,6 s de CPU por segundo com a chave desligada e ~2,7
+  com ela ligada. O peso ali é o WebGL por software; os efeitos quase não somam. Pacote `assets/fm.<hash>.json`: 95 KB.
+- **Testado:** computador 1440×900 e 1280×720, iPhone 13 e SE, inglês e português, as 19 estações, "reduzir movimento" e builds sem
+  `fm_visuais`, `sintonizador`, `perguntas_radio`, `radio_fm` e `banda`: sem erros de página; `node --test` (178).
+- **Ainda não visto num aparelho de verdade** (placa de vídeo, iPhone). A trava da batida depende do atraso do som do aparelho: com fone
+  Bluetooth o som chega atrasado e a dança parece adiantada.
+- [ ] Continua valendo o pedido ao dono: animações que comecem e terminem na pose neutra ligam umas nas outras sem corte.
+
 ### Fases O, P, Q, R e S: o que ficou esquecido no branch `mandy-video` (feitas de 04 a 07/12/2026; no main em 12/12/2026)
 **O que aconteceu:** uma sessão trabalhou de 04 a 07/12 no branch `mandy-video` (link de teste), com a regra "main só com
 autorização". Outra sessão, de 08 a 12/12, partiu do main de 03/12 e não viu esses commits. Na publicação de 12/12 ("destrava
@@ -631,6 +679,7 @@ FOMO como integração social em destaque, convergência de influencers, filtros
 prioridade analítica; o FOMO é a prioridade da integração social.**
 - **Chave `identidade_wallets` = False.** Liga só com aprovação do dono **e** autorização por escrito da FOMO Labs para usar
   nome e logo num site promocional/afiliado (termos do FOMO, 8.3(e)(iii) e 13). Prévia: `NEXORA_ON=identidade_wallets`.
+  **26/12/2026: a prévia não monta mais** (o `wallet_identity.py` procura um trecho do mapa do terminal que mudou depois de 13/12: `html = \`<b>${nxTMesc(w.a)}</b>`); consertar antes de voltar a esta fase. Com ela ligada o mapa da página volta a ser o SVG (a chave `mapa_canvas` não entra: fotos e anéis de identidade não foram portados para o canvas).
 - **Hoje não há nenhuma identidade real** (`data/wallet_identities.json` vazio): no modo real nada aparece (zero é válido).
   `NEXORA_IDENTITY_DEMO=1` gera a prévia com identidades **fictícias** presas a carteiras do snapshot, marcadas
   "DEMO · FICTIONAL IDENTITIES" em todas as telas; o build recusa o modo demo sem a chave ligada. **Nunca publicar o demo.**
@@ -822,15 +871,27 @@ O dono escolheu o RainbowKit após remover o AppKit antigo. O Project ID públic
   (21/12/2026: o dono pediu a trava de saldo do PREMIUM, Fase AI: 250 mil $NEXORA; assinatura, pagamento e transação continuam fora.)
 - Testes locais Chromium: modal em desktop e viewport iPhone 13; carteira injetada simulada conectou/desconectou, mostrou endereço e não solicitou assinatura ou transferência. A validação do redirecionamento e autorização no iPhone real é necessária. Não confundir emulação de navegador com conexão real.
 
-### Tela inicial BETA 1.0 (16/12/2026)
-Pedido do dono: "na primeira página a logo NEXORA, tira tudo que está escrito embaixo, coloca bem grande BETA 1.0; assim que a
-pessoa clicar, o menu se inicia normalmente". A logo já aparece na abertura; saíram "CLICK TO INITIALIZE", "NEXORA //
-CINEMATIC BUILD 0.5" e "AI WALLET INTELLIGENCE"; no lugar, BETA 1.0 grande, pulsando. Ao clicar, roda a intro completa de antes
-(~5,6 s: as letras se formam de novo, partículas, linha de luz, sons) e o site entra (cortar em 1,8 s deixou a intro "incompleta"). Código: `scripts/intro_beta.py`; chave `intro_beta`.
-Embaixo do BETA 1.0, **"CLICK TO START"** (PT: CLIQUE PARA INICIAR) piscando devagar; se a pessoa não clicar, o site
-**abre sozinho** em 7 s. O mouse e o anel do 1º teste saíram (o dono: "ficou horrível").
-**O site abre sempre em inglês** (16/12/2026, o dono: "o padrão é em inglês"); português só quando a pessoa escolhe no globo
-(fica guardado em `nx_lang`). Antes, a 1ª visita seguia o idioma do navegador. Abrindo sozinho, o navegador pode segurar o som até o primeiro toque na página (regra dos navegadores).
+### A entrada do site: minimalista (26/12/2026; no `main` a pedido do dono: "Pode")
+O dono, dos filmes com a Mandy: "Isso está ficando muito bizarro, cancele do site essa intro e crie uma muito minimalista, depois a gente aprimora o modelo da Mandy". Os filmes saíram do site na mesma hora.
+- Fundo preto, o nome NEXORA em letras finas e um START pequeno. No toque, uma linha de luz se desenha embaixo do nome; o nome sobe inteiro para o lugar dele no topo, a linha vira o risco dourado de lá, e só então a página aparece. 1,9 s, um som só.
+- Sem partículas, brilho, reflexo, vídeo nem Mandy. **Regra: a entrada do site continua minimalista** até ele pedir outra coisa.
+- Código: `scripts/intro_min.py` e `intro_min.js` (prefixo `nxIm`). Chave `abertura_minima` (precisa da `intro_beta`; não vale com a `abertura_site`). Desligada, voltam as letras que se formam com partículas.
+- **A Mandy de perto, para continuar depois** (`out/nexora-opening/closeup/`): o dono achou estranha a boneca 3D iluminada. O caminho que ficou mais natural é o `alive.py`: a foto detalhada dela animada quadro a quadro (cabeça, piscada, olhar, sorriso),
+  com desfoque de lente em volta dos olhos; o 3D só calcula a luz. Ele ainda não viu essa versão.
+
+### A abertura do site: quatro filmes do holofote (26/12/2026; DESLIGADA no mesmo dia, a pedido do dono)
+**Fora do site (chave `abertura_site` = `False`).** O dono: "Isso está ficando muito bizarro, cancele do site essa intro e crie uma muito minimalista, depois a gente aprimora o modelo da Mandy". Sem ela vale a entrada de antes
+(o nome, START e as letras se formando). **Regra: abertura do site sem a Mandy e muito minimalista**, até ele pedir de novo. O que segue é como os filmes eram.
+Pedido do dono, depois de ver as demonstrações: "Quero a intro dois, tire o Beta e deixe só o nome Nexora e o start pequeno. Porém quero que faça mais 3 versões com essa ideia para gerar aleatoriedades e quero que aprimore o vídeo, ele parece ter ficado muito amador. Faça os 3 aprimorados e suba no site".
+- **Tela inicial:** só o nome NEXORA e um START pequeno, igual nas duas línguas (`scripts/intro_beta.py`). Nada de BETA nela (o rodapé da página continua com BETA 1.1). Quem não toca em 7 s entra sozinho, com o filme sem som (o navegador só dá som depois de um toque).
+- **Os quatro** (6,2 a 6,6 s, deitados e em pé para celular, som dentro do vídeo): `lamp` A LÂMPADA, `search` O HOLOFOTE PROCURA, `eyes` OS OLHOS (o nome acende no reflexo dos olhos dela) e `puddle` A POÇA (o nome acende de cabeça para baixo na água). Todos terminam com o nome aceso; cada letra voa dali para o nome no alto da página.
+- **Qual toca:** sorteado, nunca o último visto, e os quatro passam antes de um voltar (`nx_opb` no navegador). Só o sorteado é baixado. O botão INTRO da página toca outro. Testar um deles: `?open=lamp`, `search`, `eyes` ou `puddle`.
+- **OS OLHOS, 2ª versão:** começada e parada a pedido dele; nunca foi ao ar (`out/nexora-opening/closeup/`).
+- **Sair:** PULAR, toque na tela ou Esc. Sem filme em 3 s, erro, "reduzir movimento", economia de dados ou link direto (`#fm`, `/mandyfiles`…): a entrada de antes, com as letras se formando.
+- **REGRA DO DONO SOBRE QUALIDADE:** filme desenhado no código "parece muito amador". Os novos usam a Mandy da foto do site, iluminada de verdade, num cenário 3D: para outro filme com ela, partir de `out/nexora-opening/` (o `README.md` de lá explica o caminho inteiro).
+- **Código:** `scripts/opening.py` e `opening.js` (prefixo `nxOp`; `nxOpDbg()`), `data/site_open.json`, `assets/open/`. Chave `abertura_site` (precisa da `intro_beta`); desligada, volta a entrada de antes.
+- **O site abre sempre em inglês** (16/12/2026, o dono: "o padrão é em inglês"); português só quando a pessoa escolhe no globo (fica em `nx_lang`).
+- **As demonstrações de 25/12** (`out/nexora-intro/`): A PENEIRA, O HOLOFOTE (a escolhida), SIGA O DINHEIRO e DENTRO DO O; a 2 e a 3 tiveram uma 2ª versão. Nenhuma está no site.
 
 ### Fase X: motor do radar no backend (17/12/2026; ligado na produção a pedido do dono: "Turn on in production")
 Pedido do dono (zip "NEXORA-Claude-100-Wallets-31-Tokens-v2"): coleta automática de cotações e revisão horária protegida,
@@ -1057,8 +1118,8 @@ afastadas; a bolinha do mouse, o scroll, o mapa abrir e fechar".
 - Testado (19/12): computador 1440×900 e iPhone 13, inglês e português (espaçamento, física, roda, arrastar, pinça, comandos da
   Mandy: melhores tokens, quem está comprando, $VELOUR, comprar $GIPSY fora do filtro, carteira 1, sigilo do método); builds com
   `fisica_bolhas`, `carteiras_v3`, `mapa_terminal` e `trade` desligadas; `node --test` (41 + 25): sem erros de página.
-- [ ] Simular a venda (honeypot de verdade, 3 checagens no pool exato) quando houver um nó que aceite `eth_call` com estado
-  alterado ou uma API de simulação para a Robinhood.
+- [ ] Simular a venda (honeypot de verdade, 3 checagens no pool exato). Desde 25/12/2026 há nós que aceitam `eth_call` com estado
+  alterado (ver a semana de 28/12).
 - [ ] Rodar o radar e o filtro sozinhos (hoje é manual: `python3 scripts/radar/token_radar.py`, ~15 min).
 
 ### Fase AB: otimização do site (19/12/2026; pedido do dono: "depois de publicar você vai otimizar tudo e publicar novamente")
@@ -1422,7 +1483,7 @@ um. Eu preciso fazer o teste também. Então, primeiro você faz, eu faço o tes
   da Mandy da página (que abre o terminal e manda o endereço). Se o token ou a carteira já está no mapa, abre a ficha, como
   antes. Senão, o endereço vai para `/api/scan`: a Mandy responde "O token está sendo analisado." / "A carteira está sendo
   analisada." com a posição na fila e o tempo ("Entrou na fila na posição 2. Começa em ~10 min; o resultado sai em ~16 min.")
-  e os botões **VER NA FILA ›**, DEX Screener (token) ou DeBank (carteira) e Blockscout. Endereço de outra rede (Base, Elysium),
+  e os botões **VER NA FILA ›**, DEX Screener (token) ou DeBank (carteira) e Blockscout. Endereço de outra rede (Elysium; a Base entra na fila desde 28/12/2026),
   carteira sem nenhuma atividade ou fila desligada: volta a busca antiga.
 - **Tela FILA DO SCAN** (`#fila`; também pelo botão): campo para colar outro endereço, ANALISANDO AGORA (etapa em português,
   barra e tempo que falta), NA FILA (posição e quando começa), SUAS ANÁLISES (guardadas no navegador, `nx_scan`) e ÚLTIMOS
@@ -1448,7 +1509,7 @@ um. Eu preciso fazer o teste também. Então, primeiro você faz, eu faço o tes
 - **A fila (`api/_scan_queue.cjs` + `api/scan.js`):** Upstash Redis. Um por vez, por ordem de chegada; o trabalho roda em
   pedaços de até 50 s (`maxDuration` 60 no `vercel.json`), cada um passa o próximo para uma chamada nova (`waitUntil` + chamada
   à própria `/api/scan?kick=`), e a página pede pedaços enquanto alguém está olhando. Trava para nunca rodarem dois ao mesmo
-  tempo. Mesmo endereço mandado de novo em 30 min = o mesmo resultado; 6 análises por visitante por hora; no máximo 40
+  tempo. Endereço mandado de novo = análise nova, sempre (28/12/2026); 20 análises por visitante por hora; no máximo 40
   esperando; análise que passa de 16 min fecha com SCAN_TIMEOUT (nunca passa). Prévia e produção têm filas separadas
   (`nx:scan:preview:` / `nx:scan:prod:`). Vigia: `.github/workflows/scan-tick.yml` (de 5 em 5 min, só no `main`).
   - `GET /api/scan` = a fila; `GET /api/scan?id=` = uma análise (com o resultado completo); `POST /api/scan {address}` = manda.
@@ -1973,6 +2034,24 @@ sempre que eu entro no site tem que conectar a wallet".
     em "Confirme a conexão na extensão".
   - **Ao atualizar o RainbowKit, testar MetaMask sem a extensão** (`qr.js` no rascunho: 4 carteiras com QR, terminal → QR).
 
+### A MÚSICA NÃO PARA (27/12/2026; no `main` desde 27/12, a pedido do dono)
+O dono: "o app no telefone e no pc talvez tá com bug na música e som, às vezes a música trava, a música tem que tocar o tempo todo e todos os sons também".
+- **Causa principal:** as notas eram pedidas ao navegador só 0,3 s antes de tocar. Página travada por mais que isso = buraco no som. Agora ficam até 1,6 s prontas (4 s com a aba escondida). Medido no som que sai: página parada 0,8 s = 0,59 s de silêncio antes, nenhum agora;
+  1,4 s = 1,08 s antes, nenhum agora; 2,5 s = 2,4 s antes, menos de 1 s agora, e a música continua da mesma nota.
+- **Também corrigido:** o som tirado do site com a página aberta (ligação, Siri, outro app) não voltava; uma nota com erro parava a música para sempre; quem entrava sem tocar em nada dependia de apertar um botão com som; as guitarras da METAL continuavam pesando depois de trocar de
+  estação; a saída de som agora é pedida com folga (`latencyHint: "playback"`).
+- **Com a aba escondida:** no computador a música continua (duas abas do site: só toca a da frente); no telefone ela para quando a pessoa sai do navegador e volta no mesmo compasso. No iPhone a chave de silencioso não cala mais o site.
+- **Vigia:** a cada 1,5 s o som é conferido e religado se parou (`nxSfWatch`). No `?diag`, a linha SOM mostra a folga, os atrasos e as falhas da saída de som do aparelho.
+- **REGRA para quem mexer na música:** nota já pedida não volta atrás. Trocar o que toca = `nxSfSwap()`, ou mudar `NXR.i`/`NXR.alt`/`xe.step`/`xe.t` (o `nxSfRun` percebe e corta o que estava pronto). O que se ouve agora é `nxfmStepNow()`, nunca `xe.step`. Nota sempre em `xe.bus`, `xe.rv` ou `xe.dl`, lidos na hora (eles mudam a cada corte).
+- Código: `scripts/music_flow.js` e `.py` (prefixo `nxSf`; `nxSfDbg()`), mais `audio_wake.js` e `band.js`. Testes: `risk-intelligence/music-flow.test.cjs`. Conferido no Chromium e no motor do Safari (WebKitGTK); não visto num aparelho de verdade.
+
+### O SOM DO TELEFONE: a música é gravada antes de tocar (28/12/2026; no `main` desde 28/12, a pedido do dono)
+O dono: "o som tá bugado no telefone". **Causa provável, achada medindo o motor do Safari:** o iPhone pede o som em pedaços de 3 ms, qualquer que seja o `latencyHint`, e a música inteira (dezenas de osciladores, eco e reverberação) era feita dentro de cada um. Pedaço que atrasa = estalo. No Chrome do computador o defeito não aparece.
+- **Agora, só no telefone:** o mesmo motor desenha os próximos compassos à parte (`OfflineAudioContext`; 16 semicolcheias no começo ou numa troca, depois 32), poucas notas por vez, e o que toca é a gravação (`nxSfBars`, `nxSfDraw`, `nxSfWrite` no `music_flow.js`). Mesmas notas, mesmo volume (as 19 estações comparadas), troca de estação no mesmo tempo.
+- Também dá folga: há de 4 a 12 s de música prontos, então uma travada da página não faz buraco. Se o navegador não souber desenhar, ou demorar mais de 9 s, volta a tocar nota por nota (`M.plain`). A banda dos filmes (MANDY FILES, JAZZ LOUNGE) já era gravação e não passa por aqui.
+- **Regra para estação nova:** a função dela só pode usar `we.ctx`, `xe.bus`, `xe.rv`, `xe.dl` e os `nxTone`/`nxNoise`/`nxChord`/`NXD`, lidos na hora: durante o desenho eles apontam para a gravação.
+- **Não visto num iPhone de verdade.** Se ele disser que continua: `?diag=1`, linha SOM ("compassos gravados").
+
 ### Fase AK: computador leve (21/12/2026; pedido do dono: "o site está extremamente pesado no computador, comece a otimizar o site")
 Medido no Chromium sem placa de vídeo (1440×900; scripts no rascunho, não no repositório). A CPU foi medida somando todos os
 processos do navegador, não só o JavaScript da página. O JavaScript gastava pouco (~0,4 s a cada 5 s). O navegador inteiro
@@ -2093,7 +2172,7 @@ Pedido do dono: "corrigir tudo que for preciso… otimizar ao máximo o site… 
   Agora (`_scan_queue.cjs`) o limite é conferido antes, um pedaço que passa 3 s do prazo é largado com o último estado salvo, a previsão nunca
   passa do limite e análise estourada não entra na média de tempo; a leitura de blocos espera no máximo 12 s por pedido e alterna o RPC.
 
-### Fase AM: as 5 TVs, uma análise em cada, e a investigação ao vivo (22/12/2026)
+### Fase AM: as 5 TVs, uma análise em cada, e a investigação ao vivo (22/12/2026; o visual mudou em 27/12: ver AS TVS AO VIVO)
 Pedido do dono: "existem 5 tvs, 1 sendo pesquisado em cada tv, mostrando várias fases do processo, e ao clicar na tv mostra o
 token sendo investigado em tempo real" (a ideia estava na lista de espera desde 21/12, com o go-ahead dele para implantar).
 - **Fila com até 5 análises ao mesmo tempo** (`api/_scan_queue.cjs`): uma vaga por TV (`slot` 0 a 4). A vaga 0 usa as chaves de
@@ -2172,6 +2251,532 @@ Tudo em `scripts/perf_pc.py`/`.js`. O JavaScript gasta ~1–4% de um núcleo; o 
   desenhados atrás dele.
 - **LITE:** TVs retas (cada uma inclinada era uma camada 3D), fundo parado, laços a 30 por segundo com o mouse mexendo.
 - Ainda pesa no ALTO: o fundo que segue o mouse (~25% com a página parada). Continua, por ser visual do dono.
+
+### Mapa de bolhas pintado num canvas, só quando visto, e as REGRAS DE DESIGN DAS BOLHAS (26/12/2026, duas rodadas; no `main` desde 27/12, a pedido do dono)
+Pedido do dono: "Otimização do mapa de bolhas, eles tem que ter um esquema de só ser renderizado quando são vistos pois estão travando muito, ou então
+renderizar uma vez ao abrir o site e ficarem pré renderizados, aprimore isso e deixe tudo mais fluido e bonito, com regras de design".
+- **Por que travava:** o mapa da página era um SVG de ~3.100 elementos; cada movimento (balanço, mouse, arrasto, cada passo do zoom) fazia o
+  navegador refazer estilo, layout e pintura do desenho inteiro.
+- **Agora quem pinta é um canvas** (`scripts/map_canvas.js` + `.css` + `.py`, prefixo `nxCv`/`NXCV`; `<canvas id="nxcv">` dentro do `.fig`):
+  - Cada esfera é desenhada **uma vez** por cor e tamanho e cada nome **uma vez** por texto (os nomes da visão geral, logo depois de o site abrir,
+    no tempo livre). Um quadro só copia essas figuras prontas para o lugar: ~1,7 ms no computador, ~0,9 ms no celular.
+  - Só o que está no quadro é desenhado. Mapa fora da tela, aba escondida ou outra tela por cima (terminal, ROADMAP, NEXORA FM, MANDY FILES, fila
+    do scan, mapa do dev, premium): nenhum quadro.
+  - O SVG continua na página, sem ser pintado (bolhas com `visibility:hidden` e `pointer-events:all`), só para receber mouse, toque e teclado:
+    clique, hover, arrasto, zoom, atalhos e os destaques do ROADMAP são os de antes, e o estado é o mesmo (`je`, `Xe`, `Qe`, `NXvb`, `ut`). O
+    balanço das bolhas existe só no canvas; perto do mouse elas param, então o que o mouse toca é o que está desenhado.
+  - Ritmo: visão geral parada ~15 por segundo (7,5 no LEVE; segue o descanso do `perf_pc`), galáxias paradas ~20 a 30; **em movimento
+    (arrasto, pinça, roda, uma vista abrindo, mouse nas bolhas), a cada atualização da tela, em qualquer aparelho** (2ª rodada, abaixo).
+  - Qualquer erro no canvas: o SVG volta a pintar sozinho (`nxCvFail`).
+- **Chave `mapa_canvas`** (precisa da `bolhas_novas`; não entra com a `identidade_wallets` ligada). Desligada, a página sai idêntica à de antes
+  (conferido byte a byte com a do `main`).
+- **REGRAS DE DESIGN DAS BOLHAS** (os números ficam num lugar só: `NXCVR` e `NXCVK` no `map_canvas.js`; valem para qualquer mudança nos mapas):
+  1. **Cor = o que a bolha é.** Carteira: a cor da rede (Base azul, Robinhood verde). Token: a foto dele (sem foto, esfera escura com duas letras); aceito = aro verde; vermelho forte
+     = alerta; vermelho suave = sem volume (tracejado quando em observação); rejeitado não tem foto. **Aro dourado = os dez primeiros**, com o número. Uma cor nunca significa outra coisa.
+  2. **Tamanho = quanto** (nota da carteira, posição no radar); os melhores no meio. O mapa abre inteiro, sem zoom. Raio nunca menor que 2,2 px na tela.
+  3. **Nomes:** nas carteiras, só os dez primeiros têm nome até a pessoa dar zoom; um nome nunca cobre o número de um dos dez. Do mesmo tamanho na tela em qualquer zoom (11 px; 9,5 no quadro estreito; os dez, 27% maiores), sempre com halo escuro, postos onde não cobrem outro
+     nome nem uma bolha, nunca embaixo de um botão do mapa (somem aos poucos ali). Nome sem lugar espera o mouse. Os três primeiros sempre
+     aparecem. Se um nome está embaixo de um botão é decidido no lugar de descanso da bolha (decidido onde o balanço a põe, o nome na beira
+     de um botão acendia e apagava sozinho). Com o balanço (3 unidades para cada lado, cada bolha no seu ritmo), a ponta de um nome ainda
+     encosta por instantes na bolha vizinha, como sempre foi: afastar mais os nomes tira 1 em cada 4 da tela.
+  4. **Luz** de cima, à esquerda, em toda esfera. Destaque = aro branco e 8% a mais de tamanho, na hora. Com o mouse PARADO numa bolha (90 ms) o
+     resto do mapa recua: nas galáxias as outras bolhas vão a 40% e as outras ligações a 20%; nas visões gerais, a 62%. Mouse só de passagem não
+     apaga nada (sem pisca-pisca).
+  5. **Movimento** com aceleração e freio, nada pula: a roda desliza até o zoom novo (170 ms por dente), o mapa solto em movimento segue um
+     instante (280 ms) e para. O balanço nunca passa de 3 unidades. "Reduzir movimento" para os laços, o deslize e a inércia.
+  7. **Selo no alto à direita da carteira** = quanto tempo ela costuma ficar num token (CARTEIRAS POR DENTRO); na visão geral aparece junto com os
+     nomes. Em volta de um token, a carteira que **já saiu** vira só um contorno. Os dois são desenhados pelo canvas (`nxCvMark`, `NXCVW`, `o.left`).
+  6. **Ligações:** dourada e cheia = segura agora (com pontos correndo para o token); azul e tracejada = só negociou. Largura = quanto (1,2 a 4,6).
+- **O que mudou para quem usa** (relatado ao dono em 26/12/2026; cada item se desfaz num número do `NXCVR` ou numa linha):
+  - o resto do mapa recua quando o mouse para numa bolha (a regra já existia no CSS do site e nunca valia);
+  - na visão geral das carteiras nenhum nome é mais posto em cima de uma bolha, de outro nome ou embaixo de um botão. Medido com o balanço
+    parado e os mesmos dados: em 1440×900, antes 4, 2 e 6 dos 26 nomes; depois 0 de 25. Em 1280×720, antes 4 em cima de bolha e 5 embaixo de
+    botão, de 16; depois 0 de 20. No celular e no TOP TOKENS os nomes são os mesmos de antes;
+  - a roda do mouse desliza; soltar o mapa em movimento dá uma inércia curta; durante o arrasto a dica do mouse não pisca mais;
+  - a dica do mouse perdeu o desfoque do fundo (fundo escuro liso) e anda numa camada própria;
+  - **telas estreitas (até 860 px), com uma carteira ou um token aberto:** os botões do mapa (zoom, MOSTRAR MAIS, DeBank, comprar) ganharam uma
+    faixa própria embaixo do desenho (`nxCvStrip`; o quadro cresce ~60 a 80 px nessas vistas). Antes cobriam o anel de baixo e os nomes dele;
+  - um clique numa bolha não deixa mais uma moldura em volta do mapa; com placa de vídeo o canvas acompanha a nitidez da tela (até 3×).
+  - **2ª rodada:** o mapa em movimento segue a tela (antes, 30 por segundo no celular); ao abrir uma vista os nomes que ainda não tinham sido
+    desenhados surgem ao longo de alguns quadros, não todos no primeiro; num aparelho que não acompanha a tela, a nitidez do mapa desce de 3×
+    para 2× e, se preciso, o ritmo cai para a metade (num aparelho normal nada disso acontece). Nada mais mudou na aparência.
+- **Os outros mapas:** o dos rejeitados é HTML parado; o mapa do dev só trabalha aberto; o **mapa do terminal da Mandy**, parado, pedia um quadro
+  a cada atualização da tela para desenhar 30: agora desenha e dorme (~28 por segundo; ~14 no LEVE) e mouse, toque, roda ou tecla acordam na
+  hora (remendo no `map_canvas.py`, só com a chave). Em movimento ele também segue a tela no celular (`self.nxRaf0`): arrasto e pinça de 30
+  para ~60 desenhos por segundo no ALTO (no LEVE ele desenha um quadro sim, um não, de propósito: de 15 para ~30).
+- **Medido na 1ª rodada** (Chromium sem placa de vídeo; 3 rodadas alternadas antes/depois, medianas; CPU = todos os processos do navegador;
+  travada = tarefa acima de 50 ms, contadas em 4 s):
+
+  | Situação | Antes (SVG) | Depois (canvas) |
+  |---|---|---|
+  | Computador LEVE, arrastar o mapa | 1.488 ms/s | 471 ms/s |
+  | Computador LEVE, zoom com a roda | 1.024 ms/s | 488 ms/s |
+  | Computador LEVE, mouse passando | 632 ms/s | 480 ms/s |
+  | Computador LEVE, parado | 290 ms/s | 240 ms/s |
+  | Computador lento (CPU ÷4), arrastar | 35 travadas (2,1 s) | 1 travada (0,06 s) |
+  | Computador lento, abrir uma carteira (pior quadro) | 317 ms | 133 ms |
+  | Celular (iPhone 13 simulado, CPU ÷4), arrastar | 42 travadas (2,4 s) | 1 travada (0,06 s) |
+  | Celular, abrir uma carteira / voltar (pior quadro) | 333 / 350 ms | 200 / 150 ms |
+  | Celular parado (sem ÷4) | ~107 ms/s | ~117 ms/s |
+
+  - **Correção (26/12):** esta tabela trazia também "quadros por segundo" (celular arrastando 34 → 59 e outros). Aquilo era o ritmo do fio
+    principal da página, **não** quantas vezes o mapa era desenhado: no celular e no computador sem placa a 1ª versão desenhava o mapa no
+    máximo 30 vezes por segundo. Os números foram tirados; o que os olhos veem está na tabela da 2ª rodada, em desenhos do mapa por segundo.
+  - Parado no celular ficou igual (+8% aqui, ~10 ms de CPU por segundo: o canvas inteiro é copiado a cada quadro quando não há placa de vídeo).
+  - As medidas mudam ±40% de uma hora para outra neste ambiente: comparar sempre em rodadas alternadas, nunca com números de outro dia.
+- **2ª RODADA (26/12/2026). O dono, depois da 1ª versão do canvas: "Ainda trava".** O que foi achado e mudado (tudo com a chave `mapa_canvas`):
+  - **O mapa só era desenhado ~30 vezes por segundo no celular e no computador sem placa.** O `perf.py` troca o `requestAnimationFrame` do
+    celular por um portão de ~30 por segundo (do tempo em que cada quadro do mapa era caro) e o `perf_pc.js` segurava o laço do site. Agora o
+    canvas pinta sempre no seu próprio pedido de quadro, o de verdade (`nxCvKick` → `nxCvRaf`; no celular, `self.nxRaf0`, guardado antes do
+    portão), e o laço do site só avisa que há o que pintar. Enquanto algo se mexe (`self.nxHotT`: `nxCvWake` nas trocas de vista, `nxCvFrame`
+    com bolhas a caminho) o portão do celular e o `nxWin` do `perf_pc` deixam o laço do site rodar a cada atualização da tela
+    (`map_canvas.apply_late`). Parado, nada mudou (15 / 7,5 por segundo, nenhum quadro vazio).
+  - **O SVG escondido era recalculado inteiro em cada gesto e em cada troca de vista** (o navegador conta também o que está com `display:none`).
+    As causas, uma a uma: `pointer-events` escrito em linha em cada bolha (é herdado: a bolha e tudo dentro dela), uma propriedade `--nxgs` no
+    quadro (herdada por 2.600 elementos), a classe `paused` do site (`#g.paused *`), o cursor do arrasto e os enfeites que ninguém vê. Agora:
+    bolha fora da vista sai com `display:none` (`nxCvShow`); a altura da faixa dos botões vai direto no `#g`; a classe `paused` não é mais
+    trocada; o cursor do arrasto fica numa folha transparente (`#nxsh`), que também é quem recebe o ponteiro durante o arrasto; e **os enfeites
+    saem do SVG** ao ligar o canvas (arcos da carteira escolhida, anéis dos tokens: 1.350 dos 2.600 elementos; `S.cut`, e o `nxCvFail` os põe
+    de volta). SVG escondido 2.609 → 1.253 elementos; página 5.144 → 3.788.
+  - **Bolhas a caminho** (uma vista abrindo): o lugar de cada uma só é escrito no SVG a cada 180 ms e na chegada (`S.wOk`), não em todo quadro.
+  - **Medir só dentro do quadro pintado:** `nxCvSize()` só anota; quem mede é o `nxCvFit`, no começo da pintura seguinte (medir no meio de um
+    clique obrigava o navegador a montar a página inteira ali, e de novo no quadro).
+  - **Nomes novos aos poucos:** no máximo 12 textos novos desenhados por quadro (`NXCVR.txq`); os outros entram nos quadros seguintes, surgindo
+    aos poucos (antes, a vista nova desenhava todos os nomes no primeiro quadro).
+  - **Lugar dos nomes** (`nxCvLayout`): só refaz quando algo mudou (assinatura da vista) e usa uma grade de células; o mesmo resultado nos 48
+    casos comparados, até 4,8× mais rápido. **Física** (`nxRelax` do site, até 260 voltas sobre todos os pares): o resultado de cada vista
+    fica guardado (`S.rx`), então voltar a uma vista já vista não refaz a conta.
+  - **Ritmo quando a máquina não acompanha** (`nxCvPace`): só depois de uma sequência firme de quadros atrasados com o mapa em movimento (60 ou
+    mais, mais da metade dos últimos atrasados e pelo menos um dos últimos 30 em dia), nunca nos quadros logo depois de uma vista abrir ou do
+    site começar. Primeiro desce a nitidez (tela de 3 px por px → 2; `S.cap`, até o fim da visita); se não bastar, o mapa passa a ser pintado a
+    cada segunda atualização da tela, por igual, **nunca menos que a metade**, e tenta o ritmo cheio de novo depois de 8 s (16, 32, 64 s).
+    Enquanto o mapa se mexe (`S.mvT`) há um pedido de quadro em cada quadro da tela, e é neles que o ritmo da tela é lido.
+    - **Tela mais lenta não é máquina lenta:** o iPhone economizando bateria atualiza a tela 30 vezes por segundo, todos os quadros por igual
+      (33 ms, nenhum de 17). Aí o intervalo da tela é aprendido (`P.base`) e nada mais muda: nitidez em 3×, um desenho por quadro da tela.
+    - **Armadilha:** a 1ª tentativa disto contava qualquer quadro atrasado; no motor do Safari as travadas normais de abrir o site e trocar de
+      vista bastavam para deixar o mapa em 15 desenhos por segundo com a tela a 60. Ao mexer aqui, testar no WebKit (`wk/t_wkuse.js` no
+      rascunho) e com `t_pace.js`, `t_cap.js` e `t_lowpower.js`.
+  - **Mapa do terminal** em movimento no ritmo da tela também no celular (acima, em "Os outros mapas").
+- **Medido na 2ª rodada** (Chromium sem placa de vídeo; 1ª versão do canvas = commit `4e8701c`; desenhos do mapa por segundo, contados pelo
+  `nxCvDbg().draws`):
+
+  | Situação | 1ª versão do canvas | Agora |
+  |---|---|---|
+  | Celular, arrastar com um dedo | 29 | 57 |
+  | Celular, pinça | 30 | 60 |
+  | Celular, abrir uma carteira / voltar | 28 / 29 | 60 / 60 |
+  | Celular, trocar para os tokens (janela de 1,2 s) | 22 | 46 |
+  | Computador sem placa, mouse passando / arrastar / roda | 30 / 30 / 30 | 60 / 60 / 60 |
+  | Computador sem placa, abrir uma carteira / voltar | 25 / 27 | 51 / 53 |
+  | Mapa do terminal no celular (ALTO), arrastar / pinça | 30 / 31 | 58 / 59 |
+  | Parado (visão geral), celular / computador | 7 / 10 | 8 / 12 |
+
+  Travadas (tarefas acima de 50 ms no fio principal), celular simulado com a CPU ÷4, duas rodadas alternadas:
+
+  | Situação | Site de hoje (SVG) | 1ª versão do canvas | Agora |
+  |---|---|---|---|
+  | Abrir e fechar uma carteira 3 vezes | 83 tarefas, 11,6 s, pior 590 ms | 17 tarefas, 2,0 s, pior 215 ms | 5 a 6 tarefas, 0,36 a 0,40 s, pior 105 ms |
+  | Abrir o site | 15 a 20 tarefas, 2,0 a 2,5 s | 14 a 15 tarefas, 2,0 a 2,1 s | 11 tarefas, 1,5 s |
+
+  Estilo recalculado pelo navegador em cada gesto (sem ÷4; ms e elementos):
+
+  | Gesto | Site de hoje (SVG) | 1ª versão do canvas | Agora |
+  |---|---|---|---|
+  | Celular, pinça (0,6 s) | 276 ms, 82 mil | 6 ms, 86 | 3,5 ms, 82 |
+  | Celular, arrasto (0,6 s) | 25 ms, 5.373 | 12,5 ms, 3.930 | 6 ms, 1.316 |
+  | Computador, arrasto (0,6 s) | 28 ms, 6.838 | 19 ms, 4.909 | 9 ms, 2.095 |
+  | Computador, o mapa sai da tela na rolagem | 36 ms, 4.853 | 20 ms, 3.958 | 7 ms, 1.136 |
+
+  CPU de todos os processos do navegador (ms por segundo; duas rodadas alternadas). Desenhar o dobro de quadros custa 15 a 25% a mais que a
+  1ª versão durante um gesto, e ainda fica 40 a 60% abaixo do SVG; parado, igual:
+
+  | Situação | Site de hoje (SVG) | 1ª versão do canvas | Agora |
+  |---|---|---|---|
+  | Celular, parado | 102 a 117 | 107 | 110 a 120 |
+  | Celular, arrastar / pinça | 565 / 820 | 290 / 340 | 335 / 415 |
+  | Computador LEVE, parado | 287 a 377 | 242 | 250 a 262 |
+  | Computador LEVE, mouse passando / arrastar / roda | 750 / 1.460 / 1.030 | 505 / 500 / 485 | 625 / 600 / 595 |
+
+  - **No motor do Safari** (WebKitGTK com composição, sem placa, janela da largura de um celular, com mouse): arrastando, tela 59 e mapa 59
+    por segundo; mouse nas bolhas, 58; trocando de vista, mapa ~44. Com a janela de 1440 px esse WebKit sem placa não passa de ~20 a 30 quadros
+    por segundo nem com o mapa parado: ali quem pesa é a página inteira, não o mapa.
+  - O que sobra numa troca de vista (CPU ÷4): uma tarefa de ~100 ms no clique (a página do site sendo remontada: `R`, `nxCtl`/`nxIV` e o
+    `scrollTo` do topo, que obriga o layout) e, na primeira vez em cada vista, a física (`nxRelax0`, 50 a 70 ms).
+  - **Uma vez por vista, no primeiro arrasto,** o navegador ainda recalcula o SVG escondido inteiro (1.254 elementos): o site troca o
+    `touch-action` do `#g`, que vale para tudo dentro dele. Adiar essa troca mudaria o comportamento do toque; ficou assim.
+- **Testado** (scripts no rascunho, não no repositório): computador 1440×900 (ALTO, LEVE, português), iPhone 13, iPhone SE e iPad Mini: 42
+  verificações de interação (hover, foco, roda, arrasto, teclado, duplo clique, minimapa, linha da tabela, clique em bolha e em token, estados do
+  token), 22 (física, "reduzir movimento", pinça, arrasto e toque no celular, destaque do ROADMAP), 15 (roda que desliza, inércia), 10 por
+  aparelho (faixa dos botões), 10 (telas por cima = nenhum quadro), 10 (mapa do terminal); com os dados ao vivo do site (14 tokens que
+  entraram depois do build, observação, rejeitados) e uma troca de carteira simulada; a página antiga e a nova lado a lado, com as mesmas
+  respostas ao vivo: as mesmas bolhas em cada vista, todas pintadas; cada vista parada por 12 s, com e sem zoom, no computador e em dois
+  celulares: nenhum nome, rótulo ou palavra de dentro de bolha acende e apaga sozinho; girar o celular e mudar a largura da janela com uma
+  galáxia aberta; a página minificada do deploy; builds sem
+  `fisica_bolhas`, `computador_leve`, `carteiras_v3`, `wallets_retrospectiva`, `mapa_terminal`, `tokens_rejeitados`, `top10_vivo`, `trade,fomo`,
+  `roadmap_mandy`, `mapa_dev`, `premium` e `bolhas_novas`; `node --test` (181): sem erros de página. **No motor do Safari** (WebKitGTK 2.52
+  pelo `WebKitWebDriver`: `apt-get update && apt-get install -y webkit2gtk-driver`): canvas ligado, a bolha invisível recebe o ponteiro, hover,
+  roda, arrasto, clique e a faixa dos botões.
+- **Testado na 2ª rodada:** todas as baterias de cima de novo (42 em ALTO e em LEVE + português, 22, 15, 10 por aparelho, 10, 10 em LEVE e em
+  ALTO, dados ao vivo, troca de carteira, as duas páginas lado a lado, nada piscando parado), a página minificada do deploy e os builds sem cada
+  chave (os de cima e mais `diagnostico`, `radio_fm`, `mandy_files`, `fila_tvs`), `node --test` (182), e mais: as bolhas à vista estão no SVG e
+  respondem onde foram pintadas, em cada vista e em idas e voltas rápidas (`t_show`); parado, o mapa não pede nenhum quadro vazio (`t_chain`);
+  o ritmo (`t_pace`: trocas de vista não o baixam; CPU ÷8 → metade, nunca menos; de volta ao cheio); a nitidez de 3× para 2× antes do ritmo
+  (`t_cap`); a tela a 30 por segundo da economia de bateria (`t_lowpower`: nitidez e ritmo intactos; de volta a 60, o mapa acompanha);
+  **a queda para o SVG** (`t_fail`: `nxCvFail` chamado à mão no computador e no celular → o SVG volta igual ao da página antiga,
+  com os enfeites, e hover, toque e trocas de vista seguem funcionando); o painel `?diag` no Chromium (computador e celular) e no WebKitGTK.
+  Com as chaves `mapa_canvas` e `diagnostico` desligadas a página continua idêntica à do `main`, byte a byte.
+- **Para mexer no mapa daqui em diante:**
+  - bolha nova com a página aberta = um nó novo no `#nodes` do SVG (como o `nxV3Node`): o canvas lê a classe, o gradiente e os textos do nó, e
+    relê sozinho quando eles mudam (troca de carteira, token rejeitado ou em observação);
+  - estado novo de token = uma entrada em `NXCVK`, o gradiente no `<defs>` do SVG e a classe no `nxCvInfo`;
+  - botão ou painel novo por cima do mapa entra na lista do `nxCvUi`, para os nomes não ficarem embaixo dele;
+  - nada que seja só para os olhos é escrito no SVG com a chave ligada (ele não é pintado), e **nada herdado** (propriedade `--x`, `cursor`,
+    `pointer-events`, `visibility`…) é escrito no `#g`, no `.fig` ou numa bolha: o navegador recalcula tudo o que está dentro, mesmo escondido.
+    Para ver o que um gesto recalcula: `t_dragstyle.js` e `t_style*.js` no rascunho (traço do Chromium, com a causa de cada passada);
+  - quem pinta é sempre o `nxCvKick` (um pedido de quadro de verdade); o laço do site e os gestos só marcam `S.dirty`. Algo novo que se mexe
+    e precisa do laço do site no ritmo da tela chama `nxCvWake(ms)` (ou mantém o `self.nxHotT` adiante); nunca desenhar direto do laço;
+  - medir o quadro, os botões ou as fontes só dentro da pintura (`nxCvFit`, `nxCvUi`): `nxCvSize()` apenas pede;
+  - os remendos que dependem do `perf_pc` ficam no `map_canvas.apply_late` (o `build_site.py` chama depois do `perf_pc`).
+  - Na página: `nxCvDbg()` (estado), `nxCvAt(id)` (onde, de que tamanho e com que palavras a bolha foi pintada, e o nome dela na visão geral),
+    `nxCvLab()` (os rótulos da galáxia aberta), `nxCvBench(n)` (custo de um quadro) e `nxCvSet(k, v)` (experimentar outro número do `NXCVR`).
+  - **Ao comparar antes e depois com dados ao vivo, as duas páginas têm de receber as mesmas respostas** (uma cópia guardada): a lista de tokens
+    muda de um minuto para o outro, e a lista do servidor com mais de 45 min faz o site voltar para a do build.
+- **Corrigido junto (vinha de antes):** a chave `fisica_bolhas` não podia mais ser desligada sozinha desde a Fase AL (o `perf_pc.py` só aceitava o
+  laço com a física); e ela passou a depender da `bolhas_novas` (`NEEDS`), porque o build com a `bolhas_novas` desligada parava na física.
+- **Achado (não mexido):** a prévia da identidade (`NEXORA_ON=identidade_wallets`) não monta mais; ver a Fase T.
+- **Limites:** este ambiente não tem placa de vídeo. O caminho com placa (o da maioria dos visitantes) não foi medido, e nada disto foi visto
+  num iPhone de verdade. O Playwright daqui não tem o WebKit dele: o motor do Safari é testado pelo WebKitGTK (`wk/` no rascunho; com
+  `WK_AC=1` a composição fica ligada, mais perto do Safari; sem ela o WebKitGTK repinta a página inteira e não passa de ~6 quadros por segundo).
+- **No site oficial desde 27/12/2026**, junto com as dez ideias de visual e a tese do token (o dono, depois de ver a prévia: "Pode").
+
+- **Junto com o `main` de 26/12 (CARTEIRAS POR DENTRO, 68 carteiras):** o canvas passou a desenhar os selos de estilo, o contorno de quem já saiu e o
+  filtro por estilo (todos os nomes à vista). Comparado lado a lado com o site oficial, com os mesmos dados ao vivo. Com menos carteiras as bolhas
+  ficaram maiores e uma passada lenta do mouse já escurecia o mapa: a espera de 90 ms agora recomeça a cada 10 px que o mouse anda (só escurece quando ele para).
+
+### AS DEZ IDEIAS DE VISUAL (26/12/2026; no `main` desde 27/12, a pedido do dono)
+O dono pediu ideias ("vamos deixar o site mais bonito me dê ideias"), viu o antes e o depois na página privada "Ideias de visual da Nexora" e escolheu: "Quero as ideias 1, 2, 3, 4, 5, 6, 7, 8, 9 e 10". Cada uma tem a sua
+chave; com as nove desligadas a página volta à de antes (conferido trecho a trecho).
+
+| Nº | O que é | Chave | Código |
+|---|---|---|---|
+| 1 | A foto de cada token dentro da bolha, nas listas, nos cartões e no mapa do terminal da Mandy; sem foto, duas letras | `logos_tokens` | `token_logo.*`, `api/logo.js`, `api/_logo.cjs` |
+| 2, 8 | Os três primeiros do radar em cartões (curva de 24 h, VALOR, LIQUIDEZ, ABRIR MAPA) e o resto em linhas; a mesma lista na aba TOP TOKENS, sem rolar para o lado | `radar_novo` | `radar_new.*` |
+| 3 | O mapa inteiro à vista, os dez melhores numerados com aro dourado, os melhores no meio, e a bolha da carteira pulsa quando ela compra; carteira ou token aberto preenche o quadro | `mapa_podio` | `map_look.*` |
+| 4 | Mandy acesa na chegada, calada até a pessoa tocar; luz do palco branca quente; barra do topo sólida; TVs com o resultado grande | `visual_novo` | `look_new.*` |
+| 5 | MAPA / PREÇO na ficha do token: o preço desde o lançamento (até 30 dias) com as compras (▲ verde cheio) e vendas (▽ coral vazio) das carteiras do mapa | `grafico_preco` | `price_chart.*`, `api/chart.js` |
+| 6 | Celular como aplicativo: barra embaixo (CARTEIRAS, TOKENS, Mandy, FILES, RÁDIO), topo só com o nome e o menu, mapa inteiro na primeira tela | `celular_app` | `app_phone.*` |
+| 7 | Atividade ao vivo em uma linha por carteira e token ("comprou 6 vezes, US$ 80") | `atividade_resumida` | `feed_short.*` |
+| 9 | O link de cada token e carteira (`/t/0x…`, `/w/0x…`) mostra a imagem dele no X e no Telegram; botão COMPARTILHAR | `link_cartao` | `share_link.*`, `api/share.js`, `api/card.js`, `api/_share.cjs` |
+| 10 | Cada parte da página entra em sequência, uma vez, e os números contam até o valor | `entrada_secoes` | `enter.*` |
+
+- **Token novo entra primeiro e a foto vem em seguida** (o dono, 26/12: "a lista atualiza o tempo todo então os tokens entram primeiro e logo você já coloca a foto"): ele aparece na hora com as duas letras e a foto troca sozinha,
+  sem recarregar. A foto é pedida já na entrada, antes da cotação; vale também para quem acabou de passar na fila do scan (`accepted` no `api/logo.js`). "Sem foto" nunca fica guardado por mais de 20 s.
+  - **Cuidado:** `nxV3Inject` faz o token novo copiando o molde de outro (texto vira vazio, objeto vira `{}`). Nunca guardar memória de tela dentro do token: a foto fica no `NXLG`, por endereço. Um `{}` copiado derrubou o mapa inteiro no teste.
+- **Quem escolhe a foto é o projeto do token,** na DEX Screener: só token do site tem foto, quem serve é o nosso servidor, e **para tirar uma foto ruim** é só pôr o endereço do token em `api/_logo_block.json`. Token rejeitado não tem foto (bolha vermelha).
+- **Gráfico:** velas da GeckoTerminal do mesmo pool da cotação (15 min, 1 h ou 4 h, conforme a idade), guardadas 10 min; sem resposta, a última; sem nenhuma, uma linha com os cinco momentos da DEX Screener, dizendo isso. Buraco nunca é preenchido.
+- **Onde o site mostrou o token e o PnL máximo** (o dono, 26/12: "seria legal mostrar aonde o site deu o sinal e quanto de pnl máximo foi feito"): linha dourada ENTROU NA LISTA no gráfico, anel no ponto mais alto depois disso e três números: ENTROU COM,
+  PNL MÁXIMO e AGORA (token que saiu: QUANDO SAIU, com uma linha vermelha na saída; o máximo conta só enquanto ele estava na lista).
+  - **Regras:** a hora é a que o robô gravou (`in`, a primeira vez no TOP 10 da Robinhood ou na lista da Base); o máximo nunca aparece sozinho, sempre com o AGORA ao lado; o site não chama isso de sinal ("NÃO É SINAL DE COMPRA" está em toda parte): diz ENTROU NA LISTA. Token que nunca entrou não tem marca.
+  - **O preço na entrada e o máximo passam a ser guardados pelo robô** (`track_price` no `top10.py`, também na Base: `ip`, `mp`, `ma`), do momento real em diante e **só depois de publicado no `main`**. Token que entrou antes: a página lê das velas. Sem as velas, os números do robô aparecem mesmo assim.
+  - A GeckoTerminal recusa parte dos pedidos (limite por IP): o `api/chart.js` insiste 3 vezes e a página pede de novo sozinha em 12, 24, 36 s…
+- **Cartão do link:** 1200×630, com o estado do token agora (rejeitado sai rejeitado), a data e "Observation, not a recommendation". A posição da carteira segue a rotação da meia-noite (`mapNow`). `api/_share_wallets.json` sai do build. Desenhado com
+  `@resvg/resvg-wasm` e as fontes de `api/_fonts/` (o `includeFiles` no `vercel.json` leva as duas coisas para a função). Quem chega por esse link entra direto no token, sem a abertura do site. O endereço da página acompanha o que está aberto (`nxShTo`).
+- **Celular:** o menu antigo (`#hud`, `#topr`) continua na página e vira a folha do botão ☰; o ROADMAP abre essa folha sozinho para mostrar as partes que moram nela (`nxApFor`). A faixa da fila do scan foi para baixo do mapa. A Mandy só fala dentro do terminal.
+- **Entrada das seções:** o que espera para aparecer são os cartões e as linhas; o que vem antes deles está lá desde o começo, para o pé da primeira tela não ficar vazio. A lista é redesenhada a cada cotação: vigiar o corpo da seção (`.sb`), nunca a lista (`.nxrd`), senão ela fica
+  invisível para sempre. Teste a repetir ao mexer aqui: rolar a página inteira e conferir que nada na tela está com opacidade 0.
+- **Ordem no build:** `look_new`, `app_phone`, `enter` e `share_link` rodam no fim, antes do `perf_pc`; os outros logo depois do `map_canvas`. Os `.js` e `.css` entram sem recuo e sem comentários de linha inteira (`token_logo.js_source`).
+- **ROADMAP no celular (27/12):** a parte acesa podia ficar fora da tela quando a página crescia depois da rolagem ("O que é snapshot?"); agora a posição é conferida mais três vezes, e para se a pessoa rolar.
+- **Corrigido junto:** o ROADMAP acende a lista das carteiras em "Posso usar a lista de carteiras?" (acendia o radar dos tokens); a etiqueta PREMIUM não sai mais do painel em português.
+- **Testado:** computador (1280 a 1920), iPhone 13, iPhone SE, Pixel 5 e iPad Mini, inglês e português; as 36 perguntas do ROADMAP; as abas e o menu do celular; um token novo entrando com a página aberta; 21 builds com uma chave desligada; a prévia da
+  Vercel (página minificada e as funções novas); `node --test` (196) e os testes do robô. CPU com a página parada e rolando igual à de antes. Página: 603 → 630 KB comprimidos no repositório.
+- **No motor do Safari** (WebKitGTK, larguras de celular e de computador): mapa, tokens, token aberto, gráfico e cartões, sem erro. **Ainda não visto num aparelho de verdade.** O cartão no X só dá para conferir depois de publicado (o endereço da imagem é o do site oficial).
+
+- **Depois, a pedido do dono (26/12):** o **volume de 24 h** aparece na lista dos tokens no celular (embaixo do valor) e no topo do gráfico; sem negociação = SEM VOLUME. **EN | PT** no topo do celular, ao lado da carteira ("para a pessoa saber que tem mudança de língua").
+
+### A TESE DO TOKEN: abas TESE, DEV, CALLS e RED FLAG (26 e 27/12/2026; no `main` desde 27/12, a pedido do dono)
+Pedidos do dono: "Coloque uma terceira tela, que é a de tese"; "uma quarta aba, que seria dev, onde caso tenha um dev público, uma pessoa real… um dev currículo"; "calls que tem uma carteira linkada em algum lugar"; e, valendo sobre o resto: "as telas podem
+ficar vazias… se não tem tese, não precisa colocar nada… Se não tiver food, você não coloca, no caso seria red flag. Acho que food fica uma palavra muito feia. E eu tô falando de quando você abre o token… No resto não, vai ficar muito poluído".
+- **REGRAS DO DONO:** a aba só existe quando há o que mostrar; o nome é RED FLAG, nunca FUD; só na tela do token aberto (nada nas listas, nos cartões nem no mapa geral).
+- **Textos:** `data/nexora_theses.json`, `[inglês, português]` em cada campo, escritos por nós a partir do site e dos posts do projeto. 27/12: 21 tokens com tese, 4 com DEV, 3 com CALLS, 13 com RED FLAG. Token novo = um item no arquivo + build (o build para se faltar língua, link ou
+  se houver promessa). **Ainda é manual:** token que entra na lista sozinho fica sem aba até alguém escrever.
+- **TESE** = três cartas: o que é (uma frase), a aposta (por que pode valer mais), o que falta e o que já tem. Nunca recomenda; diz de onde saiu e a data. **"Dev nunca vendeu" nunca é escrito à mão:** vem da leitura da blockchain na hora. Número que muda leva a data.
+- **DEV** = só o que a pessoa ou o projeto publicou: apelido continua apelido, LinkedIn só como link que ela mesma divulgou, nunca juntar pistas para descobrir quem é. **CALLS** = quem falou, quando, quanto o token valia e quanto vale agora; a carteira só entra quando a própria pessoa
+  publicou (hoje nenhuma). Não é sinal da NEXORA: seguir carteiras perdeu dinheiro na medição. **RED FLAG** = o que o projeto ou o dev admite, com a origem em cada carta, mais o motivo do nosso robô quando o token saiu de vez (automático, em qualquer token).
+- **O que dá para ler (procurado em 26/12):** só 7 de 82 tokens têm dev público (o currículo mais completo é o do $KELD) e só 3 de 57 têm call de gente de fora que deu para conferir. **X:** a leitura grátis confere um post já conhecido (`publish.x.com/oembed`), não procura; a oficial é
+  paga por post lido e precisa de chave (`X_BEARER_TOKEN`). **FOMO:** sem leitura oficial, e o robots.txt pede que robôs não leiam token nem perfil. **Altcoinist:** as teses ficam dentro do app do Telegram. Para os dois o caminho é pedir acesso.
+- **ESTILO ESCOLHIDO (27/12/2026, o dono: "Quero a opção A coloque no pc e telefone"): as CARTAS.** Uma ideia por carta, uma carta por vez, passando para o lado. Os outros dois (B conversa com a Mandy, C balança) ficam só na página privada "Protótipos da tese".
+  - **Celular:** desliza com o dedo, a carta seguinte aparece na beirada. No topo do token aberto: ‹ (voltar), foto, nome, valor e variação de 24 h (`#nxthv`), em todo token.
+  - **Computador:** uma carta grande no meio, setas, tracinhos, ← → do teclado e clique na carta da beirada; de 880 px de quadro em diante, as três lado a lado. Foto e valor ao lado das abas (`#nxthp`). As cartas ficam sempre entre a linha das abas e a barra
+    de botões (nunca embaixo dela), e o tamanho das letras segue o do quadro (`cqw`/`cqh`). Em notebook baixo, o que não cabe some aos poucos no pé (`mr`) e a roda desce.
+  - A arte da 1ª carta tem a cor da foto do token (`nxLgCol`); sem foto, azul. CALLS e DEV são cartas de personagem (carimbo NÃO PUBLICOU CARTEIRA); RED FLAG, cartas vermelhas.
+- **Código:** `scripts/token_thesis.js`, `.css`, `.py` (prefixo `nxTh`/`NXTH`); o pacote `assets/th.<hash>.json` só baixa quando alguém abre uma dessas abas. Chave `tese_token` (precisa da `grafico_preco`). No celular o quadro cresce com a carta e o mapa volta à altura dele.
+- **Testado:** os 21 tokens em todas as abas (iPhone SE, Pixel 5, iPhone 13, computador de 1280×720 a 1920×1080; inglês e português), as cartas passadas com o dedo, o motor do Safari (WebKitGTK), troca de língua com a aba aberta, volta ao mapa, token sem tese, builds com uma chave desligada, `node --test` (197) e os testes do robô. Não visto num aparelho de verdade.
+- [ ] Decidir com o dono: pagar a leitura do X; tese escrita sozinha para token novo (a chave da IA já existe na produção).
+
+### QUEDA DESDE O TOPO: preço conferido, e o token que despencou sai sozinho (27/12/2026)
+O dono, com a foto do $RATTLE: "esse token caiu 94%, você ainda tem o filtro para remover automaticamente quando isso acontece? isso não pode ficar no site".
+- **O defeito:** o filtro existia (80% abaixo do topo de 72 h), mas media nas velas da GeckoTerminal, e as desse pool eram falsas: US$ 420 mil parados por 4 dias. Na blockchain ele foi de US$ 499 mil a US$ 29 mil; entrou na lista já 88% abaixo do topo. O gráfico da página usava as mesmas velas.
+- **Agora (`scripts/radar/price_path.py`; no servidor do site, `api/_price_path.cjs`, com as mesmas regras):** as velas são comparadas com o que a DEX Screener diz que o mesmo pool valia há 1 h, 6 h e 24 h. Se contam outro preço, ou não vêm, o preço é lido em cada negociação do pool, na blockchain (~1 a 10 s por token).
+  Sem nenhuma das duas leituras: `DRAWDOWN_UNREAD`, nunca passa.
+- **Sai do site** quem está 80% ou mais abaixo do topo de 72 h **ou 90% ou mais abaixo do maior valor da vida dele** (`critical_drawdown_pct` da política, que não era usado aqui). O topo é a segunda melhor hora, nunca um pico só. Vai para os rejeitados como mercado fraco; volta se passar de novo. Vale no radar, no TOP 10, na Base e na fila do scan.
+- **Na hora:** a lista leva o preço-limite de cada token (`fp`), conferido em cada passo dos robôs e, na página, a cada cotação (`nxV3Floor`). `data/nexora_price_floor.json` cobre o tempo entre publicar e os robôs rodarem: refazer com `python3 scripts/radar/price_path.py` (~45 s) antes de publicar.
+- **Saíram com a regra nova:** $RATTLE (92%), $MCAT (91%), $LTNS (93%) e $MRV (99%), medidos por hora em 27/12.
+- **Gráfico:** `/api/chart` nunca manda uma linha que não bate com a cotação; quando a GeckoTerminal recusa, a linha vem da blockchain (antes, 6 em cada 10 tokens ficavam sem o hora a hora). Pool contra ETH é corrigido pelo preço do ETH de cada hora; contra outra moeda, vale o preço de hoje dela.
+- Testes: `python3 -m unittest scripts/radar/test_price_path.py`, `risk-intelligence/price-path.test.cjs`.
+
+### CARTEIRAS VIVAS: só as ativas no mapa, o rastro do dinheiro e a CARTEIRA LATERAL (27/12/2026; no `main` desde 27/12, a pedido do dono)
+Pedidos do dono: "várias wallets do site estão zeradas, inativas, quando as wallets zerar tente rastrear para onde foi o dinheiro e deixe para analisar… observação em tempo real… remover wallets inativas, deixe as em observação, caso
+volte a atividade coloque ela de volta… veja se carteiras recém criadas receberam dinheiro de outra smart wallet… cuidado com carteiras fraudulentas, wallets novas feitas para realizar vendas laterais". Depois: "fique de olho nas saídas da carteira 1 e rastreie
+as carteiras quando ele trocar", e outras cinco para manter de olho.
+- **`scripts/radar/wallet_life.py`** (a cada leitura da vigia, no `radar-wallets.yml`; ~3 s): lê o caixa nas duas redes, as assinaturas e os tokens de cada carteira do mapa → `radar/life.json`. Um estado para cada:
+  - `on` no mapa; `zero` menos de US$ 20 há mais de 1 h; `idle` 72 h sem assinar nada; `box` nunca pagou uma compra (quem paga é um contrato que muitas assinam); `copy` compra junto com outra do mapa (fica só a primeira); **`side` carteira lateral**.
+  - Fora do mapa = em observação, no quadro CARTEIRAS EM OBSERVAÇÃO (fim do TOP WALLETS). Zerada, parada e cópia voltam sozinhas quando mudam; `side` nunca volta. 27/12: das 68, 37 ativas, 9 zeradas, 7 paradas, 11 `box`, 3 cópias, 1 lateral.
+- **O rastro:** as últimas transações da carteira zerada dizem para onde foi o dinheiro (outra carteira, ponte, contrato), até 5 passos. A carteira que recebeu entra na fila de análise (`next` → `heirs` no `api/_scan_auto.cjs`), e uma candidata paga por uma do
+  mapa é recusada na rotação (`SAME_HAND`). Endereço não é pessoa: o site diz "pode ser do mesmo dono". Pela ponte Relay o rastro acaba (a leitura dela pede chave).
+- **CARTEIRA LATERAL (`check_side`, `payers`, `side_of`):** comprou até 3 s depois do lançamento com dinheiro que outra carteira mandou nos 40 s anteriores, e essa mesma carteira pagou quem criou o token. Duas vezes = lateral. Foi assim que caiu a **nº 1 do site**
+  (`0xe6d4…5994`): em 9 lançamentos, uma transação só pagou o criador e ela, 1 a 3 s antes; ela abria o pool e, na mesma transação, comprava de 37% a 86% do supply para 6 ou 7 carteiras do grupo. As outras 60 da Robinhood foram lidas do mesmo jeito: nenhuma.
+  - **O pagamento não aparece como transferência de ETH:** vai dentro de um contrato que paga várias carteiras (`0x24856bc3` com comandos `05`, ou `disperseEther`), sem evento. Só se acha procurando o endereço nos dados da transação. O filtro lê isso desde 27/12: seção DINHEIRO POR DENTRO DE UM CONTRATO.
+  - `data/nexora_side_wallets.json`: as carteiras das duas redes achadas em 27/12; nunca entram no mapa (`coordinated` na rotação).
+- **Sempre de olho (`EYES`, `keep_eyes`):** as seis que o dono pediu, em qualquer estado. Cada saída de dinheiro é anotada e quem recebe passa a ser vigiado também; dinheiro que entra é anotado com quem mandou. Na página só aparecem as que estão fora do mapa: sobre uma carteira ativa nada é dito.
+- **Na página:** `scripts/wallet_live.*` (prefixo `nxLv`), chave `carteiras_vivas` (precisa da `carteiras_por_dentro`). O número de cada carteira é o lugar entre as ativas; terminal, cartão do link e respostas da Mandy também. **Só fica vivo depois de publicado** (o robô roda do `main`); até lá vale a leitura de
+  `data/nexora_wallet_life.json` (refazer: `python3 scripts/radar/wallet_life.py`, 1 a 2 vezes).
+- Testes: `python3 -m unittest scripts/radar/test_life.py`, `risk-intelligence/wallet-life.test.cjs`.
+
+### DINHEIRO POR DENTRO DE UM CONTRATO: o filtro vê quem o dev paga assim (27/12/2026; no `main` desde 27/12, a pedido do dono)
+Pedido do dono: "cuidado com carteiras fraudulentas, wallets novas feitas para realizar vendas laterais".
+- **O furo:** o filtro só seguia o ETH mandado direto de uma carteira a outra. Uma operação de lançamento manda a um contrato, que reparte, sem gerar evento: os endereços só aparecem nos dados da transação. No lançamento de `0xa8ff8e01…` (18/12), 13 blocos antes, uma
+  transação só pagou sete carteiras novas: 0,01 ETH ao criador do token e 3,11 à que era a nº 1 do site. Depois ela pôs 100% do token no pool e, na mesma transação, comprou de volta 75,6% para as sete.
+- **A leitura (`scripts/radar/inside_pay.py`; na fila, `named` e `paid` no `api/_scan_sends.cjs`, mesmas regras):** todo endereço escrito numa transação com ETH, e só os que tiveram o saldo aumentado naquele bloco. Endereço só citado não conta, e taxa de serviço
+  também não: em transação que troca token só conta carteira que estava nova e zerada; nas outras, migalha perto do que ela já tinha é taxa (o $UPOCH pagou 0,001 ETH a um cofre com 24,5). Vale para o que o grupo do dev manda, para quem pagou o dev e para quem foi pago junto com ele.
+- **`bought_for` (`deep_dev.py`):** carteira que recebeu o token do pool numa transação assinada pelo grupo do dev também é do grupo.
+- Token que já estava limpo é lido de novo uma vez (`in: 1` na análise); se os servidores que guardam o estado antigo não respondem, vale o que já se sabia e ele tenta na próxima. Eles contam pedidos, não perguntas: 100 por pedido (Nodeflare) e 50 (Pocket).
+- **Corrigido junto (vinha da Fase AD):** a cada releitura o grupo do dev crescia mais um passo pelo WETH/USDG, e serviço pago assim não era reconhecido. Numa releitura o $MORPH ia de 6 para 52 carteiras, 46 delas clientes de um serviço. Agora é um passo só, serviço fica fora e quem
+  entrou por esse caminho sai (`pruned`).
+- **Rodada de 27/12 nos 44 tokens da lista (36 da Robinhood, 8 da Base):** nenhum reprovou; $OLWEN, $SIGIL e $TGRD ganharam carteiras laterais novas, que não venderam.
+- **Limites:** dinheiro que vem de ponte ou corretora continua sem dono; repasse por endereço comprimido nos dados não é visto; quem paga mais de 10 carteiras fora do grupo conta como serviço.
+- Testes: `python3 -m unittest scripts/radar/test_inside.py` e `risk-intelligence/scan-sends.test.cjs`. Diagnóstico: `python3 scripts/radar/inside_pay.py robinhood 0xCARTEIRA BLOCO BLOCO`.
+
+### FICHA DA CARTEIRA: o caixa, o lucro e quanto ganhou em cada token (27/12/2026; no `main` desde 27/12, a pedido do dono)
+Pedido do dono: "na aba das wallets mostre o caixa da wallet, quanto ele tem, os lucros dela, quanto ela lucrou no token... deixe bem bonito".
+- **ELA TEM AGORA:** ETH, USDG, ETH e USDC na Base, lidos na blockchain pela própria página ao abrir e a cada minuto; enquanto não chega, a última leitura do robô. **LUCRO · 30 DIAS** com quantas posições fecharam no lucro. Os dois números também na faixa em cima do mapa.
+- **No mapa,** o lucro ou prejuízo dela embaixo de cada token. **LUCRO EM CADA TOKEN:** a curva do lucro venda por venda e uma barra por token (comprou → vendeu). As fichas guardam os 60 maiores; a soma dos outros é dita embaixo.
+- Código: `scripts/wallet_card.*` (prefixo `nxWc`; `nxWcDbg()`), chave `ficha_carteira` (precisa da `carteiras_vivas`).
+
+### MAPA COM AS LIGAÇÕES DAS LIGAÇÕES: o 2º anel (27/12/2026; no `main` desde 27/12, a pedido do dono)
+O dono, com a foto do mapa do $OCTIO no terminal: "o mapa de bolhas no terminal é mais completo, ele mostra mais conexões, ele mostra conexões de tokens e carteiras conectadas menor".
+- Token aberto: em volta, as carteiras dele; mais longe e menores, os outros tokens que elas negociaram. Carteira aberta: os tokens dela e, por fora, as outras carteiras do mapa nesses tokens. O que vários têm em comum vem primeiro, em dourado, com quantos.
+- Só ligações reais que o site já tem. Até 26 no computador e 14 no celular. Tocar numa pequena abre ela; o mouse em cima acende o que está ligado a ela.
+- Código: `scripts/map_web.js` e `.py` (prefixo `nxWb`); o lugar de cada uma sai do `nxLkGal` (`map_look.js`). Chave `mapa_ligacoes` (precisa da `mapa_podio`). `nxWbDbg()` para testes.
+
+### PERÍODOS DO GRÁFICO: 1 DIA, 1 SEMANA, 1 MÊS, TUDO (27/12/2026; no `main` desde 27/12, a pedido do dono)
+Pedido do dono, com a foto da aba PREÇO: "nessa aba deve ter opções para mostrar mais tempos do gráfico, exemplo, 1 dia, 1 semana, 1 mês… all".
+- Os quatro botões aparecem sempre; token mais novo que o período começa no lançamento, com o aviso embaixo. A variação ao lado do valor é a do período aberto.
+- **ENTROU COM, PNL MÁXIMO e AGORA são sempre da vida inteira,** com tudo o que já foi lido. A troca mostra na hora o pedaço que já se tem; a linha mais fina chega depois (15 min no dia, hora em hora no resto).
+- `/api/chart?t=…&r=d|w|m|a`: `a` = a vida, de hora em hora nos primeiros 41 dias. O preço é conferido como na seção de cima. Sem `r` continua o de antes (páginas abertas).
+- Chave `grafico_periodos` (precisa da `grafico_preco`); código no `price_chart.js` (`nxPxAsk`, `nxPxThin`, `nxPxNote`). O espaço embaixo do desenho segue a altura das palavras.
+
+### NEURÔNIOS: as carteiras operando, em tempo real (27/12/2026; no `main` desde 27/12, a pedido do dono)
+Pedido do dono: "os gráficos na tela não devem ser fictícios, devem mostrar coisas reais acontecendo, quero um exclusivo para a função de analisar as wallets em tempo real para dar sinais no telegram, algo no estilo neurônios que brilham
+nas conexões… foque em fazer algo bonito e estilizado, posteriormente damos o sinal no telegram".
+- **O que cada coisa é, sem nada inventado:** neurônio = carteira ativa do mapa (maior e com mais dendritos quanto mais operou; ponto apagado = quieta); sinapse = token; ligação = operação que aconteceu, dourada se a carteira ainda segura o token agora; pulso = cada operação, na ordem real (sai da carteira na compra, volta na venda).
+  Só as pausas entre as operações são encurtadas, e a tela diz isso. Os dados são os da `/api/activity` (as últimas ~26 h).
+- **A sinapse acende em dourado** quando duas ou mais carteiras compraram o mesmo token em 6 h, com quem comprou, há quanto tempo, quantas ainda estão dentro e se o token passa no filtro. É daqui que sai o futuro alerta do Telegram. **Não é sinal de compra** e a tela diz isso (seguir as carteiras perdeu dinheiro na medição).
+- **Onde:** a TV 1 é sempre ela (celular: a primeira da fileira, que passou a ter seis telas); com cinco análises ao mesmo tempo, as duas últimas se revezam na TV 5. Tocada, abre por cima da página (também em `/#neuronios` e no botão VER COMO NEURÔNIOS da atividade ao vivo): tocar numa carteira ou num token acende só o que está ligado a ele;
+  a fita do dia embaixo leva a qualquer hora. Operação que chega com a tela aberta dispara na hora.
+- **Revisão das outras TVs:** saíram as formas que não vinham de dado: as barras no resultado de uma carteira, as linhas a mais no mapa do dev, os itens de contrato que piscavam fora de ordem e a hora inventada de quem mexeu com o dev (sem a hora, a carteira fica ao lado do dev).
+- **MAIS CEDO** = encontros de verdade que já passaram (duas ou mais comprando em até 6 h uma da outra), com a hora do encontro, nunca a da última operação. Carteira fora do mapa aparece como OBS na TV do vigia.
+- Código: `scripts/neurons.*` (prefixo `nxNu`/`NXNU`; `nxNuDbg()`), chave `neuronios` (precisa da `tvs_vivas` e da `carteiras_vivas`; o `NEEDS` agora aceita mais de uma). O número da TV de cada análise sai do `nxWlTvOf`. Peso igual ao de antes com a página parada (~170 ms de CPU por segundo, no LEVE); aberta, ~380 no computador e ~200 no celular.
+
+### REDE INK: tokens e carteiras da Ink no site (28/12/2026; no `main` desde 28/12, a pedido do dono)
+Pedido do dono (ele dita por voz; "Ant" = Ink): "preciso que você me dê a possibilidade de leitura de tokens e wallets na rede Ink, priorizando mais tokens… as wallets que tem na rede Ink são as mesmas da rede Base e rede Robinhood… não é porque é Base nem tem só Base".
+- **A rede:** L2 da Kraken, chain 57073, 1 bloco por segundo. DEX Screener e GeckoTerminal: `ink`. RPCs públicos: publicnode e `rpc-qnd.inkonchain.com`. Dólares da rede: USDC, USDG e USD₮0. O explorador (`explorer.inkonchain.com`) só recebe links: não aceita robô.
+- **A página pergunta a um lugar só:** `scripts/networks.py` põe `NXNETS`, `nxNet(rede)` e `nxNetL(pt)` no começo da página (nome, sigla, cor, explorador, dólar). Rede nova = uma linha lá e uma em `api/_scan_lib.cjs`. Nunca mais escrever `chain === "base"` numa tela.
+- **O contrato é lido por nós** (`api/_scan_evm.cjs`): a GoPlus não conhece a Ink. Lê o código (emissão, pausa, lista de bloqueio, taxa, proxy, dono) e **testa a venda de verdade, simulada**, com quem já tem o token (`saleTest`): "6 de 6 conseguem vender". Função desconhecida com dono = `CONTRACT_UNREAD`, não passa.
+  As mesmas regras do resto: mercado, dev que nunca vendeu, carteiras laterais, dinheiro no pool.
+- **Quem negocia é lido na blockchain** (`api/_scan_trades.cjs`, feito na outra sessão da Ink): a GeckoTerminal devolve lista **vazia** para os pools cotados em $HKT ou em ações, e $SIPHON, $DAWN e $INKAT saíam como "ninguém negocia" com milhares de negociações no dia. Nas outras redes, lista vazia de um pool que a
+  DEX Screener vê negociando agora é "não lido" e é pedida de novo.
+- **Robô `scripts/radar/ink_live.py`** (`radar-ink.yml`, só no `main`, uma execução começa a próxima; para parar: `.github/keeper-off`): relê a lista, procura tokens novos e grava `radar/ink.json` e `radar/dvi/` no branch de estado. `--build PASTA` leva o que ele leu para os arquivos do build.
+  28/12: 14 limpos na lista; motivos de quem ficou fora: o dev vendeu, robô de lançamento, contrato que pode ser trocado, lista de bloqueio, carteira lateral que vendeu.
+- **Redes de cada carteira (`nt` no `wallet_life.py`):** lidas pelas assinaturas dela em cada rede. Das 67 do mapa, 31 só na Robinhood, 16 em Robinhood e Base, 19 nas três e 1 só na Base. Na bolha, um ponto da cor de cada outra rede; na ficha, ATIVA EM e o caixa em cada rede. Na fila do scan, REDES DESTA CARTEIRA com um botão para ler a mesma
+  carteira em outra rede ("na ink" no texto também escolhe).
+- **Ainda não:** neurônios e atividade ao vivo leem só a Robinhood (a Base também fica de fora). As carteiras da Ink têm nota própria: seção seguinte.
+- **$MRDN (`0xe7d9…37E6`), o token que o dono pediu primeiro: REPROVADO.** O dev vendeu duas vezes em 26/12 (14:18 e 14:20 UTC, 0,46 ETH ao todo) e uma carteira que recebeu tokens dele vendeu um minuto depois.
+- Testes: `risk-intelligence/ink.test.cjs`, `python3 -m unittest scripts/radar/test_ink.py` (sozinho, como o `test_base.py`: cada um põe os números da sua rede).
+
+### AS CARTEIRAS DA INK, A FAZENDA E QUEM RECOMENDA (28/12/2026; no `main` desde 28/12, a pedido do dono)
+Pedido do dono: "bota para trabalhar na potência máxima… pode escanear várias wallets aí, pode escanear vários tokens… pode procurar tese, pode procurar red flag, pode procurar quem está estimando".
+- **Carteiras (`scripts/radar/ink_wallets.py`):** quem comprou cedo os tokens que mais subiram na Ink, com todas as operações lidas na blockchain, a mesma nota e a mesma régua do mapa → `data/nexora_wallet_scores_ink.json`. 28/12: 381 lidas, 29 passaram na régua, 27 novas no mapa (`net: 'ink'`, roxas).
+  Carteira que já está no mapa por outra rede continua uma bolha só, e ganha as operações dela na Ink. Conferido com o leitor da fila (outro programa): mesmas posições, lucro com menos de 1% de diferença.
+- **A FAZENDA:** uma carteira (`0x32ce…7a59`) abasteceu 6 pagadoras, e elas 11.802 carteiras, que em 5 dias negociaram 27 tokens entre si (~US$ 30 milhões de movimento) e devolveram 205 ETH. Quase todo "+1.000%" da Ink era isso: 930 das 944 carteiras que receberam $MIM são dela; $LOCKINK, $INKIDENTS e cópias de
+  $SIPHON, $INKAT, $SUMI e $WSTRAT também. Lista: `data/nexora_ink_farm.json` (`ink_farm.py`; com um endereço, diz a parte do token que é dela). Endereço não é pessoa: não se diz de quem é.
+- **RED FLAG `WALLET_FARM`** (`oneHand` no `api/_scan_trades.cjs`; só na Ink, cujos servidores guardam tudo): de onde veio o primeiro dinheiro das últimas 24 carteiras que negociaram o token. 40% ou mais da mesma carteira = uma mão só, reprovado de vez. Ponte e corretora (mil transações ou mais) e contrato não contam;
+  se não deu para ler, não passa. Medido: 24 de 24 nos tokens da fazenda, no máximo 9 nos 37 aprovados. ~2,5 s. Pega fazenda nova sem precisar da lista.
+- **$SUMI e $KUTTLE foram reprovados POR ENGANO (28/12, 05:15 e 09:26 UTC).** As carteiras que começam com `0x4337` são **entregadoras** de contas inteligentes (ERC-4337): assinam a transação ao EntryPoint levando a operação de outra pessoa, e todas são pagas pela carteira do serviço. No $SUMI, 98 delas
+  trouxeram negociações de 253 contas em 8 h. A regra agora conta a conta que pediu (`ENTRY` e `asked` no `api/_scan_trades.cjs`) e quem saiu só por isso é lido de novo uma vez (`farm_again`). Com a conta certa os dois passam na análise inteira; o $MIM continua reprovado (1.064 das 1.082 carteiras pagas pela mesma).
+  **Antes de chamar um grupo de "uma mão só", olhar o que as transações dele fazem.** **Token publicado que o robô reprova vai para os REJEITADOS** (`fallen` no `ink_live.py`).
+
+### AS ROBÔS NÃO PARAM SOZINHAS, E O TOKEN QUE SAI, SAI DA PÁGINA (28/12/2026; no `main` a pedido do dono)
+O dono, do $SUMI: "tem que corrigir isso daí… tem que corrigir o bug, né? Porque os tokens têm que entrar e sair automaticamente". Eram cinco falhas:
+- **A corrente parava:** em 28/12 o GitHub levou 63 min para baixar o projeto, a `radar-ink` bateu no limite do job no meio da leitura e contou como cancelada; cancelada não começa a próxima (ficou parada de 07:42 a 09:16 UTC). Agora cada etapa tem o seu limite, menor que o do job.
+  No fim de cada execução, `scripts/radar/keepers.sh` olha as outras robôs e religa a que parou há mais de 10 min. Cancelada à mão continua parada; `.github/keeper-off` para todas.
+- **Rodada jogada fora:** `commit_state.sh` usava rebase com histórico curto; com mais de 5 gravações das outras no meio, dava conflito e perdia tudo (as carteiras e os neurônios parados de 08:34 a 09:14). Agora é cherry-pick. **Não voltar ao rebase.** Teste: `commit-state.test.cjs`.
+- **Lista cortada em 25** na Base e na Ink: token limpo além disso não entrava. Agora 60 (`MAX_LIST`), o que a página aceita.
+- **Reprovado de vez voltava a passar** quando a robô da rede parava (o $IHG, red flag, com COMPRAR): a última lista, mesmo velha, continua valendo para quem saiu de vez (`late` no `nxV3ApplyTop`).
+- **Fora da lista e sem motivo** (`nxV3Unseen`): o token publicado que a lista de agora não tem nem rejeitou diz FORA DA LISTA AGORA · ESPERANDO NOVA LEITURA, sem compra (também some o COMPRAR da barra do mapa, `nxV3BuyBar`). Teste: `live-exit.test.cjs`.
+- **Quem recomenda:** a Hookit guarda as teses assinadas pela carteira de quem escreveu (`www.hookit.fun/api/social/theses/<token>`). A aba CALLS mostra (`net: 'hookit'`) se ela **VENDEU DEPOIS** (`sold`) ou não tinha vendido no dia da leitura (`on`); o build para se faltar um dos dois. "hooker" elogiou quatro tokens e vendeu os
+  quatro; "jgb" guardava os três que elogiou, e vendeu todo o $QWO em 28/12, 04:29 UTC, horas depois da leitura: **conferir de novo na blockchain antes de publicar qualquer "não tinha vendido".**
+- **Teses:** 18 tokens da Ink em `data/nexora_theses.json`. **Tokens:** a primeira lista do build saiu da leitura desta sessão (~110 lidos, 37 aprovados, 28 com mercado para entrar).
+- **Achados para quem mexer na Ink:** quando a leitura rápida da janela do dev não anda ("no progress"), a fila e o robô leem sozinhos a janela inteira (~1 min). O robô começa pelos tokens com que a página foi publicada; token com o símbolo INK (o nome da rede) fica fora (`SKIP`). $KRAKT e $INKX continuam sem checar: o contrato chama um módulo que pode ser trocado. $HKT está acima do teto de valor do site.
+- **Refazer:** `NEXORA_CACHE=PASTA python3 scripts/radar/ink_wallets.py all`, `ink_farm.py`, `wallet_life.py`, build. Testes: `risk-intelligence/ink-farm.test.cjs`.
+
+### A CARTA DE CADA TOKEN, frente e verso (28/12/2026; no `main` desde 28/12, a pedido do dono)
+Pedido do dono: "Junto com o link eu quero cards… O card é uma foto da Mandy com o token e com o PNL máximo e o valor atual dele. E uma breve tese… Uma cartinha mesmo, frente e verso… Ou então até mesmo um vídeo em 3D, se o token fizer mais de 500%, quem sabe. Mas vamos focar no card simples."
+- **REGRAS DO DONO (28/12):** "os cards tem que ser em inglês, obviamente", qualquer que seja a língua do site (a imagem e o texto do post); "se o Nexora encontrou o token em 10k, ele mostra, encontrado em 10k, ATH… 10x… e embaixo o valor atual, dev e tal, tudo mais"; e
+  "ficou bem legal esses cards, eu gostei muito, mantenha eles": o desenho não muda sem ele pedir.
+- **Frente:** a Mandy com a moeda do token na mão, uma frase do que ele é e os números: **FOUND BY NEXORA AT** (valor, dia e hora) → **ATH SINCE FOUND** (% e quantas vezes, com o valor do topo); embaixo, VALUE NOW, LAST 24 HOURS, DEV e LIQUIDITY. **Verso:** a tese (o que é, a aposta, o que falta), o preço
+  desde o lançamento com o ACHADO e o topo marcados, o que a NEXORA conferiu, a red flag principal quando o token tem uma (a carta nunca mostra só o lado bom) e o CA. Cor de cada rede; moldura holográfica de 100% para cima.
+- **O topo é sempre "since found",** nunca o da vida inteira, e nunca sem o valor de agora embaixo (o mesmo ACHADO AQUI do gráfico, com o `api/_found.json`). Token achado há pouco, sem história: as últimas 24 horas, com esse nome, sem a seta que sai do valor em que foi achado. Token que saiu leva o carimbo REJECTED
+  ou OUT FOR NOW e a Mandy com a mão na frente; o número dele não fica verde, e o dev só é elogiado se o motivo da saída não for ele.
+- **É a mesma imagem do link** (`/t/0x…`, 1200×630). COMPARTILHAR, com um token aberto, abre a carta: vira ao toque, POSTAR NO X, COPIAR O LINK, SALVAR ESTE LADO e, no celular, enviar os dois lados. Carteira continua com o desenho de antes.
+- **De onde vem a frase:** `data/nexora_theses.json` (tese completa) ou `data/nexora_lines.json` (uma frase, escrita por nós a partir do site do projeto). Token sem as duas: a descrição que o próprio projeto pôs no site, lida pelo robô a cada 7 dias (`says` no `project_check.py`; frase com promessa, link ou endereço não entra) e mostrada como
+  palavras do projeto.
+- **Código:** `api/_card.cjs` (o desenho), `api/card.js` (`&s=front|back|info`, sempre em inglês), `since` no `api/_share.cjs` (a mesma conta da aba PREÇO), `scripts/token_card.*` (a janela, prefixo `nxCa`). As peças da Mandy e os fundos: `out/token-card/make.py` → `api/_card/`. Teste: `risk-intelligence/token-card.test.cjs`.
+- [ ] Ideia do dono para depois: um vídeo em 3D para token que fizer mais de 500%.
+
+### Vídeo "Ink is now on NEXORA" (28/12/2026)
+Pedido do dono: "um videozinho curto de 10 segundos com a identidade do Ink, bem roxa, bonita, mostrando os tokens principais da rede… em inglês". `out/ink-video/NEXORA-Ink.mp4` (10 s, 1920×1080, 60 quadros por segundo, sem voz). Uma gota de tinta cai e vira a palavra INK; oito dos principais passam em moedas 3D; INK IS NOW ON NEXORA.
+O `README.md` de lá diz como refazer. Os oito são os principais da rede por valor de mercado, não tokens aprovados pela NEXORA: o vídeo diz isso.
+
+### Vídeo "One Hand" (28/12/2026)
+Pedido do dono: "vai fazer um vídeo minimalista, Apple, explicando isso" (como a robô viu que um token era ruim). `out/one-hand-video/NEXORA-One-Hand.mp4` (25 s, 1920×1080, 60 quadros por segundo, inglês, sem voz): cada ponto é uma das 1.082 carteiras do $MIM; 1.064 foram pagas pela mesma. Ele queria o $SUMI
+de exemplo, mas o $SUMI tinha sido acusado por engano. O `README.md` de lá diz como refazer.
+
+### Vídeo "Got a CA?" (28/12/2026)
+Pedido do dono: "um vídeo bem rápido também, igual esse, mesma identidade, só que de um CA sendo colado e sendo analisado. Tanto carteira quanto token". `out/ink-scan-video/NEXORA-Got-a-CA.mp4` (12,5 s, inglês, sem voz): o CA do $MNTA é colado, seis checagens, PASSED; o endereço de uma carteira
+é colado, os tokens dela, quatro números e a NEXORA SCORE. Números lidos de verdade em 28/12; o token e a carteira do vídeo já estão no site. O `README.md` de lá diz como refazer.
+
+### ACHADO AQUI: quando e com quanto o site achou cada token, e o PRIMEIRO LUGAR dado à mão (28/12/2026; no `main` desde 28/12, a pedido do dono)
+O dono, do $QYRON: "ele não aparece enquanto ele foi achado"; "marcar ali no 5.4 mil, às 16h46, falando que ele foi encontrado… onde você traça a linha, no padrão"; e "já coloca ele no top 1 que ele é bom".
+- **Causa:** o robô só gravava a entrada (`in`, `ip`) de quem passava pelos dez primeiros. Agora vale a primeira vez que o token aparece na lista, nos dez ou fora deles.
+- **O padrão no gráfico:** linha dourada até o momento, linha até o valor, o valor na escala e, no alto, ACHADO AQUI · valor · dia e hora. Embaixo das abas: ACHADO COM, PNL MÁXIMO, AGORA. Na ficha ao lado: ACHADO COM, ACHADO EM, DESDE ENTÃO. O valor é o real daquele momento, nunca arredondado a favor.
+- **Horas:** em português, as do gráfico e da ficha são as de Brasília; em inglês, UTC (`nxV3Zone`).
+- **`api/_found.json`:** hora, preço e máximo de 79 tokens achados antes de o robô guardar isso, lidos no histórico do branch de estado. O robô e a `/api/activity` completam com ele; o que o robô gravou nunca é trocado.
+- **PRIMEIRO LUGAR à mão:** `FIRST` no `token_gate.py` (hoje $QYRON) + build. Só muda a ordem: o token passa no mesmo filtro e sai como qualquer outro. A página marca o cartão com **ESCOLHA DA NEXORA**, porque o lugar não veio da medição. Para tirar: esvaziar a lista.
+- **$QYRON** (`0x4804…8c27`, Robinhood): achado em 26/12, 16:46, com US$ 5,4 mil. Não há dev público, então não tem a aba DEV; tem a CARTEIRA DO DEV. O próprio site dele diz que a MetaMask o marcou como malicioso e que isso não foi resolvido (na RED FLAG). Há um clone com o mesmo nome (`0x2b59…2a6c`).
+- Testes: `FoundAndFirst` no `test_top10.py`, "a token shown before the robot kept its price" no `top10.test.cjs`.
+
+### TODO ENDEREÇO COLADO É ESCANEADO, NAS DUAS REDES (28/12/2026; no `main` desde 28/12, a pedido do dono)
+O caso: `0xb200…a833` ($HYDRA, um token B20 da Base) "não foi identificado no terminal". O terminal descartava par da Uniswap V4 (o id tem 64 dígitos, não 40) e a fila só aceitava a Robinhood.
+- **REGRAS DO DONO:** "Sempre que um endereço for colado ela vai escanear sim, mesmo que já tenha recusado ela recusa de novo" e "Mesmo após recusado ela precisa dar todo o relatório, dev e etc".
+  Ou seja: resultado antigo nunca é reaproveitado, token ou carteira que já está no site mostra a ficha **e** entra na fila, e nenhuma fase é pulada porque outra falhou. A resposta antecipada continua.
+- **Base na fila:** `L.on(rede, fn)` no `_scan_lib.cjs` diz de que rede é cada leitura (`L.CHAIN`, `L.A`, `L.NET`; sem ele, Robinhood). A rede é achada sozinha: Robinhood primeiro, depois Base; carteira que usa as duas vai para a Base se assinou lá mais de 5 vezes o que
+  assinou aqui; "na base" no texto escolhe. Mesmas regras do robô da Base. $HYDRA: ~1 min daqui, 4 min no ar.
+  - Os nós públicos guardam ~28 dias. Token lançado antes: `DEV_TOO_OLD` (não deu para ler, não é defeito). O nascimento é achado pelo código do contrato (`_scan_sends.born`).
+  - **Carteira da Base:** cada transação que ela assinou em 27 dias (por nonce: as recentes pelo publicnode, as antigas pelo `base.gateway.tenderly.co`, em lotes de 10) e os recibos. Token que alguém mandou para ela não entra. As moedas de um pool V4 nunca são adivinhadas por um lado só.
+- **B20** (`api/_scan_b20.cjs`, `scripts/radar/b20.py`): quem tem cada cargo, listas de bloqueio e pausa. Alguém no comando = `ISSUER_POWERS`, reprovado de vez. Nascido sem administrador = ninguém nunca pode pausar, bloquear nem criar mais.
+- **FASE 2 da Base:** token aceito vai para `accb` no Redis (`base` em `?passed=1`), e o `base_live.py` lê ele inteiro antes de pôr na lista; se falhar no mercado, tenta de novo de hora em hora por 7 dias.
+- **O nome interno de um token na página é o endereço inteiro** (`nxV3Inject`): os B20 começam todos com `0xb2000000…`, e com 8 letras o $HYDRA e o $MK90 viraram um só (o link de um abria o outro, com o CA do outro na compra; durou ~25 min em 28/12). Teste: `token-id.test.cjs`.
+- **Link:** `/t/0x…` de um endereço fora da lista abre o último scan dele (`?of=0x…`; os resultados ficam 3 dias).
+- **$HYDRA (28/12):** passou em tudo. Dev nunca vendeu; o grupo dele segura 7,12%; ninguém manda no contrato. A outra moeda do pool é ANTc, uma ação tokenizada cujo emissor pode bloquear carteiras: a saída depende dela.
+- Os dois achados daquele dia estão corrigidos: seção seguinte.
+- Testes: `risk-intelligence/scan-base.test.cjs`, `market-lookup.test.mjs`, classes `B20` e `Accepted` do `test_base.py`.
+
+### NOTAS DA BASE E "GRUPO GRANDE DEMAIS" CORRIGIDOS (28/12/2026; no `main` desde 28/12, a pedido do dono: "Sim, corrige os dois e publica no site")
+- **O ETH valia US$ 1 nas notas da Base.** O `base_wallets.py` pedia à GeckoTerminal o preço do lado `base` do pool WETH/USDC, e ela trocou os lados: veio o do dólar. Na leitura de 24/12, 1.394 de 1.972 compras saíram por menos de US$ 1. **Regra: preço de moeda sempre pelo endereço dela
+  (`token=0x…`), nunca `token=base` ou `quote`**; se a resposta não for a do WETH, a leitura para. Trocado também no `wallet_history.py`, no `_scan_wallet.cjs` e no `_price_path.cjs` (a Robinhood não chegou a errar).
+- **Token morto não contava como prejuízo:** só se conheciam as moedas dos pools ainda listados na DEX Screener. Agora `v4_coins` pergunta ao gerente de posições, à DEX Screener, ao que se moveu no recibo e ao nascimento do pool: 1.682 de 1.726 pools (eram ~250).
+- **Também:** transação que não veio = carteira sem nota (`HISTORY_INCOMPLETE`); carteira com entradas sincronizadas ou mesmo financiador na Robinhood fica fora do mapa da Base também (o mesmo endereço é a mesma mão); as coordenadas já conhecidas não são mais relidas, só comparadas
+  (`same_block_as`). A leitura usa dois nós públicos ao mesmo tempo (`rpc.SPREAD`) e leva ~15 min.
+- **Mapa da Base:** 7 → 6 carteiras: 2 ficam, 5 saem, 4 entram. Conferido com o leitor da fila (outro programa): 66,4 contra 65,8 e 65,4 contra 65,1.
+- **Token posto para fora "de vez" por grupo do dev grande demais** é uma contagem, não algo que o dev fez: se uma leitura nova acha o grupo pequeno e limpo, ele deixa de ser "de vez" e passa pela análise inteira (`wide_again` no `base_live.py`, uma vez por token, e no `top10.py`). $KELD: 1.620 → 5 carteiras,
+  nenhuma vendeu. Na Robinhood, o mesmo com $MOTH e $ATTESTA. Venda, contrato e projeto sumido continuam para sempre.
+- Testes: `WideAgain` e `WalletPrices` no `test_base.py` (com a compra real que saiu errada), `test_large_group_read_again_and_small` no `test_top10.py`.
+
+### LEITURA RÁPIDA: os neurônios em segundos, não em minutos (27/12/2026; no `main` desde 27/12, a pedido do dono)
+O dono: "o mapa de neurônios devem atualizar mais vezes, como podemos fazer isso".
+- **Onde estava o atraso (medido):** o robô `watch.py` lê a rede a cada minuto, mas só entrega a cada ~4 min 10 s (4 leituras por gravação). Uma operação levava até ~5 min para aparecer.
+- **Agora:** enquanto alguém olha, a página pede `/api/live`, que lê a blockchain naquela hora, só o que veio depois do último bloco do robô: um pedido, ~0,1 s, com as mesmas regras (troca assinada pela carteira, preço pelas pernas do swap). O que é novo entra por
+  cima da lista do robô: neurônios, atividade ao vivo, TV do vigia e pulsos do mapa. Conferido contra o robô numa janela de 28 mil blocos: as mesmas operações, os mesmos valores.
+- **Ritmo:** 4 s com os neurônios abertos (12 s depois de 5 min sem ninguém mexer), 20 s com a TV deles ou a atividade à vista; nada com a aba escondida ou uma janela por cima. A resposta vale 3 s para todo mundo (CDN). Se falhar, fica a lista do robô.
+- Na tela: "ao vivo · bloco N · há 2 s" e uma onda fraca a cada leitura. Compra mais nova que a leitura dos saldos conta como "ainda dentro"; venda mais nova fica sem afirmação.
+- **Só a Robinhood** (como no robô): as carteiras da Base não aparecem na atividade; a rede dela não responde a uma lista de carteiras. Código: `api/_live.cjs`, `api/live.js`, `scripts/live_fast.*` (prefixo `nxQk`), chave `leitura_rapida` (precisa da `neuronios`). Funciona no site de testes, porque não depende do robô.
+
+### OS DOIS VERMELHOS: forte = alerta, suave = sem volume (27/12/2026; no `main` desde 27/12, a pedido do dono)
+**REGRA DO DONO:** "vermelho é uma cor ruim pra tokens sem volumes, deixe vermelhos para os tokens ruins que servem de alerta, crie um vermelho mais suave pra identificar tokens sem volume".
+- **Vermelho forte** = o dev ou uma carteira lateral vendeu, problema no contrato, projeto que sumiu, preço que despencou, robô de volume. **Vermelho suave** (rosa apagado) = o mercado parou: sem compras, pouco volume, pouco dinheiro no pool. Motivo que não está na lista `nxV3Still` conta como alerta.
+- Vale na bolha (mapa e galáxias), na seção TOKENS REJEITADOS (dois grupos, com a contagem), na faixa da ficha, na dica, na tabela e na etiqueta SEM VOLUME das listas. EM OBSERVAÇÃO passou do âmbar para o suave tracejado. Token da lista sem volume agora: a foto fica e só o aro muda.
+- Token que despencou deixou de ser chamado de MERCADO FRACO: DESPENCOU · PODE VOLTAR. A dica de um rejeitado não termina mais com PASSOU NO FILTRO.
+- Código: `nxV3Calm` e `nxV3RejCls` em `wallets_v3.js`, `NXCVK.calm` em `map_canvas.js`. Chave `vermelho_suave` (precisa da `tokens_rejeitados`).
+
+### A FILA DO SCAN COM VIDA: três desenhos ao mesmo tempo (27/12/2026; no `main` desde 27/12, a pedido do dono)
+O dono, com a foto da investigação quase vazia: "a fila do scan deve ter mais detalhes piscando na tela, mais estilos de animações na mesma tela variando… algo mostrando ligações ou pontos piscando como sendo movimentações".
+- **REGRA: cada ponto é uma transferência de verdade.** Tocam na ordem real, com as pausas encurtadas, e a mesma transferência acende em todos os quadros no mesmo instante.
+- **Os desenhos, que vão trocando:** LIGAÇÕES (o endereço no meio e quem trocou com ele), MOVIMENTAÇÕES (a linha do tempo), HORAS DO DIA, MAIS ATIVOS, REGISTRO (uma linha escrita por transferência), UMA A UMA e a fase da análise. Três quadros no computador, dois no celular. Nas TVs da lateral a fase
+  se reveza com as ligações; na lista da fila, uma faixa de movimentações em cada análise. Token fora do filtro aparece só pelo endereço.
+- **Dados:** `/api/moves` (`api/_moves.cjs`) lê o RPC da rede: do token, as últimas transferências (~0,5 a 3 s); da carteira, ~3,4 h por pedido, para trás. Carteira do mapa já começa com as operações que a página tem. Com o servidor novo publicado, a própria análise manda as últimas 90
+  (`live.v.mv`, só para a tela dela). O Blockscout recusa o acesso do servidor (403): não usar.
+- Código: `scripts/scan_life.*` (prefixo `nxSl`/`NXSL`; desenho novo = uma entrada em `NXSLD` e nas listas `NXSLP`), chave `fila_viva` (precisa da `tvs_vivas`). Corrigido junto: a etiqueta e o quadro da investigação diziam TVs diferentes; erro na página ao abrir a fila direto pelo link.
+- Testes das três: `risk-intelligence/live-reading.test.cjs`. Não vistas num aparelho de verdade.
+
+### VARREDURA E OTIMIZAÇÃO DEPOIS DA PUBLICAÇÃO (27/12/2026; no `main`, a pedido do dono)
+O dono: "lance as atualizações, logo após atualizar otimize, escaneie e busque erros, erros que travam, que atrapalham a experiência".
+- **O que travava** (celular simulado e computador, processador ÷4, pior travada, antes → depois): ir para TOKENS ~400 → ~180 ms; voltar para TOKENS ~210 → ~105; a travadinha de 130 ms a cada 10 s com a lista dos tokens aberta sumiu. Abrir o site ficou igual (~450).
+  - A cor da foto de cada token era lida para o mapa inteiro de uma vez: agora no máximo 4 esferas novas por quadro (`nxLkSpr`, `S.pq`), e as fotos da lista são pedidas com calma depois que o site abre (`nxLkWarm`; não com economia de dados).
+  - A lista do radar era refeita para cada token desenhado: uma vez por rodada (`nxV3RadarList.m`). **Quem mudar os tokens no meio de uma conta zera isso** (`nxV3RadarList.m = null`).
+  - Lista que não mudou não é tocada; a que está longe da tela guarda o texto novo e é escrita quando a pessoa chega perto (`nxRdPut`, `_see`, `_p`).
+  - As TVs esperam a tela nova assentar (`nxWlBusy`) e, quando não cabem num quadro, continuam no seguinte; tradução guardada por texto (`nxT`); já no topo, a página não pede para rolar (`ht`).
+- **Erros corrigidos:** copiar endereço dizia COPIADO sem copiar no navegador do Telegram e do X (`copy_safe.js`: toda cópia do site passa por `navigator.clipboard.writeText`, consertado ali); na NEXORA FM em janela baixa (até 830 px) o disco cobria os botões ‹ ★ ›, a linha do compasso
+  ficava cortada e a Mandy cobria as perguntas; EFEITOS · AUTO por cima do painel; no terminal do celular o painel da fila aparecia por trás das sugestões; site sem a chave `logos_tokens` parava nos neurônios.
+- **Como foi procurado:** todas as telas (computador e celular, dois idiomas), ~650 toques ao acaso, 17 situações ruins (sem API, API com erro, armazenamento bloqueado, arquivos faltando, links diretos, celular girando, "reduzir movimento"), 8 versões com uma chave desligada e o motor do Safari. Não visto num aparelho de verdade.
+
+### A FOTO DO LINK DO SITE (27/12/2026; no `main` desde 27/12, a pedido do dono: "Quero essa")
+O dono, com o cartão cinza do X: "O site da Nexora tá sem foto, me dê fotos legais para usar, algo que represente bem o app".
+- **Causa:** a página dizia `og:image = "og.jpg"`; o X só aceita o endereço inteiro. O `scripts/link_photo.py` põe `https://nexorapons.app/og.jpg?v=<código da foto>`: foto nova = endereço novo.
+- **Quatro fotos** em `out/link-photo/` (capa, mapa na mão da Mandy, neurônio, app no celular); o dono escolheu a 1, a CAPA (`og.jpg`). Trocar: o `README.md` de lá.
+- Nada escrito nos 18% de baixo à esquerda de uma foto de link: o X põe o título da página ali.
+- **A do MANDY FILES** (27/12, "Agora vamos montar um do Mandy files"; no `main` a pedido do dono: "Quero essa"): quatro em `out/link-photo/mandy-files/` (quadro de detetive, fósforo, neon, papel recortado); o dono escolheu a 3, o NEON (`og-mandyfiles.jpg`). O `?v=` dela sai do `deploy.mjs`. Cada caso continua com a imagem dele.
+
+### AS TVS AO VIVO: o sistema trabalhando, desenhado na hora (27/12/2026; no `main` desde 27/12, a pedido do dono)
+Pedido do dono: "quero agora uma reformulação nas tvs, o sistema enquanto funciona deve ter alguma forma de mostrar ele trabalhando em tempo real".
+- **REGRA: nada é inventado.** Cada desenho sai do que foi lido de verdade; sem o dado, a cena mostra menos. Nenhum movimento é sorteado (há teste) e nenhuma cena mostra peso, corte ou nota (Fase V). Ligação e venda na tela não são sinal de compra.
+- **TV com análise** = uma cena por fase. Carteira: o endereço, os 30 dias varridos do mais novo para o mais velho (cada barra = as transações de meio dia; verde entrou, vermelho saiu), as transações, os preços. Token: mercado, os 19 itens do contrato, as últimas negociações
+  uma a uma, o dev com as carteiras dele (vermelho = vendeu), a janela do lançamento sendo lida, as carteiras do site que negociaram, o mapa do dev, o lugar na lista. Fase que já passou é repetida uma vez, rápido. Terminou: o resultado fica 14 s na mesma TV.
+- **TV livre** = um robô de verdade, trocando a cada 11 s quando há mais robôs que TVs: **VIGIA** (as carteiras do mapa e o que elas fizeram por último), **TOP 10** e **BASE** (cada token e há quanto tempo o dev e o contrato foram lidos; quem quer entrar, quem entrou e saiu),
+  **PREÇOS** (a cotação de 10 em 10 s) e **últimos resultados**. A TV vazia não existe mais.
+- **Retas:** a inclinação 3D de antes quebrava as letras pequenas; agora as TVs são para ler, em qualquer modo de efeitos.
+- **Tocar:** análise ou resultado abre a investigação, que ganhou a mesma cena grande no alto; robô leva à parte da página que ele alimenta.
+- **Celular:** fileira **TRABALHANDO AGORA** embaixo do mapa (passa para o lado, análises primeiro) no lugar da faixa da fila; some com um token ou uma carteira aberta. Tablet (861 a 1240 px): a faixa de antes.
+- **Dados:** `live.v` em cada análise, umas letras por coisa lida (`tape` em `_scan_wallet.cjs` e `_scan_token.cjs`; o formato está no comentário de lá), dentro do que já era salvo de 8 em 8 s: nenhum comando a mais no Upstash. Entre duas leituras o andamento segue a velocidade medida e nunca passa do fim.
+  Os robôs usam só o que a página já baixava. **Na prévia da Vercel** a fila é a cópia da produção, que ainda não manda o `v`: lá as cenas ficam mais simples.
+- **Peso** (Chromium sem placa de vídeo, no LEVE, ms de CPU por segundo, antes → depois): computador em uso ~370 → ~385, descansando ~215 → ~280 (as telas não param); celular ~190 → ~265 com a fileira à vista e igual com ela fora da tela. ALTO desenha 30 vezes por segundo, LEVE 7,5;
+  janela por cima, aba escondida ou fora da tela: parado. "Reduzir movimento": uma vez por segundo.
+- **Código:** `scripts/tv_live.js` (prefixo `nxWl`/`NXWL`; cenas em `NXWLS`; `nxWlDbg()` para testes), `.css` e `.py`. Fase nova na fila = uma cena em `NXWLS`, um nome curto em `NXWLP` e, se precisar de dado novo, uma letra no `tape`. Desligada a chave, voltam as TVs e a faixa de antes.
+- **Corrigido junto: carteira com ~80 tokens ou mais nunca terminava** (vinha da Fase AG). As vendas eram lidas num bloco só (~235 consultas, ~2 min), que não cabe nos 50 s de uma chamada: recomeçava do zero até estourar os 40 min (SCAN_TIMEOUT). Agora vão em pedaços de 800 mil blocos, cada um guardado
+  (`OUT_PIECE`), e aparecem na TV aos poucos. Medido com a rede de verdade: 92 tokens em 117 s, três chamadas, o mesmo resultado.
+- **Testado:** uma rodada de verdade da fila (3 tokens e 2 carteiras) gravada e repetida na página: 1280×720 a 1920×1080, iPhone 13 e SE, inglês e português, o motor do Safari (WebKitGTK), a página minificada, 16 builds com uma chave desligada, `risk-intelligence/scan-tvs.test.cjs`. Não visto num aparelho de verdade.
+
+### DIAGNÓSTICO NO APARELHO: `?diag` (26/12/2026; no `main` desde 27/12, a pedido do dono)
+O dono, depois do canvas: "Ainda trava". Daqui não dá para ver o aparelho dele (sem placa de vídeo, sem iPhone). Com **`?diag=1` no fim do
+endereço** aparece um painel pequeno no alto da página que mede, no aparelho de quem abre, e monta um relatório em texto para colar no chat.
+- **Como pedir ao dono:** abrir a prévia (ou o site, depois de publicado) com `?diag=1`, usar o site por um minuto do jeito que trava, tocar em
+  TESTE DE 6 s, depois em COPIAR RELATÓRIO e colar no chat. **Nada é enviado para lugar nenhum**; sem o `?diag` nada roda (~6 KB comprimidos de código parado).
+- **O que o relatório traz:** o endereço e a versão da página (para saber se a pessoa testou a prévia ou o site), aparelho, tela e quantas vezes
+  por segundo ela atualiza (**~30 Hz = o aparelho está economizando bateria**: nesse modo o navegador só faz 30 quadros por segundo e tudo
+  parece travado, sem que o site possa fazer nada), placa de vídeo, modo de efeitos, se o portão de 30 por segundo do celular está ligado; o
+  estado do mapa (canvas ligado, tamanho, nitidez, custo de cada desenho, ritmo e se a nitidez foi baixada); **quadros da tela, desenhos do
+  mapa e toques recebidos por segundo em cada situação** (abrindo o site, parado, rolando a página, mouse no mapa, arrastando, pinça, trocando
+  de vista) com quantos quadros passaram de 34, 50 e 100 ms; cada travada acima de 80 ms com o que veio antes e a função do site que demorou;
+  o tempo das funções pesadas; tarefas longas (só o Chrome mede); erros da página e arquivos que não carregaram.
+- **Como ler:** tela baixa também com o mapa parado = a página (ou o aparelho), não o mapa; tela alta e mapa baixo num arrasto = o mapa não
+  está sendo pedido a cada quadro (olhar "ritmo" e os toques por segundo); travadas com nome de função = aquela função.
+- **TESTE DE 6 s:** o custo de um desenho do mapa, a tela sem desenhar o mapa, a tela com o mapa pedido em todo quadro e a página rolando
+  sozinha. Se a tela cai quando o mapa é desenhado em todo quadro, o gargalo é o canvas naquele aparelho; se já é baixa sem o mapa, é a página.
+- **Os quadros da tela são medidos com o `requestAnimationFrame` de verdade** (guardado antes do portão do celular): a 1ª versão do painel
+  media o portão e dizia ~30 em qualquer celular.
+- Código: `scripts/diag.js` (no `<head>`, `self.NXDG`) e `scripts/diag.py` (também embrulha as funções pesadas do site para medir o tempo
+  delas, `nxDgWrap`, só quando o painel está ligado). **Chave `diagnostico`.** Desligada, nada disto vai para a página.
+- Testado: Chromium (computador e celular simulado), a página minificada do deploy e o WebKitGTK; o relatório é copiado (ou o texto fica
+  selecionado para copiar à mão quando o navegador não deixa).
 
 ### TVs sempre ativas e mercado parado (22/12/2026)
 Pedidos do dono: "já que não tem ninguém pesquisando nada, deixe as tvs sempre ativas, com atualizações de 1 em 1 hora, de 5 em 5 tokens e
@@ -2326,7 +2931,7 @@ Pedido do dono: "para diminuir o tempo de pesquisa dos tokens no site… comece 
 - **Resposta antecipada** (`sayEarly` em `_scan_token.cjs` → `job.early`, `earlyAt`): falhou em algo que foi lido de verdade (nunca por fonte que não
   respondeu), a página já mostra REPROVADO / FORA DO FILTRO com os motivos (tela da fila, TVs, terminal, aviso JÁ TEM RESPOSTA). O dev, as carteiras
   laterais e o MAPA DO DEV seguem depois, na mesma análise; venda do dev achada depois muda para REPROVADO. Análise automática não usa.
-- **Não gasta o que não muda a resposta:** token de visitante que já falhou não pede ao GeckoTerminal o histórico de preço nem as negociações ("não
+- **(acabou em 28/12/2026: o recusado ganha o relatório inteiro) Não gastava o que não muda a resposta:** token de visitante que já falhou não pede ao GeckoTerminal o histórico de preço nem as negociações ("não
   precisou: o token já falhou antes"). Esses pedidos são poucos por minuto e sobram para os tokens bons.
 - **Menos `eth_getLogs`** (o RPC oficial conta por consulta: juntar várias num pedido não ajuda, medido): o 1º mint é achado pelo código do contrato em
   blocos antigos nos dois servidores de estado (`_scan_sends.before`; se não concordam, lê tudo); de um grupo pequeno do dev só se lê o que cada carteira
@@ -2360,8 +2965,8 @@ todos para serem analisados, começando pelo dev, caso o dev não tenha moviment
   mesmas; o histórico de preço que não carrega agora reprova (`DRAWDOWN_UNREAD`), como na fila.
 - **Nonce gasto por autorização (EIP-7702):** carteira que vira conta inteligente gasta um nonce sem transação, e o token ficava em DEEP_CHECK_ERROR para
   sempre. Agora vale se o bloco inteiro provar isso (`used_by_authorization`).
-- **Tokens B20 (endereço `0xb2000…`):** o padrão nativo da Base, em que o emissor pode ter pausa e bloqueio; não são só ações tokenizadas. O GoPlus não lê
-  esse tipo, então ficam fora (`GOPLUS_NO_DATA`), mesmo com o dev limpo ($HYDRA). Para aceitá-los é preciso ler os papéis do emissor na blockchain.
+- **Tokens B20 (endereço `0xb2000…`):** o padrão nativo da Base, em que o emissor pode ter pausa e bloqueio; não são só ações tokenizadas. O GoPlus não lê esse tipo; desde 28/12/2026 os
+  poderes do emissor são lidos na blockchain (`b20.py`, ver TODO ENDEREÇO COLADO É ESCANEADO).
 - **Token com mais de ~28 dias:** continua fora (DEV_UNKNOWN); o nó público da Base não guarda o lançamento. Resolver exige chave de provedor.
 - **Rodar:** `base_active.py` → `base_wallets.py refresh` (~15 min) → `base_tokens.py` (~5 min) → build, com o mesmo `NEXORA_CACHE`. Não rodar o `discover`
   junto: os dois disputam o limite do GeckoTerminal. Testes: `python3 -m unittest scripts/radar/test_base.py` (separado do `test_top10.py`).
@@ -2442,6 +3047,7 @@ diferentes, interações únicas… simples de entender… a Mandy como detetive
   | 009 A Mala (Base) | `suitcase` | NÃO PERCA A MALA DE VISTA: jogo dos três chapéus; o mesmo dinheiro abre um token atrás do outro |
   | 010 A Mão Mais Rápida | `robot` | DUELE COM O ROBÔ: comprar e vender mais rápido que ele |
   | 011 Os Xarás | `twins` | ACHE O VERDADEIRO: fila de suspeitos com o mesmo nome |
+  | 013 Quem Puxa os Fios (aberto) | `strings` | ACHE QUEM NÃO TEM FIO: sessenta bonecos de lata no mesmo ritmo, só um veio sozinho |
   | 012 A Moeda no Pão ($PARICHKA) | `bread` | ACHE A MOEDA: cortar o pão fatia por fatia, com as vendas reais no relógio, ou sair da mesa |
 - **Prévia dos casos PREMIUM (24/12/2026, o dono: "os casos que não são free dão uma prévia do caso, mas exigem o supply de 250k do token"):** tocar numa pasta com cadeado (ou
   abrir o link direto dela) mostra a prévia (`nxMfPeek` no `mandy_files_more.js`): nome, resumo, os primeiros lançamentos do quadro, 2 dos 4 números e a prova A com a transação.
@@ -2662,6 +3268,34 @@ sumir rejeite o imediatamente".
 - **$OVRD:** o dev **não vendeu** (0,62% na carteira, duas queimas). A página e os vídeos dizem que o projeto sumiu, nunca que ele vendeu.
 - Testes: `Flagged` e `ProjectCheck` no `test_top10.py`, `ProjectGone` no `test_base.py`.
 
+### CARTEIRAS POR DENTRO: régua mais alta, o estilo de cada uma e quem ainda está dentro (25/12/2026; no `main` desde 26/12, a pedido do dono: "Pública")
+Pedidos do dono: "O mapa pode cair" (menos carteiras, desde que melhores) e "Mostrar atualizações nas wallets". O dono escolheu as soluções 1, 2 e 3 de uma lista de 5.
+- **Régua mais alta (chave `regua_carteiras`):** a carteira precisa de mais posições fechadas, de nota maior e de **lucro mesmo sem a melhor operação dela** (uma sorte só não é histórico). Um lugar só: `fits` e
+  `kept_wallets` no `wallets_v3.py`; vale para o mapa, a vigia, a fila do scan (`MAP_WITHOUT_BEST` no `api/_scan_data.json`) e a rotação (`reaches` mede de novo a leitura antiga com a régua de hoje). O mapa foi de 164 para
+  **68 carteiras** (61 da Robinhood e 7 da Base). A régua de antes só serve para descobrir tokens (`wide=True`). **Os números da régua nunca vão para a página** (há teste).
+- **Estilo (chave `carteiras_por_dentro`):** quanto tempo a carteira costuma ficar num token, do meio das posições fechadas dela (`hd`, minutos; `STYLES`): **RELÂMPAGO** (até 5 min), **RÁPIDA** (até 60) e **PACIENTE** (mais de 1 h);
+  em inglês, FLASH, FAST e PATIENT. 25/12: 23, 38 e 7. Marca em cada bolha, faixa em cima do mapa que também é filtro, coluna COSTUMA FICAR, ficha, dica e Mandy ("carteiras pacientes").
+- **Quem ainda está dentro:** o `watch.py` lê o saldo de cada carteira que comprou cada token (todos numa consulta só, `rpc.multicall`) e grava `holds` no `activity.json`. "Ainda dentro" = guarda mais de um décimo do que teve naquela
+  rodada. No site: "9 compraram · 0 ainda dentro", quem saiu vira contorno, a linha dourada segue o saldo de agora e a atividade diz SAIU EM 3 MIN. Leitura com mais de 30 min não vale: a página não afirma nada sobre agora.
+- **O que apareceu:** na leitura de 25/12, 14:33 UTC, de 159 ligações lidas só 7 carteiras ainda estavam dentro. Uma compra de carteira do mapa costuma ser notícia velha: nunca apresentar como sinal.
+- Código: `scripts/wallet_inside.js` + `.css` + `.py` (prefixo `nxWi`; `nxWiDbg()` para testes). Mudou a régua: `export_watchlist.py` + build; o quadro da rotação diz O MAPA AGORA PEDE MAIS. **Os saldos só aparecem no ar depois de
+  publicado no `main`** (é lá que a vigia roda); sem eles a página fica como antes, com os estilos.
+- Testes: `Bar` no `test_rotation.py`, `StillIn` no `test_watch.py`, `risk-intelligence/wallet-inside.test.cjs`. **Achado antigo:** com a `fisica_bolhas` desligada o build para, a não ser que a `computador_leve` também esteja.
+- **Vídeos (`out/next-week-videos/`):** o 7, `NEXORA-Working-On-It.mp4` (69 s: o que falta anunciar, "We are working on it", sem data), e o 8, `NEXORA-See-Who-Stays.mp4` (67 s: esta atualização; postar só depois de publicada).
+- [ ] Depois: repetir a medição toda semana (as carteiras escolhidas continuaram ganhando?) e procurar carteiras a partir dos devs limpos.
+
+### OBJETIVO: o robô faz tudo o que o vídeo "Stopped at the Door" diz (27/12/2026; ainda não feito)
+(O vídeo, 71 s em inglês, está em `out/filter-video/`, no branch `claude/sweet-cannon-fbgbfs`; até 27/12 só este objetivo veio para o `main`.)
+O dono, depois de ver o que o vídeo promete e o robô ainda não faz: "essas funcoes serao adicionadas, guarda ai como objetivo". Sem data. O pedido de origem: "tokens que rugam muito rapido sao imediatamente descartados,
+marcados como red flag, a wallet perde pontos, e o dev fica em observacao, para que se ele lance algo fradulento seja detectado na memoria".
+- [ ] **1. Rug rápido = RED FLAG para sempre.** Hoje a queda forte (`PRICE_COLLAPSE`) e o pool que ficou sem dinheiro (`POOL_MONEY_LOW`) tiram o token na hora, mas como mercado fraco (`rej_kind` no `top10.py`), e ele pode voltar.
+  A Base usa o mesmo `PERMANENT` (`base_live.py`). A decidir com o dono: o que é "muito rápido" (no vídeo, os três exemplos duraram de 16 a 36 minutos no site); uma queda lenta não deve virar red flag.
+- [ ] **2. O arquivo do dev reprova sozinho.** Hoje o arquivo de caso (`case_files`) só avisa quando a mesma carteira aparece em outro token. Passa a reprovar o token novo quando o dev, uma carteira lateral ou quem pagou o lançamento já
+  está num arquivo; vale para o radar, o top 10, a Base (que ainda não tem arquivo de caso) e a fila do scan. Corretora, ponte, contrato e queima nunca contam como ligação (`people` já tira). Endereço não é pessoa: o motivo fala da carteira.
+- [ ] **3. A carteira que entrou no rug perde pontos.** Hoje isso só acontece de forma indireta: se ela perdeu dinheiro ali, a nota cai na próxima leitura dela. Quem entrou no rug e saiu no lucro não perde nada. Falta um desconto próprio; o
+  tamanho dele é segredo (Fase V). A decidir com o dono: se quem saiu no lucro também perde.
+- **Antes de ligar:** METHODOLOGY_V3, testes (`test_top10.py`, `test_base.py`, `scan-queue.test.cjs`), repetir com o histórico do branch de estado quantos tokens bons sairiam por engano, e o OK do dono para publicar no `main`.
+
 ### Vídeo "Today's Top 10. Reviewed." (24/12/2026)
 Pedido do dono: "um video curto mostrando o top 10 do dia, mas antes revise eles, mostre os melhores e piores, dando destaque ao overdrive falando que o dev sumiu e abandonou a
 comunidade, estilo apple com musica calma". `out/top10-video/` (`NEXORA-Top-10-Reviewed-en.mp4`, 40 s, inglês, sem voz, música calma a 60 BPM). O `README.md` de lá diz como refazer
@@ -2718,6 +3352,54 @@ Pedido do dono: "prepare o caso e faca um video mais rapido no estilo after efec
   provado como scam. Os números são das 22:06 UTC de 24/12 e não se atualizam sozinhos.
 - **2º vídeo, "CASE STILL OPEN":** `out/parichka-verdict-video/` (39 s, inglês). O dono pediu um alerta sem FUD: a primeira impressão foi scam, o caso está aberto e não é 100% comprovado, com os pontos positivos reforçados.
 
+### Caso 012 fechado: a última página e o vídeo "CASE CLOSED" (26/12/2026)
+Pedido do dono: "faça um vídeo falando do caso aberto do 0x402c… concluindo que não era 100% scam, mas que os alertas foram feitos, fale do mcap que caiu pra 12k e feche o caso… aí você faz uma página nova no arquivo, lembrando
+que arquivos fechados ficam uns dias no site".
+- **Leitura que fechou o caso** (`scripts/radar/case_close.py` → `data/research/parichka-close-2026-12-26.json`, 26/12 02:29 UTC): mcap US$ 12.739 (−97,3% do topo de US$ 472,6 mil, −94,1% do dia dos alertas); as 30 carteiras do lançamento
+  continuam com 0%; a posição de liquidez segue no contrato da Pons e nenhum token saiu dele; o dono grande do alerta 3 (4,65%) zerou a carteira. A página não diz por que o preço caiu nem quem vendeu.
+- **No arquivo:** `'end'` no item do caso em `CASES` (`case_files.py`) → `case_more.end()` → `c.end`. Com ele a página troca a frase, o veredito, a lição e o 4º número, ganha a prova H e a parte **"A última página: caso fechado"**
+  (primeira do `more` em `nxMfBooks.bread`) e a linha do diário. Saiu o `next`, entrou `shut: 2026-12-26T02:55Z` (a hora da publicação no `main`): 3 dias na mesa e depois ARQUIVADOS, sozinho.
+- As letras das provas iam só até G (a 8ª saía "undefined"): agora até J.
+- **Vídeo:** `out/parichka-close-video/` (23 s, inglês; o `README.md` de lá diz como refazer). Feito só com o que está no repositório: a Mandy dos clipes da mesa do site, a banda do site e o letreiro do vídeo anterior; não precisa das tomadas
+  em 3D. Bordões usados: "Names can be faked. Addresses can't." e "Happy hunting, detective." (filme "Case Closed" na tabela).
+- Para fechar outro caso do mesmo jeito: uma leitura final em `data/research/`, o `end` no caso, o texto fechado em `say()` e no livro do tipo dele, tirar o `next` e pôr o `shut`.
+
+### Caso 013 do MANDY FILES: "Strings Attached" / "Quem Puxa os Fios" (27/12/2026; PREMIUM, ABERTO; no `main` desde 27/12, a pedido do dono: "Publicar o caso 013")
+Pedido do dono, com um dossiê de carteiras dele: "crie um caso com isso no mandy files, não lança no site, após fazer lança uma animação no estilo mandy files, exponha tudo e deixe o caso em aberto… crie robôs controlados por alguém,
+pessoa misteriosa, para falar do caso"; e, do estilo: "igual o da music box, mas com os modelos aprimorados claro" (3D, nunca motion graphics).
+- **O caso:** 80 carteiras pagas pelo mesmo caixa fizeram 5.904 das 6.001 compras de 9 tokens em 18/12; o caixa mandou 570 ETH a quatro pagadoras e recebeu 570,55 de volta; em 26/12, 729 carteiras de um segundo caixa fizeram 5.362 das 5.379
+  negociações do $CHONK no primeiro pool. À parte, como suspeita: quatro carteiras que só assinam, com um contrato pagando.
+- **Coleta:** `scripts/radar/case_strings.py` relê tudo na blockchain até um bloco → `data/research/strings-2026-12-26.json`; `case_more.strings` monta o caso e confere as contas. Os números são dessa leitura; alguns do dossiê não bateram
+  (fatias da oferta na abertura, negociações do $CHONK) e os que não deu para conferir ficaram fora.
+- **Regras:** endereço não é pessoa; não se diz de quem são os caixas nem que o $CHONK mandou fazer o volume (um serviço contratado deixa o mesmo rastro); a carteira nº 18 do dossiê ficou fora, por não haver nada provado.
+- **A MANDY ERROU, APRENDEU E MUDOU OS FILTROS (27/12, o dono: "a ideia de dizer que era a número 1 foi que mandy aprendeu com o erro e criou filtros novos"):** a carteira que abria os pools (`0xe6d4…5994`) era a nº 1 do mapa da NEXORA. A página conta
+  isso na prova H, na parte "Onde eu errei, e o que eu mudei" e na conclusão. É verdade: os filtros são a CARTEIRA LATERAL, o DINHEIRO POR DENTRO DE UM CONTRATO e o `box` (seções próprias), e a coleta (`case_more.strings`) para se alguma carteira
+  do caso sair da lista que nunca entra no mapa (`data/nexora_side_wallets.json`). **Regra: a Mandy só diz que mudou um filtro quando ele existe e está ligado.**
+- **Filme:** `out/strings-attached/` (76 s, inglês, 30 quadros por segundo; `ROTEIRO.md` = a ideia e cada cena, `README.md` = como refazer, `KIT.md` = as peças da Mandy). Robôs de lata (`robots.js`) com voz feita no computador (`tinvoice.py`),
+  sem gastar ElevenLabs. Bordões: "Follow the money." e "Names can be faked. Addresses can't.".
+- Falas dela sem gravação até a cota da ElevenLabs voltar.
+
+### Casos 001, 003, 004 e 005 fechados, dois vídeos de fechamento e três vídeos de 10 s (26/12/2026)
+Pedido do dono: "um vídeo de 10 segundos anunciando o canal do telegram, um de 10 segundos direcionando a galera pro altcoinist e um direcionando pro fomo. Depois faça 2 vídeos after efects com a estética da detetive Mandy cada um
+fechando 2 casos (pesquisar o caso, fechar, depois postar no site os casos fechados)".
+- **Última leitura** (`scripts/radar/case_shut.py` → `data/research/cases-close-2026-12-26.json`, 26/12 04:55 UTC; rodar logo depois de `case_files.py hub second serial spread`):
+  - **001 O Chefão:** 56 lançamentos de 56 devs, todos os pacotes vendidos pela mesma carteira (55 em até um minuto, o mais lento em 67 s); 37 lançamentos pagos com o ETH dela, 4,02 ETH das vendas; último pacote em 24/12 10:55 UTC;
+    nenhum dos 56 tokens está listado na DEX Screener.
+  - **005 O Sócio:** 23 tokens: pagou 2 devs do Chefão, comprou 19 tokens dele e teve 3 pacotes próprios; nenhum listado.
+  - **003 O Reincidente:** 25 de 25 vendidos até zerar (20 em até um minuto); último lançamento em 22/12; 6 ainda listados, nenhum negociou US$ 1 mil em 24 h, o que mais vale, vale US$ 3.060.
+  - **004 Mãos Limpas ($SHAREHOLDER):** o dev continua com 0 vendas e 0 tokens; 5 dos 11 endereços venderam (3 até zerar) por 6,04 ETH, todos por uma ponte; os outros 6 seguram 8%. O token continua sendo negociado (US$ 98,7 mil):
+    **a página e o vídeo não dizem que é golpe.**
+- **Janela de 11 dias** nos casos 001 e 005 (`days` em `CASES`): com 8 dias, os lançamentos de 15 a 17/12 caíam para fora da leitura e o arquivo encolhia (52 → 45).
+- **"Liquidez" da DEX Screener não serve para token no piso do launchpad** (é o próprio token do outro lado): a última leitura conta quantos tokens ainda estão listados e quantos negociaram US$ 1 mil em 24 h.
+- **Na página:** `c.end.k` (o tipo do caso) = fechado com leitura própria. `nxMfLast` (`mandy_files_book.js`) põe "Caso fechado." na frase, a prova "A última página", a parte **"A última página: caso fechado"** no dossiê
+  (o que foi lido, e "Por que o arquivo está fechado") e a linha do diário. Vale para os tipos `hub`, `second`, `serial` e `spread`; outro tipo = mais uma entrada em `K` dentro de `nxMfLast` e em `case_more.end`. O caso 012 continua com o texto dele.
+- `shut` dos quatro = hora da publicação no `main` (`SHUT` no `case_files.py`): 3 dias na mesa e depois ARQUIVADOS, sozinho. As imagens de link dos quatro foram refeitas (`mandy_share_cards.py`).
+- **Casos ainda abertos:** 009 e 010 (e o 008, do filme).
+- **Vídeos dos casos:** `out/cases-closed-video/` (32 s cada, inglês): "One Pocket" (001 + 005) e "Half of the Answer" (003 + 004). O `README.md` de lá diz como refazer. Bordões: "Here's what I found." e "Follow the money."; "Back already?" e
+  "Red flag: the dev sold." (tabela atualizada e trancada).
+- **Vídeos de 10 s:** `out/promo-10s/` (inglês, sem voz, música do rádio do site): canal do Telegram (`t.me/nexoraaipons`), Altcoinist (TRADE → CA copiado → colar no bot) e FOMO (`@nexora_pons`). Os links com código de indicação não
+  aparecem na tela. O do FOMO usa o nome e o logo deles: vale o aviso de "Marca do FOMO" (autorização por escrito para material promocional ligado a indicação).
+
 ### Caso 008 em destaque no MANDY FILES: "Four Signatures" / "Quatro Assinaturas" (24/12/2026)
 Pedido do dono: "esse video servira para divulgar, e ja aproveita e deixe o caso da o1 dentro do mandy files em destaque". É um caso à parte dos 7 jogáveis:
 tem **filme** (3:28, em inglês) e **dossiê** no lugar da cena, está ABERTO, é grátis e não conta no placar do visitante.
@@ -2748,102 +3430,25 @@ do site + efeitos do site), `rec.js` (`node rec.js preview 20,30` por batida; `n
   última compra em 21/12. "NOT SELLING" é a palavra do dono; o que a blockchain prova é "0 vendidos até agora".
 - "−66% CPU" = página parada, computador, modo LITE (escrito na tela).
 
-### Vídeos curtos do dia (22/12/2026, pedido do dono: 3 vídeos de 15 s no estilo After Effects, em inglês, para abrir o dia)
-`out/daily-video/` (`NEXORA-Daily-1-GM-While-You-Slept`, `-2-40-Seconds` e `-3-5-Screens`, 1920×1080, 60 qps, 32 batidas a 128 BPM; sem
-voz e sem a Mandy). `lib.js` = base comum (letras na batida, clarões, bolhas, cartão final); `v1.js`, `v2.js`, `v3.js` = as cenas.
-- **1:** o TOP 10 AO VIVO de 21/12 22:00 a 22/12 09:27 UTC, somado do histórico do `radar/top10.json` no branch de estado: 219 scans (pares
-  token + hora diferentes de `sc`/`rf`), 29 entradas, 32 saídas, 1 token barrado às 00:30 (`DEV_SOLD`) e 7 na lista às 09:27.
-- **2:** $NYSE (`data/nexora_dev_cases.json`): lançou com 15,08%, vendeu metade 14 s depois e o resto aos 40 s.
-- **3:** as 5 TVs (Fase AM) com resultados reais de 21/12 repetidos lado a lado (escrito no cartão final).
-- Gravar: `render_station.js` e `render_sfx.js` (sons em `audio/`, fora do git), `python3 mix.py N` (precisa do scipy), `node rec.js preview
-  N 1.5,9` (batidas) e `node rec.js video N` (~90 s cada). Vídeo novo do dia = um `vN.js` novo.
-
-### Animação "EIGHTEEN SECONDS" (22/12/2026, pedido do dono: "uma animacao feita do 0 com a estetica e musica do site, colocando a mandy em primeiro plano em plano fechado")
-`out/eighteen-seconds/` (`Eighteen-Seconds-en.mp4`, 51,5 s, 1920×1080, 60 qps, inglês; como gravar de novo no `README.md` da pasta). Nenhuma tela do
-site e nenhuma marca, link ou nome do projeto ("nao iremos anunciar o projeto"). Caso 002 ($NODAL): do segundo 12 ao 29,9 corre em tempo real.
-- Rosto da Mandy animado a partir da pose séria do terminal; chapéu, casaco, relógio, fichas e luz de persiana em 3D; tema do MANDY FILES
-  reescrito para banda (contrabaixo, piano, vibrafone, trompete, sax, cordas).
-- As falas próprias do caso **ainda não estão gravadas** (cota da ElevenLabs): o filme usa falas em inglês que já existiam.
-- O dev não lucrou nesse caso (pagou 1,5 ETH, recebeu 1,5 ETH): nunca dizer que ganhou. $NODAL já saiu em vídeo (`BANCO.md`).
-
-- **Erro achado depois de entregue:** o filme diz 17,9 s; pelo relógio da blockchain são 19 s (ver "Relógio" na animação THE BOSS). O dono decide se corrige.
-
-### Animação "THE BOSS" (22/12/2026, pedido do dono: "você vai fazer o caso do chefão com a mesma estética… aprimore mais o modelo 3D… cada vez que eu pedir uma animação você aprimora mais")
-`out/the-boss/` (`The-Boss-en.mp4`, 61 s, 1920×1080, 60 qps, inglês; o que melhorou e como gravar de novo no `README.md` da pasta). Caso 001. Nenhuma tela do site,
-nenhuma marca. Música nova, feita junto com a imagem ("não precisa usar a mesma música… cria o mesmo fluxo de trabalho para a música ficar sincronizada").
-**A música do site nesse estilo fica para quando ele pedir** ("a do site a gente faz depois").
-- Piscada dos dois olhos e piscadela desenhadas à mão no retrato (`lids.py`); Mandy com cabelo fio a fio, franja, chapéu molhado e casaco costurado (`mandy.js`); instrumentos gravados
-  de verdade, todos CC0, fora do repositório (`band.py`, pasta em `NXV_BAND`).
-- **Relógio:** os segundos dos casos do MANDY FILES eram "blocos ÷ 10", mas a Robinhood às vezes pula blocos: agora vêm da hora de cada bloco (`sec` no `case_files.py`). $NODAL: 19 s,
-  e não 17,9; o caso 002 virou "Dezenove Segundos". **Nunca calcular tempo pelo número de blocos.** As somas de ETH também só contam pools cuja moeda é ETH (`eth_pools`).
-- Caso 001 hoje: 42 devs, 42 tokens; caso 004: cinco das onze carteiras já venderam (os textos da página acompanham o número).
-
-### Animação "THE MUSIC BOX" (23/12/2026, pedido do dono: "busque um caso que não foi investigado e faça outro vídeo, mais uma vez, aprimorando tudo… no final coloque algo como Mandy files")
-`out/the-music-box/` (`The-Music-Box-en.mp4`, 73 s, 1920×1080, 60 qps, inglês; história, fontes e como gravar de novo no `README.md` da pasta). Caso 006, volume falso: $TA `0x6565…bf6b`, US$ 1 milhão
-em 24 h feito por 24 carteiras que trocam entre si na mesma ordem. Sem link e sem o nome do projeto; fecha com o letreiro de neon MANDY FILES e o número do caso (padrão dos próximos).
-- Caso 006 da página MANDY FILES desde 23/12. Nunca dizer quem está por trás nem que alguém lucrou.
-
-### Animação "THE SUSPECT" (23/12/2026, pedido do dono: "um da Mandy investigando ela mesma sem saber… a mesma se defende mostrando que o dev queimou os tokens")
-`out/the-suspect/` (`The-Suspect-en.mp4`, 74 s, 1920×1080, 60 qps, inglês; ver o `README.md` da pasta). Caso 007: o próprio $NEXORA. Fatos lidos na blockchain (`case.json`): o dev lançou em 17/12 com 1,86%,
-comprou mais 7 vezes (4,15%) e em 22/12 23:23 UTC queimou tudo, 41.546.707 tokens, numa transação; 0 vendas. Aqui o nome do token aparece (é o assunto do caso); sem link.
-- Só afirma o que já aconteceu ("SOLD 0", "BURNED 4.15%"); nunca prometer o que o dev fará. Fichas no fogo têm um N: nunca o losango do Ethereum quando o assunto é o token.
-- Novo no modelo da Mandy: o que ela olha aparece refletido na íris (`iris.py` segue a íris quadro a quadro), chapéu que pode ir para trás e a luva segurando uma foto.
-
-### Filme "MANDY FILES" (23/12/2026, pedido do dono: "um vídeo apresentando o Mandy files dentro do site, aonde tenha uma animação 3d e o site funcionando juntos… arquivos grátis mas que para acessar a maioria precisa ter o suply de 250k")
-`out/mandy-files-film/` (`Mandy-Files-en.mp4`, 59,2 s, 1920×1080, 60 qps, inglês; ver o `README.md` da pasta). A televisão do escritório roda a página de verdade (gravada por `site.js`, 9 trechos) e o que acontece nela
-acontece na sala: pastas, 25 cartas (003), lanterna (004), recibos (005), cartaz, gavetas GRÁTIS (002 e 007), 250.000 $NEXORA, cadeados, calendário. Aqui o nome, o token e nexorapons.app aparecem: é divulgação da página.
-- O encerramento mostra `nexorapons.app/mandyfiles` desde 24/12.
-- Carteira de exemplo inventada (`0x1234…5678`): nunca a do dev, que queimou tudo e não tem 250 mil.
-- Os casos 003, 004 e 005 ficaram usados: o próximo vídeo precisa de red flags novos.
-
-### Filmes "CLEAN HANDS" (004), "THE REPEAT OFFENDER" (003) e "THE PARTNER" (005) (23/12/2026)
-Pedido do dono: "quero o maos limpas primeiro, depois o reincidente e por ultimo o socio, nesse voce vai criar a silhueta do lobo com os olhos vermelhos para fazer referencia ao filme poderoso chefao". O 003 e o 005 chegaram a ser cancelados no mesmo dia
-e voltaram à noite: "aprimore as animacoes da mandy ao maximo, depois comece os 2 proximos casos".
-Em inglês, 1920×1080 a 60 qps, sem link e sem o nome do projeto; história, fatos e como gravar de novo no `README.md` de cada pasta.
-- `out/clean-hands/` (`Clean-Hands-en.mp4`, 72 s, caso 004): a lanterna dá a volta na mesa e onze mãos se viram. Refeito no mesmo dia: a direita e a esquerda estavam trocadas.
-- `out/repeat-offender/` (`Repeat-Offender-en.mp4`, 71,7 s, caso 003): um caça-níqueis que dá sempre o mesmo resultado, 25 vezes. **Nunca dizer quanto o dev ganhou.**
-- `out/the-partner/` (`The-Partner-en.mp4`, 76 s, caso 005): o lobo de terno na poltrona do Chefão. Só o clima lembra o filme: nada de imagem, letreiro ou música dele. **Nunca dizer que é a mesma pessoa que o Chefão.**
-- **Todos os casos do MANDY FILES (001 a 007) já têm filme:** o próximo precisa de um caso novo.
-- **Fatos relidos em 23/12** (`case.json` de cada pasta); a página MANDY FILES não foi mexida: lá o Chefão ainda aparece com menos tokens que os 52 do filme.
-- Formas esculpidas por programa (`hand.py`, `bust.py`, `wolf.py`). **Cuidado:** a ordem dos triângulos tem de bater com as normais; ao contrário, a peça ignora a luz da frente.
-
-### MANDY KIT: a Mandy em 3D pronta para o próximo filme (23/12/2026)
-Pedido do dono: "aprimorar os modelos da mandy e deixar salvo". Tudo em `out/mandy-kit/` (`README.md`, `setup.sh`, fotos em `ref/`): começar cada filme do MANDY FILES copiando essa pasta, e devolver a ela o que melhorar.
-- Nona versão: cabelo fio a fio, sombra do cabelo na pele, pescoço nos planos fechados, chapéu, casaco e luvas com o tecido no tamanho certo.
-- **Décima versão, a atuação (23/12/2026; o dono: "aprimore as animacoes da mandy ao maximo"):** a fala mexe o rosto inteiro (Ditto, `move.py`), os olhos giram de verdade (`eyes.py`), cabelo e chapéu têm peso, ela respira, batom
-  com volume, dois dedos na aba do chapéu (`gestures.js`). Em `acting.py` se escreve só o que ela olha, sente e diz; `perform.py` faz o corpo. Um rosto por quadro, ~1 por segundo com 4 processos.
-- **Décima primeira versão (24/12/2026; o dono: "ja faca a aprimoracao novamente, sempre aprimorando"):** sombra de contato e de canto no motor, rosto, queixo e pescoço com volume, cabelo em mechas com a faixa de brilho e contorno vermelho, laço e fita novos,
-  pregas no casaco; gestos novos em `gestures.js` (`loupe`: a lupa que aumenta o olho; `hush`: o dedo de luva nos lábios, com o "shh" da voz dela); música com frases num fôlego só (`Part.line`) e cada músico no seu lugar da sala (`stage.py`).
-  Vídeo de antes e depois: `out/mandy-kit/ref/antes-depois-11.mp4`. Os filmes 003 e 005 foram gravados antes dela.
-- **Décima segunda versão e os três lobos (24/12/2026; o dono: "faca mais aprimoracoes amandy agora e aos lobos que sao os antagonistas"):** casaco inteiro com espessura e costura (`trench.py`), camisa e gravata novas, cílios e sobrancelhas de fio que
-  seguem as pálpebras (`lash.py`, rodar depois de cada tomada nova de rosto), íris com fibras. Lobos (`wolf.js`, `suit.py`; `wolf({who})`): Chefão, Sócio e Reincidente, com pelo, terno, boca, orelhas e expressão. `F.mt` grava a figura recortada, sem fundo.
-- **Memória:** cada processo de rosto usa 3 GB, e gravar usa 1 GB por processo. Somar antes de juntar os dois: passou de 15 GB, o sistema mata os processos.
-- **Antes de gravar um filme:** `node textcheck.js` (legendas que se encostam). No THE REPEAT OFFENDER duas se encostaram e custaram dois trechos regravados.
-- **Bancada `model.html`:** ela sob onze luzes fixas; comparar com as fotos de antes depois de qualquer mudança no modelo.
-- **O repositório é público:** história, provas ou acusação de um caso só entram aqui depois de o dono publicar o vídeo.
-
-### 3 vídeos curtos de divulgação do MANDY FILES (24/12/2026)
-Pedido do dono: "use a estetica tambem para gerar 3 videos no estilo after efects para divulgar o mandy files, esses serao usados para fazer divulgacoes mais simples durante a semana". `out/mandy-promos/` (inglês, 1920×1080, 60 qps, ~15 s cada; como refazer no
-`README.md` da pasta): figuras 3D do kit recortadas em cima de papel vermelho, creme e preto, letras que caem na batida, jazz novo em cada um, cartão final com o neon e nexorapons.app.
-- **1 THE PACK** (os três lobos e os números dos casos 001, 005 e 003), **2 YOU ARE THE DETECTIVE** (sete cenas da página, uma por compasso; alguns arquivos grátis, os outros com 250.000 $NEXORA), **3 LOOK CLOSER** (três manchetes e o que a lupa acha embaixo: casos 003, 004 e 006).
-- Nenhum nome de token aparece. Números lidos em 24/12 em `data/nexora_mandy_files.json`: ao reaproveitar, conferir de novo (001 e 005 crescem todo dia).
-- **Não dizer nos vídeos quantos casos ou arquivos grátis existem:** muda no mesmo dia (o vídeo 2 dizia "seven cases" e foi refeito).
-- **Encerramento (padrão do dono, 24/12):** `nexorapons.app/mandyfiles`, nunca só o endereço do site. Os três e o filme do MANDY FILES foram regravados no fim.
-
-### Natal: filme "THE NAUGHTY LIST" e vídeo das novidades "TWENTY-FOUR DOORS" (24/12/2026)
-Pedidos do dono: "quero um video com a estetica dos anteriores de feliz natal, com a mandy com gorro procurando 'crianças mas' que seriam os scamers" e "apos finalizar, use a estetica after efects e use esse estilo para mostrar as
-atualizacoes no site, dando destaque para o mandy files / tudo com uma estetica de natal". Os dois em inglês, 1920×1080 a 60 qps; como refazer no `README.md` de cada pasta.
-- `out/the-naughty-list/` (54 s): a Mandy de gorro, a lista dos malcomportados e os três lobos fantasiados (duende, rena, Papai Noel). Os fatos (`case.json`) e o mp4 só entram no repositório depois de o dono postar o filme.
-- `out/xmas-update/` (40 s): um calendário do advento; cada porta é uma novidade (5 TVs, token aceito nos mapas na hora, mapa do dev na Base, rotação das carteiras) e a 24, a maior, é o MANDY FILES. Música: Carol of the Bells, domínio público.
-- Modelos de Natal guardados no `out/mandy-kit/` (`xmas.js`; ver o README de lá).
-- **Só cantigas de domínio público** nos vídeos de Natal; nunca tocar nem citar "Santa Claus Is Coming to Town".
-- **Defeito do site achado gravando:** o token aceito com a página aberta avisava "PASSED THE SCAN · ON THE MAP NOW", mas a bolha podia nascer escondida (cópia de uma bolha com `display:none`, `nxV3Node`). Corrigido no `wallets_v3.js` e publicado no `main` em 24/12.
-
-### Red flags novos em cada vídeo (22/12/2026)
-Regra do dono: "A partir dos próximos vídeos os tokens red flag devem ser outros… Tokens bons ainda permanecem nos vídeos. Nem que você
-escaneie e busque algo". A lista do que já saiu e os casos prontos estão em `out/video-red-flags/BANCO.md` (transações em `cases.json`);
-atualizar ao usar um. Para achar mais: `scripts/radar/red_flags.py HORAS PASTA` lê todos os lançamentos da Pons e o que cada dev fez, e
-`check 0xTOKEN` confirma com o filtro do site.
+### Semana de 28/12/2026: o plano do dono e os seis vídeos (25/12/2026)
+**O plano (palavras do dono; ainda não feito):**
+- [x] (1ª parte feita em 25/12: ver CARTEIRAS POR DENTRO) **Wallets:** "a pirâmide foi invertida tipo uma engenharia reversa, então primeiro aprimorei o wallet dev, depois a análise dos tokens e agora terá mais focos nas wallets".
+- [ ] **VERIFICAÇÃO DO DEV, "o mais importante":** "uma nova camada será adicionada… dev bom com histórico bom = bom sinal (afinal algumas pessoas têm nome a zelar)… tokens sem dev público será marcado". Falta definir com ele como
+  o dev prova quem é e o que conta como histórico. Endereço não é pessoa: só marcar como verificado com prova pública. Verificado é bom sinal, nunca aprovação.
+- [ ] **Otimização:** o maior ganho que sobra é carregar NEXORA FM, MANDY FILES e ROADMAP só ao abrir.
+- [ ] **Mandy:** mais falas (a cota da ElevenLabs volta em ~03/01/2027), mais inteligência no terminal, mais animações, ligações melhores entre elas e modelo 3D melhor no MANDY FILES.
+- [ ] **Comunidade:** estudo com fontes e plano da semana em `out/next-week-videos/ESTUDO-COMUNIDADE.md`.
+**Os vídeos:** `out/next-week-videos/` (estilo Apple com Natal; o 3 passa para recortes do MANDY FILES; o 5 é a visão do Claude, em português e inglês; o 6 anuncia as mesmas seis ideias como novidade da NEXORA, sem o Claude). O `README.md` de lá diz o que cada um mostra e como refazer.
+O 2 diz "All coming next week": as otimizações precisam entrar nessa semana. O gorro 3D na Mandy do site (`hat.js`, `mandy.py`) serve para outros vídeos de Natal.
+- [ ] **As seis novidades (o dono em 25/12: "essas também serão atualizações para semana que vem"; vídeo 6, já anunciadas como da semana do dia 28; nenhuma feita ainda):**
+  1. **Registro público:** o que aconteceu com cada token depois de entrar na lista, erros incluídos.
+  2. **Avisos:** quando um dev vende ou um token sai da lista, sem precisar olhar o site.
+  3. **Teste de venda** antes de o token aparecer. **Dá para fazer com os servidores públicos** (conferido em 25/12, 14 h UTC): os 4 da Robinhood e o publicnode da Base aceitam `eth_call` com estado
+     alterado (código posto num endereço só para a pergunta), que era o que faltava na Fase AA.
+  4. **A própria wallet:** quais tokens dela têm red flag, só lendo o endereço (o vídeo diz "Nothing to sign").
+  5. **Página e imagem para cada scan,** prontas para mandar.
+  6. **Situação ao vivo:** quais robôs estão rodando, e dizer quando um atrasa.
+**Conferido em 25/12, 13:16 UTC:** o contador de visitas continua 404 no ar (ninguém está sendo contado) e a atividade das carteiras estava 28 min parada.
 
 ### Pendências para 22/12/2026
 - [ ] Vercel Web Analytics: `/_vercel/insights/script.js` responde 404 no ar, então nenhuma visita está sendo contada (dono: conferir se está ligado no painel).
@@ -3158,6 +3763,7 @@ scripts/radar/universe.py, wallet_history.py, token_radar.py, export_watchlist.p
 api/activity.js                           → atividade ao vivo das carteiras vigiadas, lida do branch de estado (Fase Y)
 scripts/brand_links.py, radar/launchpads.py → launchpad de cada token e quadrados com logo (launchpad, DEX Screener) (Fase Z)
 scripts/radar/token_gate.py                → filtro duro dos tokens: mercado, contrato, vendedores reais e dev que nunca vendeu (Fase AA)
+scripts/radar/inside_pay.py                → o ETH que passa por dentro de um contrato: quem foi pago, conferido pelo saldo
 scripts/radar/deep_dev.py                  → análise profunda do dev do topo do radar: carteiras abastecidas com ETH e venda lateral (Fase AD)
 scripts/radar/dev_map.py, dev_wallet.js/.css → CARTEIRA DO DEV: mapa de bolhas das movimentações do dev (Fase AE)
 scripts/radar/dev_cases.py, dev_lines.py   → casos reais reprovados e falas da Mandy no mapa do dev (Fase AF)
@@ -3167,15 +3773,35 @@ scripts/scan_term.js, .css, scan_lines.py → a FILA DO SCAN no terminal da Mand
 api/scan.js, api/_scan_*.cjs                → fila e análise real de token e carteira (Upstash Redis; Fase AG)
 api/_scan_links.cjs                        → FASE 2: carteiras do site que negociaram o token, lugar na lista e lista de aceitos
 scripts/premium.py, .js, .css, premium_lines.py → NEXORA PREMIUM: 250 mil $NEXORA na carteira conectada, tela da Mandy e travas (Fase AI)
+scripts/networks.py                       → as redes que a página conhece (nome, cor, explorador, dólar), chave rede_ink
+api/_scan_evm.cjs                         → o contrato lido por nós e a venda testada por simulação (Ink)
+scripts/radar/ink_live.py, scan_tokens.cjs → o robô da Ink: acha, filtra e vigia os tokens
+scripts/radar/ink_wallets.py, ink_farm.py → as carteiras da Ink com nota e a fazenda de carteiras de lá
+scripts/token_card.*, api/_card.cjs, api/_card/ → a carta de cada token, frente e verso (chave carta_token)
+data/nexora_lines.json                    → uma frase por token, para a carta
+scripts/radar/b20.py, api/_scan_b20.cjs     → tokens B20 da Base: quem pode pausar, bloquear ou criar mais
 scripts/radar/base_active.py             → Base: carteiras mais ativas, fazendas fora e o que elas estão comprando
 scripts/radar/base_live.py, base_map.py    → BASE AO VIVO: a lista da Base relida sozinha e a CARTEIRA DO DEV na Base
 scripts/radar/base_wallets.py, base_tokens.py → Base: tokens que mais subiram, compradores cedo cruzados, nota V3 e filtro duro com o dev pelo nonce (Fase AJ)
 api/_premium.cjs, _premium.json             → leitura do saldo de $NEXORA do `holder` antes de entrar na fila do scan (Fase AI)
+scripts/wallet_inside.py, .js, .css        → o estilo de cada carteira e quem ainda está dentro de cada token (chave carteiras_por_dentro)
 scripts/analytics.py                      → script do Vercel Web Analytics (visitas e pessoas diferentes)
 scripts/audio_wake.py, audio_wake.js       → o som do site volta depois de sair dele (iPhone: som "interrompido")
+scripts/music_flow.py, music_flow.js       → a música não falha quando a página trava, a gravação dos compassos no telefone e o vigia do som (chave musica_firme)
 wallet-rainbow/slim.mjs                    → no deploy: página minificada e código em assets/app.<hash>.js (Fase AL)
 scripts/perf_pc.py, perf_pc.js             → computador leve: telas de carregamento escondidas, animações a 15 qps, descanso (Fase AK)
 scripts/galaxy_physics.py                 → física, espaçamento e zoom com a roda nas bolhas da página (Fase AA)
+scripts/map_canvas.py, .js, .css          → o mapa de bolhas da página pintado num canvas, só quando visto, e as regras de design das bolhas (chave mapa_canvas)
+scripts/map_web.py, map_web.js            → o 2º anel do mapa: as ligações das ligações do token ou da carteira aberta (chave mapa_ligacoes)
+scripts/link_photo.py, out/link-photo/    → a foto do link do site no X, Telegram e WhatsApp (og.jpg)
+scripts/diag.py, diag.js                  → painel de diagnóstico do aparelho, só com ?diag no endereço (chave diagnostico)
+scripts/live_fast.*, api/live.js, _live.cjs → a leitura rápida das carteiras, direto da blockchain (chave leitura_rapida)
+scripts/scan_life.*, api/moves.js, _moves.cjs → a tela da fila do scan com as movimentações reais (chave fila_viva)
+scripts/neurons.py, .js, .css             → NEURÔNIOS: as carteiras operando em tempo real, numa TV e em tela cheia (chave neuronios)
+scripts/tv_live.py, .js, .css             → as TVs ao vivo: uma cena por fase da análise e os robôs nas TVs livres (chave tvs_vivas)
+scripts/token_thesis.*, data/nexora_theses.json → a tese do token: TESE, DEV, CALLS e RED FLAG (chave tese_token)
+scripts/token_logo.*, map_look.*, radar_new.*, look_new.*, app_phone.*, price_chart.*, feed_short.*, enter.*, share_link.* → as dez ideias de visual (26/12/2026), um módulo por chave
+api/logo.js, chart.js, card.js, share.js, _logo.cjs, _share.cjs → a foto, o preço e o cartão de compartilhar de cada token e carteira; _logo_block.json tira uma foto do ar
 data/                                     → listas geradas pela análise (não públicas; vazia no momento)
 scripts/pipeline/                         → análise on-chain usada para achar as wallets
 scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL; relógio = hora do snapshot, `generated_at` do holdings, ou NEXORA_NOW)
@@ -3189,10 +3815,16 @@ scripts/mandy_files_new.js, _book.js       → cenas dos casos 009 a 011; o doss
 scripts/mandy_share_cards.py, .js         → a imagem do link de cada caso do MANDY FILES (assets/mfc/og-*.jpg); wallet-rainbow/files.json é a lista para o deploy
 scripts/mandy_case_art.py, .js, mandy_case_text.cjs → a imagem de cada caso (assets/mfc/); nome e frase de cada um para o build e os testes
 scripts/radar/case_more.py                → coleta dos casos 009 a 011 na blockchain
+scripts/radar/price_path.py, api/_price_path.cjs → o preço conferido de cada token (velas ou blockchain) e a queda desde o topo
 scripts/radar/project_check.py             → o X e o site de cada token, lidos a cada 24 h; o que some é RED FLAG
+scripts/radar/wallet_life.py               → o estado de cada carteira do mapa, o rastro do dinheiro e as carteiras laterais (radar/life.json)
+scripts/wallet_live.*, wallet_card.*       → carteiras em observação e a ficha da carteira (chaves carteiras_vivas e ficha_carteira)
 scripts/radar/wallet_rotation.py           → rotação das carteiras do mapa (radar/wallets.json)
 scripts/mandy_case_008.py, mandy_files_film.js → o caso 008 em destaque: textos, conferência e a tela do filme com o dossiê
 scripts/radar/case_files.py, red_flags.py  → coleta dos casos do MANDY FILES na blockchain e busca de casos novos
+scripts/radar/case_close.py               → a leitura final que fecha um caso (caso 012, 26/12/2026)
+scripts/radar/case_strings.py             → a leitura do caso 013: caixas, pagadoras e as carteiras pagas por elas (27/12/2026)
+scripts/radar/case_shut.py                → a leitura final dos casos 001, 003, 004 e 005 (26/12/2026)
 scripts/mandy_noir.py, mandy_files_act.js → a Mandy detetive na mesa do MANDY FILES: dos quadros de out/mandy-site aos clipes (assets/noir/) e o tocador
 scripts/mandy_map.py, mandy_map.js        → mapa de bolhas dentro do terminal da Mandy (Fase D6)
 scripts/galaxy_style.py                   → novo visual das bolhas da página inicial (Fase D7)
@@ -3200,6 +3832,7 @@ scripts/trade.py, fomo.py                 → botão TRADE (Altcoinist/BasedBot)
 scripts/fomo_card.js, fomo_lines.py       → cartão novo do FOMO: a Mandy falando na bolinha + botão grande (Fase D8b)
 scripts/brand/                            → logo do FOMO (símbolo e nome), fonte do assets/fomo/ (Fase D8b)
 scripts/radio_fm.py, radio_fm.js, radio_fm_lines.py → NEXORA FM: estúdio da rádio com a Mandy locutora (Fase D9)
+scripts/radio_fm_vis.js, .css             → NEXORA FM: visualizações de música atrás da Mandy, tocar/pausar, volume e acabamento novo (chave fm_visuais)
 scripts/radio_tuner.js                    → sintonizador da NEXORA FM: frequências, botão giratório, chiado e mistura (Fase D9)
 scripts/radio_page.js                     → na página, a Mandy dança a cada troca de estação e comenta de vez em quando (Fase D9)
 scripts/voice_post.py                     → acabamento das gravações (ritmo, pausas, altura, picos), usado pelo mandy_tts.py
@@ -3207,6 +3840,9 @@ scripts/features.py                       → chaves para ligar/desligar cada no
 scripts/wallet_identity.py, .js          → identidade das carteiras + FOMO em todas as telas (Fase T, desligada)
 scripts/identity_pack.mjs                 → roda wallet-labels.mjs e convergence.mjs sobre os dados do build (Fase T)
 scripts/pipeline/identity_sources.py      → pistas de OKX, DeBank, X e fomoapi.io (só servidor; nunca etiquetas)
+scripts/opening.py, opening.js             → a abertura do site: quatro filmes, um por visita (assets/open/, data/site_open.json, feitos em out/nexora-opening/)
+scripts/intro_min.py, intro_min.js        → a entrada minimalista: uma linha de luz e o nome vai para o lugar dele
+scripts/intro_beta.py                     → a tela inicial: o nome NEXORA e START
 scripts/bgstage.py, bg_studio.html        → fundo PALCO (data/site_bg.json) e o editor de fundos (Fase O)
 scripts/lang_portal.py, lang_proto.html   → animação Portal ao trocar de idioma e o protótipo das 5 opções (Fase P)
 scripts/promo/                            → vídeos promocionais NEXORA × BasedBot / Altcoinist (Fase Q)

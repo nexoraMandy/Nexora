@@ -46,6 +46,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import rpc  # noqa: E402
 import token_gate  # noqa: E402
 import pool_lp  # noqa: E402
+import inside_pay  # noqa: E402
 
 CHAIN = token_gate.CHAIN
 VERSION = 1
@@ -247,6 +248,44 @@ def eth_cluster(seeds, dev, rows, infra):
     return members, services
 
 
+def with_inside(seeds, dev, rows, infra, lo, hi, limit=40):
+    """eth_cluster again with the ETH that travels inside a contract (inside_pay.py), wallet by wallet as they are found: what the group sent that
+    way, who paid the dev that way, and who else was paid in the same transaction. rows = [] when the window was read by an earlier check."""
+    members, services = eth_cluster(seeds, dev, rows, infra) if rows else ({a: {'via': 'seed', 'hop': hop} for a, hop in seeds.items()}, [])
+    extra, known = [], set()
+    for _ in range(ETH_HOPS + 1):
+        todo = [a for a in members if a not in known][:limit - len(known)]
+        if not todo or len(members) > MAX_MEMBERS:
+            break
+        known.update(todo)
+        more = inside_pay.rows(CHAIN, todo, dev, lo, hi)
+        if more:
+            extra += more
+            members, services = eth_cluster(seeds, dev, rows + extra, infra)
+    return members, services, {x[4]: x[1] for x in extra if x[1] in members}
+
+
+def bought_for(members, logs, signed, infra):
+    """Wallets that got the token in a transaction a member signed, from somebody else (the pool): bought for them, by the same hand. A small
+    part of what the wallets of that transaction got is a commission."""
+    into, all_in, where = defaultdict(int), defaultdict(int), {}
+    for lg in logs:
+        who = signed.get(lg['transactionHash'])
+        if who is None or len(lg['topics']) != 3:
+            continue
+        f, t, v = rpc.unpad(lg['topics'][1]), rpc.unpad(lg['topics'][2]), int(lg['data'], 16) if lg['data'] not in ('0x', '') else 0
+        if f in members or t in infra or t in token_gate.BURN:
+            continue
+        into[lg['transactionHash'], t] += v
+        if t not in members:
+            where[t] = {'via': 'token', 'from': who, 'hop': members[who]['hop'] + 1, 'tx': lg['transactionHash'], 'block': int(lg['blockNumber'], 16)}
+    kinds = _kinds(where)
+    for (h, t), v in into.items():
+        if t in members or kinds.get(t) == 'eoa':
+            all_in[h] += v
+    return {t: where[t] for (h, t), v in into.items() if t in where and kinds.get(t) == 'eoa' and v >= max(1, all_in[h] * inside_pay.PART)}
+
+
 def fund_queries(members, start, head, read_to):
     """[(wallets, first block, span)]: what is still to be read of each wallet. A wallet alone takes 10 million blocks per
     query and a list only 100 000, so an old token is read wallet by wallet (OFFROUTER, 23/12/2026: 64 million blocks, 579 s
@@ -268,10 +307,11 @@ def fund_queries(members, start, head, read_to):
 
 
 def erc20_funding(members, start, head, infra, read_to=None):
-    """WETH / USDG the members sent to other wallets over the token's life (one hop). read_to: wallet -> last block already
-    read by an earlier check (what was found then is already in members)."""
+    """WETH / USDG the members sent to other wallets over the token's life (one hop: a wallet found this way is not followed, also not by the
+    next check). read_to: wallet -> last block already read by an earlier check (what was found then is already in members). A service (many
+    transactions) is not a wallet of the dev: $MORPH, 27/12/2026, paid one in USDG and 46 of its customers came along."""
     found = {}
-    todo = fund_queries(members, start, head, read_to or {})
+    todo = fund_queries([a for a in members if members[a]['via'] not in ('weth', 'usdg')], start, head, read_to or {})
     for asset in (token_gate.WETH, token_gate.USDG):
         for group, lo, span in todo:
             padded = [rpc.pad(a) for a in group]
@@ -285,7 +325,24 @@ def erc20_funding(members, start, head, infra, read_to=None):
                 found.setdefault(t, {'via': 'weth' if asset == token_gate.WETH else 'usdg', 'from': f,
                                      'hop': members[f]['hop'] + 1, 'tx': lg['transactionHash'], 'block': int(lg['blockNumber'], 16)})
     kinds = _kinds(found)
-    return {t: info for t, info in found.items() if kinds.get(t) == 'eoa'}
+    eoas = [t for t in found if kinds.get(t) == 'eoa']
+    nonces = _nonces(eoas) if eoas else {}
+    return {t: found[t] for t in eoas if nonces[t] < SERVICE_NONCE}
+
+
+def pruned(members):
+    """The group an earlier check kept, without what the rule above leaves out: services paid in WETH / USDG and whoever they paid."""
+    one = {a for a, m in members.items() if m['via'] in ('weth', 'usdg')}
+    if not one:
+        return dict(members)
+    nonces = _nonces(one)
+    out = {a: m for a, m in members.items() if a not in one or nonces[a] < SERVICE_NONCE and m.get('from') not in one}
+    while True:                                                # and who came in through a wallet that is out
+        gone = [a for a, m in out.items() if m['via'] != 'seed' and m.get('from') in members and m.get('from') not in out]
+        if not gone:
+            return out
+        for a in gone:
+            out.pop(a)
 
 
 def token_logs(token, start, head):
@@ -364,15 +421,23 @@ def check(token, entry, head, prev=None):
     infra = {token, token_gate.POOL_MANAGER, token_gate.WETH, token_gate.USDG, (mint.get('factory') or ''), (mint.get('to') or '')}
     t0 = time.time()
     try:
+        signed, read_in = {}, (prev or {}).get('in')           # in: 1 = the money inside contracts was read too
         if prev and prev.get('status') in ('CLEAN', 'TOO_WIDE'):
-            members = prev['members']
+            members = pruned(prev['members'])
             lo_hi, services = prev['window'], prev.get('services', [])
+            rows = []
         else:
             lo, hi = window(mint['block'], head)
             log(f'  deep {token[:10]}: blocks {lo}-{hi} ({(hi - lo) / 1e3:.0f}k)')
             rows = scan(lo, hi, head)
             members, services = eth_cluster(seeds, mint['signer'], rows, infra)
             lo_hi = [lo, hi]
+        if not read_in and len(members) <= MAX_MEMBERS:
+            try:                                               # nodes that do not answer change nothing: it is read again at the next check
+                more, services, signed = with_inside(seeds, mint['signer'], rows, infra, *lo_hi)
+                members, read_in = {**more, **members}, 1
+            except inside_pay.Unread as e:
+                log(f'  deep {token[:10]}: money inside contracts not read ({e})')
         if len(members) > MAX_MEMBERS:
             return {'v': VERSION, 'status': 'TOO_WIDE', 'window': lo_hi, 'members': members, 'services': services,
                     'checkedTo': head, 'checkedAt': int(time.time())}
@@ -382,6 +447,8 @@ def check(token, entry, head, prev=None):
         read_to.update({a: max(head, read_to.get(a, 0)) for a in read_now})     # the ones found now are read by the next check
         logs = token_logs(token, mint['block'], head)
         members.update(follow_tokens(members, logs, infra))
+        if signed:
+            members.update(bought_for(members, logs, {**signed, mint['tx']: mint['signer']} if mint['signer'] in members else signed, infra))
         if len(members) > MAX_MEMBERS:
             return {'v': VERSION, 'status': 'TOO_WIDE', 'window': lo_hi, 'members': members, 'services': services,
                     'checkedTo': head, 'checkedAt': int(time.time())}
@@ -397,7 +464,7 @@ def check(token, entry, head, prev=None):
             'sold': sold[:10], 'linked': len(linked),
             'byVia': {k: sum(1 for m in linked.values() if m['via'] == k) for k in ('eth', 'funder', 'sibling', 'weth', 'usdg', 'token')},
             'holdPct': round(100 * hold / total, 3) if total else None,
-            'fundTo': read_to, 'checkedTo': head, 'checkedAt': int(time.time()), 'secs': round(time.time() - t0),
+            'fundTo': read_to, 'in': read_in, 'checkedTo': head, 'checkedAt': int(time.time()), 'secs': round(time.time() - t0),
         }
         return out
     except Incomplete as e:

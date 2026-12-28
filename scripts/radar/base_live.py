@@ -8,6 +8,8 @@ One call = one short turn (.github/workflows/radar-base.yml calls it again and a
   * the search, every FULL_S: what the active Base wallets bought (base_active.py) goes through the same analysis, so new
     tokens enter. On the GitHub runner this does not fit in one turn (23/12/2026: a whole round was cut at 25 min and lost
     everything): each turn stops after TURN_S, keeps what it read, and the next search goes on from there.
+  * FASE 2 of Base (28/12/2026): every Base token the scan queue of the site accepted (GET SITE/api/scan?passed=1, `base`) is read
+    here first, whole, with the rules for entering. Only this reading puts it on the list; one that fails is tried again later.
 A token of the list that fails goes to TOKENS REJEITADOS at once: for good when it is the
 dev, his side wallets, the pool or the contract; `mkt` when only the market failed (it comes back when it passes again);
 `obs` = under observation, only after a day without a single buy (owner, 24/12/2026), up to 48 h, then it is dropped. A
@@ -37,12 +39,14 @@ ACTIVE_S = 45 * 60
 LIST_S = 5 * 60                 # a list read less than this ago leaves the turn to the search
 TURN_S = 8 * 60                 # no new token (or map) is started after this
 STALE_S = 2 * 3600
-MAX_LIST, MAX_REJ, EVENTS = 25, 20, 20
+MAX_LIST, MAX_REJ, EVENTS = 60, 20, 20      # 60 = what the page takes (api/activity.js). It was 25: on 28/12/2026 Ink had more clean tokens than that and the last ones stayed out
+ACC_KEEP_S, ACC_MAX, ACC_AGAIN_S = 7 * 86400, 40, 3600         # accepted by the queue: how long, how many, and when one that failed is read again
 UNREAD = top10.UNREAD | {'DEEP_CHECK_ERROR', 'GOPLUS_NO_DATA', 'DEV_UNKNOWN', bt.NOT_READ}      # for a token that was already read whole once
-PERMANENT = top10.PERMANENT | {'DEEP_CHECK_TOO_WIDE'}
+WIDE = 'DEEP_CHECK_TOO_WIDE'     # the dev's group was too large to read: a count, not something the dev did
+PERMANENT = top10.PERMANENT | {WIDE}
 GATE = bw.CACHE / 'gate.json'
 ROW = ('token', 'symbol', 'pool', 'dex', 'url', 'priceUsd', 'fdv', 'marketCap', 'liquidity', 'volume', 'change', 'txns', 'createdAt',
-       'categories', 'band', 'info', 'dexPaid', 'vl')
+       'categories', 'band', 'info', 'dexPaid', 'vl', 'floor', 'drawdownPct', 'lifeDropPct')
 log = bt.deep_dev.log
 
 
@@ -84,10 +88,37 @@ def absorb(work, rows, entries, places, now):
             reject(work, tok, w, why, now)
             continue
         if w['st'] != 'CLEAN':
-            w['in'] = int(now)
+            w.setdefault('in', int(now))                    # the first time: one that left for a weak market and came back keeps it
             event(work, 'in', tok, w, now)
         w.update(st='CLEAN', why=[], ok=int(now), g=r.get('gate') or {}, o=places.get(tok))
+        top10.track_price(w, w['row'].get('priceUsd'), now)
         w.pop('rj', None)
+
+
+def merge_accepted(work, got, now):
+    """What the queue accepted goes into work['acc']; returns the ones to read now (not on the site, not tried in the last hour). Pure."""
+    acc = work.setdefault('acc', {})
+    for x in got if isinstance(got, list) else []:
+        tok, at = (x.get('token'), x.get('at')) if isinstance(x, dict) else (None, None)
+        if not wallets_v3.ADDRESS.fullmatch(str(tok or '')) or not isinstance(at, (int, float)) or not now - ACC_KEEP_S < at <= now + 600:
+            continue
+        if at > (acc.get(tok) or {}).get('at', 0):
+            acc[tok] = {'at': int(at)}                       # accepted again: its turn comes at once
+    for tok in sorted(acc, key=lambda t: -acc[t]['at'])[ACC_MAX:] + [t for t in acc if now - acc[t]['at'] > ACC_KEEP_S]:
+        acc.pop(tok, None)
+    out = [t for t, a in acc.items() if t not in work['tokens'] and not a.get('no') and now - a.get('try', 0) >= ACC_AGAIN_S]
+    return sorted(out, key=lambda t: (acc[t].get('try', 0), -acc[t]['at']))
+
+
+def tried_accepted(work, rows, now):
+    """What the reading of the accepted tokens said: `no` = out for good, never read again."""
+    for r in rows:
+        a, why = work['acc'].get(r['token']), r['gateReasons']
+        if a is None or bt.NOT_READ in why:
+            continue
+        a.update({'try': int(now), 'why': sorted(why)[:6]})
+        if set(why) & PERMANENT:
+            a['no'] = 1
 
 
 def veto(work, vetoes, now):
@@ -110,6 +141,30 @@ def check_projects(work, now):
     items = {t: (w, w['row'].get('info')) for t, w in work['tokens'].items() if w.get('row') and kind(w['why']) != 'perm'}
     for tok, why in project_check.run(items, now, log=log).items():
         reject(work, tok, work['tokens'][tok], why, now)
+
+
+def wide_again(work, oldest):
+    """Out only because the dev's group was too large, by a count that took the clients of a service for wallets of the dev (corrected
+    on 27/12/2026: deep_dev.pruned; $KELD had 1,618 of them). Counted again once: if the group fits, the token is read whole again and
+    that reading decides. A group that is still too large stays out."""
+    for w in work['tokens'].values():
+        d = (w.get('e') or {}).get('deep') or {}
+        if w['st'] != 'REJECTED' or set(w['why']) & PERMANENT != {WIDE} or w.get('wa') or d.get('status') != 'TOO_WIDE':
+            continue
+        try:
+            group = bt.deep_dev.pruned(d['members'])
+        except Exception as e:  # noqa: BLE001   the nonces did not come: next turn
+            log(f"  {w['row']['symbol']}: group not counted again: {type(e).__name__}")
+            continue
+        w['wa'] = 1
+        log(f"  {w['row']['symbol']}: group counted again, {len(d['members'])} -> {len(group)}")
+        if len(group) > bt.deep_dev.MAX_MEMBERS:
+            continue
+        w['why'] = [c for c in w['why'] if c != WIDE] or ['DEEP_CHECK_ERROR']
+        if d['window'][0] >= oldest:
+            w['e'].pop('deep')                              # the launch can still be read: from the start
+        else:
+            d['members'] = group
 
 
 def prune(work, now):
@@ -148,7 +203,7 @@ def update_maps(work, head):
 
 
 def public(tok, w):
-    x = dict(w, rf=w.get('ok'), sc=w.get('ok'), paid=[0, bool(w['row'].get('dexPaid'))], info=w['row'].get('info') or {})
+    x = dict(w, rf=w.get('ok'), sc=w.get('ok'), fp=w['row'].get('floor'), dd=[w['row'].get('drawdownPct'), w['row'].get('lifeDropPct')], paid=[0, bool(w['row'].get('dexPaid'))], info=w['row'].get('info') or {})
     out = top10.public_token(tok, x, dict(w['row'], _ok=w['st'] == 'CLEAN', on=1), {})
     out['mc'] = w.get('mc')
     return out
@@ -184,6 +239,7 @@ def main(state_dir, out_dir):
     work = top10.load_json(state / 'base_work.json', None) or {'version': 1, 'tokens': {}, 'events': []}
     if GATE.exists():                                      # what the last rounds already read (GitHub cache)
         shutil.copy(GATE, bt.token_gate.CACHE_FILE)
+    wide_again(work, bt.clock()['oldest'])
     cache = bt.token_gate.load_cache()
     if not work['tokens']:                                  # first time: the tokens of the last build are already on the site
         last = json.loads(bt.OUT.read_text())
@@ -191,19 +247,22 @@ def main(state_dir, out_dir):
                cache['tokens'], {}, datetime.fromisoformat(last['observedAt']).timestamp())
         work['events'] = []
     for tok, w in work['tokens'].items():
+        top10.mark_found(tok, w)
         if w.get('e'):
             cache['tokens'][tok] = w['e']
     bt.token_gate.save_cache(cache)
     veto(work, (top10.load_json(state / 'activity.json', None) or {}).get('veto') or [], now)
     bt.token_gate.use_standard(work.get('std'))            # the last search measured the market; the list turns use it
     mine = sorted((t for t, w in work['tokens'].items() if kind(w['why']) != 'perm'), key=lambda t: work['tokens'][t].get('try') or 0)
-    search = not mine or (now - (work.get('listAt') or 0) < LIST_S and now - (work.get('full') or 0) >= FULL_S)
+    fresh = merge_accepted(work, (top10.fetch_accepted('base') or []), now)
+    search = not fresh and (not mine or (now - (work.get('listAt') or 0) < LIST_S and now - (work.get('full') or 0) >= FULL_S))
     rows = []
     if not search:
-        bt.main(only=mine, deadline=deadline)
+        bt.main(only=fresh + mine, fresh=set(fresh), deadline=deadline)
         rows = json.loads(bt.OUT.read_text())['tokens']
+        tried_accepted(work, rows, time.time())
         for r in rows:
-            if bt.NOT_READ not in r['gateReasons']:
+            if bt.NOT_READ not in r['gateReasons'] and r['token'] in work['tokens']:
                 work['tokens'][r['token']]['try'] = int(time.time())
         work['listAt'] = int(time.time())
     elif now - (bw.load('active.json') or {'at': 0})['at'] < ACTIVE_S or base_active.main(deadline):
