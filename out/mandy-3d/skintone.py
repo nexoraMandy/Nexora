@@ -18,4 +18,4 @@ if __name__ == '__main__':
     a, b = skin(OLD), skin(sys.argv[1] if len(sys.argv) > 1 else D + '/site/pronto'); la, lb = a @ Y, b @ Y; bad = 0; q = [5, 15, 30, 50, 70, 85, 95]; pa, pb = np.percentile(la, q), np.percentile(lb, q); print('light, darkest to lightest:  old', pa.round().astype(int).tolist(), '  new', pb.round().astype(int).tolist()); bad += abs(pa[3] - pb[3]) > 15
     for t in range(60, 240, 20):
         u, v = np.median(a[np.abs(la - t) < 8], 0), np.median(b[np.abs(lb - t) < 8], 0); e = np.abs(u - v).max(); bad += e > 10; print(f'light {t:3d}   old {u.astype(int).tolist()}   new {v.astype(int).tolist()}   {e:4.1f}   {"OK" if e <= 10 else "NO"}')
-    sys.exit(bad > 0)
+    sys.exit(int(bad > 0))

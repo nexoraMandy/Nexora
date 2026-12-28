@@ -75,6 +75,7 @@ def points(k):
 
 MASK = (.50, .54, .39, .44)                              # the soft oval inside the piece: centre and radii (parts of its width and height)
 Q = (1 / 1000, 1 / 1000, 1 / 10, 1 / 1000, 1 / 1000, 1 / 10, 1 / 100, 1 / 100, 1 / 100, 1 / 100, 1 / 100); STEP = 2     # the numbers of a picture are kept small and whole; one picture in two
+COVER = ('hat', 'clap', 'coffee', 'whisper', 'chin', 'hush')          # the only clips where something passes before her mouth. Everywhere else the mouth of the sheet is always there: until 28/12/2026 a smile or a turn of the head was taken for a hand, and she spoke with her lips shut for half of talk1, talk3, talk5 and talk6
 BUSY = {'doze': [[.2, 4.55]]}                              # asleep: nothing is said
 def oval():
     y, x = np.mgrid[0:BOX[3], 0:BOX[2]] + .5; r = (np.abs((x / BOX[2] - MASK[0]) / MASK[2]) ** 2.4 + np.abs((y / BOX[3] - MASK[1]) / MASK[3]) ** 2.4) ** (1 / 2.4); k = np.clip((r - .78) / .22, 0, 1); return (1 - k * k * (3 - 2 * k)).astype(np.float32)
@@ -89,15 +90,26 @@ def lay(im, cell, A, g=(1, 1, 1, 0, 0), k=1.):
 def slope(p, q): y, x = np.mgrid[0:BOX[3], 0:BOX[2]]; return (1 + p * ((x + .5) / BOX[2] * 2 - 1) + q * ((y + .5) / BOX[3] * 2 - 1)).astype(np.float32)[..., None]
 
 
+def covered(k, E):
+    """the pictures of a clip where something is before her mouth: from where it surely is (.11), out to where it is clear again (.065)"""
+    on = E > .11 if k in COVER else np.zeros(len(E), bool)
+    for _ in range(len(E)):
+        z = on | ((E > .065) & (np.r_[on[1:], False] | np.r_[False, on[:-1]]))
+        if (z == on).all(): break
+        on = z
+    return on
+
+
 def track(k, ref=None):
-    import cv2, mandy_noir as N; cv2.setNumThreads(1); X, Y, w, h = BOX; r = N.frame(ref or N.frames('mouths')[0]); q0 = points('mouths')[0]; A = [N.frame(p) for p in N.frames(k)]; P = points(k)[:len(A)]; I = np.r_[48:108, 112:138, 186:197, 199:203]; wt = np.r_[np.ones(60), np.full(26, .6), np.ones(15)]; c = np.array([X + w / 2, Y + h / 2])
+    """where the mouth is, and the light on it: read only round her mouth, and only in the pictures that are written (one in STEP). E: how far the piece of the sheet is from what is there"""
+    import cv2, mandy_noir as N; cv2.setNumThreads(1); X, Y, w, h = BOX; r = N.frame(ref or N.frames('mouths')[0]); q0 = points('mouths')[0]; F = N.frames(k); P = points(k)[:len(F)]; T = sorted({*range(0, len(F), STEP), len(F) - 1}); ox, oy = X - 110, Y - 110; crop = lambda a: a[oy:Y + h + 110, ox:X + w + 110]; A = [crop(N.frame(F[i])) for i in T]; I = np.r_[48:108, 112:138, 186:197, 199:203]; wt = np.r_[np.ones(60), np.full(26, .6), np.ones(15)]; c = np.array([X + w / 2, Y + h / 2])
     B = np.c_[q0[I] - c, np.ones(len(I))] * wt[:, None]; M = np.stack([np.linalg.lstsq(B, (p[I] - c) * wt[:, None], rcond=None)[0].T.reshape(-1) for p in P]); g = np.exp(-.5 * (np.arange(-4, 5) / 1.1) ** 2); g /= g.sum(); M = np.stack([np.convolve(np.pad(v, 4, 'edge'), g, 'valid') for v in M.T], 1)
     cell = r[Y:Y + h, X:X + w, :3]; one = np.ones_like(cell) * 255; G, E = [], []; U = [np.repeat(((slope(*z) - 1) * 100 + 128).clip(0, 255), 3, 2) for z in ((1, 0), (0, 1))]
-    for a, m, p in zip(A, M, P):
+    for a, m in zip(A, M[T] - np.array([0, 0, ox, 0, 0, oy])):
         z = np.zeros_like(a); b = lambda i: cv2.GaussianBlur(i, (0, 0), 6); v = lay(z, one, m)[..., :1] / 255; s_ = lay(z, cell, m)[..., :3]; f = a[..., :3].astype(np.float32) * v; u = [(lay(z, q, m)[..., :1] / np.maximum(v, .01) - 128) / 100 for q in U]; at = v[..., 0] > .3
         S_, F_ = b(s_).mean(-1), b(f).mean(-1); D = np.stack([S_[at], (S_ * u[0][..., 0])[at], (S_ * u[1][..., 0])[at]], 1); q = np.linalg.lstsq(D.T @ D + np.diag([0, 1, 1]) * (S_[at] ** 2).sum() * .02, D.T @ F_[at], rcond=None)[0]; gx, gy = np.clip(q[1:] / max(q[0], .1), -.45, .45)
         s_ = s_ * (1 + gx * u[0] + gy * u[1]); ga = f.sum((0, 1)) / (s_.sum((0, 1)) + 1); ga = ga.mean() + .4 * (ga - ga.mean()); G.append([*ga, gx, gy]); e = np.abs(b(f) - b(s_ * ga)).mean(-1); E.append(float((e * v[..., 0]).sum() / (f.mean(-1).sum() + 1)))
-    return k, M, np.array(G), np.array(E)
+    f = np.arange(len(F)); return k, M, np.stack([np.interp(f, T, v) for v in np.array(G).T], 1), np.interp(f, T, E)
 
 
 def judge(say=print):
@@ -111,6 +123,9 @@ def judge(say=print):
         for t in (A[0][0] - .25, A[-1][1] + .35): at(t) > STILL and bad.append(f'open at {t:.2f}')
         # moved in time, both ways: right where it is must be the best place for it
         fit = lambda d: np.mean([near(a_ + d, max) if x in 'AO' else -near(a_ + d, max) for a_, x in [((a + b) / 2, x) for a, b, x in A if x in 'AOMBP']]); z = max(np.arange(-.2, .21, .04), key=fit); k[3].append(z); k[2] += len(bad) > len(A) * .2; len(bad) > len(A) * .2 and say(h, text[:60], '·', ' '.join(bad))
+    # and is that mouth seen? The page hides it where something is before it (b): nowhere in the clips she speaks in, and only for a hand, a cup or the hat
+    t = json.load(open(f'{noir.N.OUT}/mandy_lips.json'))['t']; clips = json.loads(noir.N.MAN.read_text())['c']; hid = {k: sum(y - x for x, y in v.get('b', [])) for k, v in t.items()}; wrong = [k for k in hid if hid[k] and k not in COVER and k not in BUSY] + [k for k in clips if k not in t]
+    say('the mouth is hidden in', ', '.join(f'{k} {v:.1f} s' for k, v in hid.items() if v), '·', 'WRONG: ' + ' '.join(wrong) if wrong else f'and seen the whole time in the other {sum(not v for v in hid.values())} clips   OK')
     for l, (n, y, b, z) in tot.items(): say(f'{l}: {len(z)} recordings, {y} of {n} letters as they should be ({100 * y / n:.0f}%), {b} recordings with more than one in five wrong; the best place for the mouth is {np.median(z) * 1000:+.0f} ms from where it is')
 
 
@@ -140,7 +155,7 @@ if __name__ == '__main__':
         import acting, mandy_noir as N; from multiprocessing import Pool; os.environ['TH'] = '1'; ks = a or [k for k in acting.SHOTS if k != 'mouths']; J = f'{L}/track.json'; o = json.load(open(J)) if os.path.exists(J) else {}
         with Pool(int(os.environ.get('NP', 4))) as p:
             for k, M, G, E in p.imap_unordered(track, ks):
-                bad = E > .055; b = [list(x) for x in BUSY.get(k, [])]; f = 0
+                bad = covered(k, E); b = [list(x) for x in BUSY.get(k, [])]; f = 0
                 while f < len(bad):
                     if bad[f]:
                         e = f
@@ -151,7 +166,7 @@ if __name__ == '__main__':
                 for x in b:
                     if j and x[0] - j[-1][1] < .25: j[-1][1] = max(j[-1][1], x[1])
                     else: j.append(x)
-                ok = ~bad; t = np.arange(len(G)); G = np.clip(np.stack([np.interp(t, t[ok], v[ok]) for v in G.T], 1) if ok.any() else G * 0 + [1, 1, 1, 0, 0], -.45, 1.8); o[k] = dict(M=M.round(5).tolist(), G=G.round(4).tolist(), b=j); print(k, len(E), 'worst', E.max().round(3), 'middle', np.median(E).round(3), 'light', G.min().round(2), G.max().round(2), 'busy', j, flush=True)
+                ok = ~bad; t = np.arange(len(G)); G = np.clip(np.stack([np.interp(t, t[ok], v[ok]) for v in G.T], 1) if ok.any() else G * 0 + [1, 1, 1, 0, 0], -.45, 1.8); o[k] = dict(M=M.round(5).tolist(), G=G.round(4).tolist(), E=E.round(3).tolist(), b=j); print(k, len(E), 'worst', E.max().round(3), 'middle', np.median(E).round(3), 'light', G.min().round(2), G.max().round(2), 'busy', j, flush=True)
         json.dump(o, open(J, 'w'))
     if cmd == 'write':
         import acting, mandy_noir as N; from PIL import Image; S = np.load(SHAPES); K = len(S); assert K <= 90, 'one letter each'; C = 10; X, Y, w, h = BOX; F = N.frames('mouths')[:K]; assert len(F) == K, (len(F), K)
