@@ -1,0 +1,474 @@
+{
+ "token": "0x480400115cd265dea4f2e692537dcc3dc6378c27",
+ "read_to_block": 148121261,
+ "read_to": 1798433848,
+ "eth_usd_used": 1556.0,
+ "launch": 1797967583,
+ "launch_tx": "0x1f03b2c7cac9ff38aba664b0f4a18b0d62d92983f2f8e6758d80f4faeba89882",
+ "peak": {
+  "at": 1797971519,
+  "fdv": 31976
+ },
+ "pair": [
+  {
+   "wallet": "0x3aba9bc61363ac2e1d390a76a0c98dacddac0f38",
+   "in_pct": 3.02,
+   "first_in": 1797967903,
+   "in_block": 144336481,
+   "in_tx": "0x92002370a67e9c4463ce637844329e135cbc715eee83888e451944d95685574b",
+   "last_out": 1798272059,
+   "out_block": 146916514,
+   "out_tx": "0xd7b68ec0731a9113ba33feb8b03734df3c4d7d73aaeb27876e2708b97726ee66",
+   "hold_found_pct": 0.0,
+   "hold_now_pct": 0.0
+  },
+  {
+   "wallet": "0xa08780279417963903218d787f54580e2c49f514",
+   "in_pct": 3.27,
+   "first_in": 1797967903,
+   "in_block": 144336481,
+   "in_tx": "0x528e9a9615177805398a643847de8bb80be4cde9dd0d1e4b57f6da3e797f4bb6",
+   "last_out": 1798272059,
+   "out_block": 146916514,
+   "out_tx": "0xe9cba27140d1777be1e9e13690fcac731178b18a9df5dcc6fbfff4213f117d35",
+   "hold_found_pct": 0.0,
+   "hold_now_pct": 0.0
+  }
+ ],
+ "trio": [
+  {
+   "wallet": "0x08453fd1fcc7800cd45d2e41dce27a48c26fc005",
+   "in_pct": 1.93,
+   "first_in": 1797967914,
+   "in_block": 144336576,
+   "in_tx": "0x81b3a702b9d67783892a7d4c9645d2d00088647d1507fb1247f2a944824884d6",
+   "last_out": 1798272058,
+   "out_block": 146916511,
+   "out_tx": "0x51914d08a7b23bb4b68a1f7b28a01fd2a02f47d35d2e562af783f2267e5e48dd",
+   "hold_found_pct": 0.0,
+   "hold_now_pct": 0.0
+  },
+  {
+   "wallet": "0xa6a8b97b6738c8cd7150948ef9cf043dab8124f0",
+   "in_pct": 1.57,
+   "first_in": 1797967914,
+   "in_block": 144336576,
+   "in_tx": "0x7e1925dfcc6cc0513188471a2818bc8ced24169f7285d4ba90ca8330e34169fe",
+   "last_out": 1798272058,
+   "out_block": 146916511,
+   "out_tx": "0xe888681ffe21f58ece9766a141d1197aca5ad2ad5d716f16751a4f81210ad564",
+   "hold_found_pct": 0.0,
+   "hold_now_pct": 0.0
+  },
+  {
+   "wallet": "0xf563afe5df495106a62696db5bd7547c041a5b71",
+   "in_pct": 1.46,
+   "first_in": 1797967914,
+   "in_block": 144336575,
+   "in_tx": "0xcee0a30437b6d84ea65beac4a715de60e2923d67fb62f2462336d0bc35b1af94",
+   "last_out": 1798272058,
+   "out_block": 146916511,
+   "out_tx": "0x7e8ba31827c9c07b5f5862beb85fe18d8a841eafcffc2b6449c969162dbc3a38",
+   "hold_found_pct": 0.0,
+   "hold_now_pct": 0.0
+  }
+ ],
+ "robot_case_010": {
+  "wallet": "0xd79f7ca93c152381dcfe57edad98e4edf7ab4eda",
+  "in_pct": 2.85,
+  "first_in": 1797967585,
+  "in_block": 144333564,
+  "in_tx": "0xc2645b246bb718ee2f1e187c79b27b6c1b100e04f6b7fd3c3ffaf94677eb4cdd",
+  "last_out": 1797967886,
+  "out_block": 144336318,
+  "out_tx": "0x946fe67545191ffd6974dc58a13799c6d3fc70acda699deb1b95527565a97f89",
+  "hold_found_pct": 0.0,
+  "hold_now_pct": 0.0
+ },
+ "morning_26": {
+  "wallets": 14,
+  "sold_pct": 23.94,
+  "fdv_before": 12919,
+  "fdv_after": 5520,
+  "list": [
+   {
+    "wallet": "0x08453fd1fcc7800cd45d2e41dce27a48c26fc005",
+    "in_pct": 1.93,
+    "first_in": 1797967914,
+    "in_block": 144336576,
+    "in_tx": "0x81b3a702b9d67783892a7d4c9645d2d00088647d1507fb1247f2a944824884d6",
+    "last_out": 1798272058,
+    "out_block": 146916511,
+    "out_tx": "0x51914d08a7b23bb4b68a1f7b28a01fd2a02f47d35d2e562af783f2267e5e48dd",
+    "hold_found_pct": 0.0,
+    "hold_now_pct": 0.0
+   },
+   {
+    "wallet": "0x3aba9bc61363ac2e1d390a76a0c98dacddac0f38",
+    "in_pct": 3.02,
+    "first_in": 1797967903,
+    "in_block": 144336481,
+    "in_tx": "0x92002370a67e9c4463ce637844329e135cbc715eee83888e451944d95685574b",
+    "last_out": 1798272059,
+    "out_block": 146916514,
+    "out_tx": "0xd7b68ec0731a9113ba33feb8b03734df3c4d7d73aaeb27876e2708b97726ee66",
+    "hold_found_pct": 0.0,
+    "hold_now_pct": 0.0
+   },
+   {
+    "wallet": "0x4b6de41f5e4aa3925b5e44d5447f0511cd559484",
+    "in_pct": 0.07,
+    "first_in": 1797967919,
+    "in_block": 144336614,
+    "in_tx": "0x6734dc06ce775f5d576503d81fe85c83e121c84128f38c6db20bf287514bfd1f",
+    "last_out": 1798398335,
+    "out_block": 147845061,
+    "out_tx": "0xec36f2dedcf1a53c62e39282419176866e3e0e31cbad3d437f138e5349d97d57",
+    "hold_found_pct": 0.0,
+    "hold_now_pct": 0.0
+   },
+   {
+    "wallet": "0x74d62b0d548b38bbe811de5c760dec5a7c6c31fe",
+    "in_pct": 1.21,
+    "first_in": 1797967964,
+    "in_block": 144337025,
+    "in_tx": "0xdf384530ac90f38552f5dbffb6281787d9c00cfab426f4363308ae9c3c4ded1b",
+    "last_out": 1798262457,
+    "out_block": 146848440,
+    "out_tx": "0xd3caffb9639a0a05eb63ea341bf43cd61927d510edb65143fd0afbeaae78f295",
+    "hold_found_pct": 0.0,
+    "hold_now_pct": 0.0
+   },
+   {
+    "wallet": "0x7b90d521bfb74f8d30a8b5386050cbea44aa3fc0",
+    "in_pct": 1.86,
+    "first_in": 1797967964,
+    "in_block": 144337025,
+    "in_tx": "0xf20126a00c1f35dc287a75408db05fcff1c9f5f504f814d652fe17a2239eb7a0",
+    "last_out": 1798262457,
+    "out_block": 146848440,
+    "out_tx": "0xdab4e0f3a4b3d7a526b2b3fa4a05d00ced7a9fe8affa3a538d23fc423dc5e61c",
+    "hold_found_pct": 0.0,
+    "hold_now_pct": 0.0
+   },
+   {
+    "wallet": "0x820c6e6efc661c064647e7f9713691702482e714",
+    "in_pct": 1.34,
+    "first_in": 1797967964,
+    "in_block": 144337025,
+    "in_tx": "0x1641ec0ebe22330225e82ca4c43e1201aad15a881ab3970bc7c372f159c505f8",
+    "last_out": 1798262457,
+    "out_block": 146848440,
+    "out_tx": "0x0d3bb0b047978c64cef720fdfb9bdc31f46205fe8e28492308850473af2dc3d3",
+    "hold_found_pct": 0.0,
+    "hold_now_pct": 0.0
+   },
+   {
+    "wallet": "0x983e4b3c8552bfef1cdf1b0b596c21887e3b04dc",
+    "in_pct": 0.58,
+    "first_in": 1797971353,
+    "in_block": 144368062,
+    "in_tx": "0x34790c46e1a276fc350ad0cf2ba0781d7d496b6919d9a354e44977f90ac75717",
+    "last_out": 1798262200,
+    "out_block": 146846382,
+    "out_tx": "0x650daf6e0df63a50525c5b90484337444df263c87614a0b29f42e037d0fb18a8",
+    "hold_found_pct": -0.0,
+    "hold_now_pct": -0.0
+   },
+   {
+    "wallet": "0xa08780279417963903218d787f54580e2c49f514",
+    "in_pct": 3.27,
+    "first_in": 1797967903,
+    "in_block": 144336481,
+    "in_tx": "0x528e9a9615177805398a643847de8bb80be4cde9dd0d1e4b57f6da3e797f4bb6",
+    "last_out": 1798272059,
+    "out_block": 146916514,
+    "out_tx": "0xe9cba27140d1777be1e9e13690fcac731178b18a9df5dcc6fbfff4213f117d35",
+    "hold_found_pct": 0.0,
+    "hold_now_pct": 0.0
+   },
+   {
+    "wallet": "0xa1f8fd2c31d728efb5d91de14b2f1d81c1e72289",
+    "in_pct": 1.72,
+    "first_in": 1797967964,
+    "in_block": 144337025,
+    "in_tx": "0x7c89b14aebdbe10d1fa36cd4cc2d82c3f14de91df62469ec77a36be2ec9d95ba",
+    "last_out": 1798262096,
+    "out_block": 146845556,
+    "out_tx": "0x70ef19af8fe2adf1b2ce158f980908755067b0bd9d31f3882b1091c72564e8c8",
+    "hold_found_pct": 0.0,
+    "hold_now_pct": 0.0
+   },
+   {
+    "wallet": "0xa6a8b97b6738c8cd7150948ef9cf043dab8124f0",
+    "in_pct": 1.57,
+    "first_in": 1797967914,
+    "in_block": 144336576,
+    "in_tx": "0x7e1925dfcc6cc0513188471a2818bc8ced24169f7285d4ba90ca8330e34169fe",
+    "last_out": 1798272058,
+    "out_block": 146916511,
+    "out_tx": "0xe888681ffe21f58ece9766a141d1197aca5ad2ad5d716f16751a4f81210ad564",
+    "hold_found_pct": 0.0,
+    "hold_now_pct": 0.0
+   },
+   {
+    "wallet": "0xb60e01e9dca973c3a7f76b1452677e93b99c5061",
+    "in_pct": 2.58,
+    "first_in": 1797968240,
+    "in_block": 144339526,
+    "in_tx": "0x7162ef84b0cbc62d371c190a96d412da4cf25f7d10950415819d46c75fb10512",
+    "last_out": 1798271659,
+    "out_block": 146913606,
+    "out_tx": "0xd56148130763bf0c05290cefb1ec6ef25b22946a65f9bf7dd0b6650338f31217",
+    "hold_found_pct": -0.0,
+    "hold_now_pct": -0.0
+   },
+   {
+    "wallet": "0xc8469a5b6b22b2665133b9029351ca9e00ef56b3",
+    "in_pct": 1.57,
+    "first_in": 1797967964,
+    "in_block": 144337025,
+    "in_tx": "0x72b9fb2b27a36d27619362b5c311db7c0e3d00239a6060bb8ae36aa74155b7f9",
+    "last_out": 1798262095,
+    "out_block": 146845555,
+    "out_tx": "0xc8a3a62a38b64b23aa8af0093255703b733014b49f2427fed0ceaadfa7396954",
+    "hold_found_pct": 0.0,
+    "hold_now_pct": 0.0
+   },
+   {
+    "wallet": "0xf563afe5df495106a62696db5bd7547c041a5b71",
+    "in_pct": 1.46,
+    "first_in": 1797967914,
+    "in_block": 144336575,
+    "in_tx": "0xcee0a30437b6d84ea65beac4a715de60e2923d67fb62f2462336d0bc35b1af94",
+    "last_out": 1798272058,
+    "out_block": 146916511,
+    "out_tx": "0x7e8ba31827c9c07b5f5862beb85fe18d8a841eafcffc2b6449c969162dbc3a38",
+    "hold_found_pct": 0.0,
+    "hold_now_pct": 0.0
+   },
+   {
+    "wallet": "0xfc58a608466a026bda0d28403cad320461fce017",
+    "in_pct": 1.82,
+    "first_in": 1797967964,
+    "in_block": 144337025,
+    "in_tx": "0x5d21208558168a72415b32dd33c3e25f68587dd4d13e40664793498cd825faf9",
+    "last_out": 1798262457,
+    "out_block": 146848440,
+    "out_tx": "0x746f5af684599689d76bbeb76cbe4c610fe8dc474aea585e43ba7f52654f904c",
+    "hold_found_pct": 0.0,
+    "hold_now_pct": 0.0
+   }
+  ]
+ },
+ "fdv_before_the_five": 7874,
+ "found": {
+  "at": 1798314391,
+  "fdv": 5459
+ },
+ "last": {
+  "at": 1798433848,
+  "fdv": 19701
+ },
+ "first_block_buyers": [
+  {
+   "wallet": "0x07f468480e5181753d7c203a9a3985c28fdecade",
+   "in_pct": 3.06,
+   "first_in": 1797967895,
+   "in_block": 144336402,
+   "in_tx": "0x8e8c8e1b05dfe62074fbdb5417191df780689ebbd39e1dd577ace58ed3a27abb",
+   "last_out": null,
+   "out_block": null,
+   "out_tx": null,
+   "hold_found_pct": 3.06,
+   "hold_now_pct": 3.06
+  },
+  {
+   "wallet": "0x657804bc609c231afc8a34ae7e967381fc1ac011",
+   "in_pct": 2.84,
+   "first_in": 1797967895,
+   "in_block": 144336402,
+   "in_tx": "0xbf71d00db06d5e377a1e5c15fbe3e307c6b31b9ba8940771cd4d9e70a90d4dfc",
+   "last_out": null,
+   "out_block": null,
+   "out_tx": null,
+   "hold_found_pct": 2.84,
+   "hold_now_pct": 2.84
+  },
+  {
+   "wallet": "0x00cc6a2cf3b71505a13e616d7d176be7fe00face",
+   "in_pct": 2.76,
+   "first_in": 1797967895,
+   "in_block": 144336402,
+   "in_tx": "0xc165f40f9643f7aeff8ea0f557e0f0ee83926c49a257943bce94ab0ab372b744",
+   "last_out": null,
+   "out_block": null,
+   "out_tx": null,
+   "hold_found_pct": 2.76,
+   "hold_now_pct": 2.76
+  },
+  {
+   "wallet": "0x004dd88daa5d7c12a7fd1ffaba82a03312b00b00",
+   "in_pct": 2.59,
+   "first_in": 1797967895,
+   "in_block": 144336402,
+   "in_tx": "0x4e620cc15578036ddc90c001c6e9979d091472debcf9d5a4ac1df7f266eee84b",
+   "last_out": 1797971568,
+   "out_block": 144370215,
+   "out_tx": "0xc17ec6b34425adb85a33911c88d73e71198036a485bba8692f605eba4c4a23c8",
+   "hold_found_pct": 1.29,
+   "hold_now_pct": 1.29
+  },
+  {
+   "wallet": "0xa98116ce316a4382fe990d03e6e4162376696969",
+   "in_pct": 2.31,
+   "first_in": 1797967895,
+   "in_block": 144336402,
+   "in_tx": "0x2ebbb225252e4430c1bf9e0d33e1060d64246aa043a43adb9d108f2da3a27049",
+   "last_out": 1797969517,
+   "out_block": 144351064,
+   "out_tx": "0x3bc0f7d3ad1a156b46d3681ea51fbcf55ee9d5305128691fa8f4afcdbda5b542",
+   "hold_found_pct": 0.0,
+   "hold_now_pct": 0.0
+  },
+  {
+   "wallet": "0x00cb1fcaca073c2d5dad27933e40a89567bad455",
+   "in_pct": 2.21,
+   "first_in": 1797967895,
+   "in_block": 144336402,
+   "in_tx": "0xbf312b8514143b8f98e1871628ff2979bc5959dd90835ca9928d701118a041d1",
+   "last_out": null,
+   "out_block": null,
+   "out_tx": null,
+   "hold_found_pct": 2.21,
+   "hold_now_pct": 2.21
+  }
+ ],
+ "ten_27": [
+  {
+   "wallet": "0x0b19aa36a398b54e9038722b0ea2ca4c3c6eaecd",
+   "in_pct": 0.82,
+   "first_in": 1798397097,
+   "in_block": 147835779,
+   "in_tx": "0x10e6928f82caa5fc8e14093789a3d93cc7661029adb14a9cdbcaa060e48ba3c9",
+   "last_out": 1798397911,
+   "out_block": 147841890,
+   "out_tx": "0x36a8fa470ac57d9a7626f9903563339f99d7d1cecb5b9bfabe4dc4130d5f07c5",
+   "hold_found_pct": 0,
+   "hold_now_pct": 0.55
+  },
+  {
+   "wallet": "0x2bebe7c68342da9e1deabc8298b4165d4c0846e3",
+   "in_pct": 0.77,
+   "first_in": 1798397097,
+   "in_block": 147835779,
+   "in_tx": "0x24864d55d3d75e67240dc04957a1527d238c510e1589c077d294c56dd5557e83",
+   "last_out": 1798397911,
+   "out_block": 147841890,
+   "out_tx": "0x192a678acaa56d5da425363f2ebaf29c8d29bc9fc4921cf684efddbab184e013",
+   "hold_found_pct": 0,
+   "hold_now_pct": 0.51
+  },
+  {
+   "wallet": "0x2e22d3210ce446dfd9192a6ae3f913fd2189b8de",
+   "in_pct": 0.69,
+   "first_in": 1798397097,
+   "in_block": 147835779,
+   "in_tx": "0xe19d72d199833f7acc6967d72b408fb80dac86e6bab876f0edb792f5a8737b0f",
+   "last_out": 1798397911,
+   "out_block": 147841890,
+   "out_tx": "0xc77b1c591c3950793e33ff23a92e80d20d2835170ebd4978b699eb9fb6d11500",
+   "hold_found_pct": 0,
+   "hold_now_pct": 0.46
+  },
+  {
+   "wallet": "0x348d744aa27fbef5ed3d1e568171069a18eb654e",
+   "in_pct": 0.82,
+   "first_in": 1798397097,
+   "in_block": 147835779,
+   "in_tx": "0x9e124bfb5c58a31980e179412edf513574b32d1f530828fa8998f3dc20e5cc60",
+   "last_out": 1798397911,
+   "out_block": 147841890,
+   "out_tx": "0xa355d4133e1078a2ad873a842ec2f5fa51b91de9d824f4ff8de498363c61506a",
+   "hold_found_pct": 0,
+   "hold_now_pct": 0.55
+  },
+  {
+   "wallet": "0x6229451194c378af83d128c86c60a80c074182a7",
+   "in_pct": 0.78,
+   "first_in": 1798397097,
+   "in_block": 147835779,
+   "in_tx": "0x800448d86d3d6d3fe3d6cd5dc542d188954bed2510d917584ae5e8e86deb1a93",
+   "last_out": 1798397911,
+   "out_block": 147841890,
+   "out_tx": "0x16ef05bc7eb0b5d0378df65c08fcc814ead94e7d7df555ff9fb5ac81b8414544",
+   "hold_found_pct": 0,
+   "hold_now_pct": 0.52
+  },
+  {
+   "wallet": "0x7bdb7f3c8865a098638e5e53ecffc7d817907bae",
+   "in_pct": 0.7,
+   "first_in": 1798397097,
+   "in_block": 147835779,
+   "in_tx": "0xf363aef2552aed2255045d26aa25049175fad8d71cb8e3be85f2f241d9c1a87b",
+   "last_out": 1798397911,
+   "out_block": 147841890,
+   "out_tx": "0x377d58edce1006d6fa7200d75f38b988c8c2cd798ab7c41ecaf27ca44f7a79a7",
+   "hold_found_pct": 0,
+   "hold_now_pct": 0.47
+  },
+  {
+   "wallet": "0xa1a5b1351a46c2a7e32b552dd7d5066ddfbf55a3",
+   "in_pct": 0.83,
+   "first_in": 1798397097,
+   "in_block": 147835779,
+   "in_tx": "0x6d8e4a4e051a07bd5e2d5988baed3a4be9eb9e1ebe26ef2445a54bbb83a8378d",
+   "last_out": 1798397911,
+   "out_block": 147841890,
+   "out_tx": "0x8a672917fe013e8b08e2cf8bf8179074d6bb8d931d6eea00bb91a1303db2a7a1",
+   "hold_found_pct": 0,
+   "hold_now_pct": 0.56
+  },
+  {
+   "wallet": "0xcb5ace158a4d33a018a50dd237fd32be1140bb44",
+   "in_pct": 0.83,
+   "first_in": 1798397097,
+   "in_block": 147835779,
+   "in_tx": "0xf6303b03252123ff467413793ee00cb6382b33b4295e5e4679581161a18c69b3",
+   "last_out": 1798397911,
+   "out_block": 147841890,
+   "out_tx": "0xa983cb583f472a380b9196ebd065dac8f1440d39f8f77a4e189ba2dec0d2c5a4",
+   "hold_found_pct": 0,
+   "hold_now_pct": 0.56
+  },
+  {
+   "wallet": "0xd52ee7f9376456a9cb77c66fe91f5711c12ee473",
+   "in_pct": 0.91,
+   "first_in": 1798397097,
+   "in_block": 147835779,
+   "in_tx": "0x4315133c2dbf8fa001fb5b01d4feed4be5172012ff8ba79b1ee9f2b9ae40433b",
+   "last_out": 1798397911,
+   "out_block": 147841890,
+   "out_tx": "0xee77d31640d5047ab152ed27d08a1b16c42726369e756e292fc13f60052b03ff",
+   "hold_found_pct": 0,
+   "hold_now_pct": 0.61
+  },
+  {
+   "wallet": "0xf1bb90690c36eacbc5e6d0c8d8e5e65e98c6f9a8",
+   "in_pct": 0.83,
+   "first_in": 1798397097,
+   "in_block": 147835779,
+   "in_tx": "0x9d3be1ef04d98144aa75b86955f6c65e71de48ab9d794f71d1544200ee61d9dd",
+   "last_out": 1798397911,
+   "out_block": 147841890,
+   "out_tx": "0xc9cff61aed1844fa696d9079899b5a3569e298a55e90b6cbc30e70729cdfaea7",
+   "hold_found_pct": 0,
+   "hold_now_pct": 0.56
+  }
+ ],
+ "dev": {
+  "wallet": "0xd93aa814544824ddee5d0e030742ed7a03166cb0",
+  "burn_pct": 2.31,
+  "burn_tx": "0xdb8cf5bf69b0f2ac88491823f9d8c734418f7012cd9b31b16d770561a1b65160"
+ }
+}
