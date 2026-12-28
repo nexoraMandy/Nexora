@@ -28,7 +28,7 @@ const LEATHER = {
   brass: {c: col(.86, .60, .30), ro: .26, sp: .9, me: 1, fz: 0, wr: 0, steel: 1},
   white: {c: col(.160, .147, .121), ro: .92, sp: .045, fz: .42, wr: .20, line: 'vec3(.085,.066,.045)', dk: .36, b: 1.2, knit: 1},
   black: {c: col(.030, .024, .021), ro: .62, sp: .105, grain: 1, fz: .28, wr: .10, line: 'vec3(.085,.064,.044)', dk: .42},
-  tan: {c: col(.070, .036, .019), ro: .62, sp: .105, grain: 1, fz: .22, wr: .14, line: 'vec3(.19,.115,.062)', dk: .44},
+  tan: {c: col(.084, .0425, .0225), ro: .62, sp: .105, grain: 1, fz: .22, wr: .14, line: 'vec3(.19,.115,.062)', dk: .44},
   red: {c: col(.050, .0110, .0105), ro: .58, sp: .12, grain: 1, fz: .26, wr: .10, line: 'vec3(.16,.05,.04)', dk: .42}};
 // where each point is on its finger: how far along it, how much it looks to the back (1) or to the palm (-1), how far to the side; and the joint nearest to it. Worked out once for each size
 const BACK = n => n === 'thumb' ? [.45, 0, -.9] : [0, 0, -1], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len = a => Math.hypot(...a), uni = a => { const l = len(a) || 1; return a.map(x => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
