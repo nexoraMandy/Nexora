@@ -100,7 +100,7 @@ for p in J['parts']:
         P, A, B = f32(p['p']).reshape(-1, 4)[::2], f32(p['a']).reshape(-1, 4)[::2], f32(p['b']).reshape(-1, 4)[::2]; n = 10; brow = A[:, 1] > 1.5; strands('lashes', P[:, :3], P[:, 3] * np.where(brow, .55, .8), np.full(len(P) // n, n, np.int32), hairs(1.0, .35, 'lashes'))
     else:
         P, I = f32(p['p']).reshape(-1, 3), u32(p['i'])
-        if p['n'] == 'neck': I = I.reshape(-1, 3); I = I[(P[I][:, :, 1] > -5.35).all(1)].ravel()          # what is under the roll neck pierced the jersey
+        if p['n'] == 'neck': I = I.reshape(-1, 3); I = I[(P[I][:, :, 1] > -4.85).all(1)].ravel()          # what is under the roll neck pierced the jersey
         mesh(p['n'], P, I, face() if p['n'] == 'face' else neck() if p['n'] == 'neck' else cloth(p), f32(p['uv']).reshape(-1, 2) if 'uv' in p else None)
 
 # the lights. What the engine asks of them is what reaches a surface that faces them; here they are things that stand somewhere and have a size

@@ -20,7 +20,7 @@ const JAW = `uniform vec3 rg;float jaw(vec2 u,vec2 j,out float e){float z=(textu
  return m;}`;
 const AT2 = `vec2 at(vec2 u,vec4 r){return vec2(mix(r.x,r.z,u.x)/2304.,1.-mix(r.y,r.w,1.-u.y)/1920.);}`;
 // how far her body hangs under her head (28/12/2026, the owner: "ela está sem pescoço"): with the shorter roll of wardrobe.js it leaves four centimetres of neck in the picture
-export const DROP = .56;
+export const DROP = .20;
 export function mandy() {
   MANY_.n = 2;
   const g = new T.Group(), head = new T.Group(), hat = new T.Group(), U = {...L, A: {value: white}, nk: {value: .02}, nf: {value: 0}, rg: {value: v3(0, 0, 1)}, hI: {value: new T.Matrix4()}, hN: {value: Array.from({length: 24}, () => new T.Vector2())}, eg: {value: 0}, ir: {value: [new T.Vector4(0, 0, 1, 0), new T.Vector4(0, 0, 1, 0)]}, eN: {value: [v3(0, 0, 1), v3(0, 0, 1)]}, ic: {value: col(.056, .051, .044)}, lP2: {value: Array.from({length: 92}, () => new T.Vector2())}, ia: {value: 0}, ts: {value: 1}, wK: {value: v3(0, 0, 0)}, lg: {value: 1}, pu: {value: .40}, tk: {value: 0}, rl: {value: 0}, tr: {value: 0}, trt: {value: 0}, cy0: {value: -.1}, rs: {value: new T.Vector4()}, tp: {value: new T.Vector2(.12, -.30)}, skM: {value: skinT || white}, skG: {value: null}, skA: {value: 1}, skK: {value: new T.Vector4(skinT ? .9 : 0, skinT ? .22 : 0, 1.15, .42)}};          // skK: how deep the relief is, how much paler and darker, how much it shines, how far the light goes round

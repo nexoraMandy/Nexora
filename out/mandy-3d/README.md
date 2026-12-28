@@ -10,7 +10,7 @@ A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqu
 - "Não altere nada no site, vamos trabalhar aqui com calma e no longo prazo."
 - "Importante que a boca fique sincronizada, lembrando que a cada animação gerada novas animações vão sendo adicionadas e geradas, auto aprimoramento."
 - "Veja se as animações tem os mesmos trejeitos da Mandy antiga, como a piscada, que vinha junto de um leve sorriso de canto de boca e a leve abaixada de cabeça."
-- 28/12/2026: "A Mandy ficou muito branca, deixe o tom de pele dela igual a da antiga." E: "Ela está sem pescoço, corrija isso."
+- 28/12/2026: "A Mandy ficou muito branca, deixe o tom de pele dela igual a da antiga." E: "Ela está sem pescoço, corrija isso." Depois de ver o primeiro tamanho: "O pescoço parece estar muito grande."
 
 ## Etapas
 | Nº | O que é | Situação |
@@ -336,7 +336,7 @@ Antes e depois: `ref/etapa-9.jpg`. Em movimento: `ref/etapa-9-movimento.mp4` (no
 | O quê | O que era | Como ficou | Arquivo |
 |---|---|---|---|
 | A cor da pele | A luz do abajur chegava quase estourada e a pele era forçada a um cinza claro: rosto liso e branco. No meio do rosto, luz 213 contra 177 da antiga, e bem menos dourada | Uma escala só, do escuro ao claro, tirada dos clipes da antiga: marrom na sombra, dourada na luz, marfim só onde o abajur bate de cheio. Continua sendo claro e escuro, sem cor de bochecha e sem o vermelho no nariz | `flesh()` no `gfx.js` (`skA`: 1, ou 0 para a pele de antes) |
-| O pescoço | A gola rolê ia até o queixo: sobrava 1 cm | O corpo desceu 1,6 cm (`DROP`) e a gola foi dobrada mais curta: aparecem uns 4 cm, na sombra do queixo e com o lado oposto ao abajur escuro, para o rosto continuar mandando | `DROP` e `neck` no `mandy.js`, `short()` no `wardrobe.js` |
+| O pescoço | A gola rolê ia até o queixo: sobrava 1 cm | O corpo desceu 0,6 cm (`DROP`), a gola foi dobrada mais baixa e mais justa (`ROLL`, `TIGHT`) e o pescoço afinou (`BODY.neck`): aparecem de 2 a 3 cm, na sombra do queixo e com o lado oposto ao abajur escuro, para o rosto continuar mandando. A 1ª versão, com 4 cm e mais larga, parecia um tubo, e o dono achou grande | `DROP` e `neck` no `mandy.js`, `short()` no `wardrobe.js` |
 | O maxilar | A foto do rosto trazia junto uma faixa de pele por baixo do queixo, que a gola escondia | O rosto termina onde o relevo dele dá o degrau para o pescoço, em qualquer pose | `JAW` no `mandy.js` |
 
 **Medir:** `python3 skintone.py PASTA_DOS_CLIPES` compara com os clipes da antiga, nos mesmos gestos, luz por luz. Reprova se uma cor sai mais de 10 pontos (de 255) ou se a luz do meio do rosto sai mais de 15. Os clipes pálidos reprovam em 8 das 9 luzes.
