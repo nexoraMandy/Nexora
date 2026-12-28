@@ -36,21 +36,43 @@ hit(33.7, .5); groove(34, 41, 3, ['D', 'G'], 0); hit(36, .55, True); pno(36, 'D'
 groove(42, 58, 3, ['Bm', 'G', 'D', 'A']); st(42, 'Bm', 4, 46); st(46, 'G', 4, 48); st(50, 'D', 4, 52); st(54, 'A', 3, 58)
 for b, m in zip((42, 43.5, 45, 46.5, 48, 49.5, 51, 53, 55), (69, 71, 74, 76, 78, 79, 81, 83, 85)): bell(b, m, .20); piano.append((b * B, m, 1.2 * B, 72)); piano.append((b * B, m - 12, 1.2 * B, 58)); put(dr, b * B, tom(74, .5), .22)
 hit(57, .85, True); pno(57, 'D', 2.6, 84); bell(57, 86, .24); bell(57.25, 90, .16, .4); bell(57.5, 93, .12, -.4); st(57, 'D', 2.6, 64, 12)
-# 59.2 the ten together · 62 ten checks
+# 59.2 the ten together, their PnL · 66.4 ten devs, ten checks
 st(59.4, 'Em', 2.4, 54); low(59.4, 'Em', 1.4, .36); piano += [((59.4 + i * .5) * B, m, 1.2 * B, 58 + 4 * i) for i, m in enumerate((71, 74, 76, 79))]
-for b in np.arange(59, 62, .5): put(dr, b * B, shaker(), .24, .3)
-K(61, .6); groove(62, 68, 3, ['G', 'A']); st(62, 'G', 4, 54); st(66, 'A', 1.7, 60)
-for i in range(10): bell(62 + i * .25, (67, 71, 74, 76, 79, 81, 83, 86, 88, 91)[i], .15 + .008 * i, -.8 + .4 * (i % 5)); put(dr, (62 + i * .25) * B, snap(), .16)
-sfx('chime', 64.5, .24)
-# 68 on the phone: half of the band · 74.4 the last line, lower · 77 it opens
-put(fx, 68 * B, boom(41, 2.2), .45); pno(68, 'Bm', 3.8, 66); st(68, 'Bm', 4, 48); pno(72, 'G', 2.4, 62); st(72, 'G', 2.6, 48); pno(74.4, 'Em', 2.6, 66); st(74.4, 'Em', 2.7, 52); pno(77, 'Asus', 2, 64); st(77, 'Asus', 2.1, 60, 12); st(77, 'A', 2.1, 54)
-for b, n in ((68, 'Bm'), (70, 'Bm'), (72, 'G'), (74.4, 'Em'), (77, 'A')): low(b, n, 1.6, .34)
-for b in np.arange(69, 78, 2.): K(b - 1, .6); put(dr, b * B, snap(), .34); put(wet, b * B, snap(), .16)
-for b in np.arange(68.5, 78.5, .5): put(dr, b * B, shaker(), .22 if b % 1 else .13, .3)
-for i, b in enumerate(np.arange(68.6, 78, .5)): x = pluck(NOTE['Bm' if b < 72 else 'G' if b < 74.4 else 'Em' if b < 77 else 'A'][(0, 2, 4, 1, 3)[i % 5]] + 12, .4, .6); put(mu, b * B, x, .085, .6 * (-1) ** i); put(wet, b * B, x, .07)
-for b, m in ((68.6, 78), (70.6, 81), (72.4, 83)): bell(b, m, .16)
-# 79 NEXORA: the five notes, and the room empties
-hit(79, .7, True); pno(79, 'D', 7, 74); st(79, 'D', 4.5, 60); st(83, 'G', 4, 52); st(87, 'D', 4, 46); st(79, 'D', 4, 40, 12); low(79, 'D', 3.4, .40); low(83, 'G', 3.4, .32); low(87, 'D', 3., .28); motif(80, 1., 0, 82, 5); pno(83, 'G', 4, 56); pno(87, 'D', 4, 54); piano += [(88 * B, 86, 3 * B, 50), (88.5 * B, 90, 2.5 * B, 46)]
-for b in np.arange(80, 86, 1.): K(b, .42 - .04 * (b - 80))
-for b in np.arange(79.5, 86, .5): put(dr, b * B, shaker(), .15, .3)
+for b in np.arange(59, 61, .5): put(dr, b * B, shaker(), .24, .3)
+K(61, .6); groove(61, 66, 2, ['G', 'A']); st(61.8, 'G', 3.4, 48); pno(61, 'G', 3.6, 58); st(65, 'A', 1.6, 56); pno(65, 'A', 1.4, 58)
+hit(66.5, .5); groove(67, 72, 3, ['D', 'A']); st(66.5, 'D', 4.4, 56); st(71, 'A', 1.1, 60); pno(66.5, 'D', 2.6, 66)
+for i in range(10): bell(67.2 + i * .25, (67, 71, 74, 76, 79, 81, 83, 86, 88, 91)[i], .15 + .008 * i, -.8 + .4 * (i % 5)); put(dr, (67.2 + i * .25) * B, snap(), .16)
+sfx('chime', 69.7, .24)
+# 72 on the phone: half of the band · 78.6 a tap · 79 the thesis, one chord for each card · 87 a tap, the map
+put(fx, 72 * B, boom(41, 2.2), .45); pno(72, 'Bm', 3.2, 66); st(72, 'Bm', 3.2, 48); pno(75.2, 'G', 1.7, 62); st(75.2, 'G', 1.8, 48); pno(76.8, 'Em', 2., 66); st(76.8, 'Em', 2.1, 52)
+put(fx, 79.2 * B, boom(44, 2.), .34); pno(79.2, 'D', 2.6, 70); st(79.2, 'D', 2.8, 54); pno(81.9, 'G', 2., 66); st(81.9, 'G', 2.1, 52); pno(84, 'A', 2.8, 68); st(84, 'A', 3., 56); st(84, 'A', 3., 40, 12)
+AR = lambda b: 'Bm' if b < 75.2 else 'G' if b < 76.8 else 'Em' if b < 79.2 else 'D' if b < 81.9 else 'G' if b < 84 else 'A'
+for b, n in ((72, 'Bm'), (74, 'Bm'), (75.2, 'G'), (76.8, 'Em'), (79.2, 'D'), (81.9, 'G'), (84, 'A'), (86, 'A')): low(b, n, 1.5, .34)
+for b in np.arange(73, 87, 2.): K(b - 1, .6); put(dr, b * B, snap(), .34); put(wet, b * B, snap(), .16)
+for b in np.arange(72.5, 86.8, .5): put(dr, b * B, shaker(), .22 if b % 1 else .13, .3)
+for i, b in enumerate(np.arange(72.6, 86.6, .5)): x = pluck(NOTE[AR(b)][(0, 2, 4, 1, 3)[i % 5]] + 12, .4, .6); put(mu, b * B, x, .085, .6 * (-1) ** i); put(wet, b * B, x, .07)
+for b, m in ((72.6, 78), (74, 81), (75.4, 83), (76.8, 79), (80.6, 81), (82.6, 83), (84.6, 85)): bell(b, m, .16)
+sfx('tick', 78.6, .55); sfx('tick', 87.05, .55)
+# 88.9 the map leaves the phone, a note for every ball · 92 one is still in · 94.3 into it
+hit(88.9, .55, True); st(87.2, 'Em', 1.8, 48); st(88.9, 'Bm', 3, 56); pno(88.9, 'Bm', 2.8, 66); low(88.9, 'Bm', 2.6, .38)
+for i in range(22): x = pluck((62, 66, 69, 71, 74, 78, 81, 83, 86, 88, 90)[i // 2], .34, .8); put(mu, (89 + i * .1) * B, x, .085, .8 * (-1) ** i * (i % 5) / 4); put(wet, (89 + i * .1) * B, x, .06)
+for b in (90, 91, 92, 93, 94): K(b, .5)
+for b in np.arange(89.5, 94.5, .5): put(dr, b * B, shaker(), .20, .3)
+bell(92, 86, .24); bell(92.25, 90, .14, .3); st(92, 'G', 2.4, 54); pno(92, 'G', 2.2, 64); low(92, 'G', 1.8, .34)
+st(94.3, 'Asus', 2.9, 60); st(94.3, 'A', 2.8, 52, 12); low(94.3, 'A', 2.4, .32)
+for i, b in enumerate(np.arange(94.5, 96.8, .25)): x = pluck((69, 73, 76, 81, 85, 88, 85, 88, 93, 97)[i], .3, .6); put(mu, b * B, x, .10 - .006 * i, -.5 + .11 * i); put(wet, b * B, x, .10)
+# 97 the neuron: one low note, and what grows are small high notes · 98 every other trade is a note of the chord, up when it bought, down when it sold
+put(fx, 97 * B, boom(37, 3.4), .72); pno(97, 'D', 4, 60); st(97, 'D', 4.6, 50); low(97, 'D', 3.4, .40)
+for i in range(16): b = 97.1 + 2.2 * (i / 16) ** 1.3; x = pluck((86, 90, 93, 98, 95, 102)[i * 5 % 6], .3, .5); put(mu, b * B, x, .05, .9 * np.sin(i * 2.4)); put(wet, b * B, x, .09)
+NE = lambda b: 'D' if b < 100 else 'G' if b < 102 else 'D' if b < 106 else 'A' if b < 108 else 'D' if b < 111 else 'G' if b < 113 else 'D'
+V_ = json.load(open(HERE + '/data/neurons.json'))['ev']
+for i in range(0, 122, 2): b = 98 + i * .125; v = V_[i % len(V_)]; m = NOTE[NE(b)][(0, 2, 1, 3, 2, 4, 3, 1)[(i // 2) % 8]] + (12 if v['buy'] else 0); x = pluck(m, .34, .7); g = .070 * min(1, .35 + (b - 98) * .2) * (1 if b < 108 else max(.25, 1 - (b - 108) * .14)); put(mu, b * B, x, g, .7 * np.sin(i * 1.7)); put(wet, b * B, x, g * .9)
+st(100, 'G', 2.2, 56); st(102, 'D', 2.2, 62); st(104, 'D', 2.2, 58); st(106, 'A', 2.2, 62); st(102, 'D', 2, 44, 12)
+for b in np.arange(100, 102, .5): put(dr, b * B, shaker(), .12 + .08 * (b - 100), .3)
+for b in (100, 101): K(b, .55)
+hit(102, .75, True); pno(102, 'D', 2, 78); groove(102, 108, 3, ['D', 'A']); pno(104, 'D', 2, 66); pno(106, 'A', 2, 68); bell(102, 86, .2); bell(102.5, 90, .14, .3); bell(103.6, 81, .14, -.3)
+# 108.2 NEXORA: the five notes, and the room empties
+hit(108.2, .65, True); pno(108.2, 'D', 6, 74); st(108.2, 'D', 3, 60); st(111, 'G', 2.2, 50); st(113, 'D', 2, 44); low(108.2, 'D', 2.6, .40); low(111, 'G', 1.9, .30); low(113, 'D', 2., .26); motif(108.2, .7, 0, 82, 4); pno(111, 'G', 2.2, 56); pno(113, 'D', 2., 52)
+for b in np.arange(109, 113, 1.): K(b, .42 - .06 * (b - 109))
+for b in np.arange(108.5, 113, .5): put(dr, b * B, shaker(), .13, .3)
 SX = play(strs, 48, .8); SX = filt(SX, 'low', 4200); mu += SX * (.30 / max(1e-9, np.sqrt((SX ** 2).mean()) * 8)); wet += SX * (.10 / max(1e-9, np.sqrt((SX ** 2).mean()) * 8))

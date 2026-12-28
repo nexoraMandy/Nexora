@@ -3188,10 +3188,13 @@ Pedido do dono: "um video curto mostrando o top 10 do dia, mas antes revise eles
 comunidade, estilo apple com musica calma". `out/top10-video/` (`NEXORA-Top-10-Reviewed-en.mp4`, 40 s, inglês, sem voz, música calma a 60 BPM). O `README.md` de lá diz como refazer
 com o top 10 de outro dia: as fotos do site, os preços e a leitura do X e do site saem sozinhos.
 
-### Vídeo "Today's best signals" + The Top Tokens (27/12/2026)
-Pedido do dono: "Quero um vídeo naquele estilo Apple aonde mostra o top tokens. Aonde o vídeo começa mostrando os sinais mais fodas do dia". `out/top-signals-video/` (45,5 s, inglês, sem voz, música original). O `README.md` de lá refaz com os sinais de outro dia.
-- **Sinal do dia, sem opinião:** o preço de agora de cada token da lista dividido pelo preço de quando ele entrou nela; os três maiores. A entrada é lida do histórico dos robôs (`entries.py`, branch `nexora-radar-state`). 27/12: $STAFFA 3,2×, $PRISM 2,7×, $DARWIN 2,1×.
-- **O vídeo diz junto** quantos da lista estão abaixo do preço de entrada (29 de 44 em 27/12). Manter essa linha em todo vídeo que mostrar só os melhores.
+### Vídeo "Today's best signals" + The Top Tokens (27/12/2026, 2ª versão)
+Pedidos do dono: "Quero um vídeo naquele estilo Apple aonde mostra o top tokens. Aonde o vídeo começa mostrando os sinais mais fodas do dia" e, depois: "refaz o vídeo quero os melhores sinais nas 24 horas… na lista dos tokens mostre o pnl deles…
+na parte que fala das atualizações mostre a aba de tese e as wallets conectadas… no encerramento monte uma tela de neurônios". `out/top-signals-video/` (57,5 s, inglês, sem voz, música original). O `README.md` de lá refaz com os sinais de outro dia.
+- **Sinal do dia, sem opinião:** quanto o token subiu nas últimas 24 horas enquanto estava na lista (se entrou depois, conta do preço da entrada); os três maiores. 27/12: $STAFFA +112%, $QYRON +66%, $DARWIN +59%.
+- **O vídeo diz junto** quantos da lista caíram nas mesmas 24 horas (26 de 44 em 27/12). Manter essa linha em todo vídeo que mostrar só os melhores.
+- **PnL num vídeo = os números da aba PRICE do site** (MAX PNL e NOW, sempre os dois), lidos da própria página (`shots.js pnl`).
+- **`nerve.js`** desenha as carteiras de um token e os neurônios em 3D com os dados reais do site; serve para outros vídeos.
 
 ### Rodada de 12 horas nas mini TVs e site de testes ao vivo (24/12/2026)
 Pedido do dono: "de 5 em 5 wallets e tokens para ser escaneados nas mini tvs durante 12 horas".
