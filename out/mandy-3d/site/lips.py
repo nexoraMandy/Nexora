@@ -73,7 +73,7 @@ def points(k):
     from acting import LEN; q = np.stack([np.load(f'{W}/raw/{k}/{2 * i + 1:04d}.npy') for i in range(int(round(LEN[k] * 30)))]).astype(float) / 1024; u = 690 / 17.8; return np.stack([360 + (q[..., 0] - .5) * 9 * u, 345 - ((.5 - q[..., 1]) * 9 + .144 + 1.75) * u], -1)
 
 
-MASK = (.50, .54, .39, .44)                              # the soft oval inside the piece: centre and radii (parts of its width and height)
+MASK = (.50, .436, .39, .364)                            # the soft oval inside the piece: centre and radii (parts of its width and height). It ends above her chin (28/12/2026): the piece is of one pose, and with the edge of her face and her neck in it she had a second chin when she spoke. The chin of the clip itself goes down instead (drops, and jw in scripts/mandy_files_lips.js)
 Q = (1 / 1000, 1 / 1000, 1 / 10, 1 / 1000, 1 / 1000, 1 / 10, 1 / 100, 1 / 100, 1 / 100, 1 / 100, 1 / 100); STEP = 2     # the numbers of a picture are kept small and whole; one picture in two
 COVER = ('hat', 'clap', 'coffee', 'whisper', 'chin', 'hush')          # the only clips where something passes before her mouth. Everywhere else the mouth of the sheet is always there: until 28/12/2026 a smile or a turn of the head was taken for a hand, and she spoke with her lips shut for half of talk1, talk3, talk5 and talk6
 BUSY = {'doze': [[.2, 4.55]]}                              # asleep: nothing is said
@@ -85,6 +85,11 @@ def lay(im, cell, A, g=(1, 1, 1, 0, 0), k=1.):
     """what the page does: a piece of the sheet laid on a picture. A: a b x c d y (from the middle of the piece) · g: the light: red, green, blue, more to the right, more below"""
     import cv2; X, Y, w, h = BOX; cx, cy = X + w / 2, Y + h / 2; a, b, x, c, d, y = A; T = np.array([[a, b, cx + x - a * w / 2 - b * h / 2], [c, d, cy + y - c * w / 2 - d * h / 2]], np.float32); f = lambda v: cv2.warpAffine(v, T, (im.shape[1], im.shape[0]), flags=cv2.INTER_LINEAR)
     m = f(oval())[..., None] * k; o = im.astype(np.float32).copy(); o[..., :3] = o[..., :3] * (1 - m) + np.minimum(f(cell.astype(np.float32) * slope(*g[3:])) * np.array(g[:3], np.float32), 255) * m; return o
+
+
+def drops(K):
+    """how far her chin goes down with each shape, in thousandths of the height of the piece (what the whole head does is taken out)"""
+    q = (points('mouths')[:K] - BOX[:2]) / BOX[2:]; I = np.r_[12:24, 36:48, 145:197, 199:202]; Z = np.c_[q[0], np.ones(203)]; d = np.array([(p - Z @ np.linalg.lstsq(Z[I], p[I], rcond=None)[0])[123:130, 1].mean() for p in q]); return np.rint(np.maximum(d, 0) * 1000).astype(int).tolist()
 
 
 def slope(p, q): y, x = np.mgrid[0:BOX[3], 0:BOX[2]]; return (1 + p * ((x + .5) / BOX[2] * 2 - 1) + q * ((y + .5) / BOX[3] * 2 - 1)).astype(np.float32)[..., None]
@@ -175,4 +180,4 @@ if __name__ == '__main__':
         s = {q.split('_')[-1]: ''.join(ch(i) for i in path(hear(q), S, shuts(q))).rstrip('#') + '#' for q in sorted(said())}
         T = json.load(open(f'{L}/track.json')); I = np.array([1, 0, 0, 0, 1, 0]); m = {k: dict(m=np.rint(np.c_[np.array(t['M']) - I, np.array(t['G'])][np.r_[0:len(t['M']) - 1:STEP, len(t['M']) - 1]] / np.array(Q)).astype(int).reshape(-1).tolist(), **({'b': t['b']} if t['b'] else {})) for k, t in T.items() if k in acting.SHOTS}
         any_ = ''.join(v for k, v in sorted(s.items()) if 40 < len(v) < 130)[:900]
-        json.dump(dict(u=u, n=K, c=C, b=BOX, m=MASK, k=STEP, q=Q, any=any_, s=s, t=m), open(J_, 'w'), separators=(',', ':')); print(u, os.path.getsize(noir.N.ROOT / u) // 1024, 'KB', len(s), 'recordings', len(m), 'clips', os.path.getsize(J_) // 1024, 'KB')
+        json.dump(dict(by='out/mandy-3d/site/lips.py', u=u, n=K, c=C, b=BOX, m=MASK, d=drops(K), k=STEP, q=Q, any=any_, s=s, t=m), open(J_, 'w'), separators=(',', ':')); print(u, os.path.getsize(noir.N.ROOT / u) // 1024, 'KB', len(s), 'recordings', len(m), 'clips', os.path.getsize(J_) // 1024, 'KB')

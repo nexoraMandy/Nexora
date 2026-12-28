@@ -115,9 +115,10 @@ function nxMnGl(cv, force) {
   const UL = {}, ul = (n, v) => { const l = UL[n] ??= P3.u(n); l && gl["uniform" + v.length + "f"](l, ...v); };
   let sheet = 0;
   const lips = (now) => {
-    const L = nxMlD(), s = nxMlNow(now), z = [0, 0, 0, 0], q = i => [i % L.c, Math.floor(i / L.c)];
+    const L = nxMlD(), s = nxMlNow(now), z = [0, 0, 0, 0], J = [0, 0], q = i => [i % L.c, Math.floor(i / L.c)];
     if (s && !sheet) { tex(4, E); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, nxMl.im); sheet = 1; ul("ls", [1 / L.c, 1 / Math.ceil(L.n / L.c)]); }
-    [["ra0", "ra1", "ga", "ha"], ["rb0", "rb1", "gb", "hb"]].forEach((n, i) => { const l = nxMn.L[i], u = s && l && l.name && nxMlUni(l.name, l.at || 0, s.k); u && (ul(n[0], u.r0), ul(n[1], u.r1), ul(n[3], u.h)); ul(n[2], u ? u.g : z); });
+    [["ra0", "ra1", "ga", "ha"], ["rb0", "rb1", "gb", "hb"]].forEach((n, i) => { const l = nxMn.L[i], u = s && l && l.name && nxMlUni(l.name, l.at || 0, s.k); u && (ul(n[0], u.r0), ul(n[1], u.r1), ul(n[3], u.h)); ul(n[2], u ? u.g : z); J[i] = u ? s.d * u.g[3] : 0; });
+    ul("jd", J);
     s && (ul("lc", [...q(s.i), ...q(s.j)]), ul("lf", [s.f]));
   };
   // mix: 0 = the first video, 1 = the second; s: seconds

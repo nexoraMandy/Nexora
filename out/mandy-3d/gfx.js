@@ -21,11 +21,11 @@ float fbm(vec3 p){return .5*vn(p)+.25*vn(p*2.03+7.)+.125*vn(p*4.1+3.)+.0625*vn(p
 // ---- the light, shared by every material
 const tex1 = v => { const t = new T.DataTexture(new Uint8Array([v, v, v, 255]), 1, 1); t.needsUpdate = true; return t; };
 export const L = {cP: {value: v3(0, 0, 20)}, kP: {value: v3(-12, 14, 16)}, kD: {value: v3(0, -1, 0)}, kC: {value: col(3, 2.7, 2.2)}, c0: {value: .8}, c1: {value: .95}, gob: {value: tex1(255)}, gM: {value: new T.Matrix4()}, gK: {value: 0}, gS: {value: new T.Vector4(1, 1, 0, 0)},
-  rD: {value: v3(.8, .4, -.5)}, rC: {value: col(.9, .8, .7)}, redS: {value: 1}, sD: {value: v3(-1, .1, -.3)}, sC: {value: col(0)}, aT: {value: col(.05, .045, .04)}, aB: {value: col(.02, .017, .015)}, pP: {value: v3(0, 0, 0)}, pC: {value: col(0)},
+  rD: {value: v3(.8, .4, -.5)}, rC: {value: col(.9, .8, .7)}, redS: {value: 1}, sD: {value: v3(-1, .1, -.3)}, sC: {value: col(0)}, aT: {value: col(.05, .045, .04)}, aB: {value: col(.02, .017, .015)}, pP: {value: v3(0, 0, 0)}, pC: {value: col(0)}, pS: {value: 0}, kF: {value: 0},
   hM: {value: new T.Matrix4()}, hK: {value: 0}, eK: {value: 1}, eR: {value: 0}, eC: {value: col(1, .9, .74)}, tm: {value: 0}, rT: {value: null}, rK: {value: 0},
   sT: {value: null}, sM: {value: new T.Matrix4()}, sK: {value: 0}, sR: {value: .002}, si: {value: 0}, mT: {value: null}, mM: {value: new T.Matrix4()}, s1T: {value: null}, s2T: {value: null}, s1M: {value: new T.Matrix4()}, s2M: {value: new T.Matrix4()}, sdK: {value: v3(0, 0, .004)}, sX: {value: new T.Vector4(0, 0, 0, 0)}, hp: {value: 540}, lP: {value: [...Array(6)].map(() => v3(0, 0, 0))}, lC: {value: [...Array(6)].map(() => col(0))}};
 export const LIGHT = `
-uniform vec3 cP,kP,kD,kC,rD,rC,sD,sC,aT,aB,pP,pC,eC; uniform float c0,c1,gK,hK,eK,eR,tm; uniform sampler2D gob,sT,mT; uniform mat4 gM,hM,sM,mM; uniform vec4 gS; uniform float sK,sR,si; uniform vec3 lP[6],lC[6];
+uniform vec3 cP,kP,kD,kC,rD,rC,sD,sC,aT,aB,pP,pC,eC; uniform float c0,c1,gK,hK,eK,eR,tm,pS,kF; uniform sampler2D gob,sT,mT; uniform mat4 gM,hM,sM,mM; uniform vec4 gS; uniform float sK,sR,si; uniform vec3 lP[6],lC[6];
 uniform sampler2D s1T,s2T; uniform mat4 s1M,s2M; uniform vec3 sdK; uniform float redS; uniform vec4 sX;
 float hS=1.;                                                                          // what the hair takes from the lamp (mandy.js)
 #ifndef SHT
@@ -45,7 +45,7 @@ float shadow(vec3 P){if(sK<=0.)return 1.;vec4 q=sM*vec4(P,1.);vec2 u=q.xy/q.w*.5
 // the two lights at her sides (the red one and the warm one) are stopped by her own head, hair, hat and collar: how far towards the light the first thing in the way reaches
 float stop_(sampler2D T,mat4 M,vec3 P,vec3 d,float k){if(k<=0.)return 1.;vec2 u=(M*vec4(P,1.)).xy*.5+.5;if(u.x<0.||u.y<0.||u.x>1.||u.y>1.)return 1.;float h=dot(P,d)+.07,s=0.,a=6.283*h2(gl_FragCoord.xy+si*11.9);for(int i=0;i<8;i++){a+=2.39996;s+=step(texture2D(T,u+vec2(cos(a),sin(a))*sqrt((float(i)+.5)/8.)*sdK.z).r,h);}return mix(1.,s/8.,k);}
 float stopR(vec3 P){return stop_(s1T,s1M,P,rD,sdK.x);} float stopS(vec3 P){return stop_(s2T,s2M,P,sD,sdK.y);}
-float gobo(vec3 P){vec4 q=gM*vec4(P,1.);vec2 u=(q.xy/q.w)*gS.xy+gS.zw+.5;return q.w<0.?0.:mix(1.,texture2D(gob,u).r,gK);}
+float gobo(vec3 P){vec4 q=gM*vec4(P,1.);vec2 u=(q.xy/q.w)*gS.xy+gS.zw+.5;float d=kF>0.?1./(1.+kF*dot(kP-P,kP-P)):1.;return q.w<0.?0.:d*mix(1.,texture2D(gob,u).r,gK);}      // kF: a flame loses its strength with the distance; a lamp far away does not (0)
 float brim(vec3 P,vec3 l){vec3 p=(hM*vec4(P,1.)).xyz,d=mat3(hM)*l;if(d.y<.02)return 0.;float y=-.5;vec3 q=p;for(int i=0;i<3;i++){q=p+d*max(0.,(y-p.y)/d.y);float f=clamp(q.z/6.6,0.,1.);y=-1.15*f*f;}
  float e=length(q.xz/vec2(6.1,6.6));return p.y>y+.1?0.:smoothstep(1.07,.95,e);}
 float sb(vec3 r,vec3 d,vec2 s,float b){vec3 u=normalize(cross(vec3(0,1,0),d)),v=cross(d,u);float z=dot(r,d);vec2 q=vec2(dot(r,u),dot(r,v))/max(z,.02);vec2 k=smoothstep(s+b,s-b,abs(q));return z>0.?k.x*k.y:0.;}
@@ -92,7 +92,7 @@ vec3 shade(vec3 P,vec3 N,vec3 V,vec3 A,float Ro,float M,float S,float F,float wr
  r1*=redS;                                                        // skin is only light and dark (the owner's rule): when the camera walks round her the red light has to pass in front of her face, and there it must not paint it
 #endif
  c+=kC*w*spot(l,N,V,A,Ro,M,S,wr)+rC*r1*spot(rD,N,V,A,Ro,M,S,wr*.3)+sC*r2*spot(sD,N,V,A,Ro,M,S,wr*.3);
- vec3 q=pP-P;float d2=dot(q,q);c+=pC/(1.+d2*.05)*spot(q/sqrt(d2),N,V,A,Ro,M,S,wr);
+ vec3 q=pP-P;float d2=dot(q,q);c+=pC/(1.+d2*.05)*(pS>0.?mix(1.,shadow(P+N*.05),pS):1.)*spot(q/sqrt(d2),N,V,A,Ro,M,S,wr);
  
 #ifdef MANY
  for(int i=0;i<MANY;i++){vec3 g=lP[i]-P;float e=dot(g,g);c+=lC[i]/(1.+e*.16)*spot(g/sqrt(e),N,V,A,Ro,M,S,wr);}
@@ -158,7 +158,7 @@ export const ROOM = {sync: null};                                               
 const lampCam = new T.PerspectiveCamera(40, 1, 1, 200);
 const shCam = new T.PerspectiveCamera(60, 1, 1, 200); shCam.layers.set(1);
 export function lamp(p, to, o = {}) { const cn = (o.cone || 20) + (o.soft ?? 6); shCam.fov = Math.min(110, 2 * cn + 2); shCam.position.set(...p); shCam.up.set(0, 1, .001); shCam.lookAt(...to); shCam.updateProjectionMatrix(); shCam.updateMatrixWorld(); shCam.matrixWorldInverse.copy(shCam.matrixWorld).invert(); L.sM.value.multiplyMatrices(shCam.projectionMatrix, shCam.matrixWorldInverse); L.sK.value = o.sh ?? 1; L.sR.value = o.sr ?? .0035; L.kP.value.set(...p); lampCam.position.set(...p); lampCam.up.set(0, 1, .001); lampCam.lookAt(...to); lampCam.updateMatrixWorld(); lampCam.matrixWorldInverse.copy(lampCam.matrixWorld).invert(); L.gM.value.multiplyMatrices(lampCam.projectionMatrix, lampCam.matrixWorldInverse);
-  L.kD.value.set(...to).sub(L.kP.value).normalize(); const c = o.cone || 20; L.c0.value = Math.cos((c + (o.soft ?? 6)) * PI / 180); L.c1.value = Math.cos(c * PI / 180); L.kC.value.set(1.25, 1.10, .86).multiplyScalar(o.k ?? 1); if (o.c) L.kC.value.set(...o.c); L.gob.value = o.g || white; L.gK.value = o.g ? (o.gk ?? 1) : 0; L.gS.value.set(o.sx || 1, o.sy || 1, o.x || 0, o.y || 0); }
+  L.kD.value.set(...to).sub(L.kP.value).normalize(); const c = o.cone || 20; L.c0.value = Math.cos((c + (o.soft ?? 6)) * PI / 180); L.c1.value = Math.cos(c * PI / 180); L.kC.value.set(1.25, 1.10, .86).multiplyScalar(o.k ?? 1); if (o.c) L.kC.value.set(...o.c); L.kF.value = o.fall || 0; L.gob.value = o.g || white; L.gK.value = o.g ? (o.gk ?? 1) : 0; L.gS.value.set(o.sx || 1, o.sy || 1, o.x || 0, o.y || 0); }
 export const white = tex1(255);
 // BODY: whoever stops the side lights (mandy.js puts herself here). Only she does: the walls of a set would leave her in the dark. rk, sk: how much the red one and the other are stopped (1: all of it), sf: how soft
 export const BODY = [];
@@ -167,6 +167,7 @@ export const PRE = [];
 // where the red one belongs: behind her shoulder, so that it draws her outline (hair, brim, shoulder) and never paints her face. Nearer to her side than about -.5 in z it reaches the nose, whatever the shadow does: use red(k, o), k = how strong
 export const red = (k = 1, o = {}) => ({rd: [.84, .24, -.62], rc: [2.3 * k, .127 * k, .081 * k], ...o});
 export function lights(o) { L.redS.value = o.rs ?? 1; L.sdK.value.set(o.rk ?? 1, o.sk ?? 1, o.sf ?? .004);  L.rD.value.set(...(o.rd || [.8, .4, -.5])).normalize(); L.rC.value.set(...(o.rc || [0, 0, 0])); L.sD.value.set(...(o.sd || [-1, .1, -.3])).normalize(); L.sC.value.set(...(o.sc || [0, 0, 0])); L.aT.value.set(...(o.at || [.03, .027, .024])); L.aB.value.set(...(o.ab || [.012, .01, .009]));
+  L.pS.value = o.ps || 0;                                                        // the low light may be stopped too: only when the lamp was put where it is (area.js)
   L.pP.value.set(...(o.pp || [0, 0, 0])); L.pC.value.set(...(o.pc || [0, 0, 0])); L.eK.value = o.ek ?? 1; L.rK.value = ROOM.sync ? o.rm ?? 0 : 0; L.eR.value = o.er || 0; L.hK.value = o.hk || 0; L.lC.value.forEach((c, i) => { const q = (o.fl || [])[i]; if (q) { L.lP.value[i].set(q[0], q[1], q[2]); c.set(q[3], q[4], q[5]); } else c.set(0, 0, 0); }); }
 export const blinds = ctex(cvs(1024, 1024, (c, w, h) => { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.filter = 'blur(5px)'; c.fillStyle = '#fff'; for (let i = 0; i < 13; i++) c.fillRect(130, 90 + i * 66, w - 260, 34); c.fillStyle = '#000'; c.fillRect(w * .36, 0, 10, h); c.fillRect(w * .66, 0, 10, h); }));
 // ---- passes

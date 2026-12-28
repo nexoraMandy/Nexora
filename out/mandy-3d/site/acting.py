@@ -147,8 +147,8 @@ def main(a):
         for k in ks[i::n]:
             N = int(round(LEN[k] * 60)) + 1; os.makedirs(f'{W}/tex/{k}', exist_ok=True); [open(f'{W}/tex/{k}/{f:04d}.jpg', 'ab').close() for f in range(0, N, 2)]                   # the even ones are never shown
             face.tex(k, 'W', N)
-    if cmd == 'poses':                                     # only the odd frames exist: lash.py, globe.py and skin.py work out the ones between
-        import subprocess; os.makedirs(OUT, exist_ok=True); os.environ['BENCH'] = OUT; face.poses({k: ('W', 0., score(k)) for k in ks}, OUT); [subprocess.run([sys.executable, f'{K}/{c[0]}', *c[1:]], check=True) for c in (('lash.py',), ('skin.py', 'grid', *ks))]
+    if cmd == 'poses':                                     # only the odd frames exist: lash.py, globe.py, skin.py and jaw.py work out the ones between
+        import subprocess; os.makedirs(OUT, exist_ok=True); os.environ['BENCH'] = OUT; face.poses({k: ('W', 0., score(k)) for k in ks}, OUT); [subprocess.run([sys.executable, f'{K}/{c[0]}', *c[1:]], check=True) for c in (('lash.py',), ('skin.py', 'grid', *ks), ('jaw.py', *ks))]
 
 
 if __name__ == '__main__': main(sys.argv[1:])

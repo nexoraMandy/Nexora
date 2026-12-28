@@ -11,6 +11,8 @@ float thread(vec2 q,float d,float e,float fine){float a=atan(q.y,q.x);a+=.16*(vn
  return mix(.30+.45*h*fine+.20*g,o,z)-.26*hole+.34*exp(-pow((d-k)/.045,2.));}
 // the lamp as a window with slats: p, how far a mirror looks past the middle of the lamp
 float pane(vec2 p,vec2 s,float r,float b,float slats){vec2 q=abs(p)-s+r;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-r,k=smoothstep(b,-b,d);float y=p.y/s.y*1.75+.5,l=abs(fract(y)-.5);return k*mix(1.,smoothstep(.06,.16+b*3.,.5-l),slats);}
+// a flame held before her, in the same water (kF, area.js): small, tall, pointed
+float wick(vec2 p,float b){vec2 q=p/vec2(.050,.150);q.x/=mix(1.,.30,smoothstep(-.6,1.,q.y));return smoothstep(1.+b*6.,1.-b*6.,length(q));}
 // how much darker the skin just round the eye is: the wet corner at the nose, which the picture holds too bright, and the soft line the lower lashes draw on their lid
 float socket(vec2 u){float k=1.;for(int e=0;e<2;e++){if(ir[e].w<=0.)continue;int o=e*46;float n=lP2[o].x,t=lP2[o+12].x,s=(u.x-n)/(t-n);if(s<=-.05||s>=1.05)continue;float x=clamp(u.x,min(n,t)+.0005,max(n,t)-.0005),yu=lidY(o,x),yl=lidY(o+13,x);
   k*=1.-.48*smoothstep(.20,.10,s)*smoothstep(-.002,.003,u.y-yl)*smoothstep(-.002,.003,yu-u.y);k*=1.-.75*smoothstep(-.0065,-.0030,u.y-yu)*smoothstep(.0045,.0005,u.y-yu)*smoothstep(.0,.08,s)*smoothstep(.75,.45,s);float y=(u.y-yl+.0004)/mix(.0032,.0050,s);k*=1.-mix(.10,.42,smoothstep(.10,.75,s))*exp(-y*y)*smoothstep(-.05,.10,s)*smoothstep(1.05,.92,s);}return k;}
@@ -23,7 +25,7 @@ vec4 eyeball(vec2 u,vec3 P,vec3 V,vec3 iris,float pu,out vec3 over){over=vec3(0)
   // the light that gets here, and what the lids and the lashes keep of it
   vec3 l=normalize(kP-P);float w=smoothstep(c0,c1,dot(-l,kD))*gobo(P)*(1.-hK*brim(P,l))*shadow(P+nb*.05)*hS;float hair=.5+.5*sin(s*96.+3.*vn(vec3(s*17.,float(e),0.)));
   float shU=(1.-.92*exp(-pow(max(0.,dU)/(.0062*(.80+.38*hair*smoothstep(.02,.0,dU))),1.2)))*(1.-.28*exp(-max(0.,dU)/.022)),shL=1.-.42*exp(-max(0.,dL)/.0042),shC=smoothstep(.02,.34,s)*smoothstep(1.,.70,s);float ao=shU*shL*mix(.34,1.,shC);
-  vec3 amb=mix(aB,aT,nb.y*.5+.5);vec3 pq=pP-P;float pd=dot(pq,pq);pq/=sqrt(pd);vec3 low=pC/(1.+pd*.05),sd=sC*stopS(P+nb*.05);
+  vec3 amb=mix(aB,aT,nb.y*.5+.5);vec3 pq=pP-P;float pd=dot(pq,pq);pq/=sqrt(pd);vec3 low=pC/(1.+pd*.05)*(pS>0.?mix(1.,shadow(P+nb*.05),pS):1.),sd=sC*stopS(P+nb*.05);
   // the white: a ball, a little grey, darker towards its rim and under the lid; threads of blood so faint that they are only shade
   float v1=1.-abs(2.*vn(vec3(q*2.6+7.*vn(vec3(q*1.7,float(e)*3.)),float(e)*5.))-1.),vein=smoothstep(.955,.995,v1)*smoothstep(1.25,1.9,d)*smoothstep(.02,.006,px);vec3 As=vec3(.425,.455,.500)*(1.-.16*vein)*mix(.62,1.,smoothstep(.98,1.20,d));
   vec3 cs=As*(kC*w*pow(clamp((dot(nb,l)+.28)/1.28,0.,1.),1.25)+low*max(0.,dot(nb,pq))+amb+sd*max(0.,dot(nb,sD)+.15))*ao;
@@ -37,7 +39,7 @@ vec4 eyeball(vec2 u,vec3 P,vec3 V,vec3 iris,float pu,out vec3 over){over=vec3(0)
   vec3 c=mix(cs,ci,smoothstep(1.055+px,.925-px,d));
   // what the wet surface mirrors: the window of the lamp, the glow of the desk below, and a breath of the room, cut off by the lashes
   vec3 hv=normalize(l+V);vec2 qh=vec2(dot(hv,T),dot(hv,B))/.756;float slip=clamp(qh.y+.10-(lidY(o,clamp(ir[e].x+qh.x*R,min(n,t)+.004,max(n,t)-.004))-mu-ir[e].y)/R,0.,.42);vec2 qs=q+vec2(0.,slip);vec3 ns=vec3(qs*.756,sqrt(max(.05,1.-.571*min(1.6,dot(qs,qs)))));ns=normalize(mix(nb,normalize(T*ns.x+B*ns.y+n0*ns.z),dome));vec3 M=reflect(-V,ns),tx=normalize(cross(vec3(0,1,0),l)),ty=cross(l,tx);float cut=smoothstep(.0004,.0062,dU)*smoothstep(-.0004,.0016,dL),b=.030+px*1.6;vec2 p=vec2(dot(M,tx),dot(M,ty))/max(.15,dot(M,l));float on=step(.15,dot(M,l));
-  over+=kC*mix(.30,1.,w)*pane(p,vec2(.195,.230)*(1.-.45*slip),.045,b,smoothstep(.050,.018,px)*.85)*on*cut*2.1*mix(.30,1.,dome);
+  over+=kC*mix(.30,1.,w)*(kF>0.?wick(p,b)*.8:pane(p,vec2(.195,.230)*(1.-.45*slip),.045,b,smoothstep(.050,.018,px)*.85))*on*cut*2.1*mix(.30,1.,dome);
   {vec3 a=normalize(cross(vec3(0,1,0),pq)),f=cross(pq,a);vec2 z=vec2(dot(M,a),dot(M,f))/max(.2,dot(M,pq));over+=(1.-.8*rK)*low*exp(-dot(z/vec2(.42,.20),z/vec2(.42,.20)))*step(.2,dot(M,pq))*.35*cut*dome;}
   float F=.022+.55*pow(1.-max(0.,dot(N,V)),4.);over+=F*cut*(kC*.10*w*smoothstep(-.25,.75,M.y)+amb*2.)*ao*(1.-rK);if(rK>0.)over+=(F*1.1+.003)*cut*ao*pale(min(roomAt(P,M,.05),vec3(5.)))*(1.-brim(P,M))*mix(.45,1.,dome)*rK;          // the room, small and bent; of the neon nothing: her eyes are dark and cold
   // the tear along the lower lid: a thin round line of water, brightest where it turns the lamp towards us

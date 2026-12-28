@@ -41,7 +41,9 @@ function nxMlNow(now) {
   if (!L || !m.ok || !m.on && (!m.end || now - m.end > 140)) return null;
   if (m.on && sp && !sp.done) m.t = (now - sp.t0) / 1000 - (m.w && sp.talking ? Math.min(.3, we.ctx.outputLatency || 0) : 0);
   const w = m.w || L.any, x = Math.max(0, m.w ? m.t * 30 : (m.from + Math.max(0, m.t)) * 30 % (w.length - 1)), i = Math.min(w.length - 1, Math.floor(x)), j = Math.min(w.length - 1, i + 1);
-  return {i: nxMlShape(w[i]), j: nxMlShape(w[j]), f: x - Math.floor(x), k: m.on ? Math.min(1, (now - m.t0) / 90) : 1 - (now - m.end) / 140};
+  const I = nxMlShape(w[i]), J = nxMlShape(w[j]), f = x - Math.floor(x), D = L.d || [];
+  // d: how far her chin goes down with that mouth (parts of the height of the piece of the sheet)
+  return {i: I, j: J, f, d: ((D[I] || 0) * (1 - f) + (D[J] || 0) * f) / 1000, k: m.on ? Math.min(1, (now - m.t0) / 90) : 1 - (now - m.end) / 140};
 }
 function nxMlDbg() { return {t: +(nxMl.t || 0).toFixed(2), on: nxMl.on, ok: !!nxMl.ok, letters: nxMl.w.length, now: nxMlNow(performance.now()), voice: !!(NXDVM.sp && NXDVM.sp.talking)}; }      // tests
 // for the canvas: the way from a point of the picture to the piece of the sheet, and the light there
@@ -51,11 +53,17 @@ function nxMlUni(n, t, k) {
   const [bx, by, bw, bh] = L.b, cx = bx + bw / 2, cy = by + bh / 2, [a, b, x, c, d, y] = A, D = a * d - b * c, ia = d / D, ib = -b / D, ic = -c / D, id = a / D, ox = cx + x, oy = cy + y;
   return {r0: [ia * V.w / bw, ib * V.h / bw, .5 - (ia * ox + ib * oy) / bw], r1: [ic * V.w / bh, id * V.h / bh, .5 - (ic * ox + id * oy) / bh], g: [A[6], A[7], A[8], k * nxMlFree(n, t)], h: [A[9], A[10]]};
 }
-const nxMlGl = `uniform sampler2D l;uniform vec3 ra0,ra1,rb0,rb1;uniform vec4 ga,gb,lc;uniform vec2 ls,ha,hb;uniform float lf;
+const nxMlGl = `uniform sampler2D l;uniform vec3 ra0,ra1,rb0,rb1;uniform vec4 ga,gb,lc;uniform vec2 ls,ha,hb,jd;uniform float lf;
 float lm(vec2 q){vec2 d=(q-vec2(LMX,LMY))/vec2(LRX,LRY);float r=pow(pow(abs(d.x),2.4)+pow(abs(d.y),2.4),1./2.4);return 1.-smoothstep(.78,1.,r);}
 vec4 lip(vec4 f,vec2 p,vec3 r0,vec3 r1,vec4 g,vec2 h){if(g.a<=0.)return f;vec2 q=vec2(dot(r0,vec3(p,1.)),dot(r1,vec3(p,1.)));if(q.x<=0.||q.x>=1.||q.y<=0.||q.y>=1.)return f;
 vec3 c=mix(texture2D(l,(lc.xy+q)*ls).rgb,texture2D(l,(lc.zw+q)*ls).rgb,lf)*g.rgb*(1.+dot(h,q*2.-1.));return vec4(mix(f.rgb,min(c,vec3(f.a)),lm(q)*g.a),f.a);}
-vec4 her(vec2 p){return k<=0.?lip(one(a,p),p,ra0,ra1,ga,ha):k>=1.?lip(one(b,p),p,rb0,rb1,gb,hb):mix(lip(one(a,p),p,ra0,ra1,ga,ha),lip(one(b,p),p,rb0,rb1,gb,hb),k);}`;
+// her jaw (28/12/2026, the owner: "O queixo está todo bugado"): the clip under the mouth keeps its lips shut, so the whole lower edge of her face goes down with the shape, as it does on the model; the neck gives way under it, the collar stays
+vec2 jw(vec2 p,vec3 r0,vec3 r1,float d){if(d<=0.)return p;vec2 q=vec2(dot(r0,vec3(p,1.)),dot(r1,vec3(p,1.)));float x=abs(q.x-.54),y=q.y;if(y<.15||y>1.25||x>.72)return p;x=d*(1.-.6*smoothstep(.25,.60,x))*(1.-smoothstep(.50,.72,x));
+for(int i=0;i<3;i++)y=q.y-x*smoothstep(.15,.82,y)*(1.-smoothstep(.86,1.16,y));return p+(y-q.y)/(r0.x*r1.y-r0.y*r1.x)*vec2(-r0.y,r0.x);}
+vec4 her(vec2 p){vec4 A=vec4(0.),B=vec4(0.);if(k<1.)A=lip(one(a,jw(p,ra0,ra1,jd.x)),p,ra0,ra1,ga,ha);if(k>0.)B=lip(one(b,jw(p,rb0,rb1,jd.y)),p,rb0,rb1,gb,hb);return k<=0.?A:k>=1.?B:mix(A,B,k);}`;
+// the same for the canvas over the plain video: how far down the edge of her face goes at height y of the piece
+const nxMlS = (y, a, b) => (k => k * k * (3 - 2 * k))(Math.max(0, Math.min(1, (y - a) / (b - a))));
+const nxMlJaw = y => nxMlS(y, .15, .82) * (1 - nxMlS(y, .86, 1.16));
 // ---- without a graphics card the clips are plain video: a small canvas over her face
 function nxMlSheet() {                      // the shapes with soft edges, once
   const L = nxMlD(), im = nxMl.im, [, , w, h] = L.b, c = document.createElement("canvas"), x = c.getContext("2d"), m = document.createElement("canvas"), y = m.getContext("2d"), n = Math.ceil(L.n / L.c);
@@ -88,6 +96,20 @@ function nxMlPlain() {
   x.clearRect(0, 0, W, H);
   nxMl.cv.classList.add("on");
   if (k <= 0) return;
+  const dn = (s.d || 0) * k * bh;
+  if (dn > .4) {                            // the clip itself, drawn again row by row a little lower, with soft sides
+    const c = nxMl.c2 ||= [0, 1].map(() => Object.assign(document.createElement("canvas"), {width: W, height: H})), [p, q] = c.map(e => e.getContext("2d")), cx = bx + bw / 2 + A[2] - X + .04 * bw, cy = by + bh / 2 + A[5] - Y;
+    p.clearRect(0, 0, W, H); q.globalCompositeOperation = "source-over"; q.clearRect(0, 0, W, H);
+    p.drawImage(l.v, X * l.v.videoWidth / V.w, Y * l.v.videoHeight / V.h, W * l.v.videoWidth / V.w, H * l.v.videoHeight / V.h, 0, 0, W, H);
+    for (let y = Math.max(0, Math.floor(cy - .35 * bh)); y < Math.min(H, cy + .70 * bh); y += 2) { const v = (y + 1 - cy) / bh + .5; let z = v; for (let i = 0; i < 3; i++) z = v - dn / bh * nxMlJaw(z); q.drawImage(c[0], 0, Math.max(0, y + (z - v) * bh), W, 2, 0, y, W, 2); }
+    const g = q.createLinearGradient(cx - bw * .66, 0, cx + bw * .66, 0);
+    for (const [o, a] of [[0, 0], [.20, 1], [.80, 1], [1, 0]]) g.addColorStop(o, `rgba(0,0,0,${a})`);
+    q.globalCompositeOperation = "destination-in"; q.fillStyle = g; q.fillRect(0, 0, W, H);
+    const e = q.createLinearGradient(0, cy - .34 * bh, 0, cy + .69 * bh);        // and soft above and below, where it did not move
+    for (const [o, v] of [[0, 0], [.17, 1], [.88, 1], [1, 0]]) e.addColorStop(o, `rgba(0,0,0,${v})`);
+    q.fillStyle = e; q.fillRect(0, 0, W, H);
+    x.globalAlpha = 1; x.drawImage(c[1], 0, 0);
+  }
   x.setTransform(A[0], A[3], A[1], A[4], bx + bw / 2 + A[2] - X, by + bh / 2 + A[5] - Y);
   for (const [i, a] of [[s.i, 1], [s.j, s.f]]) { x.globalAlpha = k * a; x.drawImage(nxMl.sh, i % L.c * bw, Math.floor(i / L.c) * bh, bw, bh, -bw / 2, -bh / 2, bw, bh); }
 }
