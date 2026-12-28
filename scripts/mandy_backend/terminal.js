@@ -4,6 +4,7 @@ const nxLookupNetworks = {
   elysium: "Elysium",
 };
 const nxLookupAddress = /^0x[0-9a-f]{40}$/i;
+const nxLookupPair = /^0x(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;           // a Uniswap V4 pool has an id (64), not an address (40)
 const nxLookupText = (pt, en) => NXI.lang === "pt" ? pt : en;
 
 function nxMandyWrite(say, cue = true) {
@@ -160,7 +161,7 @@ function nxMandyLookupLinks(results) {
     const address = result.address;
     if (!Object.hasOwn(nxLookupNetworks, result.chain) || !nxLookupAddress.test(address)) return [];
     const label = address.slice(0, 6) + "…" + address.slice(-4);
-    if (result.kind === "token" && nxLookupAddress.test(result.pair)) {
+    if (result.kind === "token" && nxLookupPair.test(result.pair)) {
       const source = result.source === "geckoterminal" ? "https://www.geckoterminal.com/" + result.chain + "/pools/"
         : "https://dexscreener.com/" + result.chain + "/";
       return [{ href: source + result.pair,

@@ -4,6 +4,7 @@ export const NETWORKS = {
   elysium: 'https://rpc.elysium.kinetiq.xyz',
 };
 export const ADDRESS = /^0x[0-9a-f]{40}$/i;
+export const PAIR = /^0x(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;          // a Uniswap V4 pool has an id (64), not an address (40)
 export const normalized = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
 
 export async function fetchJson(url, options, deadline, provider, allowNotFound = false) {
@@ -62,7 +63,7 @@ const num = (v) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Numbe
 function matchingTokens(search, candidates) {
   const matches = candidates.filter((pool) => Object.hasOwn(NETWORKS, pool.chain)
     && (search.chain === 'unknown' || pool.chain === search.chain)
-    && ADDRESS.test(pool.address || '') && ADDRESS.test(pool.pair || '')
+    && ADDRESS.test(pool.address || '') && PAIR.test(pool.pair || '')
     && [pool.address, pool.name, pool.symbol].some((part) => typeof part === 'string' && normalized(part) === search.reference));
   matches.sort((a, b) => (Number(b.liquidity) || 0) - (Number(a.liquidity) || 0));
   const unique = new Map();
