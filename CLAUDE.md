@@ -2598,7 +2598,7 @@ Pedido do dono (ele dita por voz; "Ant" = Ink): "preciso que você me dê a poss
 
 ### AS CARTEIRAS DA INK, A FAZENDA E QUEM RECOMENDA (28/12/2026; ainda não publicada)
 Pedido do dono: "bota para trabalhar na potência máxima… pode escanear várias wallets aí, pode escanear vários tokens… pode procurar tese, pode procurar red flag, pode procurar quem está estimando".
-- **Carteiras (`scripts/radar/ink_wallets.py`):** quem comprou cedo os tokens que mais subiram na Ink, com todas as operações lidas na blockchain, a mesma nota e a mesma régua do mapa → `data/nexora_wallet_scores_ink.json`. 28/12: 381 lidas, 29 passaram na régua, 27 novas no mapa (`net: 'ink'`, roxas).
+- **Carteiras (`scripts/radar/ink_wallets.py`):** quem comprou cedo os tokens que mais subiram na Ink, com todas as operações lidas na blockchain, a mesma nota e a mesma régua do mapa → `data/nexora_wallet_scores_ink.json`. 28/12: 381 lidas, 29 passaram na régua, 27 novas (`net: 'ink'`, roxas), 21 ativas agora no mapa.
   Carteira que já está no mapa por outra rede continua uma bolha só, e ganha as operações dela na Ink. Conferido com o leitor da fila (outro programa): mesmas posições, lucro com menos de 1% de diferença.
 - **A FAZENDA:** uma carteira (`0x32ce…7a59`) abasteceu 6 pagadoras, e elas 11.802 carteiras, que em 5 dias negociaram 27 tokens entre si (~US$ 30 milhões de movimento) e devolveram 205 ETH. Quase todo "+1.000%" da Ink era isso: 930 das 944 carteiras que receberam $MIM são dela; $LOCKINK, $INKIDENTS e cópias de
   $SIPHON, $INKAT, $SUMI e $WSTRAT também. Lista: `data/nexora_ink_farm.json` (`ink_farm.py`; com um endereço, diz a parte do token que é dela). Endereço não é pessoa: não se diz de quem é.
@@ -2623,6 +2623,10 @@ Pedido do dono: "Junto com o link eu quero cards… O card é uma foto da Mandy 
 ### Vídeo "Ink is now on NEXORA" (28/12/2026)
 Pedido do dono: "um videozinho curto de 10 segundos com a identidade do Ink, bem roxa, bonita, mostrando os tokens principais da rede… em inglês". `out/ink-video/NEXORA-Ink.mp4` (10 s, 1920×1080, 60 quadros por segundo, sem voz). Uma gota de tinta cai e vira a palavra INK; oito dos principais passam em moedas 3D; INK IS NOW ON NEXORA.
 O `README.md` de lá diz como refazer. Os oito são os principais da rede por valor de mercado, não tokens aprovados pela NEXORA: o vídeo diz isso.
+
+### Vídeo "Got a CA?" (28/12/2026)
+Pedido do dono: "um vídeo bem rápido também, igual esse, mesma identidade, só que de um CA sendo colado e sendo analisado. Tanto carteira quanto token". `out/ink-scan-video/NEXORA-Got-a-CA.mp4` (12,5 s, inglês, sem voz): o CA do $MNTA é colado, seis checagens, PASSED; o endereço de uma carteira
+é colado, os tokens dela, quatro números e a NEXORA SCORE. Números lidos de verdade em 28/12. Mostra a Ink dentro da NEXORA: **postar só depois de a Ink estar no site oficial.** O `README.md` de lá diz como refazer.
 
 ### ACHADO AQUI: quando e com quanto o site achou cada token, e o PRIMEIRO LUGAR dado à mão (28/12/2026; no `main` desde 28/12, a pedido do dono)
 O dono, do $QYRON: "ele não aparece enquanto ele foi achado"; "marcar ali no 5.4 mil, às 16h46, falando que ele foi encontrado… onde você traça a linha, no padrão"; e "já coloca ele no top 1 que ele é bom".
