@@ -193,6 +193,12 @@ def watch_rows(ts, head):
             if B.kind(w['why']) != 'perm' and ((w.get('e') or {}).get('deep') or {}).get('status') == 'CLEAN' and w['e'].get('mint')]
 
 
+def order(fresh, page, old, new, rows):
+    """The reading order of a turn: accepted in the scan queue, on the page but never read here (they stay out of the live list until
+    then), the list (oldest reading first), new ones. A turn reads ~17 tokens: whoever is behind the list waits for the next ones."""
+    return [(t, False) for t in fresh if t in rows] + [(t, True) for t in sorted(page) if t in rows] + [(t, True) for t in old] + [(t, False) for t in new[:MAX_NEW]]
+
+
 def main(state_dir, out_dir):
     state, now, until = Path(state_dir) / 'radar', time.time(), start + TURN_S
     policy = json.loads((ROOT / 'risk-intelligence/policy.json').read_text())
@@ -225,7 +231,7 @@ def main(state_dir, out_dir):
     new.sort(key=lambda t: (t in seen, -bought.get(t, 0), -((rows[t]['volume'].get('h24')) or 0)))
     old = [t for t in mine if t in rows and now - (ts[t].get('try') or 0) >= LIST_S]
     log(f'ink turn: {len(found)} trading, {len(bought)} received by wallets of the site, {len(new)} new with a market, {len(old)} of the list, {len(page)} of the page, {len(fresh)} accepted')
-    got = scan([(t, False) for t in fresh if t in rows] + [(t, True) for t in old] + [(t, True) for t in sorted(page) if t in rows] + [(t, False) for t in new[:MAX_NEW]], work, until)
+    got = scan(order(fresh, page, old, new, rows), work, until)
     now, done = time.time(), []
     for t, g in got.items():
         res = g.get('result')
