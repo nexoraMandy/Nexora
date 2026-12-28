@@ -80,7 +80,7 @@
   window.nxqtSite = function (kind, o) {
     if (kind === "wallet") return nxqtSay("site_w", { debank: !!(o && o.full) });
     var rej = false;
-    try { rej = !!((typeof nxV3Rej === "function" && nxV3Rej(o)) || (typeof nxV3LiveFail === "function" && nxV3LiveFail(o))); } catch (e) {}
+    try { rej = !!((typeof nxV3Rej === "function" && nxV3Rej(o)) || (typeof nxV3LiveFail === "function" && nxV3LiveFail(o)) || (typeof nxV3Unseen === "function" && nxV3Unseen(o))); } catch (e) {}
     var dev = false;
     try { dev = typeof nxDvOk === "function" && nxDvOk(o); } catch (e) {}
     return nxqtSay(rej ? "site_rj" : "site_t", { dev: dev, buy: !!(o && o.full) && !rej });
@@ -112,7 +112,7 @@
   function cardHTML(id) {
     var s = stateOf(id);
     if (!s) return "";
-    var j = s.job, dt = (Date.now() - s.at) / 1000, tag = '<span class="nxqt-k ' + j.kind + '">' + (j.kind === "token" ? "TOKEN" : T("CARTEIRA", "WALLET")) + "</span>";
+    var j = s.job, dt = (Date.now() - s.at) / 1000, tag = '<span class="nxqt-k ' + j.kind + '">' + (j.kind === "token" ? "TOKEN" : T("CARTEIRA", "WALLET")) + (j.chain && j.chain !== "robinhood" ? " · " + nxNet(j.chain).s.toUpperCase() : "") + "</span>";
     var name = "<b>" + esc(label(j)) + "</b>";
     if (j.status === "done") {
       var v = j.result && window.NXSC && NXSC.verdict ? NXSC.verdict(j.kind, j.result) : [s.v || "q", { no: T("REPROVADO", "REJECTED"), ok: T("PASSOU NO FILTRO", "PASSED THE FILTER"),

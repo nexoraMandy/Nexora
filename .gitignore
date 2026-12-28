@@ -16,4 +16,9 @@ node_modules/
 /out/top10-video/img/
 /out/top10-video/prev/
 /out/top10-video/audio/mix.wav
+/out/one-hand-video/audio/
 /out/next-week-videos/audio/
+.ink-in/
+.ink-out/
+/out/devs-hold-video/audio/
+/out/devs-hold-video/prev/

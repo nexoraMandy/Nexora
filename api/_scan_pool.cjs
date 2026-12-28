@@ -9,8 +9,8 @@ const MODIFY = '0xf208f4912782fd25c7f114ca3723a2d5dd6f3bcc3ac8db5af63baa85f711d5
 const BURN_V2 = '0xdccd412f0b1252819cb1fd330b93224ca42612892bb3f4f789976e6d81936496';
 const BURN_V3 = '0x0c396cd989a39f4459b5fa1aed6a9a8dcdbc45908acfd67e028cd568da98982c';
 const ADDS = new Set(['0x4c209b5fc8ad50758f13e2e1088ba56a560dff690a1c6fef26394f4c03821c4f', '0x7a53080ba414158be7ec69b987b5fb7d07dee101fe85488f0853ae16239d0bde']);
-const POSM = '0x58daec3116aae6d93017baaea7749052e8a04fa7';       // Uniswap V4 PositionManager on Robinhood
-const SPAN = 10000000, BEFORE = 3000, LOOKBACK = 7 * 86400 * 10; // 0.1 s blocks
+const T_MINT_V3 = '0x7a53080ba414158be7ec69b987b5fb7d07dee101fe85488f0853ae16239d0bde', INCREASE_V3 = '0x3067048beee31b25b2f1681f88dac838c8bba36af25bfb2b7cf7473a5847e35f';
+const SPAN = 10000000, BEFORE = 3000, LOOKBACK = 7 * 86400;
 const MAX_WALLETS = 24, MAX_POOLS = 12, MAX_TXS = 600, MIN_SHARE = 0.2;
 const VIA = { seed: 0, funder: 1, eth: 2, weth: 3, usdg: 3, sibling: 4, token: 5 };
 const lc = a => String(a || '').toLowerCase();
@@ -76,7 +76,7 @@ const KEEP_ROWS = 300;
 async function logs(lo, head, topics, address, deadline, keep) {
   const key = keep && [address, topics.join(), lo, head].join('|');
   if (key && keep[key]) return keep[key];
-  const rows = await L.logs(Math.max(0, lo), head, topics, { address, span: SPAN, deadline }).catch(e => rethrow(e, 'logs'));
+  const rows = await L.logs(Math.max(0, lo), head, topics, { address, span: SPAN, deadline, memo: L.NET.lists ? keep : undefined }).catch(e => rethrow(e, 'logs'));
   if (key && rows.length <= KEEP_ROWS) keep[key] = rows.map(r => ({ topics: r.topics, data: r.data, blockNumber: r.blockNumber, transactionHash: r.transactionHash }));
   return rows;
 }
@@ -115,10 +115,52 @@ async function removed(token, removals, pools, group) {
   return hs.filter((h, i) => !movedPool(rc[i], token, pools)).map(h => ({ tx: h, wallet: who[h], block: mine.get(h) }));
 }
 
+// The vault a V4 pool lives in (Ink has two: Uniswap's and Calamari's) with its position manager and the price of now. Null = in none.
+const slot0 = pool => '0x1e2eaeaf' + keccak(Buffer.from(pool.slice(2) + '6'.padStart(64, '0'), 'hex'));
+async function vaultOf(pool) {
+  for (const [pm, posm] of L.vaults()) {
+    const sqrt = BigInt(await view(pm, slot0(pool))) & ((1n << 160n) - 1n);
+    if (sqrt || L.vaults().length === 1) return { pm, posm, sqrt };
+  }
+  return null;
+}
+async function home(pool) {
+  const v = await vaultOf(pool);
+  if (!v) throw new Unread('pool of a vault that is not known');
+  return v;
+}
+
+// Who can take the liquidity out of a V2 or V3 pool, on a chain where GoPlus does not say it: the share the group holds.
+// V3: each position is an NFT of a position manager (its owner is asked) or belongs to who made it; V2: the LP token.
+async function shareOf(pool, from, head, group, deadline, keep) {
+  const mints = await logs(from, head, [T_MINT_V3], pool, deadline, keep), who = [...group];
+  if (!mints.length) {
+    const total = L.big(await view(pool, '0x18160ddd'));
+    const bal = await many(who.map(a => ['eth_call', [{ to: pool, data: '0x70a08231' + L.pad(a).slice(2) }, 'latest']]), 'LP balance');
+    return total > 0n ? Number(bal.reduce((a, b) => a + L.big(b), 0n) * 10000n / total) / 10000 : 0;
+  }
+  const big = mints.map(m => [BigInt('0x' + word(m.data, 1)), m]).sort((a, b) => (b[0] > a[0] ? 1 : -1)).slice(0, 40).map(x => x[1]);
+  const hs = [...new Set(big.map(m => m.transactionHash))], rc = await many(hs.map(h => ['eth_getTransactionReceipt', [h]]), 'mint receipt'), ids = new Map();
+  rc.forEach(r => r.logs.forEach(l => { if (l.topics[0] === INCREASE_V3 && l.topics.length === 2) ids.set(lc(l.address) + ':' + l.topics[1], [lc(l.address), l.topics[1].slice(2)]); }));
+  let mine = 0n, all = 0n;
+  const list = [...ids.values()], res = await L.batch(list.flatMap(([m, id]) => [['eth_call', [{ to: m, data: '0x99fbab88' + id }, 'latest']], ['eth_call', [{ to: m, data: '0x6352211e' + id }, 'latest']]]), { workers: 2, tries: 2 });
+  const managers = new Set(list.map(x => x[0]));
+  list.forEach((x, i) => {                                         // a burned position answers nothing: it holds nothing
+    const p = res[2 * i], o = res[2 * i + 1], liq = p && p.length >= 2 + 64 * 8 ? BigInt('0x' + word(p, 7)) : 0n;
+    all += liq; if (o && o.length >= 66 && group.has(L.unpad(o.slice(0, 66)))) mine += liq;
+  });
+  // positions made without a manager: what each address put in and took out
+  const own = new Map(), burns = await logs(from, head, [BURN_V3], pool, deadline, keep);
+  for (const [rows, i, sign] of [[mints, 1, 1n], [burns, 0, -1n]]) for (const m of rows) { const a = L.unpad(m.topics[1]); if (!managers.has(a)) own.set(a, (own.get(a) || 0n) + sign * BigInt('0x' + word(m.data, i))); }
+  for (const [a, v] of own) if (v > 0n) { all += v; if (group.has(a)) mine += v; }
+  return all > 0n ? Number(mine * 10000n / all) / 10000 : 0;
+}
+
 async function removalsOf(pool, from, head, deadline, keep) {
   if (pool.length === 66) {
-    const ev = (await logs(from, head, [MODIFY, pool], L.A.POOL_MANAGER, deadline, keep)).map(modify);
-    return { ev, list: ev.filter(e => e.delta < 0n), pools: [L.A.POOL_MANAGER] };
+    const { pm } = await home(pool);
+    const ev = (await logs(from, head, [MODIFY, pool], pm, deadline, keep)).map(modify);
+    return { ev, list: ev.filter(e => e.delta < 0n), pools: [pm] };
   }
   const v2 = await logs(from, head, [BURN_V2], pool, deadline, keep);
   const v3 = (await logs(from, head, [BURN_V3], pool, deadline, keep)).filter(x => BigInt('0x' + word(x.data, 0)) > 0n);
@@ -130,13 +172,11 @@ async function check(token, pool, priceUsd, mintBlock, head, group, deadline, ke
   const from = mintBlock - BEFORE, st = await removalsOf(pool, from, head, deadline, keep);
   let quote, raw, per, pos = [], c0, c1;
   if (pool.length === 66) {
-    const init = await logs(from, head, [L.T.INIT_V4, pool], L.A.POOL_MANAGER, deadline);
+    const at = await home(pool), init = await logs(from, head, [L.T.INIT_V4, pool], at.pm, deadline);
     if (!init.length) throw new Unread('pool older than the launch or not found');
     c0 = L.unpad(init[0].topics[2]); c1 = L.unpad(init[0].topics[3]);
     if (token !== c0 && token !== c1) throw new Unread('pool of another token');
-    const slot = keccak(Buffer.from(pool.slice(2) + '6'.padStart(64, '0'), 'hex'));
-    const sq = BigInt(await view(L.A.POOL_MANAGER, '0x1e2eaeaf' + slot)) & ((1n << 160n) - 1n);
-    const s = Number(sq) / 2 ** 96, p = s * s;
+    const s = Number(at.sqrt) / 2 ** 96, p = s * s;
     pos = positions(st.ev);
     const a = amounts(s, pos);
     [quote, raw, per] = token === c0 ? [c1, a[1], p] : [c0, a[0], p ? 1 / p : 0];
@@ -150,7 +190,7 @@ async function check(token, pool, priceUsd, mintBlock, head, group, deadline, ke
     else { const mine = await bal(token); per = mine ? raw / mine : 0; }
   }
   const dec = async a => (a === L.A.NATIVE ? 18 : Number(BigInt(await view(a, '0x313ce567'))));
-  const qd = await dec(quote), qUsd = quote === L.A.USDG ? 1 : per && priceUsd ? priceUsd / (per * 10 ** (await dec(token) - qd)) : null;
+  const qd = await dec(quote), qUsd = L.money().slice(1).includes(quote) ? 1 : per && priceUsd ? priceUsd / (per * 10 ** (await dec(token) - qd)) : null;
   const usd = !raw ? 0 : qUsd == null ? null : raw / 10 ** qd * qUsd;
   const out = await removed(token, st.list, st.pools, group);
   let holds = 0;
@@ -159,7 +199,7 @@ async function check(token, pool, priceUsd, mintBlock, head, group, deadline, ke
     const big = pos.filter(p => p.liq * 100n >= total).sort((a, b) => (b.liq > a.liq ? 1 : -1)).slice(0, 40);
     const own = await L.batch(big.map(p => ['eth_call', [{ to: p.by, data: '0x6352211e' + p.salt }, 'latest']]), { workers: 2, tries: 2 }).catch(e => { if (e.soft) throw e; return []; });
     holds = big.reduce((a, p, i) => a + (own[i] && own[i].length >= 66 && group.has(L.unpad(own[i].slice(0, 66))) ? Number(p.liq * 10000n / total) / 10000 : 0), 0);
-  }
+  } else if (!L.NET.goplus && pool.length === 42 && !out.length) holds = await shareOf(pool, from, head, group, deadline, keep);
   return { usd, out, holds };
 }
 
@@ -169,8 +209,13 @@ async function linked(token, pool, members, mintBlock, head, deadline, keep) {
   const out = await removed(token, st.list, st.pools, new Set(Object.keys(members)));
   if (out.length) return out.map(x => ({ wallet: x.wallet, via: 'lp', tx: x.tx, block: x.block }));
   const order = Object.keys(members).sort((a, b) => (VIA[members[a].via] ?? 9) - (VIA[members[b].via] ?? 9)).slice(0, MAX_WALLETS), found = new Map();
-  for (const w of order) {
-    for (const lg of await logs(mintBlock - LOOKBACK, head, [L.T.TRANSFER, L.pad(L.A.NATIVE), L.pad(w)], POSM, deadline)) if (!found.has(lg.transactionHash)) found.set(lg.transactionHash, w);
+  // Base takes 50 000 blocks per query: all the wallets in one list, not one reading of the days for each
+  const back = Math.round(LOOKBACK / L.NET.sec);
+  const posms = L.vaults().map(v => v[1]);
+  for (const w of L.NET.lists ? [order] : order) {
+    for (const lg of await logs(mintBlock - back, head, [L.T.TRANSFER, L.pad(L.A.NATIVE), Array.isArray(w) ? w.map(L.pad) : L.pad(w)], posms.length > 1 ? posms : posms[0], deadline, L.NET.lists ? keep : undefined)) {
+      if (!found.has(lg.transactionHash)) found.set(lg.transactionHash, Array.isArray(w) ? L.unpad(lg.topics[2]) : w);
+    }
   }
   const hs = [...found.keys()].slice(0, 80), rc = await many(hs.map(h => ['eth_getTransactionReceipt', [h]]), 'position receipt'), pools = new Map();
   hs.forEach((h, i) => {
@@ -178,12 +223,12 @@ async function linked(token, pool, members, mintBlock, head, deadline, keep) {
     for (const l of rc[i].logs) {
       if (l.topics[0] !== MODIFY) continue;
       const e = modify(l);
-      if (opened.has(e.pool) && e.pool !== pool && e.delta > 0n && !pools.has(e.pool)) pools.set(e.pool, [found.get(h), e.block]);
+      if (opened.has(e.pool) && e.pool !== pool && e.delta > 0n && !pools.has(e.pool)) pools.set(e.pool, [found.get(h), e.block, lc(l.address)]);
     }
   });
   const bad = [];
-  for (const [pid, [w, block]] of [...pools].slice(0, MAX_POOLS)) {
-    const ev = (await logs(block, head, [MODIFY, pid], L.A.POOL_MANAGER, deadline)).map(modify), who = await signers(ev.map(e => e.tx));
+  for (const [pid, [w, block, pm]] of [...pools].slice(0, MAX_POOLS)) {
+    const ev = (await logs(block, head, [MODIFY, pid], pm, deadline)).map(modify), who = await signers(ev.map(e => e.tx));
     const mine = ev.filter(e => who[e.tx] === w), put = mine.reduce((a, e) => a + (e.delta > 0n ? e.delta : 0n), 0n), took = mine.filter(e => e.delta < 0n);
     if (put > 0n && took.reduce((a, e) => a - e.delta, 0n) * 2n >= put) bad.push({ wallet: w, via: 'rug', tx: took[took.length - 1].tx, block: took[took.length - 1].block, pool: pid });
   }
@@ -196,4 +241,4 @@ function quoteUsd(p) {
   return q != null && u != null && n > 0 ? Math.round(q * u / n * 100) / 100 : null;
 }
 
-module.exports = { check, linked, quoteUsd, keccak, positions, amounts, modify, movedPool, Unread, MIN_SHARE, MODIFY };
+module.exports = { check, linked, vaultOf, shareOf, quoteUsd, keccak, positions, amounts, modify, movedPool, Unread, MIN_SHARE, MODIFY };

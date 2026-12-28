@@ -9,8 +9,8 @@ const DATA = require('./_scan_data.json');
 
 const D = DATA.deep;
 const lc = a => String(a || '').toLowerCase();
-const URLS = (process.env.SCAN_RPC_STATE || 'https://rpc.nodeflare.app/robinhood/public,https://robinhood.api.pocket.network')
-  .split(',').map(s => s.trim()).filter(Boolean);
+const nodes = () => L.NET.state;                          // of the chain being read
+const two = () => nodes().slice(0, 2);
 const MAX_MOVES = 2500;                                  // one wallet that moved more than this in 4 hours: read the blocks instead
 const MAX_WALLETS = 800;
 const GROUP = 12;                                        // wallets read together (what was read is saved after each group)
@@ -18,7 +18,7 @@ const GROUP = 12;                                        // wallets read togethe
 class TooMany extends Error {}                           // not worth it, or the nodes do not agree: the caller reads every block
 
 // [nonce, balance or null] of each [address, block, withBalance].
-async function states(list, urls = URLS) {
+async function states(list, urls = nodes()) {
   const calls = [];
   for (const [a, b, bal] of list) {
     calls.push(['eth_getTransactionCount', [a, L.hex(b)]]);
@@ -37,7 +37,7 @@ async function before(token, head, span) {
   for (let b = span; b < head; b += span) at.push(b);
   if (!at.length) return 0;
   const calls = at.map(b => ['eth_getCode', [token, L.hex(b)]]);
-  const got = await Promise.all((URLS.length > 1 ? URLS.slice(0, 2) : URLS).map(u => L.batch(calls, { workers: 1, tries: 2, timeout: 8000, urls: [u] })));
+  const got = await Promise.all(two().map(u => L.batch(calls, { workers: 1, tries: 2, timeout: 8000, urls: [u] })));
   const has = got.map(r => r.map(c => (c == null ? null : c.length > 2)));
   if (has.some(r => r.some(v => v == null)) || (has[1] && has[0].some((v, i) => v !== has[1][i]))) return null;
   const n = has[0].indexOf(true), none = n < 0 ? at.length : n;
@@ -49,7 +49,7 @@ const same = (x, y) => x[0] === y[0] && x[1] === y[1];
 // Blocks in [lo, hi] where each wallet moved: {address: {blocks, sent}}. wants = [[address, withBalance]].
 async function moves(wants, lo, hi) {
   const edges = wants.flatMap(([a, bal]) => [[a, Math.max(0, lo - 1), bal], [a, hi, bal]]);
-  const both = await Promise.all((URLS.length > 1 ? URLS.slice(0, 2) : URLS).map(u => states(edges, [u])));
+  const both = await Promise.all(two().map(u => states(edges, [u])));
   if (both.length > 1 && both[0].some((s, k) => !same(s, both[1][k]))) throw new TooMany('the two nodes disagree');
   const out = {};
   let open = [];
@@ -118,6 +118,44 @@ async function paid(list, only) {
   return out;
 }
 
+// Base: the block where the code of a contract appeared; 'old' = it was already there in the oldest state the public nodes keep.
+async function born(address) {
+  const at = async bs => {
+    const r = await L.batch(bs.map(b => ['eth_getCode', [address, L.hex(b)]]), { size: 10, workers: 1, tries: 4, urls: nodes() });
+    if (r.some(x => x == null)) throw new L.Incomplete('old state unread');
+    return r.map(x => x.length > 2);
+  };
+  let hi = await L.head(), lo = L.oldest();
+  const [was, is] = await at([lo, hi]);
+  if (was) return 'old';
+  if (!is) return null;
+  while (hi - lo > 1) {
+    const cut = [...new Set(Array.from({ length: 9 }, (_, i) => lo + Math.floor((hi - lo) * (i + 1) / 10)))].filter(b => b > lo && b < hi);
+    const got = await at(cut), i = got.indexOf(true);
+    if (i < 0) lo = cut[cut.length - 1]; else { hi = cut[i]; if (i) lo = cut[i - 1]; }
+  }
+  return hi;
+}
+
+// The row of the first ETH this wallet ever got, when it came by a plain transfer in the FUNDER_DAYS before the window (null = older, or
+// it came through a contract).
+const FUNDER_DAYS = 4;
+async function funder(a, lo, hi) {
+  let b0 = Math.max(L.oldest(), hi - Math.round(FUNDER_DAYS * 86400 / L.NET.sec)), b1 = hi;
+  const [[n0, v0], [n1, v1]] = await states([[a, b0, true], [a, b1, true]]);
+  if (n0 || v0 > 0n || (!n1 && !v1)) return null;
+  while (b1 - b0 > 1) {
+    const cut = []; for (let i = 1; i < 8; i++) { const b = b0 + Math.floor((b1 - b0) * i / 8); if (b > b0 && b < b1 && b !== cut[cut.length - 1]) cut.push(b); }
+    const st = await states(cut.map(b => [a, b, true])), at = st.findIndex(([n, v]) => n > 0 || v > 0n);
+    if (at < 0) b0 = cut[cut.length - 1]; else { b1 = cut[at]; if (at) b0 = cut[at - 1]; }
+  }
+  if (b1 >= lo) return null;                                 // inside the window: already read there
+  const [bl] = await L.batch([['eth_getBlockByNumber', [L.hex(b1), true]]], { workers: 1 });
+  if (!bl) throw new L.Incomplete('block missing');
+  const i = (bl.transactions || []).findIndex(tx => lc(tx.to) === a && L.big(tx.value || '0x0') >= BigInt(D.DUST_WEI));
+  return i < 0 ? null : [b1, lc(bl.transactions[i].from), a, bl.transactions[i].value, i];
+}
+
 // Rows [block, from, to, value, place] of the ETH sent by the wallets, and received by those asked with the balance.
 async function rowsOf(wants, lo, hi) {
   const mv = await moves(wants, lo, hi);
@@ -178,6 +216,17 @@ async function scan(dp, ctx, { seeds, kinds, nonces }) {
     q.todo = eoas.filter(a => (n[a] || 0) < D.SERVICE_NONCE).map(a => [a, false]);
     q.step++;
   }
+  // Base, Ink: the first ETH of the dev can be a few days older than the window (base_tokens.py looks 4 days back)
+  if (L.NET.lists && !dp.devOnly && !q.first) {
+    if (ctx.deadline.over(15000)) return false;
+    const f = await funder(dp.dev, dp.lo, dp.hi);
+    if (f && !infra.has(f[1]) && !q.done.includes(f[1])) {
+      const k = await kinds([f[1]]), n = k[f[1]] === 'eoa' ? await nonces([f[1]]) : {};
+      q.rows.push(f, ...(k[f[1]] === 'eoa' && n[f[1]] < D.SERVICE_NONCE ? await rowsOf([[f[1], false]], dp.lo, dp.hi) : []));
+    }
+    q.first = 1;
+    if (ctx.save) ctx.save();
+  }
   const uniq = new Map(q.rows.map(r => [r[0] + ':' + r[4], r]));
   dp.rows = [...uniq.values()].sort((a, b) => a[0] - b[0] || a[4] - b[4]).map(r => r.slice(0, 4));
   if (dp.devOnly) dp.rows = dp.rows.filter(r => r[1] === dp.dev || r[2] === dp.dev);
@@ -187,4 +236,4 @@ async function scan(dp, ctx, { seeds, kinds, nonces }) {
   return true;
 }
 
-module.exports = { before, scan, moves, rowsOf, states, named, paid, TooMany, URLS };
+module.exports = { before, scan, moves, rowsOf, states, named, paid, TooMany, funder, born };

@@ -347,11 +347,55 @@ class Rejected(unittest.TestCase):
         self.assertEqual(work['tokens'][tok(4)].get('was'), 1)          # shown now: may be rejected later
         self.assertNotIn(tok(4), rej)
 
+    def test_too_much_in_one_hand(self):
+        """hands.py: out while they hold it, the reason and the numbers on the page; when they leave, the whole scan again."""
+        import tempfile
+        from unittest import mock
+        T = tok(1)
+        mint = {'mint': {'block': 5, 'signer': tok(9)}, 'deep': {'status': 'CLEAN', 'members': {tok(8): {}}}}
+        work = {'tokens': {T: {'st': 'CLEAN', 'was': 1, 'sym': 'A', 'o': 1, 'sc': NOW - 60, 'rf': NOW - 60, 'e': mint}}, 'events': []}
+        big = {'lv': 'refuse', 'at': NOW, 'w': [tok(9)], 'i': [[0]], 'it': [{'k': 'DEV_GROUP', 'n': 1, 'now': 70.1, 'peak': 70.1}]}
+
+        def run(items, chain, now, pay, budget, log):
+            self.assertEqual(items[T][1:], (5, {tok(8), tok(9)}))
+            items[T][0]['hd'] = big
+            return {T: ['DEV_HOLDS_SUPPLY']}, set()
+        with mock.patch.object(top10.hands, 'run', run):
+            top10.check_hands(work, NOW)
+        market = {T: good(1)}
+        plan = lambda: top10.plan([{'token': T, 'symbol': 'A'}], work, market, {}, POLICY, NOW + 2 * 3600)      # noqa: E731
+        self.assertEqual(plan()[1], [])                                 # not even an hour later: they still hold it
+        with tempfile.TemporaryDirectory() as d:
+            out = top10.write_outputs(d, {}, [], work, market, [], [], NOW, 1, None, POLICY, {})
+        r = out['rejected'][0]
+        self.assertEqual((out['list'], r['why'], r['rk'], r['hd']['it'][0]['now']), ([], ['DEV_HOLDS_SUPPLY'], 'mkt', 70.1))
+        self.assertNotIn('w', r['hd'])                                  # the addresses do not go to the page
+        with mock.patch.object(top10.hands, 'run', lambda items, *a: (items[T][0].pop('hd'), ({}, {T}))[1]):
+            top10.check_hands(work, NOW)
+        self.assertEqual([x[:2] for x in plan()[0] if x[0] == 'scan'], [('scan', T)])
+
     def test_kind(self):
         self.assertEqual(top10.rej_kind(['DEV_SOLD']), 'perm')
         self.assertEqual(top10.rej_kind(['TRANSFER_PAUSABLE']), 'perm')        # a contract problem
         self.assertEqual(top10.rej_kind(['VOLUME_24H_LOW', 'NO_BUYS_LAST_60_MIN']), 'obs')
         self.assertEqual(top10.rej_kind(['VOLUME_24H_LOW', 'POOL_MONEY_LOW']), 'mkt')
+
+    def test_large_group_read_again_and_small(self):
+        """$MOTH and $ATTESTA (28/12/2026): out for good by a wrong count; the follow-up read the group whole, small and clean."""
+        def go(market=None, why=('DEEP_TOO_WIDE',), deep=None):
+            w = {'st': 'REJECTED', 'was': 1, 'sym': 'M', 'why': list(why), 'sc': NOW - 9, 'rj': 5, 'rk': 'perm', 'case': 5, 'o': 1,
+                 'e': {'deep': dict({'status': 'CLEAN', 'in': 1, 'members': {'a': 1}}, **(deep or {}))}}
+            with mock.patch.object(top10, 'log', lambda *a: None):
+                top10.wide_again({'tokens': {tok(1): w}}, market or {}, POLICY)
+            return w
+        w = go({tok(1): good(1)})
+        self.assertEqual((w['st'], w['why'], 'case' in w), ('ERROR', [], False))          # never clean by itself: the whole scan comes first
+        self.assertEqual(top10.plan([good(1)], {'tokens': {tok(1): w}}, {tok(1): good(1)}, {}, POLICY, NOW)[0][0][:2], ('scan', tok(1)))
+        weak = go({tok(1): good(1, liquidity=100)})
+        self.assertEqual((weak['st'], top10.rej_kind(weak['why'])), ('REJECTED', 'mkt'))
+        self.assertEqual(go()['why'], ['NO_QUOTE'])
+        for kept in (go(why=('DEV_SOLD', 'DEEP_TOO_WIDE')), go(deep={'status': 'TOO_WIDE'}), go(deep={'status': 'SOLD'}), go(deep={'in': None})):
+            self.assertEqual((kept['rk'], top10.rej_kind(kept['why'])), ('perm', 'perm'))
 
     def test_remap_after_a_sale(self):
         work = {tok(2): {'st': 'REJECTED', 'was': 1, 'why': ['DEV_SOLD'], 'sc': NOW, 'rj': NOW, 'e': {'mint': {'block': 1}},
@@ -704,6 +748,45 @@ class CaseFiles(unittest.TestCase):
         self.assertEqual([(c['token'], c['k']) for c in files], [(tok(1), 'side')])
         links = {l['a']: [(o['token'], o['r']) for o in l['with']] for l in files[0]['links']}
         self.assertEqual(links, {side: [(tok(2), 'dev')], tok(600): [(tok(4), 'dev')]})          # a service is never a link
+
+
+class FoundAndFirst(unittest.TestCase):
+    """Owner, 28/12/2026: every token says when the site found it and at what value, also below the top 10; and one place can be given by hand."""
+
+    def test_the_first_place_is_given_by_hand_but_the_filter_still_rules(self):
+        rows = [{'token': tok(i), 'gateReasons': []} for i in range(1, 5)]
+        old, top10.token_gate.FIRST = top10.token_gate.FIRST, (tok(4),)
+        try:
+            order = {r['token']: i for i, r in enumerate(rows)}
+            self.assertLess(top10.place_of(tok(4), order, {'tokens': {}}), top10.place_of(tok(1), order, {'tokens': {}}))
+            market = {tok(i): good(i) for i in range(1, 5)}
+            self.assertEqual(top10.plan(rows, {'tokens': {}}, market, {}, POLICY, NOW)[1][0], tok(4))
+            market[tok(4)] = good(4, liquidity=100)                                       # no money in the pool: it leaves like any other
+            self.assertNotIn(tok(4), top10.plan(rows, {'tokens': {}}, market, {}, POLICY, NOW)[1])
+            self.assertNotIn(tok(4), top10.plan(rows, {'tokens': {}}, {tok(4): good(4)}, {tok(4): {}}, POLICY, NOW)[1])      # nor after a veto
+        finally:
+            top10.token_gate.FIRST = old
+
+    def test_found_before_the_robot_kept_the_price(self):
+        q = '0x480400115cd265dea4f2e692537dcc3dc6378c27'
+        at, px = top10.FOUND[q][:2]
+        w = {'st': 'CLEAN'}
+        top10.mark_found(q, w)
+        self.assertEqual((w['in'], w['ip']), (at, px))
+        self.assertGreaterEqual(w['mp'], px)
+        kept = {'in': at, 'ip': 9.0, 'mp': 9.5, 'ma': at + 5}                             # what the robot saw itself is never written over
+        top10.mark_found(q, kept)
+        self.assertEqual(kept['ip'], 9.0)
+        other = {'in': at + 999}                                                        # another moment: not the one of the file
+        top10.mark_found(q, other)
+        self.assertNotIn('ip', other)
+        top10.mark_found(tok(1), other)
+        self.assertNotIn('ip', other)
+
+    def test_the_file_of_the_found_tokens_is_sound(self):
+        for t, f in top10.FOUND.items():
+            self.assertRegex(t, r'^0x[0-9a-f]{40}$')
+            self.assertTrue(f[0] > 1797800000 and f[1] > 0 and (len(f) == 2 or f[2] >= f[1] and f[3] >= f[0]), t)
 
 
 if __name__ == '__main__':

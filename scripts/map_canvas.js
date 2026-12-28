@@ -207,11 +207,16 @@ function nxCvSay(c, str, fam, wt, px, ls, fill, halo, hw, x, y, ax, al, rest) {
   nxCvPut(c, nxCvTxt(str, fam, wt, b, ls, fill, halo, hw2), x, y, ax, want / b, al, rest);
 }
 
+// the other networks where the same wallet signs (28/12/2026: one address, every network): a small dot each, in the colour of the network
+function nxCvNets(n) {
+  const w = n.d || ae[n.id];
+  return w && typeof nxV3NtOf === "function" ? nxV3NtOf(w).filter(c => c !== w.net && NXNETS[c]).map(c => NXNETS[c].c) : [];
+}
 // what a bubble looks like: read from its SVG element when it changes (class, text), never per frame
 function nxCvInfo(n) {
   const g = n.g, cl = g.classList, b = g.querySelector(".body"), gl = g.querySelector(".glow"), id = v => { const m = /#([\w-]+)/.exec(v || ""); return m ? m[1] : "" }, tx = q => { const e = g.querySelector(q); return e ? e.textContent.replace(/\s+/g, " ").trim() : "" };
   const o = n.cv = {fill: id(b && b.getAttribute("fill")) || (n.k === "w" ? "gW" : "gT"), gf: id(gl && gl.getAttribute("fill")) || (n.k === "w" ? "gG" : "gGt"), ga: gl ? +gl.getAttribute("opacity") || 0 : 0, st: NXCVK.tok, t1: "", t2: "", t3: "", q: 1};
-  if (n.k === "w") { o.t1 = tx(".addr"); o.t2 = tx(".sc"); o.t3 = tx(".nxd"); o.wi = n.wi && NXCVW[n.wi] ? n.wi : ""; o.left = cl.contains("nx-left") ? 1 : 0; }
+  if (n.k === "w") { o.t1 = tx(".addr"); o.t2 = tx(".sc"); o.t3 = tx(".nxd"); o.wi = n.wi && NXCVW[n.wi] ? n.wi : ""; o.left = cl.contains("nx-left") ? 1 : 0; o.net = nxCvNets(n); }
   else {
     const st = cl.contains("nx-acc") ? NXCVK.acc : cl.contains("nx-calm") ? cl.contains("nx-obs") ? NXCVK.calmo : NXCVK.calm : cl.contains("nx-novol") ? NXCVK.novol : cl.contains("nx-obs") ? NXCVK.obs : cl.contains("nx-rej") ? NXCVK.rej : null;
     if (st) { o.st = st; if (st.fill) { o.fill = st.fill; o.gf = st.gf; o.ga = st.ga; } }
@@ -928,6 +933,16 @@ function nxCvDraw(t) {
           } else {
             const p1 = Math.max(te.length > 12 ? 7 : 12, .38 * n.r) * sk;
             nxCvSay(c, o.t1, 1, 500, p1, .04, o.st.tx, hc, .16 * p1, x, y, .5, ta, rest);
+          }
+        }
+        // its other networks, at the bottom left, on the rim of the sphere
+        if (w && o.net.length) {
+          const q = Math.max(2.3, Math.min(6, .13 * n.r * sk)), at = n.r * sk * .98;
+          c.globalAlpha = al * (1 - .55 * n.lf);
+          for (let i = 0; i < o.net.length; i++) {
+            const a = 2.36 + (i - (o.net.length - 1) / 2) * Math.min(1, 2.5 * q / at), X0 = x + Math.cos(a) * at, Y0 = y + Math.sin(a) * at;
+            c.beginPath(); c.arc(X0, Y0, q + 1.3, 0, 6.2832); c.fillStyle = "#050a1e"; c.fill();
+            c.beginPath(); c.arc(X0, Y0, q, 0, 6.2832); c.fillStyle = o.net[i]; c.fill();
           }
         }
         // the mark of its style, at the top right (in the overview it comes and goes with the names)

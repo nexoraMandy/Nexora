@@ -86,7 +86,7 @@ FOMO_BUY = {'id': 'fomo', 'n': 'FOMO', 'u': 'https://fomo.family', 'c': None, 'l
 # Quadrados com logo (DEX Screener e launchpad do token), sem nome escrito (pedido do dono, 18/12/2026): scripts/brand_links.py
 import brand_links as _bl  # noqa: E402
 LPCFG = _bl.js_config()
-NETS = {'elysium': 'ELYSIUM', 'robinhood': 'ROBINHOOD', 'base': 'BASE', 'eth': 'ETHEREUM', 'ethereum': 'ETHEREUM'}
+NETS = {'elysium': 'ELYSIUM', 'robinhood': 'ROBINHOOD', 'base': 'BASE', 'ink': 'INK', 'eth': 'ETHEREUM', 'ethereum': 'ETHEREUM'}
 
 CSS = (MARK +
        '#nxtr{position:fixed;z-index:200;width:300px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:12px;'
@@ -210,7 +210,7 @@ def apply(html: str) -> str:
     once('rel="noopener noreferrer">DEXSCREENER ↗</a>`}c.innerHTML=h;',
          'rel="noopener noreferrer" class="nxsq" title="DEX Screener" aria-label="DEX Screener"><img src="${NXLP.dex.lg}" alt="" width="18" height="18"></a>'
          '${(()=>{const l=o.lp&&NXLP[o.lp],u=l&&(l.u?l.u.replace("{ca}",o.full):l.s);return u?`<a href="${_(u)}" target="_blank" rel="noopener noreferrer" class="nxsq" title="${_(l.n)}" aria-label="${_(l.n)}"><img src="${l.lg}" alt="" width="18" height="18"></a>`:""})()}'
-         '<button type="button" class="nxtrp nxtrb" data-tr="${id}" data-buy="1" aria-haspopup="dialog">BUY TOKEN ▾</button>`}c.innerHTML=h;')
+         '<button type="button" class="nxtrp nxtrb" data-tr="${id}" data-buy="1" aria-haspopup="dialog">BUY TOKEN ▾</button>`}typeof nxV3BuyBar==="function"&&queueMicrotask(nxV3BuyBar);c.innerHTML=h;')
     once('c.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b)return;ev.stopPropagation();',
          'c.addEventListener("click",ev=>{const b=ev.target.closest("button");if(!b||b.dataset.tr)return;ev.stopPropagation();')
     return html

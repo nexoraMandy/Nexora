@@ -9,7 +9,7 @@ const NXTH = {on: "", el: null, d: null, wait: 0, bad: 0, key: "", html: "", pg:
 const nxThKey = t => t ? t.full.toLowerCase() : "";
 const nxThL = x => Array.isArray(x) ? nxV3T(x[0], x[1]) : x;
 // what the site itself measured against it: it left the list, and why (a weak market is not a red flag)
-function nxThLive(t) { const r = nxV3Rej(t); return r && r.k === "perm" ? [{src: "site", live: 1, t: nxV3WhyText(r.why, t), d: nxV3T("The token left the TOP TOKENS for good.", "O token saiu do TOP TOKENS de vez.")}] : []; }
+function nxThLive(t) { const r = nxV3Rej(t), h = nxV3Hands(t); return h.length ? h.map(x => ({src: "site", live: 1, t: nxV3Up(x), d: nxV3Held(r) ? nxV3T("Too much in one hand: the token is off the list until this changes.", "Supply demais numa mão só: o token fica fora da lista até isso mudar.") : nxV3T("A sale of it brings the price down. An address does not say who the person is: this is only what the wallets did.", "Uma venda disso derruba o preço. Endereço não diz quem é a pessoa: isto é só o que as carteiras fizeram.")})) : r && r.k === "perm" ? [{src: "site", live: 1, t: nxV3WhyText(r.why, t), d: nxV3T("The token left the TOP TOKENS for good.", "O token saiu do TOP TOKENS de vez.")}] : []; }
 // the tabs this token has: t = thesis, d = dev, c = calls, r = red flag
 function nxThHas(t) { const h = t && NXTHS.has[nxThKey(t)] || ""; return h.includes("r") || !t || !nxThLive(t).length ? h : h + "r"; }
 function nxThOn() { return NXTH.on && ut.view === "token" && nxThHas(se[ut.id]).includes(NXTH.on) ? NXTH.on : ""; }
@@ -94,9 +94,9 @@ function nxThCalls(t, k) {
   const now = nxV3Value(t);
   return `<div class="vw"><div class="list n${Math.min(4, k.calls.length)}">${k.calls.map(c => {
     const p = c.v > 0 && now > 0 ? (now / c.v - 1) * 100 : null, cl = p >= 0 ? "up" : "dn";
-    return `<article class="cd"><div class="who"><i>${_(c.n[0].toUpperCase())}</i><div><strong>${_(c.n)}</strong><small>@${_(c.h)} · ${c.net === "x" ? "X" : _(c.net)} · ${nxThDay(c.at)}</small></div></div><p class="say">${_(nxThL(c.say))}</p>
+    return `<article class="cd"><div class="who"><i>${_(c.n[0].toUpperCase())}</i><div><strong>${_(c.n)}</strong><small>${c.w ? c.w.slice(0, 6) + "…" + c.w.slice(-4) : "@" + _(c.h)} · ${{x: "X", hookit: "Hookit"}[c.net] || _(c.net)} · ${nxThDay(c.at)}</small></div></div><p class="say">${_(nxThL(c.say))}</p>
       ${p === null ? "" : `<div class="then ${cl}"><div><b>${nxV3Usd(c.v)}</b><small>${nxV3T("worth when they spoke", "valia quando falou")}</small></div><i></i><div><b class="${cl}">${nxPxPct(p)}</b><small>${nxV3T("until now", "até agora")}</small></div></div>`}
-      <strong class="stp">${nxV3T("NO WALLET PUBLISHED", "NÃO PUBLICOU CARTEIRA")}</strong>${c.more ? `<p class="mo">${_(nxThL(c.more))}</p>` : ""}<nav>${nxThA(c.url, nxV3T("SEE THE POST ↗", "VER O POST ↗"), "bt")}</nav></article>`; }).join("")}</div>
+      <strong class="stp${c.w && !c.sold ? " in" : ""}">${!c.w ? nxV3T("NO WALLET PUBLISHED", "NÃO PUBLICOU CARTEIRA") : c.sold ? nxV3T("SOLD AFTERWARDS", "VENDEU DEPOIS") : nxV3T("HAD NOT SOLD ON ", "NÃO TINHA VENDIDO EM ") + nxThDay(c.on)}</strong>${c.more ? `<p class="mo">${_(nxThL(c.more))}</p>` : ""}<nav>${nxThA(c.url, nxV3T("SEE THE POST ↗", "VER O POST ↗"), "bt")}</nav></article>`; }).join("")}</div>
     <p class="src">${nxV3T("It is what each person said in public, not a signal of the NEXORA. They may hold the token or have been paid to talk about it.", "É o que cada pessoa disse em público, não é sinal da NEXORA. Quem fala pode ter o token ou ter sido pago para falar.")}</p></div>`;
 }
 function nxThFlags(t, k) {

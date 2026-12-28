@@ -44,6 +44,9 @@ def check(d):
             assert c['src'] in ('site', 'dev'), t['sym']
         for c in t.get('calls', []):
             two(t['sym'], 'call', c['say']); link(a, c['url'])
+            # the wallet only enters when the person signed the text with it (Hookit); then the card says what it did afterwards
+            if c.get('w') and not (re.fullmatch(r'0x[0-9a-f]{40}', c['w']) and (c.get('sold') or c.get('on'))):
+                raise SystemExit(f'token_thesis: {t["sym"]}: call com carteira sem dizer se vendeu')
         if t.get('dev'):
             v = t['dev']
             two(t['sym'], 'dev', v['bio']); two(t['sym'], 'dev', v['role']); link(a, v['src'])
@@ -78,6 +81,6 @@ def apply(html):
     once('L.seg.innerHTML !== h && (L.seg.innerHTML = h);\n', 'nxThSync(f, h);\n')
     once('return nxPxOn() || !Je', 'return nxPxOn() || nxThOn() || !Je') if 'return nxPxOn() || !Je' in html else None
     # no celular, com mais de uma aba nova, a chave ocupa a linha inteira: o valor desce e o desenho começa mais embaixo
-    once('Y0 = slim ? 150 : 146,', 'Y0 = (slim ? 150 : 146) + (innerWidth <= 860 && nxThHas(t).length > 1 ? 28 : 0),')
+    once('Y0 = (slim ? 150 : 146) + (', 'Y0 = (slim ? 150 : 146) + (innerWidth <= 860 && nxThHas(t).length > 1 ? 28 : 0) + (')
     once('nxPxOn() && (nxPxLoad(), nxPxLater());\n', 'nxPxOn() && (nxPxLoad(), nxPxLater());\nnxThOn() ? nxThDraw() : ut.view === "token" && nxPxSync();\n')
     return html

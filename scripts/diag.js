@@ -95,7 +95,7 @@
     try {                                                               // o som (scripts/music_flow.js): folga das notas, vezes que a página parou por mais tempo que ela, falhas da saída de som
       const s = self.nxSfDbg && nxSfDbg(), w = self.nxAwDbg && nxAwDbg();
       s && L.push("SOM: " + s.state + " · música " + (s.run ? "tocando" : s.on ? "PARADA" : "desligada") + " (" + s.st + ") volume " + s.g + " · pronta " + s.ahead + " s · atrasos " + s.late + " (" + s.lost + " s) · notas com erro " + s.bad +
-        " · religou " + s.fix + "+" + s.up + " · saída " + (s.lat ? s.lat.join("/") : "?") + " ms " + s.rate + " Hz" + (s.under ? " · falhas da saída " + s.under[0] + " (" + s.under[1] + " s em " + s.under[2] + " s)" : "") + (w ? " · acordou " + w.wakes + ", toques " + w.taps : ""));
+        (s.bars ? " · compassos gravados " + (s.bars.join ? s.bars[0] + " (" + s.bars[1] + " ms cada, " + s.bars[2] + " atrasados)" : "NÃO, nota por nota") : "") + " · religou " + s.fix + "+" + s.up + " · saída " + (s.lat ? s.lat.join("/") : "?") + " ms " + s.rate + " Hz" + (s.under ? " · falhas da saída " + s.under[0] + " (" + s.under[1] + " s em " + s.under[2] + " s)" : "") + (w ? " · acordou " + w.wakes + ", toques " + w.taps : ""));
     } catch (e) {}
     D.test && L.push("TESTE: " + D.test);
     L.push("erros: " + (D.err.length ? D.err.join(" || ") : "nenhum"));

@@ -1,0 +1,329 @@
+{
+ "at": "2026-12-28",
+ "tokens": {
+  "0x5e900b41adaba86881a07c2e7f5f761e601f027c": {
+   "sym": "$OCTIO",
+   "site": "https://www.octio.xyz/",
+   "at": "2026-12-28",
+   "line": [
+    "A market of data and indicators that AI agents find and pay for, per call.",
+    "Um mercado de dados e indicadores que agentes de IA acham e pagam por consulta."
+   ]
+  },
+  "0xdafaa1ed0b9f5746a0cfa2be80371cf06a986977": {
+   "sym": "$UPOCH",
+   "site": "https://upoch.tech/",
+   "at": "2026-12-28",
+   "line": [
+    "Checkpoints and recovery for robots that run by themselves on the blockchain.",
+    "Pontos de salvamento e recuperação para robôs que rodam sozinhos na blockchain."
+   ]
+  },
+  "0x480400115cd265dea4f2e692537dcc3dc6378c27": {
+   "sym": "$QYRON",
+   "site": "https://qyronpq.xyz/",
+   "at": "2026-12-28",
+   "line": [
+    "Holds the keys of AI agents that trade, with post-quantum signatures. Restricted test phase.",
+    "Guarda as chaves de agentes de IA que operam, com assinatura pós-quântica. Fase de teste restrita."
+   ]
+  },
+  "0x31d0bcd38d431e542a8777eac605b4c696b8052a": {
+   "sym": "$FROSH",
+   "site": "https://froshonmosh.xyz/",
+   "at": "2026-12-28",
+   "line": [
+    "A community meme coin of the Mosh platform.",
+    "Moeda meme da comunidade da plataforma Mosh."
+   ]
+  },
+  "0x511f76a3de41f000ec11ea4fd212fb3587c6cef3": {
+   "sym": "$DARWIN",
+   "site": "https://aligning.si/",
+   "at": "2026-12-28",
+   "line": [
+    "Says it works on aligning superintelligence. Its site shows almost nothing else.",
+    "Diz trabalhar no alinhamento de superinteligência. O site quase não mostra mais nada."
+   ]
+  },
+  "0x56f316047b358c0d3c04540ff47ff4373df48ec0": {
+   "sym": "$ROOQ",
+   "site": "https://rooq.trade",
+   "at": "2026-12-28",
+   "line": [
+    "Private trading of stocks and crypto, spot or with leverage. Still on a test network.",
+    "Negociação privada de ações e cripto, à vista ou alavancada. Ainda em rede de teste."
+   ]
+  },
+  "0x9aa68a205954083361669187e79809b459658c14": {
+   "sym": "$TGRD",
+   "site": "https://tensorgrid.run",
+   "at": "2026-12-28",
+   "line": [
+    "Compares GPU prices across dozens of clouds and lets you pay per job, in dollars on-chain.",
+    "Compara o preço de GPUs em dezenas de nuvens e cobra por tarefa, em dólar na blockchain."
+   ]
+  },
+  "0xd9902f39fdab33fc237156f2e5e48d2799fa7fea": {
+   "sym": "$LOCKOUT",
+   "site": "https://lockout.exchange",
+   "at": "2026-12-28",
+   "line": [
+    "An account where your AI agent trades stock tokens under limits you lock first.",
+    "Uma conta em que o seu agente de IA opera ações tokenizadas com limites que você trava antes."
+   ]
+  },
+  "0x4b2979562ed0ee032b60bedc503550c7ab154728": {
+   "sym": "$VVET",
+   "site": "https://www.velvet.computer/",
+   "at": "2026-12-28",
+   "line": [
+    "Rent a real GPU straight from your wallet and pay by the second.",
+    "Alugue uma GPU de verdade direto da carteira e pague por segundo."
+   ]
+  },
+  "0x95924b275231c751306d2db62da9c7de00938513": {
+   "sym": "$COAL",
+   "site": "https://feedfirerh.com/",
+   "at": "2026-12-28",
+   "line": [
+    "A browser game: players throw logs and coal to keep a hungry fire alive.",
+    "Um jogo no navegador: os jogadores jogam lenha e carvão para manter o fogo aceso."
+   ]
+  },
+  "0x89b76dcdda801f2e456765742c64950eb2a0c93c": {
+   "sym": "$BORRO",
+   "site": "https://borro.markets/",
+   "at": "2026-12-28",
+   "line": [
+    "Lend stock tokens for a fee, borrow dollars against them, or short stocks.",
+    "Empreste ações tokenizadas por uma taxa, pegue dólar com elas de garantia ou opere vendido."
+   ]
+  },
+  "0xaa26a276d39465dbcfc4e8051be5829d4a12c6ad": {
+   "sym": "$NLV",
+   "site": "https://nuluvium.com/",
+   "at": "2026-12-28",
+   "line": [
+    "A privacy layer for stock tokens, so trades do not lead back to whoever made them.",
+    "Uma camada de privacidade para ações tokenizadas, para a operação não levar a quem a fez."
+   ]
+  },
+  "0xecb1182fd882fee3eb3d5aba10d5f8c639cf1337": {
+   "sym": "$RUNNER",
+   "site": "https://mosh.trade/bundles/robinhood/0x5a5e963e97696607f3c5bd970596ad66b7c43668",
+   "at": "2026-12-28",
+   "line": [
+    "Launched on Mosh, where agents make the market of a token from day one.",
+    "Lançado na Mosh, onde agentes fazem o mercado do token desde o primeiro dia."
+   ]
+  },
+  "0xe792555c82f3992d33311c6f81ac27d6f0b44384": {
+   "sym": "$KALOS",
+   "site": "https://kalos.fun",
+   "at": "2026-12-28",
+   "line": [
+    "A launchpad and token sniper. What is online today is a test version.",
+    "Uma plataforma de lançamento e compra rápida de tokens. O que está no ar hoje é uma versão de teste."
+   ]
+  },
+  "0x3ecdef9c4f54064dcad8efe55c5f06ac6130fa4a": {
+   "sym": "$NODR",
+   "site": "https://noderune.com/",
+   "at": "2026-12-28",
+   "line": [
+    "Paste a transaction, a link or an address and read what it really does before you sign.",
+    "Cole uma transação, um link ou um endereço e leia o que ele faz de verdade antes de assinar."
+   ]
+  },
+  "0x5f1637c4ad068f4ac79c20935f882f63bab9f85a": {
+   "sym": "$AUSPEX",
+   "site": "https://auspexagent.com/",
+   "at": "2026-12-28",
+   "line": [
+    "Reads the public signs that show up before something happens on Robinhood Chain.",
+    "Lê os sinais públicos que aparecem antes de algo acontecer na Robinhood Chain."
+   ]
+  },
+  "0x1a400f1c40e334b284336d968dd32d2398d2b2bc": {
+   "sym": "$WANK",
+   "site": "https://neodank.xyz/",
+   "at": "2026-12-28",
+   "line": [
+    "A crypto wallet with a card: swap between networks and pay by phone.",
+    "Uma carteira cripto com cartão: troque entre redes e pague pelo celular."
+   ]
+  },
+  "0x9d5e07464395e0fb23a117defb2af3eba61cb601": {
+   "sym": "$AIGO",
+   "site": "https://useaigo.com",
+   "at": "2026-12-28",
+   "line": [
+    "Live market data and position checks that AI agents pay for per look.",
+    "Dados de mercado ao vivo e checagem de posições que agentes de IA pagam por consulta."
+   ]
+  },
+  "0xb200000000000000000000961c11c75267756911": {
+   "sym": "$MK90",
+   "site": "https://memekiller.xyz/",
+   "at": "2026-12-28",
+   "line": [
+    "A dark, retro anime world told in chapters. Its site says it is not released yet.",
+    "Um mundo de anime retrô e sombrio contado em capítulos. O site diz que ainda não foi lançado."
+   ]
+  },
+  "0xb20000000000000000000065ed91aad9b9c8a833": {
+   "sym": "$HYDRA",
+   "site": "https://hydraonbase.com/",
+   "at": "2026-12-28",
+   "line": [
+    "A swarm of AI agents that share what they see in the market of Base.",
+    "Um enxame de agentes de IA que dividem o que enxergam no mercado da Base."
+   ]
+  },
+  "0x64049ed0b53d05a80f9ea85a0b558df2476aba5e": {
+   "sym": "$BASEMONKE",
+   "site": "https://basemint.trade/token/0x64049ed0b53d05a80f9ea85a0b558df2476aba5e",
+   "at": "2026-12-28",
+   "line": [
+    "A meme coin of Basemint, the launchpad that says 75% of the trading fees go to holders.",
+    "Moeda meme da Basemint, a plataforma que diz dar 75% das taxas a quem segura."
+   ]
+  },
+  "0xbc1dc156865167912cf9ea322e7e093928456ae5": {
+   "sym": "$YB",
+   "site": "https://yungbrian.xyz",
+   "at": "2026-12-28",
+   "line": [
+    "A community meme coin about a made-up rapper of the Base network.",
+    "Moeda meme da comunidade sobre um rapper inventado da rede Base."
+   ]
+  },
+  "0x9b25ba0d6f1bf59e4b42c8a3253a074501cd1d88": {
+   "sym": "$UNSEE",
+   "site": "https://unseeno.com/",
+   "at": "2026-12-28",
+   "line": [
+    "Private trading on Ink: fresh wallets, a blind table and an AI agent.",
+    "Negociação privada na Ink: carteiras novas, uma mesa às cegas e um agente de IA."
+   ]
+  },
+  "0xa91f07645310e42c3dd6dcef4b434a2fe6db1418": {
+   "sym": "$FILLS",
+   "site": "https://fills.market/",
+   "at": "2026-12-28",
+   "line": [
+    "Lending markets for the coins of Ink. Its site says the contracts are not live yet.",
+    "Mercados de empréstimo para as moedas da Ink. O site diz que os contratos ainda não estão no ar."
+   ]
+  },
+  "0xf5a34b640d5ec57b96bf947fd638899a1256e798": {
+   "sym": "$PAWN",
+   "site": "https://www.inkpawn.pro/#home",
+   "at": "2026-12-28",
+   "line": [
+    "Borrow ETH against NFTs of Ink, or lend ETH and earn interest.",
+    "Pegue ETH emprestado com NFTs da Ink de garantia, ou empreste ETH e receba juros."
+   ]
+  },
+  "0x09ce0bf5d3eaa8acffb3727c71af4286bd3e2768": {
+   "sym": "$CUTTLE",
+   "site": "https://cuttleink.xyz",
+   "at": "2026-12-28",
+   "line": [
+    "One AI agent hires another: the job is encrypted and the pay stays locked until delivery.",
+    "Um agente de IA contrata outro: a tarefa vai cifrada e o pagamento fica travado até a entrega."
+   ]
+  },
+  "0xd52263cb939df449fe30dd5b9f1ee0680b88a068": {
+   "sym": "$BV",
+   "site": "https://www.boinkverse.ink/",
+   "at": "2026-12-28",
+   "line": [
+    "Boinkverse: the pond of the Boink projects of Ink, with staking and raffles.",
+    "Boinkverse: o lago dos projetos Boink da Ink, com staking e sorteios."
+   ]
+  },
+  "0x6d58db89409106f26bbcf5bf31ad21c9b9bfb888": {
+   "sym": "$ARC",
+   "site": "https://arcliquidity.com/",
+   "at": "2026-12-28",
+   "line": [
+    "Put liquidity in a price range you draw yourself, on Ink.",
+    "Ponha liquidez na faixa de preço que você mesmo desenha, na Ink."
+   ]
+  },
+  "0xf257a83124d3c874900b1d55f5a0a06b65986b68": {
+   "sym": "$EQUI",
+   "site": "https://equinur.xyz/",
+   "at": "2026-12-28",
+   "line": [
+    "Vaults that hold tokenized stocks and short the same ones, to collect the funding.",
+    "Cofres que guardam ações tokenizadas e ficam vendidos nas mesmas, para receber o funding."
+   ]
+  },
+  "0x50335be6872b49dbeb9440f6b360a80d88c1957d": {
+   "sym": "$MNTA",
+   "site": "https://www.manta.exchange/",
+   "at": "2026-12-28",
+   "line": [
+    "A place to trade and launch tokens on Ink, with orders that fill while you sleep.",
+    "Um lugar para negociar e lançar tokens na Ink, com ordens que se cumprem enquanto você dorme."
+   ]
+  },
+  "0x5541b3dc5fadee471c9726b967b2e2e0bf8f9888": {
+   "sym": "$SUMI",
+   "site": "https://launchsumi.com/",
+   "at": "2026-12-28",
+   "line": [
+    "A site to launch and trade coins on Ink, with duels and races between them.",
+    "Um site para lançar e negociar moedas na Ink, com duelos e corridas entre elas."
+   ]
+  },
+  "0x62c99fac20b33b5423fdf9226179e973a8353e36": {
+   "sym": "$BERT",
+   "site": "https://www.bertonink.com",
+   "at": "2026-12-28",
+   "line": [
+    "A meme about a real rubber chicken, bought when Ink was being launched.",
+    "Um meme sobre um frango de borracha de verdade, comprado quando a Ink estava nascendo."
+   ]
+  },
+  "0xecfef29306bfc7b8d4ce714a289a54f251e06338": {
+   "sym": "$SIPHON",
+   "site": "https://siphons.ink/",
+   "at": "2026-12-28",
+   "line": [
+    "One coin turns into one of 10,000 sea creatures, and the creature turns back into the coin.",
+    "Uma moeda vira uma de dez mil criaturas do mar, e a criatura volta a ser moeda."
+   ]
+  },
+  "0xca37c9314bf9e57bd19027987fb7509748b18ec8": {
+   "sym": "$DAWN",
+   "site": "https://dawnglass.online/",
+   "at": "2026-12-28",
+   "line": [
+    "The coin of DawnGlass, an online fantasy game to explore, fight and craft together.",
+    "A moeda do DawnGlass, um jogo de fantasia online para explorar, lutar e criar em grupo."
+   ]
+  },
+  "0x2c01dcb5bf722eb5f0eccac1924e84f8fb003824": {
+   "sym": "$KUTTLE",
+   "site": "https://kuttle.ink",
+   "at": "2026-12-28",
+   "line": [
+    "A place to launch and trade tokens on Ink, where the creator picks who gets each trading fee.",
+    "Um lugar para lançar e negociar tokens na Ink, onde o criador escolhe quem recebe cada taxa."
+   ]
+  },
+  "0x9fa192f485c2edbff420e068854b4d476d454fc7": {
+   "sym": "$IKA",
+   "site": "https://kaijinika.ink",
+   "at": "2026-12-28",
+   "line": [
+    "A character coin: Kaijin Ika, the giant squid god of the deep, with its own arcade.",
+    "Uma moeda de personagem: Kaijin Ika, a lula gigante, deus das profundezas, com o próprio fliperama."
+   ]
+  }
+ }
+}

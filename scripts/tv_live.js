@@ -9,7 +9,7 @@
 // /api/market, which the page already reads. No request of its own. One loop paints every screen in sight (30 per second; 15 in LITE or with
 // nobody moving; none covered, hidden or out of sight). Prefix nxWl / NXWL. Key tvs_vivas.
 const NXWL = {on: 0, w: [], raf: 0, tm: 0, job: new Map(), d: null, use: new Map(), px: new Map(), q: null, qAt: 0, st: null, ph: null, n: 0, ms: 0, lang: "", still: matchMedia("(prefers-reduced-motion:reduce)")};
-const NXWLC = {ink: "228,234,255", blue: "143,163,255", deep: "79,109,255", ok: "99,227,168", no: "255,110,130", gold: "255,214,166", cy: "127,214,255", amb: "255,190,96"};
+const NXWLC = {ink: "228,234,255", nk: "154,107,255", blue: "143,163,255", deep: "79,109,255", ok: "99,227,168", no: "255,110,130", gold: "255,214,166", cy: "127,214,255", amb: "255,190,96"};
 const nxWlA = (k, a) => "rgba(" + NXWLC[k] + "," + (a < 0 ? 0 : a > 1 ? 1 : Math.round(a * 100) / 100) + ")";
 const nxWlE = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - (1 - x) * (1 - x) * (1 - x);
 const nxWlH = (s, n) => { let h = 2166136261 ^ n; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); h ^= h >>> 13; return ((h >>> 0) % 10007) / 10007; };
@@ -233,7 +233,7 @@ const NXWLS = {
   top(c, b, t, q) {                                                         // the list being read again and again: the ring says how fresh each reading is
     const L = q.list, n = L.length, cols = b.big ? Math.max(1, n) : Math.ceil(n / 2), rows = b.big ? 1 : 2, cw = b.w / Math.max(1, cols), rh = b.h / rows, r = Math.min(cw * .36, rh * .36), now = Date.now() / 1000;
     L.forEach((o, i) => {
-      const x = b.x + cw * (i % cols + .5), y = b.y + rh * (Math.floor(i / cols) + .5), hot = i === q.hot, age = o.rf ? (now - o.rf) / 3600 : 1, fr = Math.max(.04, 1 - Math.min(1, age)), col = q.base ? "blue" : "ok";
+      const x = b.x + cw * (i % cols + .5), y = b.y + rh * (Math.floor(i / cols) + .5), hot = i === q.hot, age = o.rf ? (now - o.rf) / 3600 : 1, fr = Math.max(.04, 1 - Math.min(1, age)), col = q.col || "ok";
       if (hot) nxWlGlow(c, x, y, r * 2.3, "cy", .7);
       nxWlPic(c, o.t, x, y, r * (hot ? 1.06 : .94), q.want ? .25 : hot ? 1 : .82); if (q.want) return; nxWlRing(c, x, y, r + 1.8 * b.k, 1.6 * b.k, nxWlA("blue", .18)); nxWlRing(c, x, y, r + 1.8 * b.k, 1.6 * b.k, nxWlA(col, .9), -1.5708, -1.5708 + 6.2832 * fr);
       if (hot) { nxWlRing(c, x, y, r + 4.6 * b.k, 1.3 * b.k, nxWlA("cy", .95), t / 260, t / 260 + 2.2); const sy = y - r + 2 * r * ((t / 700) % 1); c.fillStyle = nxWlA("cy", .6); c.fillRect(x - r, sy, 2 * r, 1.2); }
@@ -309,7 +309,7 @@ function nxWlRobots() {
   const L = [], a = typeof nxV3Act === "object" && nxV3Act.data;
   if (a && Array.isArray(a.events) && a.events.length) { self.nxNuTv && L.push("neu"); L.push("vig"); }
   if (typeof nxV3Top === "function" && nxV3Top()) L.push("top");
-  if (typeof nxV3Base === "function" && nxV3Base() && nxV3Base().list.length) L.push("base");
+  if (typeof nxV3Base === "function") for (const c of NXV3OWN) if (nxV3Base(c) && nxV3Base(c).list.length) L.push(c);
   if (NXWL.px.size) L.push("px");
   if (NXWL.d && NXWL.d.recent && NXWL.d.recent.length) L.push("last");
   return L;
@@ -362,13 +362,13 @@ function nxWlRobot(s, now) {
     return {q: {ev: e, et: Math.max(0, now - E.at) % 3400}, nm: nxV3T("WATCH", "VIGIA"), sub: ee.length + nxV3T(" wallets", " carteiras"), cls: e.side === "buy" ? "ok" : "no", at: Date.parse(nxV3Act.data.updatedAt) / 1000,
       tx: (w.off ? "OBS" : "#" + w.rank) + (e.side === "buy" ? nxV3T(" bought ", " comprou ") : nxV3T(" sold ", " vendeu ")) + (ok ? tk.sym : nxV3T("outside the filter", "fora do filtro")) + " · " + nxV3Usd(e.usd >= 10 ? Math.round(e.usd) : e.usd).replace(/[.,]00$/, "") + " · " + nxWlAgo(e.at).replace(/^há | ago$/g, "")};
   }
-  if (r === "top" || r === "base") {
-    const T = r === "top" ? nxV3Top() : nxV3Base(), L = (r === "top" ? T.list.filter(x => x.mk === 1) : T.list).slice(0, 10).map(x => ({t: nxWlTok(x.token, x.sym), rf: x.rf || x.sc, k: x.token, s: x.sym})), sc = T.scanning, i0 = sc ? L.findIndex(o => o.k === sc.token) : -1;
+  if (r === "top" || NXNETS[r]) {
+    const T = r === "top" ? nxV3Top() : nxV3Base(r), L = (r === "top" ? T.list.filter(x => x.mk === 1) : T.list).slice(0, 10).map(x => ({t: nxWlTok(x.token, x.sym), rf: x.rf || x.sc, k: x.token, s: x.sym})), sc = T.scanning, i0 = sc ? L.findIndex(o => o.k === sc.token) : -1;
     const by = L.map((o, i) => i).sort((x, y) => (L[y].rf || 0) - (L[x].rf || 0)), step = Math.floor(t / 2600), show = sc && step % 3 === 0, hot = show ? i0 : by[step % Math.max(1, by.length)], o = L[hot], ev = (T.events || []).find(e => Date.now() / 1000 - e.at < 5400 && (e.k === "in" || e.k === "out")), tell = ev && step % 6 === 5;
     const tx = show ? nxV3T("reading ", "lendo ") + sc.sym + (i0 < 0 ? nxV3T(", which wants in", ", que quer entrar") : nxV3T(" again now", " de novo agora"))
       : tell ? (ev.k === "in" ? "↑ " : "↓ ") + "$" + String(ev.sym).replace(/^\$/, "") + (ev.k === "in" ? nxV3T(" came in ", " entrou ") : nxV3T(" went out ", " saiu ")) + nxWlAgo(ev.at)
       : o ? o.s + nxV3T(": dev and contract read ", ": dev e contrato lidos ") + nxWlAgo(o.rf) : "";
-    return {q: {list: L, hot, base: r === "base", want: show && i0 < 0 ? sc : null, et: t % 2600}, nm: r === "top" ? "TOP 10" : "BASE", sub: r === "top" ? "ROBINHOOD" : nxV3T(L.length + " tokens", L.length + " tokens"), cls: tell ? ev.k === "in" ? "ok" : "no" : show ? "cy" : "", tx, at: T.at};
+    return {q: {list: L, hot, col: r === "base" ? "blue" : r === "ink" ? "nk" : "ok", want: show && i0 < 0 ? sc : null, et: t % 2600}, nm: r === "top" ? "TOP 10" : nxNet(r).s.toUpperCase(), sub: r === "top" ? "ROBINHOOD" : nxV3T(L.length + " tokens", L.length + " tokens"), cls: tell ? ev.k === "in" ? "ok" : "no" : show ? "cy" : "", tx, at: T.at};
   }
   if (r === "px") {
     const L = [...NXWL.px.values()].filter(o => o.on).slice(0, 10), mv = L.filter(o => o.at && now - o.at < 9e3).sort((x, y) => Math.abs(y.p) - Math.abs(x.p)), o = mv.length ? mv[Math.floor(t / 2300) % mv.length] : L[Math.floor(t / 2300) % Math.max(1, L.length)];
@@ -434,7 +434,7 @@ function nxWlPaint(s, now) {
     const j = a.j, v = a.k === "res" ? NXTV.verdict(j.v, j.kind) : null; job = j.id; q = {j, vd: j.v, fresh: a.fresh, m: {}}; scene = a.k; nm = NXTV.label(j); dot = a.k === "res" ? v[0] : "next";
     hd += a.k === "res" ? nxV3T(" · DONE", " · FEITO") : nxV3T(" · STARTING", " · COMEÇANDO"); tm = a.k === "res" ? nxWlAgo(j.doneAt / 1000) : ""; cls = v ? v[0] : ""; tx = v ? v[2] : nxV3T("next in the queue", "próximo da fila");
   } else if (a.k === "rob") {
-    const r = nxWlRobot(s, now); q = r.q; scene = r.scene || (a.r === "base" ? "top" : a.r); t = r.tt != null ? r.tt : t; nm = r.nm; sb = r.sub; tx = r.tx; cls = r.cls; job = r.job || "";
+    const r = nxWlRobot(s, now); q = r.q; scene = r.scene || (NXNETS[a.r] ? "top" : a.r); t = r.tt != null ? r.tt : t; nm = r.nm; sb = r.sub; tx = r.tx; cls = r.cls; job = r.job || "";
     if (r.at) tm = nxWlAgo(r.at);
     hd += a.r === "px" ? nxV3T(" · LIVE", " · AO VIVO") : a.r === "last" ? nxV3T(" · DONE", " · FEITO") : nxV3T(" · ROBOT", " · ROBÔ");
   }

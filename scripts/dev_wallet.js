@@ -8,10 +8,10 @@
 
 const nxDv = {cache: {}, on: false, t: null, m: null, g: null, sel: null, opener: null, rs: 0};
 // the chain of the open map: explorer, dollar token and names (Base maps: scripts/radar/base_map.py)
-const nxDvBase = () => (nxDv.m && nxDv.m.chain || nxDv.t && nxDv.t.chain) === "base";
-const nxDvExp = () => nxDvBase() ? "https://basescan.org" : "https://robinhoodchain.blockscout.com";
-const nxDvExpN = () => nxDvBase() ? "Basescan" : "Blockscout";
-const nxDvUsd = () => nxDvBase() ? "USDC" : "USDG";
+const nxDvNet = () => nxNet(nxDv.m && nxDv.m.chain || nxDv.t && nxDv.t.chain);
+const nxDvExp = () => nxDvNet().x;
+const nxDvExpN = () => nxDvNet().e;
+const nxDvUsd = () => nxDvNet().usd;
 const NXDV_IN = new Set(["eth_in", "usdg_in", "weth_in", "swap_in", "tok_in", "tok_mint", "tok_buy", "launch_tok"]);
 const NXDV_TOK = new Set(["burn", "sell", "side_sell", "tok_contract", "tok_wallet", "tok_side", "tok_in", "tok_mint"]);
 
@@ -822,13 +822,13 @@ function nxDvMSay(item, done) {
     cancelAnimationFrame(NXDVM.raf);
     NXDVM.raf = requestAnimationFrame(loop);
   };
-  const get = () => {
+  const get = again => {
     const b = NXDVM.buf.get(url);
     if (b) return void play(b);
     fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
       .then(ab => new Promise((res, rej) => ctx.decodeAudioData(ab, res, rej)))
       .then(buf => { NXDVM.buf.size > 24 && NXDVM.buf.delete(NXDVM.buf.keys().next().value); NXDVM.buf.set(url, buf); play(buf); })
-      .catch(silent);
+      .catch(() => { if (again) return silent(); sp.to = setTimeout(() => NXDVM.sp === sp && get(1), 900); });      // it did not come: once more, and only then the words alone
   };
   if (ctx.state !== "running") {           // the iPhone pauses the site audio: wake it up before speaking
     let tries = 0;
@@ -967,8 +967,8 @@ function nxDvRender(el) {
     <div class="nxdv-main">
       <div class="nxdv-mapw"><div class="nxdv-map"></div>${nxDvLegend()}</div>
       <aside class="nxdv-side"><div class="nxdv-card" aria-live="polite"></div>${nxDvTimeline(m, g)}
-        <p class="nxdv-note">${nxV3T(`Read on ${nxDvBase() ? "Base" : "the Robinhood chain"} on ${nxDvDate(m.builtAt)}. ETH: direct transfers from ${m.win.pre} h before to ${m.win.post} h after the launch (ETH moved inside contracts, and older transfers, do not show). Token, WETH and ${nxDvUsd()}: every transfer since the launch. Side wallets: the deep check of the radar. The whole history of the wallet is on DeBank and ${nxDvExpN()}. Not a recommendation.`,
-          `Lido na blockchain da ${nxDvBase() ? "Base" : "Robinhood"} em ${nxDvDate(m.builtAt)}. ETH: transferências diretas de ${m.win.pre} h antes a ${m.win.post} h depois do lançamento (ETH movido por dentro de contratos, e transferências mais antigas, não aparecem). Token, WETH e ${nxDvUsd()}: todas as transferências desde o lançamento. Carteiras laterais: a análise profunda do radar. O histórico inteiro da carteira está no DeBank e no ${nxDvExpN()}. Não é recomendação.`)}</p>
+        <p class="nxdv-note">${nxV3T(`Read on ${nxDvNet().n} on ${nxDvDate(m.builtAt)}. ETH: direct transfers from ${m.win.pre} h before to ${m.win.post} h after the launch (ETH moved inside contracts, and older transfers, do not show). Token, WETH and ${nxDvUsd()}: every transfer since the launch. Side wallets: the deep check of the radar. The whole history of the wallet is on DeBank and ${nxDvExpN()}. Not a recommendation.`,
+          `Lido na blockchain da ${nxDvNet().s} em ${nxDvDate(m.builtAt)}. ETH: transferências diretas de ${m.win.pre} h antes a ${m.win.post} h depois do lançamento (ETH movido por dentro de contratos, e transferências mais antigas, não aparecem). Token, WETH e ${nxDvUsd()}: todas as transferências desde o lançamento. Carteiras laterais: a análise profunda do radar. O histórico inteiro da carteira está no DeBank e no ${nxDvExpN()}. Não é recomendação.`)}</p>
       </aside>
     </div>`;
   nxDvMap(el.querySelector(".nxdv-map"));

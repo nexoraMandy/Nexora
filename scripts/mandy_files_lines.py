@@ -1,5 +1,5 @@
 """What Mandy says in MANDY FILES (22/12/2026). As in the dev map she never says a number: a line is recorded once and the
-numbers are on the screen. A line without a recording (ElevenLabs quota back ~03/01/2027) is text only.
+numbers are on the screen. A line without a recording is text only (all of them recorded on 28/12/2026).
 Recording: python3 scripts/mandy_tts.py en | pt (key 'mf' of data/voice_lines.json). Lines of dev_lines.py are reused where they
 say exactly what the step shows (funded, side, clean, hint). 25/12/2026: the ones marked 'old' were already recorded for the terminal of
 the site (same words, same voice), so she says them aloud today; the clip of each one is in scripts/mandy_noir.py (SPOKEN). The owner,
@@ -12,7 +12,8 @@ THE LINES OF A CASE (the owner, the same day: "logo ela tera falas, algumas pre 
 caso, com as falas cobrindo todo o caso"): the groups below are the fixed ones. CASES holds what she says of each case, part by part of its
 page, and a new case brings its own: 'start' (when the case opens), 'how' (how it works), 'proof' (the evidence), 'dont' (what we do not
 know), 'end' (the last word). They go to the recording queue like the others, and the page begins to say each one when its recording exists
-(until then the fixed lines go on: her mouth never moves for a part that has no voice). Say only what the file proves, and no numbers."""
+(until then the fixed lines go on: her mouth never moves for a part that has no voice). Say only what the file proves, and no numbers.
+'open': 1 = true only while the case is open: once it is closed the page does not say it (mandy_files.lines), and the fixed line comes back."""
 import re
 
 LANGS = ('en', 'pt')
@@ -248,7 +249,7 @@ CASES = {
         'how': [{'p': [[0, 8], [.5, 5]], 'en': "Everybody watches the dev. I watched the bag. It always walks to the same address.", 'pt': "Todo mundo olha o dev. Eu olhei o pacote. Ele sempre vai parar no mesmo endereço."}],
         'proof': [{'p': [[0, 5], [.5, 2]], 'en': "It pays for the launch, it collects the bag, and it takes back the change. Every step has its transaction.", 'pt': "Ela paga o lançamento, recebe o pacote e pega o troco de volta. Cada passo tem a sua transação."}],
         'dont': [{'p': [[0, 4], [.5, 8]], 'en': "I know the wallet. I don't know who holds it, and I won't pretend I do.", 'pt': "Eu conheço a carteira. Não sei de quem ela é, e não vou fingir que sei."}],
-        'end': [{'p': [[0, 4], [.55, 7]], 'en': "Many names, many throwaway wallets, one cash register. They are still planting, so the file stays open.", 'pt': "Muitos nomes, muitas carteiras descartáveis, um caixa só. Eles continuam plantando, então o arquivo fica aberto."}]},
+        'end': [{'open': 1, 'p': [[0, 4], [.55, 7]], 'en': "Many names, many throwaway wallets, one cash register. They are still planting, so the file stays open.", 'pt': "Muitos nomes, muitas carteiras descartáveis, um caixa só. Eles continuam plantando, então o arquivo fica aberto."}]},
     '002': {
         'how': [{'p': [[0, 8], [.5, 5]], 'en': "Almost half of the token was gone before anybody could read the name.", 'pt': "Quase metade do token já tinha dono antes de alguém conseguir ler o nome."}],
         'proof': [{'p': [[0, 5], [.5, 2]], 'en': "One purchase inside the launch. One sale, seconds later. In between, you.", 'pt': "Uma compra dentro do lançamento. Uma venda, segundos depois. No meio, você."}],
@@ -258,7 +259,7 @@ CASES = {
         'how': [{'p': [[0, 8], [.5, 5]], 'en': "New name, new picture, new promise. Same wallet, same ending.", 'pt': "Nome novo, imagem nova, promessa nova. Mesma carteira, mesmo final."}],
         'proof': [{'p': [[0, 5], [.5, 2]], 'en': "I went through every launch. Not one of them was left with a single token in that wallet.", 'pt': "Eu passei por todos os lançamentos. Em nenhum sobrou um único token naquela carteira."}],
         'dont': [{'p': [[0, 4], [.5, 8]], 'en': "I didn't add up what came back from the sales. Until I do, I won't talk about profit.", 'pt': "Eu não somei o que voltou das vendas. Enquanto não somar, não falo em lucro."}],
-        'end': [{'p': [[0, 4], [.55, 7]], 'en': "If you want to know how this story ends, look at how the others did. The wallet still launches, so I still watch.", 'pt': "Se você quer saber como essa história termina, veja como terminaram as outras. A carteira continua lançando, então eu continuo olhando."}]},
+        'end': [{'open': 1, 'p': [[0, 4], [.55, 7]], 'en': "If you want to know how this story ends, look at how the others did. The wallet still launches, so I still watch.", 'pt': "Se você quer saber como essa história termina, veja como terminaram as outras. A carteira continua lançando, então eu continuo olhando."}]},
     '004': {
         'how': [{'p': [[0, 8], [.5, 5]], 'en': "The dev never sold, and that is true. Now ask where the tokens went.", 'pt': "O dev nunca vendeu, e isso é verdade. Agora pergunte para onde foram os tokens."}],
         'proof': [{'p': [[0, 5], [.5, 2]], 'en': "The bag was cut in slices and handed out. Then some of those hands started to sell.", 'pt': "O pacote foi cortado em fatias e distribuído. Depois, algumas dessas mãos começaram a vender."}],

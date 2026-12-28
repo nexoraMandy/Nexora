@@ -1,9 +1,11 @@
 const nxLookupNetworks = {
   robinhood: "Robinhood Chain",
   base: "Base",
+  ink: "Ink",
   elysium: "Elysium",
 };
 const nxLookupAddress = /^0x[0-9a-f]{40}$/i;
+const nxLookupPair = /^0x(?:[0-9a-f]{40}|[0-9a-f]{64})$/i;           // a Uniswap V4 pool has an id (64), not an address (40)
 const nxLookupText = (pt, en) => NXI.lang === "pt" ? pt : en;
 
 function nxMandyWrite(say, cue = true) {
@@ -17,8 +19,8 @@ function nxMandyAssetQuery(question) {
   if (nxSecQ(text) === 1) return null;
   const addresses = [...new Set(text.match(/\b0x[0-9a-f]{40}\b/g) || [])];
   if (addresses.length > 1) return { multiple: true };
-  const chainName = text.match(/\b(?:on|em|na|no|da|do|rede|chain) (robinhood|base|elysium)\b|\b(robinhood|base|elysium) chain\b/);
-  const chain = chainName?.[1] || chainName?.[2] || text.match(/\b(robinhood|base|elysium)$/)?.[1] || "unknown";
+  const chainName = text.match(/\b(?:on|em|na|no|da|do|rede|chain) (robinhood|base|ink|elysium)\b|\b(robinhood|base|ink|elysium) chain\b/);
+  const chain = chainName?.[1] || chainName?.[2] || text.match(/\b(robinhood|base|ink|elysium)$/)?.[1] || "unknown";
   const inChain = (network) => chain === "unknown" || network === chain;
   if (addresses.length) {
     const reference = addresses[0];
@@ -35,7 +37,7 @@ function nxMandyAssetQuery(question) {
     ? nxResearchWalletNumber(number[1]) : ae["w" + number[1]]);
   if (wallet) return { kind: "wallet", reference: wallet.full.toLowerCase(), chain: wallet.net, known: wallet };
   if (nxMandyCoverageQuestion(text)) return null;
-  const assetText = text.replace(/\s+(?:on|em|na|no|da|do|rede) (?:robinhood|base|elysium)(?: chain)?$/, "");
+  const assetText = text.replace(/\s+(?:on|em|na|no|da|do|rede) (?:robinhood|base|ink|elysium)(?: chain)?$/, "");
   const tag = question.match(/(?:^|\s)\$([a-z0-9][a-z0-9._-]{0,23})(?![a-z0-9._-])/i);
   const named = assetText.match(/^(?:(?:find|search(?: for)?|look up|open|show(?: me)?|buscar|busque|pesquisar|procure|mostre|me mostra|me fale sobre|abrir|ver)(?: (?:o|a|the))? )?(?:token|moeda|coin) ([a-z0-9][a-z0-9 ._-]{0,39})$/);
   const command = assetText.match(/^(?:find|look up|search for|buscar|busque|pesquisar|procure) (?:(?:o|the) )?([a-z0-9][a-z0-9._-]{0,23})$/);
@@ -160,7 +162,7 @@ function nxMandyLookupLinks(results) {
     const address = result.address;
     if (!Object.hasOwn(nxLookupNetworks, result.chain) || !nxLookupAddress.test(address)) return [];
     const label = address.slice(0, 6) + "…" + address.slice(-4);
-    if (result.kind === "token" && nxLookupAddress.test(result.pair)) {
+    if (result.kind === "token" && nxLookupPair.test(result.pair)) {
       const source = result.source === "geckoterminal" ? "https://www.geckoterminal.com/" + result.chain + "/pools/"
         : "https://dexscreener.com/" + result.chain + "/";
       return [{ href: source + result.pair,

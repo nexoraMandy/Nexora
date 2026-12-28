@@ -15,7 +15,7 @@ async function swap(obj, fn) {
   Object.assign(L, obj);
   try { return await fn(); } finally { Object.assign(L, keep); }
 }
-const codes = f => async (calls, o) => calls.map(([, p]) => f(Number(p[1]), S.URLS.indexOf(o.urls[0])));
+const codes = f => async (calls, o) => calls.map(([, p]) => f(Number(p[1]), L.NET.state.indexOf(o.urls[0])));
 
 test('first mint: only the window where the code appeared is read; nodes that disagree = everything is read', async () => {
   const mint = { topics: [L.T.TRANSFER, L.pad(L.A.NATIVE), L.pad(DEV)], data: '0x1', blockNumber: L.hex(134.5 * M), logIndex: '0x0', transactionHash: '0xab' };

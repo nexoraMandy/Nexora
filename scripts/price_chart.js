@@ -107,7 +107,7 @@ function nxPxAx(v) {
   return nxV3T("$", "") + x.toLocaleString(nxV3T("en-US", "pt-BR"), {maximumFractionDigits: x < 10 && d > 1 ? 1 : 0}) + u;
 }
 const nxPxPct = c => (c >= 0 ? "+" : "−") + nxV3Num(Math.abs(c), Math.abs(c) >= 100 ? 0 : 1) + "%";
-function nxPxTime(s, day) { return new Date(s * 1e3).toLocaleString(nxV3T("en-US", "pt-BR"), {...(day ? nxV3T(1, 0) ? {month: "short", day: "numeric"} : {day: "2-digit", month: "2-digit"} : {}), ...(day !== 1 ? {hour: "2-digit", minute: "2-digit", hour12: false} : {}), timeZone: "UTC"}); }
+function nxPxTime(s, day) { return new Date(s * 1e3).toLocaleString(nxV3T("en-US", "pt-BR"), {...(day ? nxV3T(1, 0) ? {month: "short", day: "numeric"} : {day: "2-digit", month: "2-digit"} : {}), ...(day !== 1 ? {hour: "2-digit", minute: "2-digit", hour12: false} : {}), timeZone: nxV3Zone()[0]}); }
 function nxPxDraw() {
   const L = NXPX, t = se[L.id], el = L.el;
   if (!nxPxOn() || !t || !el) return;
@@ -130,17 +130,18 @@ function nxPxDraw() {
   if (cut && pts.length > 1 && pts[0][0] < cut) { const [p, n] = pts, k = Math.min(1, (cut - p[0]) / Math.max(1, n[0] - p[0])); pts[0] = [cut, p[1] + (n[1] - p[1]) * k]; }
   // everything read of this token, old to new: the numbers of its life come from here
   const life = few ? pts : ["a", "m", "w", "d"].flatMap(r => { const k = L.got.get(L.id + r); return k ? k.o.map(c => [c[0] + k.step, c[1] * S]) : []; }).filter(c => c[0] < T1).sort((a, b) => a[0] - b[0]).concat([[T1, px * S]]);
-  const t0 = pts[0][0], v = pts.map(p => p[1]), mn = Math.min(...v), mx = Math.max(...v), log = mx / mn > 7, f = x => log ? Math.log(x) : x, lo = log ? f(mn) - .12 : mn - (mx - mn) * .1 - mx * .01, hi = log ? f(mx) + .2 : mx + (mx - mn) * .12 + mx * .01;
+  const was = s => { let i = 1; while (i < life.length - 1 && life[i][0] < s) i++; const a = life[i - 1] || life[0], b = life[i] || a, k = Math.max(0, Math.min(1, (s - a[0]) / Math.max(1, b[0] - a[0]))); return a[1] + (b[1] - a[1]) * k; };
+  const G0 = nxPxSince(t, life, was, S, few), t0 = pts[0][0], v = pts.map(p => p[1]).concat(G0 && G0.at >= t0 ? G0.v0 : []), mn = Math.min(...v), mx = Math.max(...v), log = mx / mn > 7, f = x => log ? Math.log(x) : x, lo = log ? f(mn) - .12 : mn - (mx - mn) * .1 - mx * .01, hi = log ? f(mx) + .2 : mx + (mx - mn) * .12 + mx * .01;
   const per = !!NXPXR, low = L.low || (per && slim ? 122 : slim ? 92 : W < 720 ? 76 : 56);
-  const ax = slim ? nxV3T(46, 58) : nxV3T(58, 64), L0 = ax, R0 = W - (slim ? 12 : 22), Y0 = slim ? 150 : 146, Y1 = H - low, xx = s => L0 + (s - t0) / Math.max(1, T1 - t0) * (R0 - L0), yy = a => Y1 - (f(a) - lo) / (hi - lo || 1) * (Y1 - Y0);
+  const ax = slim ? nxV3T(46, 58) : nxV3T(58, 64), L0 = ax, R0 = W - (slim ? 12 : 22), Y0 = (slim ? 150 : 146) + (G0 && G0.at >= t0 ? 20 : 0), Y1 = H - low, xx = s => L0 + (s - t0) / Math.max(1, T1 - t0) * (R0 - L0), yy = a => Y1 - (f(a) - lo) / (hi - lo || 1) * (Y1 - Y0);
   const P = nxPxThin(pts.map(p => [xx(p[0]), yy(p[1]), p[0], p[1]]), Math.round((R0 - L0) / 2.4)), n1 = z => +z.toFixed(1);
   const at = s => { let i = 1; while (i < P.length - 1 && P[i][2] < s) i++; const a = P[i - 1], b = P[i], k = Math.max(0, Math.min(1, (s - a[2]) / Math.max(1, b[2] - a[2]))); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[3] + (b[3] - a[3]) * k]; };
   // horizontal lines at round values, the days (or the hours) below
   let G = [];
   if (log) { for (let e = Math.floor(Math.log10(mn)); e <= Math.log10(mx) + 1; e++) for (const m of mx / mn > 60 ? [1] : [1, 3]) G.push(m * 10 ** e); } else { const st = (mx - mn) / 3 || mx, p = 10 ** Math.floor(Math.log10(st)), s = [1, 2, 2.5, 5, 10].map(m => m * p).find(m => m >= st); for (let g = Math.ceil(mn / s) * s; g <= mx * 1.1; g += s) G.push(g); }
   G = G.filter(g => yy(g) < Y1 - 6 && yy(g) > Y0 - 8);
-  const span = T1 - t0, dy = span > 2.2 * 86400, su = dy ? 86400 : span > 14 * 3600 ? 6 * 3600 : span > 5 * 3600 ? 2 * 3600 : 3600, D = [];
-  for (let s = Math.ceil(t0 / su) * su; s < T1; s += su) { const x = xx(s); x > L0 + 14 && x < R0 - 16 && (!D.length || x - D[D.length - 1][0] > (slim ? 52 : 64)) && D.push([x, s]); }
+  const Z = nxV3Zone()[2], span = T1 - t0, dy = span > 2.2 * 86400, su = dy ? 86400 : span > 14 * 3600 ? 6 * 3600 : span > 5 * 3600 ? 2 * 3600 : 3600, D = [];
+  for (let s = Math.ceil((t0 - Z) / su) * su + Z; s < T1; s += su) { const x = xx(s); x > L0 + 14 && x < R0 - 16 && (!D.length || x - D[D.length - 1][0] > (slim ? 52 : 64)) && D.push([x, s]); }
   const line = "M" + P.map(p => n1(p[0]) + "," + n1(p[1])).join("L"), last = P[P.length - 1];
   // the triangles: buys under the line, sales over it; when two fall in the same place the next one goes further away
   const put = [], z = slim ? 5.2 : 6; let old = 0;
@@ -152,20 +153,22 @@ function nxPxDraw() {
     y = Math.max(Y0 - 26, Math.min(Y1 - 4, y)); put.push([x, y]); L.M.push({...op, x, y, v: a[2]});
   }
   // the moment it entered the list, and the best one after that
-  const was = s => { let i = 1; while (i < life.length - 1 && life[i][0] < s) i++; const a = life[i - 1] || life[0], b = life[i] || a, k = Math.max(0, Math.min(1, (s - a[0]) / Math.max(1, b[0] - a[0]))); return a[1] + (b[1] - a[1]) * k; };
-  const G0 = nxPxSince(t, life, was, S, few), g0 = G0 && at(G0.at), g1 = G0 && at(G0.top[0]), gx = G0 && G0.out > t0 ? at(G0.out)[0] : 0; L.S = [];
+  const g0 = G0 && [xx(G0.at), yy(G0.v0)], g1 = G0 && at(G0.top[0]), gx = G0 && G0.out > t0 ? at(G0.out)[0] : 0; L.S = [];
   let since = "", cells = "";
   if (G0) {
-    const right = g0[0] < (L0 + R0) / 2, up = G0.max >= .05, near = (x, y) => L.M.some(m => Math.abs(m.x - x) < 26 && Math.abs(m.y - y) < 11), lab = nxPxPct(G0.max), lx = G0.top[0] < t0 ? -99 : Math.max(L0 + 26, Math.min(R0 - 24, g1[0]));
+    const right = g0[0] < (L0 + R0) / 2, seen = G0.at >= t0, up = G0.max >= .05, near = (x, y) => L.M.some(m => Math.abs(m.x - x) < 26 && Math.abs(m.y - y) < 11), lab = nxPxPct(G0.max), lx = G0.top[0] < t0 ? -99 : Math.max(L0 + 26, Math.min(R0 - 24, g1[0]));
     let ly = g1[1] - 15; for (let i = 0; i < 4 && near(lx, ly - 4); i++) ly -= 12;
-    if (G0.at < t0) g0[0] = -99;
+    if (!seen) g0[0] = -999;
     if (G0.top[0] < t0) g1[0] = -99;
-    since = `<path class="in" d="M${n1(g0[0])},${Y0 - 20}V${n1(Y1)}"/><text class="in" x="${n1(g0[0] + (right ? 8 : -8))}" y="${Y0 - 12}" text-anchor="${right ? "start" : "end"}">${nxV3T("ENTERED THE LIST", "ENTROU NA LISTA")}</text>
-      ${gx ? `<path class="out" d="M${n1(gx)},${Y0 - 4}V${n1(Y1)}"/>` : ""}${up ? `<circle class="tp" cx="${n1(g1[0])}" cy="${n1(g1[1])}" r="5.5"/><text class="tp" x="${n1(lx)}" y="${n1(ly)}" text-anchor="middle">${lab}</text>` : ""}<circle class="in" cx="${n1(g0[0])}" cy="${n1(g0[1])}" r="5.5"/>`;
-    L.S = [{x: g0[0], y: g0[1], b: nxV3T("Entered the list", "Entrou na lista"), s: nxV3Usd(G0.v0), at: G0.at}];
-    up && L.S.push({x: g1[0], y: g1[1], b: nxV3T("Highest after it entered", "O mais alto depois de entrar"), s: nxV3Usd(G0.top[1]) + " · " + lab, at: G0.top[0]});
+    // the standard mark (the owner, 28/12/2026: "marcar ali no 5.4 mil, às 16h46, falando que ele foi encontrado"): a line down to the moment, a line
+    // across to the value, the value on the scale and, at the top, the words, the value and the time
+    since = seen ? `<path class="in" d="M${n1(g0[0])},${Y0 - 34}V${n1(Y1)}M${L0},${n1(g0[1])}H${n1(g0[0])}"/><text class="in ax" x="${L0 - 8}" y="${n1(g0[1] + 4)}" text-anchor="end">${nxPxAx(G0.v0)}</text>
+      <text class="in" x="${n1(g0[0] + (right ? 8 : -8))}" y="${Y0 - 25}" text-anchor="${right ? "start" : "end"}">${nxV3T("FOUND HERE", "ACHADO AQUI")} · ${nxV3Usd(G0.v0)}</text><text class="in sm" x="${n1(g0[0] + (right ? 8 : -8))}" y="${Y0 - 10}" text-anchor="${right ? "start" : "end"}">${_(nxV3When(G0.at))}${slim ? "" : " " + nxV3Zone()[1]}</text>` : "";
+    since += `${gx ? `<path class="out" d="M${n1(gx)},${Y0 - 4}V${n1(Y1)}"/>` : ""}${up ? `<circle class="tp" cx="${n1(g1[0])}" cy="${n1(g1[1])}" r="5.5"/><text class="tp" x="${n1(lx)}" y="${n1(ly)}" text-anchor="middle">${lab}</text>` : ""}<circle class="in" cx="${n1(g0[0])}" cy="${n1(g0[1])}" r="5.5"/>`;
+    L.S = [{x: g0[0], y: g0[1], b: nxV3T("The site found it here", "O site achou ele aqui"), s: nxV3Usd(G0.v0), at: G0.at}];
+    up && L.S.push({x: g1[0], y: g1[1], b: nxV3T("Highest since then", "O mais alto desde então"), s: nxV3Usd(G0.top[1]) + " · " + lab, at: G0.top[0]});
     const cell = (k, v, c) => `<div><dt>${k}</dt><dd${c ? ` class="${c}"` : ""}>${v}</dd></div>`, sign = c => c >= .05 ? "up" : c <= -.05 ? "dn" : "";
-    cells = `<dl class="i" title="${_(nxV3T("The most it was worth after it entered the list, against what it was worth at that moment. Few people sell at the very top.", "O máximo que ele valeu depois de entrar na lista, contra o que valia naquele momento. Pouca gente vende bem no topo."))}">${cell(nxV3T("ENTERED AT", "ENTROU COM"), nxV3Usd(G0.v0))}${cell(nxV3T("MAX PNL", "PNL MÁXIMO"), lab, sign(G0.max))}${cell(G0.out ? nxV3T("WHEN IT LEFT", "QUANDO SAIU") : nxV3T("NOW", "AGORA"), nxPxPct(G0.end), sign(G0.end))}</dl>`;
+    cells = `<dl class="i" title="${_(nxV3T("The most it was worth after the site found it, against what it was worth at that moment. Few people sell at the very top.", "O máximo que ele valeu depois de o site achar, contra o que valia naquele momento. Pouca gente vende bem no topo."))}">${cell(nxV3T("FOUND AT", "ACHADO COM"), nxV3Usd(G0.v0), "au")}${cell(nxV3T("MAX PNL", "PNL MÁXIMO"), lab, sign(G0.max))}${cell(G0.out ? nxV3T("WHEN IT LEFT", "QUANDO SAIU") : nxV3T("NOW", "AGORA"), nxPxPct(G0.end), sign(G0.end))}</dl>`;
   }
   const tri = m => m.buy ? `M${n1(m.x)},${n1(m.y - z)}l${z},${n1(1.8 * z)}h${-2 * z}z` : `M${n1(m.x)},${n1(m.y + z)}l${z},${n1(-1.8 * z)}h${-2 * z}z`, nb = L.M.filter(m => m.buy).length, ns = L.M.length - nb;
   L.P = {P, L0, R0, Y0, Y1, at, W, H};
@@ -176,9 +179,9 @@ function nxPxDraw() {
   const days = Math.max(1, Math.round(span / 86400));
   const top = pts.reduce((a, b) => b[1] > a[1] ? b : a);
   el.innerHTML = `<div class="h"><strong>${nxV3Usd(px * S)}</strong><span>${nxV3T("value now", "valor agora")}${Number.isFinite(c24) ? ` · <b class="${c24 >= 0 ? "up" : "dn"}">${c24 >= 0 ? "+" : "−"}${nxV3Num(Math.abs(c24), Math.abs(c24) >= 1000 ? 0 : 1)}%</b> ${in24}` : ""}${W < 340 || slim && wk ? "" : nxV3VolLevel(t) === 0 ? ` · ${nxV3T("no volume", "sem volume")}` : Number.isFinite(t.vol24) ? ` · ${nxV3T("volume", "volume")} ${nxV3Usd(t.vol24)}` : ""}${few || slim || wk && W < 620 ? "" : ` · ${nxV3T("highest", "máximo")} ${nxV3Usd(top[1])}`}</span></div>${cells}
-    <svg${L.go ? ' class="go"' : ""} width="${W}" height="${H}" role="img" aria-label="${_(nxV3T(`Value of ${t.sym} in the last ${days} days: ${nxV3Usd(pts[0][1])} at the start, ${nxV3Usd(top[1])} at the highest, ${nxV3Usd(px * S)} now. ${nb} buys and ${ns} sales of wallets of the map.${G0 ? ` It entered the list at ${nxV3Usd(G0.v0)}; the most it gained after that was ${nxPxPct(G0.max)}, and ${G0.out ? "it left at" : "now it is at"} ${nxPxPct(G0.end)}.` : ""}`, `Valor de ${t.sym} nos últimos ${days} dias: ${nxV3Usd(pts[0][1])} no começo, ${nxV3Usd(top[1])} no máximo, ${nxV3Usd(px * S)} agora. ${nb} compras e ${ns} vendas de carteiras do mapa.${G0 ? ` Entrou na lista com ${nxV3Usd(G0.v0)}; o máximo que ganhou depois disso foi ${nxPxPct(G0.max)}, e ${G0.out ? "saiu com" : "agora está com"} ${nxPxPct(G0.end)}.` : ""}`))}"><defs><linearGradient id="nxpxg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6f8dff" stop-opacity=".4"/><stop offset="1" stop-color="#6f8dff" stop-opacity=".02"/></linearGradient></defs>
-      ${G.map(g => `<path class="g" d="M${L0},${n1(yy(g))}H${n1(R0)}"/><text x="${L0 - 8}" y="${n1(yy(g) + 4)}" text-anchor="end">${nxPxAx(g)}</text>`).join("")}
-      ${D.map(d => `<text x="${n1(d[0])}" y="${n1(Y1 + 21)}" text-anchor="middle">${_(nxPxTime(d[1], dy ? 1 : 0))}</text>`).join("")}${dy || slim ? "" : `<text x="${L0 - 8}" y="${n1(Y1 + 21)}" text-anchor="end">UTC</text>`}
+    <svg${L.go ? ' class="go"' : ""} width="${W}" height="${H}" role="img" aria-label="${_(nxV3T(`Value of ${t.sym} in the last ${days} days: ${nxV3Usd(pts[0][1])} at the start, ${nxV3Usd(top[1])} at the highest, ${nxV3Usd(px * S)} now. ${nb} buys and ${ns} sales of wallets of the map.${G0 ? ` The site found it at ${nxV3Usd(G0.v0)}; the most it gained after that was ${nxPxPct(G0.max)}, and ${G0.out ? "it left at" : "now it is at"} ${nxPxPct(G0.end)}.` : ""}`, `Valor de ${t.sym} nos últimos ${days} dias: ${nxV3Usd(pts[0][1])} no começo, ${nxV3Usd(top[1])} no máximo, ${nxV3Usd(px * S)} agora. ${nb} compras e ${ns} vendas de carteiras do mapa.${G0 ? ` O site achou ele com ${nxV3Usd(G0.v0)}; o máximo que ganhou depois disso foi ${nxPxPct(G0.max)}, e ${G0.out ? "saiu com" : "agora está com"} ${nxPxPct(G0.end)}.` : ""}`))}"><defs><linearGradient id="nxpxg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#6f8dff" stop-opacity=".4"/><stop offset="1" stop-color="#6f8dff" stop-opacity=".02"/></linearGradient></defs>
+      ${G.map(g => `<path class="g" d="M${L0},${n1(yy(g))}H${n1(R0)}"/>${G0 && G0.at >= t0 && Math.abs(yy(g) - yy(G0.v0)) < 13 ? "" : `<text x="${L0 - 8}" y="${n1(yy(g) + 4)}" text-anchor="end">${nxPxAx(g)}</text>`}`).join("")}
+      ${D.map(d => `<text x="${n1(d[0])}" y="${n1(Y1 + 21)}" text-anchor="middle">${_(nxPxTime(d[1], dy ? 1 : 0))}</text>`).join("")}${dy || slim ? "" : `<text x="${L0 - 8}" y="${n1(Y1 + 21)}" text-anchor="end">${nxV3T("UTC", "BRT")}</text>`}
       <path d="${line}L${n1(last[0])},${n1(Y1)}L${n1(P[0][0])},${n1(Y1)}Z" fill="url(#nxpxg)"/><path class="l" pathLength="1" d="${line}"/><circle class="n" cx="${n1(last[0])}" cy="${n1(last[1])}" r="4.5"/>${since}
       <path class="x" d=""/>${L.M.map(m => `<path class="${m.buy ? "b" : "s"}" data-open="w:${m.w.id}" d="${tri(m)}"/>`).join("")}</svg>
     <div class="k"><span><svg viewBox="0 0 12 12"><path class="b" d="M6,1l5,9H1z"/></svg>${W < 330 ? nxV3T("bought", "compraram") : slim ? nxV3T("wallets bought", "carteiras compraram") : nxV3T("map wallet bought", "carteira do mapa comprou")} · ${nb}</span><span><svg viewBox="0 0 12 12"><path class="s" d="M6,11l5,-9H1z"/></svg>${nxV3T("sold", slim ? "venderam" : "vendeu")} · ${ns}</span><em>${few ? nxV3T("Hour by hour is not available now: only the change of the last 24 h.", "O hora a hora não está disponível agora: só a variação das últimas 24 h.") : nxPxNote(t, {log, old, young, late, slim, t0, cut})}</em></div><div class="t" hidden></div>`;
@@ -208,15 +211,15 @@ function nxPxHover(e) {
   if (g) m = null;
   if (!m && !g && (y < G.Y0 - 30 || y > G.Y1 + 30)) { tip.hidden = true; x0.setAttribute("d", ""); return; }
   let tx, ty;
-  if (g) { tip.innerHTML = `<b>${g.b}</b><span>${g.s}</span><small>${_(nxPxTime(g.at, 2))} UTC</small>`; x0.setAttribute("d", ""); tx = g.x; ty = g.y; }
+  if (g) { tip.innerHTML = `<b>${g.b}</b><span>${g.s}</span><small>${_(nxPxTime(g.at, 2))} ${nxV3Zone()[1]}</small>`; x0.setAttribute("d", ""); tx = g.x; ty = g.y; }
   else if (m) {
     const w = m.w, all = m.all && m.n > 1;
-    tip.innerHTML = `<b>#${w.rank} · ${_(w.a)}</b><span>${m.buy ? nxV3T(all ? `first buy, of ${m.n}` : "bought", all ? `primeira compra, de ${m.n}` : "comprou") : nxV3T(all ? `last sale, of ${m.n}` : "sold", all ? `última venda, de ${m.n}` : "vendeu")}${Number.isFinite(m.usd) ? ` · ${nxV3Usd(m.usd)}${all ? nxV3T(" in all", " no total") : ""}` : ""}</span><small>${_(nxPxTime(m.at, 2))} UTC</small>`;
+    tip.innerHTML = `<b>#${w.rank} · ${_(w.a)}</b><span>${m.buy ? nxV3T(all ? `first buy, of ${m.n}` : "bought", all ? `primeira compra, de ${m.n}` : "comprou") : nxV3T(all ? `last sale, of ${m.n}` : "sold", all ? `última venda, de ${m.n}` : "vendeu")}${Number.isFinite(m.usd) ? ` · ${nxV3Usd(m.usd)}${all ? nxV3T(" in all", " no total") : ""}` : ""}</span><small>${_(nxPxTime(m.at, 2))} ${nxV3Zone()[1]}</small>`;
     x0.setAttribute("d", ""); tx = m.x; ty = m.y;
   } else {
     const X1 = Math.max(G.L0, Math.min(G.R0, x)), P = G.P; let i = 0;
     for (let k = 1; k < P.length; k++) Math.abs(P[k][0] - X1) < Math.abs(P[i][0] - X1) && (i = k);
-    tip.innerHTML = `<b>${nxV3Usd(P[i][3])}</b><small>${_(nxPxTime(P[i][2], 2))} UTC</small>`;
+    tip.innerHTML = `<b>${nxV3Usd(P[i][3])}</b><small>${_(nxPxTime(P[i][2], 2))} ${nxV3Zone()[1]}</small>`;
     x0.setAttribute("d", `M${P[i][0].toFixed(1)},${G.Y0 - 14}V${G.Y1}`); tx = P[i][0]; ty = P[i][1];
   }
   tip.hidden = false;

@@ -8,12 +8,18 @@
 // that left the wallet are then read per token (10 million blocks per request). If time runs out, the result says how many
 // days were read. Tokens that only left the wallet in the window (bought before it) are not found: they could not count as
 // complete positions anyway (no cost inside the window).
+//
+// Base (28/12/2026): no public node answers logs for a wallet, only for a contract. There the history is every transaction the wallet
+// signed, one by one (sender and nonce), and what each receipt says; the state goes back ~28 days, so 27 days are read. A token somebody
+// sent to the wallet is not seen: selling it counts as an incomplete position, never as profit. Ink is read the same way, with its 30 days whole.
 const L = require('./_scan_lib.cjs');
 const DATA = require('./_scan_data.json');
 
 const W = DATA.wallet;
 const STABLES = new Set(W.STABLE_SYMBOLS);
-const KEEP = new Set([L.T.SWAP_V4, L.T.SWAP_V3, L.T.SWAP_PCS, L.T.SWAP_V2]);
+const DAYS = () => L.NET.days || W.DAYS;
+const home = () => L.CHAIN === 'robinhood';
+const vault = a => L.vaults().some(v => v[0] === a);           // where the V4 pools of the chain live (Ink has two)
 const DISCOVER_BUDGET_MS = Number(process.env.SCAN_WALLET_DISCOVER_MS || 30 * 60 * 1000);
 const MAX_ROWS = 40000;
 const STAGES = ['kind', 'window', 'discover', 'outgoing', 'receipts', 'pools', 'meta', 'prices', 'market', 'finish'];
@@ -33,14 +39,27 @@ async function kind(job) {
   const k = await L.codeKinds([job.address]);
   if (k[job.address] == null) throw new L.Incomplete('getCode failed');
   s.kind = k[job.address];
-  const known = KNOWN[job.address];
+  const known = home() ? KNOWN[job.address] : null;      // the scores of the map's list were read on Robinhood Chain
   s.known = known ? { status: known.s, reasons: known.r, sync: known.sync, rank: known.rank } : null;
   if (s.kind === 'contract') s.stop = 'contract';
+  s.nets = await networks(job.address);
+}
+
+// The same address is the same wallet on every EVM chain (28/12/2026, owner: "não é porque é Base nem tem só Base, não é porque é
+// Robinhood nem tem só Robinhood"): what it signed on each one, and the ETH it has there. A chain that did not answer is left out.
+async function networks(address) {
+  const out = {};
+  await Promise.all(L.CHAINS.map(chain => L.on(chain, async () => {
+    const [n, b] = await L.batch([['eth_getTransactionCount', [address, 'latest']], ['eth_getBalance', [address, 'latest']]], { workers: 1, tries: 2, timeout: 6000 }).catch(() => []);
+    if (n != null) out[chain] = [L.int(n), b == null ? null : Math.round(Number(L.big(b)) / 1e13) / 1e5];
+  })));
+  return Object.keys(out).length ? out : null;
 }
 
 // ---------------------------------------------------------------- 1. the 30 days, in blocks
 // The block at a given time: interpolation between two known blocks, narrowed until it lands within a minute.
 async function blockAt(ts, head, headTs) {
+  if (!home()) return Math.max(L.oldest(), Math.round(head - (headTs - ts) / L.NET.sec));      // Base: a block every 2/10 of a second, exactly
   const rough = Math.max(1, Math.round(head - (headTs - ts) * 10));
   let hiB = head, hiT = headTs;
   let loB = Math.max(1, head - 30000000);
@@ -65,7 +84,7 @@ async function windowStage(job) {
   s.end = await L.head();
   const t = await L.blockTimes([s.end]);
   s.endTs = t[s.end] || Math.round(Date.now() / 1000);
-  s.start = await blockAt(s.endTs - W.DAYS * 86400, s.end, s.endTs);
+  s.start = await blockAt(s.endTs - DAYS() * 86400, s.end, s.endTs);
   s.cursor = s.end;              // discovery reads [cursor - span + 1, cursor], going back
   s.inRows = [];
   s.spent = 0;
@@ -74,6 +93,7 @@ async function windowStage(job) {
 // ---------------------------------------------------------------- 2. tokens that arrived in the wallet
 async function discover(job, ctx) {
   const s = job.s;
+  if (!home()) return signed(job, ctx);
   const topic = [L.T.TRANSFER, null, L.pad(job.address)];
   // The node takes 30 000 blocks per query and answers in about a second: with one query at a time the wallet read half of
   // what the pace allows (~1 window/s, 30 days in ~13 min). Three windows in flight keep it at the pace (~2/s, ~7 min).
@@ -103,10 +123,42 @@ async function discover(job, ctx) {
   s.from = s.cut ? s.cursor + 1 : s.start;
 }
 
+// Base: every transaction the wallet signed in the window, the newest first. s.sig = [hash, block].
+async function signed(job, ctx) {
+  const s = job.s, w = job.address;
+  if (!s.sig) {
+    const [a, b] = await L.batch([['eth_getTransactionCount', [w, L.hex(s.start)]], ['eth_getTransactionCount', [w, L.hex(s.end)]]], { urls: L.NET.state });
+    if (!a || !b) throw new L.Incomplete('nonce unread');
+    s.n0 = L.int(a); s.n1 = L.int(b);
+    s.sig = []; s.gone = 0;
+    if (s.n1 - s.n0 > W.BOT_TXS) { s.bot = true; s.sig = []; s.n1 = s.n0; }
+  }
+  while (s.n1 > s.n0) {
+    if (ctx.deadline.over(6000)) return 'more';
+    const lo = Math.max(s.n0, s.n1 - 200), part = Array.from({ length: s.n1 - lo }, (_, i) => lo + i);
+    const ask = (ns, urls, o) => L.batch(ns.map(n => ['eth_getTransactionBySenderAndNonce', [w, L.hex(n)]]), { urls, ...o });
+    const got = s.far ? part.map(() => null) : await ask(part, L.NET.signed.slice(0, 1), { size: 50, workers: 4, tries: 1 });
+    if (got.every(t => !t)) s.far = 1;                       // from here back only the second node has them
+    const left = part.filter((n, i) => !got[i]);
+    if (left.length) { const more = await ask(left, L.NET.signed.slice(-1), { size: 10, workers: 3, tries: 5 }); left.forEach((n, i) => { got[n - lo] = more[i]; }); }
+    const ok = got.filter(t => t && t.hash && t.blockNumber);
+    if (!ok.length) throw new L.Incomplete('signed transactions unread');
+    s.gone += part.length - ok.length;                       // a number spent without a transaction (EIP-7702), or one the node did not give
+    for (const t of ok) s.sig.push([t.hash, L.int(t.blockNumber)]);
+    s.cursor = Math.min(...ok.map(t => L.int(t.blockNumber)));
+    s.n1 = lo;
+    if (ctx.save) ctx.save();
+  }
+  if (s.gone > 5 && s.gone > 0.03 * (s.sig.length + s.gone)) throw new L.Incomplete('signed transactions missing');
+  s.cursor = s.start - 1;
+  s.from = s.start;
+}
+
 // ---------------------------------------------------------------- 3. the same tokens leaving the wallet
 const OUT_PIECE = 800000;
 async function outgoing(job, ctx) {
   const s = job.s;
+  if (!home()) { s.txs = s.sig.map(x => x[0]); s.sig = undefined; s.rows = []; return; }        // the receipts have them
   if (!s.outTasks) {
     const quote = new Set([L.A.WETH, L.A.USDG]);
     const toks = [...new Set(s.inRows.map(r => r[3]))].filter(t => !quote.has(t));
@@ -146,7 +198,9 @@ async function outgoing(job, ctx) {
 // ---------------------------------------------------------------- 4. receipts (swap legs, signer, gas)
 async function receipts(job, ctx) {
   const s = job.s;
+  const swaps = L.SWAPS;
   if (s.bot) { s.rc = {}; return; }
+  if (!home()) return receiptsBase(job, ctx);
   s.rc = s.rc || {};
   const todo = s.txs.filter(h => !(h in s.rc));
   for (let i = 0; i < todo.length; i += 200) {
@@ -159,7 +213,7 @@ async function receipts(job, ctx) {
       s.rc[h] = {
         from: lc(r.from), block: L.int(r.blockNumber), ok: r.status === '0x1',
         gas: (BigInt(r.gasUsed || '0x0') * BigInt(r.effectiveGasPrice || '0x0')).toString(),
-        logs: (r.logs || []).filter(g => g.topics && g.topics.length && KEEP.has(g.topics[0]))
+        logs: (r.logs || []).filter(g => g.topics && g.topics.length && swaps.has(g.topics[0]))
           .map(g => [lc(g.address), g.topics[0], g.topics[1] || null, g.data]),
       };
     });
@@ -168,13 +222,47 @@ async function receipts(job, ctx) {
   if (missing) throw new L.Incomplete(missing + ' receipts missing');
 }
 
+// Base: the receipts also say what moved. Kept: the transfers of the wallet, the swaps, and the two coins of a V4 swap when both of its
+// amounts are transfers with the pool manager (never a guess from one side: the other may be a coin that did not leave the manager).
+async function receiptsBase(job, ctx) {
+  const s = job.s, w = job.address, me = w ? L.pad(w) : null;      // without a wallet (_scan_links.cjs) the rows are already there
+  s.rc = s.rc || {}; s.coins = s.coins || {};
+  while ((s.rcAt || 0) < s.txs.length) {
+    if (ctx.deadline.over(5000)) return 'more';
+    const part = s.txs.slice(s.rcAt || 0, (s.rcAt || 0) + 160);
+    const res = await L.batch(part.map(h => ['eth_getTransactionReceipt', [h]]), { size: 40, workers: 4 });
+    if (res.some(r => !r)) throw new L.Incomplete('receipts missing');
+    part.forEach((h, k) => {
+      const r = res[k], logs = (r.logs || []).filter(g => g.topics && g.topics.length), block = L.int(r.blockNumber);
+      const moves = logs.filter(g => g.topics[0] === L.T.TRANSFER && g.topics.length === 3), mine = me ? moves.filter(g => g.topics[1] === me || g.topics[2] === me) : [];
+      if ((me && !mine.length) || r.status !== '0x1') return;
+      const swapped = logs.filter(g => L.SWAPS.has(g.topics[0]));
+      for (const g of mine) s.rows.push([block, L.int(g.logIndex), h, lc(g.address), L.unpad(g.topics[1]), L.unpad(g.topics[2]), g.data]);
+      s.rc[h] = {
+        from: lc(r.from), block, ok: true, gas: (BigInt(r.gasUsed || '0x0') * BigInt(r.effectiveGasPrice || '0x0') + BigInt(r.l1Fee || '0x0')).toString(),
+        logs: swapped.map(g => [lc(g.address), g.topics[0], g.topics[0] === L.T.SWAP_V4 ? g.topics[1] : null, g.data.slice(0, 258)]),      // the amounts: the first four words at most
+      };
+      for (const g of swapped) {
+        if (g.topics[0] !== L.T.SWAP_V4 || !vault(lc(g.address)) || s.coins[g.topics[1]]) continue;
+        const pm = L.pad(lc(g.address));
+        const of = v => [...new Set(moves.filter(m => (m.topics[1] === pm || m.topics[2] === pm) && L.big(m.data) === babs(v)).map(m => lc(m.address)))];
+        const a = of(sint(word(g.data, 0))), b = of(sint(word(g.data, 1)));
+        if (b.length === 1 && a.length === 1 && a[0] < b[0]) s.coins[g.topics[1]] = [a[0], b[0]];
+      }
+    });
+    s.rcAt = (s.rcAt || 0) + part.length;
+    if (ctx.save) ctx.save();
+  }
+  s.rows.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+
 // ---------------------------------------------------------------- 5. what each pool trades
 async function pools(job, ctx) {
   const s = job.s;
   if (!s.pairs) {
     const ps = new Set(), ids = new Set();
     for (const r of Object.values(s.rc)) for (const [addr, t0, t1] of r.logs) {
-      if (t0 === L.T.SWAP_V4 && addr === L.A.POOL_MANAGER) ids.add(t1);
+      if (t0 === L.T.SWAP_V4 && vault(addr)) ids.add(t1);
       else if (t0 !== L.T.SWAP_V4) ps.add(addr);
     }
     const list = [...ps];
@@ -186,6 +274,33 @@ async function pools(job, ctx) {
     });
     s.v4 = {};
     s.v4todo = [...ids];
+  }
+  if (!home() && s.coins) {                                  // Base, in this order: the position manager, DEX Screener, what the swaps moved, the pool's birth
+    const at = L.vaults(), ask = s.v4todo, res = await L.batch(ask.flatMap(id => at.map(v => ['eth_call', [{ to: v[1], data: '0x86b6be7d' + id.slice(2, 52).padEnd(64, '0') }, 'latest']])), { workers: 4 });
+    ask.flatMap(id => at.map(() => id)).forEach((id, i) => {
+      const r = res[i], c = r && r.length >= 130 ? [L.unpad(r.slice(0, 66)), '0x' + r.slice(90, 130).toLowerCase()] : null;
+      if (c && c[1] !== L.A.NATIVE) s.v4[id] = c;
+    });
+    if (ask.some(id => !s.v4[id])) {
+      const toks = [...new Set(s.rows.map(r => r[3]))].filter(t => !L.money().includes(t));
+      for (let i = 0; i < toks.length; i += 30) {
+        for (const p of [].concat(await L.fetchJson(`https://api.dexscreener.com/tokens/v1/${L.CHAIN}/${toks.slice(i, i + 30).join(',')}`).catch(() => null) || [])) {
+          const id = lc(p && p.pairAddress), two = p && [lc((p.baseToken || {}).address), lc((p.quoteToken || {}).address)];
+          if (id.length === 66 && !s.v4[id] && two.every(a => L.ADDRESS.test(a))) s.v4[id] = two.sort();
+        }
+      }
+    }
+    for (const id of ask) if (!s.v4[id] && s.coins[id]) s.v4[id] = s.coins[id];
+    s.first4 = {};
+    for (const r of Object.values(s.rc)) for (const g of r.logs) if (g[1] === L.T.SWAP_V4 && !s.v4[g[2]]) s.first4[g[2]] = Math.min(s.first4[g[2]] || Infinity, r.block);
+    s.v4todo = Object.keys(s.first4).slice(0, 80); s.coins = undefined;
+  }
+  while (!home() && s.v4todo.length) {                       // not listed any more: it was born at most a day before the wallet's first trade in it
+    if (ctx.deadline.over(5000)) return 'more';
+    const id = s.v4todo[0], b = s.first4[id];
+    const got = await L.logs(Math.max(L.oldest(), b - 8 * L.NET.span + 1), b, [L.T.INIT_V4, id], { address: L.vaults().map(v => v[0]), deadline: ctx.deadline });
+    if (got.length) s.v4[id] = [L.unpad(got[0].topics[2]), L.unpad(got[0].topics[3])];
+    s.v4todo.shift();
   }
   // V4 pool ids: the Initialize event of the pool (newest windows first; shared cache, a pool never changes).
   while (s.v4todo.length) {
@@ -230,7 +345,8 @@ async function prices(job, ctx) {
   const key = ctx.k('ethhourly', true);
   if (ctx.store) hourly = await ctx.store.cmd('GET', key).then(v => (v ? JSON.parse(v) : null)).catch(() => null);
   if (!hourly) {
-    const url = `https://api.geckoterminal.com/api/v2/networks/${L.CHAIN}/pools/${L.A.ETH_POOL}/ohlcv/hour?aggregate=1&limit=1000&currency=usd&token=quote`;
+    // the WETH of Robinhood Chain (this pool is there, also when the wallet is on Base), by its address: 'base' and 'quote' can change sides
+    const url = `https://api.geckoterminal.com/api/v2/networks/robinhood/pools/${L.A.ETH_POOL}/ohlcv/hour?aggregate=1&limit=1000&currency=usd&token=0x0bd7d308f8e1639fab988df18a8011f41eacad73`;
     const d = await L.fetchJson(url, { tries: 4 });
     const rows = (((d || {}).data || {}).attributes || {}).ohlcv_list || [];
     if (!rows.length) throw new L.Incomplete('ETH prices unavailable');
@@ -280,7 +396,7 @@ function makePricer(s) {
     for (const [addr, t0, t1, data] of rlogs) {
       let cur, a0, a1;
       try {
-        if (t0 === L.T.SWAP_V4 && addr === L.A.POOL_MANAGER) {
+        if (t0 === L.T.SWAP_V4 && vault(addr)) {
           cur = s.v4[t1];
           if (!cur) continue;
           a0 = sint(word(data, 0)); a1 = sint(word(data, 1));
@@ -288,7 +404,7 @@ function makePricer(s) {
           cur = s.pairs[addr];
           if (!cur) continue;
           a0 = sint(word(data, 0)); a1 = sint(word(data, 1));
-        } else if (t0 === L.T.SWAP_V2) {
+        } else if (t0 === L.T.SWAP_V2 || t0 === L.T.SWAP_AERO) {
           cur = s.pairs[addr];
           if (!cur) continue;
           a0 = BigInt(word(data, 0)) - BigInt(word(data, 2));
@@ -353,6 +469,7 @@ function finish(job) {
   const base = {
     kind: 'wallet', chain: L.CHAIN, address: w, observedAt: new Date().toISOString(), scoresAt: DATA.scoresAt,
     note: 'Never approved: independence cannot be verified from public data. Not a copy-trading signal.',
+    ...(s.nets ? { nets: s.nets } : {}),
   };
   if (s.kind === 'contract') return { ...base, verdict: 'REJECTED', status: 'REJECTED', reasons: ['CONTRACT'], score: null };
   const reasons = [];
@@ -476,9 +593,9 @@ function finish(job) {
   if (st.positions_paid >= 5 && st.heavy_losses / st.positions_paid >= 0.6) reasons.push('HEAVY_LOSSES');
   const hard = ['BOT_HIGH_FREQUENCY', 'SHARED_FUNDING_GROUP', 'NET_LOSS_LOW_WIN_RATE', 'HEAVY_LOSSES'];
   const status = reasons.some(r => hard.includes(r)) ? 'REJECTED' : score == null ? 'NO_DATA' : 'WATCHLIST';
-  const days = Math.round(10 * (s.end - s.from) / Math.max(1, (s.end - s.start)) * W.DAYS) / 10;
+  const days = Math.round(10 * (s.end - s.from) / Math.max(1, (s.end - s.start)) * DAYS()) / 10;
   // Would it pass the map cut? (secret: only the yes / no leaves the server)
-  const cut = !s.cut && status === 'WATCHLIST' && score >= W.MAP_MIN_SCORE && st.closed >= W.MAP_MIN_CLOSED && st.realized_pnl_usd > 0 &&
+  const cut = home() && !s.cut && status === 'WATCHLIST' && score >= W.MAP_MIN_SCORE && st.closed >= W.MAP_MIN_CLOSED && st.realized_pnl_usd > 0 &&
     (!W.MAP_WITHOUT_BEST || st.without_best_usd > 0) && !reasons.length;
   positions.sort((a, b) => (b.buyUsd + (b.openUsd || 0)) - (a.buyUsd + (a.openUsd || 0)) || (b.lastAt || 0) - (a.lastAt || 0));
   // For the rotation of the map's wallets (scripts/radar/wallet_rotation.py): the numbers of this reading and, in a wallet that may
@@ -497,7 +614,7 @@ function finish(job) {
       trades24h, trades7d, lastTradeAt: lastTrade, unpriced, holdMin: st.hold_min,
     },
     positions: positions.slice(0, 10).map(({ firstAt, ...p }) => p),
-    coverage: { days: Math.min(W.DAYS, days), fullDays: W.DAYS, complete: !s.cut, fromBlock: s.from, toBlock: s.end, txs: (s.txs || []).length },
+    coverage: { days: Math.min(DAYS(), days), fullDays: DAYS(), complete: !s.cut, ...(s.gone ? { missing: s.gone } : {}), ...(home() ? {} : { signed: 1 }), fromBlock: s.from, toBlock: s.end, txs: (s.txs || []).length },
     independence: known ? 'universe' : 'not_checked',
     onMap: known && known.rank ? known.rank : null,
     candidate: !!cut && !(known && known.rank),
@@ -579,16 +696,19 @@ function live(job) {
   const f = {};
   if (s.kind) f.kind = s.kind;
   if (s.known && s.known.rank) f.rank = s.known.rank;
+  if (s.nets) f.nets = Object.fromEntries(Object.entries(s.nets).map(([c, x]) => [c, x[0]]));
   if (s.end && s.start != null) {
     const cur = s.cursor != null ? s.cursor : s.end;
     const from = s.from != null ? s.from : cur;
-    f.days = Math.round(10 * Math.min(1, (s.end - Math.max(s.start, Math.min(cur, from))) / Math.max(1, s.end - s.start)) * W.DAYS) / 10;
-    f.of = W.DAYS;
+    f.days = Math.round(10 * Math.min(1, (s.end - Math.max(s.start, Math.min(cur, from))) / Math.max(1, s.end - s.start)) * DAYS()) / 10;
+    f.of = DAYS();
   }
   if (s.txs) f.txs = s.txs.length;
+  else if (s.sig) f.txs = s.sig.length;
   else if (s.inRows) f.txs = new Set(s.inRows.map(r => r[2])).size;
   if (s.tokens) f.tok = s.tokens.length;
-  if (s.rc && s.txs && s.txs.length) f.rc = [Object.keys(s.rc).length, s.txs.length];
+  else if (!home() && s.rows && s.rows.length) f.tok = new Set(s.rows.map(r => r[3])).size;
+  if (s.rc && s.txs && s.txs.length) f.rc = [s.rcAt != null ? s.rcAt : Object.keys(s.rc).length, s.txs.length];
   if (s.outTasks && s.outTasks.length) f.out = [s.outI || 0, s.outTasks.length];
   if (s.bot) f.bot = true;
   if (s.cut) f.cut = true;
@@ -601,7 +721,7 @@ function live(job) {
 const BINS = 60;
 function tape(address, s) {
   const rows = s.rows || (s.outRows && s.outRows.length ? [...s.inRows, ...s.outRows] : s.inRows);
-  if (!rows || !(s.end > s.start)) return null;
+  if (!rows || !(s.end > s.start) || (!home() && !rows.length)) return null;
   const inn = Array.from({ length: BINS }, () => new Set()), out = Array.from({ length: BINS }, () => new Set());
   for (const r of rows) {
     const b = Math.max(0, Math.min(BINS - 1, Math.floor(BINS * (r[0] - s.start) / (s.end - s.start + 1))));
@@ -626,7 +746,7 @@ function lastMoves(address, s, rows) {
     if (!ix.has(t)) { ix.set(t, n.length); n.push(t.slice(2, 12)); }
     return [Math.max(0, Math.min(9999, Math.round(9999 * (b - s.start) / (s.end - s.start)))), dir, ix.get(t)];
   });
-  return { t: [s.endTs - W.DAYS * 86400, s.endTs], n, m };
+  return { t: [s.endTs - DAYS() * 86400, s.endTs], n, m };
 }
 
 module.exports = { step, abort, progress, STAGES, PHASES, live, tape, walletScore, makePricer, blockAt, steps: { outgoing, receipts, pools, meta, prices } };

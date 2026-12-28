@@ -33,7 +33,7 @@ function nxTMwalletSubtitle(wallet) {
   if (wallet.v3) return "#" + wallet.rank + " · " + wallet.s.toFixed(1);
   if (!wallet.evidence) return wallet.s.toFixed(1);
   const n = wallet.evidence.length;
-  return (wallet.net === "base" ? "Base" : "Robinhood") + " · " + n + " " +
+  return nxNet(wallet.net).s + " · " + n + " " +
     nxTML(n === 1 ? "buy" : "buys", n === 1 ? "compra" : "compras");
 }
 
@@ -566,7 +566,7 @@ function nxTMui() {
   bk.textContent = "‹ " + L("BACK", "VOLTAR"); bk.disabled = nxTMroot(v.k) && S.trail.length < 2;
   fu.textContent = S.mob ? "↗" : L("FULL GRAPH ↗", "GRÁFICO COMPLETO ↗"); fu.title = L("Open in the full graph", "Abrir no gráfico completo");
   cl.setAttribute("aria-label", L("Close map", "Fechar mapa"));
-  const networkLegend = L("BLUE = BASE · GREEN = ROBINHOOD", "AZUL = BASE · VERDE = ROBINHOOD");
+  const networkLegend = nxResearchNetworkLegend();
   const historyLegend = (v.k === "o" ? L("SIZE = VERIFIED BUYS", "TAMANHO = COMPRAS VERIFICADAS")
     : L("DASHED = VERIFIED BUY", "TRACEJADO = COMPRA VERIFICADA")) + " · " + networkLegend;
   if (D.v3) S.leg.innerHTML = nxTMlegV3(v.k, L);
@@ -734,7 +734,7 @@ function nxTMdraw(S, now) {
       nxTMtxt(c, s, n.x, n.y + fs * .36, "center", "#fff", n.a);
       c.font = `400 10px ${S.f2}`;
       const v3 = D.v3, fv = tk && v3 ? nxV3Value(tk) : 0;
-      const sub = hb ? (n.id === "o" ? nxTML("LOW-CAP TOKENS · ROBINHOOD", "TOKENS DE BAIXO VALOR · ROBINHOOD") : nxTML("BY NEXORA SCORE", "PELA NEXORA SCORE")) :
+      const sub = hb ? (n.id === "o" ? nxTML("LOW-CAP TOKENS", "TOKENS DE BAIXO VALOR") : nxTML("BY NEXORA SCORE", "PELA NEXORA SCORE")) :
         tk ? (v3 ? (nxV3Rank(tk) ? "RADAR #" + nxV3Rank(tk) + " · " : "") + "FDV " + (Number.isFinite(fv) ? nxTM$(fv) : "—") + " · " + nxV3Status(tk)
           : tk.sig === "HISTORICAL" ? nxResearchRiskLabel(tk) + " · " + nxResearchRiskValue(tk) : "SCORE " + tk.s.toFixed(1) + " · " + nxTMw(tk.sig)) :
         w.a + " · " + (w.v3 ? "NEXORA SCORE " + w.s.toFixed(1) : nxTMwalletSubtitle(w));
