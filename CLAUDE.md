@@ -2592,7 +2592,7 @@ Pedido do dono (ele dita por voz; "Ant" = Ink): "preciso que você me dê a poss
   carteira em outra rede ("na ink" no texto também escolhe).
 - **Ainda não:** neurônios e atividade ao vivo leem só a Robinhood (a Base também fica de fora); as notas das carteiras não contam operações na Ink.
 - **$MRDN (`0xe7d9…37E6`), o token que o dono pediu primeiro: REPROVADO.** O dev vendeu duas vezes em 26/12 (14:18 e 14:20 UTC, 0,46 ETH ao todo) e uma carteira que recebeu tokens dele vendeu um minuto depois.
-- Testes: `risk-intelligence/ink.test.cjs`, `python3 -m unittest scripts/radar/test_ink.py`.
+- Testes: `risk-intelligence/ink.test.cjs`, `python3 -m unittest scripts/radar/test_ink.py` (sozinho, como o `test_base.py`: cada um põe os números da sua rede).
 
 ### A CARTA DE CADA TOKEN, frente e verso (28/12/2026; ainda não publicada)
 Pedido do dono: "Junto com o link eu quero cards… O card é uma foto da Mandy com o token e com o PNL máximo e o valor atual dele. E uma breve tese… Uma cartinha mesmo, frente e verso… Ou então até mesmo um vídeo em 3D, se o token fizer mais de 500%, quem sabe. Mas vamos focar no card simples."
