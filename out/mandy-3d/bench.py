@@ -19,6 +19,11 @@ COLD.update({'k_half': lambda: cold(kl=.35, kr=.35), 'k_shut': lambda: cold(kl=.
 COLD.update({'m_wink': lambda: cold(dp=0, dr=-3, kl=.02, kr=.85, smile=.30, sq=.35, E=feel(smirk=1.15, browR=.4)), 'm_scan': lambda: cold(ax=-20, ay=1, dy=5, kl=.22, kr=.22, E=feel(squint=.55, press=.1)),
              'm_brow': lambda: cold(dp=-3, dr=5, kl=-.13, kr=.06, arch=1., E=feel(frown=-.25, squint=-.1, press=.1)), 'm_brow2': lambda: cold(dp=-3, dr=5, kl=-.13, kr=.06, arch=1.5, E=feel(frown=-.45, squint=-.1, smirk=.35))})
 KEYS.update({k: v for k, v in COLD.items()})
+# an instant of a take of acting.py, stopped: 's_no' is the take 'no' at that second (stage 9)
+STOP = {'s_under': ('under', 2.5), 's_no': ('no', 1.10), 's_hah': ('hah', 1.70), 's_sneer': ('sneer', 2.35), 's_caught': ('caught', .85), 's_got': ('caught', 2.4), 's_think': ('think', 1.65), 's_wink': ('x1', 5.6)}
+def stop(k, t):
+    from acting import SHOTS, VO; from perform import play, frame; return frame(play(SHOTS[k], VO), int(round(t * 60)))
+KEYS.update({n: (lambda k=k, t=t: stop(k, t)) for n, (k, t) in STOP.items()})
 key = lambda k: KEYS[k]() if callable(KEYS[k]) else dict(KEYS[k])
 def main(names, rig='T', n=4):
     import face as F; from face import Face, W, Image, RIG; B = os.environ.get('BENCH', D); os.makedirs(B, exist_ok=True); L = Face(rig); q = {}

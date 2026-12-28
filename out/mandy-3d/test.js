@@ -1,7 +1,7 @@
 // The screen test: the takes of acting.py one after the other, always under the same lights, to judge how she moves. PAGE=test.html node rec.js preview 0.5,2,8 6 · node test-rec.js (see README)
-import * as X from './gfx.js'; const {L, F, PI, mix, sm, scene, lamp, lights, render, R} = X, {mandy, POSES} = await import('./mandy.js'), WR = await import('./wardrobe.js'), M = mandy(); WR.wear(M, 'overcoat'); scene.add(M.g); window.__M = M;
+import * as X from './gfx.js'; const {L, F, PI, mix, sm, scene, lamp, lights, render, R} = X, {mandy, POSES} = await import('./mandy.js'), WR = await import('./wardrobe.js'), M = mandy(); WR.wear(M, 'overcoat'); (await import('./drape.js')).drape(M); scene.add(M.g); window.__M = M;
 // rm: how much of her office she mirrors (room.js)
-const Q = new URLSearchParams(location.search), RK = +(Q.get('rm') ?? 1); (await import('./room.js')).room(); let S = null; try { S = (await import('./gestures.js')).salute(M, {side: +(Q.get('side') ?? 1)}); } catch (e) {}
+const Q = new URLSearchParams(location.search), RK = +(Q.get('rm') ?? 1); M.drape.on = +(Q.get('dr') ?? 1); (await import('./room.js')).room(); let S = null; try { S = (await import('./gestures.js')).salute(M, {side: +(Q.get('side') ?? 1)}); } catch (e) {}
 let Lu = null; if (Q.get('lupe')) Lu = (await import('./gestures.js')).loupe(M, {side: 1, eye: +(Q.get('eye') ?? 1), hold: +(Q.get('hold') || 2.4)});
 let Sh = null; if (Q.get('hush')) Sh = (await import('./gestures.js')).hush(M, {side: 1, hold: +(Q.get('hh') || 1.5), ...(Q.get('yaw') ? {yaw: +Q.get('yaw')} : {}), ...(Q.get('z') ? {z: +Q.get('z')} : {})});
 // of=point_l@.5,hush@4.2: her gestures (gestures.js, office.js), each beginning at that second of the test

@@ -93,7 +93,7 @@ class Face(f18.LP):
 
     def paint(s, im, p):
         """the lipstick: one and the same red in every frame, exactly inside the line of the lips (the face model turned the lower lip pale when the mouth was shut)"""
-        q = p[48:108]; x0, y0 = np.floor(q.min(0)).astype(int) - 44; x1, y1 = np.ceil(q.max(0)).astype(int) + 44; x0, y0 = max(0, x0), max(0, y0); R = im[y0:y1, x0:x1]; h, w = R.shape[:2]; z = 4; o, i = [((q[a:b] - [x0, y0] + .5) * z).round().astype(np.int32) for a, b in ((0, 36), (36, 60))]
+        q = p[48:108]; x0, y0 = np.floor(q.min(0)).astype(int) - [104, 44]; x1, y1 = np.ceil(q.max(0)).astype(int) + [104, 44]; x0, y0 = max(0, x0), max(0, y0); R = im[y0:y1, x0:x1]; h, w = R.shape[:2]; z = 4; o, i = [((q[a:b] - [x0, y0] + .5) * z).round().astype(np.int32) for a, b in ((0, 36), (36, 60))]
         O, I = np.zeros((h * z, w * z), np.uint8), np.zeros((h * z, w * z), np.uint8); cv2.fillPoly(O, [o], 255); cv2.fillPoly(I, [i], 255); f = lambda m, k: cv2.GaussianBlur(cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255, (0, 0), k)
         R = s.corner(R, q - [x0, y0], f(O, 1.7)); r, g, b = R[..., 0], R[..., 1], R[..., 2]; gap = np.percentile(np.abs(q[36:48, 1] - np.interp(q[36:48, 0], q[48:60, 0][::-1], q[48:60, 1][::-1])), 80); inn = f(I, 1.) * np.clip((gap - 3.5) / 4., 0, 1); dark = np.clip((.30 - r) / .12, 0, 1); teeth = np.clip((np.minimum(g, b) / (r + .02) - .52) / .16, 0, 1) * inn; m = np.clip(f(O, 1.7) * 1.25 - .06, 0, 1) * (1 - np.maximum(inn * dark, teeth)); m = m * (1 - np.clip(f(cv2.erode(I, np.ones((9, 9), np.uint8)), 1.) * 1.3, 0, 1)); L = cv2.GaussianBlur(r * (m > .5), (0, 0), 14) / (cv2.GaussianBlur((m > .5).astype(np.float32), (0, 0), 14) + .02)
         v = np.clip(r * (1 + .75 * (.66 / np.maximum(L, .30) - 1)), 0, 1); v = np.clip(v + .5 * (v - cv2.GaussianBlur(v, (0, 0), 2.2)), 0, 1); hot = np.clip((np.minimum(g, b) - .60) / .25, 0, 1); lip = np.stack([v, v * .115 + hot * .6, v * .145 + hot * .6], -1)
@@ -103,7 +103,7 @@ class Face(f18.LP):
     def corner(s, R, q, lips):
         """the crease at the ends of a shut mouth ran on over the cheek like a line of ink: past the red it goes back to skin"""
         h, w = R.shape[:2]; Y, X = np.mgrid[0:h, 0:w].astype(np.float32); W_ = np.ptp(q[:36, 0]) / 145; lum = R.mean(-1); m = np.zeros((h, w), np.float32)
-        for i, d in ((q[:36, 0].argmin(), -1), (q[:36, 0].argmax(), 1)): x, y = q[i]; u = (X - x) * d / W_; m = np.maximum(m, np.exp(-((u - 9) / 15) ** 2 - ((Y - y + 4 * W_ * np.clip(u / 20, 0, 1)) / (11 * W_)) ** 2))
+        for i, d in ((q[:36, 0].argmin(), -1), (q[:36, 0].argmax(), 1)): x, y = q[i]; u = (X - x) * d / W_; m = np.maximum(m, np.exp(-((u - 8) / 13) ** 2 - ((Y - y + 4 * W_ * np.clip(u / 20, 0, 1)) / (11 * W_)) ** 2))
         m = np.clip(m * 1.25, 0, 1) * (1 - np.clip(lips * 1.6, 0, 1)); ok = ((lum > np.percentile(lum[m > .3], 55) if (m > .3).any() else lum > 0) & (lips < .05) & (R[..., 0] < R[..., 1] * 1.9)).astype(np.float32); skin = 0; k = 0
         for g, v in ((7, 1.), (22, .02)): k = k + v * cv2.GaussianBlur(ok, (0, 0), g); skin = skin + v * cv2.GaussianBlur(R.astype(np.float32) * ok[..., None], (0, 0), g)
         skin = skin / (k[..., None] + 1e-7); m = .94 * m[..., None]; return R * (1 - m) + skin * m

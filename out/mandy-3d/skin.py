@@ -62,13 +62,22 @@ def grid(take):
     Z = points(REST); g = np.linspace(0, 1, G); X = np.stack(np.meshgrid(g, 1 - g), -1).reshape(-1, 2) * 1024; A = track(take); one = np.abs(A - A[:1]).max() < 1e-6; f = lambda p: spline(p, Z[PTS])(X) / 1024; o = np.repeat(f(A[0])[None], len(A), 0) if one else np.stack([f(p) for p in A]); o[..., 1] = 1 - o[..., 1]; return take, o.astype(np.float32)
 
 
+def folds(take):
+    """how much an expression folds her skin, for every frame: between the brows (they come together and down), from the nose to the left and to the right corner of the mouth (it goes up): 0…1"""
+    n = len(glob.glob(f'{W}/tex/{take}/*.jpg')); have = [i for i in range(n) if os.path.exists(f'{W}/raw/{take}/{i:04d}.npy')]; A = np.stack([points(take, i) for i in have]); A = np.stack([np.interp(np.arange(n), have, v) for v in A.reshape(len(have), -1).T], 1).reshape(n, -1, 2); o = []
+    for p in A:
+        e = np.linalg.norm(p[12] - p[24]); c = (p[12] + p[24]) / 2; u = (p[24] - p[12]) / e; v = np.array([-u[1], u[0]]); y = lambda i: (p[i] - c) @ v / e; ramp = lambda x, a, b: float(np.clip((x - a) / (b - a), 0, 1)); k = ramp((y(156) + y(184)) / 2, -.30, -.19) * .6 + ramp(-np.linalg.norm(p[156] - p[184]) / e, -.87, -.78) * .4
+        o.append([k * k * (3 - 2 * k), *[(lambda q: q * q * (3 - 2 * q))(ramp(y(90) - y(i), .095, .25)) for i in (48, 66)]])
+    o = np.array(o); g = np.exp(-.5 * (np.arange(-4, 5) / 1.8) ** 2); g /= g.sum(); o = np.stack([np.convolve(np.pad(x, 4, 'edge'), g, 'valid') for x in o.T], 1) if len(o) > 9 else o; return take, o.round(3).tolist()
+
+
 def grids(takes):
     J = f'{B}/skin.json'; old = json.load(open(J)) if os.path.exists(J) else {}; raw = np.fromfile(f'{B}/skin.bin', np.uint16).reshape(-1, G * G * 2) if old else None; new = {}
-    with ProcessPoolExecutor(4) as ex: new = dict(ex.map(grid, takes))
+    with ProcessPoolExecutor(4) as ex: new = dict(ex.map(grid, takes)); wr = {**old.get('w', {}), **dict(ex.map(folds, takes))}
     out, idx, at = [], {}, 0
     for k in sorted({*old.get('q', {}), *new}):
         a = np.clip((new[k].reshape(len(new[k]), -1) + .5) / 2 * 65535 + .5, 0, 65535).astype(np.uint16) if k in new else raw[old['q'][k][0]:sum(old['q'][k])]; out.append(a); idx[k] = [at, len(a)]; at += len(a)
-    np.vstack(out).tofile(f'{B}/skin.bin'); json.dump(dict(n=G, box=BOX, q=idx), open(J, 'w')); print('takes', len(idx), 'frames', at, '%.1f MB' % (at * G * G * 4 / 1e6))
+    np.vstack(out).tofile(f'{B}/skin.bin'); json.dump(dict(n=G, box=BOX, q=idx, w={k: v for k, v in wr.items() if k in idx}), open(J, 'w')); print('takes', len(idx), 'frames', at, '%.1f MB' % (at * G * G * 4 / 1e6))
 
 
 def slip(take):

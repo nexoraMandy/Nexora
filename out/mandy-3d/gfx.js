@@ -160,6 +160,8 @@ export function lamp(p, to, o = {}) { const cn = (o.cone || 20) + (o.soft ?? 6);
 export const white = tex1(255);
 // BODY: whoever stops the side lights (mandy.js puts herself here). Only she does: the walls of a set would leave her in the dark. rk, sk: how much the red one and the other are stopped (1: all of it), sf: how soft
 export const BODY = [];
+// PRE: what is done for every instant after the scene was put in place and before anything is drawn (drape.js: her clothes)
+export const PRE = [];
 // where the red one belongs: behind her shoulder, so that it draws her outline (hair, brim, shoulder) and never paints her face. Nearer to her side than about -.5 in z it reaches the nose, whatever the shadow does: use red(k, o), k = how strong
 export const red = (k = 1, o = {}) => ({rd: [.84, .24, -.62], rc: [2.3 * k, .127 * k, .081 * k], ...o});
 export function lights(o) { L.redS.value = o.rs ?? 1; L.sdK.value.set(o.rk ?? 1, o.sk ?? 1, o.sf ?? .004);  L.rD.value.set(...(o.rd || [.8, .4, -.5])).normalize(); L.rC.value.set(...(o.rc || [0, 0, 0])); L.sD.value.set(...(o.sd || [-1, .1, -.3])).normalize(); L.sC.value.set(...(o.sc || [0, 0, 0])); L.aT.value.set(...(o.at || [.03, .027, .024])); L.aB.value.set(...(o.ab || [.012, .01, .009]));
@@ -239,7 +241,7 @@ const hal = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % 
 export function render(t, moment, N, shutter = .5) {
   R.setRenderTarget(rA); R.setClearColor(0, 0); R.clear(); let V;
   for (let i = 0; i < N; i++) {
-    V = moment(t + (N > 1 ? (i + .5) / N - .5 : 0) * shutter / 60); L.tm.value = t;
+    V = moment(t + (N > 1 ? (i + .5) / N - .5 : 0) * shutter / 60); L.tm.value = t; for (const f of PRE) f();
     cam.fov = V.fov || 24; cam.up.set(...(V.up || [0, 1, 0])); cam.position.set(...V.p); cam.lookAt(...V.to); if (V.roll) cam.rotateZ(V.roll); cam.updateMatrixWorld();
     const a = hal(i + 1, 2) * 2 * PI, r = Math.sqrt(hal(i + 1, 3)), ap = V.ap || 0, dx = Math.cos(a) * r * ap, dy = Math.sin(a) * r * ap, f = V.foc || 20;
     L.cP.value.copy(cam.position); cam.translateX(dx); cam.translateY(dy); cam.updateMatrixWorld(); cam.updateProjectionMatrix();

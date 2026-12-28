@@ -46,5 +46,5 @@ export function arm(M, side = 1, o = {}) {
     W.copy(p0).addScaledVector(q1, HEM * K + WRIST * K); const h_ = g_.children.find(x => x.userData.lean); if (h_) { q2.copy(q1).transformDirection(base.matrixWorld); im.copy(g_.matrixWorld).invert(); q2.transformDirection(im); h_.userData.lean(q2); }
     if (M && M.arms) M.arms(side, 1);      // the sleeve that hangs is put away while this one is up
     build(); };
-  const api = {mesh: m, follow, off, S, E, W, D, on: () => m.visible}; M && (M.limbs ||= []).push(api); return api;
+  const api = {mesh: m, side, follow, off, S, E, W, D, on: () => m.visible}; M && (M.limbs ||= []).push(api); return api;
 }
