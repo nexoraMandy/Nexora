@@ -20,7 +20,9 @@ A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqu
 | 4 | Sobretudo legível no escuro, continuando preto; o buraco entre a gola e as costas | feita na bancada; à pergunta se o sobretudo estava aprovado e se a etapa 5 podia começar, o dono respondeu "Comece a próxima" |
 | 5 | Olhos com profundidade e brilho, mantendo o olhar frio | aprovada pelo dono em 27/12/2026: "Continue trabalhando aos poucos fazendo todo o processo" (vale para as etapas seguintes, uma de cada vez, só na bancada) |
 | 6 | Cabelo em mechas, franja da foto oficial, nuca fechada | feita na bancada |
-| 7 a 11 | Luvas, reflexos, expressões, regravar os clipes, pôsteres | na fila |
+| 7 | Luvas de couro, mãos com carne e braços de verdade em todos os gestos | feita na bancada |
+| 8 | A sala da detetive, espelhada nela | em andamento |
+| 9 a 11 | Expressões e tecido, regravar os clipes, pôsteres | na fila |
 
 ## Etapa 1: o que mudou
 | O quê | Antes | Agora | Arquivo |
@@ -204,6 +206,34 @@ Antes e depois: `ref/etapa-6.jpg`. Em movimento: `ref/etapa-6-movimento.mp4` (o 
 
 **O que ainda se vê, e é de outra etapa:** a pele do pescoço entre o maxilar e a gola, lisa demais (9).
 
+## Etapa 7: as luvas, os braços e as mãos
+**O que havia de errado:** dedos lisos e redondos como salsichas, com uma linha de luz de ponta a ponta; saíam do dorso em leque, sem nó nem pele entre eles; um anel no pulso, onde a luva acabava antes da hora; ao dobrar, a junta afundava. E ela não tinha braço: cada gesto era uma mão numa manga solta, que entrava no quadro sem ligação com o ombro, enquanto a manga do casaco continuava pendurada, reta.
+
+| O quê | Agora | Arquivo |
+|---|---|---|
+| A forma | O mesmo esqueleto, carne nova: polpa em cada dedo, os quatro nós, a pele entre os dedos, a almofada do polegar e a da borda da mão, as linhas da palma; a luva só acaba dentro da manga | `hand.py` → `hand.bin` |
+| A dobra | A distância até o osso é mantida: junta dobrada não afunda, e o couro franze do lado de dentro só quando ela dobra | `hands.js` (`FOLD`) |
+| O couro | Um brilho largo que segue a forma e outro estreito, só onde o couro está esticado; costura nos três riscos do dorso e na borda dos dedos. Caramelo escuro, como no site: preta, a mão sumia no casaco | `LEATHER` no `hands.js`, `HIDE` no `gfx.js` |
+| O braço | Do ombro à mão, em todo gesto: dois ossos de comprimento fixo, o cotovelo do lado para onde o gesto pede, o pulso até onde um pulso vai. Se o gesto pedir mais, quem cede é a mão | `arm.js` |
+| A manga | A mesma lã, refeita em cada quadro: as dobras abrem em leque a partir do lado de dentro do cotovelo; punho virado, com pesponto e dois botões de chifre | `arm.js`, `limb` no `wardrobe.js` |
+| A troca | Com a mão ainda fora do quadro, o braço pende igual à manga do casaco: não dá para ver em que quadro uma toma o lugar da outra | `follow()` no `arm.js`, `sleeves()` no `wardrobe.js` |
+| Os gestos | Os 14 do site (apontar para os dois lados, moeda, gola, queixo, estalo, não com o dedo, palmas, café, relógio, foto, cochicho, chapéu…) e os três daqui (dois dedos na aba, silêncio, lupa) | `office.js`, `gestures.js` |
+
+**Medido** (`handlook.py`, em cada trigésimo de segundo de cada um dos 17 gestos):
+
+| | Agora | Limite |
+|---|---|---|
+| Dedos vistos na mão aberta, de frente, de costas e meio de lado | 5, 5 e 5 | 5 |
+| Comprimento dos dois ossos do braço | sempre 1,00 do certo (na primeira versão chegava a esticar 44%) | de 0,97 a 1,06 |
+| Pulso, no gesto que mais dobra | 49° | 62° |
+| O maior passo do cotovelo de um quadro para o outro | 1,3 (3,8 cm) | 1,5 |
+
+Antes não havia braço para medir.
+
+Antes e depois: `ref/etapa-7.jpg`. Em movimento: `ref/etapa-7-movimento.mp4` (na primeira tomada, a mão antiga vira a nova no meio do "não" com o dedo; depois, dois dedos na aba junto com a piscada, a gola e a mão no queixo com a sobrancelha erguida).
+
+**O que ainda se vê:** no cochicho a mão cobre um olho; baixar um pouco quando os clipes do site forem refeitos (10).
+
 ## Biblioteca de animações (cresce a cada uma)
 Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animação = uma entrada em `SHOTS` (`acting.py`) + uma linha nesta tabela, com o que ela ensinou; o que melhorou nela é aplicado também nas anteriores.
 
@@ -212,6 +242,7 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
 | `x1` (7 s) | Ergue a aba, encara, diz "Names can be faked. Addresses can't.", olha de lado, volta e pisca um olho, como no `wink` do site: a cabeça sobe um nada, abaixa de leve, e o olho fecha na volta, com o canto da boca já erguido | Voz + harpa (`wink.py`) | OK | A boca tem de seguir as letras da gravação, não só o volume da voz: o volume deixava metade das palavras de boca fechada. Na piscada a cabeça abaixa, mas o olho só fecha quando ela já está voltando, senão a aba esconde o gesto. Os cílios são refeitos junto com as poses (`acting.py poses` já faz, e `test-rec.js` não filma com cílios velhos): uma vez ficaram soltos do olho |
 | `scan` (5,4 s) | Semicerra os olhos e observa ao redor: um lado, o outro, e volta para você (de `look_l`, `look_r` e `idle2` do site) | — | Sem fala | Os olhos vão antes e a cabeça chega ~0,5 s depois; juntos, pareceria um boneco virando |
 | `brow` (4,4 s) | Uma sobrancelha sobe, o queixo recua, os olhos passam por você e voltam: ela está pesando o que ouviu | — | Sem fala | O modelo só erguia as duas sobrancelhas, e as duas sumiam atrás da franja: `arch()` no `face.py` ergue só a do lado da luz, e os pelos vão junto |
+| Os 17 gestos (`gestures.js`, `office.js`) | Os do site e os três dos filmes, por cima de qualquer tomada: `of=wag@1.9,tie@8.6` no teste | — | Fechada | O braço nasce na pose da manga pendurada, senão o ombro dá um salto no quadro em que ele aparece. O gesto que passava do alcance do pulso só foi achado medindo os 17 quadro a quadro |
 
 **Trejeitos da Mandy antiga:** o roteiro dos 37 clipes do site (cabeça, olhos, rosto, cada um com a sua hora) está no `acting.py` de `out/mandy-site/` (branch `claude/stoic-ramanujan-l9nbma`). Animação refeita aqui parte de lá, descontando a frieza que o rosto novo já tem no repouso (`COLD`: a cabeça já está 2,5° mais baixa).
 
@@ -229,6 +260,7 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
    **Medir o casaco:** `python3 coatlook.py SAIDA draw` (~1 min: desenha as onze fotos e julga). Reprova se o pano deixa de ser preto, se o contorno ou o miolo somem, ou se aparece malha por trás. Na bancada, `to` e `fov` apontam a câmera para qualquer lugar e `only` pinta uma peça só.
    **Medir os olhos:** `python3 eyelook.py SAIDA draw` (~40 s: o brilho, o branco e a cor) e `python3 eyelook.py takes` (na hora: a íris contra as pálpebras em cada tomada). A íris é achada sozinha no fim do `faces.sh` e do `bench.py`; à mão, `python3 globe.py` (segundos). Na bancada, `near` põe uma câmera de filme em qualquer ponto e `lp` muda a lâmpada de lugar.
    **Medir o cabelo:** `python3 hairlook.py SAIDA draw` (~30 s). Reprova se deixa de ser preto, se as mechas somem, se a borda do rosto vira um corte, se aparece pele por trás ou se a franja fecha. No teste de movimento, `turn=TOMADA&th=6.8&ty=-.55` faz a câmera dar a volta na cabeça.
+   **Medir as mãos:** `python3 handlook.py SAIDA draw` (~40 s). Reprova se faltar dedo, se um osso esticar, se o pulso dobrar além do que dobra ou se o cotovelo saltar. Na bancada, `hand` mostra uma mão sozinha (`rot`, `kind`, `nude`) e `of` com `u_` para um gesto num instante.
 6. **Bancada, movimento:** `STEP=2 bash faces.sh` (a tomada `x1` do `acting.py`, ~5 min; não rodar outra coisa de rosto junto, a memória não dá), `python3 sync.py` e `FULL=1 FPS=30 SC=.5 node test-rec.js ord=x1 0 7 teste.mp4 6` (6 amostras: com 3 o cabelo cintila; em pedaços de ~40 quadros, 4 por vez, ~16 min para os 16,8 s) (ou `ord=scan`, `ord=brow`). De perto: `ord=x1&h=4.4&y=-.55` (altura e meio da imagem); `sweep=brow` leva o abajur de um lado ao outro do rosto; `turn=scan` dá a volta em torno dela, com as luzes dos lados indo junto (ali a luz vermelha passa na frente do rosto: `rs: 0` no `lights()` tira o vermelho só da pele; usar em qualquer cena em que a câmera dá a volta). O som da piscadela: `python3 wink.py "PASTA/band/sgossner/vcsl/Chordophones/Composite Chordophones/Concert Harp" piscadela.wav`.
 
 Regra de trabalho: uma mudança por vez, sempre com a mesma câmera, pose e luz, e o antes e o depois lado a lado. Cenários, robôs e música dos filmes continuam em `../strings-attached/`; para um filme novo, juntar as cenas de lá com esta Mandy.
