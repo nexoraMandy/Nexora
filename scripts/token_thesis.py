@@ -44,6 +44,9 @@ def check(d):
             assert c['src'] in ('site', 'dev'), t['sym']
         for c in t.get('calls', []):
             two(t['sym'], 'call', c['say']); link(a, c['url'])
+            # the wallet only enters when the person signed the text with it (Hookit); then the card says what it did afterwards
+            if c.get('w') and not (re.fullmatch(r'0x[0-9a-f]{40}', c['w']) and (c.get('sold') or c.get('on'))):
+                raise SystemExit(f'token_thesis: {t["sym"]}: call com carteira sem dizer se vendeu')
         if t.get('dev'):
             v = t['dev']
             two(t['sym'], 'dev', v['bio']); two(t['sym'], 'dev', v['role']); link(a, v['src'])
