@@ -1,5 +1,5 @@
 // The real site (this repository) with the answers data.py kept, at the hour they were given. NXV_WORK=… node shots.js map|phone
-// map   → img/site.png (1440 × 900 at 2×, TOP TOKENS), data/map.json (where every bubble is, its colours) · phone → img/phone/NNN.jpg (the list on a phone, scrolling), img/phone.png
+// map   → img/site.png (1440 × 900 at 2×, TOP TOKENS), data/site.json (the list in its order and where every bubble is) · phone → img/phone/NNN.jpg (the list on a phone, scrolling), img/phone.png
 const {chromium, devices} = require('playwright'), fs = require('fs'), path = require('path'), http = require('http'), ROOT = path.join(__dirname, '../..'), API = (process.env.NXV_WORK || '/tmp/work') + '/api', LIVE = 'https://nexorapons.app';
 const T = {'.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.css': 'text/css', '.jpg': 'image/jpeg', '.png': 'image/png'};
 const D = JSON.parse(fs.readFileSync(__dirname + '/data/film.json')), KEPT = {'/api/activity': 'activity', '/api/market': 'market', '/api/scan': 'scan', '/api/scan?tv=1': 'tv', '/api/scan?passed=1': 'passed', '/api/scan?wallets=1': 'wallets'}, LOGO = {};
