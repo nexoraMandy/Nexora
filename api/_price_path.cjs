@@ -9,6 +9,8 @@ const SWAP_V4 = '0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad71
 const NET = {
   robinhood: {url: 'https://rpc.mainnet.chain.robinhood.com', pm: '0x8366a39cc670b4001a1121b8f6a443a643e40951', span: 10e6, sec: .1, days: 41, at: 4},
   base: {url: 'https://base-rpc.publicnode.com', pm: '0x498581ff718922c3f8e6a244956af099b2652b2b', span: 50000, sec: .2, days: 27, at: 8},      // the public node keeps ~28 days
+  // Uniswap's vault and the one of Calamari: the same kind of pool, the same event
+  ink: {url: 'https://ink-rpc.publicnode.com', pm: ['0x360e68faccca8ca495c1b759fd9eee466db9fb32', '0x6e4723a612831afb9f5b2a5ae22723c37aab9560'], span: 50000, sec: 1, days: 41, at: 8},
 };
 const ETH = new Set(['0x0000000000000000000000000000000000000000', '0x0bd7d308f8e1639fab988df18a8011f41eacad73', '0x4200000000000000000000000000000000000006']);
 const ETH_URL = 'https://api.geckoterminal.com/api/v2/networks/robinhood/pools/0x52e65b17fb6e5ba00ed806f37afcd2daa50271ca/ohlcv/hour?aggregate=1&limit=1000&currency=usd&token=quote';
@@ -63,7 +65,7 @@ function raw(lg, first) {
   return p > 0 ? first ? p : 1 / p : 0;
 }
 
-// US$ per ETH, hour by hour (the same on both chains); null = not read now, and the value of today is used for the whole line
+// US$ per ETH, hour by hour (the same on every chain); null = not read now, and the value of today is used for the whole line
 let eth = null;
 async function ethHours() {
   if (eth && Date.now() - eth.ms < 1800e3) return eth.v;

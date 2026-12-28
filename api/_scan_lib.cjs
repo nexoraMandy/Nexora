@@ -1,6 +1,6 @@
 'use strict';
 // Shared pieces of the NEXORA scan (api/scan.js): RPC client, Upstash Redis REST store, small helpers.
-// Public endpoints only (no keys): the nodes of Robinhood Chain and Base, DEX Screener, GeckoTerminal and GoPlus.
+// Public endpoints only (no keys): the nodes of Robinhood Chain, Base and Ink, DEX Screener, GeckoTerminal and GoPlus.
 const zlib = require('node:zlib');
 const { AsyncLocalStorage } = require('node:async_hooks');
 
@@ -23,10 +23,14 @@ const urls = (name, list) => (process.env[name] || list).split(',').map(s => s.t
 // inside on(chain, fn) sees that chain: L.CHAIN, L.A, L.NET and the nodes. Outside it, Robinhood Chain.
 //   logs / main / state : nodes for eth_getLogs, for everything else and for the balance and nonce at an old block
 //   span  : most blocks a node takes per eth_getLogs; days: how far back the public nodes keep logs (0 = since genesis)
-//   sec   : seconds per block; USDG is the dollar of the chain (USDC on Base)
+//   sec   : seconds per block; steady: always that, so a time gives a block without reading it; USDG is the main dollar of the chain
+//           (USDC on Base and Ink), dollars: all of them (being paid in one is a sale)
+//   lists : a query needs a contract address and takes a list of wallets, so a group is asked in one question (Base, Ink)
+//   goplus: 1 = GoPlus reads the contracts of the chain; 0 = they are read here (api/_scan_evm.cjs)
+//   vaults: every contract that works like the Uniswap V4 pool manager, each with its position manager; feed: the state file of its robot
 const NETS = {
   robinhood: {
-    chain: 'robinhood', id: 4663, sec: 0.1, span: Infinity, days: 0, workers: 0, dollar: 'USDG', swaps: SWAPS,
+    chain: 'robinhood', id: 4663, goplus: 1, feed: 'top10.json', acc: 'acc', sec: 0.1, span: Infinity, days: 0, workers: 0, dollar: 'USDG', swaps: SWAPS,
     A: { WETH: '0x0bd7d308f8e1639fab988df18a8011f41eacad73', USDG: '0x5fc5360d0400a0fd4f2af552add042d716f1d168',
       POOL_MANAGER: '0x8366a39cc670b4001a1121b8f6a443a643e40951', POSM: '0x58daec3116aae6d93017baaea7749052e8a04fa7',
       ETH_POOL: '0x52e65b17fb6e5ba00ed806f37afcd2daa50271ca', NATIVE },
@@ -36,7 +40,7 @@ const NETS = {
   },
   // Measured 28/12/2026: publicnode and Nodeflare take 50 000 blocks per query, but only with a contract address, and keep ~28 days.
   base: {
-    chain: 'base', id: 8453, sec: 0.2, span: 50000, days: 27, workers: 6, dollar: 'USDC',
+    chain: 'base', id: 8453, goplus: 1, feed: 'base.json', acc: 'accb', lists: 1, steady: 1, sec: 0.2, span: 50000, days: 27, workers: 6, dollar: 'USDC',
     swaps: new Set([...SWAPS, T.SWAP_AERO]),
     A: { WETH: '0x4200000000000000000000000000000000000006', USDG: '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913',
       POOL_MANAGER: '0x498581ff718922c3f8e6a244956af099b2652b2b', POSM: '0x7c5f5a4bbd8fd63184577525326123b519429bdc',
@@ -46,7 +50,26 @@ const NETS = {
     signed: urls('SCAN_RPC_BASE_SIGNED', 'https://base-rpc.publicnode.com,https://base.gateway.tenderly.co'),      // eth_getTransactionBySenderAndNonce: the first is fast and only knows the last days, the second knows them all and counts each question
     state: urls('SCAN_RPC_BASE_STATE', 'https://base-rpc.publicnode.com,https://rpc.nodeflare.app/base/public'),
   },
+  // Ink (Kraken's L2, 28/12/2026). Measured that day: publicnode takes 50 000 blocks per query with a contract address, and rpc-qnd 10 000 with
+  // or without one; both keep the logs and the state since genesis, so a token of any age can be read. One block per second, exactly.
+  // GoPlus and Honeypot.is do not know the chain. Calamari is a copy of Uniswap V4 with a vault of its own.
+  ink: {
+    chain: 'ink', id: 57073, goplus: 0, feed: 'ink.json', acc: 'acci', lists: 1, steady: 1, sec: 1, span: 50000, days: 0, workers: 6, dollar: 'USDC',
+    swaps: new Set([...SWAPS, T.SWAP_AERO]),
+    A: { WETH: '0x4200000000000000000000000000000000000006', USDG: '0x2d270e6886d130d724215a266106e6832161eaed',
+      POOL_MANAGER: '0x360e68faccca8ca495c1b759fd9eee466db9fb32', POSM: '0x1b35d13a2e2528f192637f14b05f0dc0e7deb566',
+      ETH_POOL: '0x52e65b17fb6e5ba00ed806f37afcd2daa50271ca', NATIVE },
+    dollars: ['0x2d270e6886d130d724215a266106e6832161eaed', '0xe343167631d89b6ffc58b88d6b7fb0228795491d', '0x0200c29006150606b650577bbe7b6248f58470c1', '0xf1815bd50389c46847f0bda824ec8da914045d14'],      // USDC, USDG, USD₮0, USDC.e
+    vaults: [['0x360e68faccca8ca495c1b759fd9eee466db9fb32', '0x1b35d13a2e2528f192637f14b05f0dc0e7deb566'], ['0x6e4723a612831afb9f5b2a5ae22723c37aab9560', '0x2fb62913fe4ee086e8f21949c5deeb088752dc78']],
+    logs: urls('SCAN_RPC_INK_LOGS', 'https://ink-rpc.publicnode.com,https://rpc-qnd.inkonchain.com'),
+    wide: urls('SCAN_RPC_INK_WIDE', 'https://rpc-qnd.inkonchain.com'), wideSpan: 10000,          // logs of a wallet in every contract
+    main: urls('SCAN_RPC_INK_MAIN', 'https://ink-rpc.publicnode.com,https://rpc-qnd.inkonchain.com'),
+    signed: urls('SCAN_RPC_INK_SIGNED', 'https://ink-rpc.publicnode.com,https://rpc-qnd.inkonchain.com'),
+    state: urls('SCAN_RPC_INK_STATE', 'https://rpc-qnd.inkonchain.com,https://ink-rpc.publicnode.com'),
+  },
 };
+const CHAINS = Object.keys(NETS);
+const EXPLORERS = { robinhood: 'https://robinhoodchain.blockscout.com', base: 'https://basescan.org', ink: 'https://explorer.inkonchain.com' };
 const WHERE = new AsyncLocalStorage();
 const net = () => WHERE.getStore() || NETS.robinhood;
 const on = (chain, fn) => WHERE.run(NETS[chain] || NETS.robinhood, fn);
@@ -156,7 +179,11 @@ async function post(url, payload, timeout = 30000, weight = 1) {
     else e.wait = p.pause(p.strikes);      // soft limit: only this request waits, the others go on
     throw e;
   }
-  if (!r.ok) throw new Error('rpc http ' + r.status);
+  if (!r.ok) {                                             // the Ink nodes say that a range is too large with a 400 or a 413
+    const j = r.status === 400 || r.status === 413 ? await r.json().catch(() => null) : null;
+    if (j && j.error) return j;
+    throw new Error('rpc http ' + r.status);
+  }
   const j = await r.json();
   p.strikes = 0;
   p.gap = Math.max(p.min, p.gap * 0.93);
@@ -164,9 +191,11 @@ async function post(url, payload, timeout = 30000, weight = 1) {
 }
 
 const urlsFor = method => (method === 'eth_getLogs' ? net().logs : net().main);
+// What a sale is paid with, and every vault of the V4 kind of the chain.
+const money = () => [net().A.WETH, ...(net().dollars || [net().A.USDG])];
+const vaults = () => net().vaults || [[net().A.POOL_MANAGER, net().A.POSM]];
 
-async function call(method, params, { tries = 6, timeout = 30000 } = {}) {
-  const urls = urlsFor(method);
+async function call(method, params, { tries = 6, timeout = 30000, urls = urlsFor(method) } = {}) {
   let last;
   for (let i = 0; i < tries; i++) {
     const url = urls[i % urls.length];
@@ -245,7 +274,8 @@ const oldest = () => { const n = net(); return n.days && n.seen ? Math.max(0, n.
 // first; a window with too many results is split. Throws Incomplete when out of time or a window cannot be read.
 // `memo` (saved with the analysis) keeps the windows already read, so a read cut by the end of a tick goes on where it was.
 async function logs(from, to, topics, { address, span = 30000, deadline, workers = 2, onProgress, memo } = {}) {
-  span = Math.min(span, net().span); workers = Math.max(workers, net().workers); from = Math.max(from, oldest());
+  const wide = !address && net().wide;                       // Ink: only one of the nodes answers without a contract address
+  span = Math.min(span, wide ? net().wideSpan : net().span); workers = Math.max(workers, net().workers); from = Math.max(from, oldest());
   const wins = [];
   for (let hi = to; hi >= from; hi -= span) wins.push([Math.max(from, hi - span + 1), hi]);
   const out = [];
@@ -255,7 +285,7 @@ async function logs(from, to, topics, { address, span = 30000, deadline, workers
     if (key && memo[key]) { out.push(...memo[key]); return; }
     if (deadline && deadline.over(1200)) throw outOfTime('logs');
     try {
-      const res = await call('eth_getLogs', [{ fromBlock: hex(lo), toBlock: hex(hi), topics, ...(address ? { address } : {}) }], { tries: 8 });
+      const res = await call('eth_getLogs', [{ fromBlock: hex(lo), toBlock: hex(hi), topics, ...(address ? { address } : {}) }], { tries: 8, ...(wide ? { urls: wide } : {}) });
       out.push(...res);
       if (key && res.length <= 2000) {
         memo[key] = res.map(r => ({ address: r.address, topics: r.topics, data: r.data, blockNumber: r.blockNumber, logIndex: r.logIndex, transactionHash: r.transactionHash }));
@@ -297,7 +327,7 @@ async function codeKinds(addresses) {
 
 async function blockTimes(numbers) {
   const list = [...new Set(numbers)].sort((a, b) => a - b);
-  if (net().days) {                                      // Base: a block every 0.2 s, always; its blocks are too full to read them for the time
+  if (net().steady) {                                    // Base, Ink: a block every 0.2 s or 1 s, always; the blocks are too full to read them for the time
     const [b] = await batch([['eth_getBlockByNumber', ['latest', false]]], { workers: 1 });
     if (!b) return {};
     return Object.fromEntries(list.map(n => [n, Math.round(int(b.timestamp) - (int(b.number) - n) * net().sec)]));
@@ -375,7 +405,7 @@ const pack = obj => zlib.deflateRawSync(Buffer.from(JSON.stringify(obj))).toStri
 const unpack = s => (s ? JSON.parse(zlib.inflateRawSync(Buffer.from(s, 'base64')).toString()) : null);
 
 module.exports = {
-  NETS, on, oldest, T, BURN, ADDRESS, UA,
+  NETS, CHAINS, EXPLORERS, on, money, vaults, oldest, T, BURN, ADDRESS, UA,
   sleep, within, pad, unpad, hex, int, big, num, now, Deadline, Incomplete, fetchJson,
   call, batch, head, logsHead, logs, stats, Limited, codeKinds, blockTimes, decodeString, cleanSymbol,
   RestStore, storeFromEnv, envValue, storeWhy, pack, unpack,

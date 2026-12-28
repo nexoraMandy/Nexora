@@ -3,7 +3,7 @@ const {createMarketFeed, marketRule, volumeLevel} = require('./_market_data.cjs'
 const {createStateReader} = require('./_state.cjs');
 const getMarket = createMarketFeed(tokens);
 
-// Tokens that entered the live lists after the last build (scripts/radar/top10.py → radar/top10.json, base_live.py → radar/base.json) are quoted too:
+// Tokens that entered the live lists after the last build (scripts/radar/top10.py → radar/top10.json, base_live.py → radar/base.json, ink_live.py → radar/ink.json) are quoted too:
 // the allowlist grows only with tokens the radar scanned clean, never with a query.
 const readState = createStateReader(60000);
 const known = new Set(tokens.map(t => String(t.address).toLowerCase()));
@@ -17,7 +17,7 @@ async function extraMarket() {
     return all.filter((x, i) => x && all.findIndex(y => y && y.token === x.token) === i).filter(x => x && /^0x[0-9a-f]{40}$/.test(x.token) && !known.has(x.token))
     .slice(0, 60).map(x => ({chain, address: x.token, pool: typeof x.pool === 'string' ? x.pool : null}));
   };
-  const list = (await Promise.all([fresh('top10.json', 'robinhood'), fresh('base.json', 'base')])).flat();
+  const list = (await Promise.all([fresh('top10.json', 'robinhood'), fresh('base.json', 'base'), fresh('ink.json', 'ink')])).flat();
   if (!list.length) return null;
   const sig = list.map(x => x.address + ':' + x.pool).join(',');
   if (sig !== extraSig) { extraSig = sig; extraFeed = createMarketFeed(list); }
@@ -27,8 +27,8 @@ async function extraMarket() {
 // Each quote says if the token has the volume that the market of its chain asks for today.
 async function withStandard(data) {
   const rule = async file => marketRule(await readState(file).catch(() => null));
-  const [robinhood, base] = await Promise.all([rule('top10.json'), rule('base.json')]);
-  const by = {robinhood, base};
+  const [robinhood, base, ink] = await Promise.all([rule('top10.json'), rule('base.json'), rule('ink.json')]);
+  const by = {robinhood, base, ink};
   return {...data, quotes: Object.fromEntries(Object.entries(data.quotes).map(([k, q]) => [k, {...q, volumeLevel: volumeLevel(q.volume24h, by[q.chain])}]))};
 }
 

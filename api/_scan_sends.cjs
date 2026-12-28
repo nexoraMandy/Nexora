@@ -216,8 +216,8 @@ async function scan(dp, ctx, { seeds, kinds, nonces }) {
     q.todo = eoas.filter(a => (n[a] || 0) < D.SERVICE_NONCE).map(a => [a, false]);
     q.step++;
   }
-  // Base: the first ETH of the dev can be a few days older than the window (base_tokens.py looks 4 days back)
-  if (L.NET.days && !dp.devOnly && !q.first) {
+  // Base, Ink: the first ETH of the dev can be a few days older than the window (base_tokens.py looks 4 days back)
+  if (L.NET.lists && !dp.devOnly && !q.first) {
     if (ctx.deadline.over(15000)) return false;
     const f = await funder(dp.dev, dp.lo, dp.hi);
     if (f && !infra.has(f[1]) && !q.done.includes(f[1])) {

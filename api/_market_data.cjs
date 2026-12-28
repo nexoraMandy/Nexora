@@ -1,7 +1,7 @@
 // Display-only Dex Screener adapter. Never changes risk, wallet history or scores.
 const {logoId} = require('./_logo.cjs');
 const ADDRESS = /^0x[0-9a-f]{40}$/i;
-const CHAINS = new Set(['robinhood', 'base']);
+const CHAINS = new Set(['robinhood', 'base', 'ink']);
 const TTL = 10000;
 const finite = (v, positive = false) => {
   if (typeof v !== 'number' && (typeof v !== 'string' || !v.trim())) return null;

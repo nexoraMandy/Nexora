@@ -21,7 +21,7 @@ function usd(v) {
 async function token(a) {
   const chain = await chainOf(a);
   if (!chain) return null;
-  const [state, r] = await Promise.all([readState(chain === 'base' ? 'base.json' : 'top10.json').catch(() => null),
+  const [state, r] = await Promise.all([readState({base: 'base.json', ink: 'ink.json'}[chain] || 'top10.json').catch(() => null),
     fetch('https://api.dexscreener.com/tokens/v1/' + chain + '/' + a, {headers: {Accept: 'application/json'}, redirect: 'error', signal: AbortSignal.timeout(5000)}).then(r => r.ok ? r.json() : []).catch(() => [])]);
   const at = k => state && Array.isArray(state[k]) ? state[k].find(x => x && x.token === a) : null, on = at('list'), out = at('rejected');
   const list = Array.isArray(r) ? r : [], now = new Date().toISOString(), q = selectQuote(list, chain, a, now, pools.get(a)) || selectQuote(list, chain, a, now) || {}, p = list.find(p => p && p.baseToken && String(p.baseToken.address).toLowerCase() === a), row = on || out || {};

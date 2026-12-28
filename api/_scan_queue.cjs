@@ -69,7 +69,7 @@ class Queue {
 
   // The newest analysis of an address (the last 3 days), for the link /t/0x… of a token that is not on the list.
   async lastOf(address) {
-    const ks = ['token', 'base:token', 'wallet', 'base:wallet'].map(k => ['GET', this.k('addr:' + k + ':' + address)]);
+    const ks = ['token', 'base:token', 'ink:token', 'wallet', 'base:wallet', 'ink:wallet'].map(k => ['GET', this.k('addr:' + k + ':' + address)]);
     const id = (await this.pipe(ks)).find(Boolean);
     return id ? this.status(id) : null;
   }
@@ -469,7 +469,7 @@ class Queue {
   // The tokens that passed (FASE 2), newest first: read by the top 10 job (scripts/radar/top10.py) and by the TOP TOKENS page.
   async passed() {
     const out = { enabled: true, at: Math.floor(Date.now() / 1000) };
-    for (const [name, k] of [['tokens', 'acc'], ['base', 'accb']]) {
+    for (const [name, k] of [['tokens', 'acc'], ['base', 'accb'], ['ink', 'acci']]) {
       const key = this.k(k), { keep, old } = await LINKS.accepted(this.store, key);
       if (old.length) await this.cmd('HDEL', key, ...old);
       out[name] = keep;
