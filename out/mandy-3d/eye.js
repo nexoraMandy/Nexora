@@ -38,8 +38,8 @@ vec4 eyeball(vec2 u,vec3 P,vec3 V,vec3 iris,float pu,out vec3 over){over=vec3(0)
   // what the wet surface mirrors: the window of the lamp, the glow of the desk below, and a breath of the room, cut off by the lashes
   vec3 hv=normalize(l+V);vec2 qh=vec2(dot(hv,T),dot(hv,B))/.756;float slip=clamp(qh.y+.10-(lidY(o,clamp(ir[e].x+qh.x*R,min(n,t)+.004,max(n,t)-.004))-mu-ir[e].y)/R,0.,.42);vec2 qs=q+vec2(0.,slip);vec3 ns=vec3(qs*.756,sqrt(max(.05,1.-.571*min(1.6,dot(qs,qs)))));ns=normalize(mix(nb,normalize(T*ns.x+B*ns.y+n0*ns.z),dome));vec3 M=reflect(-V,ns),tx=normalize(cross(vec3(0,1,0),l)),ty=cross(l,tx);float cut=smoothstep(.0004,.0062,dU)*smoothstep(-.0004,.0016,dL),b=.030+px*1.6;vec2 p=vec2(dot(M,tx),dot(M,ty))/max(.15,dot(M,l));float on=step(.15,dot(M,l));
   over+=kC*mix(.30,1.,w)*pane(p,vec2(.195,.230)*(1.-.45*slip),.045,b,smoothstep(.050,.018,px)*.85)*on*cut*2.1*mix(.30,1.,dome);
-  {vec3 a=normalize(cross(vec3(0,1,0),pq)),f=cross(pq,a);vec2 z=vec2(dot(M,a),dot(M,f))/max(.2,dot(M,pq));over+=low*exp(-dot(z/vec2(.42,.20),z/vec2(.42,.20)))*step(.2,dot(M,pq))*.35*cut*dome;}
-  float F=.022+.55*pow(1.-max(0.,dot(N,V)),4.);over+=F*cut*(kC*.10*w*smoothstep(-.25,.75,M.y)+amb*2.)*ao;
+  {vec3 a=normalize(cross(vec3(0,1,0),pq)),f=cross(pq,a);vec2 z=vec2(dot(M,a),dot(M,f))/max(.2,dot(M,pq));over+=(1.-.8*rK)*low*exp(-dot(z/vec2(.42,.20),z/vec2(.42,.20)))*step(.2,dot(M,pq))*.35*cut*dome;}
+  float F=.022+.55*pow(1.-max(0.,dot(N,V)),4.);over+=F*cut*(kC*.10*w*smoothstep(-.25,.75,M.y)+amb*2.)*ao*(1.-rK);if(rK>0.)over+=(F*1.5+.010)*cut*pale(min(roomAt(P,M,.05),vec3(5.)))*(1.-brim(P,M))*mix(.45,1.,dome)*rK;          // the room, small and bent; of the neon nothing: her eyes are dark and cold
   // the tear along the lower lid: a thin round line of water, brightest where it turns the lamp towards us
   float x=nb.x-hv.x,tear=exp(-pow((dL-.0006)/(.0010+px*R*.5),2.));over+=kC*w*tear*(.10+.80*exp(-x*x/.030))*(.55+.45*vn(vec3(s*60.,float(e)*4.,1.)))*shC*.75;
   float m=smoothstep(-.0010,.0011,dL)*smoothstep(-.0012,.0020,dU)*smoothstep(.07,.15,s)*smoothstep(.985,.95,s);over*=m;return vec4(c,m);}

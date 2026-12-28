@@ -22,7 +22,7 @@ float fbm(vec3 p){return .5*vn(p)+.25*vn(p*2.03+7.)+.125*vn(p*4.1+3.)+.0625*vn(p
 const tex1 = v => { const t = new T.DataTexture(new Uint8Array([v, v, v, 255]), 1, 1); t.needsUpdate = true; return t; };
 export const L = {cP: {value: v3(0, 0, 20)}, kP: {value: v3(-12, 14, 16)}, kD: {value: v3(0, -1, 0)}, kC: {value: col(3, 2.7, 2.2)}, c0: {value: .8}, c1: {value: .95}, gob: {value: tex1(255)}, gM: {value: new T.Matrix4()}, gK: {value: 0}, gS: {value: new T.Vector4(1, 1, 0, 0)},
   rD: {value: v3(.8, .4, -.5)}, rC: {value: col(.9, .8, .7)}, redS: {value: 1}, sD: {value: v3(-1, .1, -.3)}, sC: {value: col(0)}, aT: {value: col(.05, .045, .04)}, aB: {value: col(.02, .017, .015)}, pP: {value: v3(0, 0, 0)}, pC: {value: col(0)},
-  hM: {value: new T.Matrix4()}, hK: {value: 0}, eK: {value: 1}, eR: {value: 0}, eC: {value: col(1, .9, .74)}, tm: {value: 0},
+  hM: {value: new T.Matrix4()}, hK: {value: 0}, eK: {value: 1}, eR: {value: 0}, eC: {value: col(1, .9, .74)}, tm: {value: 0}, rT: {value: null}, rK: {value: 0},
   sT: {value: null}, sM: {value: new T.Matrix4()}, sK: {value: 0}, sR: {value: .002}, si: {value: 0}, mT: {value: null}, mM: {value: new T.Matrix4()}, s1T: {value: null}, s2T: {value: null}, s1M: {value: new T.Matrix4()}, s2M: {value: new T.Matrix4()}, sdK: {value: v3(0, 0, .004)}, sX: {value: new T.Vector4(0, 0, 0, 0)}, hp: {value: 540}, lP: {value: [...Array(6)].map(() => v3(0, 0, 0))}, lC: {value: [...Array(6)].map(() => col(0))}};
 export const LIGHT = `
 uniform vec3 cP,kP,kD,kC,rD,rC,sD,sC,aT,aB,pP,pC,eC; uniform float c0,c1,gK,hK,eK,eR,tm; uniform sampler2D gob,sT,mT; uniform mat4 gM,hM,sM,mM; uniform vec4 gS; uniform float sK,sR,si; uniform vec3 lP[6],lC[6];
@@ -47,9 +47,27 @@ float gobo(vec3 P){vec4 q=gM*vec4(P,1.);vec2 u=(q.xy/q.w)*gS.xy+gS.zw+.5;return 
 float brim(vec3 P,vec3 l){vec3 p=(hM*vec4(P,1.)).xyz,d=mat3(hM)*l;if(d.y<.02)return 0.;float y=-.5;vec3 q=p;for(int i=0;i<3;i++){q=p+d*max(0.,(y-p.y)/d.y);float f=clamp(q.z/6.6,0.,1.);y=-1.15*f*f;}
  float e=length(q.xz/vec2(6.1,6.6));return p.y>y+.1?0.:smoothstep(1.07,.95,e);}
 float sb(vec3 r,vec3 d,vec2 s,float b){vec3 u=normalize(cross(vec3(0,1,0),d)),v=cross(d,u);float z=dot(r,d);vec2 q=vec2(dot(r,u),dot(r,v))/max(z,.02);vec2 k=smoothstep(s+b,s-b,abs(q));return z>0.?k.x*k.y:0.;}
+// the room she is in (room.js), as it is seen from her: six sides of a box, blurred for every roughness. What is near its middle looks into it from where it really is
+uniform samplerCube rT; uniform float rK;
+// what of the room she hides herself: the brim over her face, her body, and her head, whose lit skin is the brightest thing near a hand
+vec4 her(vec3 P,vec3 r){float k=0.;vec3 c=vec3(0);
+ {vec3 R_=vec3(5.9,9.6,3.3),o=(P-vec3(0.,-13.2,-2.9))/R_,d=r/R_;float a=dot(d,d),b=dot(o,d),m=dot(o,o)-b*b/a;k=smoothstep(1.06,.80,m)*step(b,0.)*smoothstep(1.,1.25,dot(o,o));}
+ {vec3 R_=vec3(3.1,4.3,3.1),o=(P-vec3(0.,.1,-.7))/R_,d=r/R_;float a=dot(d,d),b=dot(o,d),m=dot(o,o)-b*b/a,h=smoothstep(1.05,.82,m)*step(b,0.)*smoothstep(1.05,1.4,dot(o,o));if(h>0.){vec3 q=o-d*(b+sqrt(max(0.,b*b-a*(dot(o,o)-1.))))/a,n=normalize(q/R_);vec3 l=normalize(kP);float f=smoothstep(.52,.70,n.z)*smoothstep(.62,.40,abs(q.x))*smoothstep(.50,.36,q.y);c=kC*.62*f*(.10+.90*max(0.,dot(n,l)))*vec3(1.,.93,.80);k=max(k,h);c*=h;}}
+ return vec4(c,k);}
+vec3 roomAt(vec3 P,vec3 r,float ro){vec3 d=normalize(r*34.+P-vec3(0.,-1.2,1.2));float q=clamp(ro,0.,1.);return textureLod(rT,d,5.*q*(2.-q)).rgb;}
+// what of a light a skin that is only light and dark may take: how much of it there is in every colour, so that a red one gives nothing
+vec3 pale(vec3 c){return min(c.r,min(c.g*1.30,c.b*2.10))*vec3(1.,.80,.54);}
+vec3 mirror(vec3 P,vec3 r,float ro){vec3 c=roomAt(P,r,ro);
+#ifdef FLESH
+ return pale(c)*(1.-brim(P,r));
+#else
+ vec4 h=her(P,r);return c*(1.-h.w)+h.rgb;
+#endif
+}
 vec3 env(vec3 r,float ro){float a=eR,b=.02+ro*.7;r.xz=mat2(cos(a),-sin(a),sin(a),cos(a))*r.xz;vec3 d=normalize(vec3(-.75,.45,.6));float w=sb(r,d,vec2(.45,.6),b);float ln=mix(smoothstep(-.2,.35,sin(r.y*42.)),.55,clamp(ro*3.,0.,1.));
  float s2=sb(r,normalize(vec3(.95,.1,.2)),vec2(.10,1.1),b),s3=sb(r,normalize(vec3(.1,.95,-.2)),vec2(.7,.25),b);return eC*(w*ln*1.7+s2*1.1+s3*.7+.012+.045*smoothstep(-.3,1.,r.y))*eK;}
-vec3 spot(vec3 l,vec3 N,vec3 V,vec3 A,float Ro,float M,float S,float wr){float nl=max((dot(N,l)+wr)/(1.+wr),0.);vec3 h=normalize(l+V);float e=exp2(10.*(1.-Ro)+1.),nh=max(dot(N,h),0.),g=pow(nh,e)*(e+8.)/26.;
+vec3 spot(vec3 l,vec3 N,vec3 V,vec3 A,float Ro,float M,float S,float wr){S*=mix(1.,mix(.12,1.,smoothstep(.14,.44,Ro)),rK);                 // on what is smooth, the lights are seen as what they are in the room (mirror), not as a round spot
+ float nl=max((dot(N,l)+wr)/(1.+wr),0.);vec3 h=normalize(l+V);float e=exp2(10.*(1.-Ro)+1.),nh=max(dot(N,h),0.),g=pow(nh,e)*(e+8.)/26.;
 #ifdef FLESH
  {float b=dot(fN,l),w=fW*wr/.22,q=pow(clamp((b+w)/(1.+w),0.,1.),1.35);nl=mix(nl,max(0.,q+.62*(dot(N,l)-b)*smoothstep(.02,.40,q)),fK);                  // light goes a little way under the skin: it leaves the edge of the shadow slowly, with no line; what the pores do to it is softer than on stone
   float e1=exp2(10.*(.86-Ro)+1.),e2=exp2(10.*(1.13-Ro)+1.);g=mix(g,.74*pow(nh,e1)*(e1+8.)/26.+.26*pow(nh,e2)*(e2+8.)/26.,fK);}                                    // a wide sheen, and a narrow one that the relief breaks
@@ -62,7 +80,11 @@ vec3 spot(vec3 l,vec3 N,vec3 V,vec3 A,float Ro,float M,float S,float wr){float n
 #endif
  return A*(1.-M)*nl+S*g*mix(vec3(1),A,M)*smoothstep(.0,.30,dot(N,l));}
 vec3 shade(vec3 P,vec3 N,vec3 V,vec3 A,float Ro,float M,float S,float F,float wr){
- vec3 c=A*(1.-M)*mix(aB,aT,N.y*.5+.5),l=kP-P;l=normalize(l);float w=smoothstep(c0,c1,dot(-l,kD))*gobo(P)*(1.-hK*brim(P,l))*shadow(P+N*.05)*hS;
+ vec3 c=A*(1.-M)*mix(aB,aT,N.y*.5+.5),l=kP-P;if(rK>0.){vec3 e=roomAt(P,N,1.);
+#ifdef FLESH
+ e=pale(e);
+#endif
+ c=mix(c,A*(1.-M)*e*.13+c*.45,rK);}l=normalize(l);float w=smoothstep(c0,c1,dot(-l,kD))*gobo(P)*(1.-hK*brim(P,l))*shadow(P+N*.05)*hS;
  float r1=stopR(P+N*.05),r2=stopS(P+N*.05);
 #ifdef FLESH
  r1*=redS;                                                        // skin is only light and dark (the owner's rule): when the camera walks round her the red light has to pass in front of her face, and there it must not paint it
@@ -77,7 +99,11 @@ vec3 shade(vec3 P,vec3 N,vec3 V,vec3 A,float Ro,float M,float S,float F,float wr
 #ifdef CLOTH
  {float g=pow(1.-max(dot(cN,V),0.),2.6);c+=cS*g*(sC*r2*max(dot(cN,sD)+.10,0.)*2.4+rC*r1*max(dot(cN,rD)+.10,0.)*.5);}                                    // the two lights at her sides draw the edge of the cloth: warm on one side, red on the other
 #endif
- vec3 fr=mix(vec3(.04+.5*f)*S,A+(1.-A)*f*.5,M);return c+env(reflect(-V,N),Ro)*fr;}`;
+ vec3 fr=mix(vec3(.04+.5*f)*S,A+(1.-A)*f*.5,M),R_=reflect(-V,N);vec3 e_=env(R_,Ro);if(rK>0.){e_=mix(e_,mirror(P,R_,Ro)*mix(1.,.10,smoothstep(.18,.50,Ro)),rK);                     // what is rough has already had its share of the lights in spot(): here it only gets the room
+#ifdef HIDE
+  c+=mirror(P,R_,clamp(Ro*.62,.2,1.))*(.020+.30*pow(1.-max(dot(N,V),0.),5.))*S*2.2*rK;                                                    // leather has a finish: a thin clear skin on top, in which the window can be made out
+#endif
+ }return c+e_*fr;}`;
 // drops of rain that stayed on a cloth: round, wet, and each with its own small light
 const WET = `{vec3 p=oP*WD,ip=floor(p);for(int i=0;i<8;i++){vec3 o=vec3(i&1,(i>>1)&1,(i>>2)&1)+floor(fract(p)-.5);float k=h3(ip+o+3.);if(k>.46)continue;vec3 g=fract(p)-o-vec3(h3(ip+o),h3(ip+o+31.),h3(ip+o+57.))*.7-.15;float R=.10+.26*k,d=length(g);if(d<R){float e=smoothstep(R,R*.75,d);N=normalize(mix(N,normalize(N+g/R*1.15),e));Ro=mix(Ro,.07,e);S_=mix(S_,1.7,e);A*=mix(1.,.55,e);}}}`;
 // vI: what each figure of a crowd carries: its own light, how burnt it is (0…1), a seed, how much of the lamp it gets
@@ -126,6 +152,7 @@ export function surf(f, nu, nv, closed) {                                     //
 }
 export const M3 = (g, m, p) => { const o = new T.Mesh(g, m); if (!m.transparent) o.layers.enable(1); p && p.add(o); return o; };      // layer 1: what throws a shadow
 // ---- the lamp: where it is, where it looks, what is in front of it
+export const ROOM = {sync: null};                                               // room.js puts itself here: the room follows the lights
 const lampCam = new T.PerspectiveCamera(40, 1, 1, 200);
 const shCam = new T.PerspectiveCamera(60, 1, 1, 200); shCam.layers.set(1);
 export function lamp(p, to, o = {}) { const cn = (o.cone || 20) + (o.soft ?? 6); shCam.fov = Math.min(110, 2 * cn + 2); shCam.position.set(...p); shCam.up.set(0, 1, .001); shCam.lookAt(...to); shCam.updateProjectionMatrix(); shCam.updateMatrixWorld(); shCam.matrixWorldInverse.copy(shCam.matrixWorld).invert(); L.sM.value.multiplyMatrices(shCam.projectionMatrix, shCam.matrixWorldInverse); L.sK.value = o.sh ?? 1; L.sR.value = o.sr ?? .0035; L.kP.value.set(...p); lampCam.position.set(...p); lampCam.up.set(0, 1, .001); lampCam.lookAt(...to); lampCam.updateMatrixWorld(); lampCam.matrixWorldInverse.copy(lampCam.matrixWorld).invert(); L.gM.value.multiplyMatrices(lampCam.projectionMatrix, lampCam.matrixWorldInverse);
@@ -136,7 +163,7 @@ export const BODY = [];
 // where the red one belongs: behind her shoulder, so that it draws her outline (hair, brim, shoulder) and never paints her face. Nearer to her side than about -.5 in z it reaches the nose, whatever the shadow does: use red(k, o), k = how strong
 export const red = (k = 1, o = {}) => ({rd: [.84, .24, -.62], rc: [2.3 * k, .127 * k, .081 * k], ...o});
 export function lights(o) { L.redS.value = o.rs ?? 1; L.sdK.value.set(o.rk ?? 1, o.sk ?? 1, o.sf ?? .004);  L.rD.value.set(...(o.rd || [.8, .4, -.5])).normalize(); L.rC.value.set(...(o.rc || [0, 0, 0])); L.sD.value.set(...(o.sd || [-1, .1, -.3])).normalize(); L.sC.value.set(...(o.sc || [0, 0, 0])); L.aT.value.set(...(o.at || [.03, .027, .024])); L.aB.value.set(...(o.ab || [.012, .01, .009]));
-  L.pP.value.set(...(o.pp || [0, 0, 0])); L.pC.value.set(...(o.pc || [0, 0, 0])); L.eK.value = o.ek ?? 1; L.eR.value = o.er || 0; L.hK.value = o.hk || 0; L.lC.value.forEach((c, i) => { const q = (o.fl || [])[i]; if (q) { L.lP.value[i].set(q[0], q[1], q[2]); c.set(q[3], q[4], q[5]); } else c.set(0, 0, 0); }); }
+  L.pP.value.set(...(o.pp || [0, 0, 0])); L.pC.value.set(...(o.pc || [0, 0, 0])); L.eK.value = o.ek ?? 1; L.rK.value = ROOM.sync ? o.rm ?? 0 : 0; L.eR.value = o.er || 0; L.hK.value = o.hk || 0; L.lC.value.forEach((c, i) => { const q = (o.fl || [])[i]; if (q) { L.lP.value[i].set(q[0], q[1], q[2]); c.set(q[3], q[4], q[5]); } else c.set(0, 0, 0); }); }
 export const blinds = ctex(cvs(1024, 1024, (c, w, h) => { c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.filter = 'blur(5px)'; c.fillStyle = '#fff'; for (let i = 0; i < 13; i++) c.fillRect(130, 90 + i * 66, w - 260, 34); c.fillStyle = '#000'; c.fillRect(w * .36, 0, 10, h); c.fillRect(w * .66, 0, 10, h); }));
 // ---- passes
 const hf = {type: T.HalfFloatType, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false};
@@ -182,6 +209,8 @@ const pAO = pass(NOISE + `uniform sampler2D a,dz,oc;uniform mat4 iP;uniform vec2
 const pBlur = pass('uniform sampler2D a;uniform vec2 d;uniform float th;void main(){vec3 c=vec3(0);float w=0.;for(int i=-6;i<=6;i++){float g=exp(-float(i*i)/14.);vec3 s=texture2D(a,v+d*float(i)).rgb;s=th>0.?max(s-th,0.)*min(1.,1.):s;c+=s*g;w+=g;}gl_FragColor=vec4(c/w,1.);}', {a: {value: null}, d: {value: new T.Vector2()}, th: {value: 0}});
 const pVol = pass(NOISE + LIGHT + `uniform mat4 iV;uniform float dn,z0,z1,sd;void main(){vec4 f=iV*vec4(v*2.-1.,1.,1.);vec3 d=normalize(f.xyz/f.w-cP);float j=h2(gl_FragCoord.xy+sd);vec3 c=vec3(0);for(int i=0;i<22;i++){float z=mix(z0,z1,(float(i)+j)/22.);vec3 P=cP+d*z;vec3 l=normalize(kP-P);float w=smoothstep(c0,c1,dot(-l,kD));if(w>.0){w*=gobo(P);float s=fbm(P*.34+vec3(tm*.10,-tm*.16,tm*.05));c+=kC*w*smoothstep(.22,.75,s);}
  vec3 q=pP-P;c+=pC*.12/(1.+dot(q,q)*.10);}gl_FragColor=vec4(c/22.*dn*.42,1.);}`, {...L, iV: {value: new T.Matrix4()}, dn: {value: 0}, z0: {value: 6}, z1: {value: 40}, sd: {value: 0}});
+// the room behind her, thrown out of focus (V.room: how bright, V.rb: how wide the lens is open): it stands about fifty units away
+const pRoom = pass(NOISE + `uniform samplerCube rT;uniform mat4 iV;uniform vec3 cP;uniform float k,r,sd;void main(){vec4 f=iV*vec4(v*2.-1.,1.,1.);vec3 d=normalize(cP+normalize(f.xyz/f.w-cP)*(cP.z+46.)-vec3(0.,-1.2,1.2)),a=normalize(cross(vec3(0,1,0),d)),b=cross(d,a);float j=6.283*h2(gl_FragCoord.xy+sd);vec3 c=vec3(0);float w=0.;for(int i=0;i<20;i++){j+=2.39996;vec3 s=min(textureLod(rT,normalize(d+(a*cos(j)+b*sin(j))*sqrt((float(i)+.5)/20.)*r),1.).rgb,vec3(6.));float g=1.+1.6*dot(s,vec3(.33));c+=s*g;w+=g;}gl_FragColor=vec4(c/w*k,1.);}`, {rT: L.rT, cP: L.cP, iV: {value: new T.Matrix4()}, k: {value: 1}, r: {value: .045}, sd: {value: 0}});
 export const F = {ex: {value: 1}, bl: {value: .5}, vg: {value: 1}, gr: {value: 1}, fl: {value: 0}, rd: {value: 0}, ir: {value: new T.Vector3(.5, .5, 3)}, bk: {value: 0}, sh: {value: new T.Vector2()}, ab: {value: .0}, sp: {value: 1}, ry: {value: new T.Vector4(.5, .5, 0, 0)}, rn: {value: 0}, fg: {value: 0}, mt: {value: 0}};
 const pEnd = pass(NOISE + `uniform sampler2D a,vl,ov,b1,b2,b3,b4,b5;uniform float ex,bl,vg,gr,fl,rd,bk,t,ab,sp;uniform vec3 ir;uniform vec2 sh;uniform vec4 ry;uniform float rn,fg,mt;
 vec3 tone(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
@@ -216,11 +245,11 @@ export function render(t, moment, N, shutter = .5) {
     L.cP.value.copy(cam.position); cam.translateX(dx); cam.translateY(dy); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
     const e = cam.projectionMatrix.elements, hh = Math.tan(cam.fov * PI / 360), jx = (hal(i + 1, 5) - .5) * 2 / (W * SC), jy = (hal(i + 1, 7) - .5) * 2 / (H * SC);          // spread over the pixel that is really drawn, not over the one of the finished picture
     e[8] += -dx / (f * hh * W / H) + jx; e[9] += -dy / (f * hh) + jy; cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
-    L.si.value = i + (t * 60 % 61); if (L.sK.value > 0 && (i === 0 || V.shAll)) { scene.overrideMaterial = dM; R.setRenderTarget(rH); R.setClearColor(FAR, 1); R.clear(); shCam.layers.set(1); R.render(scene, shCam); scene.overrideMaterial = null; shCam.layers.set(2); R.render(scene, shCam); shCam.layers.set(1); }
+    L.si.value = i + (t * 60 % 61); if (i === 0 && ROOM.sync && L.rK.value > 0) ROOM.sync(); if (L.sK.value > 0 && (i === 0 || V.shAll)) { scene.overrideMaterial = dM; R.setRenderTarget(rH); R.setClearColor(FAR, 1); R.clear(); shCam.layers.set(1); R.render(scene, shCam); scene.overrideMaterial = null; shCam.layers.set(2); R.render(scene, shCam); shCam.layers.set(1); }
     if (i === 0 || V.shAll) { scene.updateMatrixWorld(); sidesOn = sides(); } if (!sidesOn) L.sdK.value.set(0, 0, L.sdK.value.z);
     if (V.mir !== undefined) { const y = 2 * V.mir, p0 = L.cP.value.clone(), hid = []; mCam.copy(cam); mCam.position.y = y - mCam.position.y; const fw = v3(0, 0, -1).applyQuaternion(cam.quaternion), upv = v3(0, 1, 0).applyQuaternion(cam.quaternion); fw.y *= -1; upv.y *= -1; mCam.up.copy(upv); mCam.lookAt(mCam.position.clone().add(fw)); mCam.updateMatrixWorld(); mCam.matrixWorldInverse.copy(mCam.matrixWorld).invert(); mCam.projectionMatrix.copy(cam.projectionMatrix); mCam.projectionMatrix.elements[8] *= -1; mCam.projectionMatrixInverse.copy(mCam.projectionMatrix).invert();
       L.mM.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(mCam.projectionMatrix).multiply(mCam.matrixWorldInverse); scene.traverseVisible(o => { if (o.userData.floor) hid.push(o); }); hid.forEach(o => o.visible = false); L.cP.value.copy(mCam.position); R.setRenderTarget(rM); R.setClearColor(0, 1); R.clear(); R.render(scene, mCam); hid.forEach(o => o.visible = true); L.cP.value.copy(p0); }
-    R.setRenderTarget(rS); R.setClearColor(0, 1); R.clear(); R.render(scene, cam); { const u = pAO.uniforms; u.a.value = rS.texture; u.dz.value = rS.depthTexture; u.Pm.value.copy(cam.projectionMatrix); u.iP.value.copy(cam.projectionMatrixInverse); u.lv.value.copy(L.kP.value).applyMatrix4(cam.matrixWorldInverse); u.k.value = 1 / N; u.ao.value = V.ao ?? 1; u.cs.value = V.cs ?? .8; u.sd.value = i * 13.7 + (t * 60 % 61);
+    R.setRenderTarget(rS); R.setClearColor(0, 1); R.clear(); if (V.room && ROOM.sync) { ROOM.sync(); const u = pRoom.uniforms, ac = R.autoClear; u.k.value = V.room; u.r.value = V.rb ?? .045; u.sd.value = i * 5.3 + (t * 60 % 61); u.iV.value.copy(cam.matrixWorld).multiply(cam.projectionMatrixInverse); R.autoClear = false; run(pRoom, rS); R.render(scene, cam); R.autoClear = ac; } else R.render(scene, cam); { const u = pAO.uniforms; u.a.value = rS.texture; u.dz.value = rS.depthTexture; u.Pm.value.copy(cam.projectionMatrix); u.iP.value.copy(cam.projectionMatrixInverse); u.lv.value.copy(L.kP.value).applyMatrix4(cam.matrixWorldInverse); u.k.value = 1 / N; u.ao.value = V.ao ?? 1; u.cs.value = V.cs ?? .8; u.sd.value = i * 13.7 + (t * 60 % 61);
       u.g3.value.x = GLASS.on ? GLASS.m : 0; if (GLASS.on) { const pj = q => { const p = q.clone().project(cam); return [p.x * .5 + .5, p.y * .5 + .5]; }, c = pj(GLASS.c), a = pj(GLASS.c.clone().add(GLASS.x)), b = pj(GLASS.c.clone().add(GLASS.y)); u.g1.value.set(c[0], c[1], -GLASS.c.clone().applyMatrix4(cam.matrixWorldInverse).z, 0); u.g2.value.set(a[0] - c[0], a[1] - c[1], b[0] - c[0], b[1] - c[1]); u.gc.value.copy(L.kC.value).multiplyScalar(.42 * GLASS.hl); }
       if (u.ao.value > 0) { run(pOcc, rO); u.oc.value = rO.texture; } run(pAO, rA); }
   }
