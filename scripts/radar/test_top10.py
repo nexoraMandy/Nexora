@@ -347,6 +347,33 @@ class Rejected(unittest.TestCase):
         self.assertEqual(work['tokens'][tok(4)].get('was'), 1)          # shown now: may be rejected later
         self.assertNotIn(tok(4), rej)
 
+    def test_too_much_in_one_hand(self):
+        """hands.py: out while they hold it, the reason and the numbers on the page; when they leave, the whole scan again."""
+        import tempfile
+        from unittest import mock
+        T = tok(1)
+        mint = {'mint': {'block': 5, 'signer': tok(9)}, 'deep': {'status': 'CLEAN', 'members': {tok(8): {}}}}
+        work = {'tokens': {T: {'st': 'CLEAN', 'was': 1, 'sym': 'A', 'o': 1, 'sc': NOW - 60, 'rf': NOW - 60, 'e': mint}}, 'events': []}
+        big = {'lv': 'refuse', 'at': NOW, 'w': [tok(9)], 'i': [[0]], 'it': [{'k': 'DEV_GROUP', 'n': 1, 'now': 70.1, 'peak': 70.1}]}
+
+        def run(items, chain, now, pay, budget, log):
+            self.assertEqual(items[T][1:], (5, {tok(8), tok(9)}))
+            items[T][0]['hd'] = big
+            return {T: ['DEV_HOLDS_SUPPLY']}, set()
+        with mock.patch.object(top10.hands, 'run', run):
+            top10.check_hands(work, NOW)
+        market = {T: good(1)}
+        plan = lambda: top10.plan([{'token': T, 'symbol': 'A'}], work, market, {}, POLICY, NOW + 2 * 3600)      # noqa: E731
+        self.assertEqual(plan()[1], [])                                 # not even an hour later: they still hold it
+        with tempfile.TemporaryDirectory() as d:
+            out = top10.write_outputs(d, {}, [], work, market, [], [], NOW, 1, None, POLICY, {})
+        r = out['rejected'][0]
+        self.assertEqual((out['list'], r['why'], r['rk'], r['hd']['it'][0]['now']), ([], ['DEV_HOLDS_SUPPLY'], 'mkt', 70.1))
+        self.assertNotIn('w', r['hd'])                                  # the addresses do not go to the page
+        with mock.patch.object(top10.hands, 'run', lambda items, *a: (items[T][0].pop('hd'), ({}, {T}))[1]):
+            top10.check_hands(work, NOW)
+        self.assertEqual([x[:2] for x in plan()[0] if x[0] == 'scan'], [('scan', T)])
+
     def test_kind(self):
         self.assertEqual(top10.rej_kind(['DEV_SOLD']), 'perm')
         self.assertEqual(top10.rej_kind(['TRANSFER_PAUSABLE']), 'perm')        # a contract problem

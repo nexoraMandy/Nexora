@@ -1,0 +1,39 @@
+{
+ "0x26ce87fefe64b2c274db60b3ba7b0abd6afbf384": {
+  "at": 1798453491,
+  "why": [
+   "DEV_HOLDS_SUPPLY"
+  ],
+  "hd": {
+   "lv": "refuse",
+   "ck": 1798453491,
+   "it": [
+    {
+     "k": "DEV_GROUP",
+     "n": 1,
+     "now": 70.11,
+     "peak": 70.11
+    }
+   ]
+  }
+ },
+ "0x920d3042c5e4c6bc24ebbe5606f054662e267777": {
+  "at": 1798453491,
+  "why": [
+   "DEV_HOLDS_SUPPLY",
+   "GROUP_HOLDS_SUPPLY"
+  ],
+  "hd": {
+   "lv": "refuse",
+   "ck": 1798453491,
+   "it": [
+    {
+     "k": "DEV_GROUP",
+     "n": 2,
+     "now": 31.23,
+     "peak": 31.77
+    }
+   ]
+  }
+ }
+}

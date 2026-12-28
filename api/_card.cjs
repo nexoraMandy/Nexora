@@ -170,6 +170,7 @@ function back(d, img, l) {
   ${tx(x, 1296, w.t('Observation, not a recommendation', 'Observação, não é recomendação'), 'm', 20, DIM)}${tx(1012, 1296, w.when(d.at), 'm', 20, DIM, 'text-anchor="end"')}${frame(1080, 1350)}`);
 }
 const WHY = {DEV_SOLD: ['The dev sold tokens', 'O dev vendeu tokens'], DEV_SIDE_WALLET_SOLD: ['A wallet the dev funded sold', 'Uma carteira abastecida pelo dev vendeu'], DEV_SIBLING_SOLD: ['A wallet linked to the dev sold', 'Uma carteira ligada ao dev vendeu'], DEV_REMOVED_LIQUIDITY: ['The dev took liquidity out', 'O dev tirou liquidez do pool'],
+  DEV_HOLDS_SUPPLY: ['Its launcher holds too much of it', 'Quem lançou segura supply demais'], GROUP_HOLDS_SUPPLY: ['One group holds too much of it', 'Um grupo segura supply demais'], SNIPER_HOLDS_SUPPLY: ['A sniper holds too much of it', 'Um sniper segura supply demais'],
   X_GONE: ['The project\'s X account is gone', 'A conta do projeto no X sumiu'], SITE_GONE: ['The project\'s website is gone', 'O site do projeto saiu do ar'], PRICE_COLLAPSE: ['The price collapsed', 'O preço despencou'], DRAWDOWN_ABOVE_MAX: ['It fell too far from its top', 'Caiu demais desde o topo'], NO_BUYS_LAST_60_MIN: ['No buys in 24 hours', 'Nenhuma compra em 24 horas'], LIQUIDITY_BELOW_MIN: ['Too little liquidity', 'Liquidez baixa demais']};
 const st0 = (d, i) => { for (const c of d.why || []) if (WHY[c]) return WHY[c][i]; return i ? 'Saiu do filtro da NEXORA' : 'It fell out of the NEXORA filter'; };
 
