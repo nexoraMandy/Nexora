@@ -27,6 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import base_live as B  # noqa: E402  (its list rules; importing it sets the Base constants of the engines, which are not used here)
+import behind  # noqa: E402
 import pool_lp  # noqa: E402
 import rpc  # noqa: E402
 
@@ -164,21 +165,27 @@ def scan(tokens, work, until):
         return top10.load_json(out, None) or {}
 
 
-def write(work, out_dir, now, head):
+def write(work, out_dir, now, head, state):
     out = Path(out_dir)
     if (out / 'dvi').exists():
         shutil.rmtree(out / 'dvi')
     (out / 'dvi').mkdir(parents=True)
+    behind.right_all(work)
     ts = work['tokens']
     clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not project_check.suspect(w) and not B.hands.suspect(w, now)),
                    key=lambda t: (token_gate.thin(ts[t]['row'], ts[t].get('g')), ts[t].get('o') if ts[t].get('o') is not None else 1e9))[:B.MAX_LIST]
+    for t in clean:
+        ts[t]['sh'] = 1                                     # on the list: never hidden again to be read (hands.suspect)
     rej = sorted((t for t, w in ts.items() if w['st'] == 'REJECTED'), key=lambda t: -ts[t]['rj'])
-    top10.write_json(out / 'ink.json', {
+    page = {
         'version': 1, 'chain': CHAIN, 'at': int(now), 'updatedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
         'slow': True, 'fullAt': work.get('full'), 'read': len(work.get('seen') or {}) + len(ts), 'std': token_gate.use_standard(),
         'list': [B.public(t, ts[t]) for t in clean],
         'rejected': [dict(B.public(t, ts[t]), rk=B.kind(ts[t]['why']), why=ts[t]['why'][:4], rj=ts[t]['rj'], **({'ob': ts[t]['rj']} if B.kind(ts[t]['why']) == 'obs' else {})) for t in rej],
-        'events': work['events'], 'note': 'Observation only. Not approved, not a buy signal.'})
+        'events': work['events'], 'note': 'Observation only. Not approved, not a buy signal.'}
+    # the wallets behind each refused one: beside it on the page, and in the robot's own book (behind.py)
+    top10.write_json(out / 'behind_ink.json', {'version': 1, 'at': int(now), 'tokens': behind.add('ink', state, page['rejected'], work)})
+    top10.write_json(out / 'ink.json', page)
     for t, w in ts.items():
         if w.get('map'):
             top10.write_json(out / 'dvi' / f'{t}.json', w['map'])
@@ -188,7 +195,7 @@ def write(work, out_dir, now, head):
 
 def watch_rows(ts, head):
     """The wallets linked to the dev of each clean token, for the live veto (watch.py)."""
-    return [{'token': t, 'symbol': w['row']['symbol'], 'members': sorted(w['e']['deep']['members']), 'from': w['e']['deep'].get('checkedTo') or head,
+    return [{'token': t, 'symbol': w['row']['symbol'], 'dev': behind.dev_of(w), 'members': sorted(w['e']['deep']['members']), 'from': w['e']['deep'].get('checkedTo') or head,
              'mintTx': w['e']['mint']['tx'], 'pool': w['row']['pool']} for t, w in ts.items()
             if B.kind(w['why']) != 'perm' and ((w.get('e') or {}).get('deep') or {}).get('status') == 'CLEAN' and w['e'].get('mint')]
 
@@ -310,7 +317,7 @@ def main(state_dir, out_dir):
     B.prune(work, now)
     for t in [t for t, s in seen.items() if now - s['at'] > SEEN_KEEP_S] + sorted(seen, key=lambda t: seen[t]['at'])[:-3000]:
         seen.pop(t, None)
-    write(work, out_dir, now, head)
+    write(work, out_dir, now, head, state)
     log('ink live: turn', round(time.time() - start), 's |', ' '.join(f"{w['row']['symbol']}:{w['st'] if not w['why'] else w['why'][0]}" for w in ts.values()))
 
 

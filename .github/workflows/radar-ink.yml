@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [scripts/radar/hands.py, scripts/radar/ink_live.py, scripts/radar/scan_tokens.cjs, scripts/radar/base_live.py, scripts/radar/token_gate.py, scripts/radar/project_check.py, scripts/radar/rpc.py, 'api/_scan_*.cjs', api/_price_path.cjs, .github/workflows/radar-ink.yml]
+    paths: [scripts/radar/hands.py, scripts/radar/behind.py, scripts/radar/ink_live.py, scripts/radar/scan_tokens.cjs, scripts/radar/base_live.py, scripts/radar/token_gate.py, scripts/radar/project_check.py, scripts/radar/rpc.py, 'api/_scan_*.cjs', api/_price_path.cjs, .github/workflows/radar-ink.yml]
 permissions:
   contents: write
   actions: write
@@ -43,7 +43,7 @@ jobs:
             t0=$SECONDS
             rm -rf .ink-in .ink-out; mkdir -p .ink-in/radar .ink-out
             if git fetch -q --depth 1 origin "$BRANCH"; then
-              for f in ink_work.json activity.json; do git show "FETCH_HEAD:radar/$f" > ".ink-in/radar/$f" 2>/dev/null || rm -f ".ink-in/radar/$f"; done
+              for f in ink_work.json activity.json behind_top10.json behind_base.json behind_ink.json; do git show "FETCH_HEAD:radar/$f" > ".ink-in/radar/$f" 2>/dev/null || rm -f ".ink-in/radar/$f"; done
               timeout 1200 python3 scripts/radar/ink_live.py .ink-in .ink-out || echo "the turn did not finish"
               if [ -f .ink-out/ink.json ] && [ -f .ink-out/ink_work.json ]; then
                 scripts/radar/commit_state.sh "$BRANCH" "radar: ink live" 'rm -rf "$STATE/radar/dvi" && cp -r .ink-out/. "$STATE/radar/"' || true

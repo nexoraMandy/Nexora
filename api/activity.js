@@ -15,7 +15,7 @@ const LP = /^[a-z0-9_-]{2,20}$/;
 
 // Refused by scripts/radar/hands.py on 28/12/2026 (the owner: "agora reprova"): out of the list from the moment of the publication, until a robot has read whose hands that very token is in (`hr`): its first list comes out before the reading.
 const HELD = require('./_held.json');
-const HAND = new Set(['GROUP', 'DEV_GROUP', 'SNIPER']), HOW = new Set(['token', 'payer', 'together']);
+const HAND = new Set(['GROUP', 'DEV_GROUP', 'SNIPER', 'PAYER', 'RISE']), HOW = new Set(['token', 'payer', 'together']);
 // The live top 10 (radar/top10.json): only well-formed fields go to the page.
 function cleanTop(d) {
   if (!d || d.version !== 1 || !Array.isArray(d.list) || !num(d.at)) return null;
@@ -45,9 +45,13 @@ function cleanTop(d) {
     const lk = linksOf(x.lk);
     if (lk.length) out.lk = lk;
     // whose hands it is in (scripts/radar/hands.py): only the strong suspicions come this far
-    const hd = x.hd || {}, it = (Array.isArray(hd.it) ? hd.it : []).filter(h => h && HAND.has(h.k) && num(h.n) && num(h.now) !== null).slice(0, 3)
-      .map(h => ({k: h.k, n: h.n, now: h.now, ...(num(h.peak) ? {peak: h.peak} : {}), ...(h.dev ? {dev: 1} : {}), ...(Array.isArray(h.how) ? {how: h.how.filter(w => HOW.has(w))} : {})}));
+    const hd = x.hd || {}, it = (Array.isArray(hd.it) ? hd.it : []).filter(h => h && HAND.has(h.k) && num(h.n) && num(h.now) !== null && (h.k !== 'PAYER' || num(h.of)) && (h.k !== 'RISE' || num(h.rise) && num(h.up))).slice(0, 4)
+      .map(h => ({k: h.k, n: h.n, now: h.now, ...(num(h.peak) ? {peak: h.peak} : {}), ...(num(h.was) > h.now ? {was: h.was} : {}), ...(h.k === 'PAYER' ? {of: h.of} : {}), ...(h.k === 'RISE' ? {rise: h.rise, up: h.up} : {}), ...(h.dev ? {dev: 1} : {}), ...(Array.isArray(h.how) ? {how: h.how.filter(w => HOW.has(w))} : {})}));
     if (it.length && (hd.lv === 'alert' || hd.lv === 'refuse')) out.hd = {lv: hd.lv, ck: num(hd.ck), it};
+    // the wallets behind a refused token (scripts/radar/behind.py): [address, role, % it holds, sold, other refused tokens it is behind]
+    const wl = (Array.isArray(x.wl) ? x.wl : []).filter(w => Array.isArray(w) && ADDR.test(w[0]) && 'pdgsf'.includes(w[1]) && w[1].length === 1).slice(0, 24)
+      .map(w => [w[0], w[1], num(w[2]), w[3] ? 1 : 0, ...(Array.isArray(w[4]) && w[4].length ? [w[4].slice(0, 3).map(sym)] : [])]);
+    if (wl.length) { out.wl = wl; if (num(x.wn) > wl.length) out.wn = x.wn; }
     return out;
   };
   const held = x => x && !x.hr && HELD[x.token];
@@ -170,7 +174,7 @@ function clean(d) {
   }
   // Tokens whose dev side wallet sold (scripts/radar/watch.py, deep_dev.py): out of the radar for good.
   const veto = (Array.isArray(d.veto) ? d.veto : []).filter(v => v && ADDR.test(v.token) && ADDR.test(v.wallet) && TX.test(v.tx))
-    .slice(0, 200).map(v => ({token: v.token, symbol: sym(v.symbol), wallet: v.wallet, tx: v.tx, at: num(v.at)}));
+    .slice(0, 200).map(v => ({token: v.token, symbol: sym(v.symbol), wallet: v.wallet, tx: v.tx, at: num(v.at), ...(v.reason === 'DEV_SOLD' || v.reason === 'DEV_REMOVED_LIQUIDITY' ? {reason: v.reason} : {})}));
   const updated = Date.parse(d.updatedAt);
   return {version: 1, chain: 'robinhood', updatedAt: Number.isFinite(updated) ? d.updatedAt : null, lastBlock: num(d.lastBlock),
     watched: num(d.watched), stale: !Number.isFinite(updated) || Date.now() - updated > 20 * 60e3, events, convergence, market, veto, holds: cleanHolds(d.holds),

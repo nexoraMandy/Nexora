@@ -11,6 +11,7 @@ const TOKEN = require('./_scan_token.cjs');
 const WALLET = require('./_scan_wallet.cjs');
 const AUTO = require('./_scan_auto.cjs');
 const LINKS = require('./_scan_links.cjs');
+const REFUSED = require('./_scan_refused.cjs');
 
 const MOD = { token: TOKEN, wallet: WALLET };
 const MAX_WAITING = Number(process.env.SCAN_MAX_WAITING || 40);
@@ -409,6 +410,7 @@ class Queue {
         // every wallet read again: the ones of the map (still good?) and the approved ones that may take a place there
         if (job.kind === 'wallet' && !job.chain && keep) cmds.push(['HSET', this.k('wr'), job.address, JSON.stringify({ ...keep, at: Math.floor(job.doneAt / 1000), id })]);
         else if (job.kind === 'wallet' && !job.chain && r.result && r.result.coverage && r.result.coverage.complete) cmds.push(['HDEL', this.k('wr'), job.address]);
+        cmds.push(...REFUSED.put(job, state, this.k('ref'), isAuto(id)));                 // sent by a person and refused: it goes to the map of the rejected ones
         await this.pipe(cmds);
         more = Number(await this.cmd('LLEN', this.k('q'))) > 0;
       } else {
@@ -474,6 +476,9 @@ class Queue {
       if (old.length) await this.cmd('HDEL', key, ...old);
       out[name] = keep;
     }
+    const ref = await REFUSED.list(this.store, this.k('ref'));
+    if (ref.old.length) await this.cmd('HDEL', this.k('ref'), ...ref.old);
+    out.refused = ref.keep;
     return out;
   }
 

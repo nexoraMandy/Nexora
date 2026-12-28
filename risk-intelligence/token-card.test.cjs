@@ -64,3 +64,13 @@ test('no method on the card', () => {
   const all = C.front(d(), null, 'en') + C.back(d(), null, 'en') + C.back(d(), null, 'pt');
   assert.ok(!/score|nota|weight|peso|threshold|m[ií]nimo/i.test(all.replace(/<[^>]*>/g, ' ')));
 });
+
+test('the back tells a strong suspicion of now, in one line that fits, and never says that they sold', () => {
+  for (const [hd, en, pt] of [[{k: 'GROUP', n: 7, now: 12.53}, 'Alert: 7 linked wallets hold 12.5% of the supply', 'Alerta: 7 carteiras ligadas seguram 12,5% do supply'], [{k: 'DEV_GROUP', n: 1, now: 15, was: 25.07}, 'Alert: its launcher had 25.1% of the supply, now 15%', 'Alerta: quem lançou tinha 25,1% do supply, agora 15%'],
+    [{k: 'SNIPER', n: 1, now: 6}, 'Alert: a sniper holds 6% of the supply', 'Alerta: um sniper segura 6% do supply'], [{k: 'PAYER', n: 7, of: 20, now: 13}, 'Alert: one wallet paid for 7 of the 20 largest holders', 'Alerta: uma carteira bancou 7 dos 20 maiores donos'],
+    [{k: 'RISE', n: 1, now: 8, rise: 41.2, up: 4}, 'Alert: one hand made 41% of the climb and holds 8%', 'Alerta: uma mão só fez 41% da subida e segura 8%']]) {
+    assert.ok(C.back(d({ hd }), null, 'en').includes(en), en);
+    assert.ok(C.back(d({ hd }), null, 'pt').includes(pt), pt);
+  }
+  assert.ok(!C.back(d(), null, 'en').includes('Alert:'));
+});

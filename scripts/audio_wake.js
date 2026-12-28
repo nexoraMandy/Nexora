@@ -14,7 +14,7 @@
   var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   var EV = ["pointerdown", "touchend", "keydown", "click"];
   var OPT = { capture: true, passive: true };
-  var S = { armed: false, hooked: null, hiddenAt: 0, wakes: 0, taps: 0, music: 0 };
+  var S = { armed: false, hooked: null, hiddenAt: 0, wakes: 0, taps: 0, music: 0, late: 0, tries: 0, good: 0 };
 
   function ctx() { try { return we.ctx || null; } catch (e) { return null; } }
   // the music comes back only where the site itself would have started it (sound on, music on, intro over, page visible)
@@ -31,8 +31,9 @@
     try {
       c.addEventListener("statechange", function () {
         if (document.hidden) return;
-        if (c.state === "running") { music(); return; }
-        if (c.state !== "closed") { arm(); wake(); }
+        if (c.state === "running") { clearTimeout(S.good); S.good = setTimeout(function () { running(c) && (S.tries = 0); }, 5000); music(); return; }
+        // never at once, and never two waiting: asking for the sound makes another warning, and on a device that does not give it this had no end (28/12/2026: the page of the owner's iPhone froze)
+        if (c.state !== "closed") { arm(); S.late || (S.late = setTimeout(function () { S.late = 0; wake(); }, Math.min(3e4, 400 * Math.pow(2, S.tries < 7 ? S.tries++ : 7)))); }
       });
     } catch (e) {}
     // whoever comes in without a touch (a link, the entrance that goes by itself): the first touch anywhere starts the sound

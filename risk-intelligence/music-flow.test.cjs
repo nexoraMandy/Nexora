@@ -54,7 +54,7 @@ test('hidden: a computer goes on with 4 s ready; a telephone stops and comes bac
 
 // ---- the telephone: the bars are drawn ahead (OfflineAudioContext) and what plays is their recording
 function phone(slow = 0) {
-  const e = engine({ua: 'iPhone'}), drawn = [], out = [], node = () => ({gain: {value: 1}, delayTime: {}, frequency: {}, connect(x) { return x; }});
+  const e = engine({ua: 'Android'}), drawn = [], out = [], node = () => ({gain: {value: 1}, delayTime: {}, frequency: {}, connect(x) { return x; }});
   e.box.OfflineAudioContext = class {
     constructor(ch, len, rate) { this.sec = len / rate; for (const k of ['Gain', 'Delay', 'BiquadFilter', 'Convolver']) this['create' + k] = node; drawn.push(this); }
     startRendering() { return {then: f => { const at = e.ctx.currentTime + slow, go = () => f({sec: this.sec}); this.done = () => { if (go.did || e.ctx.currentTime < at) return; go.did = 1; go(); }; }}; }
@@ -86,4 +86,10 @@ test('telephone: if the browser cannot draw it, the music plays note by note', (
   const e = phone(); e.box.OfflineAudioContext = class { constructor() { throw new Error('no'); } }; e.run(4);
   assert.equal(e.box.M.plain, 1); assert.equal(e.out.length, 0); assert.ok(e.played.length > 25);
   const slow = phone(1e9); slow.run(14); assert.equal(slow.box.M.plain, 1); assert.ok(slow.played.length > 20);
+});
+test('an iPhone never draws the music ahead: there startRendering() froze the whole page', () => {
+  for (const ua of ['iPhone', 'iPad', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)']) {
+    let asked = 0; const e = engine({ua}); e.box.OfflineAudioContext = class { constructor() { asked++; } startRendering() { asked++; return new Promise(() => 0); } };
+    e.run(6); assert.equal(asked, 0, ua); assert.ok(e.played.length > 20, 'the music plays, note by note');
+  }
 });

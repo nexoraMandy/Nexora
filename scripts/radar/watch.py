@@ -30,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import rpc  # noqa: E402
 import token_gate  # noqa: E402
 import pool_lp  # noqa: E402
+import behind  # noqa: E402
 from wallet_history import (CHAIN, KEEP, NATIVE, POOL_MANAGER, T_INIT_V4, T_SWAP_V4, T_SWAP_V3, T_SWAP_PCS, T_SWAP_V2,  # noqa: E402
                             T_TRANSFER, WETH, Pricer, decode_str, word, sint)
 
@@ -129,7 +130,7 @@ def top10_watch(state_dir):
         d = (w.get('e') or {}).get('deep') or {}
         # the rejected ones that were on the list too (22/12/2026): a later sale opens their case file
         if (w.get('st') == 'CLEAN' or w.get('was') and not {'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG'} & set(w.get('why') or [])) and d.get('status') == 'CLEAN' and d.get('members') and d.get('checkedTo'):
-            out.append({'token': tok, 'symbol': w.get('sym'), 'members': sorted(d['members']), 'from': d['checkedTo'],
+            out.append({'token': tok, 'symbol': w.get('sym'), 'dev': behind.dev_of(w), 'members': sorted(d['members']), 'from': d['checkedTo'],
                         'mintTx': ((w.get('e') or {}).get('mint') or {}).get('tx'), 'pool': ((w.get('e') or {}).get('lp') or {}).get('pool')})
     return out
 
@@ -207,9 +208,9 @@ def side_sales(chain, tokens, to, vetoed, from_block, head, span, quotes=None):
             if aero or token_gate._sold_in(r, w, quotes):
                 b = int(l['blockNumber'], 16)
                 veto.append({'token': tok, 'symbol': t.get('symbol'), 'wallet': w, 'tx': l['transactionHash'], 'block': b,
-                             'at': rpc.block_times(chain, [b]).get(b), 'reason': 'DEV_SIDE_WALLET_SOLD',
+                             'at': rpc.block_times(chain, [b]).get(b), 'reason': 'DEV_SOLD' if w == t.get('dev') else 'DEV_SIDE_WALLET_SOLD',
                              'raw': str(int(l['data'], 16) if l['data'] not in ('0x', '') else 0)})
-                print('deep veto', t.get('symbol'), 'side wallet', w, 'sold in', l['transactionHash'])
+                print('deep veto', t.get('symbol'), 'the dev' if w == t.get('dev') else 'side wallet', w, 'sold in', l['transactionHash'])
                 break
         if gone and not any(v['token'] == tok for v in veto):
             x = gone[0]

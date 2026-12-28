@@ -9,7 +9,8 @@ self.NXST = (() => {
   let pt = false;
   try { pt = localStorage.getItem("nx_lang") === "pt"; } catch (e) {}
   const T = { wait: ["LOADING", "CARREGANDO"], again: ["TAP TO TRY AGAIN", "TOQUE PARA TENTAR DE NOVO"] };
-  const say = k => { const e = document.querySelector("#cti .nxck"); if (!e) return; e.setAttribute("data-noi18n", ""); e.textContent = k ? T[k][+pt] : "START"; H.classList.toggle("nxst-w", !!k); };
+  const say = k => { const e = document.querySelector("#cti .nxck"); if (!e) return; e.setAttribute("data-noi18n", ""); e.textContent = k ? T[k][+pt] : "START"; H.classList.toggle("nxst-w", !!k); why(k === "again"); };
+  const why = on => { let e = document.getElementById("nxstw"); if (!on || !document.body) return void (e && e.remove()); if (!e) { e = document.createElement("small"); e.id = "nxstw"; e.setAttribute("data-noi18n", ""); document.body.append(e); } e.textContent = S.why || (S.slow ? "slow" : "stop") + " " + (get(KEY) || 0); };
   const intro = () => { const b = document.querySelector("#cti"); return !!b && !document.getElementById("nxmi0") && getComputedStyle(b).display !== "none"; };
   // the sound: made and woken up inside the touch; the engine of the site takes it from here (nxSfCtx, music_flow.js)
   function sound() {
@@ -24,15 +25,30 @@ self.NXST = (() => {
     } catch (e) {}
   }
   function touch(e) {
+    if (S.ok && e.type !== "keydown") rescue();
     if (S.ok || self.nxMain || (e.type === "keydown" && !/^(Enter| )$/.test(e.key))) return;
     sound();
     if (!intro()) return;
-    if (S.bad > 1 || S.slow) { put(KEY, null); put(KEY + "t", 1); S.bad = 1; S.slow = 0; say("wait"); return void again(0); }
+    if (S.bad > 1 || S.slow) { put(KEY, 3); put(KEY + "t", 1); S.bad = 1; S.slow = 0; say("wait"); return void again(0); }
     S.tap = 1;
     S.bad && put(KEY + "t", 1);
     say("wait");
   }
   for (const k of ["touchend", "click", "keydown"]) addEventListener(k, touch, { capture: true, passive: true });
+  // (28/12/2026, the owner, on the iPhone: "ele não clica em nada, ele tá travado a tela inicial") The code is there and START was touched, but the entrance is still on the screen 5 s
+  // later: whatever held it, the site opens without it
+  function rescue() {
+    if (S.res || !H.classList.contains("intro-on") || !intro()) return;
+    S.res = setTimeout(() => {
+      S.res = 0;
+      if (!H.classList.contains("intro-on")) return;
+      try { self.nxOpen && self.nxOpen(); } catch (e) { S.why = S.why || String(e && e.message || e); }
+      if (H.classList.contains("intro-on")) { H.classList.remove("intro-on"); for (const q of ["#scene", "#app"]) { const e = document.querySelector(q); e && e.classList.add("on"); } }
+      setTimeout(() => { const e = document.querySelector("#intro"); e && (e.style.display = "none"); }, 1600);
+    }, 5000);
+  }
+  // what went wrong first, in a few letters under START: a picture of the screen is enough to know it
+  addEventListener("error", e => { if (!S.ok && !S.why && e.message) S.why = String(e.message).slice(0, 90) + " " + String(e.filename || "").split("/").pop().slice(0, 18) + ":" + (e.lineno || 0); }, true);
   // the page once more, asking the server and not the memory of the telephone: an old page asks for a file that is not there any more
   async function again(ms) {
     if (S.busy) return;
@@ -61,19 +77,24 @@ self.NXST = (() => {
     if (S.busy || Date.now() - t < 6e5 || (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value)) return;
     S.busy = 1;
     put(KEY + "c", Date.now());
-    setTimeout(() => location.reload(), 400);
+    // only if the page itself is asked too: when it comes without a question, loading it again answers nothing (and takes the person back to the first screen)
+    f0.call(self, location.href.split("#")[0], { cache: "reload" }).then(r => { r.status === 403 ? location.reload() : S.busy = 0; }, () => { S.busy = 0; });
   }
+  let f0 = self.fetch, quiet = 0, wait = 3e4;
   if (self.fetch) {
-    const f0 = self.fetch;
+    // refused: the numbers of the site are not asked for again for a while (30 s, then 1, 2, 4 minutes). Asking every few seconds is what makes the server suspect the telephone more
     self.fetch = function (...a) {
+      const own = typeof a[0] === "string" && a[0].startsWith("/api/") && !(a[1] && a[1].method && a[1].method !== "GET");
+      if (own && Date.now() < quiet) return Promise.reject(new TypeError("later"));
       const p = f0.apply(this, a);
-      p.then(r => { if (r && r.status === 403 && r.headers && r.headers.get("x-vercel-mitigated")) S.ok && refused(); }, () => {});
+      p.then(r => { if (r && r.status === 403 && r.headers && r.headers.get("x-vercel-mitigated")) { if (Date.now() >= quiet) { quiet = Date.now() + wait; wait = Math.min(24e4, wait * 2); } S.ok && refused(); } else if (own && r && r.ok) wait = 3e4; }, () => {});
       return p;
     };
   }
   // the end of the page: every script has run
   function ready() {
     if (!self.nxMain) return fail();
+    why(0);
     S.ok = 1;
     const was = S.tap || get(KEY + "t");
     put(KEY, null); put(KEY + "t", null);

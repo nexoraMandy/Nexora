@@ -102,4 +102,4 @@ async function oneHand(rows, skip = new Set()) {
   if (n == null || c == null) return null;
   return Number(n) >= SERVICE || !(c === '0x' || c.startsWith('0xef0100')) ? { n: read.length, k: 0, by: null } : { n: read.length, k: top[1], by: top[0] };
 }
-module.exports = { read, oneHand };
+module.exports = { read, oneHand, ENTRY };

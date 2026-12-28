@@ -79,6 +79,7 @@ import pool_lp  # noqa: E402
 import price_path  # noqa: E402
 import project_check  # noqa: E402
 import hands  # noqa: E402
+import behind  # noqa: E402
 import rpc  # noqa: E402
 import token_gate  # noqa: E402
 import token_radar  # noqa: E402
@@ -371,7 +372,7 @@ def phase2_board(work, market, live, listed, top_now, scanning, policy, veto, no
         m, st, why = market.get(t), w.get('st'), []
         weak = token_gate.market_reasons(m, policy) if m else ['NO_QUOTE']
         if t in veto or st == 'REJECTED':
-            why = [veto[t].get('reason') or 'DEV_SIDE_WALLET_SOLD'] if t in veto else list(w.get('why') or ['REJECTED'])
+            why = [behind.sale(veto[t], w)] if t in veto else list(w.get('why') or ['REJECTED'])
             k = 'out' if rej_kind(why) == 'perm' or not weak else 'weak'
         elif st == 'CLEAN':
             k = 'in' if t in top_now else 'below' if t in on else 'weak'
@@ -620,14 +621,14 @@ def check_projects(work, market, rows, now, prev_top=()):
     flag_tokens(work, gone, now, prev_top)
 
 
-def check_hands(work, now, budget=60):
+def check_hands(work, now, budget=60, market=None, pay_s=60):
     """Whose hands each token is in (hands.py; owner, 28/12/2026): one group, one sniper or the dev with most of it = out; when they leave, the whole scan again."""
     items = {}
     for t, w in work['tokens'].items():
         e = w.get('e') or {}
         if e.get('mint') and (w.get('st') == 'CLEAN' or hands.out(w)) and not (w.get('st') == 'REJECTED' and rej_kind(w.get('why')) == 'perm'):
-            items[t] = (w, e['mint']['block'], {e['mint']['signer']} | set((e.get('deep') or {}).get('members') or {}))
-    bad, back = hands.run(items, CHAIN, now, work.setdefault('pay', {}), budget, log)
+            items[t] = (w, e['mint']['block'], {e['mint']['signer']} | set((e.get('deep') or {}).get('members') or {}), ((market or {}).get(t) or {}).get('pool'))
+    bad, back = hands.run(items, CHAIN, now, work.setdefault('pay', {}), budget, log, pay_s=pay_s)
     for t, why in bad.items():
         w = work['tokens'][t]
         w.update(st='REJECTED', why=why, sc=int(now))
@@ -768,7 +769,7 @@ def public_token(tok, w, m, launchpads):
     if hd:
         out['hr'] = 1                                      # whose hands it is in was read (api/activity.js)
     if hd.get('lv'):                                       # only a strong suspicion is public (hands.py)
-        out['hd'] = {'lv': hd['lv'], 'at': hd['at'], 'ck': hd.get('ck') or hd['at'], 'it': hd['it']}
+        out['hd'] = hands.public(hd)
     if w.get('lk'):                                        # FASE 2: the wallets of the site that traded it
         out['lk'] = w['lk'][:12]
     if tok in launchpads:
@@ -788,6 +789,7 @@ def public_token(tok, w, m, launchpads):
 def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, scanning=None, policy=None, veto=None):
     state = Path(state_dir) / 'radar'
     launchpads = brand_links.load_tokens()
+    behind.right_all(work)
     order = {r['token']: i for i, r in enumerate(rows)}
     for tok, w in work['tokens'].items():
         if tok in order or w.get('cm'):
@@ -863,7 +865,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
             if t not in top_now:
                 w = work['tokens'].get(t) or {}
                 if t in (veto or {}):
-                    why = [veto[t].get('reason') or 'DEV_SIDE_WALLET_SOLD']
+                    why = [behind.sale(veto[t], w)]
                 elif w.get('st') != 'CLEAN':
                     why = (w.get('why') or [])[:3]
                 elif project_check.suspect(w):             # read again in minutes: gone for good, or back on the list
@@ -913,6 +915,8 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
                   'rejected': sum(1 for w in work['tokens'].values() if w.get('st') == 'REJECTED')},
         'note': 'Observation only. Not approved, not a buy signal.',
     }
+    # the wallets behind each refused one: beside it on the page, and in the robot's own book (behind.py)
+    write_json(state / 'behind_top10.json', {'version': 1, 'at': int(now), 'tokens': behind.add('top10', state, out['rejected'], work)})
     write_json(state / 'top10.json', out)
     # Dev maps of the list (one small file per token), the others are removed.
     dv = state / 'dv'
@@ -1029,7 +1033,7 @@ def main(mode, state_dir, done_file=None):
     for t, v in veto.items():                             # the live watch saw a side wallet sell: out for good
         w = work['tokens'].get(t)
         if w and not (w.get('st') == 'REJECTED' and rej_kind(w.get('why')) == 'perm'):
-            w.update(st='REJECTED', why=[v.get('reason') or 'DEV_SIDE_WALLET_SOLD'], sc=int(now))
+            w.update(st='REJECTED', why=[behind.sale(v, w)], sc=int(now))
             if w.get('was'):
                 w['rj'], w['rk'] = int(now), 'perm'
     before = load_json(Path(state_dir) / 'radar/top10.json', None) or {}
@@ -1046,7 +1050,7 @@ def main(mode, state_dir, done_file=None):
     place_accepted(work, market, radar, site, policy, now)
     if mode == 'step':
         check_projects(work, market, rows, now, prev_top)
-        check_hands(work, now)
+        check_hands(work, now, market=market)
     head = rpc.head(CHAIN)
     todo, live = plan(rows, work, market, veto, policy, now)
     log(f'plan: {len(market)} quoted, {len(live)} pass the market now, standard {token_gate.use_standard()}, work {[(k, (market.get(t) or {}).get("symbol"), s) for k, t, s in todo]}')
@@ -1079,7 +1083,7 @@ def main(mode, state_dir, done_file=None):
     token_gate.mark_market(market.values(), policy)
     place_accepted(work, market, radar, site, policy, now)
     check_projects(work, market, rows, now, prev_top)          # the tokens that just passed, before they are shown
-    check_hands(work, now, 40)
+    check_hands(work, now, 40, market, 40)
     todo, live = plan(rows, work, market, veto, policy, now)
     nxt = next((x for x in todo if x[0] == 'scan'), None)
     scanning = {'token': nxt[1], 'sym': wallets_v3.symbol(market[nxt[1]]['symbol']), 'k': 'scan', 'at': int(now)} if nxt else None

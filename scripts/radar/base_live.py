@@ -32,6 +32,7 @@ import base_map  # noqa: E402  (first: it sets the Base constants of the shared 
 import base_active  # noqa: E402
 import project_check  # noqa: E402
 import hands  # noqa: E402
+import behind  # noqa: E402
 import top10  # noqa: E402
 
 bt, bw, wallets_v3 = base_map.bt, base_map.bw, base_map.bt.wallets_v3
@@ -129,7 +130,7 @@ def veto(work, vetoes, now):
         w = work['tokens'].get(v.get('token'))
         if not w or (w['st'] == 'REJECTED' and kind(w['why']) == 'perm'):
             continue
-        why = v.get('reason') or 'DEV_SIDE_WALLET_SOLD'
+        why = behind.sale(v, w)
         if why != 'DEV_REMOVED_LIQUIDITY' and v.get('tx'):
             deep = w['e'].setdefault('deep', {})
             deep['status'] = 'SOLD'
@@ -145,11 +146,16 @@ def check_projects(work, now):
         reject(work, tok, work['tokens'][tok], why, now)
 
 
-def check_hands(work, now, chain='base', budget=60):
+def check_hands(work, now, chain='base', budget=60, pay_s=90):
     """Whose hands each token is in (hands.py): one group, one sniper or the dev with most of it = out; when they leave, the token is read again."""
-    items = {t: (w, w['e']['mint']['block'], {w['e']['mint']['signer']} | set((w['e'].get('deep') or {}).get('members') or {})) for t, w in work['tokens'].items()
+    if not work.get('sh'):                                  # the first turn that marks what is on the list: what was there before is not hidden to be read
+        work['sh'] = 1
+        for w in work['tokens'].values():
+            if w['st'] == 'CLEAN' and (w.get('in') or 0) < now - 1:
+                w['sh'] = 1
+    items = {t: (w, w['e']['mint']['block'], {w['e']['mint']['signer']} | set((w['e'].get('deep') or {}).get('members') or {}), w['row'].get('pool')) for t, w in work['tokens'].items()
              if (w.get('e') or {}).get('mint') and kind(w['why']) != 'perm' and (w['st'] == 'CLEAN' or hands.out(w))}
-    bad, back = hands.run(items, chain, now, work.setdefault('pay', {}), budget, log)
+    bad, back = hands.run(items, chain, now, work.setdefault('pay', {}), budget, log, pay_s=pay_s)
     for t, w in work['tokens'].items():
         why = bad.get(t) or (hands.codes(w['hd']) if hands.out(w) and w['st'] == 'CLEAN' else None)      # read again by the filter while they still hold it
         if why:
@@ -224,26 +230,32 @@ def public(tok, w):
     return out
 
 
-def write(work, out_dir, now, head):
+def write(work, out_dir, now, head, state):
     out = Path(out_dir)
     if (out / 'dvb').exists():
         shutil.rmtree(out / 'dvb')
     (out / 'dvb').mkdir(parents=True)
+    behind.right_all(work)
     ts = work['tokens']
     clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not project_check.suspect(w) and not hands.suspect(w, now)),
                    key=lambda t: (bt.token_gate.thin(ts[t]['row'], ts[t].get('g')), ts[t].get('o') if ts[t].get('o') is not None else 1e9))[:MAX_LIST]
+    for t in clean:
+        ts[t]['sh'] = 1                                     # on the list: never hidden again to be read (hands.suspect)
     rej = sorted((t for t, w in ts.items() if w['st'] == 'REJECTED'), key=lambda t: -ts[t]['rj'])
-    top10.write_json(out / 'base.json', {
+    page = {
         'version': 1, 'chain': 'base', 'at': int(now), 'updatedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
         'slow': True, 'fullAt': work.get('full'), 'read': work.get('read'),
         'std': bt.token_gate.use_standard(),                # volume asked today (servers only)
         'list': [public(t, ts[t]) for t in clean], 'rejected': [dict(public(t, ts[t]), rk=kind(ts[t]['why']), why=ts[t]['why'][:4], rj=ts[t]['rj'],
                                                            **({'ob': ts[t]['rj']} if kind(ts[t]['why']) == 'obs' else {})) for t in rej],
-        'events': work['events'], 'note': 'Observation only. Not approved, not a buy signal.'})
+        'events': work['events'], 'note': 'Observation only. Not approved, not a buy signal.'}
+    # the wallets behind each refused one: beside it on the page, and in the robot's own book (behind.py)
+    top10.write_json(out / 'behind_base.json', {'version': 1, 'at': int(now), 'tokens': behind.add('base', state, page['rejected'], work)})
+    top10.write_json(out / 'base.json', page)
     for t, w in ts.items():
         if w.get('map'):
             top10.write_json(out / 'dvb' / f'{t}.json', w['map'])
-    work['watch'] = [{'token': t, 'symbol': w['row']['symbol'], 'members': sorted(w['e']['deep']['members']), 'from': w['e']['deep'].get('checkedTo') or head,
+    work['watch'] = [{'token': t, 'symbol': w['row']['symbol'], 'dev': behind.dev_of(w), 'members': sorted(w['e']['deep']['members']), 'from': w['e']['deep'].get('checkedTo') or head,
                       'mintTx': w['e']['mint']['tx'], 'pool': w['row']['pool']} for t, w in ts.items()
                      if kind(w['why']) != 'perm' and (w['e'].get('deep') or {}).get('status') == 'CLEAN' and w['e'].get('mint')]
     top10.write_json(out / 'base_work.json', work)
@@ -300,10 +312,10 @@ def main(state_dir, out_dir):
     head = bt.clock()['head']
     bw.CACHE.mkdir(parents=True, exist_ok=True)
     shutil.copy(bt.token_gate.CACHE_FILE, GATE)
-    write(work, out_dir, now, head)                        # the readings are already worth keeping if the maps take too long
+    write(work, out_dir, now, head, state)                        # the readings are already worth keeping if the maps take too long
     log('list written, maps next')
     update_maps(work, head)
-    write(work, out_dir, time.time(), head)
+    write(work, out_dir, time.time(), head, state)
     bt.drop_old_logs()
     log('base live:', 'search' if search else 'list', 'turn', round(time.time() - bt_start), 's |', ' '.join(
         f"{w['row']['symbol']}:{w['st'] if not w['why'] else w['why'][0]}" for w in work['tokens'].values()))

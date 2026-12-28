@@ -9,7 +9,7 @@
       Duas abas do site abertas: só toca a que está à vista.
    5. No iPhone o site toca como um tocador de música: a chave de silencioso não cala mais o site (só o MANDY FILES já era assim).
    6. A cada 1,5 s o som é conferido (nxSfWatch): parado, travado ou baixo demais, ele volta sozinho.
-   7. NO TELEFONE A MÚSICA É GRAVADA ANTES DE TOCAR (28/12/2026; o dono: "o som tá bugado no telefone"). O iPhone pede o som em pedaços de 3 milésimos de segundo,
+   7. NO ANDROID A MÚSICA É GRAVADA ANTES DE TOCAR (no iPhone NÃO: congela a página, ver nxSfDraws) (28/12/2026; o dono: "o som tá bugado no telefone"). O iPhone pede o som em pedaços de 3 milésimos de segundo,
       peça o site o que pedir, e a música inteira (dezenas de osciladores, eco e reverberação) era feita dentro de cada um: um pedaço que atrasa é um estalo.
       Agora o mesmo motor desenha os compassos seguintes à parte, com calma (OfflineAudioContext), e o que toca é a gravação deles (nxSfBars). As notas são as mesmas.
       Se o aparelho não souber fazer isso, ou demorar, a música volta a ser tocada nota por nota (M.plain).
@@ -100,7 +100,10 @@ function nxSfRun(ctx, S, T, W) {
 
 // ---- the telephone: the bars are drawn ahead and played as a recording
 const NXSFB = {n: 32, lead: .05, tail: 8, ahead: 4, slow: 9e3};
-const nxSfPre = S => nxSf.tel && !nxSf.plain && !S.early && !!self.OfflineAudioContext;
+// NEVER on an iPhone or iPad (28/12/2026): on the owner's iPhone (iOS 18.7) startRendering() was called while the sound of the page was still stopped and did not come back: the whole page
+// froze, for good. It is the last thing his black box wrote (scripts/blackbox.js). There the music plays note by note, as it did before 28/12.
+const nxSfDraws = /Android/.test(navigator.userAgent) && !/iPhone|iPad|iPod/.test(navigator.userAgent);
+const nxSfPre = S => nxSfDraws && !nxSf.plain && !S.early && !!self.OfflineAudioContext;
 // one stretch of the music (n steps from the step `from`): the notes go in a few at a time, so the page never stops for them, and then the browser draws it by itself
 function nxSfDraw(c, S, from, n, now) {
   const M = nxSf, T = S.e || Ee, W = S.sw || 1.1, at = [];
@@ -209,6 +212,6 @@ self.nxSfDbg = () => {
   const c = we.ctx, M = nxSf, s = c && c.playbackStats;
   return {state: c ? c.state : "none", run: xe.run, on: xe.on && we.on, ahead: c && xe.run ? +(xe.t - c.currentTime).toFixed(2) : 0, step: xe.step, st: nxSfSt().n, g: xe.g ? +xe.g.gain.value.toFixed(3) : 0,
     late: M.late, lost: +M.lost.toFixed(2), bad: M.bad, cuts: M.cuts, fix: M.fix, up: M.up, tel: M.tel, lat: c ? [c.baseLatency || 0, c.outputLatency || 0].map(x => Math.round(x * 1000)) : null,
-    bars: M.tel ? (M.plain ? "note by note" : [M.drawn, Math.round(M.ms / (M.drawn || 1)), M.wait]) : null,
+    bars: M.tel ? (M.plain || !nxSfDraws ? "note by note" : [M.drawn, Math.round(M.ms / (M.drawn || 1)), M.wait]) : null,
     under: s ? [s.underrunEvents, +(s.underrunDuration || 0).toFixed(3), +(s.totalDuration || 0).toFixed(0)] : null, rate: c ? c.sampleRate : 0};
 };

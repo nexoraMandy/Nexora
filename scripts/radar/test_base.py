@@ -178,25 +178,47 @@ class Live(unittest.TestCase):
 
     def test_held_by_one_group_stays_out_until_they_leave(self):
         from unittest import mock
-        w, big = self.go(), {'lv': 'refuse', 'at': 1, 'w': [A], 'i': [[0]], 'it': [{'k': 'DEV_GROUP', 'n': 1, 'now': 70.1, 'peak': 70.1}]}
+        w, big = self.go(), {'lv': 'refuse', 'at': 1, 'w': [A], 'it': [{'k': 'DEV_GROUP', 'n': 1, 'now': 70.1, 'peak': 70.1, 'ix': [0]}]}
         w['e']['mint'] = {'block': 1, 'signer': A}
         seen = {}
 
-        def run(items, chain, now, pay, budget, log):
+        def run(items, chain, now, pay, budget, log, pay_s):
             seen.update(items)
             items[A][0]['hd'] = big
             return {A: ['DEV_HOLDS_SUPPLY']}, set()
         with mock.patch.object(base_live.hands, 'run', run):
             base_live.check_hands(self.work, 200)
-        self.assertEqual((w['st'], w['why'], base_live.kind(w['why']), seen[A][1:]), ('REJECTED', ['DEV_HOLDS_SUPPLY'], 'mkt', (1, {A})))
+        self.assertEqual((w['st'], w['why'], base_live.kind(w['why']), seen[A][1:]), ('REJECTED', ['DEV_HOLDS_SUPPLY'], 'mkt', (1, {A}, w['row'].get('pool'))))
+        self.assertEqual(w['sh'], 1)                        # it was on the list before this was marked: never hidden to be read
         n = len(self.work['events'])
         w = self.go(now=300)                                # the filter passes it: nothing changes while they hold it
         self.assertEqual((w['st'], len(self.work['events'])), ('REJECTED', n))
         w['e']['mint'] = {'block': 1, 'signer': A}
-        with mock.patch.object(base_live.hands, 'run', lambda items, *a: (items[A][0].pop('hd'), ({}, {A}))[1]):
+        with mock.patch.object(base_live.hands, 'run', lambda items, *a, **k: (items[A][0].pop('hd'), ({}, {A}))[1]):
             base_live.check_hands(self.work, 400)
         self.assertEqual((w['st'], w['try']), ('REJECTED', 0))      # they left: its turn comes first, and that reading decides
         self.assertEqual(self.go(now=500)['st'], 'CLEAN')
+
+
+class LogsKept(unittest.TestCase):
+    """hands.py asks for the logs through the reader these robots put in the place of rpc.logs: the same questions must work in both (28/12/2026: the rehearsal found that they did not)."""
+
+    def test_slim_and_ceiling_go_through(self):
+        import inspect
+        import tempfile
+        from pathlib import Path
+        self.assertIs(bt.rpc.logs, bt.base_logs)
+        self.assertEqual(list(inspect.signature(bt.base_logs).parameters), list(inspect.signature(bt._logs).parameters))
+        raw = [{'blockNumber': hex(1_000 + i), 'logIndex': '0x0'} for i in range(6)]
+        slim = lambda x: int(x['blockNumber'], 16) if int(x['blockNumber'], 16) != 1_002 else None      # noqa: E731
+        got = lambda *a, slim=None, most=None, **k: [y for y in map(slim, raw) if y is not None] if slim else list(raw)      # noqa: E731
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(bt, 'LOGS_DIR', Path(d)), mock.patch.object(bt, '_logs', got), mock.patch.object(bt, 'clock', lambda: {'oldest': 0, 'head': 1_000_000, 'ts': 0}):
+            for end in (900, 900_000):                      # short: read at once; long: kept on disk
+                r = bt.base_logs('base', 0, end, ['t'], address=A, slim=slim, most=100)
+                self.assertEqual(sorted(r), [1_000, 1_001, 1_003, 1_004, 1_005], end)
+            with self.assertRaises(bt.rpc.TooMany):
+                bt.base_logs('base', 0, 900_000, ['other'], address=A, most=3)
+            self.assertEqual(len(bt.base_logs('ink', 0, 900_000, ['t'], address=A, slim=slim)), 5)
 
 
 class WideAgain(unittest.TestCase):
