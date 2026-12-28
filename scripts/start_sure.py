@@ -8,7 +8,7 @@ from pathlib import Path
 
 from intro_beta import AUTO
 
-CSS = 'html.nxst-w #cti .nxck{letter-spacing:.34em;padding-left:.34em;animation-duration:1.2s}'
+CSS = '#nxstw{position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:99999;text-align:center;font:400 12px/1.4 monospace;color:#8d99c4;pointer-events:none}html.nxst-w #cti .nxck{letter-spacing:.34em;padding-left:.34em;animation-duration:1.2s}'
 
 
 def _one(s, a, b, who):
@@ -20,7 +20,7 @@ def _one(s, a, b, who):
 def apply(s):
     js = (Path(__file__).parent / 'start_sure.js').read_text(encoding='utf-8')
     s = _one(s, '<meta charset="utf-8">', f'<meta charset="utf-8"><script id="nx-start">\n{js}</script><style>{CSS}</style>', 'começo da página')
-    s = _one(s, 'X("#cti").addEventListener("click",Y)', 'self.nxMain=1,X("#cti").addEventListener("click",Y)', 'START')
+    s = _one(s, 'X("#cti").addEventListener("click",Y)', 'self.nxMain=1,self.nxOpen=K,X("#cti").addEventListener("click",Y)', 'START')
     s = _one(s, AUTO + '', '', 'abrir sozinho')
     # o som aberto dentro do toque é o que o site usa
     a = '  try { c = new AC({latencyHint: "playback"}); } catch (e) { c = new AC(); }\n'

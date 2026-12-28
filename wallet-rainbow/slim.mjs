@@ -1,12 +1,9 @@
 // The page as it is published (21/12/2026, BETA 1.1): the repository keeps index.html readable; at deploy time
 //  1. the inline scripts and styles lose comments and whitespace (names are never changed: the modules call each other);
-//  2. the main script (850 KB) leaves the page and becomes assets/app.<hash>.js, loaded at the same place and in the same
-//     order. The browser downloads it with the page (preload), compiles it off the main thread, keeps the compiled code, and
-//     on the next visit does not download it again (/assets is cached for a year; the name changes with the content).
+//  2. the main script stays INSIDE the page (28/12/2026). From 21/12 it was a file of its own (assets/app.<hash>.js), and on the owner's iPhone the first screen came and nothing
+//     else: when the server refuses or loses that one file (Vercel's checkpoint answers 403 to it and not to the page), START does nothing, whatever the page tries. Inside the page, if the
+//     first screen came, the site comes with it. It costs nothing on the next visits: the page has an ETag, and the server answers "not changed". Do not take it out again.
 // Anything unexpected (a script that does not parse, a main script that is not found) publishes the page as it was.
-import { createHash } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { transform } from 'esbuild';
 
 const BLOCK = /<(script|style)\b([^>]*)>([\s\S]*?)<\/\1>/g;
@@ -26,9 +23,9 @@ async function js(code) {
 }
 const OPT = loader => ({ loader, charset: 'utf8', minifyWhitespace: true, legalComments: 'none', logLevel: 'silent' });
 
-export async function slim(html, dist) {
+export async function slim(html) {
   try {
-    let out = '', last = 0, src = null;
+    let out = '', last = 0, big = 0;
     for (const m of html.matchAll(BLOCK)) {
       const [all, tag, attrs, code] = m;
       out += html.slice(last, m.index); last = m.index + all.length;
@@ -36,17 +33,14 @@ export async function slim(html, dist) {
       const min = tag === 'style' ? (await transform(code, OPT('css'))).code.trim() : await js(code);
       if (min.includes('</' + tag)) throw new Error('closing tag inside ' + tag);
       if (tag === 'script' && code.length > BIG) {
-        if (src) throw new Error('two main scripts');
-        src = '/assets/app.' + createHash('sha256').update(min).digest('hex').slice(0, 10) + '.js';
-        writeFileSync(resolve(dist, '.' + src), min);
-        out += `<script${attrs} src="${src}" onerror="self.NXST&&NXST.fail()"></script>`;   // it did not arrive: scripts/start_sure.js asks again
-      } else out += `<${tag}${attrs}>${min}</${tag}>`;
+        if (big) throw new Error('two main scripts');
+        big = min.length;
+      }
+      out += `<${tag}${attrs}>${min}</${tag}>`;
     }
     out += html.slice(last);
-    if (!src) throw new Error('main script not found');
-    out = out.replace('<meta charset="utf-8">', `<meta charset="utf-8"><link rel="preload" href="${src}" as="script">`);
-    if (!out.includes('rel="preload" href="' + src)) throw new Error('head not found');
-    console.log(`slim: index.html ${html.length >> 10} -> ${out.length >> 10} KB, ${src}`);
+    if (!big) throw new Error('main script not found');
+    console.log(`slim: index.html ${html.length >> 10} -> ${out.length >> 10} KB, main script ${big >> 10} KB inside`);
     return out;
   } catch (e) {
     console.warn('slim: page published as it is in the repository:', e.message);
