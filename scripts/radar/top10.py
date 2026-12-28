@@ -479,6 +479,21 @@ def round_of(todo, work, now):
     return late + quick + slow[:max(0, SLOW_MAX - sum(1 for x in late if is_slow(w(x))))] + [x for x in todo if x[0] == 'follow']
 
 
+def wide_again(work, market, policy):
+    """A group of the dev that was too large to read is a count, not something the dev did. When a later whole reading (follow_token)
+    finds the group small and clean, the token is no longer out for good: with the market back it gets the whole scan, like a new one.
+    (Until 27/12/2026 the count took the clients of a service for wallets of the dev: $MOTH and $ATTESTA.)"""
+    for t, w in work['tokens'].items():
+        d = (w.get('e') or {}).get('deep') or {}
+        if w.get('st') != 'REJECTED' or set(w.get('why') or []) & PERMANENT != {'DEEP_TOO_WIDE'} or d.get('status') != 'CLEAN' or not d.get('in'):
+            continue
+        why = token_gate.market_reasons(market[t], policy) if t in market else ['NO_QUOTE']
+        w.update(st='REJECTED' if why else 'ERROR', why=why, sc=0)
+        for k in ('er', 'go', 'case'):
+            w.pop(k, None)
+        log(f"  {w.get('sym')}: the group of the dev is {len(d['members'])} wallets, clean: out of the ones rejected for good")
+
+
 def follow_due(w):
     """When the next follow-up of a token that left is due: FOLLOW_S after its last look (scan or follow-up)."""
     if w.get('fe'):
@@ -986,6 +1001,7 @@ def main(mode, state_dir, done_file=None):
     mark_on(market, work)
     token_gate.use_standard(before.get('std'))
     token_gate.mark_market(market.values(), policy)
+    wide_again(work, market, policy)
     place_accepted(work, market, radar, site, policy, now)
     if mode == 'step':
         check_projects(work, market, rows, now, prev_top)

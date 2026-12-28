@@ -353,6 +353,23 @@ class Rejected(unittest.TestCase):
         self.assertEqual(top10.rej_kind(['VOLUME_24H_LOW', 'NO_BUYS_LAST_60_MIN']), 'obs')
         self.assertEqual(top10.rej_kind(['VOLUME_24H_LOW', 'POOL_MONEY_LOW']), 'mkt')
 
+    def test_large_group_read_again_and_small(self):
+        """$MOTH and $ATTESTA (28/12/2026): out for good by a wrong count; the follow-up read the group whole, small and clean."""
+        def go(market=None, why=('DEEP_TOO_WIDE',), deep=None):
+            w = {'st': 'REJECTED', 'was': 1, 'sym': 'M', 'why': list(why), 'sc': NOW - 9, 'rj': 5, 'rk': 'perm', 'case': 5, 'o': 1,
+                 'e': {'deep': dict({'status': 'CLEAN', 'in': 1, 'members': {'a': 1}}, **(deep or {}))}}
+            with mock.patch.object(top10, 'log', lambda *a: None):
+                top10.wide_again({'tokens': {tok(1): w}}, market or {}, POLICY)
+            return w
+        w = go({tok(1): good(1)})
+        self.assertEqual((w['st'], w['why'], 'case' in w), ('ERROR', [], False))          # never clean by itself: the whole scan comes first
+        self.assertEqual(top10.plan([good(1)], {'tokens': {tok(1): w}}, {tok(1): good(1)}, {}, POLICY, NOW)[0][0][:2], ('scan', tok(1)))
+        weak = go({tok(1): good(1, liquidity=100)})
+        self.assertEqual((weak['st'], top10.rej_kind(weak['why'])), ('REJECTED', 'mkt'))
+        self.assertEqual(go()['why'], ['NO_QUOTE'])
+        for kept in (go(why=('DEV_SOLD', 'DEEP_TOO_WIDE')), go(deep={'status': 'TOO_WIDE'}), go(deep={'status': 'SOLD'}), go(deep={'in': None})):
+            self.assertEqual((kept['rk'], top10.rej_kind(kept['why'])), ('perm', 'perm'))
+
     def test_remap_after_a_sale(self):
         work = {tok(2): {'st': 'REJECTED', 'was': 1, 'why': ['DEV_SOLD'], 'sc': NOW, 'rj': NOW, 'e': {'mint': {'block': 1}},
                          'map': {'builtAt': NOW - 100}}}

@@ -8,6 +8,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).parent))
 import base_active  # noqa: E402
 import base_tokens as bt  # noqa: E402
+import base_wallets as bw  # noqa: E402
 import base_live  # noqa: E402
 import base_map  # noqa: E402
 import b20  # noqa: E402
@@ -173,6 +174,118 @@ class Live(unittest.TestCase):
         base_live.veto(self.work, [{'token': A, 'wallet': A, 'tx': '0x1', 'block': 5, 'raw': '7'}], 200)
         w = self.work['tokens'][A]
         self.assertEqual((w['why'], w['e']['deep']['status']), (['DEV_SIDE_WALLET_SOLD'], 'SOLD'))
+
+
+class WideAgain(unittest.TestCase):
+    """A group of the dev that was too large only by the old count (clients of a service) is read again once ($KELD, 28/12/2026)."""
+
+    def go(self, group, why=('DEEP_CHECK_TOO_WIDE',), lo=50, status='TOO_WIDE'):
+        deep = {'status': status, 'window': [lo, 90], 'members': {f'0x{i}': {'via': 'usdg'} for i in range(500)}}
+        w = {'st': 'REJECTED', 'why': list(why), 'rj': 1, 'row': {'symbol': 'T'}, 'e': {'deep': deep}}
+        with mock.patch.object(bt.deep_dev, 'pruned', group), mock.patch.object(base_live, 'log', lambda *a: None):
+            base_live.wide_again({'tokens': {A: w}}, 10)
+        return w
+
+    def test_small_group_is_read_from_the_start(self):
+        w = self.go(lambda m: {A: {'via': 'seed'}})
+        self.assertEqual((base_live.kind(w['why']), w['st'], 'deep' in w['e'], w['wa']), ('mkt', 'REJECTED', False, 1))     # never clean without the reading
+        old = self.go(lambda m: {A: {'via': 'seed'}}, lo=5)                       # the node no longer keeps the launch: the group that is left goes on
+        self.assertEqual(old['e']['deep']['members'], {A: {'via': 'seed'}})
+
+    def test_still_too_large_stays_out(self):
+        w = self.go(lambda m: m)
+        self.assertEqual((w['why'], w['wa']), (['DEEP_CHECK_TOO_WIDE'], 1))
+
+    def test_what_the_dev_did_is_never_forgiven(self):
+        w = self.go(lambda m: {A: {'via': 'seed'}}, why=('DEV_SOLD', 'DEEP_CHECK_TOO_WIDE'))
+        self.assertEqual(w['why'], ['DEV_SOLD', 'DEEP_CHECK_TOO_WIDE'])
+
+    def test_nonces_not_read_tries_again(self):
+        def down(_m):
+            raise RuntimeError('429')
+        w = self.go(down)
+        self.assertEqual((w['why'], 'wa' in w), (['DEEP_CHECK_TOO_WIDE'], False))
+
+
+class WalletPrices(unittest.TestCase):
+    """What the Base wallets paid, in US$ (base_wallets.py). The transaction is real: 0x41f7a30c... of 23/12/2026, US$ 693 in USDC that
+    became 0.501 WETH and bought CLANK in a V4 pool against ETH. It was read as US$ 0.50."""
+    POOL, CLANK, W = '0xc01c38cec8b3744dcf15fd1519fe86bb2335d40310484d90aa491c59d3cbea2b', '0xd08ff437a674571d7661a0d8ae9e324a6725cccc', '0x979f90f969b8925e4da364324745734defa11c0f'
+    QTY = 4348775991391981235863770
+
+    def data(self, *n):
+        return '0x' + ''.join(f'{v % 2 ** 256:064x}' for v in n)
+
+    def logs(self):
+        t = lambda a, b, c, v: [a, [bw.T_TRANSFER, bw.rpc.pad(b), bw.rpc.pad(c)], self.data(v)]
+        return [[bw.ETH_POOL, [bw.T_SWAP_V3], self.data(-501314484036823895, 693000000)],
+                [bw.POOL_MANAGER, [bw.T_SWAP_V4, self.POOL], self.data(-496301339196455657, self.QTY)],
+                t(self.CLANK, bw.POOL_MANAGER, self.W, self.QTY)]
+
+    def coins(self, listed=(), posm=None, born=None, logs=None):
+        rc = {'h': {'block': 900_000, 'logs': logs or self.logs()}}
+        dx = {self.CLANK: [{'pairAddress': self.POOL, 'baseToken': {'address': self.CLANK}, 'quoteToken': {'address': bw.NATIVE}}]} if listed else {}
+        with mock.patch.object(bw.rpc, 'batch', lambda *a, **k: [posm]), mock.patch.object(bw, 'log', lambda *a: None), \
+             mock.patch.object(bw.rpc, 'call', lambda *a, **k: born or []):
+            return bw.v4_coins(rc, dx, mock.Mock(oldest=0), {})
+
+    def test_the_real_purchase(self):
+        v4 = self.coins(listed=1)
+        self.assertEqual(v4, {self.POOL: [bw.NATIVE, self.CLANK]})
+        meta = {bw.NATIVE: {'sym': 'ETH', 'dec': 18}, bw.WETH: {'sym': 'WETH', 'dec': 18}, bw.USDC: {'sym': 'USDC', 'dec': 6}, self.CLANK: {'sym': 'CLANK', 'dec': 18}}
+        p = bw.BasePricer(meta, {bw.ETH_POOL: [bw.WETH, bw.USDC]}, v4, lambda ts: 1382.4)
+        self.assertAlmostEqual(p.usd_price(self.CLANK, p.legs(self.logs()), 0) * self.QTY / 1e18, 686.1, delta=1)
+        self.assertIsNone(bw.BasePricer(meta, {}, {}, lambda ts: 1382.4).usd_price(self.CLANK, [], 0))
+
+    def test_never_from_one_side(self):
+        self.assertEqual(self.coins(), {})                                       # only CLANK moved with the manager: the other coin is not guessed
+        two = self.logs() + [[bw.WETH, [bw.T_TRANSFER, bw.rpc.pad(self.W), bw.rpc.pad(bw.POOL_MANAGER)], self.data(496301339196455657)]]
+        self.assertEqual(self.coins(logs=two), {self.POOL: [bw.WETH, self.CLANK]})
+
+    def test_manager_and_birth(self):
+        word = lambda a: a[2:].rjust(64, '0')
+        self.assertEqual(self.coins(posm='0x' + word(bw.NATIVE) + word(self.CLANK) + '0' * 192), {self.POOL: [bw.NATIVE, self.CLANK]})
+        self.assertEqual(self.coins(posm='0x' + '0' * 320), {})                 # a pool the manager does not know
+        self.assertEqual(self.coins(born=[{'topics': [0, 0, bw.rpc.pad(bw.NATIVE), bw.rpc.pad(self.CLANK)]}]), {self.POOL: [bw.NATIVE, self.CLANK]})
+
+    def test_the_price_is_the_one_of_eth(self):
+        asked = []
+
+        def get(url, **_):
+            asked.append(url)
+            return {'data': {'attributes': {'ohlcv_list': [[3600, 1, 1, 1, 1382.4, 9]]}}, 'meta': {'base': {'address': self.coin}}}
+        with mock.patch.object(bw, 'get', get):
+            self.coin = bw.WETH
+            self.assertEqual(bw.eth_hourly()(4000), 1382.4)
+            self.assertIn('token=' + bw.WETH, asked[0])
+            self.coin = bw.USDC                                                  # what happened on 24/12: the dollar in the place of ETH
+            with self.assertRaises(SystemExit):
+                bw.eth_hourly()
+
+    def test_known_coordinated_wallets_are_still_compared(self):
+        """They are not read any more; who buys the same tokens in the same block as one of them stays off the map."""
+        other, w, z = '0x' + 'c' * 40, '0x' + 'd' * 40, '0x' + 'e' * 40
+        events = {w: [[0, 10 + i, 'h', f'0x{i}', 1, 'buy', 9, 0] for i in range(4)] + [[0, 90, 'h', '0x0', 1, 'buy', 9, 0]], z: [[0, 10, 'h', '0x0', 1, 'buy', 9, 0]]}
+
+        def call(_c, _m, params, tries=0):
+            q = params[0]
+            hit = int(q['fromBlock'], 16) - 10 == int(q['address'], 16) and int(q['address'], 16) < 3      # the first purchase only
+            return [{'topics': [0, 0, bw.rpc.pad(other)]}] if hit else []
+        with mock.patch.object(bw, 'load', lambda *_: {'events': events}), mock.patch.object(bw.rpc, 'call', call), mock.patch.object(bw, 'log', lambda *a: None):
+            self.assertEqual(bw.same_block_as([{'address': w}, {'address': z}], [other]), {w: {other}, z: set()})
+
+    def test_the_same_address_is_the_same_hand_on_both_chains(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / 's.json'
+            p.write_text(json.dumps({'wallets': [{'address': A, 'syncWith': ['0xb'], 'reasons': ['SYNCHRONIZED_ENTRIES', 'SHARED_FUNDING_GROUP:X']}, {'address': '0xc'}]}))
+            self.assertEqual(bw.other_chain(p), {A: ({'0xb'}, {'SHARED_FUNDING_GROUP:X'}), '0xc': (set(), set())})
+            self.assertEqual(bw.other_chain(Path(d) / 'none.json'), {})
+
+    def test_missing_transactions_give_no_score(self):
+        state = {'hashes': {f'{w}{i}': w for w in 'ab' for i in range(94)}, 'gone': {'a': 6}, 'n': {'a': 100, 'b': 94, 'd': 900}, 'unread': ['c']}
+        self.assertEqual(bw.holes(state, {h: 1 for h in state['hashes']}), ['a', 'c'])
+        self.assertEqual(bw.holes(dict(state, gone={'d': 6}), {h: 1 for h in state['hashes'] if h != 'b1'}), ['c'])
 
 
 class ProjectGone(unittest.TestCase):

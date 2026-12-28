@@ -13,7 +13,7 @@ const NET = {
   ink: {url: 'https://ink-rpc.publicnode.com', pm: ['0x360e68faccca8ca495c1b759fd9eee466db9fb32', '0x6e4723a612831afb9f5b2a5ae22723c37aab9560'], span: 50000, sec: 1, days: 41, at: 8},
 };
 const ETH = new Set(['0x0000000000000000000000000000000000000000', '0x0bd7d308f8e1639fab988df18a8011f41eacad73', '0x4200000000000000000000000000000000000006']);
-const ETH_URL = 'https://api.geckoterminal.com/api/v2/networks/robinhood/pools/0x52e65b17fb6e5ba00ed806f37afcd2daa50271ca/ohlcv/hour?aggregate=1&limit=1000&currency=usd&token=quote';
+const ETH_URL = 'https://api.geckoterminal.com/api/v2/networks/robinhood/pools/0x52e65b17fb6e5ba00ed806f37afcd2daa50271ca/ohlcv/hour?aggregate=1&limit=1000&currency=usd&token=0x0bd7d308f8e1639fab988df18a8011f41eacad73';
 const OFF = Math.log(2);
 
 // The candles tell the same story as the quote? c = [[when, close, high, low], ...], old to new. change = {h1, h6, h24} in %.

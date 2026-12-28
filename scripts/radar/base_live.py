@@ -42,7 +42,8 @@ STALE_S = 2 * 3600
 MAX_LIST, MAX_REJ, EVENTS = 25, 20, 20
 ACC_KEEP_S, ACC_MAX, ACC_AGAIN_S = 7 * 86400, 40, 3600         # accepted by the queue: how long, how many, and when one that failed is read again
 UNREAD = top10.UNREAD | {'DEEP_CHECK_ERROR', 'GOPLUS_NO_DATA', 'DEV_UNKNOWN', bt.NOT_READ}      # for a token that was already read whole once
-PERMANENT = top10.PERMANENT | {'DEEP_CHECK_TOO_WIDE'}
+WIDE = 'DEEP_CHECK_TOO_WIDE'     # the dev's group was too large to read: a count, not something the dev did
+PERMANENT = top10.PERMANENT | {WIDE}
 GATE = bw.CACHE / 'gate.json'
 ROW = ('token', 'symbol', 'pool', 'dex', 'url', 'priceUsd', 'fdv', 'marketCap', 'liquidity', 'volume', 'change', 'txns', 'createdAt',
        'categories', 'band', 'info', 'dexPaid', 'vl', 'floor', 'drawdownPct', 'lifeDropPct')
@@ -142,6 +143,30 @@ def check_projects(work, now):
         reject(work, tok, work['tokens'][tok], why, now)
 
 
+def wide_again(work, oldest):
+    """Out only because the dev's group was too large, by a count that took the clients of a service for wallets of the dev (corrected
+    on 27/12/2026: deep_dev.pruned; $KELD had 1,618 of them). Counted again once: if the group fits, the token is read whole again and
+    that reading decides. A group that is still too large stays out."""
+    for w in work['tokens'].values():
+        d = (w.get('e') or {}).get('deep') or {}
+        if w['st'] != 'REJECTED' or set(w['why']) & PERMANENT != {WIDE} or w.get('wa') or d.get('status') != 'TOO_WIDE':
+            continue
+        try:
+            group = bt.deep_dev.pruned(d['members'])
+        except Exception as e:  # noqa: BLE001   the nonces did not come: next turn
+            log(f"  {w['row']['symbol']}: group not counted again: {type(e).__name__}")
+            continue
+        w['wa'] = 1
+        log(f"  {w['row']['symbol']}: group counted again, {len(d['members'])} -> {len(group)}")
+        if len(group) > bt.deep_dev.MAX_MEMBERS:
+            continue
+        w['why'] = [c for c in w['why'] if c != WIDE] or ['DEEP_CHECK_ERROR']
+        if d['window'][0] >= oldest:
+            w['e'].pop('deep')                              # the launch can still be read: from the start
+        else:
+            d['members'] = group
+
+
 def prune(work, now):
     for tok, w in list(work['tokens'].items()):
         if w['st'] == 'REJECTED' and now - w['rj'] > {'perm': top10.REJ_PERM_S, 'obs': top10.OBS_S}.get(kind(w['why']), top10.REJ_MKT_S):
@@ -214,6 +239,7 @@ def main(state_dir, out_dir):
     work = top10.load_json(state / 'base_work.json', None) or {'version': 1, 'tokens': {}, 'events': []}
     if GATE.exists():                                      # what the last rounds already read (GitHub cache)
         shutil.copy(GATE, bt.token_gate.CACHE_FILE)
+    wide_again(work, bt.clock()['oldest'])
     cache = bt.token_gate.load_cache()
     if not work['tokens']:                                  # first time: the tokens of the last build are already on the site
         last = json.loads(bt.OUT.read_text())
