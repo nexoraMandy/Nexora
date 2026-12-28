@@ -76,7 +76,7 @@ const nxV3Reasons = {
   LOW_ACTIVITY_6H: ["few trades in 24h", "poucas negociações em 24h"],
   WASH_TRADING: ["tiny trades in bulk (volume bot)", "negociações minúsculas em massa (robô de volume)"],
   PRICE_COLLAPSE: ["price collapsed", "preço desabou"],
-  DEV_HOLDS_SUPPLY: ["who launched it holds too much of the supply", "quem lançou segura supply demais"], GROUP_HOLDS_SUPPLY: ["one group of wallets holds too much of the supply", "um grupo de carteiras segura supply demais"], SNIPER_HOLDS_SUPPLY: ["a launch sniper holds too much of the supply", "um sniper do lançamento segura supply demais"], ONE_PAYER_HOLDS_SUPPLY: ["one wallet paid for most of its largest holders", "uma carteira só bancou a maior parte dos maiores donos"],
+  DEV_HOLDS_SUPPLY: ["who launched it holds too much of the supply", "quem lançou segura supply demais"], GROUP_HOLDS_SUPPLY: ["one group of wallets holds too much of the supply", "um grupo de carteiras segura supply demais"], SNIPER_HOLDS_SUPPLY: ["a launch sniper holds too much of the supply", "um sniper do lançamento segura supply demais"],
   DEV_SOLD: ["the dev sold", "o dev vendeu"],
   FEW_TRADERS: ["few different traders", "poucas carteiras diferentes negociando"],
   FEW_INDEPENDENT_SELLERS: ["few real sellers", "poucos vendedores reais"],
@@ -194,11 +194,6 @@ function nxV3VolTag(t) {
 function nxV3Vetoed(token) {
   const v = nxV3Act.data && nxV3Act.data.veto;
   return !!(token && token.full && Array.isArray(v) && v.some(x => x && x.token === token.full));
-}
-// who sold: the dev himself, or another wallet of his (28/12/2026: a sale of the dev read "a side wallet sold")
-function nxV3VetoWhy(token) {
-  const v = ((nxV3Act.data || {}).veto || []).find(x => x && x.token === token.full);
-  return v && v.reason === "DEV_REMOVED_LIQUIDITY" ? v.reason : v && (v.reason === "DEV_SOLD" || token.dv && v.wallet === token.dv) ? "DEV_SOLD" : "DEV_SIDE_WALLET_SOLD";
 }
 // The market part of the hard gate, the same rule as scripts/radar/token_gate.market_reasons (fields the quote lacks
 // are skipped). The live top 10 (scripts/radar/top10.py) uses the same rule to decide who is in it.
@@ -550,7 +545,7 @@ const nxV3Why = {
   LIQUIDITY_TO_VALUATION_LOW: ["liquidity too low for its value", "liquidez baixa para o valor"], VALUATION_BELOW_MIN: ["value below US$ 5 thousand", "valor abaixo de US$ 5 mil"],
   VALUATION_ABOVE_MAX: ["value above US$ 1 million", "valor acima de US$ 1 milhão"], PRICE_COLLAPSE: ["price collapse", "queda forte do preço"],
   DRAWDOWN_ABOVE_MAX: ["too far below its recent high", "muito abaixo do topo recente"], BELOW_THE_TOP: ["a better-ranked token came in", "um token mais bem colocado entrou"],
-  DEV_HOLDS_SUPPLY: ["who launched it holds too much of the supply", "quem lançou segura supply demais"], GROUP_HOLDS_SUPPLY: ["one group of wallets holds too much of the supply", "um grupo de carteiras segura supply demais"], SNIPER_HOLDS_SUPPLY: ["a launch sniper holds too much of the supply", "um sniper do lançamento segura supply demais"], ONE_PAYER_HOLDS_SUPPLY: ["one wallet paid for most of its largest holders", "uma carteira só bancou a maior parte dos maiores donos"],
+  DEV_HOLDS_SUPPLY: ["who launched it holds too much of the supply", "quem lançou segura supply demais"], GROUP_HOLDS_SUPPLY: ["one group of wallets holds too much of the supply", "um grupo de carteiras segura supply demais"], SNIPER_HOLDS_SUPPLY: ["a launch sniper holds too much of the supply", "um sniper do lançamento segura supply demais"],
   DEV_SOLD: ["the dev sold", "o dev vendeu"], DEV_SIDE_WALLET_SOLD: ["a side wallet of the dev sold", "uma carteira lateral do dev vendeu"],
   DEV_SIBLING_SOLD: ["a wallet of the dev's funder sold", "uma carteira do financiador do dev vendeu"], DEV_SHARED_DEPLOYER: ["launch bot (dev unknown)", "robô de lançamento (dev desconhecido)"],
   WALLET_FARM: ["one hand feeds the wallets that trade it", "uma mão só abastece as carteiras que negociam ele"], DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
@@ -1096,7 +1091,7 @@ const nxV3RejCodes = {liq: ["LIQUIDITY_BELOW_MIN"], money: ["POOL_MONEY_LOW"], d
 const nxV3RejSeen = {};          // first time this page saw a token fall (no time from the server)
 function nxV3Rej(t) {
   if (!nxV3.rejOn || !t) return null;
-  if (t.fl) return {k: "perm", why: t.fl.why.concat(nxV3Vetoed(t) || t.kl === 2 ? [nxV3VetoWhy(t)] : []), at: t.fl.at, list: !t.fl.g};      // before the server's list: it holds without it too
+  if (t.fl) return {k: "perm", why: t.fl.why.concat(nxV3Vetoed(t) || t.kl === 2 ? ["DEV_SIDE_WALLET_SOLD"] : []), at: t.fl.at, list: !t.fl.g};      // before the server's list: it holds without it too
   if (t.kr && (t.kr.rk === "perm" || (t.dpb ? nxV3Base(t.chain) : nxV3Top()))) return {k: t.kr.rk || "mkt", why: t.kr.why || [], at: t.kr.rj, ob: t.kr.ob, fn: t.kr.fn, nx: t.kr.nx, list: 1};
   const live = nxV3LiveFail(t);
   if (!live) { delete nxV3RejSeen[t.id]; return null; }
@@ -1105,7 +1100,7 @@ function nxV3Rej(t) {
   // the wallet galaxies only: they turn red there
   // with the server's list, only a token on it falls here; one the server discarded (48 h without volume) does not come back
   const list = nxV3Top() && !t.dpb ? !!t.kl : t.dpb && nxV3Base(t.chain) ? t.bl === 1 : !!(t.dp || t.dpb || t.kl || t.kr);
-  return {k: live === "dev" ? "perm" : live === "dead" ? "obs" : "mkt", why: t.kr && t.kr.why || (live === "dev" ? [nxV3VetoWhy(t)] : nxV3RejCodes[live]), at, list};
+  return {k: live === "dev" ? "perm" : live === "dead" ? "obs" : "mkt", why: t.kr && t.kr.why || nxV3RejCodes[live], at, list};
 }
 // A token the page was published with, while the server's list of now neither has it nor says why it left: nobody vouches for it at this moment, so it
 // does not read PASSED and has no buy button ($SUMI, 28/12/2026: refused by the robot and still sold by the page).
@@ -1136,21 +1131,14 @@ function nxV3ObsWord() { return nxV3T("UNDER OBSERVATION · 24 H WITHOUT A BUY",
 // A common one never gets here. An address is not a person: the words say what the wallets did, never who they are.
 const nxV3Held = r => !!r && (r.why || []).some(c => /_HOLDS_SUPPLY$/.test(c));
 function nxV3HandText(h) {
-  const n = h.n, p = nxV3Num(h.now, 1) + "%", how = h.how || [], one = h.k === "SNIPER" || n < 2;
-  // `was`: what they had when the alert came. Only their balance was read: "leaving", never "sold". What the creator parts with may be burned or locked: only the two numbers
-  const w = Number.isFinite(h.was) ? nxV3Num(h.was, 1) + "%" : "", out = w && !h.dev && h.k !== "DEV_GROUP";
-  const holds = (many, still) => w ? nxV3T(`held ${w} of the supply and now ${many ? "hold" : "holds"} ${p}${out ? many ? ": they are leaving" : ": it is leaving" : ""}`, `${many ? "seguravam" : "segurava"} ${w} do supply e agora ${many ? "seguram" : "segura"} ${p}${out ? many ? ": estão saindo" : ": está saindo" : ""}`)
-    : nxV3T(`${still ? "still " : ""}${many ? "hold" : "holds"} ${p} of the supply`, `${still ? "ainda " : ""}${many ? "seguram" : "segura"} ${p} do supply`);
-  if (h.k === "SNIPER") return nxV3T("a wallet that bought in the first minute ", "uma carteira que comprou no primeiro minuto ") + holds(0, 1);
-  if (h.k === "PAYER") return nxV3T(`one wallet gave their first money to ${n} of the ${h.of} largest holders; together they `, `uma carteira só deu o primeiro dinheiro a ${n} dos ${h.of} maiores donos; somadas, essas carteiras `) + holds(1);
-  if (h.k === "RISE") return (h.dev && n < 2 ? nxV3T("the wallet that launched it", "a carteira que lançou") : one ? nxV3T("one wallet", "uma carteira") : nxV3T(`a group of ${n} wallets${h.dev ? " (the one that launched it is among them)" : ""}`, `um grupo de ${n} carteiras${h.dev ? " (a que lançou está entre elas)" : ""}`))
-    + nxV3T(` put ${nxV3Num(h.rise, 0)}% of the money that took the price up ${nxV3Num(h.up, 1)}×, and `, ` pôs ${nxV3Num(h.rise, 0)}% do dinheiro que fez o preço subir ${nxV3Num(h.up, 1)}×, e `) + holds(0, 1);
-  if (h.k === "DEV_GROUP") return (n > 1 ? nxV3T(`the wallet that launched it and ${n - 1} tied to it `, `a carteira que lançou e ${n - 1 > 1 ? n - 1 + " ligadas" : "uma ligada"} a ela `) : nxV3T("the wallet that launched it ", "a carteira que lançou ")) + holds(n > 1);
+  const n = h.n, p = nxV3Num(h.now, 1) + "%", how = h.how || [];
+  if (h.k === "SNIPER") return nxV3T(`a wallet that bought in the first minute still holds ${p} of the supply`, `uma carteira que comprou no primeiro minuto ainda segura ${p} do supply`);
+  if (h.k === "DEV_GROUP") return n > 1 ? nxV3T(`the wallet that launched it and ${n - 1} tied to it hold ${p} of the supply`, `a carteira que lançou e ${n - 1 > 1 ? n - 1 + " ligadas" : "uma ligada"} a ela seguram ${p} do supply`)
+    : nxV3T(`the wallet that launched it holds ${p} of the supply`, `a carteira que lançou segura ${p} do supply`);
   const tie = how.length > 1 || how[0] === "token" ? nxV3T("tied to each other", "ligadas entre si") : how[0] === "payer" ? nxV3T("paid by the same wallet", "pagas pela mesma carteira") : nxV3T("that buy and sell in the same instant", "que compram e vendem no mesmo instante");
-  if (one) return nxV3T(`one wallet of a group (wallets ${tie}) `, `uma carteira de um grupo (carteiras ${tie}) `) + holds(0);
-  return nxV3T(`${n} wallets ${tie}${h.dev ? " (the one that launched it is among them)" : ""} `, `${n} carteiras ${tie}${h.dev ? " (a que lançou está entre elas)" : ""} `) + holds(1);
+  if (n < 2) return nxV3T(`one wallet of a group (wallets ${tie}) holds ${p} of the supply`, `uma carteira de um grupo (carteiras ${tie}) segura ${p} do supply`);
+  return nxV3T(`${n} wallets ${tie} hold ${p} of the supply${h.dev ? " (the one that launched it is among them)" : ""}`, `${n} carteiras ${tie} seguram ${p} do supply${h.dev ? " (a que lançou está entre elas)" : ""}`);
 }
-self.nxV3HandText = nxV3HandText;                         // the scan report says it too (scan_queue.js)
 const nxV3Hands = t => t && t.hd && t.hd.it.length ? t.hd.it.map(nxV3HandText) : [];
 const nxV3Up = s => s.charAt(0).toUpperCase() + s.slice(1);
 function nxV3RejKind(r) {

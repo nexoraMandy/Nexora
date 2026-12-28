@@ -22,26 +22,25 @@ function nxLkList(v) {
 // first tp hold their ground against the others
 function nxLkPush(A, W, H, cx, cy, gap, tp, bx, by) {
   const n = A.length;
-  let hit = 0;
-  // the name of p (a box under it) against the sphere of q, and, once for each pair, against its name
-  const word = (p, q, both) => {
-    if (!p.lh) return;
-    const ty = p.y + p.r + p.lh / 2, ox = Math.max(0, Math.abs(q.x - p.x) - p.lw / 2), oy = Math.max(0, Math.abs(q.y - ty) - p.lh / 2), dd = Math.sqrt(ox * ox + oy * oy), nd = q.r + 4;
-    if (dd < nd) { const m = (nd - dd) * .3, sx = Math.sign(q.x - p.x) || 1, sy = Math.sign(q.y - ty) || 1; const wp = p.i < tp && q.i >= tp ? .3 : 1, wq = 2 - wp; ox > oy ? (q.x += sx * m * wq, p.x -= sx * m * wp) : (q.y += sy * m * wq, p.y -= sy * m * wp); hit = 1; }
-    if (q.lh && both) { const uy = q.y + q.r + q.lh / 2, hx = (p.lw + q.lw) / 2 + 4 - Math.abs(q.x - p.x), hy = (p.lh + q.lh) / 2 + 1 - Math.abs(uy - ty);
-      if (hx > 0 && hy > 0) { hit = 1; if (hx < hy) { const s = Math.sign(q.x - p.x) || 1; q.x += s * hx * .25; p.x -= s * hx * .25; } else { const s = Math.sign(uy - ty) || 1; q.y += s * hy * .25; p.y -= s * hy * .25; } } }
-  };
   for (let z = 0; z < 460; z++) {
-    hit = 0;
+    let hit = 0;
     for (let i = 0; i < n; i++) {
       const a = A[i];
       for (let j = i + 1; j < n; j++) {
         const b = A[j];
         let dx = b.x - a.x, dy = b.y - a.y, need = a.r + b.r + gap;
         if (Math.abs(dx) < need + 60 && Math.abs(dy) < need + 60) {
-          const d = Math.sqrt(dx * dx + dy * dy) || .01;
+          let d = Math.hypot(dx, dy) || .01;
           if (d < need) { const m = (need - d) / d, wa = i < tp && j >= tp ? .16 : .5; a.x -= dx * m * wa; a.y -= dy * m * wa; b.x += dx * m * (1 - wa); b.y += dy * m * (1 - wa); hit = 1; }
-          word(a, b, 1); word(b, a, 0);
+          // the name of one (a box under it) against the sphere of the other
+          for (const [p, q] of [[a, b], [b, a]]) {
+            if (!p.lh) continue;
+            const ty = p.y + p.r + p.lh / 2, ox = Math.max(0, Math.abs(q.x - p.x) - p.lw / 2), oy = Math.max(0, Math.abs(q.y - ty) - p.lh / 2), dd = Math.hypot(ox, oy), nd = q.r + 4;
+            if (dd < nd) { const m = (nd - dd) * .3, sx = Math.sign(q.x - p.x) || 1, sy = Math.sign(q.y - ty) || 1; const wp = p.i < tp && q.i >= tp ? .3 : 1, wq = 2 - wp; ox > oy ? (q.x += sx * m * wq, p.x -= sx * m * wp) : (q.y += sy * m * wq, p.y -= sy * m * wp); hit = 1; }
+            // and against its name
+            if (q.lh && p === a) { const uy = q.y + q.r + q.lh / 2, hx = (p.lw + q.lw) / 2 + 4 - Math.abs(q.x - p.x), hy = (p.lh + q.lh) / 2 + 1 - Math.abs(uy - ty);
+              if (hx > 0 && hy > 0) { hit = 1; if (hx < hy) { const s = Math.sign(q.x - p.x) || 1; q.x += s * hx * .25; p.x -= s * hx * .25; } else { const s = Math.sign(uy - ty) || 1; q.y += s * hy * .25; p.y -= s * hy * .25; } } }
+          }
         }
       }
       if (!i) { a.x += (cx - a.x) * .3; a.y += (cy - a.y) * .3; }

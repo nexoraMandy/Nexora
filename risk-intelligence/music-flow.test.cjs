@@ -68,10 +68,10 @@ function phone(slow = 0) {
 }
 test('telephone: every note goes into the drawing, in order, and the recordings follow each other without a hole', () => {
   const e = phone(); e.run(20);
-  assert.ok(e.out.length >= 4);
+  assert.ok(e.out.length >= 5);
   assert.deepEqual(e.played.map(x => x.s).slice(0, 100), Array.from({length: 100}, (_, i) => i));
   assert.equal(e.out[0].now < 1, true);
-  for (let i = 1; i < e.out.length; i++) { const d = e.out[i].t - e.out[i - 1].t; assert.ok(Math.abs(d - (i === 1 ? 2 : i === 2 ? 4 : 8)) < 1e-6, i + ' ' + d); assert.ok(e.out[i].t - e.out[i].now > 1); }
+  for (let i = 1; i < e.out.length; i++) { const d = e.out[i].t - e.out[i - 1].t; assert.ok(Math.abs(d - (i === 1 ? 2 : 4)) < 1e-6, i + ' ' + d); assert.ok(e.out[i].t - e.out[i].now > 1); }
   assert.equal(e.box.M.wait, 0); assert.equal(e.box.M.bad, 0);
   assert.equal(e.box.we.ctx, e.ctx);                                    // the engine of the site is back in its place after each drawing
 });
@@ -86,15 +86,4 @@ test('telephone: if the browser cannot draw it, the music plays note by note', (
   const e = phone(); e.box.OfflineAudioContext = class { constructor() { throw new Error('no'); } }; e.run(4);
   assert.equal(e.box.M.plain, 1); assert.equal(e.out.length, 0); assert.ok(e.played.length > 25);
   const slow = phone(1e9); slow.run(14); assert.equal(slow.box.M.plain, 1); assert.ok(slow.played.length > 20);
-});
-test('the echo of the room goes in by small pieces, one at each turn, and together they are the whole room at the volume the browser gives it', () => {
-  const e = phone(), len = 144000, ch = [0, 1].map(k => Float32Array.from({length: len}, (_, i) => (1 - i / len) ** 3 * (i % 2 ? 1 : -1) * (k ? .8 : 1))), room = {numberOfChannels: 2, length: len, sampleRate: 48000, getChannelData: k => ch[k]}, set = [];
-  e.ctx.createBuffer = (n, l, r) => { const d = Array.from({length: n}, () => new Float32Array(l)); return {numberOfChannels: n, length: l, sampleRate: r, getChannelData: k => d[k]}; };
-  e.ctx.createConvolver = () => ({connect() {}, disconnect() {}}); e.box.xe.rv = Object.assign(e.box.xe.rv, {buffer: room});
-  const O = e.box.OfflineAudioContext; e.box.OfflineAudioContext = class extends O { constructor(...a) { super(...a); this.t = []; const o = this; this.createConvolver = () => ({connect() {}, n: null, set buffer(b) { assert.equal(this.n, b === room); o.t.push(e.ctx.currentTime); set.push(b); }, set normalize(v) { this.n = v; }}); } };
-  e.run(16); assert.deepEqual(e.drawn.slice(0, 2).map(d => d.t.length), [1, 1]); const o = e.drawn[2];      // the short ones at the beginning are in a hurry: whole assert.ok(o.t.length >= 5 && o.t.length <= 12);
-  assert.equal(new Set(o.t).size, o.t.length);                                        // never two in the same turn
-  let q = 0; for (const d of ch) for (const v of d) q += v * v; const g = .00125 * 44100 / 48000 / Math.sqrt(q / (2 * len));
-  const P = set.slice(2, 2 + o.t.length); assert.equal(P.reduce((n, b) => n + b.length, 0), len);
-  let at = 0; for (const b of P) { for (const i of [0, 7, b.length - 1]) assert.ok(Math.abs(b.getChannelData(1)[i] - ch[1][at + i] * g) < 1e-9); at += b.length; }
 });
