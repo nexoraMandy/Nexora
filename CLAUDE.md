@@ -3188,6 +3188,11 @@ Pedido do dono: "um video curto mostrando o top 10 do dia, mas antes revise eles
 comunidade, estilo apple com musica calma". `out/top10-video/` (`NEXORA-Top-10-Reviewed-en.mp4`, 40 s, inglês, sem voz, música calma a 60 BPM). O `README.md` de lá diz como refazer
 com o top 10 de outro dia: as fotos do site, os preços e a leitura do X e do site saem sozinhos.
 
+### Vídeo "Today's best signals" + The Top Tokens (27/12/2026)
+Pedido do dono: "Quero um vídeo naquele estilo Apple aonde mostra o top tokens. Aonde o vídeo começa mostrando os sinais mais fodas do dia". `out/top-signals-video/` (45,5 s, inglês, sem voz, música original). O `README.md` de lá refaz com os sinais de outro dia.
+- **Sinal do dia, sem opinião:** o preço de agora de cada token da lista dividido pelo preço de quando ele entrou nela; os três maiores. A entrada é lida do histórico dos robôs (`entries.py`, branch `nexora-radar-state`). 27/12: $STAFFA 3,2×, $PRISM 2,7×, $DARWIN 2,1×.
+- **O vídeo diz junto** quantos da lista estão abaixo do preço de entrada (29 de 44 em 27/12). Manter essa linha em todo vídeo que mostrar só os melhores.
+
 ### Rodada de 12 horas nas mini TVs e site de testes ao vivo (24/12/2026)
 Pedido do dono: "de 5 em 5 wallets e tokens para ser escaneados nas mini tvs durante 12 horas".
 - **`ROUND` no `api/_scan_auto.cjs`:** por 12 h, contadas da primeira vez que a fila fica vazia depois de publicado, os próximos 5 entram assim que os 5 terminam. Depois volta a 5
