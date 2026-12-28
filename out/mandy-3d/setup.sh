@@ -9,6 +9,7 @@ if [[ " $PART " == *" face "* ]]; then
   for m in live_portrait_feature_extractor live_portrait_motion_extractor live_portrait_eye_retargeter live_portrait_lip_retargeter live_portrait_stitcher live_portrait_generator gfpgan_1.4 real_esrgan_x4 clear_reality_x4; do get $m.onnx $B/$m.onnx & done
   get depth.onnx https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx &
   get w2v_model_quantized.onnx https://huggingface.co/Xenova/wav2vec2-base-960h/resolve/main/onnx/model_quantized.onnx & get w2v_vocab.json https://huggingface.co/Xenova/wav2vec2-base-960h/resolve/main/vocab.json & wait
+  P=https://huggingface.co/onnx-community/wav2vec2-large-xlsr-53-portuguese-ONNX/resolve/main; get w2v_pt_model.onnx $P/onnx/model_q4.onnx & get w2v_pt_vocab.json $P/vocab.json & wait                    # the letters of a Portuguese line (240 MB)
   mkdir -p $F/models/ditto; for m in ditto_onnx/hubert.onnx ditto_onnx/lmdm_v0.4_hubert.onnx ditto_cfg/v0.4_hubert_cfg_trt.pkl; do get ditto/${m#*/} https://huggingface.co/digital-avatar/ditto-talkinghead/resolve/main/$m & done
   get landmark.onnx https://huggingface.co/warmshao/FasterLivePortrait/resolve/main/liveportrait_onnx/landmark.onnx & wait
   pip install -q numpy scipy pillow opencv-python-headless onnxruntime scikit-image soundfile fonttools brotli; pip install -q openvino --no-deps --target $F/ov || true

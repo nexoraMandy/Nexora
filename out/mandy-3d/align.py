@@ -1,16 +1,29 @@
 """When each letter of a recorded line is said: wav2vec2 (Apache 2.0, ONNX) and a forced alignment, one step every 20 ms. The mouth in acting.py
-follows these times. python3 align.py HASH "text" → prints [second, letter] and the words"""
-import json, os, re, subprocess, sys
+follows these times. English: wav2vec2-base-960h; Portuguese (recordings `pt_…`): wav2vec2-large-xlsr-53-portuguese, also Apache 2.0. python3 align.py HASH "text" → prints [second, letter] and the words"""
+import json, os, re, subprocess, sys, unicodedata
 import numpy as np, onnxruntime as ort
-D = os.path.dirname(os.path.abspath(__file__)); M = os.environ['NXV_MODELS']; V = json.load(open(f'{M}/w2v_vocab.json'))
+D = os.path.dirname(os.path.abspath(__file__)); M = os.environ['NXV_MODELS']; EN = json.load(open(f'{M}/w2v_vocab.json')); PT = {k.upper() if len(k) == 1 else k: v for k, v in json.load(open(f'{M}/w2v_pt_vocab.json')).items()} if os.path.exists(f'{M}/w2v_pt_vocab.json') else None
+EAR, PTS = {}, 'ÀÁÂÃÇÉÊÍÓÔÕÚÜ'
 
 
 def wav(h, sr=16000): return np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f"{D}/../../assets/vo/{'pt/' + h[3:] + '.js3' if h.startswith('pt_') else 'en/' + h + '.bt1'}.mp3", '-ac', '1', '-ar', str(sr), '-f', 'f32le', '-'], capture_output=True, check=True).stdout, np.float32)
 
 
-def align(h, text, S=[None]):
-    x = wav(h); S[0] = S[0] or ort.InferenceSession(f'{M}/w2v_model_quantized.onnx', providers=['CPUExecutionProvider']); z = S[0].run(None, {S[0].get_inputs()[0].name: ((x - x.mean()) / (x.std() + 1e-7))[None].astype(np.float32)})[0][0]
-    p = z - np.log(np.exp(z - z.max(1, keepdims=True)).sum(1, keepdims=True)) - z.max(1, keepdims=True); s = re.sub(r"[^A-Z' ]", '', text.upper()).replace(' ', '|'); ids = [0]
+def lips_pt(A):
+    """the letters of a Portuguese line as the lips say them: the o at the end of a word is a u, the e an i; an m that only makes the vowel nasal does not shut the lips; the u of que and gui is not said"""
+    o = [[a, b, unicodedata.normalize('NFD', c)[0]] for a, b, c in A]; c = [x[2] for x in A] + ['|'] * 3
+    for i, x in enumerate(o):
+        end = c[i + 1] == '|' or c[i + 1] == 'S' and c[i + 2] == '|'
+        if end and c[i] in 'OE': x[2] = 'UI'['OE'.index(c[i])]
+        if c[i] == 'M' and (c[i + 1] == '|' or c[i + 1] not in 'AEIOUPB' + PTS): x[2] = 'N'
+        if c[i] == 'U' and i and c[i - 1] in 'QG' and c[i + 1] in 'EIÉÊÍ': x[2] = 'G'
+    return [tuple(x) for x in o]
+
+
+def align(h, text):
+    pt = h.startswith('pt_'); f = 'w2v_pt_model.onnx' if pt else 'w2v_model_quantized.onnx'; S = [EAR.setdefault(f, None) or EAR.__setitem__(f, ort.InferenceSession(f'{M}/{f}', providers=['CPUExecutionProvider'])) or EAR[f]]; V = PT if pt else EN
+    x = wav(h); z = S[0].run(None, {S[0].get_inputs()[0].name: ((x - x.mean()) / (x.std() + 1e-7))[None].astype(np.float32)})[0][0]
+    p = z - np.log(np.exp(z - z.max(1, keepdims=True)).sum(1, keepdims=True)) - z.max(1, keepdims=True); s = re.sub(r' +', '|', re.sub(rf"[^A-Z' {PTS if pt else ''}]", '', text.upper().replace('-', ' ')).strip()); ids = [0]
     for c in s: ids += [V[c], 0]
     T, N = len(p), len(ids); C = np.full((T, N), -1e9); B = np.zeros((T, N), int); C[0, :2] = p[0, ids[:2]]
     for t in range(1, T):
@@ -21,7 +34,7 @@ def align(h, text, S=[None]):
     for t in range(T - 1, -1, -1): path.append(j); j = B[t, j]
     path = path[::-1]; out = []; d = len(x) / 16000 / T
     for i, c in enumerate(s): f = [t for t, q in enumerate(path) if q == 2 * i + 1]; out.append((round(f[0] * d, 3), round((f[-1] + 1) * d, 3), c))
-    return out, float(C[-1].max() / T), len(x) / 16000
+    return lips_pt(out) if pt else out, float(C[-1].max() / T), len(x) / 16000
 
 
 def words(A): w, o = '', []; [o.append((q[0], q[1], ''.join(c for *_, c in q[2]))) for q in [(g[0][0], g[-1][1], g) for g in [list(g) for g in _split(A)]]]; return o

@@ -1,15 +1,17 @@
-"""Her mouth for any recording, in any language (25/12/2026, the owner: "voce tambem fara um trabalho de sincronizar as falas com a boca da mandy para nao ficar estranho"). Before, a line needed a clip of
+"""Stage 10 (28/12/2026): lips.py of out/mandy-site, for the new Mandy and outside the site. Her mouth for any recording, in any language (25/12/2026, the owner: "voce tambem fara um trabalho de sincronizar as falas com a boca da mandy para nao ficar estranho"). Before, a line needed a clip of
 its own: minutes of work each, only in English. Now there is one sheet with the shapes her mouth takes when she talks, taken from the same model and the same light as the clips, and for each recording only
 the number of the shape at every thirtieth of a second. The page (scripts/mandy_files_act.js) lays the shape on her face, wherever her head is, by the clock of the sound. A new line costs a few seconds.
     python3 lips.py hear [n i]     every recording of the page that was not heard yet (move.py listens: the lips of somebody who says it) → $NXV_WORK/lips/*.npy
     python3 lips.py shapes [K]     the K shapes that say them all best → shapes.npy (then: acting.py gen/tex/poses mouths · loop.js mouths: the sheet, one shape a picture)
     python3 lips.py track [CLIP…]  where the mouth is in every picture of the clips, and how much light falls on it → $NXV_WORK/lips/track.json
-    python3 lips.py write          assets/noir/lips.*.webp + data/mandy_lips.json
+    python3 lips.py write          noir/lips.*.webp + noir/mandy_lips.json
+    python3 lips.py judge          every recording against its letters, English and Portuguese
     python3 lips.py words          NEW RECORDINGS (after scripts/mandy_tts.py en | pt): hears them and adds only their letters to data/mandy_lips.json; needs the models of Ditto, not the clips. Then the build."""
 import glob, hashlib, io, json, os, sys
 import numpy as np
-D = os.path.dirname(os.path.abspath(__file__)); R = os.path.abspath(f'{D}/../..'); sys.path[:0] = [D, f'{D}/../mandy-kit', f'{R}/scripts']
+D = os.path.dirname(os.path.abspath(__file__)); R = os.path.abspath(f'{D}/../../..'); sys.path[:0] = [D, f'{D}/..', f'{R}/scripts']
 W = os.environ['NXV_WORK']; L = f'{W}/lips'; os.makedirs(L, exist_ok=True); SHAPES = f'{D}/shapes.npy'
+import noir                                                # everything is written in the folder of noir.py, outside the site
 LIP = [6, 12, 14, 17, 19, 20]; FPS = 30
 # how much each handle shows on her face: what opens the mouth, what pulls the corners, what purses the lips
 MOOD = 'neutral:.5,contempt:.25,happy:.25'
@@ -95,12 +97,29 @@ def track(k, ref=None):
     return k, M, np.array(G), np.array(E)
 
 
+def judge(say=print):
+    """is every recording of the page, in both languages, said by a mouth in time with it? By the letters (align.py), like sync.py: open on A and O, a little open on E, I and U, shut on M, B and P, and shut before and after. The faces of the sheet say how open each shape really is"""
+    from align import align; from sync import gap, OPEN, WEAK, SHUT, STILL; import glob; S = json.load(open(f'{R}/data/mandy_lips.json'))['s']; T = said(); g = np.array([gap(np.load(f'{W}/raw/mouths/{2 * i + 1:04d}.npy')) for i in range(len(np.load(SHAPES)))]); tot = {}
+    for h, text in sorted(T.items()):
+        q = S[h.split('_')[-1]]; c = np.array([ord(x) - 35 - (ord(x) > 92) for x in q]); G = g[c]; at = lambda t: float(np.interp(t * FPS, np.arange(len(G)), G)); near = lambda t, f: f(at(t + d) for d in (-.05, -.025, 0, .025, .05)); p = f'{L}/{h}.letters.json'
+        if not os.path.exists(p): json.dump([[float(a), float(b), x] for a, b, x in align(h, text)[0]], open(p, 'w'))
+        A = [l for l in json.load(open(p)) if l[2] not in "|'"]; bad = []; k = tot.setdefault('pt' if h.startswith('pt_') else 'en', [0, 0, 0, []])
+        for a, b, x in A:
+            t = (a + b) / 2; ok = near(t, max) >= OPEN if x in 'AO' else near(t, max) >= WEAK if x in 'EIU' else near(t, min) <= SHUT if x in 'MBP' else None
+            if ok is not None: k[0] += 1; k[1] += ok; ok or bad.append(f'{x} {t:.2f}')
+        for t in (A[0][0] - .25, A[-1][1] + .35): at(t) > STILL and bad.append(f'open at {t:.2f}')
+        # moved in time, both ways: right where it is must be the best place for it
+        fit = lambda d: np.mean([near(a_ + d, max) if x in 'AO' else -near(a_ + d, max) for a_, x in [((a + b) / 2, x) for a, b, x in A if x in 'AOMBP']]); z = max(np.arange(-.2, .21, .04), key=fit); k[3].append(z); k[2] += len(bad) > len(A) * .2; len(bad) > len(A) * .2 and say(h, text[:60], '·', ' '.join(bad))
+    for l, (n, y, b, z) in tot.items(): say(f'{l}: {len(z)} recordings, {y} of {n} letters as they should be ({100 * y / n:.0f}%), {b} recordings with more than one in five wrong; the best place for the mouth is {np.median(z) * 1000:+.0f} ms from where it is')
+
+
 if __name__ == '__main__':
     cmd, *a = sys.argv[1:]
+    if cmd == 'judge': judge()
     if cmd == 'hear':
         n, i = (int(a[0]), int(a[1])) if a else (1, 0); H = sorted(said())[i::n]
         for h in H: print(h, hear(h).shape, flush=True)
-    ch = lambda i: chr(i + 35 + (i + 35 >= 92)); J_ = f'{R}/data/mandy_lips.json'
+    ch = lambda i: chr(i + 35 + (i + 35 >= 92)); J_ = f'{noir.N.OUT}/mandy_lips.json'
     if cmd == 'words':
         o = json.load(open(J_)); S = np.load(SHAPES); T = said(); o['s'] = {q.split('_')[-1]: o['s'].get(q.split('_')[-1]) or ''.join(ch(i) for i in path(hear(q), S)).rstrip('#') + '#' for q in sorted(T)}; json.dump(o, open(J_, 'w'), separators=(',', ':')); print(len(T), 'recordings')
     if cmd == 'shapes':
@@ -132,8 +151,8 @@ if __name__ == '__main__':
         json.dump(o, open(J, 'w'))
     if cmd == 'write':
         import acting, mandy_noir as N; from PIL import Image; S = np.load(SHAPES); K = len(S); assert K <= 90, 'one letter each'; C = 10; X, Y, w, h = BOX; F = N.frames('mouths')[:K]; assert len(F) == K, (len(F), K)
-        im = Image.new('RGB', (C * w, -(-K // C) * h)); [im.paste(Image.fromarray(N.frame(p)[Y:Y + h, X:X + w, :3]), (i % C * w, i // C * h)) for i, p in enumerate(F)]; b = io.BytesIO(); im.save(b, 'WEBP', quality=88, method=6); u = N.save(b.getvalue(), 'lips', 'webp'); s = {}
-        for q in sorted(said()): s[q.split('_')[-1]] = ''.join(ch(i) for i in path(hear(q), S)).rstrip('#') + '#'
+        im = Image.new('RGB', (C * w, -(-K // C) * h)); [im.paste(Image.fromarray(N.frame(p)[Y:Y + h, X:X + w, :3]), (i % C * w, i // C * h)) for i, p in enumerate(F)]; b = io.BytesIO(); im.save(b, 'WEBP', quality=88, method=6); u = N.save(b.getvalue(), 'lips', 'webp')
+        s = json.load(open(f'{R}/data/mandy_lips.json'))['s']                                        # which shape at which instant of each recording: it hangs on the voice and on shapes.npy, and neither changed
         T = json.load(open(f'{L}/track.json')); I = np.array([1, 0, 0, 0, 1, 0]); m = {k: dict(m=np.rint(np.c_[np.array(t['M']) - I, np.array(t['G'])][np.r_[0:len(t['M']) - 1:STEP, len(t['M']) - 1]] / np.array(Q)).astype(int).reshape(-1).tolist(), **({'b': t['b']} if t['b'] else {})) for k, t in T.items() if k in acting.SHOTS}
         any_ = ''.join(v for k, v in sorted(s.items()) if 40 < len(v) < 130)[:900]
-        json.dump(dict(u=u, n=K, c=C, b=BOX, m=MASK, k=STEP, q=Q, any=any_, s=s, t=m), open(J_, 'w'), separators=(',', ':')); print(u, os.path.getsize(f'{R}/{u}') // 1024, 'KB', len(s), 'recordings', len(m), 'clips', os.path.getsize(J_) // 1024, 'KB')
+        json.dump(dict(u=u, n=K, c=C, b=BOX, m=MASK, k=STEP, q=Q, any=any_, s=s, t=m), open(J_, 'w'), separators=(',', ':')); print(u, os.path.getsize(noir.N.ROOT / u) // 1024, 'KB', len(s), 'recordings', len(m), 'clips', os.path.getsize(J_) // 1024, 'KB')
