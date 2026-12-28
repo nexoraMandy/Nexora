@@ -78,6 +78,7 @@ import dev_map  # noqa: E402
 import pool_lp  # noqa: E402
 import price_path  # noqa: E402
 import project_check  # noqa: E402
+import hands  # noqa: E402
 import rpc  # noqa: E402
 import token_gate  # noqa: E402
 import token_radar  # noqa: E402
@@ -409,7 +410,7 @@ def plan(rows, work, market, veto, policy, now):
     for tok in cands:
         w = work['tokens'].get(tok) or {}
         full = len(top) >= TOP + RESERVE
-        if tok in veto or project_check.suspect(w):
+        if tok in veto or project_check.suspect(w) or hands.out(w):      # out(w): one group holds too much of it. Read again when they leave (check_hands)
             continue
         if full and not (w.get('cm') or w.get('was')):                     # below the reserve: the accepted ones (FASE 2) and the
             continue                                                       # ones already shown on the site, never a new one
@@ -619,6 +620,29 @@ def check_projects(work, market, rows, now, prev_top=()):
     flag_tokens(work, gone, now, prev_top)
 
 
+def check_hands(work, now, budget=60):
+    """Whose hands each token is in (hands.py; owner, 28/12/2026): one group, one sniper or the dev with most of it = out; when they leave, the whole scan again."""
+    items = {}
+    for t, w in work['tokens'].items():
+        e = w.get('e') or {}
+        if e.get('mint') and (w.get('st') == 'CLEAN' or hands.out(w)) and not (w.get('st') == 'REJECTED' and rej_kind(w.get('why')) == 'perm'):
+            items[t] = (w, e['mint']['block'], {e['mint']['signer']} | set((e.get('deep') or {}).get('members') or {}))
+    bad, back = hands.run(items, CHAIN, now, work.setdefault('pay', {}), budget, log)
+    for t, why in bad.items():
+        w = work['tokens'][t]
+        w.update(st='REJECTED', why=why, sc=int(now))
+        if w.get('was'):
+            w['rj'], w['rk'] = int(now), rej_kind(why)
+        work.setdefault('events', []).insert(0, {'at': int(now), 'k': 'rej', 'token': t, 'sym': wallets_v3.symbol(w.get('sym')), 'why': why})
+        log(f"  hands   {w.get('sym')} {why[0]} {[(x['n'], x['now']) for x in w['hd']['it']]}")
+    for t in back:
+        work['tokens'][t]['sc'] = 0                        # its turn comes at once, like a token never read
+        log(f"  hands   {work['tokens'][t].get('sym')}: they left, read again")
+    keep = {a for w in work['tokens'].values() for a in (w.get('hd') or {}).get('w') or []}
+    if len(work['pay']) > 6000:                            # who paid a wallet never changes; the list only must not grow for ever
+        work['pay'] = {a: f for a, f in work['pay'].items() if f or a in keep}
+
+
 def remap_token(tok, w, head, veto):
     """The dev map of a token rejected for a sale, built again (the sale by a side wallet comes from the deep check, the
     token-flow scan or the live veto)."""
@@ -740,6 +764,9 @@ def public_token(tok, w, m, launchpads):
     pj = w.get('pj') or {}
     if pj.get('at') and not pj.get('n'):                   # the X and the website were there at the last daily reading
         out['pj'] = {'at': pj['at'], 'x': 1 if pj.get('x') else 0, 'w': 1 if pj.get('web') else 0, **({'d': pj['d']} if pj.get('d') else {})}
+    hd = w.get('hd') or {}
+    if hd.get('lv'):                                       # only a strong suspicion is public (hands.py)
+        out['hd'] = {'lv': hd['lv'], 'at': hd['at'], 'ck': hd.get('ck') or hd['at'], 'it': hd['it']}
     if w.get('lk'):                                        # FASE 2: the wallets of the site that traded it
         out['lk'] = w['lk'][:12]
     if tok in launchpads:
@@ -771,7 +798,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
     keep = []
     for t in clean:
         w = work['tokens'][t]
-        if t in market and not project_check.suspect(w) and (t in live or now - (w.get('rf') or w.get('sc') or 0) < DROP_S):
+        if t in market and not project_check.suspect(w) and not (hands.suspect(w, now) and not w.get('was')) and (t in live or now - (w.get('rf') or w.get('sc') or 0) < DROP_S):
             keep.append(t)
     keep = keep[:MAX_LIST]
     top_now = [t for t in keep if t in live][:TOP]
@@ -877,6 +904,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
         'gone': [{'token': t, 'why': w['why'][:4], 'at': w['sc']} for t, w in work['tokens'].items()
                  if w.get('st') == 'REJECTED' and set(w.get('why') or []) & GONE and not w.get('was')],
         'cases': cases,
+        'hands': 1,                                            # this list was made with the check of hands.py (api/activity.js)
         'slow': True,                                          # pages opened before 24/12/2026: a day without a buy, not an hour
         'std': token_gate.use_standard(),                      # volume asked today: read by the servers, never sent to the page
         'scanning': scanning, 'queue': queue, 'events': work['events'],
@@ -898,12 +926,12 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
         if old != new:
             write_json(dv / f'{t}.json', new)
     # What the next run needs. Rejected tokens keep only the verdict (no member lists).
-    slim = {'version': VERSION, 'updatedAt': iso(now), 'head': head, 'events': work['events'], 'pjx': work.get('pjx') or {}, 'tokens': {}}
+    slim = {'version': VERSION, 'updatedAt': iso(now), 'head': head, 'events': work['events'], 'pjx': work.get('pjx') or {}, 'pay': work.get('pay') or {}, 'tokens': {}}
     for t, w in work['tokens'].items():
         if w.get('st') == 'CLEAN' or (w.get('e') or {}).get('deep', {}).get('status') == 'CLEAN' or w.get('was'):
             slim['tokens'][t] = w                          # the rejected that were on the list keep their dev map
         else:
-            slim['tokens'][t] = {k: w[k] for k in ('sym', 'o', 'st', 'why', 'sc', 'tm', 'go', 'er', 'cm', 'lk', 'pj') if k in w}
+            slim['tokens'][t] = {k: w[k] for k in ('sym', 'o', 'st', 'why', 'sc', 'tm', 'go', 'er', 'cm', 'lk', 'pj', 'hd') + (('e',) if hands.out(w) else ()) if k in w}
     write_json(state / 'top10_work.json', slim)
     return out
 
@@ -1017,6 +1045,7 @@ def main(mode, state_dir, done_file=None):
     place_accepted(work, market, radar, site, policy, now)
     if mode == 'step':
         check_projects(work, market, rows, now, prev_top)
+        check_hands(work, now)
     head = rpc.head(CHAIN)
     todo, live = plan(rows, work, market, veto, policy, now)
     log(f'plan: {len(market)} quoted, {len(live)} pass the market now, standard {token_gate.use_standard()}, work {[(k, (market.get(t) or {}).get("symbol"), s) for k, t, s in todo]}')
@@ -1049,6 +1078,7 @@ def main(mode, state_dir, done_file=None):
     token_gate.mark_market(market.values(), policy)
     place_accepted(work, market, radar, site, policy, now)
     check_projects(work, market, rows, now, prev_top)          # the tokens that just passed, before they are shown
+    check_hands(work, now, 40)
     todo, live = plan(rows, work, market, veto, policy, now)
     nxt = next((x for x in todo if x[0] == 'scan'), None)
     scanning = {'token': nxt[1], 'sym': wallets_v3.symbol(market[nxt[1]]['symbol']), 'k': 'scan', 'at': int(now)} if nxt else None

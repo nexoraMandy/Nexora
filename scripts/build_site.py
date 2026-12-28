@@ -395,6 +395,8 @@ if features.on('computador_leve'): s=perf_pc.apply(s)  # telas de carregamento e
 if features.on('mapa_canvas') and not features.on('identidade_wallets'): s=map_canvas.apply_late(s)  # o mapa em movimento segue a taxa da tela, também no celular (26/12/2026)
 import analytics
 if features.on('analytics'): s=analytics.apply(s)  # Vercel Web Analytics: visitas e pessoas diferentes (20/12/2026)
+import start_sure
+if features.on('intro_beta') and features.on('inicio_firme'): s=start_sure.apply(s)  # o toque no START nunca se perde, e o que não chegou é pedido de novo (28/12/2026)
 import fresh
 if features.on('pagina_nova'): s=fresh.apply(s)  # a aba aberta antes de uma publicação percebe e se atualiza (24/12/2026)
 import diag

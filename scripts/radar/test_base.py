@@ -176,6 +176,29 @@ class Live(unittest.TestCase):
         self.assertEqual((w['why'], w['e']['deep']['status']), (['DEV_SIDE_WALLET_SOLD'], 'SOLD'))
 
 
+    def test_held_by_one_group_stays_out_until_they_leave(self):
+        from unittest import mock
+        w, big = self.go(), {'lv': 'refuse', 'at': 1, 'w': [A], 'i': [[0]], 'it': [{'k': 'DEV_GROUP', 'n': 1, 'now': 70.1, 'peak': 70.1}]}
+        w['e']['mint'] = {'block': 1, 'signer': A}
+        seen = {}
+
+        def run(items, chain, now, pay, budget, log):
+            seen.update(items)
+            items[A][0]['hd'] = big
+            return {A: ['DEV_HOLDS_SUPPLY']}, set()
+        with mock.patch.object(base_live.hands, 'run', run):
+            base_live.check_hands(self.work, 200)
+        self.assertEqual((w['st'], w['why'], base_live.kind(w['why']), seen[A][1:]), ('REJECTED', ['DEV_HOLDS_SUPPLY'], 'mkt', (1, {A})))
+        n = len(self.work['events'])
+        w = self.go(now=300)                                # the filter passes it: nothing changes while they hold it
+        self.assertEqual((w['st'], len(self.work['events'])), ('REJECTED', n))
+        w['e']['mint'] = {'block': 1, 'signer': A}
+        with mock.patch.object(base_live.hands, 'run', lambda items, *a: (items[A][0].pop('hd'), ({}, {A}))[1]):
+            base_live.check_hands(self.work, 400)
+        self.assertEqual((w['st'], w['try']), ('REJECTED', 0))      # they left: its turn comes first, and that reading decides
+        self.assertEqual(self.go(now=500)['st'], 'CLEAN')
+
+
 class WideAgain(unittest.TestCase):
     """A group of the dev that was too large only by the old count (clients of a service) is read again once ($KELD, 28/12/2026)."""
 

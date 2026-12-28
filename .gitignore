@@ -20,3 +20,5 @@ node_modules/
 /out/next-week-videos/audio/
 .ink-in/
 .ink-out/
+/out/devs-hold-video/audio/
+/out/devs-hold-video/prev/

@@ -13,6 +13,9 @@ const FOUND = require('./_found.json');
 const CODE = /^[A-Z0-9_]{2,40}$/, CATS = new Set(['NEW', 'CURVE', 'GRADUATED', 'VOLUME', 'SUPPORT']);
 const LP = /^[a-z0-9_-]{2,20}$/;
 
+// Refused by scripts/radar/hands.py on 28/12/2026 (the owner: "agora reprova"): out of the list from the moment of the publication, until a robot that has that check writes it (`hands`).
+const HELD = require('./_held.json');
+const HAND = new Set(['GROUP', 'DEV_GROUP', 'SNIPER']), HOW = new Set(['token', 'payer', 'together']);
 // The live top 10 (radar/top10.json): only well-formed fields go to the page.
 function cleanTop(d) {
   if (!d || d.version !== 1 || !Array.isArray(d.list) || !num(d.at)) return null;
@@ -41,12 +44,17 @@ function cleanTop(d) {
     if (x.pj && num(x.pj.at)) out.pj = {at: x.pj.at, x: x.pj.x === 1 ? 1 : 0, w: x.pj.w === 1 ? 1 : 0, ...(typeof x.pj.d === 'string' && x.pj.d.length <= 160 && !/[<>"]/.test(x.pj.d) ? {d: x.pj.d} : {})};      // the project's X and website, read once a day
     const lk = linksOf(x.lk);
     if (lk.length) out.lk = lk;
+    // whose hands it is in (scripts/radar/hands.py): only the strong suspicions come this far
+    const hd = x.hd || {}, it = (Array.isArray(hd.it) ? hd.it : []).filter(h => h && HAND.has(h.k) && num(h.n) && num(h.now) !== null).slice(0, 3)
+      .map(h => ({k: h.k, n: h.n, now: h.now, ...(num(h.peak) ? {peak: h.peak} : {}), ...(h.dev ? {dev: 1} : {}), ...(Array.isArray(h.how) ? {how: h.how.filter(w => HOW.has(w))} : {})}));
+    if (it.length && (hd.lv === 'alert' || hd.lv === 'refuse')) out.hd = {lv: hd.lv, ck: num(hd.ck), it};
     return out;
   };
-  const list = d.list.filter(x => x && ADDR.test(x.token)).slice(0, 60).map(one_);
+  const held = x => !d.hands && x && HELD[x.token];
+  const list = d.list.filter(x => x && ADDR.test(x.token) && !held(x)).slice(0, 60).map(one_);
   // TOKENS REJEITADOS: tokens that were on the list and fail now (rk: perm = out for good, mkt = weak market, may return, obs = under
   // observation, a day without a buy: since ob, fn checks done, next one at nx)
-  const rejected = (Array.isArray(d.rejected) ? d.rejected : []).filter(x => x && ADDR.test(x.token) && num(x.rj)).slice(0, 30)
+  const rejected = [...d.list.filter(held).map(x => ({...x, rk: 'mkt', why: held(x).why, rj: held(x).at, hd: held(x).hd})), ...(Array.isArray(d.rejected) ? d.rejected : [])].filter(x => x && ADDR.test(x.token) && num(x.rj)).slice(0, 30)
     .map(x => Object.assign(one_(x), {rk: x.rk === 'perm' || x.rk === 'obs' ? x.rk : 'mkt', why: codes(x.why), rj: x.rj},
       x.rk === 'obs' ? {ob: num(x.ob), fn: num(x.fn), nx: num(x.nx)} : {}));
   const ev = (Array.isArray(d.events) ? d.events : []).filter(e => e && ADDR.test(e.token) && num(e.at) && ['in', 'out', 'rej', 'acc', 'below'].includes(e.k))

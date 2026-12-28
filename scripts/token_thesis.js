@@ -9,7 +9,7 @@ const NXTH = {on: "", el: null, d: null, wait: 0, bad: 0, key: "", html: "", pg:
 const nxThKey = t => t ? t.full.toLowerCase() : "";
 const nxThL = x => Array.isArray(x) ? nxV3T(x[0], x[1]) : x;
 // what the site itself measured against it: it left the list, and why (a weak market is not a red flag)
-function nxThLive(t) { const r = nxV3Rej(t); return r && r.k === "perm" ? [{src: "site", live: 1, t: nxV3WhyText(r.why, t), d: nxV3T("The token left the TOP TOKENS for good.", "O token saiu do TOP TOKENS de vez.")}] : []; }
+function nxThLive(t) { const r = nxV3Rej(t), h = nxV3Hands(t); return h.length ? h.map(x => ({src: "site", live: 1, t: nxV3Up(x), d: nxV3Held(r) ? nxV3T("Too much in one hand: the token is off the list until this changes.", "Supply demais numa mão só: o token fica fora da lista até isso mudar.") : nxV3T("A sale of it brings the price down. An address does not say who the person is: this is only what the wallets did.", "Uma venda disso derruba o preço. Endereço não diz quem é a pessoa: isto é só o que as carteiras fizeram.")})) : r && r.k === "perm" ? [{src: "site", live: 1, t: nxV3WhyText(r.why, t), d: nxV3T("The token left the TOP TOKENS for good.", "O token saiu do TOP TOKENS de vez.")}] : []; }
 // the tabs this token has: t = thesis, d = dev, c = calls, r = red flag
 function nxThHas(t) { const h = t && NXTHS.has[nxThKey(t)] || ""; return h.includes("r") || !t || !nxThLive(t).length ? h : h + "r"; }
 function nxThOn() { return NXTH.on && ut.view === "token" && nxThHas(se[ut.id]).includes(NXTH.on) ? NXTH.on : ""; }

@@ -170,12 +170,12 @@ def write(work, out_dir, now, head):
         shutil.rmtree(out / 'dvi')
     (out / 'dvi').mkdir(parents=True)
     ts = work['tokens']
-    clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not project_check.suspect(w)),
+    clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not project_check.suspect(w) and not B.hands.suspect(w, now)),
                    key=lambda t: (token_gate.thin(ts[t]['row'], ts[t].get('g')), ts[t].get('o') if ts[t].get('o') is not None else 1e9))[:B.MAX_LIST]
     rej = sorted((t for t, w in ts.items() if w['st'] == 'REJECTED'), key=lambda t: -ts[t]['rj'])
     top10.write_json(out / 'ink.json', {
         'version': 1, 'chain': CHAIN, 'at': int(now), 'updatedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
-        'slow': True, 'fullAt': work.get('full'), 'read': len(work.get('seen') or {}) + len(ts), 'std': token_gate.use_standard(),
+        'hands': 1, 'slow': True, 'fullAt': work.get('full'), 'read': len(work.get('seen') or {}) + len(ts), 'std': token_gate.use_standard(),
         'list': [B.public(t, ts[t]) for t in clean],
         'rejected': [dict(B.public(t, ts[t]), rk=B.kind(ts[t]['why']), why=ts[t]['why'][:4], rj=ts[t]['rj'], **({'ob': ts[t]['rj']} if B.kind(ts[t]['why']) == 'obs' else {})) for t in rej],
         'events': work['events'], 'note': 'Observation only. Not approved, not a buy signal.'})
@@ -306,6 +306,7 @@ def main(state_dir, out_dir):
             if why:
                 B.reject(work, t, ts[t], why, now)
     B.check_projects(work, now)
+    B.check_hands(work, now, CHAIN)
     B.prune(work, now)
     for t in [t for t, s in seen.items() if now - s['at'] > SEEN_KEEP_S] + sorted(seen, key=lambda t: seen[t]['at'])[:-3000]:
         seen.pop(t, None)

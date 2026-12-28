@@ -8,6 +8,7 @@ const PATH = require('./_price_path.cjs');
 const DATA = require('./_scan_data.json');
 const MAP = require('./_scan_map.cjs');
 const POOL = require('./_scan_pool.cjs');
+const HANDS = require('./_scan_hands.cjs');
 const SENDS = require('./_scan_sends.cjs');
 const LINKS = require('./_scan_links.cjs');
 const B20 = require('./_scan_b20.cjs');
@@ -31,7 +32,7 @@ const GOPLUS_VETO = {
 const VETO = new Set([...Object.values(GOPLUS_VETO), 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH', 'MINTABLE_BY_OWNER',
   'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_CONTROLS_LIQUIDITY', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG', 'POOL_MONEY_LOW', 'PRICE_COLLAPSE', 'DRAWDOWN_ABOVE_MAX',
   'ISSUER_POWERS', 'LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW', 'VALUATION_BELOW_MIN', 'WASH_TRADING', 'HONEYPOT_HOLD_OPEN', 'X_GONE', 'SITE_GONE',
-  'WALLETS_BLOCKED', 'SELL_GIVES_LITTLE', 'WALLET_FARM']);
+  'WALLETS_BLOCKED', 'SELL_GIVES_LITTLE', 'WALLET_FARM', 'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY', 'SNIPER_HOLDS_SUPPLY']);
 // Checks that could not be read (the source did not answer). They still keep the token from passing, but they are not a fault
 // of the token: a result with nothing else against it is shown as "could not check", not as outside the filter.
 const UNREAD = new Set(['TRADES_UNAVAILABLE', 'DRAWDOWN_UNREAD', 'GOPLUS_NO_DATA', 'DEV_CHECK_FAILED', 'DEEP_INCOMPLETE', 'SCAN_TIMEOUT', 'POOL_UNREAD', 'DEV_TOO_OLD', 'CONTRACT_UNREAD', 'SELL_TEST_UNREAD']);
@@ -860,6 +861,14 @@ async function deep(job, ctx) {
       return;
     }
   }
+  if (!dp.sold.length && !own.length && !s.mapOnly && !s.hands && (s.handsTry || 0) < 3) {
+    // Whose hands it is in: a group, a sniper or the dev with too much of it (api/_scan_hands.cjs). Not read after three tries: the robot of the list reads it anyway.
+    if (ctx.deadline.over(15000)) return 'more';
+    s.handsTry = (s.handsTry || 0) + 1;
+    try { s.hands = await HANDS.read(job.address, d.mint.block, s.head, Object.keys(dp.members), ctx.deadline, s.memo || (s.memo = {})); } catch (e) {
+      if (e.soft || e instanceof L.Incomplete) { if (s.handsTry < 3) return 'more'; } else console.error('hands', job.address, String(e.message).slice(0, 120));
+    }
+  }
   dp.status = dp.sold.length ? 'SOLD' : 'CLEAN';
 }
 
@@ -946,6 +955,7 @@ function finish(job) {
     deepReasons.push(deepWhy(dp));
   } else if (dp.status === 'TOO_WIDE') deepReasons.push('DEEP_TOO_WIDE');
   else if (dp.status === 'ERROR') deepReasons.push('DEEP_INCOMPLETE');
+  if (s.hands && s.hands.lv === 'refuse') deepReasons.push(...s.hands.codes);
   s.reasons.deep = deepReasons;
   const reasons = [...new Set(Object.values(s.reasons).flat())].sort();
   const m = s.market || {};
@@ -974,6 +984,7 @@ function finish(job) {
       soldTx: (dp.sold || []).map(x => x.tx).slice(0, 3), soldVia: [...new Set((dp.sold || []).map(x => x.via))],
       hours: [D.PRE_HOURS, D.POST_HOURS], reused: !!dp.reused, why: dp.why || null,
     } : null,
+    ...(s.hands && s.hands.lv ? { hands: { lv: s.hands.lv, it: s.hands.it } } : {}),
     map: s.map && s.map.at ? s.map : null, mapWhy: s.map && s.map.w ? s.map.w : null,
     ...(s.p2 ? { phase2: { links: s.lk && s.lk.links ? s.lk.links.slice(0, 20) : null, of: LINKS.SITE.size, place: s.place && s.place.st ? s.place : null } } : {}),
     sellers24h: s.trades ? new Set(s.trades.rows.filter(t => t.kind === 'sell' && !cluster.has(t.from)).map(t => t.from)).size : null,

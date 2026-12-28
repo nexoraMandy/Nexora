@@ -1,0 +1,39 @@
+// The start of the site on a slow or broken connection (scripts/start_sure.js, 28/12/2026)
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), JS = read('scripts/start_sure.js');
+function page({ store = {}, net = true } = {}) {
+  const on = {}, timers = [], cls = new Set(['intro-on']), label = { textContent: 'START', setAttribute() {} }, w = { clicks: 0, reloads: 0, asked: 0, ctx: [], store };
+  const cti = { click() { w.clicks++; } }, bag = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+  class AC { constructor() { this.state = 'suspended'; w.ctx.push(this); } resume() { this.state = 'running'; return Promise.resolve(); } createBuffer() { return {}; } createBufferSource() { return { connect() {}, start() {} }; } }
+  const g = { console, AudioContext: AC, performance: { now: () => w.now || 900 }, setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, clearTimeout() {}, sessionStorage: bag, localStorage: { getItem: () => null },
+    document: { documentElement: { classList: { contains: c => cls.has(c), toggle: (c, v) => (v ? cls.add(c) : cls.delete(c)) } }, querySelector: q => (q === '#cti' ? cti : label), getElementById: () => null },
+    getComputedStyle: () => ({ display: 'block' }), location: { href: 'https://x/#a', reload() { w.reloads++; } }, addEventListener: (k, f) => { (on[k] ||= []).push(f); },
+    fetch: async (u, o) => { w.asked++; assert.equal(o.cache, 'reload'); if (!net) throw new Error('off'); return { ok: true }; } };
+  g.self = g; vm.createContext(g); vm.runInContext(JS, g);
+  const run = async max => { for (let i = 0; i < 12; i++) { const t = timers.splice(0).filter(x => (x.ms <= max ? (x.f(), 0) : 1)); timers.push(...t); await new Promise(r => setImmediate(r)); } };
+  return Object.assign(w, { g, label, touch: k => (on[k || 'click'] || []).forEach(f => f({ type: k || 'click' })), run });
+}
+test('a touch given before the code arrives is kept, with its sound, and opens the site as soon as it can', async () => {
+  const p = page(); p.touch('touchend'); p.touch();
+  assert.deepEqual([p.label.textContent, p.clicks, p.ctx.length], ['LOADING', 0, 1]);
+  p.g.nxMain = 1; p.g.NXST.ready();
+  assert.equal(p.clicks, 1);
+  const c = p.g.NXST.take(); assert.equal(c.state, 'running'); assert.equal(p.g.NXST.take(), null);
+});
+test('nobody touches: it opens by itself, also when the code took longer than the seven seconds', async () => {
+  const p = page(); p.now = 9000; p.g.nxMain = 1; p.g.NXST.ready(); assert.equal(p.clicks, 0); await p.run(1500); assert.equal(p.clicks, 1);
+});
+test('the code did not arrive: the page is asked for again, three times at most, and then the person decides', async () => {
+  const store = {};
+  for (let i = 1; i <= 3; i++) { const p = page({ store }); i === 1 && p.touch(); p.g.NXST.fail(); p.g.NXST.ready(); await p.run(4000); assert.deepEqual([p.reloads, store.nx_st], [1, String(i)]); }
+  const p = page({ store }); p.g.NXST.ready(); await p.run(4000); assert.deepEqual([p.reloads, p.label.textContent], [0, 'TAP TO TRY AGAIN']);
+  p.touch(); await p.run(4000); assert.deepEqual([p.reloads, store.nx_st], [1, undefined]);
+  const q = page({ store }); q.g.nxMain = 1; q.g.NXST.ready(); assert.equal(q.clicks, 1, 'the touch of before the reload still counts');
+});
+test('without a connection it does not reload into an error page: it waits', async () => {
+  const p = page({ net: false }); p.g.NXST.fail(); await p.run(4000); assert.equal(p.reloads, 0); assert.ok(p.asked >= 1);
+});
+test('the page and the deploy use it', () => {
+  const h = read('index.html');
+  assert.ok(h.indexOf('id="nx-start"') < h.indexOf('id="cti"')); assert.ok(h.includes('self.nxMain=1,X("#cti")')); assert.ok(h.indexOf('<script>NXST.ready()</script>') > h.indexOf('self.nxMain=1,X("#cti")')); assert.ok(read('wallet-rainbow/slim.mjs').includes('NXST.fail()'));
+});

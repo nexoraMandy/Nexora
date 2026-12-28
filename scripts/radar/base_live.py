@@ -31,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import base_map  # noqa: E402  (first: it sets the Base constants of the shared engines)
 import base_active  # noqa: E402
 import project_check  # noqa: E402
+import hands  # noqa: E402
 import top10  # noqa: E402
 
 bt, bw, wallets_v3 = base_map.bt, base_map.bw, base_map.bt.wallets_v3
@@ -82,6 +83,7 @@ def absorb(work, rows, entries, places, now):
             w['un'] = why                                   # not read this time: the last full reading stays
             continue
         w.pop('un', None)
+        why = why or (hands.codes(w['hd']) if hands.out(w) else [])      # the filter passed it, but a group still holds too much of it
         w['row'] = {k: r[k] for k in ROW if r.get(k) is not None}
         w['e'] = entries.get(tok) or w.get('e') or {}
         if why:
@@ -141,6 +143,19 @@ def check_projects(work, now):
     items = {t: (w, w['row'].get('info')) for t, w in work['tokens'].items() if w.get('row') and kind(w['why']) != 'perm'}
     for tok, why in project_check.run(items, now, log=log).items():
         reject(work, tok, work['tokens'][tok], why, now)
+
+
+def check_hands(work, now, chain='base', budget=60):
+    """Whose hands each token is in (hands.py): one group, one sniper or the dev with most of it = out; when they leave, the token is read again."""
+    items = {t: (w, w['e']['mint']['block'], {w['e']['mint']['signer']} | set((w['e'].get('deep') or {}).get('members') or {})) for t, w in work['tokens'].items()
+             if (w.get('e') or {}).get('mint') and kind(w['why']) != 'perm' and (w['st'] == 'CLEAN' or hands.out(w))}
+    bad, back = hands.run(items, chain, now, work.setdefault('pay', {}), budget, log)
+    for t, w in work['tokens'].items():
+        why = bad.get(t) or (hands.codes(w['hd']) if hands.out(w) and w['st'] == 'CLEAN' else None)      # read again by the filter while they still hold it
+        if why:
+            reject(work, t, w, why, now)
+        if t in back:
+            w['try'] = 0                                    # first of the next turn; until then it stays out, with the old reason
 
 
 def wide_again(work, oldest):
@@ -215,12 +230,12 @@ def write(work, out_dir, now, head):
         shutil.rmtree(out / 'dvb')
     (out / 'dvb').mkdir(parents=True)
     ts = work['tokens']
-    clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not project_check.suspect(w)),
+    clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not project_check.suspect(w) and not hands.suspect(w, now)),
                    key=lambda t: (bt.token_gate.thin(ts[t]['row'], ts[t].get('g')), ts[t].get('o') if ts[t].get('o') is not None else 1e9))[:MAX_LIST]
     rej = sorted((t for t, w in ts.items() if w['st'] == 'REJECTED'), key=lambda t: -ts[t]['rj'])
     top10.write_json(out / 'base.json', {
         'version': 1, 'chain': 'base', 'at': int(now), 'updatedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
-        'slow': True, 'fullAt': work.get('full'), 'read': work.get('read'),
+        'hands': 1, 'slow': True, 'fullAt': work.get('full'), 'read': work.get('read'),
         'std': bt.token_gate.use_standard(),                # volume asked today (servers only)
         'list': [public(t, ts[t]) for t in clean], 'rejected': [dict(public(t, ts[t]), rk=kind(ts[t]['why']), why=ts[t]['why'][:4], rj=ts[t]['rj'],
                                                            **({'ob': ts[t]['rj']} if kind(ts[t]['why']) == 'obs' else {})) for t in rej],
@@ -280,6 +295,7 @@ def main(state_dir, out_dir):
     places = {t: round(p[0], 4) for t, p in wallets_v3.base_places(radar, [r for r in rows if not r['gateReasons']], now).items()}
     absorb(work, rows, bt.token_gate.load_cache()['tokens'], places, now)
     check_projects(work, now)                              # before the list is written: a new token too
+    check_hands(work, now)
     prune(work, now)
     head = bt.clock()['head']
     bw.CACHE.mkdir(parents=True, exist_ok=True)

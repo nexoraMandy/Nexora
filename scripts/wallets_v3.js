@@ -76,6 +76,7 @@ const nxV3Reasons = {
   LOW_ACTIVITY_6H: ["few trades in 24h", "poucas negociações em 24h"],
   WASH_TRADING: ["tiny trades in bulk (volume bot)", "negociações minúsculas em massa (robô de volume)"],
   PRICE_COLLAPSE: ["price collapsed", "preço desabou"],
+  DEV_HOLDS_SUPPLY: ["who launched it holds too much of the supply", "quem lançou segura supply demais"], GROUP_HOLDS_SUPPLY: ["one group of wallets holds too much of the supply", "um grupo de carteiras segura supply demais"], SNIPER_HOLDS_SUPPLY: ["a launch sniper holds too much of the supply", "um sniper do lançamento segura supply demais"],
   DEV_SOLD: ["the dev sold", "o dev vendeu"],
   FEW_TRADERS: ["few different traders", "poucas carteiras diferentes negociando"],
   FEW_INDEPENDENT_SELLERS: ["few real sellers", "poucos vendedores reais"],
@@ -467,7 +468,7 @@ function nxV3ApplyTop() {
   if (sig === nxV3TopSig) return false;
   nxV3TopSig = sig;
   const by = Object.fromEntries(te.map(t => [t.full, t]));
-  te.forEach(t => { if (t.kl !== 2) t.kl = 0; t.kr = null; t.bl = t.kth = 0; });
+  te.forEach(t => { if (t.kl !== 2) t.kl = 0; t.kr = t.hd = null; t.bl = t.kth = 0; });
   // a list that stopped arriving still says who is out for good: without this the page went back to the list it was published with, and a token already
   // refused passed again (28/12/2026: the Ink robot stood still for 90 min)
   for (const x of late) if (by[x.token]) by[x.token].kr = x;
@@ -480,6 +481,7 @@ function nxV3ApplyTop() {
   };
   const facts = (t, x) => {
     t.gate = Object.assign({}, t.gate, Object.fromEntries(Object.entries(x.g || {}).filter(([, v]) => v != null)));
+    t.hd = x.hd || null;
     if (x.dv) { t.dv = x.dv; t.dvl = x.dvAt || 1; }
     if (x.web) t.web = x.web;
     if (x.xu) t.xu = x.xu;
@@ -500,7 +502,7 @@ function nxV3ApplyTop() {
     const t = by[x.token] || nxV3Inject(x, chain);
     if (!t) continue;
     by[x.token] = t;
-    t.kr = x; t.dpb = 1; t.bo ??= 1e3; t.br ??= 1e3;
+    t.kr = x; t.hd = x.hd || null; t.dpb = 1; t.bo ??= 1e3; t.br ??= 1e3;
     if (x.dv) { t.dv = x.dv; t.dvl = x.dvAt || 1; }
     if (x.lk) nxV3Link(t, x.lk);
     nums(t, x);
@@ -512,6 +514,7 @@ function nxV3ApplyTop() {
     if (!t) continue;
     by[x.token] = t;
     t.kr = x;
+    t.hd = x.hd || null;
     if (x.dv) { t.dv = x.dv; t.dvl = x.dvAt || 1; }
     if (x.lp) t.lp = t.lp || x.lp;
     if (x.lk) nxV3Link(t, x.lk);
@@ -542,6 +545,7 @@ const nxV3Why = {
   LIQUIDITY_TO_VALUATION_LOW: ["liquidity too low for its value", "liquidez baixa para o valor"], VALUATION_BELOW_MIN: ["value below US$ 5 thousand", "valor abaixo de US$ 5 mil"],
   VALUATION_ABOVE_MAX: ["value above US$ 1 million", "valor acima de US$ 1 milhão"], PRICE_COLLAPSE: ["price collapse", "queda forte do preço"],
   DRAWDOWN_ABOVE_MAX: ["too far below its recent high", "muito abaixo do topo recente"], BELOW_THE_TOP: ["a better-ranked token came in", "um token mais bem colocado entrou"],
+  DEV_HOLDS_SUPPLY: ["who launched it holds too much of the supply", "quem lançou segura supply demais"], GROUP_HOLDS_SUPPLY: ["one group of wallets holds too much of the supply", "um grupo de carteiras segura supply demais"], SNIPER_HOLDS_SUPPLY: ["a launch sniper holds too much of the supply", "um sniper do lançamento segura supply demais"],
   DEV_SOLD: ["the dev sold", "o dev vendeu"], DEV_SIDE_WALLET_SOLD: ["a side wallet of the dev sold", "uma carteira lateral do dev vendeu"],
   DEV_SIBLING_SOLD: ["a wallet of the dev's funder sold", "uma carteira do financiador do dev vendeu"], DEV_SHARED_DEPLOYER: ["launch bot (dev unknown)", "robô de lançamento (dev desconhecido)"],
   WALLET_FARM: ["one hand feeds the wallets that trade it", "uma mão só abastece as carteiras que negociam ele"], DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
@@ -622,6 +626,7 @@ function nxV3Checks(token) {
         : row(true, `Side wallets of the dev: he funded no wallet from 3 h before to 1 h after the launch${Number.isFinite(g.dh) ? ` · he holds ${nxV3Num(g.dh, 1)}% of the supply` : ""}`,
           `Carteiras laterais do dev: ele não abasteceu nenhuma carteira de 3 h antes a 1 h depois do lançamento${Number.isFinite(g.dh) ? ` · ele segura ${nxV3Num(g.dh, 1)}% da oferta` : ""}`))
       : row(false, "Side wallets of the dev not checked yet (only the radar list is checked deep)", "Carteiras laterais do dev ainda não checadas (só a lista do radar passa pela análise profunda)")}
+    ${nxV3Hands(token).length ? row(false, "ALERT: " + nxV3Hands(token).join("; ") + ". A sale of it brings the price down", "ALERTA: " + nxV3Hands(token).join("; ") + ". Uma venda disso derruba o preço") : ""}
     ${token.chain === "ink" ? row(true, `Contract read on the chain: no honeypot, tax or owner trap${g.ts ? `. Sale tested: ${g.ts[0]} of ${g.ts[1]} holders can sell` : ""}`, `Contrato lido na blockchain: sem honeypot, taxa ou trava do dono${g.ts ? `. Venda testada: ${g.ts[0]} de ${g.ts[1]} donos conseguem vender` : ""}`)
       : row(true, "Contract checked: no honeypot, tax or owner trap (GoPlus)", "Contrato checado: sem honeypot, taxa ou trava do dono (GoPlus)")}
     ${token.pj && fail !== "gone" && (token.pj.x || token.pj.w) ? row(true, `Project online: ${[token.pj.x && "X account", token.pj.w && "website"].filter(Boolean).join(" and ")}, checked ${nxV3Mins(token.pj.at)} (every 24 hours)`,
@@ -1122,9 +1127,24 @@ function nxV3ObsText(r) {
 }
 // under observation: only a whole day without a single buy puts a token here (owner, 24/12/2026)
 function nxV3ObsWord() { return nxV3T("UNDER OBSERVATION · 24 H WITHOUT A BUY", "EM OBSERVAÇÃO · 24 H SEM COMPRA"); }
+// Whose hands it is in (scripts/radar/hands.py; owner, 28/12/2026): a strong suspicion is an alert on the open token, a very ugly one takes it out until they leave.
+// A common one never gets here. An address is not a person: the words say what the wallets did, never who they are.
+const nxV3Held = r => !!r && (r.why || []).some(c => /_HOLDS_SUPPLY$/.test(c));
+function nxV3HandText(h) {
+  const n = h.n, p = nxV3Num(h.now, 1) + "%", how = h.how || [];
+  if (h.k === "SNIPER") return nxV3T(`a wallet that bought in the first minute still holds ${p} of the supply`, `uma carteira que comprou no primeiro minuto ainda segura ${p} do supply`);
+  if (h.k === "DEV_GROUP") return n > 1 ? nxV3T(`the wallet that launched it and ${n - 1} tied to it hold ${p} of the supply`, `a carteira que lançou e ${n - 1 > 1 ? n - 1 + " ligadas" : "uma ligada"} a ela seguram ${p} do supply`)
+    : nxV3T(`the wallet that launched it holds ${p} of the supply`, `a carteira que lançou segura ${p} do supply`);
+  const tie = how.length > 1 || how[0] === "token" ? nxV3T("tied to each other", "ligadas entre si") : how[0] === "payer" ? nxV3T("paid by the same wallet", "pagas pela mesma carteira") : nxV3T("that buy and sell in the same instant", "que compram e vendem no mesmo instante");
+  if (n < 2) return nxV3T(`one wallet of a group (wallets ${tie}) holds ${p} of the supply`, `uma carteira de um grupo (carteiras ${tie}) segura ${p} do supply`);
+  return nxV3T(`${n} wallets ${tie} hold ${p} of the supply${h.dev ? " (the one that launched it is among them)" : ""}`, `${n} carteiras ${tie} seguram ${p} do supply${h.dev ? " (a que lançou está entre elas)" : ""}`);
+}
+const nxV3Hands = t => t && t.hd && t.hd.it.length ? t.hd.it.map(nxV3HandText) : [];
+const nxV3Up = s => s.charAt(0).toUpperCase() + s.slice(1);
 function nxV3RejKind(r) {
   if (r.k === "obs") return nxV3ObsWord();
   if (nxV3Gone(r)) return nxV3T("RED FLAG · OUT FOR GOOD", "RED FLAG · SAIU DE VEZ");
+  if (nxV3Held(r)) return nxV3T("TOO MUCH IN ONE HAND · MAY COME BACK", "SUPPLY PRESO · PODE VOLTAR");
   if (nxV3.calm && r.k === "mkt" && !nxV3Calm(r)) return (r.why || []).includes("WASH_TRADING") ? nxV3T("VOLUME BOT · MAY COME BACK", "ROBÔ DE VOLUME · PODE VOLTAR") : nxV3T("PRICE COLLAPSE · MAY COME BACK", "DESPENCOU · PODE VOLTAR");
   return r.k === "perm" ? nxV3T("OUT FOR GOOD", "SAIU DE VEZ") : nxV3T("WEAK MARKET · MAY COME BACK", "MERCADO FRACO · PODE VOLTAR");
 }
@@ -1151,6 +1171,7 @@ function nxV3RejBanner(t) {
         "Nada contra o token: ninguém comprou nas últimas 24 horas. Fica até 48 horas em observação, com o dev checado de novo. A primeira compra traz ele de volta para a lista; sem nenhuma, é descartado."))
       : nxV3Gone(r) ? nxV3T("The project vanished: nobody answers for the token anymore. The X account and the website of every token are checked every 24 hours, and the one that disappears leaves the TOP TOKENS for good. A vanished team is a warning of its own, even without a sale by the dev.",
         "O projeto sumiu: ninguém mais responde pelo token. O X e o site de todos os tokens são conferidos a cada 24 horas, e o que some sai do TOP TOKENS de vez. Equipe que some já é um alerta, mesmo sem venda do dev.")
+      : nxV3Held(r) ? _(nxV3Hands(t).map(nxV3Up).join(". ") + (nxV3Hands(t).length ? ". " : "")) + nxV3T("If they sell, the price falls. The robot counts what they hold on every turn, and when they leave the token is read again from the start.", "Se venderem, o preço cai. O robô conta o que elas seguram a cada rodada e, quando saírem, lê o token de novo desde o começo.")
       : r.k === "perm" ? nxV3T("It left the TOP TOKENS for good: it never comes back.", "Saiu do TOP TOKENS de vez: não volta mais.")
       : nxV3T("It left the TOP TOKENS while the market is weak. When it passes the filter again, it goes back to the top.",
         "Saiu do TOP TOKENS enquanto o mercado está fraco. Quando passar no filtro de novo, volta para o top.")}</small></div>`;
