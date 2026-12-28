@@ -235,7 +235,7 @@ def write(work, out_dir, now, head):
     rej = sorted((t for t, w in ts.items() if w['st'] == 'REJECTED'), key=lambda t: -ts[t]['rj'])
     top10.write_json(out / 'base.json', {
         'version': 1, 'chain': 'base', 'at': int(now), 'updatedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
-        'hands': 1, 'slow': True, 'fullAt': work.get('full'), 'read': work.get('read'),
+        'slow': True, 'fullAt': work.get('full'), 'read': work.get('read'),
         'std': bt.token_gate.use_standard(),                # volume asked today (servers only)
         'list': [public(t, ts[t]) for t in clean], 'rejected': [dict(public(t, ts[t]), rk=kind(ts[t]['why']), why=ts[t]['why'][:4], rj=ts[t]['rj'],
                                                            **({'ob': ts[t]['rj']} if kind(ts[t]['why']) == 'obs' else {})) for t in rej],

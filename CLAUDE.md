@@ -2666,7 +2666,7 @@ O caso: o $HOP estava na lista com a carteira que lançou segurando 70,1% do sup
   na aba RED FLAG. **Suspeita comum:** não deixa rastro no branch de estado, que é público.
 - Cada token é lido de hora em hora (o que demora, menos), quem tem dev com mais supply primeiro. Quem pagou cada carteira é lento de ler: usa o tempo que sobra, algumas por rodada (`q`). Na Base ainda não é lido.
 - 28/12, 73 tokens da lista: reprovados $HOP e $FCC REWARD; alerta em 9. O $NANA (22 carteiras do dev e ligadas a ele, 39%) também não volta.
-- `api/_held.json`: os dois reprovados saem da lista já na publicação, antes de o robô trocar de versão; a lista feita com a regra nova leva `hands: 1` e passa a mandar.
+- `api/_held.json`: os dois reprovados saem da lista já na publicação e só voltam se o robô tiver lido aquele token (`hr`). Na 1ª rodada a lista sai antes da leitura: o $HOP voltou por alguns minutos.
 - Endereço não é pessoa: os textos dizem o que as carteiras fizeram. Testes: `python3 -m unittest scripts/radar/test_hands.py`, `risk-intelligence/scan-hands.test.cjs`.
 
 ### Vídeo "Who Holds It?" (28/12/2026)

@@ -175,7 +175,7 @@ def write(work, out_dir, now, head):
     rej = sorted((t for t, w in ts.items() if w['st'] == 'REJECTED'), key=lambda t: -ts[t]['rj'])
     top10.write_json(out / 'ink.json', {
         'version': 1, 'chain': CHAIN, 'at': int(now), 'updatedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
-        'hands': 1, 'slow': True, 'fullAt': work.get('full'), 'read': len(work.get('seen') or {}) + len(ts), 'std': token_gate.use_standard(),
+        'slow': True, 'fullAt': work.get('full'), 'read': len(work.get('seen') or {}) + len(ts), 'std': token_gate.use_standard(),
         'list': [B.public(t, ts[t]) for t in clean],
         'rejected': [dict(B.public(t, ts[t]), rk=B.kind(ts[t]['why']), why=ts[t]['why'][:4], rj=ts[t]['rj'], **({'ob': ts[t]['rj']} if B.kind(ts[t]['why']) == 'obs' else {})) for t in rej],
         'events': work['events'], 'note': 'Observation only. Not approved, not a buy signal.'})

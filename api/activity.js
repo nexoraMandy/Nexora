@@ -13,7 +13,7 @@ const FOUND = require('./_found.json');
 const CODE = /^[A-Z0-9_]{2,40}$/, CATS = new Set(['NEW', 'CURVE', 'GRADUATED', 'VOLUME', 'SUPPORT']);
 const LP = /^[a-z0-9_-]{2,20}$/;
 
-// Refused by scripts/radar/hands.py on 28/12/2026 (the owner: "agora reprova"): out of the list from the moment of the publication, until a robot that has that check writes it (`hands`).
+// Refused by scripts/radar/hands.py on 28/12/2026 (the owner: "agora reprova"): out of the list from the moment of the publication, until a robot has read whose hands that very token is in (`hr`): its first list comes out before the reading.
 const HELD = require('./_held.json');
 const HAND = new Set(['GROUP', 'DEV_GROUP', 'SNIPER']), HOW = new Set(['token', 'payer', 'together']);
 // The live top 10 (radar/top10.json): only well-formed fields go to the page.
@@ -50,7 +50,7 @@ function cleanTop(d) {
     if (it.length && (hd.lv === 'alert' || hd.lv === 'refuse')) out.hd = {lv: hd.lv, ck: num(hd.ck), it};
     return out;
   };
-  const held = x => !d.hands && x && HELD[x.token];
+  const held = x => x && !x.hr && HELD[x.token];
   const list = d.list.filter(x => x && ADDR.test(x.token) && !held(x)).slice(0, 60).map(one_);
   // TOKENS REJEITADOS: tokens that were on the list and fail now (rk: perm = out for good, mkt = weak market, may return, obs = under
   // observation, a day without a buy: since ob, fn checks done, next one at nx)

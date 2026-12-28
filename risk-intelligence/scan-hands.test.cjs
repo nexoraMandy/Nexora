@@ -46,9 +46,9 @@ test('only a strong suspicion goes to the page, field by field', () => {
   assert.deepEqual(top(x.hd), {lv: 'alert', ck: 5, it: [{k: 'GROUP', n: 3, now: 11.9, peak: 12, how: ['token']}]});
   for (const h of [undefined, {lv: null, at: 1}, {lv: 'watch', it: x.hd.it}]) assert.equal(top(h), undefined);
 });
-test('the two refused on the day of the rule leave the list before the robot is changed, and from then on the robot decides', () => {
+test('the two refused on the day of the rule leave the list at once, and stay out until a robot has read that very token', () => {
   const [hop] = Object.keys(require('../api/_held.json')), d = {version: 1, at: 1, list: [{token: hop, sym: '$HOP', g: {}}, {token: w(9), sym: '$X', g: {}}], rejected: []};
-  const a = cleanTop(d), b = cleanTop({...d, hands: 1});
+  const a = cleanTop(d), b = cleanTop({...d, list: d.list.map(x => ({...x, hr: 1}))});
   assert.deepEqual([a.list.map(x => x.sym), a.rejected[0].sym, a.rejected[0].rk, a.rejected[0].why, a.rejected[0].hd.it[0].now], [['$X'], '$HOP', 'mkt', ['DEV_HOLDS_SUPPLY'], 70.11]);
   assert.deepEqual([b.list.length, b.rejected.length], [2, 0]);
 });

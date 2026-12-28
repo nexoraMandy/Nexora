@@ -765,6 +765,8 @@ def public_token(tok, w, m, launchpads):
     if pj.get('at') and not pj.get('n'):                   # the X and the website were there at the last daily reading
         out['pj'] = {'at': pj['at'], 'x': 1 if pj.get('x') else 0, 'w': 1 if pj.get('web') else 0, **({'d': pj['d']} if pj.get('d') else {})}
     hd = w.get('hd') or {}
+    if hd:
+        out['hr'] = 1                                      # whose hands it is in was read (api/activity.js)
     if hd.get('lv'):                                       # only a strong suspicion is public (hands.py)
         out['hd'] = {'lv': hd['lv'], 'at': hd['at'], 'ck': hd.get('ck') or hd['at'], 'it': hd['it']}
     if w.get('lk'):                                        # FASE 2: the wallets of the site that traded it
@@ -904,7 +906,6 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
         'gone': [{'token': t, 'why': w['why'][:4], 'at': w['sc']} for t, w in work['tokens'].items()
                  if w.get('st') == 'REJECTED' and set(w.get('why') or []) & GONE and not w.get('was')],
         'cases': cases,
-        'hands': 1,                                            # this list was made with the check of hands.py (api/activity.js)
         'slow': True,                                          # pages opened before 24/12/2026: a day without a buy, not an hour
         'std': token_gate.use_standard(),                      # volume asked today: read by the servers, never sent to the page
         'scanning': scanning, 'queue': queue, 'events': work['events'],
