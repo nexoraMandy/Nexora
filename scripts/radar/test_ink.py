@@ -115,12 +115,12 @@ class Turn(unittest.TestCase):
                         self.assertEqual(len(pub['rejected']), 1)
 
     def test_a_farm_refusal_of_the_old_count_is_read_again_once(self):
-        s = lambda why, at: {'at': at, 'k': 'veto', 'why': why, 's': 'X'}  # noqa: E731
-        w = {'st': 'REJECTED', 'why': ['WALLET_FARM'], 'rj': I.FARM_FIXED - 5, 'row': {}}
-        work = {'events': [{'token': 'c'}, {'token': 'd'}], 'seen': {'a': s(['WALLET_FARM'], I.FARM_FIXED - 5), 'b': s(['WALLET_FARM', 'DEV_SOLD'], I.FARM_FIXED - 5), 'n': s(['WALLET_FARM'], I.FARM_FIXED + 5)},
-                'tokens': {'c': w, 'd': dict(w, why=['DEV_SOLD', 'WALLET_FARM'])}}
+        s = lambda why, **k: {'at': NOW, 'k': 'veto', 'why': why, 's': 'X', **k}  # noqa: E731
+        w = {'st': 'REJECTED', 'why': ['WALLET_FARM'], 'rj': NOW, 'row': {}}
+        work = {'events': [{'token': 'c'}, {'token': 'd'}, {'token': 'e'}], 'seen': {'a': s(['WALLET_FARM']), 'b': s(['WALLET_FARM', 'DEV_SOLD']), 'n': s(['WALLET_FARM'], fv=1)},
+                'tokens': {'c': w, 'd': dict(w, why=['DEV_SOLD', 'WALLET_FARM']), 'e': dict(w, fv=1)}}
         I.farm_again(work)
-        self.assertEqual((set(work['seen']), set(work['tokens']), work['events']), ({'b', 'n'}, {'d'}, [{'token': 'd'}]))
+        self.assertEqual((set(work['seen']), set(work['tokens']), work['events']), ({'b', 'n'}, {'d', 'e'}, [{'token': 'd'}, {'token': 'e'}]))
 
     def test_one_refused_before_this_rule_falls_too(self):
         with tempfile.TemporaryDirectory() as d:

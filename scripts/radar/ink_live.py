@@ -45,7 +45,6 @@ ASK = ('HKT%20ink', 'HKT', 'wNVDAx', 'wSPYx', 'wQQQx', 'wTSLAx', 'ink')      # w
 MAX_NEW = 14                     # new tokens read in one turn
 AGAIN = {'veto': 30 * 86400, 'no': 3 * 3600, 'unread': 1200}      # a token that did not enter is read again after this
 SEEN_KEEP_S = 30 * 86400
-FARM_FIXED = 1798459200          # 28/12/2026, 12:00 UTC: a farm refusal before this came from the old count (farm_again)
 WALLET_SPAN = 10_000             # blocks per query without a contract address (rpc-qnd, 28/12/2026)
 DAY_BLOCKS = 86400
 MONEY = {'0x4200000000000000000000000000000000000006', '0x2d270e6886d130d724215a266106e6832161eaed', '0xe343167631d89b6ffc58b88d6b7fb0228795491d',
@@ -201,18 +200,19 @@ def fallen(work, shown, rows, now):
         s = work['seen'].get(t)
         if t in work['tokens'] or not s or s['k'] not in ('veto', 'no') or t not in rows:
             continue
-        w = work['tokens'][t] = {'st': 'CLEAN', 'why': [], 'row': {k: rows[t][k] for k in B.ROW if rows[t].get(k) is not None}, 'e': {}, 'try': s['at'], 'mc': int(now)}
+        w = work['tokens'][t] = {'st': 'CLEAN', 'why': [], 'row': {k: rows[t][k] for k in B.ROW if rows[t].get(k) is not None}, 'e': {}, 'try': s['at'], 'mc': int(now), **({'fv': 1} if s.get('fv') else {})}
         B.reject(work, t, w, s['why'], now)
         work['seen'].pop(t)
 
 
 def farm_again(work):
     """Refused as a farm by the count that took the wallets that deliver the operations of smart accounts (ERC-4337) for buyers of one owner
-    (28/12/2026, $SUMI; corrected in api/_scan_trades.cjs). Whoever has no other reason to be out for good is read again, once."""
-    alone = lambda why, at: 'WALLET_FARM' in why and at < FARM_FIXED and not (set(why) - {'WALLET_FARM'}) & B.PERMANENT  # noqa: E731
-    for t in [t for t, s in work['seen'].items() if alone(s['why'], s['at'])]:
+    (28/12/2026, $SUMI and $KUTTLE; corrected in api/_scan_trades.cjs). Whoever has no other reason to be out for good is read again, once:
+    `fv` marks what was read with the new count."""
+    alone = lambda x: 'WALLET_FARM' in x['why'] and not x.get('fv') and not (set(x['why']) - {'WALLET_FARM'}) & B.PERMANENT  # noqa: E731
+    for t in [t for t, s in work['seen'].items() if alone(s)]:
         work['seen'].pop(t)
-    for t in [t for t, w in work['tokens'].items() if w['st'] == 'REJECTED' and alone(w['why'], w.get('try') or w['rj'])]:
+    for t in [t for t, w in work['tokens'].items() if w['st'] == 'REJECTED' and alone(w)]:
         work['tokens'].pop(t)
         work['events'] = [e for e in work['events'] if e['token'] != t]
 
@@ -274,7 +274,7 @@ def main(state_dir, out_dir):
             if not r['createdAt']:
                 r['createdAt'] = int(now - (head - mint['block']) * rpc.BLOCK_S[CHAIN])
         if r['gateReasons'] and t not in ts:
-            seen[t] = {'at': int(now), 'k': outcome(r['gateReasons']), 'why': r['gateReasons'][:6], 's': r['symbol']}
+            seen[t] = {'at': int(now), 'k': outcome(r['gateReasons']), 'why': r['gateReasons'][:6], 's': r['symbol'], 'fv': 1}
         else:
             seen.pop(t, None)
         done.append(r)
@@ -290,7 +290,7 @@ def main(state_dir, out_dir):
         w, g = ts.get(r['token']), got[r['token']]
         if not w:
             continue
-        w['try'], w['mc'] = int(now), int(now)
+        w['try'], w['mc'], w['fv'] = int(now), int(now), 1
         if r['links']:
             w['lk'] = [{k: x[k] for k in ('a', 'u', 's', 'h', 'b', 'n', 'q', 'at', 'last', 'tx') if x.get(k) is not None} for x in r['links']]
         if g.get('map'):

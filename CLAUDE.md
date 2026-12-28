@@ -2611,8 +2611,9 @@ Pedido do dono: "bota para trabalhar na potência máxima… pode escanear vári
   $SIPHON, $INKAT, $SUMI e $WSTRAT também. Lista: `data/nexora_ink_farm.json` (`ink_farm.py`; com um endereço, diz a parte do token que é dela). Endereço não é pessoa: não se diz de quem é.
 - **RED FLAG `WALLET_FARM`** (`oneHand` no `api/_scan_trades.cjs`; só na Ink, cujos servidores guardam tudo): de onde veio o primeiro dinheiro das últimas 24 carteiras que negociaram o token. 40% ou mais da mesma carteira = uma mão só, reprovado de vez. Ponte e corretora (mil transações ou mais) e contrato não contam;
   se não deu para ler, não passa. Medido: 24 de 24 nos tokens da fazenda, no máximo 9 nos 37 aprovados. ~2,5 s. Pega fazenda nova sem precisar da lista.
-- **$SUMI, publicado e reprovado no mesmo dia (28/12, 05:15 UTC):** passou por pouco na leitura da publicação e caiu na do robô. Conferido com 147 carteiras: 67 começam com `0x4337`, quase todas pagas por uma mesma carteira (`0x4337d371…b265`, 56 delas), e fizeram 28% do volume lido. A mesma frota aparece em quase todos os tokens da
-  Ink, com menos peso (6% no $DAWN, 25% no $ROUTER): token perto do limite pode passar numa leitura e cair na outra. **Token publicado que o robô reprova vai para os REJEITADOS** (`fallen` no `ink_live.py`); antes ele só saía da lista, e a página seguia com PASSED THE FILTER e o botão de compra.
+- **$SUMI e $KUTTLE foram reprovados POR ENGANO (28/12, 05:15 e 09:26 UTC).** As carteiras que começam com `0x4337` são **entregadoras** de contas inteligentes (ERC-4337): assinam a transação ao EntryPoint levando a operação de outra pessoa, e todas são pagas pela carteira do serviço. No $SUMI, 98 delas
+  trouxeram negociações de 253 contas em 8 h. A regra agora conta a conta que pediu (`ENTRY` e `asked` no `api/_scan_trades.cjs`) e quem saiu só por isso é lido de novo uma vez (`farm_again`). Com a conta certa os dois passam na análise inteira; o $MIM continua reprovado (1.064 das 1.082 carteiras pagas pela mesma).
+  **Antes de chamar um grupo de "uma mão só", olhar o que as transações dele fazem.** **Token publicado que o robô reprova vai para os REJEITADOS** (`fallen` no `ink_live.py`).
 
 ### AS ROBÔS NÃO PARAM SOZINHAS, E O TOKEN QUE SAI, SAI DA PÁGINA (28/12/2026; no `main` a pedido do dono)
 O dono, do $SUMI: "tem que corrigir isso daí… tem que corrigir o bug, né? Porque os tokens têm que entrar e sair automaticamente". Eram cinco falhas:
@@ -2645,6 +2646,10 @@ Pedido do dono: "Junto com o link eu quero cards… O card é uma foto da Mandy 
 ### Vídeo "Ink is now on NEXORA" (28/12/2026)
 Pedido do dono: "um videozinho curto de 10 segundos com a identidade do Ink, bem roxa, bonita, mostrando os tokens principais da rede… em inglês". `out/ink-video/NEXORA-Ink.mp4` (10 s, 1920×1080, 60 quadros por segundo, sem voz). Uma gota de tinta cai e vira a palavra INK; oito dos principais passam em moedas 3D; INK IS NOW ON NEXORA.
 O `README.md` de lá diz como refazer. Os oito são os principais da rede por valor de mercado, não tokens aprovados pela NEXORA: o vídeo diz isso.
+
+### Vídeo "One Hand" (28/12/2026)
+Pedido do dono: "vai fazer um vídeo minimalista, Apple, explicando isso" (como a robô viu que um token era ruim). `out/one-hand-video/NEXORA-One-Hand.mp4` (25 s, 1920×1080, 60 quadros por segundo, inglês, sem voz): cada ponto é uma das 1.082 carteiras do $MIM; 1.064 foram pagas pela mesma. Ele queria o $SUMI
+de exemplo, mas o $SUMI tinha sido acusado por engano. O `README.md` de lá diz como refazer.
 
 ### Vídeo "Got a CA?" (28/12/2026)
 Pedido do dono: "um vídeo bem rápido também, igual esse, mesma identidade, só que de um CA sendo colado e sendo analisado. Tanto carteira quanto token". `out/ink-scan-video/NEXORA-Got-a-CA.mp4` (12,5 s, inglês, sem voz): o CA do $MNTA é colado, seis checagens, PASSED; o endereço de uma carteira
