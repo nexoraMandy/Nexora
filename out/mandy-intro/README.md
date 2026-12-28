@@ -2,7 +2,7 @@
 
 The owner asked for an opening for when a visitor goes from `nexorapons.app` to `/mandyfiles` ("uma tela escura com a silhueta da mandy e as letras aparecendo com um som de jazz"), with her very large on the screen, and for a demonstration of every idea. He took 1, 2 and 4; **they are on the site** (`scripts/mandy_files_open.js`; the rules of when they play are in CLAUDE.md). 3 was turned down.
 
-## The four demonstrations
+## The four demonstrations (25/12/2026, with the old Mandy)
 
 | File | Idea |
 |---|---|
