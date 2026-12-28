@@ -25,7 +25,7 @@ function nxThSync(f, h) {
   if (!L.el) {
     L.el = document.createElement("div"); L.el.id = "nxth"; f.append(L.el);
     for (const k of ["pointerdown", "dblclick", "wheel", "keydown", "touchstart"]) L.el.addEventListener(k, e => e.stopPropagation(), {passive: true});
-    L.el.addEventListener("scroll", nxThMore, {passive: true}); addEventListener("resize", () => nxThOn() && (nxThMore(), nxThDots()));
+    L.el.addEventListener("scroll", () => { L.sc = 1; nxThMore(); }, {passive: true}); addEventListener("resize", () => nxThOn() && (nxThMore(), nxThDots()));
     L.el.addEventListener("keydown", e => {
       const s = {ArrowLeft: -1, ArrowRight: 1}[e.key];
       s && e.target.closest(".deck, .dots") && (e.preventDefault(), nxThPage(nxThAt() + s));
@@ -116,7 +116,9 @@ function nxThDraw() {
   // the same card with a new number (the quote changed): it stays where the person left it
   const same = L.key === key, dk = L.el.querySelector(".deck"), x = same && dk ? dk.scrollLeft : 0;
   const y = same ? L.el.scrollTop : 0;
-  L.key = key; L.html = h; L.el.innerHTML = h; L.el.classList.toggle("new", !same); L.el.scrollTop = y; nxThMore();
+  L.key = key; L.html = h; L.el.innerHTML = h; L.el.classList.toggle("new", !same); if (same || L.sc) L.el.scrollTop = y;
+  // (what depends on the size of the card waits for the picture: asked in the middle of the tap, the browser would work out the whole page twice)
+  same ? nxThMore() : (self.nxRaf0 || requestAnimationFrame)(nxThMore);
   const d2 = L.el.querySelector(".deck");
   if (!d2) return;
   d2.scrollLeft = x; nxThDots();

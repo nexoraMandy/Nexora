@@ -2064,8 +2064,7 @@ O dono, no iPhone: "ele não clica em nada, ele tá travado a tela inicial". **N
   - **Outro defeito, achado no caminho e também corrigido:** no `audio_wake.js`, o aviso de que o som mudou pedia para religar, e religar gera outro aviso. Num aparelho que não deixa o som ligar, isso não acabava nunca (página 90% do tempo presa, 168 pedidos em poucos segundos).
   - **Agora:** `scripts/sound_guard.js` (`NXSG`) segura todo `AudioContext.resume` do site: sem toque, cada tentativa espera mais (0,5 s até 60 s). **Regra: nunca religar o som dentro do aviso `statechange`.** Teste: `sound-guard.test.cjs`.
   - **Caixa-preta (`scripts/blackbox.js`, só com `?diag=2`):** anota cada coisa antes de fazer; se a página congelar, recarregar mostra onde foi, num painel branco (print basta). `&mudo=1` abre o site sem som nenhum. O `?diag=1` não serve para congelamento: congelada, a página não escreve.
-- **A página voltou para a versão de 28/12 de manhã** (commit `7505025f7`): sem os rejeitados no mapa, sem os recusados no scan e sem os pedaços do eco na música. Os robôs e o servidor continuam os novos. A versão nova está em `c3f60e65b`; volta depois de abrir no iPhone do dono.
-  Até lá, 3 testes ficam vermelhos (2 em `scan-hands`, 1 em `scan-refused`): são as palavras da página nova.
+- **Os rejeitados no mapa e os recusados no scan** saíram do site por algumas horas naquela noite (commit `7505025f7`), por suspeita, e não eram a causa: a página de volta traz a correção do iPhone junto.
 
 ### O COMEÇO NÃO SE PERDE (28/12/2026)
 O dono, no Safari do telefone: "quando eu abro ele, tá bugado. A página não aparece, não aparece o som. Tem que reiniciar o site inteiro".
@@ -3156,6 +3155,7 @@ diferentes, interações únicas… simples de entender… a Mandy como detetive
 - **Site de teste (22/12/2026, o dono: "coloque no site de teste, o endereço dentro da vercel sem ser o Nexorapons.app"):** a prévia do branch,
   `https://nexora-git-claude-stoic-rama-6b5013-fernandogoulart07s-projects.vercel.app/mandyfiles`, refeita a cada push. O endereço
   `nexora-fernandogoulart07s-projects.vercel.app` **é a produção** (igual ao nexorapons.app); `nexora.vercel.app` é de outra empresa.
+  Cada branch tem o seu endereço de teste: `https://nexora-git-<começo do branch, 28 letras contando o nexora-git->-<código>-fernandogoulart07s-projects.vercel.app`, em que o código são as 6 primeiras letras do sha256 de `git-<branch>nexora` (o de `claude/dazzling-curie-tnxjo6`: `nexora-git-claude-dazzling-c-f9938f-…`).
 - **Falas:** `scripts/mandy_files_lines.py` (194 por idioma, chave `mf`; mais as já gravadas do mapa do dev). **Todas gravadas em inglês e em português e no ar desde 28/12/2026** (as inglesas, para os vídeos, com duração e arquivo:
   `out/mandy-kit/falas-en.md`). Fala nova: `python3 scripts/mandy_tts.py en --so mf`, `lips.py words` e o build. Fala que diz que o caso continua aberto só é dita com ele aberto (`mandy_files.py`). Ela não fala números.
 - **Cuidados:** o CSS usa só classes `nxmf-` (as soltas `.big`, `.cd`, `.demo` batiam com outras do site) e nunca `--a/--b/--g/--bg`; a
