@@ -67,7 +67,7 @@ const nxV3Reasons = {
   LIQUIDITY_BELOW_MIN: ["liquidity too low", "liquidez baixa demais"],
   LIQUIDITY_TO_VALUATION_LOW: ["liquidity low for its value", "liquidez baixa para o valor"],
   DRAWDOWN_ABOVE_MAX: ["deep fall from the top", "queda forte desde o topo"],
-  DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
+  WALLET_FARM: ["one hand feeds the wallets that trade it", "uma mão só abastece as carteiras que negociam ele"], DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
   POOL_MONEY_LOW: ["almost no real money in the pool", "quase sem dinheiro de verdade no pool"],
   RAPID_DROP: ["fast drop", "queda rápida"],
   VALUATION_BELOW_MIN: ["value below the minimum", "valor abaixo do mínimo"],
@@ -538,7 +538,7 @@ const nxV3Why = {
   DRAWDOWN_ABOVE_MAX: ["too far below its recent high", "muito abaixo do topo recente"], BELOW_THE_TOP: ["a better-ranked token came in", "um token mais bem colocado entrou"],
   DEV_SOLD: ["the dev sold", "o dev vendeu"], DEV_SIDE_WALLET_SOLD: ["a side wallet of the dev sold", "uma carteira lateral do dev vendeu"],
   DEV_SIBLING_SOLD: ["a wallet of the dev's funder sold", "uma carteira do financiador do dev vendeu"], DEV_SHARED_DEPLOYER: ["launch bot (dev unknown)", "robô de lançamento (dev desconhecido)"],
-  DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
+  WALLET_FARM: ["one hand feeds the wallets that trade it", "uma mão só abastece as carteiras que negociam ele"], DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
   POOL_MONEY_LOW: ["almost no real money in the pool", "quase sem dinheiro de verdade no pool"],
   DEV_CONTROLS_LIQUIDITY: ["the dev controls the liquidity", "o dev controla a liquidez"], DEV_CLUSTER_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"],
   DEEP_CHECK_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"], DEEP_CHECK_ERROR: ["the dev's wallets are being read again", "as carteiras do dev estão sendo lidas de novo"],
@@ -892,7 +892,7 @@ function nxV3Sidebar() {
       ${typeof nxLvNote === "function" ? nxLvNote(w) : ""}
       ${st("NEXORA SCORE", w.s.toFixed(1) + (w.off ? "" : " · #" + w.rank), 1)}
       ${st(nxV3T("NETWORKS", "REDES"), nxResearchNets(w))}
-      ${w.ein && w.ein.length ? `<div class="kv nx-v3-mom"><b>${nxV3T("EARLY IN (BASE TOKENS THAT ROSE THE MOST)", "ENTROU CEDO (TOKENS DA BASE QUE MAIS SUBIRAM)")}</b><span>${w.ein.map(x => `<span class="nx-v3-ein">${_(x)}</span>`).join(" ")}</span></div>` : ""}
+      ${w.ein && w.ein.length ? `<div class="kv nx-v3-mom"><b>${nxV3T(`EARLY IN (${nxNet(w.net).s.toUpperCase()} TOKENS THAT ROSE THE MOST)`, `ENTROU CEDO (TOKENS DA ${nxNet(w.net).s.toUpperCase()} QUE MAIS SUBIRAM)`)}</b><span>${w.ein.map(x => `<span class="nx-v3-ein">${_(x)}</span>`).join(" ")}</span></div>` : ""}
       ${st(nxV3T("TOKENS TRADED · 30D", "TOKENS NEGOCIADOS · 30D"), w.npos)}
       ${st(nxV3T("CLOSED POSITIONS", "POSIÇÕES FECHADAS"), w.closed)}
       ${st(nxV3T("IN PROFIT", "NO LUCRO"), nxV3Pct(w.wr))}
@@ -937,7 +937,7 @@ function nxV3Sidebar() {
     ${st(nxV3T("WALLETS ON THE MAP", "CARTEIRAS NO MAPA"), nxV3In().length, 1)}
     ${ee.some(w => w.off) ? st(nxV3T("UNDER OBSERVATION", "EM OBSERVAÇÃO"), ee.filter(w => w.off).length) : ""}
     ${nxV3Nets()}
-    ${st(nxV3T("WALLETS CHECKED", "CARTEIRAS ANALISADAS"), nxV3Num(nxV3.universe + (nxV3.base ? nxV3.base.checked : 0)))}
+    ${st(nxV3T("WALLETS CHECKED", "CARTEIRAS ANALISADAS"), nxV3Num(nxV3.universe + (nxV3.base ? nxV3.base.checked : 0) + ((nxV3.ink || {}).wallets || 0)))}
     ${st(nxV3T("TAKEN OUT", "RETIRADAS"), nxV3Num(nxV3.rejected))}
     ${st(nxV3T("TOKENS ON THE MAP", "TOKENS NO MAPA"), te.length + (n => n ? ` <small class="nx-v3-own">(${n})</small>` : "")(NXV3OWN.map(c => [te.filter(t => t.chain === c).length, c]).filter(x => x[0]).map(x => x[0] + " " + NXNETS[x[1]].s).join(", ")))}
     ${st(nxV3T("ON THE RADAR", "NO RADAR"), radar)}
@@ -1266,8 +1266,8 @@ function nxV3Sections() {
     <td>#${w.rank} · ${w.a}</td><td class="n">${w.closed}</td><td class="n">${nxV3Pct(w.wr)}</td><td class="n">${nxV3Pnl(w.rpnl)}</td>
     ${wi ? `<td>${nxWiTag(w, 1)}</td>` : ""}<td>${nxV3Ago(w.lastAt)}</td><td class="n">${w.s.toFixed(1)}</td></tr>`).join("");
   sections.innerHTML = it(nxV3T("WALLETS UNDER WATCH", "CARTEIRAS VIGIADAS"),
-    `<p class="note">${nxV3T(`${nxV3In().length} of ${nxV3Num(nxV3.universe + (nxV3.base ? nxV3.base.checked : 0))} wallets checked over 30 days. Bots, contracts, coordinated groups and losing wallets were taken out.`,
-      `${nxV3In().length} de ${nxV3Num(nxV3.universe + (nxV3.base ? nxV3.base.checked : 0))} carteiras analisadas em 30 dias. Robôs, contratos, grupos coordenados e carteiras no prejuízo ficaram de fora.`)}</p>` +
+    `<p class="note">${nxV3T(`${nxV3In().length} of ${nxV3Num(nxV3.universe + (nxV3.base ? nxV3.base.checked : 0) + ((nxV3.ink || {}).wallets || 0))} wallets checked over 30 days. Bots, contracts, coordinated groups and losing wallets were taken out.`,
+      `${nxV3In().length} de ${nxV3Num(nxV3.universe + (nxV3.base ? nxV3.base.checked : 0) + ((nxV3.ink || {}).wallets || 0))} carteiras analisadas em 30 dias. Robôs, contratos, grupos coordenados e carteiras no prejuízo ficaram de fora.`)}</p>` +
     ot([[nxV3T("WALLET", "CARTEIRA")], [nxV3T("CLOSED", "FECHADAS"), "n"], [nxV3T("IN PROFIT", "NO LUCRO"), "n"], [nxV3T("REALIZED", "REALIZADO"), "n"],
       ...(wi ? [[nxV3T("USUALLY STAYS", "COSTUMA FICAR")]] : []), [nxV3T("LAST TRADE", "ÚLTIMA OPERAÇÃO")], ["NEXORA SCORE", "n"]], body));
   const rot = nxV3.rot ? it(nxV3T("ROTATION OF THE WALLETS", "ROTAÇÃO DAS CARTEIRAS"), `<div data-nx-v3-rot>${nxV3RotBoard()}</div>`, "rot") : "";

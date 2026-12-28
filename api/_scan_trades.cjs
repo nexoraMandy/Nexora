@@ -55,4 +55,38 @@ async function read({ pool, token, quote, priceUsd, decimals = 18, createdAt, he
   }
   return { last: out.length ? Math.max(...out.map(r => r.at)) : null, rows: out, chain: 1 };
 }
-module.exports = { read };
+
+// One hand behind many wallets (28/12/2026). On Ink a single wallet fed 11,802 others, and the tokens they traded among themselves looked like the ones that
+// rise the most: 930 of the 944 addresses that received $MIM were theirs. So: who sent the first money to the wallets that trade the token? The nodes of Ink
+// keep every block, and a wallet's first one is found by halves. A bridge or an exchange (it signed 1,000 or more) feeds everyone and is not a hand.
+//   {n: wallets looked at, k: fed by the same one, by} or null (not read)
+const LOOK = 24, SERVICE = 1000, HAND = { min: 8, share: 0.4 };
+async function oneHand(rows, skip = new Set()) {
+  const ws = [...new Set([...rows].sort((a, b) => b.at - a.at).map(r => r.from))].filter(a => !skip.has(a)).slice(0, LOOK);
+  if (ws.length < HAND.min) return { n: ws.length, k: 0, by: null };
+  const head = await L.head(), lo = new Map(ws.map(w => [w, 0])), hi = new Map(ws.map(w => [w, head]));
+  for (;;) {
+    const act = ws.filter(w => hi.get(w) - lo.get(w) > 1);
+    if (!act.length) break;
+    const mid = act.map(w => '0x' + ((lo.get(w) + hi.get(w)) >> 1).toString(16));
+    const r = await L.batch(act.flatMap((w, i) => [['eth_getBalance', [w, mid[i]]], ['eth_getTransactionCount', [w, mid[i]]]]), { size: 48 });
+    act.forEach((w, i) => {
+      const b = r[2 * i], n = r[2 * i + 1], m = Number(mid[i]);
+      if (b == null || n == null) lo.set(w, -1), hi.set(w, -1);
+      else if (BigInt(b) || BigInt(n)) hi.set(w, m); else lo.set(w, m);
+    });
+  }
+  const read = ws.filter(w => hi.get(w) > 0), nums = [...new Set(read.map(w => hi.get(w)))];
+  if (read.length < ws.length * 0.8) return null;
+  const blocks = new Map((await L.batch(nums.map(n => ['eth_getBlockByNumber', ['0x' + n.toString(16), true]]), { size: 4 })).map((b, i) => [nums[i], b])), by = new Map();
+  for (const w of read) {
+    const txs = (blocks.get(hi.get(w)) || {}).transactions || [], paid = txs.filter(t => String(t.to).toLowerCase() === w && BigInt(t.value)), inside = paid.length ? paid : txs.filter(t => String(t.input).toLowerCase().includes(w.slice(2)));
+    if (inside.length) { const f = String(inside[0].from).toLowerCase(); if (f !== w) by.set(f, (by.get(f) || 0) + 1); }
+  }
+  const top = [...by].sort((a, b) => b[1] - a[1])[0];
+  if (!top || top[1] < HAND.min || top[1] < read.length * HAND.share) return { n: read.length, k: top ? top[1] : 0, by: null };
+  const [n, c] = await L.batch([['eth_getTransactionCount', [top[0], 'latest']], ['eth_getCode', [top[0], 'latest']]]);
+  if (n == null || c == null) return null;
+  return Number(n) >= SERVICE || !(c === '0x' || c.startsWith('0xef0100')) ? { n: read.length, k: 0, by: null } : { n: read.length, k: top[1], by: top[0] };
+}
+module.exports = { read, oneHand };

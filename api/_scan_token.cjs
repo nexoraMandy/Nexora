@@ -31,7 +31,7 @@ const GOPLUS_VETO = {
 const VETO = new Set([...Object.values(GOPLUS_VETO), 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH', 'MINTABLE_BY_OWNER',
   'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_CONTROLS_LIQUIDITY', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG', 'POOL_MONEY_LOW', 'PRICE_COLLAPSE', 'DRAWDOWN_ABOVE_MAX',
   'ISSUER_POWERS', 'LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW', 'VALUATION_BELOW_MIN', 'WASH_TRADING', 'HONEYPOT_HOLD_OPEN', 'X_GONE', 'SITE_GONE',
-  'WALLETS_BLOCKED', 'SELL_GIVES_LITTLE']);
+  'WALLETS_BLOCKED', 'SELL_GIVES_LITTLE', 'WALLET_FARM']);
 // Checks that could not be read (the source did not answer). They still keep the token from passing, but they are not a fault
 // of the token: a result with nothing else against it is shown as "could not check", not as outside the filter.
 const UNREAD = new Set(['TRADES_UNAVAILABLE', 'DRAWDOWN_UNREAD', 'GOPLUS_NO_DATA', 'DEV_CHECK_FAILED', 'DEEP_INCOMPLETE', 'SCAN_TIMEOUT', 'POOL_UNREAD', 'DEV_TOO_OLD', 'CONTRACT_UNREAD', 'SELL_TEST_UNREAD']);
@@ -222,6 +222,8 @@ async function trades(job) {
   if (L.CHAIN === 'ink') {
     const m = job.s.market;
     job.s.trades = await require('./_scan_trades.cjs').read({pool, token: job.address, quote: m.quote, priceUsd: m.priceUsd, decimals: job.s.decimals ?? 18, createdAt: m.createdAt}).catch(e => { if (e.soft) throw e; return null; });
+    // and who fed the wallets that trade it: one hand behind them is a farm. Not read = the trades are not known
+    if (job.s.trades && !(job.s.trades.hand = await require('./_scan_trades.cjs').oneHand(job.s.trades.rows).catch(e => { if (e.soft) throw e; return null; }))) job.s.trades = null;
     job.s.trAt = Date.now();
     return;
   }
@@ -265,6 +267,7 @@ function tradeReasons(tr, cluster, at) {
   if (sellers.size < G.MIN_SELLERS) out.push('FEW_INDEPENDENT_SELLERS');
   if (new Set(tr.rows.filter(t => !cluster.has(t.from)).map(t => t.from)).size < G.MIN_TRADERS) out.push('FEW_TRADERS');
   if (tr.rows.some(t => t.kind === 'sell' && cluster.has(t.from))) out.push('DEV_SOLD');
+  if ((tr.hand || {}).by) out.push('WALLET_FARM');
   return out;
 }
 

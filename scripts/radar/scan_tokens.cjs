@@ -22,7 +22,7 @@ async function scan(chain, token, on) {
   const t0 = Date.now(), st = store(), job = { id: 'robot', kind: 'token', address: token, chain, startedAt: t0, robot: 1, ...(on ? {} : { auto: 1 }) };
   let r = null;
   while (!r || !r.done) {
-    if (Date.now() - t0 > EACH_MS) { r = { done: true, result: T.abort(job), late: 1 }; break; }
+    if (Date.now() - t0 > EACH_MS) { r = { done: true, result: L.on(chain, () => T.abort(job)), late: 1 }; break; }
     r = await L.on(chain, () => T.step(job, { deadline: new L.Deadline(50000), store: st, k: n => n, log: m => console.error('  ', token.slice(0, 10), m), save: () => {} }));
   }
   const s = job.s || {}, d = s.dev || {}, dp = s.deep || {}, m = s.market || {}, x = r.result, map = st.mem.get('map:' + token);

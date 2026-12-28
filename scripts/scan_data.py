@@ -100,10 +100,12 @@ def auto_pool(cache, scores):
 
 
 def site_wallets():
-    """The wallets of the site's map, [address, score] (both chains: the same address works on Robinhood)."""
+    """The wallets of the site's map, [address, score] (every network: the same address works on all of them)."""
     v3 = wallets_v3.load(ROOT / 'data') or {}
     out = {w['address']: w['score'] for w in wallets_v3.kept_wallets(v3.get('scores') or {'wallets': []})}
     for w in wallets_v3.kept_wallets((v3.get('base') or {}).get('scores') or {'wallets': []})[:wallets_v3.MAX_BASE_WALLETS]:
+        out.setdefault(w['address'], w['score'])
+    for w in wallets_v3.kept_wallets((v3.get('ink') or {}).get('scores') or {'wallets': []})[:wallets_v3.MAX_INK_WALLETS]:
         out.setdefault(w['address'], w['score'])
     return [[a, round(s, 1)] for a, s in out.items()]
 
