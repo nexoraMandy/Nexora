@@ -265,6 +265,11 @@
     "pool": "0xa7aa6a325d6d43b3c073eefc332cc46430ccbaa4c25d2689147db66d6b135b97"
   },
   {
+    "chain": "ink",
+    "address": "0x2478725cd920133ab3d52c81c3143a4353877c68",
+    "pool": "0x74eef6a55619d2b7864058172ab6bf438751aa6baaa777fc5127d936e60d659a"
+  },
+  {
     "chain": "base",
     "address": "0xbc1dc156865167912cf9ea322e7e093928456ae5",
     "pool": "0x787d6253a4ca35d56198593e1e6ad556e9041335"
@@ -291,6 +296,11 @@
   },
   {
     "chain": "ink",
+    "address": "0xf5a34b640d5ec57b96bf947fd638899a1256e798",
+    "pool": "0x1820dc621f5cf24ce6debf72aefdc842f2bc309d7d11f4aadec849461fddb77c"
+  },
+  {
+    "chain": "ink",
     "address": "0xa91f07645310e42c3dd6dcef4b434a2fe6db1418",
     "pool": "0x4b06685805cb30719ecd2c884308ff91ca94b97b03acc7f052ac6c9b67c0e536"
   },
@@ -298,6 +308,11 @@
     "chain": "ink",
     "address": "0xd0e4b57ac60e211fcd0ed2d8a41a1fe9ef8d8078",
     "pool": "0x5a1e2dabe3bcbd4c427d3416213fec9ad8aa0e2688f206f60aba15dd0101c6ec"
+  },
+  {
+    "chain": "ink",
+    "address": "0xecfef29306bfc7b8d4ce714a289a54f251e06338",
+    "pool": "0x3127063f493c97df552b55525dbeff328ea5b4e0229a423e508fb22720f5f22d"
   },
   {
     "chain": "base",

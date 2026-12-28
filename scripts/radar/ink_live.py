@@ -41,6 +41,7 @@ SCANNER = Path(__file__).parent / 'scan_tokens.cjs'
 TURN_S = 8 * 60
 LIST_S = 6 * 60                  # a token of the list read less than this ago waits
 FIND_S = 12 * 60                 # how often the market is searched
+ASK = ('HKT%20ink', 'HKT', 'wNVDAx', 'wSPYx', 'wQQQx', 'wTSLAx', 'ink')      # what many pools of Ink are quoted in
 MAX_NEW = 14                     # new tokens read in one turn
 AGAIN = {'veto': 30 * 86400, 'no': 3 * 3600, 'unread': 1200}      # a token that did not enter is read again after this
 SEEN_KEEP_S = 30 * 86400
@@ -89,6 +90,11 @@ def traded_now():
         for p in get('https://api.dexscreener.com/' + path) or []:
             if p.get('chainId') == CHAIN:
                 found.add(str(p.get('tokenAddress')).lower())
+    # GeckoTerminal does not see the trades of the pools quoted in $HKT or in stocks (28/12/2026: $DAWN, $SIPHON and $INKAT), so they are asked of DEX Screener
+    pairs = [p for q in ASK for p in (get('https://api.dexscreener.com/latest/dex/search?q=' + q) or {}).get('pairs') or []] + (get(f'https://api.dexscreener.com/token-pairs/v1/{CHAIN}/0x4200000000000000000000000000000000000006') or [])
+    for p in pairs:
+        if p.get('chainId') == CHAIN:
+            found |= {str((p.get(side) or {}).get('address')).lower() for side in ('baseToken', 'quoteToken')}
     return {t for t in found if wallets_v3.ADDRESS.fullmatch(t)}
 
 
