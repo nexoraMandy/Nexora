@@ -95,6 +95,11 @@ class Turn(unittest.TestCase):
                 real(work, Seen({}), {A: [pair()]}, d)
                 self.assertNotIn(A, asked)                         # read a moment ago: it waits its turn like the others
 
+    def test_a_token_of_the_page_never_read_comes_before_the_whole_list(self):
+        rows = dict.fromkeys(('acc', 'p1', 'p2', 'o1', 'o2', 'n1'), {})
+        self.assertEqual([t for t, _ in I.order(['acc', 'gone'], {'p2', 'p1', 'no pair'}, ['o1', 'o2'], ['n1'], rows)], ['acc', 'p1', 'p2', 'o1', 'o2', 'n1'])
+        self.assertEqual([on for _, on in I.order(['acc'], {'p1'}, ['o1'], ['n1'], rows)], [False, True, True, False])
+
     def test_a_token_that_never_entered_is_not_shown_as_rejected(self):
         with tempfile.TemporaryDirectory() as d:
             pub, work = self.run_turn(None, {A: got(['DEV_SOLD'], False)}, {A: [pair()]}, d)
