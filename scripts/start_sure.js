@@ -39,7 +39,7 @@ self.NXST = (() => {
     S.busy = 1;
     await new Promise(r => setTimeout(r, ms));
     for (let i = 0; ; i++) {
-      try { const r = await fetch(location.href.split("#")[0], { cache: "reload" }); if (r.ok) break; } catch (e) {}
+      try { const r = await fetch(location.href.split("#")[0], { cache: "reload" }); if (r.ok || r.status === 403) break; } catch (e) {}      // 403 = the server wants to see that this is a browser and not a robot (Vercel's checkpoint): only the page itself can answer, so it goes there
       await new Promise(r => { const t = setTimeout(r, Math.min(8000, 1500 * (i + 1))); addEventListener("online", () => { clearTimeout(t); r(); }, { once: true }); });      // no connection: as soon as there is one
     }
     location.reload();

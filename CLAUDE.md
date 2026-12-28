@@ -2055,6 +2055,8 @@ O dono, no Safari do telefone: "quando eu abro ele, tá bugado. A página não a
   preta com um START que não fazia nada. **Cada publicação troca esse arquivo,** e o telefone baixa tudo de novo.
 - **Agora (`scripts/start_sure.js`, no `<head>`; chave `inicio_firme`):** o toque é guardado e o som é aberto dentro dele (o iPhone só deixa nessa hora; `nxSfCtx` usa esse som); START vira CARREGANDO e o site abre assim que pode (7,5 s no mesmo teste, com música). O que falhou é pedido de novo sozinho, até 3 vezes, sem usar a memória do
   telefone; depois, TOQUE PARA TENTAR DE NOVO. Sem internet, espera ela voltar.
+- **O desafio da Vercel (visto em 28/12/2026, 11 h UTC):** o site no ar respondeu `403` com `x-vercel-mitigated: challenge` no `app.<hash>.js` e em sons, para um navegador de teste numa nuvem. Se isso acontecer com uma pessoa, a página fica preta e muda. Agora, com 403, a página recarrega inteira, que é onde o navegador consegue
+  responder ao desafio. O nível da proteção fica no painel da Vercel (Firewall), que daqui não dá para ver.
 - **Regra:** nada que dependa de um toque pode supor que o código já chegou. `self.nxMain` = o START já responde.
 - Testes: `risk-intelligence/start-sure.test.cjs`; `NXST.dbg()`. Não visto num iPhone de verdade.
 
