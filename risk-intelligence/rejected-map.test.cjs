@@ -24,7 +24,7 @@ test('the wallets of a refused token reach the page clean', () => {
   assert.deepEqual(run({}), {}); assert.equal(run({wl: Array(90).fill([a, 'g', null, 0])}).wl.length, 24);
 });
 
-test('no bubble, wallet or name covers another, whatever the width and how many they are, and they never fall in rows', () => {
+test('no bubble or name covers another, whatever the width and how many they are, and they never fall in rows', () => {
   const W0 = {}, NXLK = {tl: null}, NXRJ = {}, NXRJR = {p: 1, d: 1, g: 1, s: 1, f: 1};
   const F = new Function('NXRJ', 'NXRJR', 'NXLK', 'W0', cut(src, 'const NXRJS = ', '\nconst nxRjCol') + '\n' + cut(src, 'const nxRjHit = ', '\n') + cut(src, '\nconst nxRjArea = ', ';\n') + ';\nconst nxRjArc = t => t.arc; function nxRjWal(t) { return W0[t.id] || []; }' + ['nxRjSats', 'nxRjBox', 'nxRjPut'].map(fn).join('\n') + '\nreturn {nxRjBox, nxRjHit, nxRjArea, nxRjPut}')(NXRJ, NXRJR, NXLK, W0);
   const cap = new Function('NXRJK', fn('nxRjCap') + ';return nxRjCap')({max: 26}); assert.equal(cap(361, 0), 26);

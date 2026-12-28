@@ -106,8 +106,9 @@ const nxRjScan = t => t && t.sr ? t.sr.r : null;          // what the page says 
 // (the queue's own module comes into the page after this one, and its build step refuses a page that already says its name)
 const nxRjOpen1 = id => { const t = se[id], q = self["NX" + "SC"]; if (!t || !t.sr || !q || !q.openQ) return false; q.openQ(t.sr.id || null); return true; };
 // ---- the map
-// a small frame on a computer does not hold all of them with their wallets and words: the ones with the least against them stay in the panel beside it only (a phone makes room)
-function nxRjCap(W, H) { return W < 520 ? NXRJK.max : Math.max(8, Math.min(NXRJK.max, Math.floor(W * H / 16500))); }
+// Only the tokens, each one with its reason: the wallets behind it are inside, one tap away (28/12/2026, the owner, after seeing all of them at once: "Tá travando parece, não seria
+// melhor abrir mais detalhado após clicar no token"). A small frame on a computer does not hold all of them: the ones with the least against them stay in the panel beside it only
+function nxRjCap(W, H) { return W < 520 ? NXRJK.max : Math.max(8, Math.min(NXRJK.max, Math.floor(W * H / 11500))); }
 function nxRjList(all) {
   const now = Date.now(), cap = L => { const n = NXCV.gw ? nxRjCap(NXCV.gw, NXCV.gh || 500) : L.length; return all || n >= L.length ? L : L.slice(0, n); };
   if (NXRJ.at && now - NXRJ.at < 300) return cap(NXRJ.list);
@@ -122,7 +123,7 @@ function nxRjBad(t) {
   const A = nxRjArc(t), L = nxRjWal(t), g = (NXRJW[nxRjCodes(t)[0]] || NXRJ0)[0];
   return Math.min(1, Math.max(L.some(w => w[3]) || g <= 2 ? .5 : 0, .55 * Math.min(1, (NXRJS.wn.get(t.full) || L.length) / 24) + (A ? Math.min(.6, A.pct / 60) : 0)));
 }
-function nxRjSize(t, i, n) { return (nxRjCalm(t) ? n <= 9 ? 28 : n <= 16 ? 24 : 20 : n <= 9 ? 36 : n <= 16 ? 30 : 25) * (.8 + .46 * nxRjBad(t)); }
+function nxRjSize(t, i, n) { return (nxRjCalm(t) ? n <= 9 ? 34 : n <= 16 ? 29 : 25 : n <= 9 ? 46 : n <= 16 ? 40 : 34) * (.8 + .46 * nxRjBad(t)); }
 // the ring around a token held by few: the part of the supply that is in those hands; when one wallet paid most of the big holders, one mark for each of them
 function nxRjArc(t) {
   const h = /_HOLDS_SUPPLY$/.test(nxRjCodes(t)[0] || "") && t.hd && (t.hd.it || [])[0];
@@ -133,12 +134,12 @@ function nxRjArc(t) {
 function nxRjLw(t, f) { if (!NXCV.mc) return Math.max(String(t.sym).length * .5, nxRjSay(t).length * .46) * f + 8; return Math.max(nxCvMeas(String(t.sym), 1, 500, .05) * f, nxCvMeas(nxRjSay(t), 1, 500, .08) * NXRJK.f2 * f) + 8; }
 // the room of the switch at the top of the frame: [width, height], kept free of bubbles
 function nxRjRoom(W) { const e = NXRJ.el; return !e || e.hidden ? null : W < 520 ? [W, 54] : [(e.offsetWidth || 270) + 22, 56]; }
-// ---- the wallets behind each one (the owner, the same day: "É pra ser um mapa de bolha… colocar as wallets junto também"): only the ones the robot read. Around the token,
+// ---- the wallets behind each one (the owner, the same day: "colocar as wallets junto também. Pra elas ficar salvas"): only the ones the robot read. In the open token, around it and
 // tied to it by a line: [address, role, % of the supply it holds, sold]. Roles: p = gave the first money to the others, d = launched it, g = of the group that holds it,
 // s = fed by the dev, f = paid the dev. An address is not a person: the page says what the wallet did, never who it is.
 const NXRJR = {p: ["#ffb347", "WALLET THAT PAID THE OTHERS", "CARTEIRA QUE BANCOU AS OUTRAS"], d: ["#ffd98f", "WALLET OF THE DEV", "CARTEIRA DO DEV"], g: ["#ff7f8c", "WALLET OF THE GROUP", "CARTEIRA DO GRUPO"],
   s: ["#93a6e6", "FED BY THE DEV", "ABASTECIDA PELO DEV"], f: ["#93a6e6", "PAID THE DEV", "MANDOU DINHEIRO AO DEV"]}, NXRJX = "#ff2d43";
-const NXRJS = {t0: 0, tk: 0, art: null, sp: new Map(), m: new Map(), of: new Map(), wn: new Map(), at: null, hov: null, sel: null, card: null, dn: null};
+const NXRJS = {t0: 0, art: null, sp: new Map(), m: new Map(), of: new Map(), wn: new Map(), at: null, hov: null, sel: null, card: null};
 const nxRjHash = q => { let h = 2166136261; for (let i = 0; i < q.length; i++) h = Math.imul(h ^ q.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
 const nxRjCol = w => w[1] === "m" ? NXRJR.g[0] : w[3] ? NXRJX : NXRJR[w[1]][0];
 function nxRjWal(t) {
@@ -151,14 +152,14 @@ function nxRjWal(t) {
   }
   return NXRJS.of.get(t.full) || [];
 }
-// their places around a token of radius r (px at the zoom the map opens with). The foot stays free: that is where the name and the reason go
+// their places around a token of radius r. The foot stays free: that is where the name and the reason go
 function nxRjSats(t, r) {
   const W = nxRjWal(t), key = t.id + r.toFixed(1); let o = NXRJS.m.get(key);
   if (o) return o;
-  const small = r < 24, u = Math.min(small ? 3.7 : 4.8, r * .2), more = Math.max(W.length, NXRJS.wn.get(t.full) || 0), L = more > 25 ? W.slice(0, 22).concat([["", "m", 0, 0, []]]) : W, pay = L.find(w => w[1] === "p"), R = L.filter(w => w !== pay), n = R.length, two = n > 9, n1 = two ? Math.floor(n * .42) : n, r0 = r + (nxRjArc(t) ? small ? 5 : 7 : 0) + (t.sr ? small ? 7 : 11 : 0), out = []; let ext = r0 + 4;
+  const u = 4.8, more = Math.max(W.length, NXRJS.wn.get(t.full) || 0), L = more > 25 ? W.slice(0, 22).concat([["", "m", 0, 0, []]]) : W, pay = L.find(w => w[1] === "p"), R = L.filter(w => w !== pay), n = R.length, two = n > 9, n1 = two ? Math.floor(n * .42) : n, r0 = r + (nxRjArc(t) ? 7 : 0) + (t.sr ? 11 : 0), out = []; let ext = r0 + 4;
   const put = (w, a, d, q) => { out.push({w, a, d, r: q, h: nxRjHash(w[0])}); ext = Math.max(ext, d + q); };
   // each one takes an arc as wide as it is: the big ones (the dev, who sold) never sit on the small ones
-  const size = w => w[1] === "m" ? small ? 7.5 : 9.5 : u * (w[1] === "d" ? 1.7 : w[3] && R.filter(q => q[3]).length < 8 ? 1.45 : 1) + Math.min(small ? 3 : 5.5, Math.sqrt(w[2] || 0) * (small ? .8 : 1.1)), ring = (Q, d0) => {
+  const size = w => w[1] === "m" ? 9.5 : u * (w[1] === "d" ? 1.7 : w[3] && R.filter(q => q[3]).length < 8 ? 1.45 : 1) + Math.min(5.5, Math.sqrt(w[2] || 0) * 1.1), ring = (Q, d0) => {
     const g = Q.map(w => size(w) + (two ? 1.2 : 5)), sum = g.reduce((x, y) => x + y, 0), full = two ? 238 : Math.min(238, sum * 2 / (r + 14) * 57.3), mid = two ? -90 : -90 + (nxRjHash(t.id + "x") - .5) * Math.max(0, 238 - full); let x = 0;
     Q.forEach((w, i) => { const h = nxRjHash(w[0]), q = size(w); put(w, (mid - full / 2 + (x + g[i] / 2) / sum * full + (h - .5) * (two ? 3 : 12)) * Math.PI / 180, d0 + q + h * (two ? 2.5 : 8), q); x += g[i]; });
   };
@@ -166,37 +167,42 @@ function nxRjSats(t, r) {
   const crowd = R.filter(w => w[3]).length > 7, big = two ? R.filter(w => w[1] === "d" || w[3] && !crowd) : [], end = R.filter(w => w[1] === "m"), rest = two ? R.filter(w => !big.includes(w) && !end.includes(w)) : R, inn = two ? rest.slice(0, n1) : rest, far = two ? rest.slice(n1) : [];
   big.forEach((w, i) => far.splice(Math.round((i + .5) / big.length * far.length * .5), 0, w));
   far.push(...(two ? end : []));
-  ring(inn, r0 + (small ? 7 : 11)); far.length && ring(far, r0 + (small ? 7 : 11) + 2.7 * u + 4);
+  ring(inn, r0 + 11); far.length && ring(far, r0 + 15 + 2.7 * u);
   pay && put(pay, (-90 + (nxRjHash(pay[0]) - .5) * 50) * Math.PI / 180, ext + u * 3, u * 2);
   o = {L: out, ext, more: more > 25 ? more - 22 : 0};
   NXRJS.m.set(key, o);
   return o;
 }
-// where each token goes: loose bubbles, never in rows. The worst (the largest) goes to the middle, and each of the others takes the nearest place to it where its wallets, its name
-// and its reason fit without touching anybody. What a token takes up is three boxes: its wallets, itself and its words, so a small one can sit in the hollow beside the words of a large one
+// where each token goes: loose bubbles, never in rows. The worst (the largest) goes to the middle, and each of the others takes the nearest place to it where it, its name and its
+// reason fit without touching anybody. What a token takes up is two boxes, itself and its words, so a small one can sit in the hollow beside the words of a large one
 function nxRjBox(a, t) {
-  const S = nxRjSats(t, a.r), g = (nxRjArc(t) ? 9 : 2) + (t.sr ? 7 : 0), top = S.L.reduce((m, q) => Math.max(m, q.r - Math.sin(q.a) * q.d), a.r + g), low = S.L.reduce((m, q) => Math.max(m, q.r + Math.sin(q.a) * q.d), 0), side = S.L.reduce((m, q) => Math.max(m, q.r + Math.abs(Math.cos(q.a) * q.d)), 0);
-  a.up = top + 4; a.dn = a.r + g + a.lh + 4; a.hw = Math.max(a.lw / 2 + 3, side + 4, a.r + g);
-  a.box = [[-a.r - g, -a.r - g, a.r + g, a.r + g], [-a.lw / 2 - 3, a.r + g - 1, a.lw / 2 + 3, a.dn]]; side && a.box.push([-side - 4, -a.up, side + 4, Math.max(low, 0) + 3]);
+  const g = (nxRjArc(t) ? 9 : 2) + (t.sr ? 7 : 0);
+  a.up = a.r + g + 4; a.dn = a.r + g + a.lh + 4; a.hw = Math.max(a.lw / 2 + 3, a.r + g);
+  a.box = [[-a.r - g, -a.r - g, a.r + g, a.r + g], [-a.lw / 2 - 3, a.r + g - 1, a.lw / 2 + 3, a.dn]];
 }
 const nxRjHit = (a, x, y, b) => a.box.some(p => b.box.some(q => x + p[0] < b.x + q[2] && x + p[2] > b.x + q[0] && y + p[1] < b.y + q[3] && y + p[3] > b.y + q[1]));
 const nxRjArea = A => A.reduce((x, a) => x + a.box.reduce((y, q) => y + (q[2] - q[0]) * (q[3] - q[1]), 0), 0);
 function nxRjPut(A, W, H, N) {
-  const t0 = performance.now(), slim = W < 520, tl = NXLK.tl, top = slim ? 58 : 6, cx = W / 2, cy = (H + top) / 2 - 6, R0 = A.map(a => a.r), ord = A.map((a, i) => i).sort((a, b) => R0[b] - R0[a] || a - b), P = [], st = slim ? 7 : 9;
+  const t0 = performance.now(), slim = W < 520, tl = NXLK.tl, top = slim ? 58 : 6, cx = W / 2, cy = (H + top) / 2 - 6, R0 = A.map(a => a.r), ord = A.map((a, i) => i).sort((a, b) => R0[b] - R0[a] || a - b), st = slim ? 8 : 10, pk = W + "x" + H + "x" + top;
   // the controls of the map are taken too: the switch, the zoom
   const wall = [{x: 0, y: 0, box: [slim ? [0, 0, W, top] : tl ? [0, 0, tl[0], tl[1]] : [0, 0, 1, 1]]}, {x: 0, y: H, box: [[0, slim ? -46 : -52, slim ? 178 : 196, 0]]}];
-  for (let y = 0; y < H; y += st) for (let x = 0; x < W; x += st) { const h = nxRjHash(x + ":" + y); P.push([x + h * 5, y + (h * 97 % 1) * 5, Math.hypot((x - cx) / W, (y - cy) / H * .92) + h * .05]); }
-  P.sort((a, b) => a[2] - b[2]);
+  // the places to try, from the middle out, never on a grid. They depend on the frame only, so they are written once
+  if (NXRJ.pk !== pk) {
+    NXRJ.pk = pk; NXRJ.pts = [];
+    for (let y = 0, i = 0; y < H; y += st) for (let x = 0; x < W; x += st, i++) { const h = Math.imul(i + 7, 2654435761) >>> 0, u = (h & 65535) / 65536, v = (h >>> 16) / 65536; NXRJ.pts.push([x + u * 7, y + v * 7, Math.hypot((x - cx) / W, (y - cy) / H * .92) + (u + v) * .025]); }
+    NXRJ.pts.sort((a, b) => a[2] - b[2]);
+  }
+  const P = NXRJ.pts;
   const inn = (a, x, y) => x - a.hw >= 2 && x + a.hw <= W - 2 && y - a.up >= 2 && y + a.dn <= H - 3, ok = (a, x, y, B) => inn(a, x, y) && !wall.some(w => nxRjHit(a, x, y, w)) && !B.some(b => nxRjHit(a, x, y, b));
-  // what is taken, on a grid of 4 px added up from the corner: "is this box free" is four numbers, so trying thousands of places takes no time on a phone either
-  const C = 4, gw = Math.ceil(W / C) + 1, gh = Math.ceil(H / C) + 1, on = new Uint8Array(gw * gh), sum = new Int32Array(gw * gh);
+  // what is taken, on a grid of 5 px added up from the corner: "is this box free" is four numbers, so trying thousands of places takes no time on a phone either
+  const C = 5, gw = Math.ceil(W / C) + 1, gh = Math.ceil(H / C) + 1, on = new Uint8Array(gw * gh), sum = new Int32Array(gw * gh);
   const mark = (x, y, q) => { for (let v = Math.max(0, Math.floor((y + q[1]) / C)), v1 = Math.min(gh - 2, Math.ceil((y + q[3]) / C) - 1); v <= v1; v++) on.fill(1, v * gw + Math.max(0, Math.floor((x + q[0]) / C)), v * gw + Math.min(gw - 1, Math.max(0, Math.ceil((x + q[2]) / C)))); };
-  const add = () => { for (let v = 1; v < gh; v++) { let r = 0; for (let u = 1; u < gw; u++) { r += on[(v - 1) * gw + u - 1]; sum[v * gw + u] = sum[(v - 1) * gw + u] + r; } } };
+  const add = v0 => { for (let v = Math.max(1, v0 || 1); v < gh; v++) { let r = 0; for (let u = 1; u < gw; u++) { r += on[(v - 1) * gw + u - 1]; sum[v * gw + u] = sum[(v - 1) * gw + u] + r; } } };
   const free = (x, y, q) => { const a = Math.max(0, Math.floor((x + q[0]) / C)), b = Math.max(0, Math.floor((y + q[1]) / C)), c = Math.min(gw - 1, Math.ceil((x + q[2]) / C)), d = Math.min(gh - 1, Math.ceil((y + q[3]) / C)); return !(sum[d * gw + c] - sum[b * gw + c] - sum[d * gw + a] + sum[b * gw + a]); };
   let f = 1, B;
-  for (; f > .3; f -= .04) {
+  for (; f > .3; f -= .045) {
     A.forEach((a, i) => { a.r = R0[i] * f; nxRjBox(a, N[i].d); }); B = []; if (f > .36 && nxRjArea(A) > .74 * W * (H - top)) continue; on.fill(0); wall.forEach(w => mark(w.x, w.y, w.box[0])); add();
-    if (ord.every(i => { const a = A[i], q = P.find(q => inn(a, q[0], q[1]) && a.box.every(z => free(q[0], q[1], z))); if (!q) return false; a.x = q[0]; a.y = q[1]; a.box.forEach(z => mark(a.x, a.y, z)); add(); B.push(a); return true; })) break;
+    if (ord.every(i => { const a = A[i], q = P.find(q => inn(a, q[0], q[1]) && a.box.every(z => free(q[0], q[1], z))); if (!q) return false; a.x = q[0]; a.y = q[1]; a.box.forEach(z => mark(a.x, a.y, z)); add(Math.floor((a.y + a.box[0][1]) / C)); B.push(a); return true; })) break;
   }
   if (B.length < A.length) A.forEach((a, i) => { if (!B.includes(a)) { a.x = Math.min(W - a.hw, Math.max(a.hw, W * nxRjHash(N[i].id))); a.y = Math.min(H - a.dn, Math.max(top + a.up, H * nxRjHash(N[i].id + "y"))); } });
   // then each one drifts away from its neighbours while there is room, so the whole of it breathes and fills the frame
@@ -209,9 +215,9 @@ function nxRjPut(A, W, H, N) {
   }
   NXRJ.fit = [+f.toFixed(2), B.length, Math.round(performance.now() - t0)];
 }
-// on a phone the frame grows: with the switch the map of the list keeps the size it had, and the rejected ones need room for their wallets and reasons
+// on a phone the frame grows: with the switch the map of the list keeps the size it had, and the rejected ones need room for their reasons
 function nxRjTall(f, n, on) {
-  const nar = NXCV.nar || (NXCV.nar = matchMedia("(max-width:860px)")), W = f.clientWidth || 360;
+  const nar = NXCV.nar || (NXCV.nar = matchMedia("(max-width:860px)")), W = NXCV.gw || f.clientWidth || 360;
   let h = 0;
   if (n && nar.matches) {
     h = 54;
@@ -250,14 +256,10 @@ function nxRjOrb(calm, rpx) {
   c.strokeStyle = g; c.beginPath(); c.arc(m, m, b - c.lineWidth / 2, 0, 6.2832); c.stroke();
   v = {cv, f: (b + pad) / b}; NXRJS.sp.set(key, v); return v;
 }
-// how far it has opened, for the k-th token of the map: the wallets come out of it, one token after the other
-function nxRjOpen(T, k) { const p = j ? 1 : Math.max(0, Math.min(1, (T - NXRJS.t0 - 120 - k * 38) / 760)); return p >= 1 ? 1 : p; }
 const nxRjBack = p => 1 + 2.1 * Math.pow(p - 1, 3) + 1.1 * Math.pow(p - 1, 2);
-// one token with its wallets, around x0, y0. R = its radius on the screen, z = the zoom. Everything that moves is something that was read: a light runs from the wallet that paid
-// to each one it paid, and from the dev to each one the dev fed; a wallet that sold sends out a ring
-function nxRjPaint(c, t, Q, x0, y0, R, z, al, T, p, hit) {
-  const A = nxRjArc(t), P = [], G = new Map(), o = nxRjBack(p), w1 = Math.min(1.7, z); if (al < .02) return P;
-  c.lineCap = "round";
+// the ring of a token held by few, and the frame of the scan around the ones somebody sent there. R = its radius on the screen, w1 = the width of a line, p = how far it has opened
+function nxRjRing(c, t, x0, y0, R, w1, al, p) {
+  const A = nxRjArc(t), o = nxRjBack(p); if (al < .02) return; c.lineCap = "round";
   if (A) {
     const ra = R + 5.5 * w1, lw = 2.6 * w1; c.lineWidth = lw;
     if (A.of) { const g = 6.2832 / A.of; for (let i = 0; i < A.of; i++) { const on = i < A.n * p; c.globalAlpha = al * (on ? .95 : .2); c.strokeStyle = on ? A.col : "#ffd9dd"; c.beginPath(); c.arc(x0, y0, ra, i * g - 1.5708 + g * .2, (i + 1) * g - 1.5708 - g * .2); c.stroke(); } }
@@ -267,85 +269,108 @@ function nxRjPaint(c, t, Q, x0, y0, R, z, al, T, p, hit) {
       const q = lw * 1.9; c.drawImage(nxRjSpr("#ffffff"), x0 + Math.cos(a1) * ra - q, y0 + Math.sin(a1) * ra - q, 2 * q, 2 * q);
     }
   }
-  // sent to the scan: the frame of the scanner around it, closing in as it opens
   if (t.sr) { const s1 = (R + (A ? 10 : 6) * w1) * (1.5 - .5 * Math.max(0, o)), g = s1 * .46; c.globalAlpha = al * p * .95; c.strokeStyle = "#b9c8ff"; c.lineWidth = 1.7 * w1; c.beginPath(); for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { c.moveTo(x0 + u * s1, y0 + v * (s1 - g)); c.lineTo(x0 + u * s1, y0 + v * s1); c.lineTo(x0 + u * (s1 - g), y0 + v * s1); } c.stroke(); }
-  for (const q of Q.L) { const a = q.a + (j ? 0 : Math.sin(T / 2600 + q.h * 6.28) * .045), d = Math.max(R * .6, (q.d + (j ? 0 : Math.sin(T / 1900 + q.h * 12) * 1.2)) * z * (.35 + .65 * o)); P.push([x0 + Math.cos(a) * d, y0 + Math.sin(a) * d, q.r * z * Math.max(0, o), q, a]); }
-  const pay = P.find(e => e[3].w[1] === "p"), dev = P.find(e => e[3].w[1] === "d"), far = Q.ext * z, S = [];
+  c.globalAlpha = 1; c.lineCap = "butt";
+}
+// painted under the tokens of the map: the rings, and nothing else. Says whether one of them is still opening. (Whatever goes wrong here costs one picture of the rings, never the map)
+function nxRjDraw(c, k, ox, oy, T) {
+  const was = NXRJ.pv, on = nxRjOn(); NXRJ.pv = on ? 1 : 0;
+  if (!on) { NXRJS.hit = null; return 0; }
+  if (!was) NXRJS.t0 = T;
+  const S = NXCV, k0 = Math.min((S.gw || 631) / 1e3, (S.gh || 500) / 560), z = k / k0, w1 = Math.min(1.7, z), hit = NXRJS.hit = []; let busy = 0;
+  c.save();
+  try {
+    nxRjList().forEach((t, i) => {
+      const e = je[t.id]; if (!e || e.dx == null || e.o < .02) return;
+      const r = e.r * e.ts * k0 * .8, p = j ? 1 : Math.max(0, Math.min(1, (T - NXRJS.t0 - 120 - i * 26) / 620)), A = nxRjArc(t); (A || t.sr) && p < 1 && (busy = 1);
+      e.rg = ((A ? 6.5 : 0) + (t.sr ? 6 : 0)) * w1; hit.push([ox + e.dx * k, oy + e.dy * k, r * z, t]);
+      (A || t.sr) && nxRjRing(c, t, ox + e.dx * k, oy + e.dy * k, r * z, w1, Math.min(1, e.o) * (e.cd == null ? 1 : e.cd), p);
+    });
+  } catch (e) { NXRJS.err = String(e && e.stack || e).slice(0, 600); busy = 0; }
+  c.restore(); return busy;
+}
+// ---- the open token: the token large, over its reasons, with the wallets behind it, the ones that matter called by name, and how many of each there are
+// The wallets come out of it once; from then on they are one finished picture, and only the lights that run are drawn again
+function nxRjNet(c, t, Q, x0, y0, R, z, p, hit) {
+  const P = [], G = new Map(), S = [], o = nxRjBack(p), w1 = Math.min(1.7, z), far = Q.ext * z; c.lineCap = "round";
+  nxRjRing(c, t, x0, y0, R, w1, 1, p); c.lineCap = "round";
+  for (const q of Q.L) { const d = Math.max(R * .6, q.d * z * (.35 + .65 * o)); P.push([x0 + Math.cos(q.a) * d, y0 + Math.sin(q.a) * d, q.r * z * Math.max(0, o), q, q.a]); }
+  const pay = P.find(e => e[3].w[1] === "p"), dev = P.find(e => e[3].w[1] === "d");
   // the threads: bright at the wallet, lost in the dark at the token. Bent a little, each one its own way
   for (const e of P) { const w = e[3].w; if (w[1] === "p") continue; const k = nxRjCol(w); G.has(k) || G.set(k, []); G.get(k).push(e); }
   for (const [k, L] of G) {
-    const n = parseInt(k.slice(1), 16), rgb = `${n >> 16},${n >> 8 & 255},${n & 255}`, g = c.createRadialGradient(x0, y0, R, x0, y0, far); g.addColorStop(0, `rgba(${rgb},.1)`); g.addColorStop(1, `rgba(${rgb},.85)`);
-    c.globalAlpha = al * p; c.strokeStyle = g; c.lineWidth = (k === NXRJX || k === NXRJR.d[0] ? 1.7 : 1.05) * w1; c.beginPath();
+    const n = parseInt(k.slice(1), 16), rgb = `${n >> 16},${n >> 8 & 255},${n & 255}`, g = c.createRadialGradient(x0, y0, R, x0, y0, Math.max(R + 1, far)); g.addColorStop(0, `rgba(${rgb},.1)`); g.addColorStop(1, `rgba(${rgb},.85)`);
+    c.globalAlpha = p; c.strokeStyle = g; c.lineWidth = (k === NXRJX || k === NXRJR.d[0] ? 1.7 : 1.05) * w1; c.beginPath();
     for (const e of L) { const h = (e[3].h - .5) * 1.1, r1 = R * .96, x = x0 + Math.cos(e[4] + h * .5) * r1, y = y0 + Math.sin(e[4] + h * .5) * r1, m = (r1 + Math.hypot(e[0] - x0, e[1] - y0)) / 2; c.moveTo(x, y); c.quadraticCurveTo(x0 + Math.cos(e[4] + h * .32) * m, y0 + Math.sin(e[4] + h * .32) * m, e[0], e[1]); }
     c.stroke();
   }
   // money that went from one wallet to another: around the token, never across it
-  const way = (a, b, col, wide) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = mx - x0, dy = my - y0, d = Math.hypot(dx, dy) || 1, out = Math.max(0, .42 * Math.hypot(a[0] - b[0], a[1] - b[1]) + (R * 1.25 - d) * .8), ab = Math.hypot(a[0] - b[0], a[1] - b[1]), q = ab < R * 1.5 ? [mx + dx / d * ab * .3, my + dy / d * ab * .3] : my + dy / d * out > y0 - R * .3 ? [x0 + (mx - x0) * .6, y0 - far * 1.35] : [mx + dx / d * out, my + dy / d * out]; S.push([a, q, b, col, wide]); };
-  for (const e of P) { const w = e[3].w; pay && w[1] === "g" && way(pay, e, NXRJR.p[0], .85); dev && w[1] === "s" && way(dev, e, w[3] ? NXRJX : NXRJR.s[0], .8); dev && w[1] === "f" && way(e, dev, NXRJR.f[0], .8); }
-  for (const k of new Set(S.map(e => e[3]))) { c.globalAlpha = al * p * .42; c.strokeStyle = k; c.lineWidth = .85 * w1; c.beginPath(); for (const e of S) if (e[3] === k) { c.moveTo(e[0][0], e[0][1]); c.quadraticCurveTo(e[1][0], e[1][1], e[2][0], e[2][1]); } c.stroke(); }
-  j || p < 1 || S.forEach((e, i) => { const u = (T / 2600 + e[2][3].h * 3 + i * .13) % 1.5; if (u > 1) return; const v = 1 - u, x = v * v * e[0][0] + 2 * v * u * e[1][0] + u * u * e[2][0], y = v * v * e[0][1] + 2 * v * u * e[1][1] + u * u * e[2][1], q = 4.6 * w1; c.globalAlpha = al * Math.min(1, 6 * u, 6 * v); c.drawImage(nxRjSpr(e[3] === NXRJR.p[0] ? "#ffd79a" : e[3]), x - q, y - q, 2 * q, 2 * q); });
+  const way = (a, b, col) => { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = mx - x0, dy = my - y0, d = Math.hypot(dx, dy) || 1, ab = Math.hypot(a[0] - b[0], a[1] - b[1]), out = Math.max(0, .42 * ab + (R * 1.25 - d) * .8), q = ab < R * 1.5 ? [mx + dx / d * ab * .3, my + dy / d * ab * .3] : my + dy / d * out > y0 - R * .3 ? [x0 + (mx - x0) * .6, y0 - far * 1.35] : [mx + dx / d * out, my + dy / d * out]; S.push([a, q, b, col]); };
+  for (const e of P) { const w = e[3].w; pay && w[1] === "g" && way(pay, e, NXRJR.p[0]); dev && w[1] === "s" && way(dev, e, w[3] ? NXRJX : NXRJR.s[0]); dev && w[1] === "f" && way(e, dev, NXRJR.f[0]); }
+  for (const k of new Set(S.map(e => e[3]))) { c.globalAlpha = p * .42; c.strokeStyle = k; c.lineWidth = .85 * w1; c.beginPath(); for (const e of S) if (e[3] === k) { c.moveTo(e[0][0], e[0][1]); c.quadraticCurveTo(e[1][0], e[1][1], e[2][0], e[2][1]); } c.stroke(); }
   for (const e of P) {
-    const w = e[3].w, r = e[2], on = NXRJS.sel && NXRJS.sel.w === w || NXRJS.hov === w, col = nxRjCol(w); if (r < .4) continue;
-    if (w[1] === "m") { c.globalAlpha = al * p; c.fillStyle = "rgba(70,14,30,.9)"; c.strokeStyle = "rgba(255,150,160,.85)"; c.lineWidth = 1.1 * w1; c.beginPath(); c.arc(e[0], e[1], r, 0, 6.2832); c.fill(); c.stroke(); nxCvSay(c, "+" + Q.more, 1, 600, r * 1.06, 0, "#ffdfe2", "", 0, e[0], e[1] + r * .04, .5, al * p, 1); continue; }
-    hit && hit.push([e[0], e[1], r, w, t]);
-    if (w[3] && !j && p >= 1) for (const f of [0, .5]) { const u = (T / 2800 + e[3].h + f) % 1; c.globalAlpha = al * .75 * (1 - u) * (1 - u); c.strokeStyle = NXRJX; c.lineWidth = 1.5 * w1; c.beginPath(); c.arc(e[0], e[1], r * (1 + 1.7 * u), 0, 6.2832); c.stroke(); }
-    const q = r * 2.6; c.globalAlpha = al; c.drawImage(nxRjSpr(col), e[0] - q, e[1] - q, 2 * q, 2 * q);
+    const w = e[3].w, r = e[2], on = NXRJS.sel && NXRJS.sel.w === w || NXRJS.hov === w; if (r < .4) continue;
+    if (w[1] === "m") { c.globalAlpha = p; c.fillStyle = "rgba(70,14,30,.9)"; c.strokeStyle = "rgba(255,150,160,.85)"; c.lineWidth = 1.1 * w1; c.beginPath(); c.arc(e[0], e[1], r, 0, 6.2832); c.fill(); c.stroke(); nxCvSay(c, "+" + Q.more, 1, 600, r * 1.06, 0, "#ffdfe2", "", 0, e[0], e[1] + r * .04, .5, p, 1); continue; }
+    hit.push([e[0], e[1], r, w, t]);
+    const q = r * 2.6; c.globalAlpha = 1; c.drawImage(nxRjSpr(nxRjCol(w)), e[0] - q, e[1] - q, 2 * q, 2 * q);
     if (on || w[1] === "d" || w[1] === "p") { c.strokeStyle = on ? "#fff" : "#fff0d2"; c.lineWidth = (on ? 2 : 1.2) * w1; c.beginPath(); c.arc(e[0], e[1], r + (on ? 1.5 : .3), 0, 6.2832); c.stroke(); }
   }
   c.globalAlpha = 1; c.lineCap = "butt";
-  return P;
+  return {P, S, w1};
 }
-// painted under the tokens of the map. The same wallet in two tokens is tied by a gold line. Says whether something is still opening
-// (whatever goes wrong in here costs one frame of the wallets, never the map under them)
-function nxRjDraw(c, k, ox, oy, T, dim) {
-  c.save();
-  try { return nxRjDraw0(c, k, ox, oy, T); } catch (e) { NXRJS.err = String(e && e.stack || e).slice(0, 600); return 0; } finally { c.restore(); }
-}
-function nxRjDraw0(c, k, ox, oy, T) {
-  const was = NXRJ.pv, on = nxRjOn(); NXRJ.pv = on ? 1 : 0;
-  if (!on) { NXRJS.sel && NXRJS.sel.v === "map" && nxRjCard(null); NXRJS.hit = null; return 0; }
-  if (!was) NXRJS.t0 = T;
-  const S = NXCV, k0 = Math.min((S.gw || 631) / 1e3, (S.gh || 500) / 560), z = k / k0, hit = NXRJS.hit = [], by = new Map(); let busy = 0;
-  nxRjList().forEach((t, i) => {
-    const e = je[t.id]; if (!e || e.dx == null || e.o < .02) return;
-    const r = e.r * e.ts * k0 * .8, Q = nxRjSats(t, r), x0 = ox + e.dx * k, y0 = oy + e.dy * k, al = Math.min(1, e.o) * (e.cd == null ? 1 : e.cd), p = nxRjOpen(T, i); p < 1 && (busy = 1); e.rg = ((nxRjArc(t) ? 6.5 : 0) + (t.sr ? 6 : 0)) * Math.min(1.7, z);
-    for (const w of nxRjPaint(c, t, Q, x0, y0, r * z, z, al, T, p, hit)) {
-      const a = w[3].w[0], o = by.get(a); if (!a) continue; if (!o) { by.set(a, w); continue; }
-      c.globalAlpha = al * p * .85; c.strokeStyle = "#ffd98f"; c.lineWidth = 1.3; c.setLineDash([5, 5]); c.lineDashOffset = -T / 60; c.beginPath(); c.moveTo(o[0], o[1]); c.quadraticCurveTo((o[0] + w[0]) / 2 + (w[1] - o[1]) * .14, (o[1] + w[1]) / 2 - (w[0] - o[0]) * .14, w[0], w[1]); c.stroke(); c.setLineDash([]); c.lineDashOffset = 0;
-    }
-    if (z > 1.75) for (const h of hit) h[4] === t && nxCvSay(c, h[3][0].slice(0, 6) + "…" + h[3][0].slice(-4), 2, 400, 9, .02, "#e9edff", "rgba(3,5,16,.9)", 2.6, h[0], h[1] + h[2] + 8, .5, al * Math.min(1, (z - 1.75) * 3), 1);
-  });
+// everything that moves is something that was read: a light runs from the wallet that paid to each one it paid, and a wallet that sold sends out a ring
+function nxRjLive(c, N, T) {
+  const w1 = N.w1;
+  N.S.forEach((e, i) => { const u = (T / 2600 + e[2][3].h * 3 + i * .13) % 1.5; if (u > 1) return; const v = 1 - u, x = v * v * e[0][0] + 2 * v * u * e[1][0] + u * u * e[2][0], y = v * v * e[0][1] + 2 * v * u * e[1][1] + u * u * e[2][1], q = 4.6 * w1; c.globalAlpha = Math.min(1, 6 * u, 6 * v); c.drawImage(nxRjSpr(e[3] === NXRJR.p[0] ? "#ffd79a" : e[3]), x - q, y - q, 2 * q, 2 * q); });
+  c.strokeStyle = NXRJX; c.lineWidth = 1.5 * w1;
+  for (const e of N.P) if (e[3].w[3]) for (const f of [0, .5]) { const u = (T / 2800 + e[3].h + f) % 1; c.globalAlpha = .75 * (1 - u) * (1 - u); c.beginPath(); c.arc(e[0], e[1], e[2] * (1 + 1.7 * u), 0, 6.2832); c.stroke(); }
   c.globalAlpha = 1;
-  // the lights run at ~30 pictures per second while somebody is there; at rest and in the light mode the map keeps its own pace
-  if (!j && !NXRJS.tk && !nxCvLite() && !(self.nxPcRest && nxPcRest()) && !(self.nxCov && nxCov())) NXRJS.tk = setTimeout(() => { NXRJS.tk = 0; NXRJ.pv && nxCvKick(1); }, 30);
-  return busy;
 }
-// ---- the open token: the same drawing, large, over its reasons, with the ones that matter called by name
-function nxRjArtOf(t) { return nxRjWal(t).length || nxRjArc(t) ? `<canvas class="rja" role="img" aria-label="${_(nxRjSay(t))}" data-t="${t.id}"></canvas>` : ""; }
-function nxRjArt() {
-  const cv = X("#nxth canvas.rja"), t = cv && se[cv.dataset.t], A = NXRJS.art; if (!cv || !t || A && A.cv === cv) return;
+function nxRjArtOf(t) {
+  const L = nxRjWal(t), all = Math.max(L.length, NXRJS.wn.get(t.full) || 0); if (!L.length && !nxRjArc(t)) return "";
+  const n = f => L.filter(f).length, sold = n(w => w[3] && w[1] !== "d"), pay = n(w => w[1] === "p"), dev = L.find(w => w[1] === "d"), tied = n(w => !w[3] && (w[1] === "s" || w[1] === "f")), it = ((t.hd || {}).it || []).find(x => x.k === "GROUP" || x.k === "PAYER"), group = n(w => w[1] === "g" && !w[3]) && (it && it.n || all - sold - pay - tied - (dev ? 1 : 0));
+  const K = [dev && [NXRJR.d[0], "DEV" + (dev[3] ? nxV3T(" · SOLD", " · VENDEU") : "")], pay && [NXRJR.p[0], nxV3T("PAID THE OTHERS", "BANCOU AS OUTRAS")], sold && [NXRJX, sold + " " + (sold > 1 ? nxV3T("SOLD", "VENDERAM") : nxV3T("SOLD", "VENDEU"))], group && [NXRJR.g[0], group + " " + nxV3T("IN THE GROUP", "DO GRUPO")], tied && [NXRJR.s[0], tied + " " + (tied > 1 ? nxV3T("TIED TO THE DEV", "LIGADAS AO DEV") : nxV3T("TIED TO THE DEV", "LIGADA AO DEV"))]].filter(Boolean);
+  return `<div class="rjw"><canvas class="rja" role="img" aria-label="${_(nxRjSay(t))}" data-t="${t.id}"></canvas>${K.length ? `<p class="rjk">${K.map(k => `<span><i style="background:${k[0]}"></i>${k[1]}</span>`).join("")}<small>${nxV3T("tap a wallet to see what it did", "toque numa carteira para ver o que ela fez")}</small></p>` : ""}</div>`;
+}
+function nxRjArt(box) {
+  const cv = (box || X("#nxth")).querySelector("canvas.rja"), t = cv && se[cv.dataset.t], A = NXRJS.art; if (!cv || !t || A && A.cv === cv) return;
   A && A.io && A.io.disconnect();
-  const a = NXRJS.art = {cv, t, c: cv.getContext("2d"), see: 1, t0: 0, hit: []}, near = e => { const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let m = 1e9, k = null; for (const h of a.hit) { const d = Math.hypot(h[0] - x, h[1] - y) - h[2]; d < (e.pointerType === "mouse" ? 4 : 11) && d < m && (m = d, k = h); } return k; };
+  const v = box ? "scan" : "t" + t.id, same = A && A.v === v && A.t === t && performance.now() - A.at < 1500;
+  const a = NXRJS.art = {cv, t, v, c: cv.getContext("2d"), see: 1, t0: same ? A.t0 : 0, at: 0, hit: [], go}, near = e => { const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let m = 1e9, k = null; for (const h of a.hit) { const d = Math.hypot(h[0] - x, h[1] - y) - h[2]; d < (e.pointerType === "mouse" ? 4 : 11) && d < m && (m = d, k = h); } return k; };
   self.IntersectionObserver && (a.io = new IntersectionObserver(L => { a.see = L[L.length - 1].isIntersecting; a.see && go(); })) && a.io.observe(cv);
-  cv.addEventListener("click", e => { const h = near(e), f = X("#g").parentElement.getBoundingClientRect(), b = cv.getBoundingClientRect(); e.stopPropagation(); h ? nxRjCard([h[0] + b.left - f.left, h[1] + b.top - f.top, h[2], h[3], h[4]], "t" + t.id) : NXRJS.sel && nxRjCard(null); go(); });
+  cv.addEventListener("click", e => { const h = near(e), F = box ? cv.parentElement : X("#g").parentElement, f = F.getBoundingClientRect(), b = cv.getBoundingClientRect(); e.stopPropagation(); h ? nxRjCard([h[0] + b.left - f.left, h[1] + b.top - f.top, h[2], h[3], h[4]], v, F) : NXRJS.sel && nxRjCard(null); });
   cv.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const h = near(e), w = h ? h[3] : null; if (w !== NXRJS.hov) { NXRJS.hov = w; cv.style.cursor = w ? "pointer" : ""; go(); } });
-  cv.addEventListener("pointerleave", () => { NXRJS.hov = null; });
-  function go() { a.q || (a.q = 1, nxCvRaf(T => { a.q = 0; try { nxRjArtDraw(a, T); } catch (e) { cv.hidden = true; return; } if (!j && a.see && cv.isConnected && !document.hidden) setTimeout(go, self.nxCov && nxCov() ? 400 : nxCvLite() || self.nxPcRest && nxPcRest() ? 100 : 30); })); }
+  cv.addEventListener("pointerleave", () => { NXRJS.hov = null; go(); });
+  function go() { a.q || (a.q = 1, nxCvRaf(T => { a.q = 0; let more = 0; try { more = nxRjArtDraw(a, T); } catch (e) { NXRJS.err = String(e && e.stack || e).slice(0, 600); cv.hidden = true; return; } if (!more || !a.see || !cv.isConnected || document.hidden) return; more > 1 ? go() : a.tk || (a.tk = setTimeout(() => { a.tk = 0; go(); }, !box && self.nxCov && nxCov() ? 400 : nxCvLite() || self.nxPcRest && nxPcRest() ? 100 : 30)); })); }
   go();
 }
+// the drawing takes the height it needs, up to what the page gives it: no empty band above it. Measured inside the picture, never in the middle of a tap
+function nxRjArtFit(a) {
+  const {cv, t} = a, W = cv.clientWidth; if (!W || a.W === W) return; a.W = W; cv.style.height = "";
+  const H = cv.clientHeight, Q = nxRjSats(t, 34), up = Q.L.reduce((m, q) => Math.max(m, -Math.sin(q.a) * q.d + q.r * 1.8), 44), wide = Q.L.reduce((m, q) => Math.max(m, Math.abs(Math.cos(q.a) * q.d) + q.r * 2.2), 44), f = Math.max(17, Math.min(24, H * .078)), h = Math.ceil(Math.min(2.9, (W - 8) / (2 * wide)) * (up + 44) + f + 42);
+  if (h < H - 4) cv.style.height = Math.max(170, h) + "px";
+  a.v !== "scan" && typeof nxThMore === "function" && NXTH.el && nxThMore();
+}
+// says how soon it wants to be drawn again: 2 = at once (it is opening), 1 = in a moment (the lights), 0 = nothing moves
 function nxRjArtDraw(a, T) {
-  const {cv, c, t} = a, W = cv.clientWidth, H = cv.clientHeight, d = Math.min(3, devicePixelRatio || 1); if (!W || !cv.isConnected) return;
-  if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); }
-  a.t0 || (a.t0 = T); const p = j ? 1 : Math.max(0, Math.min(1, (T - a.t0 - 160) / 900)), Q = nxRjSats(t, 34), up = Q.L.reduce((m, q) => Math.max(m, -Math.sin(q.a) * q.d + q.r), 44), wide = Q.L.reduce((m, q) => Math.max(m, Math.abs(Math.cos(q.a) * q.d) + q.r), 44), f1 = Math.max(17, Math.min(23, H * .085)),
-    z = Math.max(.7, Math.min(2.5, (H - f1 - 44) / (up + 44), (W - 40) / (2 * wide))), x0 = W / 2, y0 = (H - f1 - 26 - (up + 44) * z) / 2 + up * z + 17, R = 34 * z, sp = nxRjOrb(nxRjCalm(t) ? 1 : 0, R * d), B = [];
+  nxRjArtFit(a);
+  const {cv, t} = a, W = cv.clientWidth, H = cv.clientHeight, d = Math.min(nxCvLite() ? 2 : 3, devicePixelRatio || 1), w0 = Math.round(W * d), h0 = Math.round(H * d), t1 = performance.now(); if (!W || !cv.isConnected) return 0;
+  if (cv.width !== w0 || cv.height !== h0) { cv.width = w0; cv.height = h0; a.key = ""; }
+  a.t0 || (a.t0 = T); a.at = t1;
+  const p = j ? 1 : Math.max(0, Math.min(1, (T - a.t0 - 160) / 900)), key = [NXRJS.sel && NXRJS.sel.w[0], NXRJS.hov && NXRJS.hov[0], nxRjSay(t), document.fonts && document.fonts.status].join();
+  if (p >= 1 && a.lay && a.key === key) { a.c.setTransform(1, 0, 0, 1, 0, 0); a.c.clearRect(0, 0, w0, h0); a.c.drawImage(a.lay, 0, 0); if (j) return 0; a.c.setTransform(d, 0, 0, d, 0, 0); nxRjLive(a.c, a.N, T); a.ms = performance.now() - t1; return a.live; }
+  let c = a.c;
+  if (p >= 1) { a.lay || (a.lay = document.createElement("canvas")); a.lay.width = w0; a.lay.height = h0; c = a.lay.getContext("2d"); }
+  const Q = nxRjSats(t, 34), up = Q.L.reduce((m, q) => Math.max(m, -Math.sin(q.a) * q.d + q.r * 1.8), 44), wide = Q.L.reduce((m, q) => Math.max(m, Math.abs(Math.cos(q.a) * q.d) + q.r * 2.2), 44), f1 = Math.max(17, Math.min(24, H * .078)),
+    z = Math.max(.7, Math.min(2.9, (H - f1 - 40) / (up + 44), (W - 8) / (2 * wide))), x0 = W / 2, y0 = (H - f1 - 26 - (up + 44) * z) / 2 + up * z + 15, R = 34 * z, sp = nxRjOrb(nxRjCalm(t) ? 1 : 0, R * d), B = [];
   c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H); a.hit = [];
   let g = c.createRadialGradient(x0, y0, R * .5, x0, y0, Math.max(R, Math.min(H - y0, y0, W / 2))); g.addColorStop(0, nxRjCalm(t) ? "rgba(150,110,120,.28)" : "rgba(226,40,66,.34)"); g.addColorStop(1, "rgba(120,10,40,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  const P = nxRjPaint(c, t, Q, x0, y0, R, z, 1, T, p, a.hit), q = R * sp.f; c.globalAlpha = 1; c.drawImage(sp.cv, x0 - q, y0 - q, 2 * q, 2 * q);
+  const N = nxRjNet(c, t, Q, x0, y0, R, z, p, a.hit), P = N.P, q = R * sp.f; c.globalAlpha = 1; c.drawImage(sp.cv, x0 - q, y0 - q, 2 * q, 2 * q);
   const say = (s, w, px, ls, col, x, y, ax, al, bare) => { c.font = nxCvFont(1, w, px); if ("letterSpacing" in c) c.letterSpacing = (ls * px).toFixed(2) + "px"; const m = c.measureText(s).width, l = x - m * ax; if (al == null) return [l, y - px * .55, l + m, y + px * .55]; c.globalAlpha = al; c.textBaseline = "middle"; if (bare !== 1) { c.lineJoin = "round"; c.lineWidth = px * .22; c.strokeStyle = "rgba(4,6,20,.7)"; c.strokeText(s, l, y); } c.fillStyle = col; c.fillText(s, l, y); };
-  c.font = nxCvFont(1, 500, 20); say(String(t.sym).replace(/^\$/, "").slice(0, 2).toUpperCase(), 500, R * .72, .03, "#fff", x0, y0 + R * .04, .5, 1, 1);
+  say(String(t.sym).replace(/^\$/, "").slice(0, 2).toUpperCase(), 500, R * .72, .03, "#fff", x0, y0 + R * .04, .5, 1, 1);
   say(nxRjSay(t), 500, f1, .07, nxRjCalm(t) ? "#efd3d7" : "#ff99a2", x0, y0 + 44 * z + f1 * .7 + 5, .5, p);
   // who is who: the dev, the ones that sold, the one that paid the others. A word that would sit on another one is left out
-  const f2 = Math.max(13, Math.min(16, H * .058)), word = w => w[1] === "p" ? nxV3T("PAID THE OTHERS", "BANCOU AS OUTRAS") : w[1] === "d" ? "DEV" + (w[3] ? nxV3T(" · SOLD", " · VENDEU") : w[2] >= 1 ? " · " + nxV3Num(w[2], 0) + "%" : "") : w[3] ? nxV3T("SOLD", "VENDEU") : w[2] >= 2 ? nxV3Num(w[2], 1) + "%" : "", ord = w => w[1] === "p" ? 0 : w[1] === "d" ? 1 : w[3] ? 2 : 3;
+  const f2 = Math.max(13.5, Math.min(17, H * .05)), word = w => w[1] === "p" ? nxV3T("PAID THE OTHERS", "BANCOU AS OUTRAS") : w[1] === "d" ? "DEV" + (w[3] ? nxV3T(" · SOLD", " · VENDEU") : w[2] >= 1 ? " · " + nxV3Num(w[2], 0) + "%" : "") : w[3] ? nxV3T("SOLD", "VENDEU") : w[2] >= 2 ? nxV3Num(w[2], 1) + "%" : "", ord = w => w[1] === "p" ? 0 : w[1] === "d" ? 1 : w[3] ? 2 : 3;
   for (const e of P) B.push([e[0] - e[2], e[1] - e[2], e[0] + e[2], e[1] + e[2], e]);
   let n = 0;
   if (p > .8) for (const e of [...P].sort((x, y) => ord(x[3].w) - ord(y[3].w) || (y[3].w[2] || 0) - (x[3].w[2] || 0))) {
@@ -354,14 +379,14 @@ function nxRjArtDraw(a, T) {
     for (const [x, y, ax] of tries) { const b = say(s, 500, f2, .06, "", x, y, ax); if (b[0] < 6 || b[2] > W - 6 || b[1] < 2 || B.some(o => o[4] !== e && b[0] < o[2] + 5 && b[2] > o[0] - 5 && b[1] < o[3] + 3 && b[3] > o[1] - 3)) continue; B.push([...b, null]); say(s, 500, f2, .06, w[3] ? "#ff7c89" : nxRjCol(w), x, y, ax, Math.min(1, (p - .8) * 5)); n++; break; }
   }
   c.globalAlpha = 1;
+  if (p < 1) return 2;
+  a.key = key; a.N = N; a.live = !j && (N.S.length || P.some(e => e[3].w[3])) ? 1 : 0;
+  a.c.setTransform(1, 0, 0, 1, 0, 0); a.c.clearRect(0, 0, w0, h0); a.c.drawImage(a.lay, 0, 0);
+  return a.live;
 }
+// the report of the scan (scan_queue.js) carries the same drawing for the ones that came from it
+self.nxRjReport = {html: x => { const t = x && te.find(o => o.full === x && o.sr); return t ? nxRjArtOf(t) : ""; }, go: o => nxRjArt(o)};
 // a tap on a wallet: what it did, its address and where to read it
-function nxRjNear(e) {
-  const S = NXCV, H = NXRJS.hit; if (!H || !S.cv) return null;
-  const b = S.cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, pad = e.pointerType === "mouse" ? 3 : 9; let best = null, m = 1e9;
-  for (const h of H) { const d = Math.hypot(h[0] - x, h[1] - y) - h[2]; d < pad && d < m && (m = d, best = h); }
-  return best;
-}
 function nxRjSays(w, t, also) {
   const T = _(t.sym), it = ((t.hd || {}).it || []).find(x => x.k === "GROUP" || x.k === "PAYER"), P = [];
   w[1] === "p" && P.push(it && it.n ? nxV3T(`gave the first money to ${it.n} wallets that hold ${T}`, `deu o primeiro dinheiro a ${it.n} carteiras que têm ${T}`) : nxV3T(`gave the first money to wallets that hold ${T}`, `deu o primeiro dinheiro a carteiras que têm ${T}`));
@@ -375,11 +400,12 @@ function nxRjSays(w, t, also) {
   const q = P.join(" · "); return q ? q[0].toUpperCase() + q.slice(1) : nxV3T(`Tied to ${T}`, `Ligada ao ${T}`);
 }
 // the card of the token that follows the mouse makes room for the one of the wallet
-function nxRjTip() { document.documentElement.classList.toggle("nxrj-c", !!(NXRJS.hov || NXRJS.sel)); }
-function nxRjCard(h, v) {
-  const f = X("#g").parentElement; let el = NXRJS.card; NXRJS.sel = h ? {w: h[3], v: v || "map"} : null; nxRjTip();
-  if (!h) { el && (el.hidden = true); nxCvKick(); return; }
-  if (!el) { el = NXRJS.card = document.createElement("div"); el.id = "nxrjc"; f.append(el); for (const k of ["pointerdown", "dblclick", "wheel"]) el.addEventListener(k, e => e.stopPropagation(), {passive: true}); el.addEventListener("click", e => { if (e.target.closest("[data-x]")) return nxRjCard(null); const b = e.target.closest("[data-cp]"); b && (navigator.clipboard.writeText(b.dataset.cp), b.textContent = nxV3T("COPIED", "COPIADO")); }); }
+function nxRjTip() { document.documentElement.classList.toggle("nxrj-c", !!(NXRJS.hov || NXRJS.sel && NXRJS.sel.v !== "scan")); }
+function nxRjCard(h, v, f) {
+  let el = NXRJS.card; NXRJS.sel = h ? {w: h[3], v} : null; nxRjTip(); NXRJS.art && NXRJS.art.go();
+  if (!h) { el && (el.hidden = true); return; }
+  if (!el) { el = NXRJS.card = document.createElement("div"); el.id = "nxrjc"; for (const k of ["pointerdown", "dblclick", "wheel"]) el.addEventListener(k, e => e.stopPropagation(), {passive: true}); el.addEventListener("click", e => { if (e.target.closest("[data-x]")) return nxRjCard(null); const b = e.target.closest("[data-cp]"); b && (navigator.clipboard.writeText(b.dataset.cp), b.textContent = nxV3T("COPIED", "COPIADO")); }); }
+  el.parentElement !== f && f.append(el);
   const w = h[3], t = h[4], a = w[0], also = [...new Set([...NXRJS.of].filter(([k, L]) => k !== t.full && L.some(q => q[0] === a)).map(([k]) => (te.find(q => q.full === k) || {}).sym).concat(w[4] || []))].filter(q => q && q !== t.sym);
   el.innerHTML = `<button type="button" data-x aria-label="${nxV3T("Close", "Fechar")}">×</button><b style="color:${nxRjCol(w)}">${nxV3T(NXRJR[w[1]][1], NXRJR[w[1]][2])}</b><span class="a">${a.slice(0, 8)}…${a.slice(-6)} <button type="button" data-cp="${a}">${nxV3T("COPY", "COPIAR")}</button></span>
     <p>${nxRjSays(w, t, also)}</p>
@@ -387,16 +413,6 @@ function nxRjCard(h, v) {
   el.hidden = false;
   const W = f.clientWidth, H = f.clientHeight, cw = el.offsetWidth, ch = el.offsetHeight;
   el.style.left = Math.max(8, Math.min(W - cw - 8, h[0] - cw / 2)) + "px"; el.style.top = (h[1] + h[2] + 12 + ch < H - 6 ? h[1] + h[2] + 12 : Math.max(8, h[1] - h[2] - 12 - ch)) + "px";
-  nxCvKick();
-}
-function nxRjWire(f) {
-  f.addEventListener("pointerdown", e => { NXRJS.dn = [e.clientX, e.clientY]; }, {capture: true, passive: true});
-  f.addEventListener("click", e => {
-    if (!nxRjOn() || e.target.closest("#nxrjc,#nxrjs,#nxgal,button,a")) return;
-    const d = NXRJS.dn; if (d && Math.hypot(e.clientX - d[0], e.clientY - d[1]) > 7) return;
-    const h = nxRjNear(e); if (h) { e.stopPropagation(); e.preventDefault(); nxRjCard(h); } else NXRJS.sel && nxRjCard(null);
-  }, true);
-  f.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || !nxRjOn()) return; const h = nxRjNear(e), w = h ? h[3] : null; if (w !== NXRJS.hov) { NXRJS.hov = w; f.classList.toggle("nxrj-w", !!w); nxRjTip(); nxCvKick(); } }, {passive: true});
 }
 function nxRjSet(v) {
   if (!!NXRJ.on === !!v) return;
@@ -416,15 +432,16 @@ function nxRjSync() {
   if (typeof NXTH === "object" && v !== L.last && ut.view === "token" && nxRjOf(se[ut.id])) { NXTH.on = "r"; NXTH.pg = 0; }
   L.last = v;
   if (!L.el) {
-    L.el = document.createElement("div"); L.el.id = "nxrjs"; L.el.setAttribute("role", "group"); f.append(L.el); nxRjWire(f);
+    L.el = document.createElement("div"); L.el.id = "nxrjs"; L.el.setAttribute("role", "group"); f.append(L.el);
     L.el.addEventListener("click", e => { const b = e.target.closest("[data-rj]"); b && nxRjSet(b.dataset.rj === "1"); });
     for (const k of ["pointerdown", "dblclick", "wheel", "click", "keydown"]) L.el.addEventListener(k, e => e.stopPropagation(), {passive: true});
   }
   const n = ut.view === "tokens" ? nxRjList(1).length : 0, on = nxRjOn();
   if (!n && L.on && ut.view === "tokens") L.on = 0;
-  L.el.hidden = !n; f.classList.toggle("nxrj-on", on); NXRJS.sel && (NXRJS.sel.v === "map" ? !on : NXRJS.sel.v !== "t" + ut.id || !(typeof NXTH === "object" && NXTH.on === "r")) && nxRjCard(null);
+  L.el.hidden = !n; f.classList.toggle("nxrj-on", on); if (NXRJS.art && !NXRJS.art.cv.isConnected && NXRJS.hov) { NXRJS.hov = null; nxRjTip(); }
+  NXRJS.sel && NXRJS.sel.v !== "scan" && (NXRJS.sel.v !== "t" + ut.id || !(typeof NXTH === "object" && NXTH.on === "r")) && nxRjCard(null);
   nxRjTall(f, n, on);
-  const was = L.was; L.was = on;
+  const lg = on ? nxRjLeg().map(x => x[0]).join() : "", was = L.lg !== undefined && L.lg !== lg && L.was === on ? !on : L.was; L.was = on; L.lg = lg;      // the title, the legend and the panel follow who is on the map
   if (!n) return was !== undefined && was !== on;
   const h = `<button type="button" data-rj="0" aria-pressed="${!on}">${nxV3T("ON THE LIST", "NA LISTA")}<i>${nxV3RadarList(100).length}</i></button><button type="button" class="rj" data-rj="1" aria-pressed="${on}">${nxV3T("REJECTED", "REJEITADOS")}<i>${n}</i></button>`;
   if (L.h !== h) { const had = L.el.contains(document.activeElement); L.h = h; L.el.innerHTML = h; L.el.setAttribute("aria-label", nxV3T("Tokens of the map", "Tokens do mapa")); had && L.el.querySelector("[aria-pressed=true]").focus({preventScroll: true}); }
@@ -438,11 +455,15 @@ function nxRjSide() {
       : nxV3T("They were on the list, and the robot took them off. Each one stays here for at least 24 hours.", "Eles estavam na lista, e o robô tirou. Cada um fica aqui por pelo menos 24 horas.")}</p>`;
 }
 function nxRjLeg() {
-  const dot = c => `<svg viewBox="0 0 22 14"><circle cx="11" cy="7" r="5" fill="${c}"/></svg>`;
-  Object.assign(ct, {rjp: dot(NXRJR.p[0]), rjd: dot(NXRJR.d[0]), rjx: dot(NXRJX), rjg: dot(NXRJR.g[0]), rjs: dot(NXRJR.s[0]), rjq: `<svg viewBox="0 0 22 14"><path d="M5 5V1.5H8.5M13.5 1.5H17V5M17 9V12.5H13.5M8.5 12.5H5V9" fill="none" stroke="#b9c8ff" stroke-width="1.5"/></svg>`});
-  return [...(nxRjSent().length ? [["rjq", nxV3T("SENT TO THE SCAN", "MANDADO NO SCAN")]] : []), ["rjd", nxV3T("WALLET OF THE DEV", "CARTEIRA DO DEV")], ["rjx", nxV3T("WALLET THAT SOLD", "CARTEIRA QUE VENDEU")], ["rjg", nxV3T("GROUP THAT HOLDS IT", "GRUPO QUE SEGURA")], ["rjp", nxV3T("PAID THE OTHERS", "BANCOU AS OUTRAS")], ["rjs", nxV3T("TIED TO THE DEV", "LIGADA AO DEV")]];
+  const dot = (c, e) => `<svg viewBox="0 0 22 14"><circle cx="11" cy="7" r="5" fill="${c}"/>${e || ""}</svg>`, sent = nxRjSent().length, L = nxRjList(1);
+  Object.assign(ct, {rja: dot("#d9304a"), rjm: dot("#8d6d75"), rjr: `<svg viewBox="0 0 22 14"><circle cx="11" cy="7" r="2.6" fill="#d9304a"/><circle cx="11" cy="7" r="5.4" fill="none" stroke="#ffd9dd" stroke-opacity=".3" stroke-width="1.6"/><path d="M11 1.6A5.4 5.4 0 0 1 15.7 9.7" fill="none" stroke="#ff7f8c" stroke-width="1.6"/></svg>`,
+    rjq: `<svg viewBox="0 0 22 14"><path d="M5 5V1.5H8.5M13.5 1.5H17V5M17 9V12.5H13.5M8.5 12.5H5V9" fill="none" stroke="#b9c8ff" stroke-width="1.5"/></svg>`, rjt: `<svg viewBox="0 0 22 14"><path d="M11 9L4 4M11 9L11 2.6M11 9L18 4" stroke="#ffb347" stroke-opacity=".7"/><circle cx="11" cy="9.4" r="3.4" fill="#d9304a"/><g fill="#ffb347"><circle cx="4" cy="4" r="1.7"/><circle cx="11" cy="2.4" r="1.7"/><circle cx="18" cy="4" r="1.7"/></g></svg>`});
+  return [["rjt", nxV3T("TAP A TOKEN TO SEE THE WALLETS BEHIND IT", "TOQUE NUM TOKEN PARA VER AS CARTEIRAS POR TRÁS DELE")], ["rja", nxV3T("WARNING", "ALERTA")], ...(L.some(nxRjCalm) ? [["rjm", nxV3T("MARKET STOPPED", "MERCADO PARADO")]] : []),
+    ...(L.some(nxRjArc) ? [["rjr", nxV3T("SHARE IN FEW HANDS", "PARTE EM POUCAS MÃOS")]] : []), ...(sent ? [["rjq", nxV3T("SENT TO THE SCAN", "MANDADO NO SCAN")]] : [])];
 }
+// the page can arrive before its Portuguese: the title and the legend are written again with it
+typeof MutationObserver === "function" && new MutationObserver(() => { if (nxRjOn()) { NXRJ.h = ""; W(); H(); X("#side").innerHTML = q(); } }).observe(document.documentElement, {attributes: true, attributeFilter: ["lang"]});
 if (location.hash === "#rejected-tokens") NXRJ.on = 1;
 addEventListener("hashchange", () => { if (location.hash === "#rejected-tokens") ut.view === "tokens" ? nxRjSet(1) : (NXRJ.on = 1); });
-// for tests: who is on the map, with what words, and where each wallet is on the screen
-self.nxRjDbg = () => { const b = NXCV.cv ? NXCV.cv.getBoundingClientRect() : {left: 0, top: 0}; return {on: nxRjOn(), fit: NXRJ.fit, err: NXRJS.err || "", art: NXRJS.art ? NXRJS.art.hit.map(h => [h[0], h[1], h[2], h[3][1]]) : null, n: nxRjList().map(t => [t.sym, nxRjSay(t), nxRjCodes(t), nxRjWal(t).length, nxRjCalm(t) ? 1 : 0]), codes: Object.keys(nxV3Why).filter(c => !NXRJW[c]), hit: (NXRJS.hit || []).map(h => [b.left + h[0], b.top + h[1], h[2], h[3][1], h[4].sym, h[3][0], h[3][3]])}; };
+// for tests: who is on the map, with what words, where each one is on the screen, and the wallets of the drawing that is open
+self.nxRjDbg = () => { const b = NXCV.cv ? NXCV.cv.getBoundingClientRect() : {left: 0, top: 0}, A = NXRJS.art; return {on: nxRjOn(), fit: NXRJ.fit, err: NXRJS.err || "", art: A && A.cv.isConnected ? A.hit.map(h => [h[0], h[1], h[2], h[3][1]]) : null, ms: A && A.ms, n: nxRjList().map(t => [t.sym, nxRjSay(t), nxRjCodes(t), nxRjWal(t).length, nxRjCalm(t) ? 1 : 0]), codes: Object.keys(nxV3Why).filter(c => !NXRJW[c]), at: (NXRJS.hit || []).map(h => [b.left + h[0], b.top + h[1], h[2], h[3].sym, h[3].sr ? 1 : 0])}; };
