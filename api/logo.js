@@ -9,23 +9,23 @@ const readState = createStateReader(60000);
 const ids = new Map();                         // token → {id, at}
 // the tokens that just passed the scan queue: they are on the map before the robot of the TOP 10 writes them in its list (26/12/2026, the owner: "os tokens entram primeiro e logo você já coloca a foto")
 const PASSED = 'https://nexorapons.app/api/scan?passed=1';
-let acc = {at: 0, set: new Set()};
+let acc = {at: 0, set: new Map()};
 async function accepted(token) {
   if (Date.now() - acc.at > 20000) {
     const d = await fetch(PASSED, {headers: {Accept: 'application/json'}, redirect: 'error', signal: AbortSignal.timeout(4000)}).then(r => r.ok ? r.json() : null).catch(() => null);
-    acc = {at: Date.now(), set: d && Array.isArray(d.tokens) ? new Set(d.tokens.map(x => x && x.token).filter(a => ADDR.test(a))) : acc.set};
+    acc = {at: Date.now(), set: d && Array.isArray(d.tokens) ? new Map([['tokens', 'robinhood'], ['base', 'base'], ['ink', 'ink']].flatMap(([k, chain]) => (Array.isArray(d[k]) ? d[k] : []).map(x => [x && x.token, chain])).filter(x => ADDR.test(x[0]))) : acc.set};
   }
-  return acc.set.has(token);
+  return acc.set.get(token) || null;
 }
 
 // the network of a token of the site, or null (never a token from outside: this is not an open door to anybody's pictures)
 async function chainOf(token) {
   if (known.has(token)) return known.get(token);
-  for (const [file, chain] of [['top10.json', 'robinhood'], ['base.json', 'base']]) {
+  for (const [file, chain] of [['top10.json', 'robinhood'], ['base.json', 'base'], ['ink.json', 'ink']]) {
     const d = await readState(file).catch(() => null);
     for (const k of ['list', 'phase2', 'rejected']) if (d && Array.isArray(d[k]) && d[k].some(x => x && x.token === token)) return chain;
   }
-  return await accepted(token) ? 'robinhood' : null;
+  return accepted(token);
 }
 // want: the picture the quotes speak of. A token without a picture, or with another one, is looked at again after a few seconds, not after ten minutes
 async function idOf(token, chain, want) {

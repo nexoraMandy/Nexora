@@ -11,7 +11,7 @@
 //
 // Base (28/12/2026): no public node answers logs for a wallet, only for a contract. There the history is every transaction the wallet
 // signed, one by one (sender and nonce), and what each receipt says; the state goes back ~28 days, so 27 days are read. A token somebody
-// sent to the wallet is not seen: selling it counts as an incomplete position, never as profit.
+// sent to the wallet is not seen: selling it counts as an incomplete position, never as profit. Ink is read the same way, with its 30 days whole.
 const L = require('./_scan_lib.cjs');
 const DATA = require('./_scan_data.json');
 
@@ -19,6 +19,7 @@ const W = DATA.wallet;
 const STABLES = new Set(W.STABLE_SYMBOLS);
 const DAYS = () => L.NET.days || W.DAYS;
 const home = () => L.CHAIN === 'robinhood';
+const vault = a => L.vaults().some(v => v[0] === a);           // where the V4 pools of the chain live (Ink has two)
 const DISCOVER_BUDGET_MS = Number(process.env.SCAN_WALLET_DISCOVER_MS || 30 * 60 * 1000);
 const MAX_ROWS = 40000;
 const STAGES = ['kind', 'window', 'discover', 'outgoing', 'receipts', 'pools', 'meta', 'prices', 'market', 'finish'];
@@ -41,6 +42,18 @@ async function kind(job) {
   const known = home() ? KNOWN[job.address] : null;      // the scores of the map's list were read on Robinhood Chain
   s.known = known ? { status: known.s, reasons: known.r, sync: known.sync, rank: known.rank } : null;
   if (s.kind === 'contract') s.stop = 'contract';
+  s.nets = await networks(job.address);
+}
+
+// The same address is the same wallet on every EVM chain (28/12/2026, owner: "não é porque é Base nem tem só Base, não é porque é
+// Robinhood nem tem só Robinhood"): what it signed on each one, and the ETH it has there. A chain that did not answer is left out.
+async function networks(address) {
+  const out = {};
+  await Promise.all(L.CHAINS.map(chain => L.on(chain, async () => {
+    const [n, b] = await L.batch([['eth_getTransactionCount', [address, 'latest']], ['eth_getBalance', [address, 'latest']]], { workers: 1, tries: 2, timeout: 6000 }).catch(() => []);
+    if (n != null) out[chain] = [L.int(n), b == null ? null : Math.round(Number(L.big(b)) / 1e13) / 1e5];
+  })));
+  return Object.keys(out).length ? out : null;
 }
 
 // ---------------------------------------------------------------- 1. the 30 days, in blocks
@@ -212,7 +225,7 @@ async function receipts(job, ctx) {
 // Base: the receipts also say what moved. Kept: the transfers of the wallet, the swaps, and the two coins of a V4 swap when both of its
 // amounts are transfers with the pool manager (never a guess from one side: the other may be a coin that did not leave the manager).
 async function receiptsBase(job, ctx) {
-  const s = job.s, w = job.address, me = L.pad(w), pm = L.pad(L.A.POOL_MANAGER);
+  const s = job.s, w = job.address, me = w ? L.pad(w) : null;      // without a wallet (_scan_links.cjs) the rows are already there
   s.rc = s.rc || {}; s.coins = s.coins || {};
   while ((s.rcAt || 0) < s.txs.length) {
     if (ctx.deadline.over(5000)) return 'more';
@@ -221,8 +234,8 @@ async function receiptsBase(job, ctx) {
     if (res.some(r => !r)) throw new L.Incomplete('receipts missing');
     part.forEach((h, k) => {
       const r = res[k], logs = (r.logs || []).filter(g => g.topics && g.topics.length), block = L.int(r.blockNumber);
-      const moves = logs.filter(g => g.topics[0] === L.T.TRANSFER && g.topics.length === 3), mine = moves.filter(g => g.topics[1] === me || g.topics[2] === me);
-      if (!mine.length || r.status !== '0x1') return;
+      const moves = logs.filter(g => g.topics[0] === L.T.TRANSFER && g.topics.length === 3), mine = me ? moves.filter(g => g.topics[1] === me || g.topics[2] === me) : [];
+      if ((me && !mine.length) || r.status !== '0x1') return;
       const swapped = logs.filter(g => L.SWAPS.has(g.topics[0]));
       for (const g of mine) s.rows.push([block, L.int(g.logIndex), h, lc(g.address), L.unpad(g.topics[1]), L.unpad(g.topics[2]), g.data]);
       s.rc[h] = {
@@ -230,7 +243,8 @@ async function receiptsBase(job, ctx) {
         logs: swapped.map(g => [lc(g.address), g.topics[0], g.topics[0] === L.T.SWAP_V4 ? g.topics[1] : null, g.data.slice(0, 258)]),      // the amounts: the first four words at most
       };
       for (const g of swapped) {
-        if (g.topics[0] !== L.T.SWAP_V4 || lc(g.address) !== L.A.POOL_MANAGER || s.coins[g.topics[1]]) continue;
+        if (g.topics[0] !== L.T.SWAP_V4 || !vault(lc(g.address)) || s.coins[g.topics[1]]) continue;
+        const pm = L.pad(lc(g.address));
         const of = v => [...new Set(moves.filter(m => (m.topics[1] === pm || m.topics[2] === pm) && L.big(m.data) === babs(v)).map(m => lc(m.address)))];
         const a = of(sint(word(g.data, 0))), b = of(sint(word(g.data, 1)));
         if (b.length === 1 && a.length === 1 && a[0] < b[0]) s.coins[g.topics[1]] = [a[0], b[0]];
@@ -248,7 +262,7 @@ async function pools(job, ctx) {
   if (!s.pairs) {
     const ps = new Set(), ids = new Set();
     for (const r of Object.values(s.rc)) for (const [addr, t0, t1] of r.logs) {
-      if (t0 === L.T.SWAP_V4 && addr === L.A.POOL_MANAGER) ids.add(t1);
+      if (t0 === L.T.SWAP_V4 && vault(addr)) ids.add(t1);
       else if (t0 !== L.T.SWAP_V4) ps.add(addr);
     }
     const list = [...ps];
@@ -262,13 +276,13 @@ async function pools(job, ctx) {
     s.v4todo = [...ids];
   }
   if (!home() && s.coins) {                                  // Base, in this order: the position manager, DEX Screener, what the swaps moved, the pool's birth
-    const ask = s.v4todo, res = await L.batch(ask.map(id => ['eth_call', [{ to: L.A.POSM, data: '0x86b6be7d' + id.slice(2, 52).padEnd(64, '0') }, 'latest']]), { workers: 4 });
-    ask.forEach((id, i) => {
+    const at = L.vaults(), ask = s.v4todo, res = await L.batch(ask.flatMap(id => at.map(v => ['eth_call', [{ to: v[1], data: '0x86b6be7d' + id.slice(2, 52).padEnd(64, '0') }, 'latest']])), { workers: 4 });
+    ask.flatMap(id => at.map(() => id)).forEach((id, i) => {
       const r = res[i], c = r && r.length >= 130 ? [L.unpad(r.slice(0, 66)), '0x' + r.slice(90, 130).toLowerCase()] : null;
       if (c && c[1] !== L.A.NATIVE) s.v4[id] = c;
     });
     if (ask.some(id => !s.v4[id])) {
-      const toks = [...new Set(s.rows.map(r => r[3]))].filter(t => t !== L.A.WETH && t !== L.A.USDG);
+      const toks = [...new Set(s.rows.map(r => r[3]))].filter(t => !L.money().includes(t));
       for (let i = 0; i < toks.length; i += 30) {
         for (const p of [].concat(await L.fetchJson(`https://api.dexscreener.com/tokens/v1/${L.CHAIN}/${toks.slice(i, i + 30).join(',')}`).catch(() => null) || [])) {
           const id = lc(p && p.pairAddress), two = p && [lc((p.baseToken || {}).address), lc((p.quoteToken || {}).address)];
@@ -284,7 +298,7 @@ async function pools(job, ctx) {
   while (!home() && s.v4todo.length) {                       // not listed any more: it was born at most a day before the wallet's first trade in it
     if (ctx.deadline.over(5000)) return 'more';
     const id = s.v4todo[0], b = s.first4[id];
-    const got = await L.logs(Math.max(L.oldest(), b - 8 * L.NET.span + 1), b, [L.T.INIT_V4, id], { address: L.A.POOL_MANAGER, deadline: ctx.deadline });
+    const got = await L.logs(Math.max(L.oldest(), b - 8 * L.NET.span + 1), b, [L.T.INIT_V4, id], { address: L.vaults().map(v => v[0]), deadline: ctx.deadline });
     if (got.length) s.v4[id] = [L.unpad(got[0].topics[2]), L.unpad(got[0].topics[3])];
     s.v4todo.shift();
   }
@@ -382,7 +396,7 @@ function makePricer(s) {
     for (const [addr, t0, t1, data] of rlogs) {
       let cur, a0, a1;
       try {
-        if (t0 === L.T.SWAP_V4 && addr === L.A.POOL_MANAGER) {
+        if (t0 === L.T.SWAP_V4 && vault(addr)) {
           cur = s.v4[t1];
           if (!cur) continue;
           a0 = sint(word(data, 0)); a1 = sint(word(data, 1));
@@ -455,6 +469,7 @@ function finish(job) {
   const base = {
     kind: 'wallet', chain: L.CHAIN, address: w, observedAt: new Date().toISOString(), scoresAt: DATA.scoresAt,
     note: 'Never approved: independence cannot be verified from public data. Not a copy-trading signal.',
+    ...(s.nets ? { nets: s.nets } : {}),
   };
   if (s.kind === 'contract') return { ...base, verdict: 'REJECTED', status: 'REJECTED', reasons: ['CONTRACT'], score: null };
   const reasons = [];
@@ -681,6 +696,7 @@ function live(job) {
   const f = {};
   if (s.kind) f.kind = s.kind;
   if (s.known && s.known.rank) f.rank = s.known.rank;
+  if (s.nets) f.nets = Object.fromEntries(Object.entries(s.nets).map(([c, x]) => [c, x[0]]));
   if (s.end && s.start != null) {
     const cur = s.cursor != null ? s.cursor : s.end;
     const from = s.from != null ? s.from : cur;

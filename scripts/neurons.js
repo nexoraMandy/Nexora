@@ -6,7 +6,8 @@
 // holds the token now (`holds`); a synapse burns when two or more wallets bought it in the last 6 hours. Only the pauses between trades are shortened.
 // It is not a buy signal, and it says so. One TV is always this one; it opens over the page. Prefix nxNu / NXNU. Key neuronios.
 const NXNU = {src: null, sg: "", ev: [], ts: [], tt: 0, W: [], T: [], E: [], hot: [], lay: new Map(), ly: new Map(), seen: null, fire: [], t0: performance.now(), on: 0, sel: null, hov: null, v: 0};
-const NXNUC = {buy: "99,227,168", sell: "255,128,116", gold: "255,206,140", axon: "116,142,255", ink: "232,238,255", rh: "64,214,140", ba: "92,124,255", out: "126,132,178"};
+const NXNUC = {buy: "99,227,168", sell: "255,128,116", gold: "255,206,140", axon: "116,142,255", ink: "232,238,255", rh: "64,214,140", ba: "92,124,255", nk: "154,107,255", out: "126,132,178"};
+const nxNuNet = c => c === "base" ? "ba" : c === "ink" ? "nk" : "rh", NXNUN = {ba: ["#b9c8ff", "#4664ff", "#121c66", "#3a57f0"], nk: ["#dfd0ff", "#8f5bff", "#2a0f6e", "#7a45ee"], rh: ["#c4ffdf", "#1fae6c", "#06321f", "#17975b"]};
 const nxNuA = (k, a) => "rgba(" + NXNUC[k] + "," + Math.max(0, Math.min(1, a)).toFixed(3) + ")";
 const NXNU_H = 6 * 3600;
 
@@ -96,7 +97,7 @@ function nxNuStill(b, G, dpr) {
   const c = z.getContext("2d"), now = Date.now() / 1e3; c.setTransform(dpr, 0, 0, dpr, (40 - b.x) * dpr, (40 - b.y) * dpr); c.lineCap = "round";
   const photos = [];
   c.globalCompositeOperation = "lighter";
-  for (const w of NXNU.W) if (w.n) { const [x, y] = G.at(w.w.full); nxNuGlow(c, x, y, G.u * .42, w.w.net === "base" ? "ba" : "rh", .1); }
+  for (const w of NXNU.W) if (w.n) { const [x, y] = G.at(w.w.full); nxNuGlow(c, x, y, G.u * .42, nxNuNet(w.w.net), .1); }
   for (const e of NXNU.E) {
     const q = nxNuCurve(e, G), fr = Math.max(.3, 1 - (now - e.last) / 93600), col = e.hold ? "gold" : "axon", P = new Path2D(); P.moveTo(q[0], q[1]); P.quadraticCurveTo(q[2], q[3], q[4], q[5]);
     const s = b.big ? 1 : .5;
@@ -104,7 +105,7 @@ function nxNuStill(b, G, dpr) {
     const m = nxNuOn(q, .26); c.beginPath(); c.moveTo(q[0], q[1]); c.quadraticCurveTo(q[0] + (q[2] - q[0]) * .26, q[1] + (q[3] - q[1]) * .26, m[0], m[1]); c.lineWidth = 3 * s; c.strokeStyle = nxNuA(col, .3 * fr); c.stroke();   // the axon leaves the cell thicker
   }
   for (const w of NXNU.W) {
-    const [x, y] = G.at(w.w.full), r = G.rw(w), col = w.w.net === "base" ? "ba" : "rh";
+    const [x, y] = G.at(w.w.full), r = G.rw(w), col = nxNuNet(w.w.net);
     if (!w.n) { c.globalCompositeOperation = "source-over"; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = nxNuA(col, b.big ? .4 : .45); c.fill(); c.globalCompositeOperation = "lighter"; continue; }
     const n = Math.min(b.big ? 13 : 7, w.n);                               // a dendrite for each trade
     for (let i = 0; i < n; i++) {
@@ -116,9 +117,9 @@ function nxNuStill(b, G, dpr) {
   }
   c.globalCompositeOperation = "source-over";
   for (const w of NXNU.W) if (w.n) {
-    const [x, y] = G.at(w.w.full), r = G.rw(w), base = w.w.net === "base";
-    nxNuGlow(c, x, y, r * 2.6, base ? "ba" : "rh", .5);
-    const g = c.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r); g.addColorStop(0, "#fff"); g.addColorStop(.22, base ? "#b9c8ff" : "#c4ffdf"); g.addColorStop(.62, base ? "#4664ff" : "#1fae6c"); g.addColorStop(1, base ? "#121c66" : "#06321f");
+    const [x, y] = G.at(w.w.full), r = G.rw(w), N = nxNuNet(w.w.net), K = NXNUN[N];
+    nxNuGlow(c, x, y, r * 2.6, N, .5);
+    const g = c.createRadialGradient(x - r * .35, y - r * .4, r * .05, x, y, r); g.addColorStop(0, "#fff"); g.addColorStop(.22, K[0]); g.addColorStop(.62, K[1]); g.addColorStop(1, K[2]);
     c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = g; c.fill();
     if (b.big) { c.font = "600 " + Math.max(9, r * .86).toFixed(1) + "px 'Barlow Condensed',sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.lineWidth = 3; c.strokeStyle = "rgba(4,8,24,.72)"; c.strokeText(w.w.rank, x, y + r * .06); c.fillStyle = "#fff"; c.fillText(w.w.rank, x, y + r * .06); }
   }
@@ -187,8 +188,8 @@ function nxNuFocus(c, G, n) {
   for (const e of L) { const q = nxNuCurve(e, G); c.beginPath(); c.moveTo(q[0], q[1]); c.quadraticCurveTo(q[2], q[3], q[4], q[5]); c.lineWidth = 2; c.strokeStyle = nxNuA(e.hold ? "gold" : "axon", .95); c.stroke(); c.lineWidth = 8; c.strokeStyle = nxNuA(e.hold ? "gold" : "axon", .13); c.stroke(); }
   c.restore();
   for (const k of new Set([n, ...L.map(e => e.w === n ? e.t : e.w)])) {
-    const w = k.k === "w", [x, y] = G.at(w ? k.w.full : k.a), r = w ? G.rw(k) : G.rt(k), col = w ? k.w.net === "base" ? "ba" : "rh" : k.hot ? "gold" : "axon";
-    nxNuGlow(c, x, y, r * 2.7, col, .6); c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = w ? k.w.net === "base" ? "#3a57f0" : "#17975b" : "#0d1540"; c.fill(); c.lineWidth = k === n ? 2.4 : 1.4; c.strokeStyle = k === n ? "#fff" : nxNuA(col, 1); c.stroke();
+    const w = k.k === "w", [x, y] = G.at(w ? k.w.full : k.a), r = w ? G.rw(k) : G.rt(k), col = w ? nxNuNet(k.w.net) : k.hot ? "gold" : "axon";
+    nxNuGlow(c, x, y, r * 2.7, col, .6); c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fillStyle = w ? NXNUN[col][3] : "#0d1540"; c.fill(); c.lineWidth = k === n ? 2.4 : 1.4; c.strokeStyle = k === n ? "#fff" : nxNuA(col, 1); c.stroke();
     if (!w && k.t) nxWlPic(c, k.t, x, y, r);
     if (!w && !k.t && k !== n) continue;                                     // the same words many times say nothing
     const s = w ? "#" + k.w.rank : nxNuSym(k), y2 = y + r + 6;

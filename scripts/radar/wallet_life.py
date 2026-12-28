@@ -45,9 +45,11 @@ import rpc  # noqa: E402
 
 DATA = ROOT / 'data/nexora_wallet_life.json'
 UA = {'content-type': 'application/json', 'user-agent': 'nexora-research/0.1'}
-CHAINS = ('robinhood', 'base')
+CHAINS = ('robinhood', 'base', 'ink')          # the same address is the same wallet on all of them
 QUOTES = {'robinhood': (('0x0bd7d308f8e1639fab988df18a8011f41eacad73', 18, 'eth'), ('0x5fc5360d0400a0fd4f2af552add042d716f1d168', 6, 'usd')),
-          'base': (('0x4200000000000000000000000000000000000006', 18, 'eth'), ('0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', 6, 'usd'))}
+          'base': (('0x4200000000000000000000000000000000000006', 18, 'eth'), ('0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', 6, 'usd')),
+          'ink': (('0x4200000000000000000000000000000000000006', 18, 'eth'), ('0x2d270e6886d130d724215a266106e6832161eaed', 6, 'usd'), ('0xe343167631d89b6ffc58b88d6b7fb0228795491d', 6, 'usd'),
+                  ('0x0200c29006150606b650577bbe7b6248f58470c1', 6, 'usd'), ('0xf1815bd50389c46847f0bda824ec8da914045d14', 6, 'usd'))}      # USDC, USDG, USD₮0, USDC.e
 BRIDGES = {'0x4cd00e387622c35bddb9b4c962c136462338bc31': 'Relay'}
 DAY = 86400
 LOW_USD = 20                    # the dust line of the project
@@ -221,7 +223,7 @@ def read_money(addresses, eth):
                 continue
             usd = int(bal, 16) / 1e18 * eth + sum(int(x, 16) / 10 ** d * (eth if k == 'eth' else 1) for x, (_, d, k) in zip(t, QUOTES[chain], strict=True))
             out[a][chain] = (usd, int(cnt, 16))
-    with ThreadPoolExecutor(2) as ex:
+    with ThreadPoolExecutor(3) as ex:
         for f in [ex.submit(one, c) for c in CHAINS]:
             try:
                 f.result()
@@ -320,10 +322,10 @@ def signed(chain, jobs, spans, end):
     transaction is one signed before the span that was searched."""
     if not jobs:
         return {}, set()
-    if chain == 'base':                                       # this node finds a transaction by its number
-        got = rpc.batch('base', [('eth_getTransactionBySenderAndNonce', [a, hex(n - 1)]) for a, n in jobs], tries=3)
+    if chain != 'robinhood':                                  # these nodes find a transaction by its number
+        got = rpc.batch(chain, [('eth_getTransactionBySenderAndNonce', [a, hex(n - 1)]) for a, n in jobs], tries=3)
         ok = {j: x for j, x in zip(jobs, got, strict=True) if x and x.get('blockNumber')}
-        at = rpc.block_times('base', sorted({int(x['blockNumber'], 16) for x in ok.values()})) if ok else {}
+        at = rpc.block_times(chain, sorted({int(x['blockNumber'], 16) for x in ok.values()})) if ok else {}
         return {j: (x, at.get(int(x['blockNumber'], 16))) for j, x in ok.items()}, set(jobs)
     where = find_blocks(jobs, spans, end)
     nums = sorted(set(where.values()))
@@ -363,6 +365,13 @@ def roster(state):
             rows.pop(x['out']['a'], None)
             rows[x['in']['a']] = (x['in']['a'], x['in']['s'], 'robinhood')
     return list(rows.values())
+
+
+def ink_tokens(state):
+    """The tokens of the Ink list (ink_live.py), of now or of the last build."""
+    d = load(state / 'ink.json') if state else None
+    d = d or load(ROOT / 'data/nexora_token_radar_ink.json', {})
+    return sorted({x['token'] for k in ('list', 'rejected', 'tokens') for x in d.get(k) or []})
 
 
 def histories():
@@ -577,6 +586,8 @@ def keep_eyes(eyes, trails, spans, eth, head, now, end):
         s, m = eyes[root]['w'][w], money[w]
         if any(c not in m for c in CHAINS):
             continue
+        for c in CHAINS if 'n' in s else ():                    # a network the site began to read later: counted from now on
+            s['n'].setdefault(c, m[c][1])
         had, s['c'] = s.get('c'), round(sum(m[c][0] for c in CHAINS), 2)
         if had is not None and s.get('n') == {c: m[c][1] for c in CHAINS} and came_in(had, s['c']):
             p = who_paid(w, s['b'], head + 35, eth) if time.time() < end else None
@@ -641,7 +652,7 @@ def round_(state, prev, work, budget=25):
     head = rpc.head('robinhood') - 5
     counts, drops = work.setdefault('n', {}), work.setdefault('drops', [])
     for a, s, chain in wallets:
-        r = {k: v for k, v in (was.get(a) or {}).items() if k in ('c', 'h', 'la', 'lx', 'low', 'k', 'at')}
+        r = {k: v for k, v in (was.get(a) or {}).items() if k in ('c', 'h', 'la', 'lx', 'low', 'k', 'at', 'nt')}
         m, old = money[a], counts.get(a) or {}
         if all(c in m for c in CHAINS):
             cash = round(sum(m[c][0] for c in CHAINS), 2)
@@ -653,6 +664,7 @@ def round_(state, prev, work, budget=25):
                 if m['robinhood'][1] > (old.get('robinhood') or 0) and work.get('head') and fell(r.get('c') or 0, cash, bought):
                     drops.append({'a': a, 'b0': work['head'], 'b1': head, 'n0': old['robinhood'], 'n1': m['robinhood'][1], 'at': now})
             r['c'], counts[a] = cash, {c: m[c][1] for c in CHAINS}
+            r['nt'] = {c: [m[c][1], round(m[c][0], 2)] for c in CHAINS if m[c][1] or m[c][0] >= 1}      # where it works: transactions signed and cash, chain by chain
         rows[a] = r | {'s': s, 'ch': chain}
     # the exact time of the last operation the feed saw
     for e in feed:
@@ -669,7 +681,10 @@ def round_(state, prev, work, budget=25):
         hist = histories()
         if late:
             for chain in CHAINS:
-                touched = {a: {p['token'] for p in hist[chain].get(a, [])} for a in rows}
+                touched = {a: {p['token'] for p in hist.get(chain, {}).get(a, [])} for a in rows}
+                if chain == 'ink':                               # no history file there: every token of the list of Ink
+                    listed = ink_tokens(state)
+                    touched = {a: set(listed) for a in rows}
                 if chain == 'robinhood':
                     for e in feed:
                         if e['wallet'] in touched:
@@ -703,11 +718,12 @@ def round_(state, prev, work, budget=25):
         back = (1, 2, 3, 5, 7, 14)
         got = old_state([('eth_getTransactionCount', [a, hex(head - d * 10 * DAY)]) for a in unknown for d in back], end)
         gb = rpc.batch('base', [('eth_getTransactionCount', [a, hex(rpc.head('base') - 20 - d * 5 * DAY)]) for a in unknown for d in back])
+        gi = rpc.batch('ink', [('eth_getTransactionCount', [a, hex(rpc.head('ink') - 20 - d * DAY)]) for a in unknown for d in back])
         for i, a in enumerate(unknown):
-            part = [got[i * len(back):][:len(back)], gb[i * len(back):][:len(back)]]
-            if None in part[0] or None in part[1] or not counts.get(a):
+            part = [x[i * len(back):][:len(back)] for x in (got, gb, gi)]
+            if any(None in x for x in part) or not counts.get(a):
                 continue
-            d = next((d for k, d in enumerate(back) if int(part[0][k], 16) < counts[a]['robinhood'] or int(part[1][k], 16) < counts[a]['base']), 30)
+            d = next((d for k, d in enumerate(back) if any(int(x[k], 16) < counts[a].get(c, 0) for x, c in zip(part, CHAINS, strict=True))), 30)
             rows[a]['la'] = now - d * DAY + 3600 if d > 1 else now - 43200
             rows[a]['lx'] = 1                                   # an estimate, by the day
 
@@ -754,7 +770,9 @@ def round_(state, prev, work, budget=25):
             spans.setdefault(j, (0, head - 40))
         try:
             got, settled = signed('robinhood', stopped, spans, end)
-            base, _ = signed('base', [(a, counts[a]['base']) for a, _ in stopped if counts[a]['base']], spans, end)
+            base = {}
+            for c in CHAINS[1:]:
+                base |= {(a, n, c): x for (a, n), x in signed(c, [(a, counts[a][c]) for a, _ in stopped if counts[a].get(c)], spans, end)[0].items()}
             for a, n in stopped:
                 if (a, n) in settled:
                     spans.pop((a, n), None)

@@ -103,16 +103,19 @@ async function classify(address) {
   return { kind: 'contract' };
 }
 
-// The chain where the address lives: Robinhood Chain first, then Base (28/12/2026). `asked` = the visitor named the chain.
+// The chain where the address lives: Robinhood Chain first, then Base and Ink (28/12/2026). `asked` = the visitor named the chain.
 async function locate(address, asked) {
   const see = async chain => ({ ...await L.on(chain, () => classify(address)), chain });
-  if (asked === 'base') return see('base');
+  if (asked) return see(asked);
   const r = await see('robinhood');
-  if (asked === 'robinhood' || r.kind === 'token' || r.kind === 'contract') return r;
-  const b = await see('base');
-  if (r.signs) return b.kind === 'wallet' && b.signs > 5 * r.signs ? b : r;         // the same wallet on both: where it clearly works
-  // Nothing signed on Robinhood Chain (a token of Base can still have dust sent to its address there): what Base says, if anything
-  return b.error || (b.empty && !r.empty) ? (r.error && !b.error ? b : r) : b;
+  if (r.kind === 'token' || r.kind === 'contract') return r;
+  const others = await Promise.all(['base', 'ink'].map(see));
+  const code = others.find(x => x.kind === 'token') || others.find(x => x.kind === 'contract');
+  if (code) return code;
+  const best = others.filter(x => x.signs).sort((x, y) => y.signs - x.signs)[0];
+  if (r.signs) return best && best.signs > 5 * r.signs ? best : r;                  // the same wallet on all of them: where it clearly works
+  // Nothing signed on Robinhood Chain (a token of another chain can still have dust sent to its address there): what the others say
+  return best || [r, ...others].find(x => x.error) || [...others, r].find(x => !x.empty) || r;
 }
 
 module.exports = async function handler(req, res) {
@@ -138,7 +141,7 @@ module.exports = async function handler(req, res) {
         if (p.reason === 'unavailable') return send(res, 503, { error: 'unavailable' });
         return send(res, 403, { error: 'premium_required', reason: p.reason, min: Premium.CFG.min, have: p.tokens == null ? null : p.tokens });
       }
-      const c = await locate(a, body.chain === 'base' || body.chain === 'robinhood' ? body.chain : null);
+      const c = await locate(a, L.CHAINS.includes(body.chain) ? body.chain : null);
       if (c.error) return send(res, 503, { error: 'unavailable' });
       if (c.kind === 'contract') return send(res, 200, { error: 'not_a_token', kind: 'contract', chain: c.chain });
       if (c.empty) return send(res, 200, { error: 'no_activity', kind: 'wallet' });

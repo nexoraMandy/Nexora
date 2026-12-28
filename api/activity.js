@@ -1,7 +1,7 @@
 // Live feed of the watched Robinhood wallets (written every minute by .github/workflows/radar-wallets.yml
 // on the state branch). Observation only: events are swaps the wallets signed, never approvals or signals.
 // Also the live top 10 of the radar (scripts/radar/top10.py, .github/workflows/radar-top10.yml): `top` in the same
-// answer, the live Base list (scripts/radar/base_live.py, .github/workflows/radar-base.yml): `base`, and ?dv=0x… gives the dev wallet map of a token of that list (radar/dv/<token>.json, radar/dvb/ for Base).
+// answer, the live Base list (scripts/radar/base_live.py, .github/workflows/radar-base.yml): `base`, and ?dv=0x… gives the dev wallet map of a token of that list (radar/dv/<token>.json, radar/dvb/ for Base, radar/dvi/ for Ink); `ink` = the live list of Ink (ink_live.py, radar-ink.yml).
 const {createStateReader, BASE} = require('./_state.cjs');
 const URL = BASE + 'activity.json';
 const ADDR = /^0x[0-9a-f]{40}$/, TX = /^0x[0-9a-f]{64}$/, POOL = /^0x(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
@@ -31,14 +31,14 @@ function cleanTop(d) {
       chg24: num(x.chg24), buys1: num(x.buys1), sells1: num(x.sells1), born: num(x.born),
       cats: (Array.isArray(x.cats) ? x.cats : []).filter(c => CATS.has(c)), band: typeof x.band === 'string' && CODE.test(x.band) ? x.band : null,
       mk: x.mk === 1 ? 1 : 0, vl: [0, 1, 2].includes(x.vl) ? x.vl : null, th: x.th === 1 ? 1 : 0, sc: num(x.sc), rf: num(x.rf), in: num(x.in), ...(num(x.mc) ? {mc: x.mc} : {}), ...(num(x.fp) && x.fp > 0 ? {fp: x.fp, dd: Array.isArray(x.dd) ? x.dd.slice(0, 2).map(num) : null} : {}), ...(x.ip > 0 && x.mp > 0 && num(x.ip) && num(x.mp) ? {ip: x.ip, mp: x.mp, ma: num(x.ma)} : {}),
-      g: {dev: g.dev === 'CLEAN' ? 'CLEAN' : null, sl: num(g.sl), tr: num(g.tr), lt: num(g.lt), hc: num(g.hc), bn: num(g.bn), ck: num(g.ck),
+      g: {dev: g.dev === 'CLEAN' ? 'CLEAN' : null, sl: num(g.sl), tr: num(g.tr), lt: num(g.lt), hc: num(g.hc), bn: num(g.bn), ck: num(g.ck), ...(Array.isArray(g.ts) && g.ts[1] > 0 ? {ts: [num(g.ts[0]), num(g.ts[1])]} : {}),
         dl: num(g.dl), dh: num(g.dh)}};
     if (typeof x.lp === 'string' && LP.test(x.lp)) out.lp = x.lp;
     const web = https(x.web);
     if (web && !/^https:\/\/([^/]*\.)?(x\.com|twitter\.com|t\.me|telegram\.me|dexscreener\.com)(\/|$)/i.test(web)) out.web = web;
     if (typeof x.xu === 'string' && /^https:\/\/x\.com\/[A-Za-z0-9_]{1,15}$/.test(x.xu)) out.xu = x.xu;
     if (typeof x.dv === 'string' && ADDR.test(x.dv)) { out.dv = x.dv; out.dvAt = num(x.dvAt); }
-    if (x.pj && num(x.pj.at)) out.pj = {at: x.pj.at, x: x.pj.x === 1 ? 1 : 0, w: x.pj.w === 1 ? 1 : 0};      // the project's X and website, read once a day
+    if (x.pj && num(x.pj.at)) out.pj = {at: x.pj.at, x: x.pj.x === 1 ? 1 : 0, w: x.pj.w === 1 ? 1 : 0, ...(typeof x.pj.d === 'string' && x.pj.d.length <= 160 && !/[<>"]/.test(x.pj.d) ? {d: x.pj.d} : {})};      // the project's X and website, read once a day
     const lk = linksOf(x.lk);
     if (lk.length) out.lk = lk;
     return out;
@@ -95,16 +95,23 @@ function cleanWallets(d) {
 // The life of the map's wallets (scripts/radar/wallet_life.py): cash, tokens, last signature, who is off the map and why, and where the
 // money of the emptied ones went. Only well-formed fields go to the page.
 const LIFE = new Set(['on', 'side', 'zero', 'idle', 'box', 'copy']), END = new Set(['wallet', 'bridge', 'contract', 'in']), WHAT = new Set(['wallet', 'contract', 'service']);
+// what a wallet signed on each chain, and its cash there: {robinhood: [transactions, US$], base: …, ink: …}
+function nets(x) {
+  const out = {};
+  for (const c of ['robinhood', 'base', 'ink']) if (x && Array.isArray(x[c]) && num(x[c][0]) !== null) out[c] = [x[c][0], num(x[c][1])];
+  return Object.keys(out).length ? out : null;
+}
 function cleanLife(d) {
   if (!d || d.version !== 1 || !num(d.at) || !d.w || typeof d.w !== 'object') return null;
-  const step = g => g && ADDR.test(g.a) && num(g.u) !== null && END.has(g.k) ? {a: g.a, u: g.u, k: g.k, at: num(g.at), ch: g.ch === 'base' ? 'base' : 'robinhood',
+  const step = g => g && ADDR.test(g.a) && num(g.u) !== null && END.has(g.k) ? {a: g.a, u: g.u, k: g.k, at: num(g.at), ch: g.ch === 'base' || g.ch === 'ink' ? g.ch : 'robinhood',
     ...(typeof g.tx === 'string' && TX.test(g.tx) ? {tx: g.tx} : {}), ...(WHAT.has(g.x) ? {x: g.x} : {}), ...(num(g.n) !== null ? {n: g.n} : {}), ...(num(g.c) !== null ? {c: g.c} : {}), ...(g.new === 1 ? {new: 1} : {}), ...(num(g.m) > 1 ? {m: g.m} : {})} : null;
   const w = {}, count = {on: 0, side: 0, zero: 0, idle: 0, box: 0, copy: 0};
   for (const [a, r] of Object.entries(d.w).slice(0, 250)) {
     if (!ADDR.test(a) || !r || !LIFE.has(r.k)) continue;
     count[r.k]++;
     const go = (Array.isArray(r.go) ? r.go : []).map(step).filter(Boolean).slice(0, 6);
-    w[a] = {k: r.k, c: num(r.c), h: num(r.h), la: num(r.la), at: num(r.at), ...(r.lx === 1 ? {lx: 1} : {}), ...(ADDR.test(r.box) ? {box: r.box} : {}), ...(ADDR.test(r.cp) ? {cp: r.cp} : {}), ...(ADDR.test(r.side) ? {side: r.side} : {}), ...(go.length ? {go} : {})};
+    const nt = nets(r.nt);
+    w[a] = {k: r.k, c: num(r.c), h: num(r.h), ...(nt ? {nt} : {}), la: num(r.la), at: num(r.at), ...(r.lx === 1 ? {lx: 1} : {}), ...(ADDR.test(r.box) ? {box: r.box} : {}), ...(ADDR.test(r.cp) ? {cp: r.cp} : {}), ...(ADDR.test(r.side) ? {side: r.side} : {}), ...(go.length ? {go} : {})};
   }
   const moves = (Array.isArray(d.moves) ? d.moves : []).map(m => { const s = step(m); return s && s.at && ADDR.test(m.from) ? {...s, from: m.from} : null; }).filter(Boolean).slice(0, 30);
   // the ones kept in sight for good: shown only while they are off the map
@@ -189,7 +196,7 @@ module.exports = async (req, res) => {
     const token = String(q.dv || '').toLowerCase();
     if (!ADDR.test(token)) return res.status(400).json({error: 'bad_token'});
     try {
-      const map = cleanMap(await readState('dv/' + token + '.json'), token) || cleanMap(await readState('dvb/' + token + '.json'), token);
+      const map = cleanMap(await readState('dv/' + token + '.json'), token) || cleanMap(await readState('dvb/' + token + '.json'), token) || cleanMap(await readState('dvi/' + token + '.json'), token);
       if (!map) { res.setHeader('Cache-Control', 'no-store'); return res.status(404).json({error: 'no_map'}); }
       res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
       res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=60, stale-while-revalidate=60');
@@ -200,10 +207,11 @@ module.exports = async (req, res) => {
     }
   }
   try {
-    const [data, top, base, wallets, life] = await Promise.all([read(), readState('top10.json').then(cleanTop).catch(() => null), readState('base.json').then(cleanTop).catch(() => null),
+    const [data, top, base, ink, wallets, life] = await Promise.all([read(), readState('top10.json').then(cleanTop).catch(() => null), readState('base.json').then(cleanTop).catch(() => null), readState('ink.json').then(cleanTop).catch(() => null),
       readState('wallets.json').then(cleanWallets).catch(() => null), readState('life.json').then(cleanLife).catch(() => null)]);
     if (top) data.top = top; else delete data.top;
     if (base) data.base = base; else delete data.base;
+    if (ink) data.ink = ink; else delete data.ink;
     if (wallets) data.wallets = wallets; else delete data.wallets;
     if (life) data.life = life; else delete data.life;
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');

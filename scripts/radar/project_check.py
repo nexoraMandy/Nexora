@@ -19,8 +19,10 @@ n: readings in a row with something missing; dn: since when the server does not 
 """
 import concurrent.futures as cf
 import ipaddress
+import html
 import json
 import random
+import re
 import socket
 import urllib.error
 import urllib.parse
@@ -112,6 +114,39 @@ def x_answers():
     return all(x_state(h) == 1 for h in random.sample(CONTROLS, 2))
 
 
+# What the project says of itself, for the card of its token (28/12/2026): the description of its own site, the one search engines show. Nothing that promises
+# a gain, sends somewhere else or carries an address is kept.
+LOUD = re.compile(r'(?i)https?:|www\.|\.(?:com|io|xyz|fun)\b|0x[0-9a-f]{6}|\b\d+\s*x\b|\bx\s*\d+\b|guarante|risk.?free|\bmoon|get rich|airdrop|giveaway|presale|\bbuy\b|next (?:bitcoin|100)')
+SAYS_MAX, SAYS_S = 150, 7 * 86400
+
+
+def words(page):
+    """The description of a page, cut at a word. None = it says nothing that can be shown."""
+    for tag in re.findall(r'(?is)<meta\b[^>]*>', page[:300_000]):
+        if not re.search(r'(?i)(?:name|property)\s*=\s*["\'](?:og:|twitter:)?description["\']', tag):
+            continue
+        m = re.search(r'(?is)content\s*=\s*(?:"([^"]*)"|\'([^\']*)\')', tag)
+        t = re.sub(r'\s+', ' ', html.unescape((m.group(1) or m.group(2) or '') if m else '')).strip()
+        t = ''.join(c for c in t if c.isprintable() and c not in '<>"')
+        if len(t) < 20 or LOUD.search(t):
+            continue
+        if len(t) <= SAYS_MAX:
+            return t
+        first = re.match(r'(.{30,150}?[.!?])(?:\s|$)', t)
+        return first.group(1) if first else t[:SAYS_MAX].rsplit(' ', 1)[0].rstrip(',;:. ') + '…'
+    return None
+
+
+def says(url):
+    if not _public(url):
+        return None
+    try:
+        with _open(urllib.request.Request(url, headers=UA), timeout=12) as r:
+            return words(r.read(400_000).decode('utf-8', 'replace'))
+    except Exception:  # noqa: BLE001   not read: what was read before stays
+        return None
+
+
 # ------------------------------------------------------------------ one token
 def links(info):
     """(X handle, website) of a DEX Screener profile, None for the one it does not have."""
@@ -130,7 +165,7 @@ def follow(w, info):
     for k, v, st in (('x', x, 'xs'), ('web', web, 'ws')):
         if v and v != p.get(k):                            # a new link starts from zero
             p[k] = v
-            for old in (st, 'n', 'nx') + (('dn',) if k == 'web' else ()):
+            for old in (st, 'n', 'nx') + (('dn', 'd', 'dt') if k == 'web' else ()):
                 p.pop(old, None)
     return p
 
@@ -186,6 +221,12 @@ def run(items, now, limit=MAX_RUN, log=print):
         xs = [None] * len(xs)
     for (_, _, p), x, s in zip(due, xs, ws, strict=True):
         record(p, x, s, now)
+    ask = [p for _, _, p in due if p.get('ws') == 1 and now - p.get('dt', 0) >= SAYS_S]
+    with cf.ThreadPoolExecutor(6) as ex:
+        for p, d in zip(ask, ex.map(lambda p: says(p['web']), ask), strict=True):
+            p['dt'] = int(now)
+            if d:
+                p['d'] = d
     bad = [(tok, p) for _, tok, p in due if p.get('n')]
     need = READS_MANY if len(bad) > MANY else READS
     gone = {tok: missing(p) for tok, p in bad if p['n'] >= need}

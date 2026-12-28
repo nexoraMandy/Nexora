@@ -4,7 +4,8 @@
 // The profit of the 30 days, and the profit token by token: on the map, under each bubble, and in a chart under it. Every number is one that was read.
 const NXWC = {live: {}, busy: {}, all: 0, n: {}};
 const NXWCQ = {robinhood: {u: ["https://rpc.mainnet.chain.robinhood.com", "https://robinhood-rpc.publicnode.com"], t: [["WETH", "0x0bd7d308f8e1639fab988df18a8011f41eacad73", 18, 1], ["USDG", "0x5fc5360d0400a0fd4f2af552add042d716f1d168", 6, 0]]},
-  base: {u: ["https://base-rpc.publicnode.com"], t: [["WETH", "0x4200000000000000000000000000000000000006", 18, 1], ["USDC", "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", 6, 0]]}};
+  base: {u: ["https://base-rpc.publicnode.com"], t: [["WETH", "0x4200000000000000000000000000000000000006", 18, 1], ["USDC", "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", 6, 0]]},
+  ink: {u: ["https://ink-rpc.publicnode.com", "https://rpc-qnd.inkonchain.com"], t: [["WETH", "0x4200000000000000000000000000000000000006", 18, 1], ["USDC", "0x2d270e6886d130d724215a266106e6832161eaed", 6, 0], ["USDG", "0xe343167631d89b6ffc58b88d6b7fb0228795491d", 6, 0], ["USD₮0", "0x0200c29006150606b650577bbe7b6248f58470c1", 6, 0]]}};
 async function nxWcAsk(net, a) {
   const q = NXWCQ[net], pad = "0x70a08231" + "0".repeat(24) + a.slice(2);
   const body = JSON.stringify([{jsonrpc: "2.0", id: 0, method: "eth_getBalance", params: [a, "latest"]}, ...q.t.map((t, i) => ({jsonrpc: "2.0", id: i + 1, method: "eth_call", params: [{to: t[1], data: pad}, "latest"]}))]);
@@ -13,8 +14,8 @@ async function nxWcAsk(net, a) {
       const r = await fetch(u, {method: "POST", headers: {"Content-Type": "application/json"}, body, signal: AbortSignal.timeout(7000)}), d = await r.json(), by = {};
       if (!Array.isArray(d)) continue;
       for (const x of d) if (/^0x[0-9a-f]+$/i.test(x.result || "")) by[x.id] = Number(BigInt(x.result));
-      if ([0, 1, 2].some(i => !(i in by))) continue;
-      return {eth: by[0] / 1e18 + by[1] / 1e18, usd: by[2] / 1e6};
+      if ([0, ...q.t.map((t, i) => i + 1)].some(i => !(i in by))) continue;
+      return {eth: by[0] / 1e18 + by[1] / 1e18, usd: q.t.slice(1).reduce((s, t, i) => s + by[i + 2] / 10 ** t[2], 0)};
     } catch {}
   }
   return null;
@@ -24,8 +25,8 @@ async function nxWcRead(w) {
   if (NXWC.busy[w.full] || l && Date.now() - l.at < 45e3) return;
   NXWC.busy[w.full] = 1;
   try {
-    const [r, b] = await Promise.all([nxWcAsk("robinhood", w.full), nxWcAsk("base", w.full)]);
-    if (r && b) NXWC.live[w.full] = {at: Date.now(), r, b};
+    const [r, b, k] = await Promise.all([nxWcAsk("robinhood", w.full), nxWcAsk("base", w.full), NXNETS.ink ? nxWcAsk("ink", w.full) : {eth: 0, usd: 0}]);
+    if (r && b && k) NXWC.live[w.full] = {at: Date.now(), r, b, k};
   } finally { delete NXWC.busy[w.full]; }
   nxWcDraw();
 }
@@ -34,7 +35,7 @@ function nxWcMoney(w) {
   const x = typeof nxLvOf === "function" ? nxLvOf(w) : null, d = typeof nxLvData === "function" ? nxLvData() : null, l = NXWC.live[w.full], px = d && d.eth;
   const tokens = x && Number.isFinite(x.h) ? x.h : null;
   if (l && px) {
-    const parts = [["ETH", l.r.eth * px, "e", l.r.eth, 4], ["USDG", l.r.usd, "u", l.r.usd, 0], ["ETH · Base", l.b.eth * px, "b", l.b.eth, 4], ["USDC · Base", l.b.usd, "c", l.b.usd, 0]].filter(p => p[1] >= .5).map(([n, v, c, q, dg]) => ({n, v, c, q, dg}));
+    const parts = [["ETH", l.r.eth * px, "e", l.r.eth, 4], ["USDG", l.r.usd, "u", l.r.usd, 0], ["ETH · Base", l.b.eth * px, "b", l.b.eth, 4], ["USDC · Base", l.b.usd, "c", l.b.usd, 0], ["ETH · Ink", l.k.eth * px, "kn", l.k.eth, 4], [nxV3T("Dollars · Ink", "Dólar · Ink"), l.k.usd, "kn", l.k.usd, 0]].filter(p => p[1] >= .5).map(([n, v, c, q, dg]) => ({n, v, c, q, dg}));
     return {cash: parts.reduce((s, p) => s + p.v, 0), tokens, parts, at: l.at / 1e3, now: 1};
   }
   return x && Number.isFinite(x.c) ? {cash: x.c, tokens, parts: [], at: d.at, now: 0} : null;
@@ -50,7 +51,7 @@ function nxWcVault(w) {
   return `<div class="nx-wc-v"><b class="k">${nxV3T("IT HAS NOW", "ELA TEM AGORA")}<i class="${m.now ? "on" : ""}">${m.now ? nxV3T("read now", "lido agora") : nxV3Mins(m.at)}</i></b>
     <strong>${nxV3Usd(all)}</strong>
     ${parts.length && all >= 1 ? `<span class="bar" aria-hidden="true">${parts.map(p => `<i class="${p.c}" style="flex:${Math.max(.015, p.v / all).toFixed(4)}"></i>`).join("")}</span>
-    <ul>${parts.map(p => `<li class="${p.c}"><span>${p.n}</span><em>${p.q != null ? nxV3Num(p.q, p.dg) : ""}</em><b>${nxV3Usd(p.v)}</b></li>`).join("")}</ul>` : `<p class="note">${all < 1 ? nxV3T("Empty on both networks.", "Vazia nas duas redes.") : nxV3T("Cash on the two networks", "Caixa nas duas redes") + (m.tokens >= 1 ? ` · ${nxV3Usd(m.tokens)} ${nxV3T("in tokens", "em tokens")}` : "")}</p>`}</div>`;
+    <ul>${parts.map(p => `<li class="${p.c}"><span>${p.n}</span><em>${p.q != null ? nxV3Num(p.q, p.dg) : ""}</em><b>${nxV3Usd(p.v)}</b></li>`).join("")}</ul>` : `<p class="note">${all < 1 ? nxV3T("Empty on every network.", "Vazia em todas as redes.") : nxV3T("Cash on all the networks", "Caixa em todas as redes") + (m.tokens >= 1 ? ` · ${nxV3Usd(m.tokens)} ${nxV3T("in tokens", "em tokens")}` : "")}</p>`}</div>`;
 }
 function nxWcProfit(w) {
   const wr = Number.isFinite(w.wr) ? w.wr : null, c = 2 * Math.PI * 21;
@@ -63,7 +64,7 @@ function nxWcSide(w) {
   const note = typeof nxLvNote === "function" ? nxLvNote(w) : "", last = typeof nxLvLast === "function" ? nxLvLast(w) : w.lastAt;
   return `<h3>${nxV3T("WALLET UNDER WATCH", "CARTEIRA VIGIADA")}</h3>${note}<div data-nx-wc="${w.id}">${nxWcVault(w)}</div>${nxWcProfit(w)}
     ${st("NEXORA SCORE", w.s.toFixed(1) + (w.off ? "" : " · #" + w.rank))}
-    ${st(nxV3T("NETWORK", "REDE"), `<span class="nx-wc-net">${nxResearchWalletTag(w)}${w.xb ? ` <span class="nx-history-tag" data-network="base">+ Base</span>` : ""}</span>`)}
+    ${st(nxV3T("NETWORKS", "REDES"), `<span class="nx-wc-net">${nxResearchNets(w)}</span>`)}
     ${w.ein && w.ein.length ? `<div class="kv nx-v3-mom"><b>${nxV3T("EARLY IN (BASE TOKENS THAT ROSE THE MOST)", "ENTROU CEDO (TOKENS DA BASE QUE MAIS SUBIRAM)")}</b><span>${w.ein.map(x => `<span class="nx-v3-ein">${_(x)}</span>`).join(" ")}</span></div>` : ""}
     ${typeof nxWiTag === "function" && nxWiStyle(w) ? st(nxV3T("STAYS", "FICA"), nxWiTag(w, 1)) : ""}
     ${st(nxV3T("LAST SIGN OF LIFE", "ÚLTIMO SINAL DE VIDA"), nxV3Ago(last))}

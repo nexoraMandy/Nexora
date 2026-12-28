@@ -22,7 +22,7 @@ function nxFdList(events, byAddr, byTok, d, key, wallet, token) {
     return `<li data-hl="${w.id}-${t.id}">${typeof nxLgImg === "function" ? `<button class="i" data-open="t:${t.id}" data-nav type="button" aria-label="${_(t.sym)}" tabindex="-1">${nxLgImg(t)}</button>` : ""}
       <div><p>${token ? "" : `<button data-open="t:${t.id}" data-nav type="button">${_(t.sym)}</button> `}${did}</p>
       <small>${wallet ? "" : `<button data-open="w:${w.id}" data-nav type="button">#${w.rank} · ${_(w.a)}${typeof nxWiIcon === "function" && nxWiStyle(w) ? " " + nxWiIcon(nxWiStyle(w)) : ""}</button>`}${state}${g.first && !state ? `<span class="n">${nxV3T("first time in it", "primeira vez nele")}</span>` : ""}</small></div>
-      <a href="${t.chain === "base" ? "https://basescan.org/tx/" : "https://robinhoodchain.blockscout.com/tx/"}${g.tx}" target="_blank" rel="noopener noreferrer" title="${nxV3T("The last transaction", "A última transação")}">${nxV3Ago(g.at)} ↗</a></li>`;
+      <a href="${nxNet(t.chain).x}/tx/${g.tx}" target="_blank" rel="noopener noreferrer" title="${nxV3T("The last transaction", "A última transação")}">${nxV3Ago(g.at)} ↗</a></li>`;
   }).join("")}</ol>${G.length > 12 ? `<button class="nxfd-m" type="button" data-fd="${_(key)}">${all ? nxV3T("SHOW LESS", "MOSTRAR MENOS") : nxV3T(`SHOW ALL ${G.length}`, `MOSTRAR AS ${G.length}`)}</button>` : ""}`;
 }
 document.addEventListener("click", e => {

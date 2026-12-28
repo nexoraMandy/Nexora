@@ -81,7 +81,7 @@ CAB=json.load(open(DATA+'/nexora_cabals.json'))['groups']
 N_CABAL=sum(g['size'] for g in CAB)
 # relógio do build = hora do snapshot (build reproduzível: refazer o site não muda dados nem 'há X horas')
 NOW=float(os.environ.get('NEXORA_NOW') or SNAP or time.time())
-NETL={'elysium':'ELYSIUM','robinhood':'ROBINHOOD','base':'BASE','eth':'ETHEREUM'}
+NETL={'elysium':'ELYSIUM','robinhood':'ROBINHOOD','base':'BASE','ink':'INK','eth':'ETHEREUM'}
 chains=sorted({w['chain'] for w in main},key=lambda c:(c!='elysium',c))
 CHAIN_LABEL='EVM ('+', '.join(NETL.get(c,c.upper()).title() for c in chains)+')'
 clamp=lambda x,a,b:max(a,min(b,x))
@@ -209,6 +209,13 @@ if os.path.abspath(OUT) == os.path.join(project_root, 'index.html'):
             json.dump({'scoresAt': v3_meta['scoresAt'], 'styles': list(v3_meta['styles']),
                        'list': [[w['full'], w['s'], w['net'], w.get('hd'), w['closed'], w['wr'], w['rpnl']] for w in ee]}, share_file, separators=(',', ':'))
             share_file.write('\n')
+        # a tese curta de cada token e quantas carteiras do mapa negociaram ele, para a carta (api/_card.cjs, 28/12/2026)
+        root_data = os.path.join(project_root, 'data')
+        lines = {k: {'line': v['line']} for k, v in json.load(open(os.path.join(root_data, 'nexora_lines.json')))['tokens'].items()}
+        lines |= {k: {'line': v['line'], **{f: v[f] for f in ('is', 'why', 'must') if v.get(f)}, **({'con': v['con'][0]['t']} if v.get('con') else {})} for k, v in json.load(open(os.path.join(root_data, 'nexora_theses.json')))['tokens'].items()}
+        with open(os.path.join(project_root, 'api', '_share_tokens.json'), 'w') as share_file:
+            json.dump({'th': lines, 'nw': {t['full']: t['nw'] for t in te if t.get('nw')}}, share_file, ensure_ascii=False, separators=(',', ':'))
+            share_file.write('\n')
 J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
 def jsobj(d): return '{'+','.join(f'{k}:{J(v)}' for k,v in d.items())+'}'
 ee_js='['+','.join(jsobj(e) for e in ee)+']'
@@ -266,6 +273,8 @@ rep('DEMO DATA','SNAPSHOT DATA','all')
 rep('<td class="n">+${((e.s-74)/28).toFixed(2)}</td>','<td class="n">+${e.c.toFixed(2)}</td>')
 rep('pe=e=>"$"+(e<.01?e.toFixed(5)','pe=e=>"$"+(e<1e-4?e.toPrecision(3):e<.01?e.toFixed(5)')
 rep('<td class="n">${J(o)}</td><td><span class="pill ${i}">${s}</span></td>','<td class="n">${J(e.ch)}</td><td><span class="pill ${i}">${s}</span></td>')
+import networks
+s=networks.apply(s)  # as redes do site: nome, explorador e cor de cada uma (28/12/2026)
 import mandy_links
 s=mandy_links.apply(s)
 import galaxy
@@ -336,7 +345,7 @@ if v3_meta and features.on('carteiras_vivas'):  # a vida das carteiras: caixa, z
 import map_canvas
 # o mapa de bolhas pintado num canvas: bolhas e nomes desenhados uma vez, só o que está à vista em cada quadro (26/12/2026)
 if features.on('mapa_canvas') and not features.on('identidade_wallets'): s=map_canvas.apply(s)
-import token_logo, map_look, map_web, radar_new, look_new, app_phone, price_chart, token_thesis, feed_short, enter, share_link
+import token_logo, map_look, map_web, radar_new, look_new, app_phone, price_chart, token_thesis, feed_short, enter, share_link, token_card
 if v3_meta and features.on('logos_tokens'): s=token_logo.apply(s)  # o logo de cada token (26/12/2026)
 if v3_meta and features.on('mapa_canvas') and not features.on('identidade_wallets') and (features.on('logos_tokens') or features.on('mapa_podio')):
     s=map_look.apply(s,features.on('logos_tokens'),features.on('mapa_podio'))  # logos nas bolhas e o pódio do TOP WALLETS (26/12/2026)
@@ -380,6 +389,7 @@ if features.on('visual_novo'): s=look_new.apply(s)  # a Mandy acesa e calada, o 
 if v3_meta and features.on('celular_app') and features.on('visual_novo'): s=app_phone.apply(s)  # o celular como aplicativo (26/12/2026)
 if v3_meta and features.on('entrada_secoes'): s=enter.apply(s)  # as partes da página entram em sequência, uma vez (26/12/2026)
 if v3_meta and features.on('link_cartao'): s=share_link.apply(s)  # compartilhar um token ou uma carteira, com a imagem dele (26/12/2026)
+if v3_meta and features.on('carta_token'): s=token_card.apply(s)  # a carta de cada token, frente e verso (28/12/2026)
 import perf_pc
 if features.on('computador_leve'): s=perf_pc.apply(s)  # telas de carregamento escondidas e animações infinitas a ~15 qps (21/12/2026)
 if features.on('mapa_canvas') and not features.on('identidade_wallets'): s=map_canvas.apply_late(s)  # o mapa em movimento segue a taxa da tela, também no celular (26/12/2026)

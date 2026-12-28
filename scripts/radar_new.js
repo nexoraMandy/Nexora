@@ -22,7 +22,7 @@ function nxRdSub(t, net = 1) {
   const quiet = nxV3Quiet(t), cat = ["GRADUATED", "NEW", "SUPPORT", "VOLUME"].find(c => (t.cats || []).includes(c));
   const say = quiet ? `<i class="q">${quiet === "vol" ? nxV3T("no volume now", "sem volume agora") : quiet === "dead" ? nxV3T("no buys in 24 h", "sem compra em 24 h") : nxV3T("few trades now", "poucas negociações")}</i>`
     : cat ? `<i class="${cat}">${nxV3T(...{GRADUATED: ["graduated", "graduou"], NEW: ["just launched", "recém-lançado"], SUPPORT: ["at support", "no suporte"], VOLUME: ["high volume", "volume alto"]}[cat])}</i>` : "";
-  return `<small>${[_(nxV3Age(t.born)), net ? t.chain === "base" ? "Base" : "Robinhood" : "", say].filter(Boolean).join(" · ")}</small>`;
+  return `<small>${[_(nxV3Age(t.born)), net ? nxNet(t.chain).s : "", say].filter(Boolean).join(" · ")}</small>`;
 }
 // the volume of the day beside the value (the owner, 26/12/2026: "não aparece volume naquela lista… é importante mostrar o volume do token também"):
 // a column of its own where there is room, under the value where there is not (on a phone: value, change of the day and volume, one under the other)

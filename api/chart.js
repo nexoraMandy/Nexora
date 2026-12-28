@@ -87,4 +87,5 @@ module.exports = async (req, res) => {
   }
 };
 module.exports.rows = rows;
+module.exports.chart = chart;
 module.exports.range = range;

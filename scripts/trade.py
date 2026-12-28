@@ -86,7 +86,7 @@ FOMO_BUY = {'id': 'fomo', 'n': 'FOMO', 'u': 'https://fomo.family', 'c': None, 'l
 # Quadrados com logo (DEX Screener e launchpad do token), sem nome escrito (pedido do dono, 18/12/2026): scripts/brand_links.py
 import brand_links as _bl  # noqa: E402
 LPCFG = _bl.js_config()
-NETS = {'elysium': 'ELYSIUM', 'robinhood': 'ROBINHOOD', 'base': 'BASE', 'eth': 'ETHEREUM', 'ethereum': 'ETHEREUM'}
+NETS = {'elysium': 'ELYSIUM', 'robinhood': 'ROBINHOOD', 'base': 'BASE', 'ink': 'INK', 'eth': 'ETHEREUM', 'ethereum': 'ETHEREUM'}
 
 CSS = (MARK +
        '#nxtr{position:fixed;z-index:200;width:300px;max-width:calc(100vw - 16px);box-sizing:border-box;padding:12px;'

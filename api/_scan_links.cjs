@@ -95,8 +95,8 @@ function positions(token, s, price, liquidity, held) {
     const px = d === 0n ? null : P.usdPrice(token, legs, ts);
     if (px == null) continue;
     const usd = Math.abs(Number(d)) / 10 ** ((s.meta[token] || { dec: 18 }).dec) * px;
-    const p = pos[w] || (pos[w] = { a: w, u: 0, s: 0, b: 0, n: 0, at: null, last: 0, tx: null });
-    if (d > 0n) { p.u += usd; p.b++; if (!p.at || ts < p.at) { p.at = ts; p.tx = h; } } else { p.s += usd; p.n++; }
+    const p = pos[w] || (pos[w] = { a: w, u: 0, s: 0, b: 0, n: 0, at: null, last: 0, tx: null, bq: 0n, sq: 0n });
+    if (d > 0n) { p.u += usd; p.b++; p.bq += d; if (!p.at || ts < p.at) { p.at = ts; p.tx = h; } } else { p.s += usd; p.n++; p.sq -= d; }
     p.last = Math.max(p.last, ts);
   }
   const out = [];
@@ -105,6 +105,8 @@ function positions(token, s, price, liquidity, held) {
     const now = Math.min(held[p.a] * (price || 0), liquidity || 0);     // never worth more than the pool can pay
     p.h = now >= MIN_USD ? cents(now) : 0;
     p.u = cents(p.u); p.s = cents(p.s);
+    p.q = Math.min(1, Number(1000n * p.sq / (p.bq || 1n)) / 1000);        // how much of what it bought it sold
+    delete p.bq; delete p.sq;
     if (p.u >= MIN_USD || p.h) out.push(p);
   }
   return out.sort((a, b) => (b.h > 0) - (a.h > 0) || b.u - a.u).slice(0, 40);
@@ -160,10 +162,10 @@ function seat(top, token, o) {
 // ---------------------------------------------------------------- the accepted tokens (one hash in Redis)
 const slim = x => ({ a: x.a, u: x.u, s: x.s, b: x.b, n: x.n, h: x.h, at: x.at, tx: x.tx });
 // Written when the token passes, and again as its wallets and its dev map become known.
-async function accept(job, ctx) {      // the ones of Base apart: another robot reads them (scripts/radar/base_live.py)
+async function accept(job, ctx) {      // each chain apart: another robot reads the ones of Base and Ink (scripts/radar/base_live.py, ink_live.py)
   if (!ctx.store) return;
   const s = job.s, m = s.market || {}, d = s.dev || {}, map = s.map && s.map.at ? { map: s.map.at, dv: d.dev || (d.mint || {}).signer || null } : {};
-  await ctx.store.cmd('HSET', ctx.k(L.CHAIN === 'base' ? 'accb' : 'acc'), job.address, JSON.stringify({ sym: (s.meta || {}).symbol || null, at: Math.floor(s.p2 || Date.now() / 1000),
+  await ctx.store.cmd('HSET', ctx.k(L.NET.acc), job.address, JSON.stringify({ sym: (s.meta || {}).symbol || null, at: Math.floor(s.p2 || Date.now() / 1000),
     id: job.id || null, auto: job.auto ? 1 : 0, fdv: m.fdv ?? null, ...map, links: ((s.lk || {}).links || []).slice(0, 20).map(slim) }));
 }
 async function accepted(store, key, now = Date.now() / 1000) {

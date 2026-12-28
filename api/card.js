@@ -1,8 +1,10 @@
-// GET /api/card?k=t|w&a=0x…&d=<hour>: the picture of a shared link of a token or a wallet of the site (1200 × 630, PNG). It carries the time of its numbers,
+// GET /api/card?k=t|w&a=0x…&d=<hour>[&s=front|back][&l=pt]: the picture of a shared link of a token or a wallet of the site (1200 × 630, PNG), and the two sides of
+// the card of a token (1080 × 1350: _card.cjs). It carries the time of its numbers,
 // because X and Telegram keep a picture for days. d only makes the address change with the hour.
 const fs = require('fs'), path = require('path');
 const resvg = () => require('@resvg/resvg-wasm');          // (asked only when a picture is drawn: the tests of the drawing run without the package)
 const {info, usd, STYLE, ADDR} = require('./_share.cjs');
+const CARD = require('./_card.cjs');
 const {picture} = require('./logo.js');
 const fonts = ['barlow-300', 'barlow-600', 'plexmono-400'].map(f => fs.readFileSync(path.join(__dirname, '_fonts', f + '.ttf')));
 let ready = null;
@@ -52,11 +54,11 @@ function svg(d, pic) {
     : stat(470, 'NEXORA SCORE', d.score.toFixed(1), '#ffd6a6') + stat(720, 'IN PROFIT', d.wr == null ? '—' : Math.round(d.wr) + '%') + stat(950, '30-DAY RESULT', (d.pnl > 0 ? '+' : '') + usd(d.pnl)) + (S ? `<text x="470" y="532" ${B} font-size="38" letter-spacing="2" fill="#dfe7ff">${S[0]}</text><text x="${470 + S[0].length * 20 + 22}" y="531" ${M} font-size="23" fill="#a3b2de">${S[1]}</text>` : '')}
     <text x="56" y="600" ${M} font-size="19" fill="#93a4d2">${esc(when)}</text><text x="1144" y="600" ${M} font-size="19" fill="#93a4d2" text-anchor="end">Observation, not a recommendation</text></svg>`;
 }
-async function render(d) {
+async function render(d, side, lang) {
   let pic = null;
   if (d.k === 't') { const p = await picture(d.a, 256, 'png').catch(() => null); if (p) pic = 'data:' + p.kind + ';base64,' + p.body.toString('base64'); }
   await wasm();
-  const r = new (resvg().Resvg)(svg(d, pic), {fitTo: {mode: 'width', value: 1200}, font: {fontBuffers: fonts, defaultFontFamily: 'IBM Plex Mono'}}), img = r.render(), png = Buffer.from(img.asPng());
+  const r = new (resvg().Resvg)(d.k === 't' ? CARD[side || 'link'](d, pic, lang) : svg(d, pic), {fitTo: {mode: 'width', value: side ? 1080 : 1200}, font: {fontBuffers: fonts, defaultFontFamily: 'IBM Plex Mono'}}), img = r.render(), png = Buffer.from(img.asPng());
   img.free(); r.free();
   return png;
 }
@@ -64,15 +66,21 @@ async function render(d) {
 module.exports = async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.setHeader('Allow', 'GET'); return res.status(405).json({error: 'method_not_allowed'}); }
   const q = req.query || {}, a = String(q.a || '').toLowerCase();
-  if (!/^[tw]$/.test(String(q.k)) || !ADDR.test(a) || q.d && !/^\d{8,10}$/.test(String(q.d)) || Object.keys(q).some(k => !['k', 'a', 'd', '_vercel_share'].includes(k))) return res.status(400).json({error: 'bad_request'});
+  if (!/^[tw]$/.test(String(q.k)) || !ADDR.test(a) || q.d && !/^\d{8,10}$/.test(String(q.d)) || q.s && !(q.k === 't' && /^(front|back|info)$/.test(String(q.s))) || q.l && !/^(en|pt)$/.test(String(q.l)) || Object.keys(q).some(k => !['k', 'a', 'd', 's', 'l', '_vercel_share'].includes(k))) return res.status(400).json({error: 'bad_request'});
   const plain = code => { res.setHeader('Location', '/og.jpg'); res.setHeader('Cache-Control', 'public, max-age=300'); return res.status(code).send(''); };
   try {
-    const d = await info(q.k, a);
+    const d = await info(q.k, a, 1);
     if (!d) return plain(302);
-    const png = await render(d);
+    if (q.s === 'info') {      // the words of the card, for the page that shows it
+      const w = CARD.words(q.l), H = CARD.hero(d, w);
+      res.setHeader('Cache-Control', 'public, max-age=60'); res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=300, stale-while-revalidate=86400');
+      return res.status(200).json({name: d.name, lab: H.lab, v: H.v, now: w.usd(d.fdv), say: d.th ? d.th.line[q.l === 'pt' ? 1 : 0] : null, state: d.state});
+    }
+    const png = await render(d, q.s, q.l);
     res.setHeader('Content-Type', 'image/png');
     res.setHeader('Cache-Control', 'public, max-age=600');
-    res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=86400');
+    // drawn without its life (the candles did not come): asked again soon
+    res.setHeader('Vercel-CDN-Cache-Control', d.k === 't' && !d.line ? 'public, s-maxage=120' : 'public, s-maxage=900, stale-while-revalidate=86400');
     return res.status(200).send(png);
   } catch (e) {
     console.warn('[card] unavailable', e && e.message);

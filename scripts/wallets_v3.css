@@ -289,6 +289,8 @@
 .nx-v3-rejp h4 b { font-weight: 500; }
 .nx-v3-rejp h4 i { font: 400 12px/1 var(--f2); font-style: normal; letter-spacing: 0; opacity: .85; }
 .nx-v3-rejp h4 span { flex: 1 1 260px; font: 400 11.5px/1.45 var(--f2); letter-spacing: 0; color: #a9b6de; }
+.nx-v3-own { white-space: nowrap; }
+#side .kv:has(.nx-v3-own) .v, #side .kv:has(.nx-v3-own) > :last-child { white-space: normal; text-align: right; }
 /* where the site found the token, and the place given by hand */
 #side .nx-v3-fd { font-style: normal; font-weight: 500; } #side .nx-v3-fd.up { color: #6fe7ad; } #side .nx-v3-fd.dn { color: #ff929d; }
 #side .nx-v3-pick, .nxrd .nx-v3-pick { display: inline-block; padding: 3px 7px; border: 1px solid rgba(255, 215, 154, .55); border-radius: 5px; color: #ffd79a; font: 500 11px/1 var(--f1); letter-spacing: .1em; font-style: normal; white-space: nowrap; vertical-align: middle; }
