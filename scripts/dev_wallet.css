@@ -17,7 +17,7 @@
   color: #ffe8cc; font: 400 9.5px/1.4 var(--f2); letter-spacing: .06em; cursor: pointer; vertical-align: 1px; }
 .nxdv-mini:is(:hover, :focus-visible) { background: rgba(255, 214, 166, .25); outline: none; }
 .nxdv-rbtn { display: inline-flex; align-items: center; gap: 6px; border-color: rgba(255, 214, 166, .55); background: rgba(255, 214, 166, .1); color: #ffe8cc; }
-.nxdv-rbtn svg { width: 15px; height: 15px; color: #ffd6a6; }
+.nxdv-rbtn > svg { width: 15px; height: 15px; color: #ffd6a6; }
 .nxdv-rbtn:is(:hover, :focus-visible) { background: rgba(255, 214, 166, .24); color: #fff; }
 .nx-v3-ttbl .nxdv-rbtn { padding: 3px 7px; font-size: 10px; }
 

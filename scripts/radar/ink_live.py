@@ -170,6 +170,7 @@ def write(work, out_dir, now, head, state):
     if (out / 'dvi').exists():
         shutil.rmtree(out / 'dvi')
     (out / 'dvi').mkdir(parents=True)
+    behind.right_all(work)
     ts = work['tokens']
     clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not project_check.suspect(w) and not B.hands.suspect(w, now)),
                    key=lambda t: (token_gate.thin(ts[t]['row'], ts[t].get('g')), ts[t].get('o') if ts[t].get('o') is not None else 1e9))[:B.MAX_LIST]
@@ -194,7 +195,7 @@ def write(work, out_dir, now, head, state):
 
 def watch_rows(ts, head):
     """The wallets linked to the dev of each clean token, for the live veto (watch.py)."""
-    return [{'token': t, 'symbol': w['row']['symbol'], 'members': sorted(w['e']['deep']['members']), 'from': w['e']['deep'].get('checkedTo') or head,
+    return [{'token': t, 'symbol': w['row']['symbol'], 'dev': behind.dev_of(w), 'members': sorted(w['e']['deep']['members']), 'from': w['e']['deep'].get('checkedTo') or head,
              'mintTx': w['e']['mint']['tx'], 'pool': w['row']['pool']} for t, w in ts.items()
             if B.kind(w['why']) != 'perm' and ((w.get('e') or {}).get('deep') or {}).get('status') == 'CLEAN' and w['e'].get('mint')]
 

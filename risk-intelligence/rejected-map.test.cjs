@@ -46,3 +46,11 @@ test('the switch, the reasons and the wallets are in the page, and the key takes
   for (const s of ['function nxRjDraw(', 'id="nxrj-css"', 'nxRjDraw(c, k, ox, oy, T, dimN);', 'if (nxRjOn()) return nxRjList();']) assert.equal(html.split(s).length, 2, s);
   assert.match(S('features.py'), /'rejeitados_mapa': \('tokens_rejeitados', 'mapa_canvas', 'logos_tokens'\)/);
 });
+
+test('a sale of the dev is never told as a side wallet of his', () => {
+  const i = v3.indexOf('function nxV3VetoWhy('), code = v3.slice(i, v3.indexOf('\n}\n', i) + 3), dev = '0x' + 'a1'.repeat(20), side = '0x' + 'b2'.repeat(20);
+  const why = (wallet, reason, dv = dev) => new Function('nxV3Act', code + 'return nxV3VetoWhy')({data: {veto: [{token: 't', wallet, reason}]}})({full: 't', dv});
+  assert.deepEqual([why(dev), why(side), why(side, 'DEV_SOLD'), why(side, 'DEV_REMOVED_LIQUIDITY'), why(side, undefined, undefined)], ['DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SOLD', 'DEV_REMOVED_LIQUIDITY', 'DEV_SIDE_WALLET_SOLD']);
+  const watch = fs.readFileSync(path.join(__dirname, '..', 'scripts/radar/watch.py'), 'utf8');
+  assert.match(watch, /'DEV_SOLD' if w == t\.get\('dev'\) else 'DEV_SIDE_WALLET_SOLD'/);
+});

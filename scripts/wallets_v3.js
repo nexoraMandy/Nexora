@@ -195,6 +195,11 @@ function nxV3Vetoed(token) {
   const v = nxV3Act.data && nxV3Act.data.veto;
   return !!(token && token.full && Array.isArray(v) && v.some(x => x && x.token === token.full));
 }
+// who sold: the dev himself, or another wallet of his (28/12/2026: a sale of the dev read "a side wallet sold")
+function nxV3VetoWhy(token) {
+  const v = ((nxV3Act.data || {}).veto || []).find(x => x && x.token === token.full);
+  return v && v.reason === "DEV_REMOVED_LIQUIDITY" ? v.reason : v && (v.reason === "DEV_SOLD" || token.dv && v.wallet === token.dv) ? "DEV_SOLD" : "DEV_SIDE_WALLET_SOLD";
+}
 // The market part of the hard gate, the same rule as scripts/radar/token_gate.market_reasons (fields the quote lacks
 // are skipped). The live top 10 (scripts/radar/top10.py) uses the same rule to decide who is in it.
 // The price under which a token is out: too far below its own top (scripts/radar/price_path.py). From its last full scan, or, until the
@@ -1091,7 +1096,7 @@ const nxV3RejCodes = {liq: ["LIQUIDITY_BELOW_MIN"], money: ["POOL_MONEY_LOW"], d
 const nxV3RejSeen = {};          // first time this page saw a token fall (no time from the server)
 function nxV3Rej(t) {
   if (!nxV3.rejOn || !t) return null;
-  if (t.fl) return {k: "perm", why: t.fl.why.concat(nxV3Vetoed(t) || t.kl === 2 ? ["DEV_SIDE_WALLET_SOLD"] : []), at: t.fl.at, list: !t.fl.g};      // before the server's list: it holds without it too
+  if (t.fl) return {k: "perm", why: t.fl.why.concat(nxV3Vetoed(t) || t.kl === 2 ? [nxV3VetoWhy(t)] : []), at: t.fl.at, list: !t.fl.g};      // before the server's list: it holds without it too
   if (t.kr && (t.kr.rk === "perm" || (t.dpb ? nxV3Base(t.chain) : nxV3Top()))) return {k: t.kr.rk || "mkt", why: t.kr.why || [], at: t.kr.rj, ob: t.kr.ob, fn: t.kr.fn, nx: t.kr.nx, list: 1};
   const live = nxV3LiveFail(t);
   if (!live) { delete nxV3RejSeen[t.id]; return null; }
@@ -1100,7 +1105,7 @@ function nxV3Rej(t) {
   // the wallet galaxies only: they turn red there
   // with the server's list, only a token on it falls here; one the server discarded (48 h without volume) does not come back
   const list = nxV3Top() && !t.dpb ? !!t.kl : t.dpb && nxV3Base(t.chain) ? t.bl === 1 : !!(t.dp || t.dpb || t.kl || t.kr);
-  return {k: live === "dev" ? "perm" : live === "dead" ? "obs" : "mkt", why: t.kr && t.kr.why || nxV3RejCodes[live], at, list};
+  return {k: live === "dev" ? "perm" : live === "dead" ? "obs" : "mkt", why: t.kr && t.kr.why || (live === "dev" ? [nxV3VetoWhy(t)] : nxV3RejCodes[live]), at, list};
 }
 // A token the page was published with, while the server's list of now neither has it nor says why it left: nobody vouches for it at this moment, so it
 // does not read PASSED and has no buy button ($SUMI, 28/12/2026: refused by the robot and still sold by the page).

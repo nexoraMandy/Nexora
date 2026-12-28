@@ -56,6 +56,41 @@ def wallets(w, pay=None):
     return sorted(L.values(), key=lambda x: (RANK[x[1]] if not x[3] else min(2, RANK[x[1]]), -(x[2] or 0), x[0]))
 
 
+def dev_of(w):
+    return str((w.get('map') or {}).get('dev') or (w.get('g') or {}).get('dev') or (w.get('e') or {}).get('dev') or w.get('dev') or '').lower()
+
+
+def right(w):
+    """A sale of the dev himself is not "a side wallet of the dev sold" (28/12/2026: the live watch called every sale that, and five tokens of the page said it). Only where the
+    sellers were read, and none of them is another wallet. Changes w['why']; says whether it did"""
+    why, dev = list(w.get('why') or []), dev_of(w)
+    if 'DEV_SIDE_WALLET_SOLD' not in why or not dev:
+        return False
+    ev = (w.get('map') or {}).get('events') or []
+    who = {str(s.get('wallet') or '').lower() for s in ((w.get('e') or {}).get('deep') or {}).get('sold') or [] if isinstance(s, dict) and s.get('via') not in ('lp', 'rug')}
+    who |= {str(e.get('a') or '').lower() for e in ev if e.get('k') == 'side_sell'} | ({dev} if any(e.get('k') == 'sell' for e in ev) else set())
+    if who - {''} != {dev}:
+        return False
+    w['why'] = list(dict.fromkeys('DEV_SOLD' if c == 'DEV_SIDE_WALLET_SOLD' else c for c in why))
+    return True
+
+
+def right_all(work):
+    """the same over what a robot keeps, and over the entries and exits it already told"""
+    done = {t for t, w in work['tokens'].items() if right(w)}
+    for e in work.get('events') or []:
+        w = work['tokens'].get(e.get('token'))
+        if w and 'DEV_SIDE_WALLET_SOLD' in (e.get('why') or []) and 'DEV_SOLD' in (w.get('why') or []) and 'DEV_SIDE_WALLET_SOLD' not in w['why']:
+            e['why'] = list(dict.fromkeys('DEV_SOLD' if c == 'DEV_SIDE_WALLET_SOLD' else c for c in e['why']))
+    return done
+
+
+def sale(v, w):
+    """the reason of a sale that the live watch saw"""
+    code = v.get('reason') or 'DEV_SIDE_WALLET_SOLD'
+    return 'DEV_SOLD' if code == 'DEV_SIDE_WALLET_SOLD' and v.get('wallet') and str(v['wallet']).lower() == dev_of(w) else code
+
+
 def read(state):
     """every book, of the three robots: {robot: {token: {...}}}"""
     out = {}

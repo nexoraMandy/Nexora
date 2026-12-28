@@ -2635,6 +2635,7 @@ Pedidos do dono: "eu quero que eles apareçam no mapa, mesmo estando rejeitados.
 - **As carteiras em volta de cada token:** quem lançou (dourada), quem vendeu (vermelha), o grupo que segura (rosa), quem bancou as outras (laranja, com um fio para cada uma) e as ligadas ao dev (azul). Tocar mostra o que ela fez, o endereço e o link da blockchain. A mesma carteira em dois tokens ganha um fio dourado entre eles.
   Endereço não é pessoa: a página diz o que a carteira fez, nunca quem é.
 - **Salvas:** `scripts/radar/behind.py` anota as carteiras de cada rejeitado (`wl` nas três listas) e guarda num livro por robô (`radar/behind_*.json`, até 600 tokens), só quando o motivo é sobre carteiras. Se ela aparecer atrás de outro token rejeitado, a página diz em qual. Suspeita comum continua sem sair do robô.
+- **Venda do dev não é "carteira lateral"** (corrigido junto): o vigia dava esse nome a toda venda que via ao vivo, e em 5 dos 13 rejeitados por venda quem vendeu foi o próprio dev ($DAVE, $BENI, $HOLLOW, $SIGHT, $BOHM). Agora o motivo sai de quem vendeu (`behind.right`, `behind.sale`, `nxV3VetoWhy`).
 - Chave `rejeitados_mapa` (precisa da `tokens_rejeitados`, da `mapa_canvas` e da `logos_tokens`); desligada, a página sai idêntica. Código: `scripts/rejected_map.*` (prefixo `nxRj`; `nxRjDbg()`). Testes: `risk-intelligence/rejected-map.test.cjs`, `test_behind.py`.
 
 ### AS ROBÔS NÃO PARAM SOZINHAS, E O TOKEN QUE SAI, SAI DA PÁGINA (28/12/2026; no `main` a pedido do dono)

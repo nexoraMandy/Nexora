@@ -174,7 +174,7 @@ function clean(d) {
   }
   // Tokens whose dev side wallet sold (scripts/radar/watch.py, deep_dev.py): out of the radar for good.
   const veto = (Array.isArray(d.veto) ? d.veto : []).filter(v => v && ADDR.test(v.token) && ADDR.test(v.wallet) && TX.test(v.tx))
-    .slice(0, 200).map(v => ({token: v.token, symbol: sym(v.symbol), wallet: v.wallet, tx: v.tx, at: num(v.at)}));
+    .slice(0, 200).map(v => ({token: v.token, symbol: sym(v.symbol), wallet: v.wallet, tx: v.tx, at: num(v.at), ...(v.reason === 'DEV_SOLD' || v.reason === 'DEV_REMOVED_LIQUIDITY' ? {reason: v.reason} : {})}));
   const updated = Date.parse(d.updatedAt);
   return {version: 1, chain: 'robinhood', updatedAt: Number.isFinite(updated) ? d.updatedAt : null, lastBlock: num(d.lastBlock),
     watched: num(d.watched), stale: !Number.isFinite(updated) || Date.now() - updated > 20 * 60e3, events, convergence, market, veto, holds: cleanHolds(d.holds),

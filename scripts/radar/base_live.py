@@ -130,7 +130,7 @@ def veto(work, vetoes, now):
         w = work['tokens'].get(v.get('token'))
         if not w or (w['st'] == 'REJECTED' and kind(w['why']) == 'perm'):
             continue
-        why = v.get('reason') or 'DEV_SIDE_WALLET_SOLD'
+        why = behind.sale(v, w)
         if why != 'DEV_REMOVED_LIQUIDITY' and v.get('tx'):
             deep = w['e'].setdefault('deep', {})
             deep['status'] = 'SOLD'
@@ -235,6 +235,7 @@ def write(work, out_dir, now, head, state):
     if (out / 'dvb').exists():
         shutil.rmtree(out / 'dvb')
     (out / 'dvb').mkdir(parents=True)
+    behind.right_all(work)
     ts = work['tokens']
     clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not project_check.suspect(w) and not hands.suspect(w, now)),
                    key=lambda t: (bt.token_gate.thin(ts[t]['row'], ts[t].get('g')), ts[t].get('o') if ts[t].get('o') is not None else 1e9))[:MAX_LIST]
@@ -254,7 +255,7 @@ def write(work, out_dir, now, head, state):
     for t, w in ts.items():
         if w.get('map'):
             top10.write_json(out / 'dvb' / f'{t}.json', w['map'])
-    work['watch'] = [{'token': t, 'symbol': w['row']['symbol'], 'members': sorted(w['e']['deep']['members']), 'from': w['e']['deep'].get('checkedTo') or head,
+    work['watch'] = [{'token': t, 'symbol': w['row']['symbol'], 'dev': behind.dev_of(w), 'members': sorted(w['e']['deep']['members']), 'from': w['e']['deep'].get('checkedTo') or head,
                       'mintTx': w['e']['mint']['tx'], 'pool': w['row']['pool']} for t, w in ts.items()
                      if kind(w['why']) != 'perm' and (w['e'].get('deep') or {}).get('status') == 'CLEAN' and w['e'].get('mint')]
     top10.write_json(out / 'base_work.json', work)

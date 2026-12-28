@@ -44,6 +44,25 @@ class Wallets(unittest.TestCase):
         self.assertEqual(behind.wallets({}), []); self.assertEqual(behind.wallets({'map': None, 'e': None, 'hd': None}), [])
 
 
+class WhoSold(unittest.TestCase):
+    def test_a_sale_of_the_dev_is_not_a_side_wallet(self):
+        w = token(e={'deep': {'sold': [{'wallet': DEV, 'via': 'eth', 'tx': '0x1'}]}})
+        self.assertTrue(behind.right(w)); self.assertEqual(w['why'], ['DEV_SOLD']); self.assertFalse(behind.right(w))
+        w = token(why=['DEV_SIDE_WALLET_SOLD', 'DEV_SOLD', 'X_GONE'], e={}); w['map']['events'] = [{'k': 'sell', 'a': '0x' + 'ee' * 20}]
+        behind.right(w); self.assertEqual(w['why'], ['DEV_SOLD', 'X_GONE'])
+
+    def test_another_wallet_sold_or_nobody_knows_who(self):
+        for w in (token(), token(e={}), token(map={}), token(e={'deep': {'sold': [{'wallet': DEV, 'via': 'eth'}, {'wallet': SIDE, 'via': 'eth'}]}})):
+            self.assertFalse(behind.right(w)); self.assertEqual(w['why'], ['DEV_SIDE_WALLET_SOLD'])
+
+    def test_what_the_watch_saw_and_what_was_already_told(self):
+        w = token()
+        self.assertEqual([behind.sale({'wallet': a}, w) for a in (DEV, SIDE)] + [behind.sale({'wallet': DEV, 'reason': 'DEV_REMOVED_LIQUIDITY'}, w), behind.sale({'wallet': DEV}, {})],
+                         ['DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_REMOVED_LIQUIDITY', 'DEV_SIDE_WALLET_SOLD'])
+        work = {'tokens': {TOK: token(e={'deep': {'sold': [{'wallet': DEV, 'via': 'eth'}]}}), TOK2: token()}, 'events': [{'token': TOK, 'why': ['DEV_SIDE_WALLET_SOLD']}, {'token': TOK2, 'why': ['DEV_SIDE_WALLET_SOLD']}]}
+        self.assertEqual(behind.right_all(work), {TOK}); self.assertEqual([e['why'] for e in work['events']], [['DEV_SOLD'], ['DEV_SIDE_WALLET_SOLD']])
+
+
 class Book(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp()

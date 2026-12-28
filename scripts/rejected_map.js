@@ -96,7 +96,7 @@ function nxRjRoom(W) { const e = NXRJ.el; return !e || e.hidden ? null : W < 520
 // s = fed by the dev, f = paid the dev. An address is not a person: the page says what the wallet did, never who it is.
 const NXRJR = {p: ["#ffb347", "WALLET THAT PAID THE OTHERS", "CARTEIRA QUE BANCOU AS OUTRAS"], d: ["#ffd98f", "WALLET OF THE DEV", "CARTEIRA DO DEV"], g: ["#ff7f8c", "WALLET OF THE GROUP", "CARTEIRA DO GRUPO"],
   s: ["#93a6e6", "FED BY THE DEV", "ABASTECIDA PELO DEV"], f: ["#93a6e6", "PAID THE DEV", "MANDOU DINHEIRO AO DEV"]}, NXRJX = "#ff2d43";
-const NXRJS = {m: new Map(), of: new Map(), wn: new Map(), at: null, hov: null, sel: null, card: null, dn: null};
+const NXRJS = {sp: new Map(), m: new Map(), of: new Map(), wn: new Map(), at: null, hov: null, sel: null, card: null, dn: null};
 const nxRjHash = q => { let h = 2166136261; for (let i = 0; i < q.length; i++) h = Math.imul(h ^ q.charCodeAt(i), 16777619); return (h >>> 0) / 4294967296; };
 const nxRjCol = w => w[3] ? NXRJX : NXRJR[w[1]][0];
 function nxRjWal(t) {
@@ -200,6 +200,17 @@ function nxRjTall(f, n, on) {
   if (NXRJ.tall === h) return;
   NXRJ.tall = h; f.classList.toggle("nxrj-t", !!h); f.style.setProperty("--nxrjh", h + "px"); nxCvSize();
 }
+// a wallet: a small lit sphere with a light that fades around it, drawn once for each colour
+function nxRjSpr(col) {
+  let v = NXRJS.sp.get(col); if (v) return v;
+  const Z = 208, m = Z / 2, R = m / 2.6, rgb = col.match(/[0-9a-f]{2}/gi).map(h => parseInt(h, 16)), at = (f, a) => `rgba(${rgb.map(n => Math.round(f > 1 ? n + (255 - n) * (f - 1) : n * f)).join()},${a})`;
+  v = document.createElement("canvas"); v.width = v.height = Z; const c = v.getContext("2d");
+  let g = c.createRadialGradient(m, m, R * .9, m, m, m); g.addColorStop(0, at(1, .42)); g.addColorStop(.35, at(1, .16)); g.addColorStop(1, at(1, 0)); c.fillStyle = g; c.fillRect(0, 0, Z, Z);
+  g = c.createRadialGradient(m - R * .34, m - R * .42, R * .05, m, m, R); g.addColorStop(0, at(1.82, 1)); g.addColorStop(.3, at(1.25, 1)); g.addColorStop(.72, at(.72, 1)); g.addColorStop(1, at(.34, 1));
+  c.fillStyle = g; c.beginPath(); c.arc(m, m, R, 0, 6.2832); c.fill();
+  c.strokeStyle = at(1.3, .85); c.lineWidth = 3.4; c.beginPath(); c.arc(m, m, R - 1.6, 0, 6.2832); c.stroke();
+  NXRJS.sp.set(col, v); return v;
+}
 // painted under the tokens: the lines, then the wallets. The same wallet in two tokens is tied by a gold line
 function nxRjDraw(c, k, ox, oy, T, dim) {
   if (!nxRjOn()) { NXRJS.sel && nxRjCard(null); NXRJS.hit = null; return 0; }
@@ -218,10 +229,8 @@ function nxRjDraw(c, k, ox, oy, T, dim) {
     }
     for (const p of P) {
       const w = p[3].w, r = p[2], on = NXRJS.sel && NXRJS.sel.w === w || NXRJS.hov === w, col = nxRjCol(w); hit.push([p[0], p[1], r, w, t]);
-      const g = c.createRadialGradient(p[0] - r * .35, p[1] - r * .4, r * .1, p[0], p[1], r); g.addColorStop(0, "#fff"); g.addColorStop(.28, col); g.addColorStop(1, "#1a0710");
-      c.globalAlpha = al * .25; c.fillStyle = col; c.beginPath(); c.arc(p[0], p[1], r * 1.55, 0, 6.2832); c.fill();
-      c.globalAlpha = al; c.fillStyle = g; c.beginPath(); c.arc(p[0], p[1], r, 0, 6.2832); c.fill();
-      c.strokeStyle = on ? "#fff" : w[1] === "d" ? NXRJR.d[0] : col; c.lineWidth = on ? 2 : 1.1; c.stroke();
+      const im = nxRjSpr(col), q = r * 2.6; c.globalAlpha = al; c.drawImage(im, p[0] - q, p[1] - q, 2 * q, 2 * q);
+      if (on || w[1] === "d") { c.strokeStyle = on ? "#fff" : NXRJR.d[0]; c.lineWidth = on ? 2 : 1.3; c.beginPath(); c.arc(p[0], p[1], r + (on ? 1.5 : .4), 0, 6.2832); c.stroke(); }
       z > 1.75 && nxCvSay(c, w[0].slice(0, 6) + "…" + w[0].slice(-4), 2, 400, 9, .02, "#e9edff", "rgba(3,5,16,.9)", 2.6, p[0], p[1] + r + 8, .5, al * Math.min(1, (z - 1.75) * 3), 1);
     }
     if (Q.more > 0) nxCvSay(c, "+" + Q.more, 1, 600, 11, .04, "#ff9aa4", "rgba(3,5,16,.9)", 2.8, x0 + (e.r * e.ts * k0 * .8 + 5) * z, y0 + (e.r * e.ts * k0 * .8 + 9) * z, 0, al, 1);

@@ -27,6 +27,7 @@ html.nxrj-c #tip { visibility: hidden; }
 #nxth .rjh { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0 0 12px; font: 400 16px/1.2 var(--f1); letter-spacing: .03em; color: #e9c3c8; }
 #nxth .rjh b { padding: 5px 10px 4px; border-radius: 6px; background: #b3263b; color: #fff; font-weight: 600; letter-spacing: .1em; } #nxth .rjh.calm b { background: #7b5a60; }
 #nxth .rjh > button { margin-left: auto; position: relative; } :is(#nxth .rjh, #nxrjc div) .nxdv-rbtn svg { position: static; flex: none; }
+#nxth .rjh:has(+ .n1) { max-width: 520px; margin-inline: auto; }
 #nxth .list.rjc .cd.rf { border-color: rgba(201, 143, 150, .5); background: linear-gradient(180deg, #3a2a35, #171022); }
 @media (max-width: 860px) {
   html .gwrap .fig.nxrj-t:has(#g) { height: calc(var(--nxaph) + var(--nxrjh)); }
