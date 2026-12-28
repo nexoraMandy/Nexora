@@ -7388,7 +7388,7 @@ const nxV3Why = {
   DEV_CONTROLS_LIQUIDITY: ["the dev controls the liquidity", "o dev controla a liquidez"], DEV_CLUSTER_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"],
   DEEP_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"], FEW_INDEPENDENT_SELLERS: ["few real sellers", "poucos vendedores reais"],
   FEW_TRADERS: ["few different traders", "poucas carteiras negociando"], NO_TRADES_LAST_60_MIN: ["no trade in the last 24 hours", "nenhuma negociação nas últimas 24 horas"],
-  TRANSFER_PAUSABLE: ["transfers can be paused", "transferência pausável"], MINTABLE_BY_OWNER: ["the owner can mint", "o dono pode emitir"],
+  TRANSFER_PAUSABLE: ["transfers can be paused", "transferência pausável"], ISSUER_POWERS: ["the issuer can pause, block or make more tokens", "quem emitiu pode pausar, bloquear ou criar mais tokens"], MINTABLE_BY_OWNER: ["the owner can mint", "o dono pode emitir"],
   HONEYPOT: ["honeypot", "honeypot"], CANNOT_SELL_ALL: ["cannot sell everything", "não dá para vender tudo"], UPGRADEABLE_PROXY: ["upgradeable contract", "contrato atualizável"],
   NO_VOLUME_48H: ["48 hours under observation without a buy", "48 horas em observação sem nenhuma compra"], GOPLUS_NO_DATA: ["contract not checked yet", "contrato ainda não checado"], NO_QUOTE: ["no quote", "sem cotação"],
   X_GONE: ["the project's X account is gone", "a conta do projeto no X sumiu"], SITE_GONE: ["the project's website is offline", "o site do projeto saiu do ar"],
@@ -19183,7 +19183,7 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     var v = verdict(j.kind, r);
     var out = '<div class="nxsc-body">' + back + top + '<div class="nxsc-big ' + v[0] + '">' + esc(v[1]) + "<small>" + ago(j.doneAt) + "</small></div>";
     if (r.unchecked) out += '<p class="nxsc-note">' + T("Nada contra o token foi achado: uma das fontes não respondeu. Sem essa checagem ele não passa no filtro. Você pode mandar de novo para a fila.", "Nothing was found against the token: one of the sources did not answer. Without that check it does not pass the filter. You can send it to the queue again.") + "</p>";
-    if (j.kind === "token" && j.chain === "base" && r.passed) out += '<p class="nxsc-note">' + T("Passou em todas as checagens. Quem põe um token da Base no TOP TOKENS é o robô da Base, depois da análise dele.", "It passed every check. The Base robot puts a Base token in TOP TOKENS, after its own analysis.") + "</p>";
+    if (j.kind === "token" && j.chain === "base" && r.passed) out += '<p class="nxsc-note">' + T("Passou em todas as checagens. Agora o robô da Base faz a análise completa dele; se confirmar, o token entra no TOP TOKENS em alguns minutos.", "It passed every check. Now the Base robot runs its own full analysis; if that confirms it, the token joins TOP TOKENS in a few minutes.") + "</p>";
     if (j.kind === "token") out += whyBox(r) + (r.phase2 ? phase2Box(j, r) : mapBtn(j, r));
     if (j.live && j.live.ph) {
       out += '<details class="nxsc-how"><summary>' + T("COMO FOI A ANÁLISE", "HOW THE ANALYSIS WENT") + (j.startedAt && j.doneAt ? " · " + clock(j.doneAt - j.startedAt) : "") + "</summary>" + feed(j) + timeline(j) + "</details>";

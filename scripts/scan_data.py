@@ -134,6 +134,9 @@ def main():
                                                       'MIN_AVG_TRADE', 'MIN_BUYS_24H', 'MAX_IDLE_MIN', 'MIN_SELLERS', 'MIN_TRADERS',
                                                       'MAX_TAX', 'MAX_CLUSTER', 'MAX_HOPS', 'SHARED_DEPLOYER')} | {'MIN_REAL_USD': pool_lp.MIN_REAL_USD},
         'policy': {k: th[k] for k in ('min_liquidity_usd', 'min_liquidity_to_valuation_ratio', 'rapid_drop_15m_pct', 'max_drawdown_pct', 'critical_drawdown_pct')},
+        # Base: wallets that signed the launch of 4 or more tokens the Base robot read (a launch bot: the dev cannot be known)
+        'base': {'sharedDeployers': sorted(a for a, n in Counter(e['mint']['signer'] for e in (load('data/nexora_token_gate_base.json', {'tokens': {}}).get('tokens') or {}).values()
+                                                                 if e.get('mint')).items() if n >= token_gate.SHARED_DEPLOYER)},
         'deep': {k: getattr(deep_dev, k) for k in ('PRE_HOURS', 'POST_HOURS', 'CHUNK', 'SAFE_BLOCKS', 'MAX_MEMBERS', 'ETH_HOPS',
                                                     'SERVICE_NONCE', 'SERVICE_FANOUT', 'DUST_WEI', 'LIST_SPAN', 'TOKEN_SPAN')},
         'wallet': {

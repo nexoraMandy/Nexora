@@ -468,10 +468,13 @@ class Queue {
 
   // The tokens that passed (FASE 2), newest first: read by the top 10 job (scripts/radar/top10.py) and by the TOP TOKENS page.
   async passed() {
-    const key = this.k('acc');
-    const { keep, old } = await LINKS.accepted(this.store, key);
-    if (old.length) await this.cmd('HDEL', key, ...old);
-    return { enabled: true, at: Math.floor(Date.now() / 1000), tokens: keep };
+    const out = { enabled: true, at: Math.floor(Date.now() / 1000) };
+    for (const [name, k] of [['tokens', 'acc'], ['base', 'accb']]) {
+      const key = this.k(k), { keep, old } = await LINKS.accepted(this.store, key);
+      if (old.length) await this.cmd('HDEL', key, ...old);
+      out[name] = keep;
+    }
+    return out;
   }
 
   // The wallets read in the last days, for the rotation of the map (GET /api/scan?wallets=1): `rev` = wallets of the map read

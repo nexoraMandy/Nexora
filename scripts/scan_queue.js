@@ -975,7 +975,7 @@
     var v = verdict(j.kind, r);
     var out = '<div class="nxsc-body">' + back + top + '<div class="nxsc-big ' + v[0] + '">' + esc(v[1]) + "<small>" + ago(j.doneAt) + "</small></div>";
     if (r.unchecked) out += '<p class="nxsc-note">' + T("Nada contra o token foi achado: uma das fontes não respondeu. Sem essa checagem ele não passa no filtro. Você pode mandar de novo para a fila.", "Nothing was found against the token: one of the sources did not answer. Without that check it does not pass the filter. You can send it to the queue again.") + "</p>";
-    if (j.kind === "token" && j.chain === "base" && r.passed) out += '<p class="nxsc-note">' + T("Passou em todas as checagens. Quem põe um token da Base no TOP TOKENS é o robô da Base, depois da análise dele.", "It passed every check. The Base robot puts a Base token in TOP TOKENS, after its own analysis.") + "</p>";
+    if (j.kind === "token" && j.chain === "base" && r.passed) out += '<p class="nxsc-note">' + T("Passou em todas as checagens. Agora o robô da Base faz a análise completa dele; se confirmar, o token entra no TOP TOKENS em alguns minutos.", "It passed every check. Now the Base robot runs its own full analysis; if that confirms it, the token joins TOP TOKENS in a few minutes.") + "</p>";
     if (j.kind === "token") out += whyBox(r) + (r.phase2 ? phase2Box(j, r) : mapBtn(j, r));
     if (j.live && j.live.ph) {
       out += '<details class="nxsc-how"><summary>' + T("COMO FOI A ANÁLISE", "HOW THE ANALYSIS WENT") + (j.startedAt && j.doneAt ? " · " + clock(j.doneAt - j.startedAt) : "") + "</summary>" + feed(j) + timeline(j) + "</details>";

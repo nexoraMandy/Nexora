@@ -539,7 +539,7 @@ const nxV3Why = {
   DEV_CONTROLS_LIQUIDITY: ["the dev controls the liquidity", "o dev controla a liquidez"], DEV_CLUSTER_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"],
   DEEP_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"], FEW_INDEPENDENT_SELLERS: ["few real sellers", "poucos vendedores reais"],
   FEW_TRADERS: ["few different traders", "poucas carteiras negociando"], NO_TRADES_LAST_60_MIN: ["no trade in the last 24 hours", "nenhuma negociação nas últimas 24 horas"],
-  TRANSFER_PAUSABLE: ["transfers can be paused", "transferência pausável"], MINTABLE_BY_OWNER: ["the owner can mint", "o dono pode emitir"],
+  TRANSFER_PAUSABLE: ["transfers can be paused", "transferência pausável"], ISSUER_POWERS: ["the issuer can pause, block or make more tokens", "quem emitiu pode pausar, bloquear ou criar mais tokens"], MINTABLE_BY_OWNER: ["the owner can mint", "o dono pode emitir"],
   HONEYPOT: ["honeypot", "honeypot"], CANNOT_SELL_ALL: ["cannot sell everything", "não dá para vender tudo"], UPGRADEABLE_PROXY: ["upgradeable contract", "contrato atualizável"],
   NO_VOLUME_48H: ["48 hours under observation without a buy", "48 horas em observação sem nenhuma compra"], GOPLUS_NO_DATA: ["contract not checked yet", "contrato ainda não checado"], NO_QUOTE: ["no quote", "sem cotação"],
   X_GONE: ["the project's X account is gone", "a conta do projeto no X sumiu"], SITE_GONE: ["the project's website is offline", "o site do projeto saiu do ar"],

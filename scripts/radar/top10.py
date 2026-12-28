@@ -124,7 +124,7 @@ MAX_CASES = 40
 # Reasons that never go away: the token is out for good (the same as the radar and the live veto). Owner (21/12/2026):
 # the dev or a side wallet sold, honeypot, a problem in the contract.
 SALE = {'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG'}
-CONTRACT = {c for c in token_gate.GOPLUS_VETO.values() if c} | {'MINTABLE_BY_OWNER', 'DEV_CONTROLS_LIQUIDITY',
+CONTRACT = {c for c in token_gate.GOPLUS_VETO.values() if c} | {'ISSUER_POWERS', 'MINTABLE_BY_OWNER', 'DEV_CONTROLS_LIQUIDITY',
                                                                 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH'}
 GONE = set(project_check.CODES.values())      # the project vanished: read every day (project_check.py) or by hand (token_gate.FLAGGED)
 PERMANENT = SALE | CONTRACT | {'DEV_SHARED_DEPLOYER', 'DEV_CLUSTER_TOO_WIDE', 'DEEP_TOO_WIDE', 'HONEYPOT_HOLD_OPEN'} | GONE
@@ -257,13 +257,13 @@ def site_wallets():
     return dict(load_json(ROOT / 'api/_scan_data.json', {}).get('site') or [])
 
 
-def fetch_accepted():
-    """What the queue accepted, or None when the site does not answer (what is already known stands)."""
+def fetch_accepted(key='tokens'):
+    """What the queue accepted (tokens: Robinhood Chain, base: Base), or None when the site does not answer (what is already known stands)."""
     try:
         req = urllib.request.Request(SITE + '/api/scan?passed=1', headers={'User-Agent': 'nexora-research/0.1', 'Accept': 'application/json'})
         with urllib.request.urlopen(req, timeout=12) as r:
             d = json.loads(r.read(600_000))
-        return d['tokens'] if isinstance(d.get('tokens'), list) else None
+        return d[key] if isinstance(d.get(key), list) else None
     except Exception as e:  # noqa: BLE001   the top 10 goes on without it
         log('accepted tokens unavailable:', type(e).__name__, str(e)[:80])
         return None

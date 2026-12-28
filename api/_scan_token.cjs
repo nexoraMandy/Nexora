@@ -845,7 +845,11 @@ async function links(job, ctx) {
   const s = job.s, d = s.dev || {}, dp = s.deep || {}, m = s.market || {};
   const k = s.lk || (s.lk = {});
   if (k.w || k.done) return;
-  if (!home()) { s.lk = { w: 'other chain' }; return; }
+  if (!home()) {                                         // Base: its robot reads it again, whole, before it goes on the list
+    if (finish(job).passed) await LINKS.accept(job, ctx);
+    s.lk = { w: 'other chain' };
+    return;
+  }
   if (!s.p2) {
     if (dp.status && tradesMissing(s)) await tradesAgain(job, ctx, false);
     if (!finish(job).passed) { s.lk = { w: 'not passed' }; return; }

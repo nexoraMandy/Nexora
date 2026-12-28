@@ -10,6 +10,7 @@ import base_active  # noqa: E402
 import base_tokens as bt  # noqa: E402
 import base_live  # noqa: E402
 import base_map  # noqa: E402
+import b20  # noqa: E402
 
 POLICY = json.loads((bt.ROOT / 'risk-intelligence/policy.json').read_text())
 A = '0x' + 'a' * 40
@@ -67,6 +68,64 @@ class DevFirst(unittest.TestCase):
     def test_unread_never_passes(self):
         self.assertEqual(self.run_one(gp=None), (['GOPLUS_NO_DATA'], False))
         self.assertEqual(self.run_one(deep='ERROR', gp={'is_honeypot': '0'})[0], ['DEEP_CHECK_ERROR'])
+
+
+class B20(unittest.TestCase):
+    """The native tokens of Base: who can act on them is read on chain (b20.py)."""
+    ADMIN = '0x' + '0' * 64
+
+    def read(self, roles=(), lists=0, paused=0, born=100, made=1, entry=None):
+        def logs(_c, lo, hi, topics, **_k):
+            if topics[0] == b20.T_CREATED:
+                return [{}] * made
+            return [{'topics': [b20.T_GRANTED, r, bt.rpc.pad(w)], 'blockNumber': '0x64', 'logIndex': hex(i)} for i, (r, w) in enumerate(roles)]
+
+        def batch(_c, calls, **_k):
+            word = lambda n: f'{n:064x}'
+            return ['0x' + word(32) + word(paused), '0x' + word(lists), '0x' + word(0), '0x' + word(0)] + ['0x' + word(1)] * (len(calls) - 4)
+        entry = {} if entry is None else entry
+        with mock.patch.object(b20, 'born', lambda *a: born), mock.patch.object(b20.rpc, 'logs', logs), mock.patch.object(b20.rpc, 'batch', batch), \
+             mock.patch.object(b20.token_gate, '_get', lambda *a: {'code': 3, 'result': {A: {'holder_count': '380'}}}):
+            return b20.check(A, entry, 0, 1000)
+
+    def test_nobody_in_control_passes_and_is_kept(self):
+        entry = {}
+        gp, why = self.read(entry=entry)
+        self.assertEqual((gp['holder_count'], why, entry['b20']['free']), ('380', [], 1))
+        self.assertEqual(self.read(roles=[(self.ADMIN, A)], entry=entry)[1], [])       # no administrator at birth: none can ever come
+
+    def test_any_power_is_out(self):
+        self.assertEqual(self.read(roles=[(self.ADMIN, A)])[1], ['ISSUER_POWERS'])
+        self.assertEqual(self.read(lists=5)[1], ['ISSUER_POWERS'])
+        self.assertEqual(self.read(paused=1)[1], ['ISSUER_POWERS'])
+        self.assertEqual(self.read(roles=[(next(iter(b20.HARMLESS)), A)])[1], [])
+        self.assertIn('ISSUER_POWERS', base_live.PERMANENT)
+
+    def test_not_read_whole_never_passes(self):
+        self.assertEqual(self.read(born=None), (None, ['GOPLUS_NO_DATA']))
+        self.assertEqual(self.read(made=0), (None, ['GOPLUS_NO_DATA']))
+
+
+class Accepted(unittest.TestCase):
+    """FASE 2 of Base: what the scan queue accepted is read whole by the robot before it goes on the list."""
+    T = ['0x' + c * 40 for c in 'bcd']
+
+    def test_turns(self):
+        now, work = 1_000_000, {'tokens': {self.T[0]: {}}, 'events': []}
+        got = [{'token': t, 'at': now - 60} for t in self.T] + [{'token': 'x', 'at': now}, {'token': A, 'at': now - 8 * 86400}, None]
+        self.assertEqual(sorted(base_live.merge_accepted(work, got, now)), self.T[1:])          # one on the site already, one too old
+        base_live.tried_accepted(work, [row(['VOLUME_24H_LOW'], self.T[1]), row(['DEV_SOLD'], self.T[2])], now)
+        self.assertEqual(base_live.merge_accepted(work, got, now + 60), [])
+        self.assertEqual(base_live.merge_accepted(work, got, now + 3700), [self.T[1]])          # a weak market is read again; a sale never
+        again = [{'token': self.T[2], 'at': now + 3000}]
+        self.assertEqual(base_live.merge_accepted(work, again, now + 3100), [self.T[2]])        # accepted again by the queue: its turn comes
+        self.assertEqual(base_live.merge_accepted(work, None, now + 9 * 86400), [])
+
+    def test_not_read_keeps_its_turn(self):
+        now, work = 1_000_000, {'tokens': {}, 'events': []}
+        base_live.merge_accepted(work, [{'token': A, 'at': now}], now)
+        base_live.tried_accepted(work, [row([bt.NOT_READ])], now)
+        self.assertEqual(base_live.merge_accepted(work, [], now + 10), [A])
 
 
 def row(why=(), tok=A):

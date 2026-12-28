@@ -160,10 +160,10 @@ function seat(top, token, o) {
 // ---------------------------------------------------------------- the accepted tokens (one hash in Redis)
 const slim = x => ({ a: x.a, u: x.u, s: x.s, b: x.b, n: x.n, h: x.h, at: x.at, tx: x.tx });
 // Written when the token passes, and again as its wallets and its dev map become known.
-async function accept(job, ctx) {
+async function accept(job, ctx) {      // the ones of Base apart: another robot reads them (scripts/radar/base_live.py)
   if (!ctx.store) return;
   const s = job.s, m = s.market || {}, d = s.dev || {}, map = s.map && s.map.at ? { map: s.map.at, dv: d.dev || (d.mint || {}).signer || null } : {};
-  await ctx.store.cmd('HSET', ctx.k('acc'), job.address, JSON.stringify({ sym: (s.meta || {}).symbol || null, at: Math.floor(s.p2 || Date.now() / 1000),
+  await ctx.store.cmd('HSET', ctx.k(L.CHAIN === 'base' ? 'accb' : 'acc'), job.address, JSON.stringify({ sym: (s.meta || {}).symbol || null, at: Math.floor(s.p2 || Date.now() / 1000),
     id: job.id || null, auto: job.auto ? 1 : 0, fdv: m.fdv ?? null, ...map, links: ((s.lk || {}).links || []).slice(0, 20).map(slim) }));
 }
 async function accepted(store, key, now = Date.now() / 1000) {

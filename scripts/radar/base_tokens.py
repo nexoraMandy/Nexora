@@ -43,6 +43,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import rpc  # noqa: E402
+import b20  # noqa: E402
 import token_gate  # noqa: E402
 import deep_dev  # noqa: E402
 import pool_lp  # noqa: E402
@@ -393,7 +394,13 @@ def dev_first(rows, policy, now, head, deadline=None):
         tok = r['token']
         entry, gp = cache['tokens'][tok], gps[tok]
         cluster, tr = set((entry.get('scan') or {}).get('cluster') or {}), None
-        reasons = why if NOT_READ in why else why + token_gate.goplus_reasons(gp)
+        if NOT_READ in why:
+            reasons = why
+        elif b20.is_b20(tok) and not gp:                           # the native tokens of Base: read on chain (b20.py)
+            gp, bad = b20.check(tok, entry, clock()['oldest'], head)
+            reasons = why + bad
+        else:
+            reasons = why + token_gate.goplus_reasons(gp)
         if not reasons:                                            # 2. dev and contract fine: traders and price history
             tr = token_gate.trades(r['pool'], now)
             if tr is None:
@@ -444,9 +451,9 @@ def write_watch(rows):
 
 
 # ---------------------------------------------------------------- radar rows
-def main(only=None, also=(), skip=(), since=0, deadline=None):
+def main(only=None, also=(), skip=(), since=0, deadline=None, fresh=()):
     """only: read just these tokens, in this order (the dev check of the list, base_live.py). also: tokens always read again.
-    skip: tokens read apart. since: leave out what was already read after this time (a search that goes on where it stopped)."""
+    fresh: those of `only` that are not on the site yet (the entry rules, not the ones of staying). skip: tokens read apart. since: leave out what was already read after this time (a search that goes on where it stopped)."""
     policy = json.loads((ROOT / 'risk-intelligence/policy.json').read_text())
     th = policy['thresholds']
     holds = {h['token_address'].lower() for h in policy.get('honeypot_holds', [])}
@@ -488,7 +495,7 @@ def main(only=None, also=(), skip=(), since=0, deadline=None):
             continue
         p = token_radar.best_pair(ps)
         sym = p['baseToken']['symbol']
-        if sym.upper() in token_radar.SKIP_SYMBOLS or sym.upper() in bw.MAJORS or (tok.startswith('0xb2000000000000000000') and tok not in act):
+        if sym.upper() in token_radar.SKIP_SYMBOLS or sym.upper() in bw.MAJORS or (only is None and b20.is_b20(tok) and tok not in act):
             continue
         fdv, mcap = token_radar.num(p.get('fdv')), token_radar.num(p.get('marketCap'))
         liq = token_radar.num((p.get('liquidity') or {}).get('usd')) or 0
@@ -510,7 +517,7 @@ def main(only=None, also=(), skip=(), since=0, deadline=None):
             'buyers': sorted(buyers.get(tok, []), key=lambda b: b['at']), 'seed': None, 'gecko': [],
             'holders': [{'wallet': h['wallet'], 'usd': round(h['qty'] * token_radar.num(p.get('priceUsd')), 2) if token_radar.num(p.get('priceUsd')) else None}
                         for h in holders.get(tok, [])],
-            'info': token_radar.project_links(ps), 'chain': CHAIN, 'on': only is not None or tok in before,      # already on the site: token_gate.excused
+            'info': token_radar.project_links(ps), 'chain': CHAIN, 'on': (only is not None and tok not in fresh) or tok in before,      # already on the site: token_gate.excused
             'active': {k: act[tok][k] for k in ('buyers', 'pull')} if tok in act else None,
         })
 
