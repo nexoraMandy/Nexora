@@ -22,8 +22,9 @@ if __name__ == '__main__':
     if av[1] == 'gen':
         import act; i, n = int(av[2]), int(av[3]); st = int(av[4]) if len(av) > 4 else 1; L = N('N'); S = {}; os.makedirs(W + '/raw', exist_ok=True)
         J = ([('rest', 0)] if i == 0 else []) + [(k, f) for k in act.SHOTS if act.SHOTS[k]['pic'] == os.environ['PIC'] and k in os.environ.get('ONLY', 'abcde') for f in range(0, act.count(k), st)][i::n]
+        if os.environ.get('LIST'): J = [(q.split()[0], int(q.split()[1])) for q in open(os.environ['LIST'])][i::n]             # only these, again, into $NXV_WORK/again
         for k, f in J:
-            p = f'{W}/raw/rest' if k == 'rest' else f'{W}/raw/{k}/{f:04d}'
+            p = f'{W}/raw/rest' if k == 'rest' else f"{W}/{'again' if os.environ.get('LIST') else 'raw'}/{k}/{f:04d}"
             if os.path.exists(p + '.npy'): continue
             os.makedirs(os.path.dirname(p), exist_ok=True)
             if k != 'rest' and k not in S: S[k] = act.play(k)

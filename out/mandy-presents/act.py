@@ -32,7 +32,7 @@ SHOTS = {
     # and she smiles again
     'e': dict(pic='b07', a=21.45, b=27.5, seed=42, still=.2, say=[('end', HP, 2, 1.)], breath=[24.75], stare=1, head=[(20, 2, -4, 0), (21.5, 2, -4, 0), (22.05, -1, 1, 1), (22.75, 1, -2, 3), (23.3, 0, 0, 2), (23.72, -2.4, 1.6, 2), (24.06, 3.4, 0, 4.4), (24.55, .2, .6, 3.2), (25.6, -1.6, -1.6, -2.4), (27.5, -1.2, -1.4, -2.6)],
               nod=[(22.12, 2.0), (23.0, 1.8)], look=[(20, 0, 0)], feel=[(20, dict(smile=.35, brow=1.5), .1), (22.4, dict(smile=.45, brow=2.6), .3), (23.25, dict(smile=.24, smirk=.75, brow=.8), .4), (24.36, dict(smirk=.15, smile=.88, open=.55, squint=.30, brow=1.6), .6)], blink=[21.62, 25.9], wink=(23.94, .16))}
-for S in SHOTS.values(): S.update(rig='N', mum=1, cold=S.get('cold', 0.), idle=('neutral', S['seed'] % 4))
+for S in SHOTS.values(): S.update(rig='N', mum=1, seal=float(os.environ.get('SEAL', 1)), cold=S.get('cold', 0.), idle=('neutral', S['seed'] % 4))
 KEYS = ('dp', 'dy', 'dr', 'ax', 'ay', 'smile', 'brow', 'kl', 'kr', 'sq', 'arch')
 frame = lambda S, f: {**{k: float(S[k][f]) for k in KEYS}, 'E': S['E'][f]}
 play = lambda k: P.play({x: v for x, v in SHOTS[k].items() if x != 'pic'}, VO)
