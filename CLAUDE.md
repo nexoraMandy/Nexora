@@ -749,8 +749,7 @@ prioridade analítica; o FOMO é a prioridade da integração social.**
     tipo de bolha "x") e no `nxLbPlace` feitos pelo `wallet_identity.py`, só com a chave ligada. A tradução da sugestão
     também só entra com a chave ligada (o pacote de português do site público não muda).
 - **V3 RESEARCH / WATCHLIST fora do site (13/12/2026, o dono: "tira esse v3 watchlist"):** o item do menu saiu do
-  `build_site.py` e a `research-v3.html` não é mais publicada (`.assetsignore` e `.vercelignore`); o arquivo continua no
-  repositório.
+  `build_site.py` e a `research-v3.html` não é mais publicada (o arquivo saiu do repositório em 29/12/2026; está no histórico do git).
 - **Nomes ao lado das bolhas (corrigido em 13/12/2026, vale para o site público):** a regra antiga `.node text{text-anchor:middle}`
   passava por cima do alinhamento calculado pelo `nxLbPlace` (Fase D7), e todo nome posto à direita ou à esquerda de uma bolha
   ficava centralizado na borda, em cima da própria bolha. Agora o alinhamento vai também no estilo do texto (`galaxy_style.py`).
@@ -2786,12 +2785,17 @@ O caso: o $HOP estava na lista com a carteira que lançou segurando 70,1% do sup
 ### Vídeo "O GitHub da NEXORA, pasta por pasta" e o que está errado no repositório (29/12/2026)
 Pedido do dono: "Eu não entendo como funciona o GitHub… faça um vídeo em português completo, me mostrando as pastas… faça um desenho também, intuitivo". `out/github-video/` (9 min 40 s; o `README.md` de lá diz como refazer; o vídeo em si não fica no repositório).
 **Para explicar qualquer coisa a ele, usar a mesma imagem:** a NEXORA é um restaurante, ele é o dono, `scripts` é a cozinha, build é cozinhar, `index.html` é o prato pronto, a `api` é o garçom, os workflows são o turno da noite.
-O que foi achado (nada foi mexido; ele decide):
+**A arrumação, passo a passo** (o dono, 29/12: "vamos começar a corrigir os erros, passo a passo para não ter erro"). Um passo de cada vez, sempre com cópia antes e com o OK dele no que apaga:
+- [x] **Os robôs baixam só o que usam** (`sparse-checkout` nos sete `radar-*.yml`): ~90 MB em 5 s, no lugar do projeto inteiro (2,5 GB de vídeos, ~50 s; foi esse download que parou a `radar-ink` em 28/12). **Robô novo que ler uma pasta fora de `.github`, `api`, `data`, `radar`, `risk-intelligence` e
+  `scripts` precisa dela na lista.** `radar` está ali por causa da branch de estado: a pasta dela segue a mesma lista. Testado numa cópia: 4 robôs gravando ao mesmo tempo (20 de 20), seis robôs de verdade por uma volta e os testes. **Só vale depois de publicado no `main`.**
+- [x] **Arquivos velhos da raiz fora** (radar antigo, dois prints, `research-v3.html` e o `CONTINUAR.md`, que mandava trabalhar na branch abandonada `mandy-video`). Tudo continua no histórico do git. O redirecionamento de `/radar` ficou.
+- [ ] **Cofre dos vídeos:** um repositório à parte, fechado, com a cópia do projeto inteiro (todas as branches), conferida antes de apagar qualquer coisa. As Releases do GitHub serviriam, mas esta sessão não tem permissão para criar. **No cofre, desligar as Actions antes de mandar a cópia:** os robôs iriam junto e rodariam pagos.
+- [ ] **Vídeo novo não entra mais neste repositório** (`.gitignore` e regra aqui), só depois de o cofre existir.
+- [ ] **Branches antigas:** apagar depois do cofre, com a lista vista por ele.
+- [ ] **O ✕ vermelho em todo commit é a Cloudflare** (`Workers Builds: nexora`), ainda ligada ao repositório; a Vercel está certa. Só ele desliga, no painel da Cloudflare.
 - [ ] **O repositório é público:** este arquivo e a conta da nota podem ser lidos por qualquer pessoa. **Não tornar privado sem plano:** os robôs só rodam de graça em repositório público (privado, ~US$ 1.300 por mês). Caminho: os segredos num repositório à parte, fechado.
-- [ ] **Peso:** 6,97 GB; o GitHub recomenda no máximo 10. Vídeos (`out/`, 2,2 GB) e mais de 8 mil gravações dos robôs em `nexora-radar-state`.
-- [ ] **O ✕ vermelho em todo commit é a Cloudflare** (`Workers Builds: nexora`), que continua ligada ao repositório e falha; a Vercel está certa. Desligar no painel da Cloudflare.
-- [ ] Robôs o dia inteiro nas máquinas do GitHub, que são para testar programa: ele pode reclamar.
-- [ ] Bagunça: 109 branches (56 sem nada a mais que o `main`), 10 arquivos velhos na raiz (`home-radar.*`, `radar.*`, `observation-map.css`, `map_*.png`, `research-v3.html`) e o `CONTINUAR.md`, que manda trabalhar no branch `mandy-video`, abandonado.
+- **O peso, medido em 29/12** (cópia completa: 7,14 GB; o GitHub recomenda no máximo 10): **94% são vídeos**; as gravações dos robôs não pesam quase nada (o que estava escrito aqui, que elas pesavam, era engano). 4,3 GB só existem em branches fora do `main`: sem elas ficam 2,8 GB, sem mexer no site nem reescrever o histórico. Na última semana
+  entraram ~600 MB por dia: nesse ritmo os 10 GB chegam em cerca de cinco dias. Apagar uma branch não libera o espaço na hora: o GitHub limpa quando quer.
 
 ### Vídeo "Who Holds It?" (28/12/2026)
 Pedido do dono: "faz o vídeo bonitinho… usa a identidade do site. Coloca a musiquinha… bate sincronizado. Mostra esses dois tokens, mostra que tá segurando os devs lá". `out/devs-hold-video/NEXORA-Who-Holds-It.mp4` (29 s, inglês): $HOP e $FCC REWARD, os dois devs que nunca venderam e quanto cada um segura. O `README.md` de lá diz
