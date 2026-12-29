@@ -15,7 +15,7 @@ const TXS = [[10000, FUND, DEV, 900], [10050, FUND, SIB, 40], [10400, DEV, SIDE,
 const word = a => a.slice(2).padStart(64, '0'), call = list => '0x24856bc3' + word('0x40') + word('0x' + list.length) + list.map(word).join('');
 function chain(o = {}) {
   const txs = o.txs || TXS, keep = { batch: L.batch, codeKinds: L.codeKinds }, seen = { blocks: 0 };
-  const at = (a, b) => txs.reduce((s, [n, f, t, v, x4]) => (n > b ? s : [s[0] + (f === a), s[1] + (t === a ? BigInt(v) * E15 : 0n) + (x4 && x4[a] ? BigInt(x4[a]) * E15 : 0n) - (f === a ? BigInt(v) * E15 + 1n : 0n)]), [0, txs.some(x => x[1] === a) ? 10n ** 21n : 0n]);          // whoever signs had money; the others start empty
+  const at = (a, b) => txs.reduce((s, [n, f, t, v, x4]) => (n > b ? s : [s[0] + (f === a), s[1] + (t === a ? BigInt(v) * E15 : 0n) + (x4 && x4[a] ? BigInt(x4[a]) * E15 : 0n) - (f === a ? BigInt(v) * E15 + 1n : 0n)]), [0, txs.some(x => x[1] === a) && !(o.empty || []).includes(a) ? 10n ** 21n : 0n]);          // whoever signs had money; the others start empty
   L.batch = async (calls, opt = {}) => calls.map(([m, p]) => {
     if (m === 'eth_getBlockByNumber') {
       seen.blocks++;
@@ -80,4 +80,48 @@ test('money inside a contract: who paid the dev that way, who else was paid with
   assert.deepEqual(Object.fromEntries(Object.entries(r.g.members).map(([a, m]) => [a, m.via])), { [DEV]: 'seed', [KID]: 'eth', [BABY]: 'eth', [PAYER]: 'funder', [SIDE3]: 'sibling' });
   assert.equal(r.g.members[SIDE3].eth, 3.11);                  // SEEN is only mentioned; BOT and SAFE got the fee of a service
   assert.deepEqual(S.named('0x24856bc3' + word('0x40') + word(DEV) + word('0xde0b6b3a7640000')), [DEV]);
+});
+
+// $SKRIMP (29/12/2026): HAND gave money to PIPE, a new wallet; PIPE split it between the dev and two more, and these two gave theirs to the dev
+const HAND = A(20), PIPE = A(21), KID1 = A(22), KID2 = A(23), PAL = A(24), LAUNCH = 10700;
+const SKRIMP = [[9000, HAND, PAL, 5], [10100, HAND, PIPE, 91], [10130, PIPE, DEV, 30], [10140, PIPE, KID1, 30], [10150, PIPE, KID2, 30], [10300, KID1, DEV, 20], [10400, KID2, DEV, 29], [10900, HAND, PAL, 18]];
+const all = async list => Object.fromEntries(list.map(a => [a, 'eoa'])), few = async list => Object.fromEntries(list.map(a => [a, a === BUSY ? 5000 : 9]));
+const fill = async (txs, payers = [[PIPE, 10130]], o = {}) => {
+  const c = chain({ txs, empty: [PIPE], ...o });
+  try { return await L.on('ink', () => S.filled(payers, LO, HI, { kinds: L.codeKinds, nonces: few, infra: new Set() })); } finally { c.back(); }
+};
+
+test('whoever filled an empty wallet that paid the dev is the one that paid him', async () => {
+  const got = await fill(SKRIMP);
+  assert.deepEqual(got.map(x => [x.a, x.from, x.block, x.eth]), [[HAND, PIPE, 10100, 0.091]]);
+  assert.deepEqual(got[0].rows.map(r => r[2]), [PIPE, PAL]);                      // and who else it paid in the window, not before it
+});
+
+test('a payer with a life of its own, a service, a contract and a drop of money are nobody behind the dev', async () => {
+  const lived = Array.from({ length: 6 }, (_, i) => [10102 + i, PIPE, SHOP, 0]);
+  assert.deepEqual(await fill([...SKRIMP, ...lived]), []);                        // it had signed other things before it paid
+  assert.deepEqual(await fill(SKRIMP, [[PIPE, 10130]], { empty: [] }), []);       // it had money of its own
+  assert.deepEqual(await fill(SKRIMP.map(x => x.map(v => (v === HAND ? BUSY : v)))), []);        // an exchange
+  assert.deepEqual(await fill(SKRIMP.map(x => x.map(v => (v === HAND ? POOL : v)))), []);        // a contract
+  const drop = [[10099, PAL, PIPE, 1], ...SKRIMP];                               // anybody can send a cent to a wallet to stain a token
+  assert.deepEqual((await fill(drop)).map(x => x.a), [HAND]);
+  const wide = Array.from({ length: 12 }, (_, i) => [10500 + i, HAND, A(200 + i), 1]);
+  assert.deepEqual(await fill([...SKRIMP, ...wide]), []);                         // it pays many: a service
+});
+
+test('the money of the launch ties a wallet to the dev; a friend that only got tokens is not tied', () => {
+  const rows = SKRIMP.map(([b, f, t, v]) => [b, f, t, '0x' + (BigInt(v) * E15).toString(16)]), mem = { [DEV]: { via: 'seed' }, [KID1]: { via: 'seed' }, [KID2]: { via: 'seed' }, [PAL]: { via: 'seed' }, [PIPE]: { via: 'funder' } };
+  assert.deepEqual([...T.kin(rows, mem, DEV, LAUNCH)].sort(), [KID1, KID2, PIPE].sort());
+  assert.deepEqual([...T.kin([[LAUNCH + 1, PAL, DEV, '0x1']], mem, DEV, LAUNCH)], []);         // money after the launch pays for nothing
+  assert.ok(T.VETO.has('DEV_SAME_HAND') && T.HANDED > 0);
+});
+
+test('every screen says why, and the robots know it is for good', () => {
+  const read = f => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', f), 'utf8');
+  for (const [f, n] of [['scripts/scan_queue.js', 2], ['scripts/wallets_v3.js', 2], ['scripts/rejected_map.js', 1], ['api/_card.cjs', 1]]) assert.equal(read(f).split('DEV_SAME_HAND: [').length - 1, n, f);
+  assert.match(read('scripts/radar/top10.py'), /PERMANENT = .*'DEV_SAME_HAND'/);
+  const py = read('scripts/radar/deep_dev.py'), js = read('api/_scan_sends.cjs') + read('api/_scan_token.cjs'), num = (s, r) => r.exec(s).slice(1).map(Number);
+  assert.deepEqual(num(js, /const FEW = (\d+), PIPES = (\d+)/), num(py, /PIPES, PIPE_TXS, PIPE_DAYS = (\d+), (\d+), \d+/).reverse());
+  assert.deepEqual(num(js, /const FUNDER_DAYS = (\d+)/), num(py, /PIPE_DAYS = \d+, \d+, (\d+)/));
+  assert.deepEqual(num(js, /const HANDED = ([\d.]+)/), num(py, /\nHANDED = ([\d.]+)/));
 });

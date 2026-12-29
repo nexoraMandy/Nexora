@@ -72,7 +72,7 @@ def clean(chain, token, entry):
     if isinstance(d.get('members'), dict) and d.get('status') != 'SOLD':
         good = proven(chain, token, d['members'], (entry.get('lp') or {}).get('q'))
         if good != d['members']:
-            entry['deep'] = {**d, 'members': good, **({'linked': sum(m.get('via') != 'seed' for m in good.values())} if set(good) != set(d['members']) else {})}
+            entry['deep'] = {**d, 'members': good, **({'linked': sum(m.get('via') != 'seed' and not (m.get('up') and m['via'] == 'sibling') for m in good.values())} if set(good) != set(d['members']) else {})}
     return entry
 
 

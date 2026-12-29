@@ -131,13 +131,15 @@ function nxDvModel(m) {
   return {nodes: [...map.values()], launch: m.launch && m.launch.ts};
 }
 
+// the wallet behind the dev's payer (29/12/2026): the payer was made only to pass its money on
+const nxDvPipe = n => !!(n.side && n.side.via === "funder" && n.side.from && nxDv.m && n.side.from !== nxDv.m.dev);
 function nxDvRole(n) {
   const k = n.info.k, l = n.info.l, ks = n.ks;
   if (k === "burn" || /^0x0{40}$|^0x0{36}dead$/i.test(n.a)) return nxV3T("BURN", "QUEIMA");
   if (n.s && n.s.autoN) return nxV3T("LAUNCHPAD · SELLS FOR THE DEV", "LAUNCHPAD · VENDE PELO DEV");
   if (n.info.lc && !n.sold) return nxV3T(`LAUNCHED ${n.info.lc} ${n.info.lc === 1 ? "TOKEN" : "TOKENS"}`, `JÁ LANÇOU ${n.info.lc} ${n.info.lc === 1 ? "TOKEN" : "TOKENS"}`);
   if (n.side) {
-    const v = {funder: ["DEV'S FUNDER", "FINANCIADOR DO DEV"], eth: ["FUNDED BY THE DEV", "ABASTECIDA PELO DEV"],
+    const v = {funder: nxDvPipe(n) ? ["PAID THE DEV'S FUNDER", "PAGOU O FINANCIADOR"] : ["DEV'S FUNDER", "FINANCIADOR DO DEV"], eth: ["FUNDED BY THE DEV", "ABASTECIDA PELO DEV"],
       sibling: ["SAME FUNDER AS THE DEV", "MESMO FINANCIADOR"], token: ["GOT TOKEN FROM THE DEV", "RECEBEU TOKEN DO DEV"],
       weth: ["GOT WETH FROM THE GROUP", "RECEBEU WETH DO GRUPO"], usdg: [`GOT ${nxDvUsd()} FROM THE GROUP`, `RECEBEU ${nxDvUsd()} DO GRUPO`],
       quote: [`GOT ${nxDvQ() || "MONEY"} FROM THE GROUP`, `RECEBEU ${nxDvQ() || "DINHEIRO"} DO GRUPO`]}[n.side.via];
@@ -236,7 +238,8 @@ function nxDvAbout(n, m) {
     const held = n.sold ? nxV3T(` It SOLD ${nxDvPct(n.s.sellPct)} of the supply: for the NEXORA filter, a sale by the dev's group is a sale by the dev.`,
       ` Ela VENDEU ${nxDvPct(n.s.sellPct)} da oferta: para o filtro da NEXORA, venda do grupo do dev é venda do dev.`)
       : Number.isFinite(n.side.pct) ? nxV3T(` It holds ${nxDvPct(n.side.pct)} of the supply now and never sold.`, ` Segura ${nxDvPct(n.side.pct)} da oferta agora e nunca vendeu.`) : "";
-    const why = {funder: ["It sent ETH to the dev around the launch, so it counts as the dev's group: a sale here would take the token off the radar.",
+    const why = {funder: nxDvPipe(n) ? ["It gave the money to the wallet that paid the dev. That one was new and only passed it on, so this is where the money of the launch came from.",
+      "Deu o dinheiro à carteira que pagou o dev. Aquela era nova e só passou adiante, então foi daqui que saiu o dinheiro do lançamento."] : ["It sent ETH to the dev around the launch, so it counts as the dev's group: a sale here would take the token off the radar.",
       "Mandou ETH para o dev em volta do lançamento, por isso conta como grupo do dev: uma venda aqui tiraria o token do radar."],
       eth: ["The dev sent it ETH around the launch, so it counts as the dev's group.", "O dev mandou ETH para ela em volta do lançamento, por isso conta como grupo do dev."],
       sibling: ["The dev's funder also funded this wallet around the launch.", "O financiador do dev também abasteceu esta carteira em volta do lançamento."],
@@ -690,7 +693,7 @@ function nxDvFile() {
 function nxDvCases() {
   const list = nxDvCaseList();
   if (!list.length) return "";
-  const why = {sold: nxV3T("dev sold", "dev vendeu"), side: nxV3T("side wallet sold", "carteira lateral vendeu"), serial: nxV3T("suspect funder", "financiador suspeito"), contract: nxV3T("contract problem", "problema no contrato"), gone: nxV3T("the project vanished", "o projeto sumiu")};
+  const why = {sold: nxV3T("dev sold", "dev vendeu"), side: nxV3T("side wallet sold", "carteira lateral vendeu"), hand: nxV3T("token stayed in the same hand", "token ficou na mesma mão"), serial: nxV3T("suspect funder", "financiador suspeito"), contract: nxV3T("contract problem", "problema no contrato"), gone: nxV3T("the project vanished", "o projeto sumiu")};
   const U = nxDvMOn() ? nxDvMU : k => ({cases: nxV3T("REAL CASES", "CASOS REAIS"), casesT: ""})[k];
   return `<div class="nxdv-cases" role="group" aria-label="${_(U("casesT") || U("cases"))}"><span class="lb">${_(U("cases"))}</span>${list.map(c =>
     `<button class="nxdv-cs${nxDv.t && nxDv.t.k && nxDv.t.full === c.t ? " on" : ""}" data-dvcase="${_(c.t)}" type="button"${nxDv.t && nxDv.t.k && nxDv.t.full === c.t ? ' aria-current="true"' : ""}><b>✕ $${_(c.s.replace(/^\$/, ""))}${nxDvBadge(null, 1)}</b><span>${_(why[c.k] || "")}</span></button>`).join("")}${typeof nxMfCaseBtn === "function" ? nxMfCaseBtn() : ""}</div>`;

@@ -188,10 +188,15 @@ async function core(job, ctx, rows, members, soldIn) {
   return { events, dropped, crumbs, quote: quote ? coin[quote][1] : null, members, cut: rows.length > MAX_ROWS };
 }
 
+// A wallet that only got money from the hand behind the dev's payer, and never held the token: the robot keeps an eye on it, and the page does not tie it to the dev.
+const quiet = m => !!(m && m.up && m.via === 'sibling');
 async function places(job, c) {
   const s = job.s, mint = s.dev.mint, dev = mint.signer, token = job.address, total = s.meta && s.meta.supply ? BigInt(s.meta.supply) : null;
   const services = new Set((s.deep || {}).services || []);
-  const side = Object.entries(c.members).filter(([a]) => a !== dev).map(([a, m]) => ({ a, via: m.via === 'seed' ? 'token' : m.via,
+  const seen = new Set(c.events.map(e => e.a)), all = Object.entries(c.members).filter(([a]) => a !== dev), shy = all.filter(([a, m]) => quiet(m) && !seen.has(a)).map(([a]) => a);
+  const has = shy.length ? await L.batch(shy.map(a => ['eth_call', [{ to: token, data: '0x70a08231' + a.slice(2).padStart(64, '0') }, 'latest']]), { workers: 3 }) : [];
+  const none = new Set(shy.filter((a, i) => !has[i] || !L.big(has[i])));
+  const side = all.filter(([a]) => !none.has(a)).map(([a, m]) => ({ a, via: m.via === 'seed' ? 'token' : m.via,
     from: m.from || (m.hop === 1 ? dev : null), eth: m.eth ?? null, b: m.block ?? null, tx: m.tx || null }));
   const addrs = [...new Set([...c.events.map(e => e.a), ...side.map(x => x.a), ...side.map(x => x.from)])].filter(a => a && a !== dev && !L.BURN.has(a));
   const kinds = await L.codeKinds(addrs), eoas = addrs.filter(a => kinds[a] === 'eoa');
