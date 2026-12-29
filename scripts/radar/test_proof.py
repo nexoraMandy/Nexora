@@ -111,6 +111,11 @@ class Links(Example):
             (Path(d) / 'radar/base_work.json').write_text(json.dumps({'tokens': {TOKEN: {'row': {'symbol': 'HYDRA'}, 'e': {'deep': {'members': {**SEED, **old}}}}}}))
             self.assertEqual(proof.audit(d), ([('base', 'HYDRA', TOKEN, FAKE_SIDE, 'usdg', False)], 1))
 
+    def test_the_maps_that_go_out_with_the_site(self):
+        for f in sorted((Path(__file__).parents[2] / 'data').glob('nexora_dev_maps*.json')):
+            for m in json.loads(f.read_text())['tokens'].values():
+                self.assertEqual(proof.shown(m), [], (f.name, m.get('sym')))
+
     def test_what_a_map_cannot_say(self):
         m = {'side': [{'a': SIDE}, {'a': FAKE_SIDE}, {'a': CASH}], 'events': [{'k': 'launch', 'a': FACTORY, 'pct': None}, {'k': 'usdg_out', 'a': FAKE_SIDE, 'amt': 0}, {'k': 'usdg_out', 'a': SIDE, 'amt': 5.0},
                                                                              {'k': 'fee', 'a': FACTORY, 'pct': 2.2}]}
