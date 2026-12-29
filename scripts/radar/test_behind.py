@@ -90,6 +90,38 @@ class Book(unittest.TestCase):
         self.assertEqual({x[0]: x[2] for x in b[TOK]['w']}, {SELL: 1, DEV: 0}); self.write('top10', b)
         self.assertIn(TOK, behind.add('top10', self.d, [], {'tokens': {}}))
 
+    def test_refused_by_mistake_is_forgotten(self):
+        # $INKAT, $EQUI, $QWO and $BV (28/12/2026): refused by a wrong count, back on the list, and their devs were still told as wallets of a refused token
+        row = lambda t, s: {'token': t, 'sym': s, 'rk': 'mkt', 'why': ['GROUP_HOLDS_SUPPLY'], 'rj': 100}          # noqa: E731
+        held = lambda **k: token(why=['GROUP_HOLDS_SUPPLY'], e={}, **k)          # noqa: E731
+        self.write('ink', behind.add('ink', self.d, [row(TOK, '$ONE')], {'tokens': {TOK: held()}}))
+        two = row(TOK2, '$TWO'); behind.add('base', self.d, [two], {'tokens': {TOK2: held()}})
+        self.assertEqual({x[0]: x[4] for x in two['wl'] if len(x) > 4}, {DEV: ['$ONE']})
+        for w in (held(st='REJECTED'), held(st='CLEAN', hd={'lv': 'refuse', 'w': [], 'it': []})):      # not back yet
+            self.assertIn(TOK, behind.add('ink', self.d, [], {'tokens': {TOK: w}}))
+        self.assertIn(TOK, behind.add('ink', self.d, [], {'tokens': {}}))                              # too old for the robot to keep: nothing says it was a mistake
+        for w in (held(st='CLEAN'), held(st='CLEAN', hl=0), held(st='CLEAN', hd={'lv': 'alert', 'w': [SIDE], 'it': [{'k': 'GROUP', 'ix': [0]}]})):
+            self.assertEqual(behind.add('ink', self.d, [], {'tokens': {TOK: w}}), {})
+        self.write('ink', {})
+        two = row(TOK2, '$TWO'); behind.add('base', self.d, [two], {'tokens': {TOK2: held()}})
+        self.assertFalse([x for x in two['wl'] if len(x) > 4])
+
+    def test_the_group_that_held_it_and_left_is_remembered_and_the_dev_is_not(self):
+        G = [A(0x700000 + n) for n in range(4)]
+        row = lambda: {'token': TOK, 'sym': '$ONE', 'rk': 'mkt', 'why': ['GROUP_HOLDS_SUPPLY'], 'rj': 100}          # noqa: E731
+        bad = token(why=['GROUP_HOLDS_SUPPLY'], e={}, st='REJECTED', hd={'lv': 'refuse', 'w': G, 'it': [{'k': 'GROUP', 'how': ['payer'], 'ix': [0, 1, 2, 3]}]})
+        self.write('ink', behind.add('ink', self.d, [row()], {'tokens': {TOK: bad}, 'pay': dict.fromkeys(G, PAYS)}))
+        back = {'tokens': {TOK: {**bad, 'st': 'CLEAN', 'why': [], 'hl': 1, 'hd': {'lv': None}}}}
+        for _ in range(2):                                       # and it stays that way
+            b = behind.add('ink', self.d, [], back); self.write('ink', b)
+            self.assertEqual(({x[0]: x[1] for x in b[TOK]['w']}, b[TOK]['ok']), ({**dict.fromkeys(G, 'g'), PAYS: 'p'}, 1))
+        self.assertEqual(behind.also(behind.read(self.d), TOK2), {})          # the page does not call it a refused token any more
+        b = behind.add('ink', self.d, [row()], {'tokens': {TOK: bad}})         # refused again: told again, with the dev
+        self.assertNotIn('ok', b[TOK]); self.assertIn(DEV, behind.also({'ink': b}, TOK2))
+        # a dev that sold is never saved by the group leaving: if that was wrong, the whole line was
+        self.write('ink', {TOK: {**b[TOK], 'why': ['DEV_SOLD', 'GROUP_HOLDS_SUPPLY']}})
+        self.assertEqual(behind.add('ink', self.d, [], back), {})
+
     def test_large_group_and_broken_book(self):
         G = [A(0x700000 + n) for n in range(60)]
         (Path(self.d) / 'behind_base.json').write_text('{broken')
