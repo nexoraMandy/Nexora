@@ -118,9 +118,9 @@ def front(st, c, t, k):
 
 
 def caption(st, v, t):
-    P = next((p for p in st.words if p[0][1] - .12 <= t <= p[-1][2] + .34), None)
-    if not P: return v
-    a, z = P[0][1] - .12, P[-1][2] + .34; al = min(ss(t, a, a + .10), 1 - ss(t, z - .12, z)); F = font('bc600', 66); sp = F.getlength(' '); w = sum(F.getlength(x[0]) for x in P) + sp * (len(P) - 1); hi = shot(t) in ('rd', 're') or OFF + .1 < t < 9.4
+    A = [max([p[0][1] - .12] + [c for c in CUT.values() if c <= p[0][1]]) for p in st.words] + [99.]; i = next((i for i, p in enumerate(st.words) if A[i] <= t < min(p[-1][2] + .34, A[i + 1])), None)     # a line leaves when the next one comes, and none crosses a cut
+    if i is None: return v
+    P = st.words[i]; a, z = A[i], min(P[-1][2] + .34, A[i + 1]); al = min(ss(t, a, a + .10), 1 - ss(t, z - .12, z)); F = font('bc600', 66); sp = F.getlength(' '); w = sum(F.getlength(x[0]) for x in P) + sp * (len(P) - 1); hi = shot(t) in ('rd', 're') or OFF + .1 < t < 9.4
     im = Image.new('RGBA', (int(w) + 96, 112)); d = ImageDraw.Draw(im); d.rounded_rectangle([0, 0, im.width - 1, 111], 56, fill=(255, 255, 255, 242)); x = 48
     for wd, p, q in P: u = ss(t, p - .03, p + .10); c = tuple(int(lerp(m, n, u)) for m, n in zip((172, 182, 214), (22, 38, 190))); d.text((x, 57), wd, font=F, fill=c + (255,), anchor='lm'); x += F.getlength(wd) + sp
     im = np.asarray(im).astype(f32) / 255; h_, w_ = im.shape[:2]; y0 = 1590 + int(16 * (1 - out(t, a, a + .25))); x0 = (W - w_) // 2; sh = np.zeros((h_ + 90, w_ + 90), f32); sh[45:45 + h_, 45:45 + w_] = im[..., 3]; sh = BB(sh, 17) * .30 * al; X0, Y0 = x0 - 45, y0 - 32
