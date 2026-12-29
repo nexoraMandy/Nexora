@@ -2739,6 +2739,11 @@ Pedido do dono: "Faz um vídeo sobre passando por cada filtro e mostrando o que 
 - **A memória reconhece e mostra a carteira ruim que volta; ainda não reprova um token novo por isso** (itens 1 a 3 do OBJETIVO continuam abertos). Os vídeos não dizem o contrário.
 - [ ] **Achado, não corrigido:** o livro das carteiras (`behind.py`) não esquece quem foi recusado por engano: os devs de $INKAT, $EQUI, $QWO e $BV continuam guardados nele, embora os quatro tokens tenham voltado para a lista.
 
+### Vídeo "Still Watching" (29/12/2026)
+Pedido do dono: "Faz um vídeo comparando Nexora com outros bot, outros bot dao o sinal mas não reprova depois, já Nexora fica de olho". `out/day-28-videos/NEXORA-Still-Watching.mp4` (44 s, inglês): à esquerda um bot de sinais, à direita a NEXORA relendo o
+$LOOP 38 vezes até o dev vender; depois o dia inteiro, 92 tokens, 5.589 leituras e 21 tirados da lista. O `README.md` de lá diz como refazer.
+- **O bot da esquerda é um exemplo e o vídeo diz isso.** Nenhum bot foi conferido por nós: não citar nome de outro bot (o Altcoinist e o BasedBot são parceiros).
+
 ### Vídeo "One Hand" (28/12/2026)
 Pedido do dono: "vai fazer um vídeo minimalista, Apple, explicando isso" (como a robô viu que um token era ruim). `out/one-hand-video/NEXORA-One-Hand.mp4` (25 s, 1920×1080, 60 quadros por segundo, inglês, sem voz): cada ponto é uma das 1.082 carteiras do $MIM; 1.064 foram pagas pela mesma. Ele queria o $SUMI
 de exemplo, mas o $SUMI tinha sido acusado por engano. O `README.md` de lá diz como refazer.
@@ -3233,10 +3238,10 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 | Prioridade | Bordão | Em português | Quando | Vídeos |
 |---|---|---|---|---|
 | 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, December 28 |
-| 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open, Nine Filters |
+| 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open, Nine Filters, Still Watching |
 | 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open |
 | 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Who Holds It |
-| 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect, Who Holds It |
+| 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect, Who Holds It, Still Watching |
 | 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue, Nine Filters |
 | 2 | He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect |
 | 2 | Low lights, slow bass, nothing to worry about. | Luz baixa, baixo lento e nada pra se preocupar. | abertura calma, antes de tudo dar errado | Eighteen Seconds, Clean Hands |

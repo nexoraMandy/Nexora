@@ -1,7 +1,7 @@
-"""O som dos dois filmes: a rádio do site a 120 BPM (TECHNO nos filtros, DEEP HOUSE no dia; a versão "_b" tem o filtro de agudos aberto), os efeitos do site no volume deles e as falas já gravadas da Mandy.
+"""O som dos filmes: a rádio do site a 120 BPM (TECHNO nos filtros, DEEP HOUSE no dia; a versão "_b" tem o filtro de agudos aberto), os efeitos do site no volume deles e as falas já gravadas da Mandy.
   BPM=120 node render_station.js TECHNO 74 audio/techno.f32 71   (e com LP=12000 → audio/techno_b.f32)   BPM=120 node render_station.js "DEEP HOUSE" 78 audio/deep.f32 75   (idem audio/deep_b.f32)
-  node render_sfx.js swell swoosh token wallet chime rise pulse err rev      python3 voice.py
-Uso: python3 mix.py filters | day → audio/mix_<filme>.wav (−14 LUFS)."""
+  node render_sfx.js swell swoosh token wallet chime rise pulse err rev blip tick      python3 voice.py
+Uso: python3 mix.py filters | day | watch → audio/mix_<filme>.wav (−14 LUFS)."""
 import json, os, subprocess, sys
 import numpy as np
 from scipy.signal import butter, sosfilt, sosfilt_zi
@@ -18,6 +18,15 @@ if FILM == 'filters':
         + [(a + f + .05, 'swoosh') for a, f in zip(T0, FX)] + [(a + f + .95, 'chime') for a, f in zip(T0, FX)] \
         + [(5.9, 'err'), (7.8, 'token'), (12.75, 'err'), (11.45, 'swoosh')] + [(17 + i * .5, 'token') for i in range(4)] + [(19.9 + i * .16, 'wallet') for i in range(6)] + [(23.5, 'err'), (27.5, 'wallet'), (31.3, 'err'), (34.4, 'token'), (38.55, 'err'), (41.45, 'wallet'), (44.5, 'rev'), (45.4, 'err'), (50.9, 'err'), (54.6, 'wallet'), (54.76, 'wallet'), (54.92, 'wallet'), (57.5, 'err'), (58, 'err'), (59.5, 'token'), (62, 'swell'), (69, 'chime')]
     DROP = [4, 62]
+elif FILM == 'watch':      # SYNTHWAVE: LP=… node render_station.js SYNTHWAVE 49 audio/synth.f32 46 (e audio/synth_b.f32). Do lado do bot a música fica abafada; do lado da NEXORA ela abre
+    DUR, SRC = 44.0, 'synth'; AT = [10 + n * .25 if n < 6 else 11.5 + (n - 6) * .125 if n < 28 else 15.5 if n == 28 else 16 + (n - 29) * .25 for n in range(38)]
+    OPEN = [(2, 3), (7.5, 14.5), (15.5, 18.5), (19, 22.8), (30, 36), (38, 41)]
+    SWEEP = [(0, 2, 'lowpass', 500, 4500), (2.6, 3, 'highpass', 40, 700), (6.5, 7.5, 'lowpass', 3000, 180), (14.5, 15.5, 'lowpass', 380, 900), (18.25, 19, 'highpass', 60, 1200), (22.8, 23.6, 'lowpass', 4000, 420), (23.6, 27, 'lowpass', 420, 520), (29.4, 30, 'highpass', 40, 900), (35.5, 36, 'highpass', 40, 800), (36, 38, 'lowpass', 420, 1400), (41, 44, 'lowpass', 9000, 250)]
+    VOICE = [(8.4, 'check'), (19.35, 'sold'), (38.7, 'keep')]
+    SFX = [(0, 'pulse'), (0, 'swell'), (1, 'pulse'), (1.38, 'token'), (2, 'pulse'), (3, 'pulse'), (2.86, 'swoosh'), (4, 'blip'), (4.7, 'rise'), (5, 'token'), (6.5, 'pulse'), (7.5, 'pulse'), (7.5, 'chime'), (9.75, 'swoosh')] + [(q, 'tick') for q in AT] + [(q, 'wallet') for q in AT[::4]] \
+        + [(14.5, 'err'), (14.5, 'pulse'), (15.5, 'chime'), (15.5, 'pulse'), (19, 'err'), (19, 'pulse'), (19, 'swell'), (21, 'pulse'), (21, 'rev'), (22.95, 'swoosh'), (24, 'pulse'), (25, 'token'), (25.5, 'err'), (26.75, 'swoosh'), (27, 'pulse')] + [(27.6 + n * .125, 'token') for n in range(0, 11, 2)] + [(30, 'swell')] + [(30 + n * .125, 'tick') for n in range(24)] \
+        + [(33, 'chime'), (33.5, 'pulse'), (33.5, 'err')] + [(33.6 + n * .125, 'wallet') for n in range(7)] + [(35.84, 'swoosh'), (36, 'pulse'), (37.84, 'swoosh'), (38, 'swell'), (38, 'pulse'), (38.5, 'pulse'), (39.84, 'swoosh'), (40, 'pulse'), (40, 'chime')]
+    DROP = [7.5, 19, 38]
 else:
     DUR, SRC = 75.0, 'deep'; CUT = [4, 8, 12, 16, 22, 32, 38, 40, 46, 50, 54, 58, 65, 69, 72]
     OPEN = [(2.5, 4), (8, 12), (14, 15.5), (17.25, 21.5), (30.6, 32), (33, 34), (35, 36), (37, 38.95), (39, 45.5), (46, 57.5), (62, 72.2)]
@@ -48,13 +57,13 @@ g = np.ones(N)
 for t0 in DROP: g[i(t0 - .125):i(t0)] = .12
 end = DUR - 2.6; g[i(end):] *= np.clip(1 - (tt[i(end):] - end - .5) / 2.0, 0, 1) ** 1.5; g = np.convolve(g, np.ones(240) / 240, 'same')
 duck = np.ones(N)
-for t, k in VOICE: duck[i(t - .12):i(t + VD[k] + .1)] = .42
+for t, k in VOICE: duck[i(t - .12):i(t + VD[k] + .1)] = {'check': .85, 'sold': .62, 'keep': .3}.get(k, .42) if FILM == 'watch' else .42
 duck = np.convolve(duck, np.hanning(i(.18)) / np.hanning(i(.18)).sum(), 'same'); m *= (g * duck)[:, None]
 s = np.zeros((N, 2))
 for t, n in SFX:
     x = f32(f'sfx/{n}.f32'); a = i(max(0, t)); k = min(len(x), N - a); s[a:a + k] += x[:k] * (.8 if n in ('chime', 'swell') else 1)
 s *= np.maximum(duck, .6)[:, None]; v = np.zeros((N, 2))
-for t, k in VOICE: x = f32(f'v_{k}.f32', 1)[:, 0]; n = min(len(x), N - i(t)); v[i(t):i(t) + n] += x[:n, None]
+for t, k in VOICE: x = f32(f'v_{k}.f32', 1)[:, 0]; n = min(len(x), N - i(t)); v[i(t):i(t) + n] += x[:n, None] * (1.4 if k == 'keep' else 1)
 VOZ = 10 ** (float(os.environ.get('VOZ', 7)) / 20); pre = os.path.join(A, f'pre_{FILM}.wav'); X = m + s + v * VOZ; sc = .7 / np.abs(X).max(); sy.SR = SR; sy._wr(pre, X[:, 0] * sc, X[:, 1] * sc)
 I0, _ = sy._meas(pre); gain = TARGET - I0; out = os.path.join(A, f'mix_{FILM}.wav')
 for it in range(6):
