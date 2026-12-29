@@ -12,7 +12,7 @@ O dono, depois de ver `out/mandy-original`: "Experimente fazer um vídeo com ess
 | 9,9 | "Let me check this dev's wallet." O que a carteira fez, linha por linha, no tempo da fala | `b12` |
 | 15,8 | "Who's shilling it... and who already sold." O carimbo SOLD AFTERWARDS cai no "sold" | `b12` |
 | 18,7 | "And if there's a red flag, it's right here." Dedo levantado, o estúdio fica vermelho | `b05` |
-| 21,5 | "Every token. Always up to date." A piscada com a leve abaixada de cabeça, e o fecho | `b07` |
+| 21,5 | "Every token. Always up to date." A piscada com a leve abaixada de cabeça, as etiquetas com há quanto tempo cada coisa foi lida (as mesmas palavras dos cartões) e o fecho | `b07` |
 
 Bordões: "Here's what I found." e "Let me check this dev's wallet." (gravações do site). As outras falas foram gravadas para este vídeo (`say.py`, ~130 créditos com duas tomadas de cada).
 
@@ -30,6 +30,7 @@ Não é um modelo 3D: são **três fotos oficiais** dela (`assets/mt`), com o ro
 2. Por foto (`PIC=b07`; `PIC=b12 X0=180 X1=940`; `PIC=b05 X0=180 X1=940`): `prep.py up 0..3 4`, `prep.py join`, `prep.py src`, `marks.py`.
 3. A voz vira atuação: `python3 KIT/move.py found "happy:.5,neutral:.5" 4` para cada fala (`flag1` com `neutral:.6,contempt:.4`) e `move.py silence 16 neutral 4` (~40 s cada).
 4. `TH=1 python3 faces.py gen i n` (~45 rostos por minuto com quatro ao mesmo tempo, 3 GB cada: mais nada pesado junto; continua de onde parou). Prova antes: `gen 0 1 24` faz um em cada 24.
+   Depois, `python3 lips.py` em cada foto: os lábios têm de fechar em M, B e P (`seal=1` no `act.py`; sem ele, quatro das oito ficavam entreabertas). Para refazer só alguns quadros: `LIST=arquivo faces.py gen 0 1` (linhas "tomada quadro"), que grava em `again/`.
 5. `python3 film.py one 5` uma vez por foto, depois `film.py part i n` e `film.py track`.
 6. `python3 words.py`; `node rec.js still FOLHA.jpg 1 5.7 17.7` (olhar; `HAVE=1` usa o quadro pronto mais perto), `node rec.js part 0..3 4`.
 7. Som: `mix.py` (o começo do arquivo diz como tirar a música e os efeitos do site). `bash join.sh` junta tudo.

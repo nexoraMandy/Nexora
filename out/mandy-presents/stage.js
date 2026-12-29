@@ -18,8 +18,8 @@ function build() {
   C.tt = card('tab-thesis', L, 394, WD); C.td = card('tab-dev', L, 394, WD); C.tc = card('tab-calls', L, 428, WD); C.tf = card('tab-flag', 340, 730, 640);
   C.map = el(`<div class="c" id="map"><div><img src="img/map.webp"></div></div>`, {left: '40px', top: '60px', width: '500px', height: '520px'});
   C.stamp = el(`<div style="position:absolute;overflow:hidden;display:none"><img src="img/call.webp" style="position:absolute"></div>`); C.ok = el('<div id="ok"></div>'); C.lab = el('<div id="lab">$ROUTER</div>');
-  C.pill = ['Read on the blockchain 26 min ago', 'Balance read 12 min ago', 'Site read again 5 h ago'].map((s, i) => el(`<div class="pill">${s}</div>`, {left: [26, 650, 60][i] + 'px', top: [812, 742, 1010][i] + 'px'}));
-  C.end = el('<div class="c" id="end"><b>NEXORA</b><p>The story of every token.</p><s>nexorapons.app</s><small>$ROUTER is an example, not a recommendation. Cards as read on Dec 29, 2026.</small></div>', {left: '90px', top: '888px', width: '900px', height: '328px'});
+  C.pill = ['Read on the blockchain 30 min ago', 'Balance read 16 min ago', 'Our robot read the site again 5 h ago'].map((s, i) => el(`<div class="pill">${s}</div>`, {left: [26, 650, 40][i] + 'px', top: [812, 742, 1010][i] + 'px'}));
+  C.end = el('<div class="c" id="end"><b>NEXORA</b><p>The story of every token.</p><s>nexorapons.app</s><small>$ROUTER is an example, not a recommendation. Cards as read on Dec 29, 2026.</small></div>', {left: '90px', top: '858px', width: '900px', height: '392px'});
 }
 
 // ---------------------------------------------------------------- a token as a ball of glass, as on the map
@@ -111,7 +111,7 @@ async function __frame(n) {
   // --- always up to date
   C.pill.forEach((e, i) => { const a = [22.53, 22.88, 23.08][i]; if (!show(e, S === 4 && t >= a && t < 24.95)) return; const k = back(k01(t, a, a + .34), 1.6), g = inn(k01(t, 24.55, 24.85)); e.style.transform = `translate(${6 * Math.sin(t + i * 2)}px,${8 * Math.sin(t * 1.2 + i) + 30 * g}px) scale(${lerp(.6, 1, k)})`; e.style.opacity = cl(k01(t, a, a + .12)) * (1 - g); });
   if (show(C.end, S === 4 && t >= 24.6)) { const k = back(k01(t, 24.62, 25.12), .9), I = idle(t); put(C.end, {y: 560 * (1 - k) + I.y * .6, rx: -34 * (1 - k) + I.rx * .6, ry: (I.ry - 5.5) * .7, sh: sheen(t, 25.2, 1.2)}); C.end.children[1].style.opacity = k01(t, 25.2, 25.5); C.end.children[2].style.opacity = k01(t, 25.45, 25.75); C.end.children[3].style.opacity = k01(t, 25.7, 26); C.end.firstElementChild.style.letterSpacing = lerp(60, 33, out5(k01(t, 24.75, 25.7))) + 'px'; }
-  words(t); $('#fade').style.opacity = k01(t, 27.2, 27.48);
+  words(t); $('#fade').style.opacity = 0;
 }
 // the map inside its card: first the whole width, then close to the token she taps
 const MAPV = t => { const z = io(k01(t, 2.38, 2.72)), s = lerp(1, 2.35, z), kk = 500 / 364, [x, y] = INFO.at['$ROUTER'], px = x * kk, py = (y - INFO.size['map-top']) * kk; return {s, x: lerp(0, Math.min(0, 215 - px * s), z), y: lerp(-8, 408 - py * s, z), px, py}; };
