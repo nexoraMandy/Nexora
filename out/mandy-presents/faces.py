@@ -20,8 +20,8 @@ if __name__ == '__main__':
         for i, m in enumerate(P): o.paste(Image.fromarray((L.frame(m) * 255).astype(np.uint8)).crop((200, 170, 824, 794)).resize((560, 560), 3), (i % n * 560, i // n * 560))
         o.save(av[2], quality=93)
     if av[1] == 'gen':
-        import act; i, n = int(av[2]), int(av[3]); st = int(av[4]) if len(av) > 4 else 1; L = N('N'); S = {}; os.makedirs(W + '/raw', exist_ok=True)
-        J = ([('rest', 0)] if i == 0 else []) + [(k, f) for k in act.SHOTS if act.SHOTS[k]['pic'] == os.environ['PIC'] and k in os.environ.get('ONLY', 'abcde') for f in range(0, act.count(k), st)][i::n]
+        sys.path.insert(0, os.environ.get('ACT', os.path.dirname(os.path.abspath(__file__)))); import act; i, n = int(av[2]), int(av[3]); st = int(av[4]) if len(av) > 4 else 1; L = N('N'); S = {}; os.makedirs(W + '/raw', exist_ok=True)
+        J = ([('rest', 0)] if i == 0 else []) + [(k, f) for k in act.SHOTS if act.SHOTS[k]['pic'] == os.environ['PIC'] and k in os.environ.get('ONLY', ' '.join(act.SHOTS)).split() for f in range(0, act.count(k), st)][i::n]
         if os.environ.get('LIST'): J = [(q.split()[0], int(q.split()[1])) for q in open(os.environ['LIST'])][i::n]             # only these, again, into $NXV_WORK/again
         for k, f in J:
             p = f'{W}/raw/rest' if k == 'rest' else f"{W}/{'again' if os.environ.get('LIST') else 'raw'}/{k}/{f:04d}"

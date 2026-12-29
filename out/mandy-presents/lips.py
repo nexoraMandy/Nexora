@@ -1,5 +1,5 @@
 """Is the mouth where the letters want it?  M, B, P: the lips together (about .6 mm between the inner points is a mouth at rest); A, O: apart. From the 203 points of each face made.   PIC=b12 python3 lips.py"""
-import os,sys,numpy as np; sys.path[:0]=[os.path.dirname(os.path.abspath(__file__)),os.environ['KIT3']]; import act
+import os,sys,numpy as np; sys.path[:0]=[os.environ.get('ACT',os.path.dirname(os.path.abspath(__file__))),os.environ['KIT3']]; import act
 W=os.environ['NXV_WORK']; pic=os.environ['PIC']; bad=[];C=[];O=[]
 def gap(k,f):
     p=f'{W}/raw/{k}/{f:04d}.npy'

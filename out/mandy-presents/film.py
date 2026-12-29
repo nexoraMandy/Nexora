@@ -3,11 +3,11 @@
     PIC=b12 python3 film.py part i n [step]      all the shots of this photo, one part in n
     PIC=b12 python3 film.py track                → track.<pic>.json: where the palm and the face are on the screen, for stage.js"""
 import json, os, sys, numpy as np, cv2
-W = os.environ['NXV_WORK']; OUT = os.environ['NXV_OUT']; PIC = os.environ['PIC']; cv2.setNumThreads(1); f32 = np.float32; import act
-FPS = 60; OW, OH = 1080, 1350; OY = -20; CH = 3760
-OX, CW = dict(b07=(-600, 2560), b12=(-1250, 3200), b05=(-600, 2560))[PIC]; CX = 723 - OX; RG = (705, 600, 1060); PX, PY, PS = RG[0] - RG[2] // 2 - OX, RG[1] - RG[2] // 2 - OY, RG[2]
+W = os.environ['NXV_WORK']; OUT = os.environ['NXV_OUT']; PIC = os.environ['PIC']; cv2.setNumThreads(1); f32 = np.float32; sys.path.insert(0, os.environ.get('ACT', os.path.dirname(os.path.abspath(__file__)))); import act      # ACT = the folder of another film with these photos (../mandy-room)
+FPS = 60; OW, OH = 1080, getattr(act, 'OH', 1350); OY = -20; CH = 3760
+OX, CW = dict(b07=(-600, 2560), b12=(-1250, 3200), b05=(-600, 2560), b04=(-600, 2560))[PIC]; CX = 723 - OX; RG = (705, 600, 1060); PX, PY, PS = RG[0] - RG[2] // 2 - OX, RG[1] - RG[2] // 2 - OY, RG[2]
 BG = np.array([.78, .80, .83], f32)
-CORDS = dict(b07=((1187, 1232, 1822), (1450, 1455, 1802)), b12=((1826, 1842, 1750), (2088, 2036, 1750)), b05=((1216, 1262, 1690), (1466, 1486, 1680)))[PIC]      # the two cords: where they leave the hood, where they end
+CORDS = dict(b07=((1187, 1232, 1822), (1450, 1455, 1802)), b12=((1826, 1842, 1750), (2088, 2036, 1750)), b05=((1216, 1262, 1690), (1466, 1486, 1680)), b04=((1203, 1238, 1585), (1438, 1432, 1575)))[PIC]      # the two cords: where they leave the hood, where they end
 ARM = dict(b12=dict(wrist=(772, 1300), elbow=(960, 1980), hand=(0, 1030, 830, 1360), free=(1000, 1330), palm=(420, 1095)), b05=dict(wrist=(700, 1225), elbow=(480, 1980), hand=(540, 560, 1022, 1262), free=(860, 1040), palm=(735, 590))).get(PIC)
 def sm(x, a, b): k = np.clip((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k)
 def ss(x, a, b): k = np.clip((x - a) / (b - a), 0, 1); return k * k * k * (k * (6 * k - 15) + 10)
@@ -26,15 +26,19 @@ CAM = dict(a=[(0., 2460, 540, 500), (2.2, 2080, 540, 520)], b=[(2.2, 2760, 772, 
            e=[(21.45, 1560, 540, 520), (24.3, 1430, 540, 528), (25.6, 2180, 540, 455), (27.5, 2120, 540, 452)])
 
 
+CAM = getattr(act, 'CAM', CAM); EASE = getattr(act, 'EASE', None)
+
+
 def cam(k, t):
     K = CAM[k]; i = max(j for j in range(len(K)) if K[j][0] <= t + 1e-6); p, q = K[i], K[min(i + 1, len(K) - 1)]
-    u = 0. if q is p else np.clip((t - p[0]) / (q[0] - p[0]), 0, 1); u = u if (k in 'acd' or (k == 'b' and i in (0, 2)) or (k == 'e' and i in (0, 2))) else ss(u, 0, 1); w, x, y = [p[j] + (q[j] - p[j]) * u for j in (1, 2, 3)]; s = w / OW; return 703 - OX - x * s, 480 - OY - y * s, s
+    u = 0. if q is p else np.clip((t - p[0]) / (q[0] - p[0]), 0, 1); u = (ss(u, 0, 1) if EASE(k, i) else u) if EASE else u if (k in 'acd' or (k == 'b' and i in (0, 2)) or (k == 'e' and i in (0, 2))) else ss(u, 0, 1); w, x, y = [p[j] + (q[j] - p[j]) * u for j in (1, 2, 3)]; s = w / OW; return 703 - OX - x * s, 480 - OY - y * s, s
 
 
 # ---- what the hands do: (second, degrees) at the wrist and at the elbow; + opens the hand upwards
 HAND = dict(b=[(2.2, 3), (2.60, 3), (2.80, -4), (3.30, 2.5), (4.4, 1), (5.12, -7), (5.50, 9), (6.1, 1), (7.02, -1), (7.30, 4), (7.9, 0), (8.65, -1), (8.95, 4), (9.9, 0)], c=[(9.9, 0), (11.3, -5), (11.66, 7), (12.4, 0), (14.7, -1), (15.0, 3), (15.4, -4), (15.95, 7), (16.7, 0), (17.55, -3), (17.8, 4), (18.7, 0)],
             d=[(18.7, 0), (19.40, 1), (19.62, -7), (19.80, 2), (19.97, -6), (20.25, 0), (20.42, -5), (20.8, 0), (21.45, 0)])
 FORE = dict(b=[(2.2, .4), (2.8, -1.2), (3.4, .5), (5.12, -1.8), (5.55, 2.2), (6.4, 0), (9.9, 0)], c=[(9.9, 0), (11.3, -1.4), (11.7, 1.8), (12.6, 0), (15.4, -1.2), (16., 1.8), (17., 0), (18.7, 0)], d=[(18.7, 0), (19.62, -1.1), (19.80, .2), (19.97, -1.0), (20.3, 0), (20.42, -.8), (20.8, 0), (21.45, 0)])
+HAND, FORE = getattr(act, 'HAND', HAND), getattr(act, 'FORE', FORE)
 def curve(t, K):
     o = np.full_like(t, K[0][1])
     for p, q in zip(K, K[1:]): o = np.where(t >= p[0], p[1] + (q[1] - p[1]) * sm(t, p[0], q[0]), o)
