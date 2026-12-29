@@ -16,5 +16,5 @@ if __name__ == '__main__':
     for f in range(i, N, n):
         a, b, k, t = next(s for s in SEG if s[0] <= f < s[1]); u = T[str(A + f)]; g = f - a; z = 1 + .45 * (u['s'] / .50 - 1) + .035 * g / 66; dx = -(u['face'][0] - 540) * .25 + 9 * np.sin(f / 60 * .9)      # the set moves less than she does, as what is far
         v = K.compose(P[k], K.her(f'{W}/her/{A + f:04d}.png'), K.SETS[k], 'film', f, dx, 0, z * 1.02)
-        if g < 5 and f: v = np.clip(v + (1 - v) * .5 * (1 - g / 5) ** 2, 0, 1)
+        if g < 5 and a: v = np.clip(v + (1 - v) * .5 * (1 - g / 5) ** 2, 0, 1)
         label(v, t, W).save(f'{W}/mt/{f:04d}.jpg', quality=96, subsampling=0)
