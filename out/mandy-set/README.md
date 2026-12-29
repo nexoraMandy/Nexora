@@ -7,6 +7,7 @@ Pedido do dono, depois do vídeo "The Story of Every Token": "algo como uma infl
 - **Cenários** (`sets.py`, Blender com luz de verdade): 1 O QUARTO, 2 A VITRINE, 3 O TERRAÇO, 4 O ESTÚDIO DE COR (a cor é a da rede).
 - **Filtros** (`look.py`): A FILME VIVO, B CELULAR, C PÔSTER. O neon foi feito e descartado: apagava o letreiro.
 - **Por que ela parecia 3D cru:** luz chapada e igual dos dois lados, borda recortada e pele lisa. O filtro põe a luz do cenário nela (rosto, cabelo, pano), deixa o fundo vazar na borda, faz a faixa prateada refletir as cores do lugar, devolve o grão da pele e só então passa pelo filme (brilho, halo, curva por cor, grão).
+- **Recomendação dada a ele:** cenário 1 com o filtro A, e o C só nas capas. A estante do quarto ganha uma bolha a cada episódio de projeto.
 - Os tokens nos cenários são só enfeite do teste, não uma lista de aprovados.
 
 ## Refazer

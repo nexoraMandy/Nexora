@@ -17,7 +17,7 @@ SETS = {
     'roof': dict(ev=1.0, key=('ffe4d0', .96, (-.55, -.3, .78)), l=('ff9a66', 1.5), r=('ff8a4d', 2.0), amb=('9a6be8', .36)),
     'ink': dict(ev=1.0, key=('fff0ff', 1.1, (-.55, -.5, .7)), l=('a46bff', 1.4), r=('ff7ad0', 1.7), amb=('8a5bff', .34)),
     'base': dict(ev=1.0, key=('f2f8ff', 1.1, (-.55, -.5, .7)), l=('8fb8ff', 1.0), r=('7ff0ff', 1.5), amb=('3f7cff', .32)),
-    'robinhood': dict(ev=1.0, key=('fffdf0', 1.1, (-.55, -.5, .7)), l=('b4ffb0', 1.0), r=('e6ff4a', 1.3), amb=('29d37a', .26)),
+    'robinhood': dict(ev=1.0, key=('fffdf0', 1.1, (-.55, -.5, .7)), l=('3fe0a0', 1.1), r=('b9ffd9', 1.2), amb=('1fb87a', .24)),
     'warm': dict(ev=1.0, key=('fff3e4', 1.1, (-.55, -.5, .7)), l=('ffc59a', 1.0), r=('ffd84a', 1.4), amb=('ff7a4a', .30))}
 
 

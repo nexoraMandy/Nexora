@@ -173,7 +173,7 @@ def roof(s):
 
 def color(s, v='ink'):
     """THE COLOUR STUDIO: one colour for the wall, the floor and the air, the ring of light behind her; the colour is the network's"""
-    A, B, G = {'ink': ('6a2bff', '9b6bff', 'ff8bd8'), 'base': ('0a4dff', '3f8cff', '7ff0ff'), 'robinhood': ('00b84a', '29e37a', 'e6ff4a'), 'warm': ('ff4d2e', 'ff8a4a', 'ffd84a')}[v]
+    A, B, G = {'ink': ('6a2bff', '9b6bff', 'ff8bd8'), 'base': ('0a4dff', '3f8cff', '7ff0ff'), 'robinhood': ('00794a', '1fb87a', 'b9ffd9'), 'warm': ('ff4d2e', 'ff8a4a', 'ffd84a')}[v]
     world(s, B, .3); m = mat('cyc', A, .6); me = bpy.data.meshes.new('c'); P = [(y, 0) for y in (-3, 0, 1.6)] + [(1.6 + math.sin(math.radians(a)) * 1.1, 1.1 - math.cos(math.radians(a)) * 1.1) for a in range(5, 91, 5)] + [(2.7, 5)]; V = [(x, y, z) for x in (-6, 6) for y, z in P]; N = len(P); me.from_pydata(V, [], [(i, i + 1, N + i + 1, N + i) for i in range(N - 1)]); o = bpy.data.objects.new('c', me); bpy.context.collection.objects.link(o); me.materials.append(m); [setattr(f, 'use_smooth', True) for f in me.polygons]
     ring(0, 2.3, 1.50, .72, .022, mat('halo', G, emit=8)); cyl(0, 2.45, 1.50, .70, .05, mat('disc', B, .35, coat=.6, emit=.35), (math.pi / 2, 0, 0))
     glass = mat('gl', B, .08, coat=1)
