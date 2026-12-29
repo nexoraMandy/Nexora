@@ -42,7 +42,7 @@ def check(d):
             two(t['sym'], 'pro', p)
         for c in t.get('con', []):
             two(t['sym'], 'con', c['t']); two(t['sym'], 'con', c['d'])
-            assert c['src'] in ('site', 'dev', 'us') and c.get('al', 1) == 1, t['sym']      # us = read by us on the blockchain or in the open data of the project
+            assert c['src'] in ('site', 'dev', 'us') and c.get('al', 1) == 1 and re.fullmatch(r'[A-Z_]*', c.get('of', '')), t['sym']      # us = read by us on the blockchain or in the open data of the project
         for c in t.get('calls', []):
             two(t['sym'], 'call', c['say']); link(a, c['url'])
             # the wallet only enters when the person signed the text with it (Hookit); then the card says what it did afterwards

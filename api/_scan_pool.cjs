@@ -187,7 +187,7 @@ async function autoSales(st, mint, group, head, quote, deadline, keep) {
 
 // Who traded the token in the last days, and whether the contract that launched it does most of it, buying and selling for itself (pool_lp.crowd and .house, rule 6, 29/12/2026).
 const SWAP_V4 = '0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f';
-const HOUSE = { DAYS: 3, MIN: 20, SHARE: .5, SIDE: .2, PEOPLE: 25 };      // PEOPLE: token_gate.MIN_PEOPLE
+const HOUSE = { DAYS: 3, MIN: 20, SHARE: .5, SIDE: .2, NET: .01, PEOPLE: 25 };      // PEOPLE: token_gate.MIN_PEOPLE
 async function crowd(token, pool, mint, head, deadline) {
   const now = Math.round(Date.now() / 1000), at = await L.call('eth_getBlockByNumber', [L.hex(Math.max(1, head - 100000)), false], { tries: 2 }).catch(e => rethrow(e, 'clock'));
   const lo = Math.max(mint.block, head - Math.ceil(HOUSE.DAYS * 86400 * 100000 / Math.max(1, now - L.int(at.timestamp))));
@@ -216,6 +216,31 @@ async function crowd(token, pool, mint, head, deadline) {
   }
   return out;
 }
+// What the contracts that kept some of the token in the launch transaction bought and sold in the pool since then (pool_lp.own_trades and .sold_own, rule 7, $RUNNER).
+async function ownTrades(token, quote, pool, mint, head, deadline) {
+  if (pool.length !== 66) return null;
+  const pm = (await home(pool)).pm, rc = (await many([['eth_getTransactionReceipt', [mint.tx]]], 'launch'))[0], kept = new Map();
+  let supply = 0n;
+  for (const g of rc.logs) {
+    if (String(g.address).toLowerCase() !== token || g.topics[0] !== L.T.TRANSFER || g.topics.length !== 3 || g.data === '0x') continue;
+    const a = L.unpad(g.topics[1]), b = L.unpad(g.topics[2]), v = BigInt(g.data);
+    if (a === L.A.NATIVE) supply += v;
+    kept.set(a, (kept.get(a) || 0n) - v); kept.set(b, (kept.get(b) || 0n) + v);
+  }
+  const all = [...kept].filter(([a, v]) => supply && v * 1000n >= supply && a !== pm && a !== L.A.NATIVE && a !== token).map(x => x[0]).sort();
+  const code = all.length ? await many(all.map(a => ['eth_getCode', [a, 'latest']]), 'who got it in the launch') : [];
+  const part = v => Number(v * 1000000n / supply) / 1000000, i = BigInt(token) < BigInt(quote) ? 0 : 1, own = {};
+  let buy = 0n, sell = 0n, got = 0n;
+  for (const a of all.filter((x, k) => code[k].length > 60)) {
+    const rows = await logs(mint.block, head, [SWAP_V4, pool, L.pad(a)], pm, deadline);
+    let b = 0n, s = 0n, last = null;
+    for (const g of rows) { const v = signed(word(g.data, i)); if (v > 0n) b += v; else { s -= v; last = g; } }
+    if (rows.length) { own[a] = [part(b), part(s), last && last.transactionHash, last && L.int(last.blockNumber)]; got += kept.get(a); }
+    buy += b; sell += s;
+  }
+  return Object.keys(own).length ? { own, got: part(got), buy: part(buy), sell: part(sell) } : null;
+}
+const soldOwn = c => !!c && c.sell - c.buy >= HOUSE.NET;
 const house = c => c.n >= HOUSE.MIN && c.h >= HOUSE.SHARE * c.n && Math.min(c.hb, c.h - c.hb) >= HOUSE.SIDE * c.h;
 
 // {usd, out: [{tx, wallet, block}], holds: share of the pool the group can still take out}
@@ -253,7 +278,8 @@ async function check(token, pool, priceUsd, mintBlock, head, group, deadline, ke
   } else if (!L.NET.goplus && pool.length === 42 && !out.length) holds = await shareOf(pool, from, head, group, deadline, keep);
   const auto = mint && mint.signer && !out.length ? await autoSales(st, mint, group, head, quote, deadline, keep) : [];
   const who = mint && mint.tx ? await crowd(token, pool, mint, head, deadline) : null;
-  return { usd, out, holds, quote, auto, crowd: who };
+  const own = who && who.a ? await ownTrades(token, quote, pool, mint, head, deadline) : null;
+  return { usd, out, holds, quote, auto, crowd: who, own };
 }
 
 // Liquidity taken out by a wallet linked to the dev (via 'lp'), or another pool one of them opened and emptied (via 'rug').
@@ -297,4 +323,4 @@ function quoteUsd(p) {
 // The coin the pool is paired with, when it is not ETH, WETH or a dollar (they are read anyway): the dev is paid his fees in it too.
 const coin = q => (q && q !== L.A.NATIVE && !L.money().includes(q) && L.ADDRESS.test(q) ? q : null);
 
-module.exports = { coin, autoSales, crowd, house, HOUSE, check, linked, vaultOf, shareOf, quoteUsd, keccak, positions, amounts, modify, movedPool, Unread, MIN_SHARE, MODIFY };
+module.exports = { coin, autoSales, crowd, house, ownTrades, soldOwn, HOUSE, check, linked, vaultOf, shareOf, quoteUsd, keccak, positions, amounts, modify, movedPool, Unread, MIN_SHARE, MODIFY };

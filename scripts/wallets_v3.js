@@ -68,7 +68,7 @@ const nxV3Reasons = {
   LIQUIDITY_TO_VALUATION_LOW: ["liquidity low for its value", "liquidez baixa para o valor"],
   DRAWDOWN_ABOVE_MAX: ["deep fall from the top", "queda forte desde o topo"],
   DEV_SAME_HAND: ["the dev passed the token to wallets tied to the money of the launch", "o dev passou o token para carteiras ligadas ao dinheiro do lançamento"],
-  WALLET_FARM: ["one hand feeds the wallets that trade it", "uma mão só abastece as carteiras que negociam ele"], DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], DEV_AUTO_SALE: ["the launchpad sells it for the dev", "o launchpad vende ele pelo dev"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
+  WALLET_FARM: ["one hand feeds the wallets that trade it", "uma mão só abastece as carteiras que negociam ele"], DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], DEV_AUTO_SALE: ["the launchpad sells it for the dev", "o launchpad vende ele pelo dev"], HOUSE_SOLD: ["the robots of the launch sold more than they bought", "os robôs do lançamento venderam mais do que compraram"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
   POOL_MONEY_LOW: ["almost no real money in the pool", "quase sem dinheiro de verdade no pool"],
   RAPID_DROP: ["fast drop", "queda rápida"],
   VALUATION_BELOW_MIN: ["value below the minimum", "valor abaixo do mínimo"],
@@ -117,6 +117,7 @@ function nxV3BuyButton(token) {
   if ((nxV3Rej(token) || {}).k === "obs") return `<span class="nx-v3-shop nx-v3-off">${nxV3T("UNDER OBSERVATION · NO BUY", "EM OBSERVAÇÃO · SEM COMPRA")}</span>`;
   if (nxV3Rej(token)) return `<span class="nx-v3-shop nx-v3-off nx-v3-rejbuy">${nxV3T("REJECTED · NO BUY", "REJEITADO · SEM COMPRA")}</span>`;
   if (nxV3LiveFail(token)) return `<span class="nx-v3-shop nx-v3-off" title="${_(nxV3T(...nxV3LiveWhy[nxV3LiveFail(token)]))}">${nxV3T("OUT OF THE FILTER NOW", "FORA DO FILTRO AGORA")}</span>`;
+  if (nxV3Unseen(token) === "wait") return `<span class="nx-v3-shop nx-v3-off" style="text-decoration:none">${nxV3T("WAITING FOR THE LIVE LIST", "ESPERANDO A LISTA AO VIVO")}</span>`;
   if (nxV3Unseen(token)) return `<span class="nx-v3-shop nx-v3-off" style="text-decoration:none">${nxV3T("OFF THE LIST NOW · NO BUY", "FORA DA LISTA AGORA · SEM COMPRA")}</span>`;
   if (token.acc) return `<span class="nx-v3-shop nx-v3-off">${nxV3T("FULL ANALYSIS RUNNING · NO BUY YET", "ANÁLISE COMPLETA RODANDO · AINDA SEM COMPRA")}</span>`;
   return `<button class="nx-v3-shop" type="button" data-shop="${token.id}" data-tr="${token.id}" aria-haspopup="dialog">${nxV3T("BUY TOKEN ▾", "COMPRAR TOKEN ▾")}</button>`;
@@ -171,6 +172,7 @@ const nxV3LiveWhy = {
   quiet: ["Too few trades in the last 24 hours.", "Poucas negociações nas últimas 24 horas."],
   wash: ["Trades too small on average (volume bot).", "Negociações pequenas demais na média (robô de volume)."],
   gone: ["Red flag: the project vanished (its X account or its website is gone).", "Red flag: o projeto sumiu (a conta no X ou o site dele não existe mais)."],
+  flag: ["Red flag: the token is out for good.", "Red flag: o token saiu de vez."],
 };
 // Fresh DEX Screener quote of the token's own pool (< 30 s), or null.
 function nxV3Quote(token) {
@@ -223,7 +225,7 @@ function nxV3Thin(token) { return !nxV3Kept(token) && !!nxV3Quiet(token); }
 function nxV3LiveFail(token, strict) {
   if (nxV3Vetoed(token)) return "dev";
   if (token.kl === 2) return "dev";                     // the live scan found a sale by the dev or a side wallet
-  if (token.fl) return "gone";                          // RED FLAG: the project vanished (nxV3Gone)
+  if (token.fl) return nxV3Gone(token.fl) ? "gone" : "flag";      // RED FLAG, taken out by hand: the project vanished, or what was read of the launch ($RUNNER)
   const g = nxV3.gate || {};
   const q = nxV3Quote(token);
   if (!q) return "";
@@ -529,7 +531,9 @@ function nxV3ApplyTop() {
     if (x.lk) nxV3Link(t, x.lk);
     nums(t, x);
   }
-  for (const x of top.gone || []) if (by[x.token] && !by[x.token].fl) by[x.token].fl = {why: x.why, at: x.at, g: 1};      // g: never on the list, red in the galaxies only
+  // g: red in the galaxies only. One out for good long ago is no longer among the rejected, and its case says why ($MIRAI and $LEEWAY, 29/12/2026: still sold in the galaxies)
+  const on = new Set(top.list.map(x => x.token));
+  for (const x of [...(top.gone || []), ...(top.cases || [])]) { const t = by[x.token]; if (t && !t.fl && !t.kr && !on.has(x.token) && (x.why || []).length) t.fl = {why: x.why, at: x.at, g: 1}; }
   for (const x of top.list) {
     const t = by[x.token] || nxV3Inject(x);
     if (!t || t.kl === 2) continue;
@@ -560,7 +564,7 @@ const nxV3Why = {
   DEV_SOLD: ["the dev sold", "o dev vendeu"], DEV_SIDE_WALLET_SOLD: ["a side wallet of the dev sold", "uma carteira lateral do dev vendeu"],
   DEV_SIBLING_SOLD: ["a wallet of the dev's funder sold", "uma carteira do financiador do dev vendeu"], DEV_SHARED_DEPLOYER: ["launch bot (dev unknown)", "robô de lançamento (dev desconhecido)"],
   DEV_SAME_HAND: ["the dev passed the token to wallets tied to the money of the launch", "o dev passou o token para carteiras ligadas ao dinheiro do lançamento"],
-  WALLET_FARM: ["one hand feeds the wallets that trade it", "uma mão só abastece as carteiras que negociam ele"], DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], DEV_AUTO_SALE: ["the launchpad sells it for the dev", "o launchpad vende ele pelo dev"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
+  WALLET_FARM: ["one hand feeds the wallets that trade it", "uma mão só abastece as carteiras que negociam ele"], DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], DEV_AUTO_SALE: ["the launchpad sells it for the dev", "o launchpad vende ele pelo dev"], HOUSE_SOLD: ["the robots of the launch sold more than they bought", "os robôs do lançamento venderam mais do que compraram"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
   POOL_MONEY_LOW: ["almost no real money in the pool", "quase sem dinheiro de verdade no pool"],
   DEV_CONTROLS_LIQUIDITY: ["the dev controls the liquidity", "o dev controla a liquidez"], DEV_CLUSTER_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"],
   DEEP_CHECK_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"], DEEP_CHECK_ERROR: ["the dev's wallets are being read again", "as carteiras do dev estão sendo lidas de novo"],
@@ -623,16 +627,17 @@ function nxV3Checks(token) {
   let n = 0;
   const row = (ok, en, pt, extra = "", soft = 0) => `<li class="${ok ? "ok" : soft && nxV3.calm ? "no calm" : "no"}" style="--i:${n++}"><i class="mk" aria-hidden="true">${ok ? "✓" : "✕"}</i> ${_(nxV3T(en, pt))}${extra}</li>`;
   const minLiq = nxV3Usd(cfg.minLiquidity || 2000), vl = nxV3VolLevel(token), vol = nxV3Usd(token.vol24);
-  const dev = g.dev === "CLEAN";
+  const dev = g.dev === "CLEAN", bots = ((nxV3Rej(token) || {}).why || []).includes("HOUSE_SOLD");      // the robots of the launch sold: the side of the dev is not clean
   return `<ul class="nx-v3-checks${anim ? " anim" : ""}">
-    ${fail === "gone" ? row(false, "RED FLAG: " + nxV3WhyText((nxV3Rej(token) || {}).why), "RED FLAG: " + nxV3WhyText((nxV3Rej(token) || {}).why)) : ""}
+    ${fail === "gone" || fail === "flag" ? row(false, "RED FLAG: " + nxV3WhyText((nxV3Rej(token) || {}).why), "RED FLAG: " + nxV3WhyText((nxV3Rej(token) || {}).why)) : ""}
     ${row(fail !== "liq", `Liquidity ${nxV3Usd(token.liq || null)} (minimum ${minLiq})`, `Liquidez ${nxV3Usd(token.liq || null)} (mínimo ${minLiq})`)}
     ${low === "vol" || vl === 0 ? row(false, "No volume", "Sem volume", "", 1) : vl === 2 ? row(true, `High volume: ${vol} in 24h`, `Volume alto: ${vol} em 24h`) : row(true, `24h volume ${vol}`, `Volume 24h ${vol}`)}
     ${fail === "top" || fail === "fall" ? row(false, nxV3LiveWhy[fail][0], nxV3LiveWhy[fail][1]) : ""}
     ${row(low !== "dead", `Last trade ${nxV3Ago(g.lt)} · buys in the last 24 hours`, `Última transação ${nxV3Ago(g.lt)} · compras nas últimas 24 horas`, "", 1)}
-    ${row(dev, dev ? `Dev never sold${g.bn ? " (burned " + g.bn + "×)" : ""}` : "Dev not verified", dev ? `Dev nunca vendeu${g.bn ? " (queimou " + g.bn + "×)" : ""}` : "Dev não verificado",
+    ${row(dev, dev ? bots ? "The wallet that launched it sold nothing itself" : `Dev never sold${g.bn ? " (burned " + g.bn + "×)" : ""}` : "Dev not verified", dev ? bots ? "A carteira que lançou não vendeu nada ela mesma" : `Dev nunca vendeu${g.bn ? " (queimou " + g.bn + "×)" : ""}` : "Dev não verificado",
       typeof nxDvMini === "function" ? nxDvMini(token) : "")}
-    ${fail === "dev" ? row(false, nxV3LiveWhy.dev[0], nxV3LiveWhy.dev[1])
+    ${bots ? row(false, "Robots of the launch got part of the supply when it was born, and sold more than they bought", "Robôs do lançamento ganharam parte da oferta quando ele nasceu, e venderam mais do que compraram")
+      : fail === "dev" ? row(false, nxV3LiveWhy.dev[0], nxV3LiveWhy.dev[1])
       : token.dp || token.dpb ? (g.dl ? row(true, `Side wallets of the dev: ${g.dl} ${g.dl === 1 ? "wallet" : "wallets"} linked to him by ETH or token transfers, none sold${Number.isFinite(g.dh) ? ` · the group holds ${nxV3Num(g.dh, 1)}% of the supply` : ""}`,
           `Carteiras laterais do dev: ${g.dl} ${g.dl === 1 ? "carteira ligada" : "carteiras ligadas"} a ele por envios de ETH ou de token, nenhuma vendeu${Number.isFinite(g.dh) ? ` · o grupo segura ${nxV3Num(g.dh, 1)}% da oferta` : ""}`)
         : row(true, `Side wallets of the dev: he funded no wallet from 3 h before to 1 h after the launch${Number.isFinite(g.dh) ? ` · he holds ${nxV3Num(g.dh, 1)}% of the supply` : ""}`,
@@ -641,7 +646,7 @@ function nxV3Checks(token) {
     ${nxV3Hands(token).length ? row(false, "ALERT: " + nxV3Hands(token).join("; ") + ". A sale of it brings the price down", "ALERTA: " + nxV3Hands(token).join("; ") + ". Uma venda disso derruba o preço") : ""}
     ${token.chain === "ink" ? row(true, `Contract read on the chain: no honeypot, tax or owner trap${g.ts ? `. Sale tested: ${g.ts[0]} of ${g.ts[1]} holders can sell` : ""}`, `Contrato lido na blockchain: sem honeypot, taxa ou trava do dono${g.ts ? `. Venda testada: ${g.ts[0]} de ${g.ts[1]} donos conseguem vender` : ""}`)
       : row(true, "Contract checked: no honeypot, tax or owner trap (GoPlus)", "Contrato checado: sem honeypot, taxa ou trava do dono (GoPlus)")}
-    ${token.pj && fail !== "gone" && (token.pj.x || token.pj.w) ? row(true, `Project online: ${[token.pj.x && "X account", token.pj.w && "website"].filter(Boolean).join(" and ")}, checked ${nxV3Mins(token.pj.at)} (every 24 hours)`,
+    ${token.pj && fail !== "gone" && fail !== "flag" && (token.pj.x || token.pj.w) ? row(true, `Project online: ${[token.pj.x && "X account", token.pj.w && "website"].filter(Boolean).join(" and ")}, checked ${nxV3Mins(token.pj.at)} (every 24 hours)`,
       `Projeto no ar: ${[token.pj.x && "conta no X", token.pj.w && "site"].filter(Boolean).join(" e ")}, conferido ${nxV3Mins(token.pj.at)} (a cada 24 horas)`) : ""}
     ${(token.kl === 1 || token.bl === 1) && token.krf ? row(true, `Full scan ${nxV3Mins(token.krf)}: filter, dev, side wallets and dev map, done again every ~10 min while it is in the top 10`,
       `Scan completo ${nxV3Mins(token.krf)}: filtro, dev, carteiras laterais e mapa do dev, refeito a cada ~10 min enquanto está no top 10`) : ""}
@@ -654,6 +659,7 @@ function nxV3Status(token) {
   const live = nxV3LiveFail(token);
   if (live === "dead") return nxV3ObsWord();
   if (token.status === "REJECTED" || nxV3LiveFail(token)) return nxV3T("REJECTED", "REPROVADO");
+  if (nxV3Unseen(token) === "wait") return nxV3T("WAITING FOR THE LIVE LIST", "ESPERANDO A LISTA AO VIVO");
   if (nxV3Unseen(token)) return nxV3T("OFF THE LIST NOW · WAITING FOR A NEW READING", "FORA DA LISTA AGORA · ESPERANDO NOVA LEITURA");
   if (token.status === "QUARANTINE") return nxV3T("PASSED THE FILTER · WATCH", "PASSOU NO FILTRO · OBSERVAÇÃO");
   return nxV3T("NOT REVIEWED", "SEM REVISÃO");
@@ -1116,9 +1122,20 @@ function nxV3Rej(t) {
 }
 // A token the page was published with, while the server's list of now neither has it nor says why it left: nobody vouches for it at this moment, so it
 // does not read PASSED and has no buy button ($SUMI, 28/12/2026: refused by the robot and still sold by the page).
+// Without any live list (the page still loading, a phone that the shield of the site refuses, robots stopped for hours) the page only knows the list it was published
+// with: "wait" ($RUNNER, 29/12/2026: out for its robots, and still sold by a page that could not read the list). An old list still says who was on it.
+const NXV3_TOP_OLD = 6 * 3600;
+function nxV3Heard(t) {
+  const d = nxV3Act.data && nxV3Act.data[t.dpb ? t.chain : "top"];
+  return d && Array.isArray(d.list) && Date.now() / 1000 - d.at < NXV3_TOP_OLD ? d.list : null;
+}
 function nxV3Unseen(t) {
-  if (!t || !nxV3.top10 || t.acc || t.kr || t.fl) return false;
-  return t.dpb ? !!nxV3Base(t.chain) && t.bl !== 1 : !!t.dp && !!nxV3Top() && !t.kl;
+  if (!t || !nxV3.top10 || t.acc || t.fl) return false;
+  const L = nxV3Heard(t);
+  if (!L) return "wait";
+  if ((t.dpb ? !nxV3Base(t.chain) : !nxV3Top()) && !L.some(x => x.token === t.full)) return true;
+  if (t.kr) return false;
+  return t.dpb ? !!nxV3Base(t.chain) && t.bl !== 1 : !!nxV3Top() && !t.kl;
 }
 // the BUY button of the bar under the map: gone while the token on the screen is rejected, out of the filter or off the list
 function nxV3BuyBar() {
@@ -1246,7 +1263,7 @@ if (nxV3 && nxV3.rejOn) {
     const t = b && se[b.dataset.tr || b.dataset.t];
     if (!t || !nxV3Rej(t) && !nxV3Unseen(t)) return;
     ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
-    typeof nxToast === "function" && nxToast(!nxV3Rej(t) ? nxV3T("OFF THE LIST NOW · NO BUY", "FORA DA LISTA AGORA · SEM COMPRA") : nxV3Rej(t).k === "obs" ? nxV3T("UNDER OBSERVATION · NO BUY", "EM OBSERVAÇÃO · SEM COMPRA") : nxV3T("REJECTED TOKEN · NO BUY", "TOKEN REJEITADO · SEM COMPRA"));
+    typeof nxToast === "function" && nxToast(!nxV3Rej(t) ? nxV3Unseen(t) === "wait" ? nxV3T("WAITING FOR THE LIVE LIST · NO BUY YET", "ESPERANDO A LISTA AO VIVO · AINDA SEM COMPRA") : nxV3T("OFF THE LIST NOW · NO BUY", "FORA DA LISTA AGORA · SEM COMPRA") : nxV3Rej(t).k === "obs" ? nxV3T("UNDER OBSERVATION · NO BUY", "EM OBSERVAÇÃO · SEM COMPRA") : nxV3T("REJECTED TOKEN · NO BUY", "TOKEN REJEITADO · SEM COMPRA"));
   }, true);
 }
 
