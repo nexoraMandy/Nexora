@@ -128,12 +128,12 @@ OBS_EVERY_S = 12 * 3600
 MAX_CASES = 40
 # Reasons that never go away: the token is out for good (the same as the radar and the live veto). Owner (21/12/2026):
 # the dev or a side wallet sold, honeypot, a problem in the contract.
-SALE = {'DEV_SOLD', 'DEV_AUTO_SALE', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG'}
+SALE = {'DEV_SOLD', 'DEV_AUTO_SALE', 'HOUSE_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG'}
 CONTRACT = {c for c in token_gate.GOPLUS_VETO.values() if c} | {'ISSUER_POWERS', 'WALLETS_BLOCKED', 'MINTABLE_BY_OWNER', 'DEV_CONTROLS_LIQUIDITY',
                                                                 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH'}
 FOUND = json.loads((ROOT / 'api/_found.json').read_text())
 GONE = set(project_check.CODES.values())      # the project vanished: read every day (project_check.py) or by hand (token_gate.FLAGGED)
-PERMANENT = SALE | CONTRACT | {'WALLET_FARM', 'DEV_SHARED_DEPLOYER', 'DEV_CLUSTER_TOO_WIDE', 'DEEP_TOO_WIDE', 'HONEYPOT_HOLD_OPEN'} | GONE
+PERMANENT = SALE | CONTRACT | {'DEV_SAME_HAND', 'WALLET_FARM', 'DEV_SHARED_DEPLOYER', 'DEV_CLUSTER_TOO_WIDE', 'DEEP_TOO_WIDE', 'HONEYPOT_HOLD_OPEN'} | GONE
 # The source did not answer: says nothing about the token. Alone, the last complete scan stands and the token is tried again.
 UNREAD = {'TRADES_UNAVAILABLE', 'DRAWDOWN_UNREAD', 'DEV_CHECK_FAILED', 'POOL_UNREAD'}
 STAGES = {'gate': 'filter', 'deep': 'deep', 'map': 'map'}
@@ -568,7 +568,7 @@ def people(m):
 
 def case_kind(why):
     s = set(why or [])
-    return 'sold' if s & {'DEV_SOLD', 'DEV_AUTO_SALE'} else 'side' if s & SALE else 'gone' if s & GONE else 'contract'
+    return 'sold' if s & {'DEV_SOLD', 'DEV_AUTO_SALE'} else 'side' if s & SALE else 'hand' if 'DEV_SAME_HAND' in s else 'gone' if s & GONE else 'contract'
 
 
 def case_files(work, now, old_cases=()):
@@ -608,10 +608,11 @@ def flag_tokens(work, flags, now, prev_top=()):
     after stays next to it."""
     for t, why in flags.items():
         w = work['tokens'].get(t)
-        if not w or w.get('st') == 'REJECTED' and set(why) & set(w.get('why') or []):
-            continue
+        had = set((w or {}).get('why') or [])
+        if not w or w.get('st') == 'REJECTED' and (set(why) <= had or set(why) & had and rej_kind(had) == 'perm'):
+            continue                                       # a reason that may go away does not count: $RUNNER was already out for its robots, and could come back
         old = [c for c in w.get('why') or [] if w.get('st') == 'REJECTED' and c in PERMANENT]
-        w.update(st='REJECTED', why=list(why) + old, sc=int(now))
+        w.update(st='REJECTED', why=list(dict.fromkeys(list(why) + old)), sc=int(now))
         w.pop('ob', None)
         if w.get('was'):
             w['rj'], w['rk'] = int(now), 'perm'
@@ -669,6 +670,9 @@ def remap_token(tok, w, head, veto):
         if not any((s_.get('tx') or '').split(':')[0] == v['tx'] for s_ in sold):
             sold.append({'wallet': v.get('wallet'), 'via': 'eth', 'tx': v['tx'], 'block': v.get('block') or 0, 'raw': str(v.get('raw') or 0)})
         deep['status'] = 'SOLD'
+    lp = entry.get('lp') or {}
+    if 'HOUSE_SOLD' in (w.get('why') or []) and not lp.get('own') and lp.get('pool') and entry.get('mint'):      # taken out by hand: the gate does not read it anymore
+        lp['own'] = pool_lp.own_trades(CHAIN, tok, lp.get('q') or pool_lp.NATIVE, lp['pool'], entry['mint'], head, token_gate.POOL_MANAGER)
     m = dev_map.build(tok, w.get('sym'), entry, head, window_rows=w.get('rows'), launches_known=w.setdefault('ln', {}))
     if not m:
         raise RuntimeError('no map')

@@ -334,7 +334,7 @@ if features.on('faixa_token'): s=token_bar.apply(s)  # faixa do token (X, Pons, 
 import roadmap
 if features.on('roadmap_mandy'): s=roadmap.apply(s)  # ROADMAP: visita guiada com a Mandy pelas telas reais (terminal de tela cheia + painel)
 # V3 RESEARCH / WATCHLIST: fora do menu e fora do site por pedido do dono (13/12/2026: "tira esse v3 watchlist").
-# A página research-v3.html continua no repositório, mas não é publicada (.assetsignore / .vercelignore).
+# A página research-v3.html saiu do repositório em 29/12/2026 (está no histórico do git).
 if research:
     s = research_snapshot.apply(s, research, v3_meta)
 import galaxy_physics

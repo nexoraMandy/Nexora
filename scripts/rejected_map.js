@@ -8,13 +8,15 @@ const NXRJ = {on: 0, el: null, h: "", last: "", at: 0, list: []}, NXRJK = {day: 
 const NXRJW = {
   DEV_REMOVED_LIQUIDITY: [1, "TOOK THE LIQUIDITY", "TIROU A LIQUIDEZ", "The dev took money out of the pool. Without it, whoever holds the token has nowhere to sell.", "O dev tirou dinheiro do pool. Sem ele, quem tem o token não tem para onde vender."],
   DEV_SOLD: [1, "DEV SOLD", "O DEV VENDEU", "Whoever launched it sold their own tokens. One sale is enough: the token never comes back to the list.", "Quem lançou vendeu os próprios tokens. Uma venda já basta: o token não volta mais para a lista."],
+  HOUSE_SOLD: [2, "ITS ROBOTS SOLD", "ROBÔS VENDERAM", "Robots of the launch got part of the supply when it was born, and sold more than they bought. It counts as a sale by the dev.", "Robôs do lançamento ganharam parte do supply quando ele nasceu, e venderam mais do que compraram. Vale como venda do dev."],
   DEV_AUTO_SALE: [1, "SELLS FOR THE DEV", "VENDE PELO DEV", "At each rise the launchpad sells the token by itself and sends the money to the dev. It counts as a sale by the dev.", "A cada subida o launchpad vende o token sozinho e manda o dinheiro ao dev. Vale como venda do dev."],
   HONEYPOT: [1, "HONEYPOT", "HONEYPOT", "Whoever buys it cannot sell.", "Quem compra não consegue vender."],
   CANNOT_SELL_ALL: [1, "CANNOT SELL ALL", "NÃO VENDE TUDO", "The contract does not let a holder sell everything.", "O contrato não deixa o dono vender tudo o que tem."],
   WALLETS_BLOCKED: [1, "BUYERS BLOCKED", "BLOQUEIA GENTE", "The contract keeps some of the buyers from selling.", "O contrato impede alguns compradores de vender."],
   SELL_GIVES_LITTLE: [1, "SALE GIVES NOTHING", "VENDA SEM RETORNO", "A sale gives back almost nothing of what went in.", "Uma venda quase não devolve o que entrou."],
   DEV_SIDE_WALLET_SOLD: [2, "SIDE WALLET SOLD", "LATERAL VENDEU", "A wallet that the dev fed, with money or with the token, sold. It counts as a sale by the dev.", "Uma carteira que o dev abasteceu, com dinheiro ou com o token, vendeu. Vale como venda do dev."],
-  DEV_SIBLING_SOLD: [2, "TIED WALLET SOLD", "LIGADA VENDEU", "A wallet fed by the same one that paid the dev sold.", "Uma carteira abastecida por quem pagou o dev vendeu."],
+  DEV_SIBLING_SOLD: [2, "TIED WALLET SOLD", "LIGADA VENDEU", "A wallet tied to the money that paid the dev sold.", "Uma carteira ligada ao dinheiro que pagou o dev vendeu."],
+  DEV_SAME_HAND: [3, "SAME HAND", "MESMA MÃO", "The dev passed the token to wallets that paid for the launch, or that got money from whoever paid for it. It left his wallet and stayed in the same hand.", "O dev passou o token para carteiras que pagaram o lançamento, ou que receberam dinheiro de quem pagou. Saiu da carteira dele e ficou na mesma mão."],
   LINKED_TO_RUG: [2, "TIED TO A RUG", "LIGADO A UM RUG", "One of its wallets had already emptied the pool of another token.", "Uma das carteiras dele já tinha esvaziado o pool de outro token."],
   WALLET_FARM: [3, "WALLET FARM", "FAZENDA", "The buyers look like many, but their first money came from the same place.", "Os compradores parecem muitos, mas o primeiro dinheiro deles veio do mesmo lugar."],
   DEV_HOLDS_SUPPLY: [3, "DEV HOLDS TOO MUCH", "DEV SEGURA DEMAIS", "If the dev sells, there is no price that holds.", "Se o dev vender, não há preço que segure."],
@@ -72,7 +74,7 @@ function nxRjWhy(t) {
   const L = C.map(c => {
     const w = NXRJW[c] || NXRJ0, own = /_HOLDS_SUPPLY$/.test(c) && H.length, words = nxV3Why[c] ? nxV3T(...nxV3Why[c]) : nxV3T("did not pass the filter", "não passou no filtro");
     if (own && held++) return null;                        // the wallets were already told, with their numbers
-    return {src: "site", live: 1, t: own ? H.join(". ") : words, d: nxV3T(w[3], w[4])};
+    return {src: "site", live: 1, c, t: own ? H.join(". ") : words, d: nxV3T(w[3], w[4])};
   }).filter(Boolean);
   return L.length ? L : [{src: "site", live: 1, t: nxV3T("did not pass the filter", "não passou no filtro"), d: nxV3T(NXRJ0[3], NXRJ0[4])}];
 }
