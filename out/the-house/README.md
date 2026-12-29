@@ -34,3 +34,10 @@ O ambiente é o de `../mandy-3d` (o `README.md` de lá). `python3 acting.py take
 - **Frases da mesma gravação:** a janela de cada uma (o último par em `VO`) tem de começar um pouco antes da primeira letra dela e acabar antes da próxima frase; senão a boca de uma puxa a da outra. O `sync.py` acusa "before" e "after" quando a frase seguinte vem em menos de meio segundo: conferir o número, não só o aviso.
 - **Close com chapéu:** cabeça a 0 ou 1 grau e a câmera um pouco mais baixa. Com 5 graus a aba esconde os olhos, e a piscada não aparece.
 - **Número em objeto fora de foco:** letra grossa e lisa (Barlow 800). Na Limelight, desfocada, só sobravam os dois traços finos.
+
+## O arquivo que fica aqui
+`NEXORA-The-House-10s.mp4` está compactado (regra do dono, 29/12/2026: vídeo novo entra no repositório compactado ao máximo). O de qualidade total vai para ele no chat e sai do `rec.js join`; depois:
+`ffmpeg -i ENTRADA.mp4 -c:v libx264 -preset veryslow -crf 30 -pix_fmt yuv420p -c:a aac -b:a 128k -movflags +faststart SAIDA.mp4`
+
+## Já consertado para o filme inteiro, não aparece nos dez segundos
+A plaquinha do canto esquerdo (a 8) sobe branca, com o reflexo da lâmpada em cima do número. O material dela agora é fosco (`auction.js`): os números aparecem desde que a mão sobe.
