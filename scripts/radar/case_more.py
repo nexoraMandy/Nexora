@@ -420,6 +420,15 @@ def end(name, case=None):
                'names': {'checked': N['checked'], 'within30': N['within30'], 'median': N['median'], 'top': [{k: x[k] for k in ('s', 'name', 'chain', 'min', 'n', 'tx')} for x in N['top'] if x['chain'] != 'bsc'][:8]}, 'aside': [J['aside']['eth'], J['aside']['becomes'][0][3], J['aside']['crowd']]}
         assert J['rooms'] == sum(x['n'] for x in J['bags']) and J['handed'][0] > .999 * J['rooms'] and q['castMin'] >= 0 and b[7.513421]['next'][0] > .999 * b[7.513421]['next'][1] and all('DEV_REMOVED_LIQUIDITY' in f[2] for f in J['filter']), name      # the page says: hand to hand, and the filter refuses it
         return out
+    if J.get('kind') == 'strings':                                               # 013, 29/12/2026 (case_strings_close.py): the three tills, every wallet they paid, and the last night
+        P, H, S, W, C = J['pool2'], J['till3'], J['silence'], J['roles'], J['market']['chonk']
+        out = {'k': 'strings', 'at': J['ts'], 'till3': W['till3'], 'payer6': W['payer6'], 'ends': [J['ends'][k] for k in ('till1', 'till2', 'till3')], 'since': H['in'][1], 'cast': J['cast'], 'days': J['days'], 'n': len(J['tokens']), 'buys': J['buys'], 'rest': J['rest'], 'tok': [J['market'][k] for k in ('traded1000', 'listed', 'top')], 'chonk': [C['cap'], C['pool']],
+               'p': {'open': P['open'][:2], 'last': P['to'], 'trades': P['trades'], 'eth': P['eth'], 'w': P['wallets'], 'paid': P['paid'], 'one': [P['one'][k] for k in ('a', 'eth', 'ts', 'tx')], 'took': P['took']},
+               'home': H['home'], 'back': H['back'], 'away': [H['last'][0], *H['out'][2:4]], 'gas': [J['gas'][k] for k in ('till1', 'till2', 'till3')], 'ret': [J['returned'][k] for k in ('till1', 'till2', 'till3')], 'quiet': [S['wallets'], S['signed'], S['eth'], S['since']], 'vault': [J['vault']['signed'], *J['vault']['eth']]}
+        assert P['new'] == P['wallets'] == P['paid'] + 1 and S['signed'] == 0 and J['buys'] > 90 * J['rest'] and out['ends'] == sorted(out['ends']) and P['took'][1] < H['home'][2] < H['back'][1] < H['out'][2] < S['since'], name      # the page says: all but one paid by the third till, and nobody has signed since
+        never = (Path(__file__).resolve().parents[2] / 'data/nexora_side_wallets.json').read_text()
+        assert W['till3'] in never and W['payer6'] in never, 'case 013: the third till and its payer are not in nexora_side_wallets.json'
+        return out
     ts = lambda s: calendar.timegm(time.strptime(s[:16], '%Y-%m-%d %H:%M'))
     M, B, L, H = J['market'], J['before'], J['ponsLocker'], J['topHolder']
     out = {'at': ts(J['at']), 'cap': M['capUsd'], 'pool': M['poolLiquidityUsd'], 'v24': M['volume24hUsd'], 'ch': M['change24hPct'], 'tr': [M['buys24h'], M['sells24h']], 'top': [B['peakAt'], B['peakUsd']], 'then': [ts(B['secondLookAt']), B['secondLookUsd']],
