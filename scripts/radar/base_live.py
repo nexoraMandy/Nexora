@@ -218,7 +218,8 @@ def update_maps(work, head):
             log(f"  devmap {w['row']['symbol']:<12} {len(m['events'])} moves side {len(m['side'])} sold {m['sold']}+{m['sideSold']} ({m['secs']}s)")
             if w['st'] == 'CLEAN' and (m['sold'] or m['sideSold']):
                 # the map reads every move of the dev: a sale in it always takes the token out
-                reject(work, tok, w, ['DEV_SOLD' if m['sold'] else 'DEV_SIDE_WALLET_SOLD'], time.time())
+                sales = [e for e in m['events'] if e['k'] == 'sell']
+                reject(work, tok, w, ['DEV_AUTO_SALE' if sales and all(e.get('auto') for e in sales) else 'DEV_SOLD' if m['sold'] else 'DEV_SIDE_WALLET_SOLD'], time.time())
         except Exception as e:  # noqa: BLE001   the old map stays; tried again next round
             log(f"  devmap {w['row']['symbol']:<12} not read: {type(e).__name__} {str(e)[:120]}")
     bt.each(one, list(work['tokens'].items()))

@@ -80,7 +80,7 @@ def pulse(token, entry):
     group = sorted(set((entry.get('deep') or {}).get('members') or {}) | {dev})
     bal = lambda t, a: ('eth_call', [{'to': t, 'data': dev_map.BALANCE_OF + a[2:].rjust(64, '0')}, 'latest'])   # noqa: E731
     quote = bt.deep_dev.quote_of(entry)
-    return ['read %d' % dev_map.READ, *ask([('eth_getBalance', [dev, 'latest']), ('eth_getTransactionCount', [dev, 'latest']), bal(bw.WETH, dev), bal(bw.USDC, dev)] +
+    return ['read %d %d' % (dev_map.READ, len((entry.get('lp') or {}).get('auto') or [])), *ask([('eth_getBalance', [dev, 'latest']), ('eth_getTransactionCount', [dev, 'latest']), bal(bw.WETH, dev), bal(bw.USDC, dev)] +
                                            ([bal(quote, dev)] if quote else []) + [bal(token, a) for a in group])]
 
 

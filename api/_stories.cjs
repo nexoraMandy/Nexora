@@ -8,7 +8,7 @@ const CODES = new Set(['AUDIT', 'TESTNET', 'PAPER', 'NOTLIVE', 'ONEHAND', 'NORIG
 const https = (u, host) => typeof u === 'string' && u.length <= 300 && u.startsWith('https://' + (host || '')) && !/["'<>\s\\]/.test(u) ? u : null;
 // words of a stranger: short, plain, with nothing that sends anybody anywhere
 const words = (s, n) => typeof s === 'string' && s.length > 5 && s.length <= n && !/[<>"\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e]|https?:|www\.|0x[0-9a-f]{6}/i.test(s) ? s : null;
-const DEV = ['ts', 'at', 'got', 'buys', 'burn', 'lock', 'sent', 'fees', 'sold', 'side', 'now', 'all', 'links', 'made'];
+const DEV = ['ts', 'at', 'got', 'buys', 'burn', 'lock', 'sent', 'fees', 'auto', 'sold', 'side', 'now', 'all', 'links', 'made'];
 
 function clean(s) {
   if (!s || typeof s !== 'object') return null;

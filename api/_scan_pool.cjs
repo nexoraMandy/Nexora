@@ -167,8 +167,26 @@ async function removalsOf(pool, from, head, deadline, keep) {
   return { ev: [], list: [...v2, ...v3].map(x => ({ tx: x.transactionHash, block: L.int(x.blockNumber) })), pools: [pool] };
 }
 
+// The launch contract takes liquidity of the pool out by itself and hands the money to the dev group (pool_lp.auto_sales, rule 5): the owner counts it as a sale by the
+// dev (29/12/2026, $MK90). Only the positions of the launch contract, and only money that comes from it.
+const MAX_PAID = 8, MAX_AUTO = 40;
+const addsIn = rc => (rc.logs || []).some(g => ADDS.has((g.topics || [])[0]) || ((g.topics || [])[0] === MODIFY && modify(g).delta > 0n));
+async function autoSales(st, mint, group, head, quote, deadline, keep) {
+  const posms = new Set(L.vaults().map(v => v[1])), born = [...new Set(st.ev.filter(e => e.tx === mint.tx && e.delta > 0n && !posms.has(e.by) && !group.has(e.by)).map(e => e.by))];
+  const took = new Map(st.ev.filter(e => e.delta < 0n && born.includes(e.by)).map(e => [e.tx, e.block]));
+  if (!took.size) return [];
+  const who = [mint.signer, ...[...group].filter(a => a !== mint.signer)].slice(0, MAX_PAID), got = [];
+  for (const by of born) for (const asset of new Set([...L.money(), ...(coin(quote) ? [coin(quote)] : [])])) for (const ws of L.NET.lists ? [who] : who.map(w => [w])) {
+    for (const g of await logs(mint.block, head, [L.T.TRANSFER, L.pad(by), ws.length > 1 ? ws.map(L.pad) : L.pad(ws[0])], asset, deadline, keep)) {
+      if (took.has(g.transactionHash)) got.push({ tx: g.transactionHash, block: took.get(g.transactionHash), by, wallet: L.unpad(g.topics[2]), asset, raw: String(L.big(g.data)) });
+    }
+  }
+  const hs = [...new Set(got.map(g => g.tx))].slice(0, MAX_AUTO), rc = await many(hs.map(h => ['eth_getTransactionReceipt', [h]]), 'automatic sale'), moved = new Set(hs.filter((h, i) => addsIn(rc[i])));
+  return got.filter(g => hs.includes(g.tx) && !moved.has(g.tx)).sort((a, b) => a.block - b.block);
+}
+
 // {usd, out: [{tx, wallet, block}], holds: share of the pool the group can still take out}
-async function check(token, pool, priceUsd, mintBlock, head, group, deadline, keep) {
+async function check(token, pool, priceUsd, mintBlock, head, group, deadline, keep, mint) {
   const from = mintBlock - BEFORE, st = await removalsOf(pool, from, head, deadline, keep);
   let quote, raw, per, pos = [], c0, c1;
   if (pool.length === 66) {
@@ -200,7 +218,8 @@ async function check(token, pool, priceUsd, mintBlock, head, group, deadline, ke
     const own = await L.batch(big.map(p => ['eth_call', [{ to: p.by, data: '0x6352211e' + p.salt }, 'latest']]), { workers: 2, tries: 2 }).catch(e => { if (e.soft) throw e; return []; });
     holds = big.reduce((a, p, i) => a + (own[i] && own[i].length >= 66 && group.has(L.unpad(own[i].slice(0, 66))) ? Number(p.liq * 10000n / total) / 10000 : 0), 0);
   } else if (!L.NET.goplus && pool.length === 42 && !out.length) holds = await shareOf(pool, from, head, group, deadline, keep);
-  return { usd, out, holds, quote };
+  const auto = mint && mint.signer && !out.length ? await autoSales(st, mint, group, head, quote, deadline, keep) : [];
+  return { usd, out, holds, quote, auto };
 }
 
 // Liquidity taken out by a wallet linked to the dev (via 'lp'), or another pool one of them opened and emptied (via 'rug').
@@ -244,4 +263,4 @@ function quoteUsd(p) {
 // The coin the pool is paired with, when it is not ETH, WETH or a dollar (they are read anyway): the dev is paid his fees in it too.
 const coin = q => (q && q !== L.A.NATIVE && !L.money().includes(q) && L.ADDRESS.test(q) ? q : null);
 
-module.exports = { coin, check, linked, vaultOf, shareOf, quoteUsd, keccak, positions, amounts, modify, movedPool, Unread, MIN_SHARE, MODIFY };
+module.exports = { coin, autoSales, check, linked, vaultOf, shareOf, quoteUsd, keccak, positions, amounts, modify, movedPool, Unread, MIN_SHARE, MODIFY };

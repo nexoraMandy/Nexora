@@ -245,7 +245,7 @@ def dev(m):
     pct = lambda *k: round(sum(e.get('pct') or 0 for e in E if e.get('k') in k), 3)      # noqa: E731
     n = lambda *k: sum(1 for e in E if e.get('k') in k)                                    # noqa: E731
     out = {'a': m['dev'], 'ts': (m.get('launch') or {}).get('ts'), 'at': m.get('builtAt'), 'got': pct('launch') or None, 'buys': n('tok_buy', 'buy'), 'burn': pct('burn') or None,
-           'lock': pct('tok_contract') or None, 'sent': n('tok_out'), 'fees': n('fee'), 'sold': max(n('sell'), int(m.get('sold') or 0)), 'side': max(n('side_sell'), int(m.get('sideSold') or 0)),
+           'lock': pct('tok_contract') or None, 'sent': n('tok_out'), 'fees': n('fee'), 'auto': sum(1 for e in E if e.get('k') == 'sell' and e.get('auto')), 'sold': max(n('sell'), int(m.get('sold') or 0)), 'side': max(n('side_sell'), int(m.get('sideSold') or 0)),
            'now': now.get('pct'), 'all': deep.get('holdPct'), 'links': deep.get('linked'), 'made': (m.get('devLaunches') or {}).get('n')}
     if not out['got']:                                                          # the purchase may come as its own event, in the very transaction of the launch
         tx = (m.get('launch') or {}).get('tx')

@@ -30,7 +30,7 @@ const GOPLUS_VETO = {
 };
 // A confirmed veto: the token is REJECTED. Every other reason leaves it in QUARANTINE (outside the filter, or not proven).
 const VETO = new Set([...Object.values(GOPLUS_VETO), 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH', 'MINTABLE_BY_OWNER',
-  'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_CONTROLS_LIQUIDITY', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG', 'POOL_MONEY_LOW', 'PRICE_COLLAPSE', 'DRAWDOWN_ABOVE_MAX',
+  'DEV_SOLD', 'DEV_AUTO_SALE', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_CONTROLS_LIQUIDITY', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG', 'POOL_MONEY_LOW', 'PRICE_COLLAPSE', 'DRAWDOWN_ABOVE_MAX',
   'ISSUER_POWERS', 'LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW', 'VALUATION_BELOW_MIN', 'WASH_TRADING', 'HONEYPOT_HOLD_OPEN', 'X_GONE', 'SITE_GONE',
   'WALLETS_BLOCKED', 'SELL_GIVES_LITTLE', 'WALLET_FARM', 'ONE_PAYER_HOLDS_SUPPLY', 'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY', 'SNIPER_HOLDS_SUPPLY']);
 // Checks that could not be read (the source did not answer). They still keep the token from passing, but they are not a fault
@@ -437,10 +437,10 @@ async function poolCheck(job, ctx) {
   if (!m || !m.pool) return [];
   if (ctx.deadline.over(9000)) return 'more';
   try {
-    const r = await POOL.check(job.address, m.pool, m.priceUsd, d.mint.block, s.head, new Set(Object.keys(d.cluster)), ctx.deadline, s.pm || (s.pm = {}));
-    s.lp = { usd: r.usd, out: r.out.slice(0, 5), holds: r.holds, quote: r.quote };
+    const r = await POOL.check(job.address, m.pool, m.priceUsd, d.mint.block, s.head, new Set(Object.keys(d.cluster)), ctx.deadline, s.pm || (s.pm = {}), d.mint);
+    s.lp = { usd: r.usd, out: r.out.slice(0, 5), holds: r.holds, quote: r.quote, ...(r.auto.length ? { auto: r.auto } : {}) };
     if (r.usd != null) { m.realUsd = Math.round(r.usd * 100) / 100; s.reasons.market = marketReasons(m); }
-    return [...(r.out.length ? ['DEV_REMOVED_LIQUIDITY'] : []), ...(r.holds >= POOL.MIN_SHARE ? ['DEV_CONTROLS_LIQUIDITY'] : [])];
+    return [...(r.out.length ? ['DEV_REMOVED_LIQUIDITY'] : []), ...(r.auto.length ? ['DEV_AUTO_SALE'] : []), ...(r.holds >= POOL.MIN_SHARE ? ['DEV_CONTROLS_LIQUIDITY'] : [])];
   } catch (e) {
     if (!(e instanceof POOL.Unread)) throw e;
     s.lp = { why: String(e.message).slice(0, 100) };

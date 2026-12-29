@@ -4962,7 +4962,8 @@ if (y.buys > 0) out.push(y.got > 0 ? T(n(y.buys, "Bought once more afterwards", 
 if (y.burn > 0) out.push(T(`Burned ${nxTyPc(y.burn)}`, `Queimou ${nxTyPc(y.burn)}`, "Destroyed for good", "Destruído para sempre"));
 if (y.lock > 0) out.push(T(`Sent ${nxTyPc(y.lock)} to contracts`, `Mandou ${nxTyPc(y.lock)} para contratos`, "A lock, a reward or the pool: it is not a sale", "Uma trava, um prêmio ou o pool: não é venda"));
 if (y.fees > 0) out.push(T(n(y.fees, "Took out trading fees once", "Took out trading fees # times"), n(y.fees, "Sacou taxas das negociações uma vez", "Sacou taxas das negociações # vezes"), "What the launchpad pays the dev for the trades: it is not a sale", "O que o launchpad paga ao dev pelas negociações: não é venda"));
-if (y.sold > 0) out.push(T(n(y.sold, "Sold once", "Sold # times"), n(y.sold, "Vendeu uma vez", "Vendeu # vezes")));
+if (y.auto > 0) out.push(T(n(y.auto, "The launchpad sold for it once", "The launchpad sold for it # times"), n(y.auto, "O launchpad vendeu por ela uma vez", "O launchpad vendeu por ela # vezes"), "By itself, at each rise, and the money went to this wallet: it counts as a sale by the dev", "Sozinho, a cada subida, e o dinheiro foi para esta carteira: vale como venda do dev"));
+if (y.sold > (y.auto || 0)) out.push(T(n(y.sold - (y.auto || 0), "Sold once", "Sold # times"), n(y.sold - (y.auto || 0), "Vendeu uma vez", "Vendeu # vezes")));
 if (y.side > 0) out.push(T("A wallet linked to it sold", "Uma carteira ligada a ela vendeu"));
 if (!(y.sold > 0 || y.side > 0) && nxThClean(t)) out.push(T("Never sold", "Nunca vendeu"));
 if (Number.isFinite(y.now)) { const all = Number.isFinite(g.dh) ? g.dh : y.all, more = all > y.now + .05; out.push(T(y.now > 0 ? `Holds ${nxTyPc(y.now)} now` : "Holds nothing now", y.now > 0 ? `Segura ${nxTyPc(y.now)} agora` : "Não segura nada agora", more ? `With the wallets linked to it: ${nxTyPc(all)}` : "", more ? `Com as carteiras ligadas a ela: ${nxTyPc(all)}` : "")); }
@@ -5339,6 +5340,7 @@ const NXRJ = {on: 0, el: null, h: "", last: "", at: 0, list: []}, NXRJK = {day: 
 const NXRJW = {
 DEV_REMOVED_LIQUIDITY: [1, "TOOK THE LIQUIDITY", "TIROU A LIQUIDEZ", "The dev took money out of the pool. Without it, whoever holds the token has nowhere to sell.", "O dev tirou dinheiro do pool. Sem ele, quem tem o token não tem para onde vender."],
 DEV_SOLD: [1, "DEV SOLD", "O DEV VENDEU", "Whoever launched it sold their own tokens. One sale is enough: the token never comes back to the list.", "Quem lançou vendeu os próprios tokens. Uma venda já basta: o token não volta mais para a lista."],
+DEV_AUTO_SALE: [1, "SELLS FOR THE DEV", "VENDE PELO DEV", "At each rise the launchpad sells the token by itself and sends the money to the dev. It counts as a sale by the dev.", "A cada subida o launchpad vende o token sozinho e manda o dinheiro ao dev. Vale como venda do dev."],
 HONEYPOT: [1, "HONEYPOT", "HONEYPOT", "Whoever buys it cannot sell.", "Quem compra não consegue vender."],
 CANNOT_SELL_ALL: [1, "CANNOT SELL ALL", "NÃO VENDE TUDO", "The contract does not let a holder sell everything.", "O contrato não deixa o dono vender tudo o que tem."],
 WALLETS_BLOCKED: [1, "BUYERS BLOCKED", "BLOQUEIA GENTE", "The contract keeps some of the buyers from selling.", "O contrato impede alguns compradores de vender."],
@@ -8013,7 +8015,7 @@ const nxV3Reasons = {
   LIQUIDITY_BELOW_MIN: ["liquidity too low", "liquidez baixa demais"],
   LIQUIDITY_TO_VALUATION_LOW: ["liquidity low for its value", "liquidez baixa para o valor"],
   DRAWDOWN_ABOVE_MAX: ["deep fall from the top", "queda forte desde o topo"],
-  WALLET_FARM: ["one hand feeds the wallets that trade it", "uma mão só abastece as carteiras que negociam ele"], DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
+  WALLET_FARM: ["one hand feeds the wallets that trade it", "uma mão só abastece as carteiras que negociam ele"], DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], DEV_AUTO_SALE: ["the launchpad sells it for the dev", "o launchpad vende ele pelo dev"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
   POOL_MONEY_LOW: ["almost no real money in the pool", "quase sem dinheiro de verdade no pool"],
   RAPID_DROP: ["fast drop", "queda rápida"],
   VALUATION_BELOW_MIN: ["value below the minimum", "valor abaixo do mínimo"],
@@ -8502,7 +8504,7 @@ const nxV3Why = {
   DEV_HOLDS_SUPPLY: ["who launched it holds too much of the supply", "quem lançou segura supply demais"], GROUP_HOLDS_SUPPLY: ["one group of wallets holds too much of the supply", "um grupo de carteiras segura supply demais"], SNIPER_HOLDS_SUPPLY: ["a launch sniper holds too much of the supply", "um sniper do lançamento segura supply demais"], ONE_PAYER_HOLDS_SUPPLY: ["one wallet paid for most of its largest holders", "uma carteira só bancou a maior parte dos maiores donos"],
   DEV_SOLD: ["the dev sold", "o dev vendeu"], DEV_SIDE_WALLET_SOLD: ["a side wallet of the dev sold", "uma carteira lateral do dev vendeu"],
   DEV_SIBLING_SOLD: ["a wallet of the dev's funder sold", "uma carteira do financiador do dev vendeu"], DEV_SHARED_DEPLOYER: ["launch bot (dev unknown)", "robô de lançamento (dev desconhecido)"],
-  WALLET_FARM: ["one hand feeds the wallets that trade it", "uma mão só abastece as carteiras que negociam ele"], DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
+  WALLET_FARM: ["one hand feeds the wallets that trade it", "uma mão só abastece as carteiras que negociam ele"], DEV_REMOVED_LIQUIDITY: ["the dev took the liquidity out", "o dev tirou a liquidez"], DEV_AUTO_SALE: ["the launchpad sells it for the dev", "o launchpad vende ele pelo dev"], LINKED_TO_RUG: ["linked to a wallet that emptied another pool", "ligado a quem já esvaziou outro pool"],
   POOL_MONEY_LOW: ["almost no real money in the pool", "quase sem dinheiro de verdade no pool"],
   DEV_CONTROLS_LIQUIDITY: ["the dev controls the liquidity", "o dev controla a liquidez"], DEV_CLUSTER_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"],
   DEEP_CHECK_TOO_WIDE: ["dev group too wide", "grupo do dev grande demais"], DEEP_CHECK_ERROR: ["the dev's wallets are being read again", "as carteiras do dev estão sendo lidas de novo"],
@@ -13687,7 +13689,7 @@ function nxDvModel(m) {
   (m.side || []).forEach(s => { get(s.a).side = s; });
   for (const n of map.values()) {
     const ks = n.ks = new Set(n.ev.map(e => e.k));
-    const s = n.s = {ethIn: 0, ethOut: 0, tokIn: 0, tokOut: 0, burn: 0, buyN: 0, buyEth: 0, buyPct: 0, sellN: 0, sellPct: 0, usdIn: 0, usdOut: 0, wIn: 0, wOut: 0, qIn: 0, qOut: 0, feeN: 0, feePct: 0, fee: {}};
+    const s = n.s = {ethIn: 0, ethOut: 0, tokIn: 0, tokOut: 0, burn: 0, buyN: 0, buyEth: 0, buyPct: 0, sellN: 0, sellPct: 0, usdIn: 0, usdOut: 0, wIn: 0, wOut: 0, qIn: 0, qOut: 0, feeN: 0, feePct: 0, fee: {}, autoN: 0, auto: {}};
     for (const e of n.ev) {
       switch (e.k) {
         case "eth_in": s.ethIn += e.eth || 0; break;
@@ -13695,7 +13697,7 @@ function nxDvModel(m) {
         case "launch": s.launch = e; break;
         case "buy": case "tok_buy": s.buyN++; s.buyEth += e.eth || 0; s.buyPct += e.pct || 0; break;
         case "burn": s.burn += e.pct || 0; break;
-        case "sell": case "side_sell": s.sellN++; s.sellPct += e.pct || 0; break;
+        case "sell": case "side_sell": s.sellN++; s.sellPct += e.pct || 0; if (e.auto) { s.autoN++; s.auto[e.asset] = (s.auto[e.asset] || 0) + e.amt; } break;
         case "tok_contract": case "tok_wallet": case "tok_side": s.tokOut += e.pct || 0; break;
         case "tok_in": case "tok_mint": case "launch_tok": s.tokIn += e.pct || 0; break;
         case "usdg_in": s.usdIn += e.amt || 0; break;
@@ -13729,6 +13731,7 @@ function nxDvModel(m) {
 function nxDvRole(n) {
   const k = n.info.k, l = n.info.l, ks = n.ks;
   if (k === "burn" || /^0x0{40}$|^0x0{36}dead$/i.test(n.a)) return nxV3T("BURN", "QUEIMA");
+  if (n.s && n.s.autoN) return nxV3T("LAUNCHPAD · SELLS FOR THE DEV", "LAUNCHPAD · VENDE PELO DEV");
   if (n.info.lc && !n.sold) return nxV3T(`LAUNCHED ${n.info.lc} ${n.info.lc === 1 ? "TOKEN" : "TOKENS"}`, `JÁ LANÇOU ${n.info.lc} ${n.info.lc === 1 ? "TOKEN" : "TOKENS"}`);
   if (n.side) {
     const v = {funder: ["DEV'S FUNDER", "FINANCIADOR DO DEV"], eth: ["FUNDED BY THE DEV", "ABASTECIDA PELO DEV"],
@@ -13758,7 +13761,8 @@ function nxDvCls(n) {
 // what the bubble did, in one short line (two facts at most), from the dev's side
 function nxDvLine(n, full) {
   const s = n.s, out = [];
-  if (s.sellN) out.push(nxV3T("SOLD ", "VENDEU ") + nxDvPct(s.sellPct));
+  if (s.autoN) out.push(nxDvAuto(s.auto) + nxV3T(" for the dev", " para o dev"));
+  if (s.sellN > s.autoN) out.push(nxV3T("SOLD ", "VENDEU ") + nxDvPct(s.sellPct));
   if (s.launch && !(s.feeN && !s.launch.eth && !s.launch.pct)) out.push("−" + nxDvEth(s.launch.eth) + (s.launch.pct ? " → " + nxDvPct(s.launch.pct) : ""));
   if (s.buyN) out.push(`${s.buyN}× ${nxV3T(s.buyN === 1 ? "buy" : "buys", s.buyN === 1 ? "compra" : "compras")}` + (s.buyEth ? " · " + nxDvEth(s.buyEth) : ""));
   if (s.feeN) out.push("+" + (full ? nxDvFees(s) : Object.entries(s.fee).map(([asset, amt]) => nxDvAmt({asset, amt}))[0] || nxDvPct(s.feePct)) + nxV3T(" in fees", " de taxas"));
@@ -13777,6 +13781,7 @@ function nxDvLine(n, full) {
   return (full ? out : out.slice(0, 2)).join(" · ");
 }
 
+const nxDvAuto = (a, b = "") => Object.entries(a).map(([asset, amt]) => nxDvAmt({asset, amt})).map(x => b ? `<${b}>${x}</${b}>` : x).join(nxV3T(" and ", " e "));
 // the trading fees he took out: the coin of the pool and, with it, a part of the token
 function nxDvFees(s, b = "") {
   const l = Object.entries(s.fee).map(([asset, amt]) => nxDvAmt({asset, amt}));
@@ -13803,7 +13808,8 @@ function nxDvEvText(e, n) {
     case "tok_wallet": return nxV3T(`Sent ${pct} of the supply to another wallet`, `Mandou ${pct} da oferta para outra carteira`);
     case "tok_side": return nxV3T(`Passed ${pct} of the supply to a side wallet`, `Passou ${pct} da oferta para uma carteira lateral`);
     case "burn": return nxV3T(`Burned ${pct} of the supply`, `Queimou ${pct} da oferta`);
-    case "sell": return nxV3T(`SOLD ${pct} of the supply`, `VENDEU ${pct} da oferta`);
+    case "sell": if (e.auto) return nxV3T(`The launchpad SOLD token for the dev and sent ${nxDvAmt(e)}`, `O launchpad VENDEU token pelo dev e mandou ${nxDvAmt(e)}`);
+      return nxV3T(`SOLD ${pct} of the supply`, `VENDEU ${pct} da oferta`);
     case "side_sell": return nxV3T(`A wallet of the dev's group SOLD ${pct} of the supply`, `Uma carteira do grupo do dev VENDEU ${pct} da oferta`);
     case "fee": return nxV3T(`Took out trading fees: ${nxDvFees({fee: e.asset ? {[e.asset]: e.amt} : {}, feePct: e.pct || 0})}`, `Sacou taxas das negociações: ${nxDvFees({fee: e.asset ? {[e.asset]: e.amt} : {}, feePct: e.pct || 0})}`);
     case "usdg_in": case "weth_in": case "quote_in": return nxV3T(`Received ${nxDvAmt(e)}`, `Recebeu ${nxDvAmt(e)}`);
@@ -13908,9 +13914,16 @@ function nxDvStory(m, g) {
   const dl = m.devLaunches || {};
   if (dl.n) li.push(["tok", nxV3T(`The dev wallet also launched <b>${dl.n} other ${dl.n === 1 ? "token" : "tokens"}</b> on Pons (${(dl.sym || []).map(x => _(x)).join(", ")}).`,
     `A carteira do dev também lançou <b>${dl.n} ${dl.n === 1 ? "outro token" : "outros tokens"}</b> na Pons (${(dl.sym || []).map(x => _(x)).join(", ")}).`)]);
-  const sold = ev.filter(e => e.k === "sell");
+  const auto = ev.filter(e => e.k === "sell" && e.auto), sold = ev.filter(e => e.k === "sell" && !e.auto);
+  if (auto.length) {
+    const s = {};
+    for (const e of auto) s[e.asset] = (s[e.asset] || 0) + e.amt;
+    li.push(["sell", nxV3T(`The <b>launchpad sold for the dev ${auto.length}×</b>: ${nxDvAuto(s, "b")}. At each rise it sells the token by itself and sends the money to this wallet. For the NEXORA filter, it is a sale by the dev.`,
+      `O <b>launchpad vendeu pelo dev ${auto.length}×</b>: ${nxDvAuto(s, "b")}. A cada subida ele vende o token sozinho e manda o dinheiro para esta carteira. Para o filtro da NEXORA, é venda do dev.`)]);
+  }
   li.push(sold.length ? ["sell", nxV3T(`<b>SOLD ${sold.length}×</b> (${nxDvPct(sum(sold, "pct"))} of the supply).`, `<b>VENDEU ${sold.length}×</b> (${nxDvPct(sum(sold, "pct"))} da oferta).`)]
     : ss.length ? ["sell", nxV3T("<b>The dev's group sold</b>: the token is out of the NEXORA radar for good.", "<b>O grupo do dev vendeu</b>: o token está fora do radar da NEXORA para sempre.")]
+    : auto.length ? ["now", nxV3T("From the wallet itself, no sale.", "Da própria carteira, nenhuma venda.")]
     : ["ok", nxV3T("<b>Never sold the token</b>, not even through a side wallet.", "<b>Nunca vendeu o token</b>, nem por carteira lateral.")]);
   if (m.crumbs) li.push(["in", nxV3T(`Left out ${m.crumbs} tiny ${m.crumbs === 1 ? "transfer" : "transfers"} from strangers, some from addresses made to look like the ones the dev deals with: a trick to make people copy the wrong address.`,
     `Deixamos de fora ${m.crumbs} ${m.crumbs === 1 ? "envio minúsculo" : "envios minúsculos"} de estranhos, alguns de endereços feitos para parecer os que o dev usa: golpe para a pessoa copiar o endereço errado.`)]);
@@ -14204,7 +14217,7 @@ function nxDvChips(m) {
   let i = 0;
   const chip = (c, h, k) => `<span class="nxdv-chip ${c}"${k ? ` data-c="${k}"` : ""} style="--i:${i++}">${h}</span>`;
   const lp = nxDvLp();      // the liquidity was taken out: never a green verdict
-  const res = lp ? ["bad", nxV3T("✕ LIQUIDITY TAKEN OUT", "✕ TIROU A LIQUIDEZ")] : sold ? ["bad", nxV3T("✕ THE DEV SOLD", "✕ O DEV VENDEU")] : ss ? ["bad", nxV3T("✕ SIDE WALLET SOLD", "✕ CARTEIRA LATERAL VENDEU")]
+  const res = lp ? ["bad", nxV3T("✕ LIQUIDITY TAKEN OUT", "✕ TIROU A LIQUIDEZ")] : sold ? ["bad", ev.some(e => e.k === "sell" && e.auto) && !ev.some(e => e.k === "sell" && !e.auto) ? nxV3T("✕ THE LAUNCHPAD SELLS FOR THE DEV", "✕ O LAUNCHPAD VENDE PELO DEV") : nxV3T("✕ THE DEV SOLD", "✕ O DEV VENDEU")] : ss ? ["bad", nxV3T("✕ SIDE WALLET SOLD", "✕ CARTEIRA LATERAL VENDEU")]
     : ["ok", nxV3T("✓ DEV NEVER SOLD", "✓ DEV NUNCA VENDEU")];
   return [
     `<span class="nxdv-chip v pend" data-c="v" data-res="${res[0]}" style="--i:${i++}" aria-live="polite"><i class="sp" aria-hidden="true"></i><span class="a">${nxV3T("CHECKING SALES…", "CHECANDO VENDAS…")}</span><span class="b">${res[1]}</span></span>`,
@@ -19655,6 +19668,7 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     DEV_SIDE_WALLET_SOLD: ["uma carteira abastecida pelo dev vendeu", "a wallet the dev funded sold"],
     DEV_SIBLING_SOLD: ["uma carteira ligada ao financiador do dev vendeu", "a wallet linked to the dev's funder sold"],
     DEV_REMOVED_LIQUIDITY: ["o dev tirou a liquidez do pool", "the dev took the liquidity out of the pool"],
+    DEV_AUTO_SALE: ["o launchpad vende o token sozinho e manda o dinheiro ao dev", "the launchpad sells the token by itself and sends the money to the dev"],
     WALLET_FARM: ["uma mão só abastece as carteiras que negociam ele", "one hand feeds the wallets that trade it"],
     DEV_HOLDS_SUPPLY: ["quem lançou segura supply demais", "who launched it holds too much of the supply"], GROUP_HOLDS_SUPPLY: ["um grupo de carteiras segura supply demais", "one group of wallets holds too much of the supply"],
     SNIPER_HOLDS_SUPPLY: ["um sniper do lançamento segura supply demais", "a launch sniper holds too much of the supply"], ONE_PAYER_HOLDS_SUPPLY: ["uma carteira só bancou a maior parte dos maiores donos", "one wallet paid for most of its largest holders"],
@@ -20430,6 +20444,7 @@ const mm=document.getElementById("mandy"),pl=document.getElementById("plinth");i
     DEV_SIBLING_SOLD: ["Uma carteira ligada a quem financiou o dev vendeu o token.", "A wallet linked to the dev's funder sold the token."],
     DEV_CONTROLS_LIQUIDITY: ["O dev controla a liquidez e pode retirar tudo de uma vez.", "The dev controls the liquidity and can pull it all at once."],
     DEV_REMOVED_LIQUIDITY: ["O dev, ou uma carteira ligada a ele, tirou liquidez do pool. Sem ela, não há dinheiro para pagar quem vende.", "The dev, or a wallet linked to them, took liquidity out of the pool. Without it there is no money to pay sellers."],
+    DEV_AUTO_SALE: ["O launchpad deixou ordens de venda prontas: a cada subida ele vende o token sozinho e manda o dinheiro ao dev. Na NEXORA, isso vale como venda do dev.", "The launchpad left orders to sell: at each rise it sells the token by itself and sends the money to the dev. On NEXORA, it counts as a sale by the dev."],
     WALLET_FARM: ["As carteiras que negociam ele receberam o primeiro dinheiro da mesma mão: o movimento é de uma pessoa só fingindo ser muitas.", "The wallets that trade it got their first money from the same hand: it is one source acting as many."],
     DEV_HOLDS_SUPPLY: ["A carteira que lançou, com as ligadas a ela, segura uma parte grande demais do supply. Não vendeu, mas se vender leva o dinheiro de todo mundo.", "The wallet that launched it, with the ones tied to it, holds too large a part of the supply. It has not sold, but if it does it takes everybody's money."],
     GROUP_HOLDS_SUPPLY: ["Um grupo de carteiras que anda junto segura uma parte grande demais do supply. Se venderem juntas, o preço desaba.", "A group of wallets that move together holds too large a part of the supply. If they sell together, the price collapses."],

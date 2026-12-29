@@ -126,7 +126,7 @@ OBS_EVERY_S = 12 * 3600
 MAX_CASES = 40
 # Reasons that never go away: the token is out for good (the same as the radar and the live veto). Owner (21/12/2026):
 # the dev or a side wallet sold, honeypot, a problem in the contract.
-SALE = {'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG'}
+SALE = {'DEV_SOLD', 'DEV_AUTO_SALE', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG'}
 CONTRACT = {c for c in token_gate.GOPLUS_VETO.values() if c} | {'ISSUER_POWERS', 'WALLETS_BLOCKED', 'MINTABLE_BY_OWNER', 'DEV_CONTROLS_LIQUIDITY',
                                                                 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH'}
 FOUND = json.loads((ROOT / 'api/_found.json').read_text())
@@ -555,7 +555,7 @@ def people(m):
 
 def case_kind(why):
     s = set(why or [])
-    return 'sold' if 'DEV_SOLD' in s else 'side' if s & SALE else 'gone' if s & GONE else 'contract'
+    return 'sold' if s & {'DEV_SOLD', 'DEV_AUTO_SALE'} else 'side' if s & SALE else 'gone' if s & GONE else 'contract'
 
 
 def case_files(work, now, old_cases=()):

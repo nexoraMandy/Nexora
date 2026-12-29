@@ -135,12 +135,18 @@ async function core(job, ctx, rows, members, soldIn) {
     events.push({ k, b: L.int(lg.blockNumber), tx: h, a: t === dev ? f : t, pct: pct(raw, total) });
   }
   const wraps = new Set(events.filter(e => e.k === 'wrap').map(e => e.tx)), grouped = {};
+  const auto = new Set(((s.lp && s.lp.auto) || []).filter(x => x.wallet === dev).map(x => x.tx + x.by)), autoE = {};
   const fees = Object.fromEntries(events.filter(e => e.k === 'fee').map(e => [e.tx, e]));
   for (const lg of erc) {
     const h = lg.transactionHash, f = L.unpad(lg.topics[1]), t = L.unpad(lg.topics[2]), asset = lc(lg.address), [kind, name, dec] = coin[asset], swap = hasSwap(rc[h]);
     if (t === dev && h !== mint.tx && f === mint.factory && !swap && feesOf(rc[h], f, asset)) {
       if (!fees[h]) events.push(fees[h] = { k: 'fee', b: L.int(lg.blockNumber), tx: h, a: f });      // fees of this side only: no token came with them
       Object.assign(fees[h], { asset: name, amt: rnd((fees[h].amt || 0) + units(data(lg), dec), 6) });
+      continue;
+    }
+    if (t === dev && auto.has(h + f)) {                     // the launch contract sold for the dev and handed over the money (_scan_pool.autoSales)
+      if (!autoE[h]) events.push(autoE[h] = { k: 'sell', auto: 1, b: L.int(lg.blockNumber), tx: h, a: f, asset: name, amt: 0 });
+      autoE[h].amt = rnd(autoE[h].amt + units(data(lg), dec), 6);
       continue;
     }
     if (tokTx.has(h) || paid.has(h) || wraps.has(h)) continue;

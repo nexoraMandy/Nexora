@@ -42,6 +42,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import rpc  # noqa: E402
 import pool_lp  # noqa: E402
+import proof  # noqa: E402
 import price_path  # noqa: E402
 from keccak import topic  # noqa: E402
 
@@ -467,6 +468,7 @@ def dev_check(token, gp, head, cache, deployers):
         if not mint:
             return ['DEV_UNKNOWN'], entry
         entry['mint'] = mint
+    proof.clean(CHAIN, token, entry)
     signer = mint['signer']
     if max(deployers.get(signer, 0), launches(signer, head, cache)) >= SHARED_DEPLOYER:
         entry['devStatus'] = 'SHARED_DEPLOYER'

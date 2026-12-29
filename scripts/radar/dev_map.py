@@ -282,6 +282,7 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
     wraps = {e['tx'] for e in events if e['k'] == 'wrap'}
     grouped = {}
     fees = {e['tx']: e for e in events if e['k'] == 'fee'}
+    auto, auto_e = {(x['tx'], x['by']) for x in (entry.get('lp') or {}).get('auto') or [] if x['wallet'] == dev}, {}
     for lg in erc:
         h = lg['transactionHash']
         f, t = rpc.unpad(lg['topics'][1]), rpc.unpad(lg['topics'][2])
@@ -294,6 +295,12 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
                 fees[h] = {'k': 'fee', 'b': int(lg['blockNumber'], 16), 'tx': h, 'a': f}
                 events.append(fees[h])
             fees[h].update(asset=name, amt=round(fees[h].get('amt', 0) + amount, 6))
+            continue
+        if t == dev and (h, f) in auto:                    # the launch contract sold for the dev and handed over the money (pool_lp, rule 5)
+            if h not in auto_e:
+                auto_e[h] = {'k': 'sell', 'auto': 1, 'b': int(lg['blockNumber'], 16), 'tx': h, 'a': f, 'asset': name, 'amt': 0.0}
+                events.append(auto_e[h])
+            auto_e[h]['amt'] = round(auto_e[h]['amt'] + amount, 6)
             continue
         if h in tok_txs or h in launch_tok or h in wraps:
             continue                                       # part of a token buy or sale, or the WETH of a wrap

@@ -65,6 +65,17 @@ def proven(chain, token, members, quote=None):
     return rooted(members, out)
 
 
+def clean(chain, token, entry):
+    """The group an older reading left, without who has no proof: every reading of a token starts here (token_gate.dev_check), so the pool check, the map and the hands never see
+    a false one, even when the token is refused before the deep check."""
+    d = entry.get('deep') or {}
+    if isinstance(d.get('members'), dict) and d.get('status') != 'SOLD':
+        good = proven(chain, token, d['members'], (entry.get('lp') or {}).get('q'))
+        if good != d['members']:
+            entry['deep'] = {**d, 'members': good, **({'linked': sum(m.get('via') != 'seed' for m in good.values())} if set(good) != set(d['members']) else {})}
+    return entry
+
+
 def rooted(before, out):
     """And who came in through a wallet that is out."""
     while True:

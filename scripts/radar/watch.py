@@ -129,7 +129,7 @@ def top10_watch(state_dir):
     for tok, w in (work.get('tokens') or {}).items():
         d = (w.get('e') or {}).get('deep') or {}
         # the rejected ones that were on the list too (22/12/2026): a later sale opens their case file
-        if (w.get('st') == 'CLEAN' or w.get('was') and not {'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG'} & set(w.get('why') or [])) and d.get('status') == 'CLEAN' and d.get('members') and d.get('checkedTo'):
+        if (w.get('st') == 'CLEAN' or w.get('was') and not {'DEV_SOLD', 'DEV_AUTO_SALE', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG'} & set(w.get('why') or [])) and d.get('status') == 'CLEAN' and d.get('members') and d.get('checkedTo'):
             out.append({'token': tok, 'symbol': w.get('sym'), 'dev': behind.dev_of(w), 'members': sorted(d['members']), 'from': d['checkedTo'],
                         'mintTx': ((w.get('e') or {}).get('mint') or {}).get('tx'), 'pool': ((w.get('e') or {}).get('lp') or {}).get('pool')})
     return out

@@ -99,7 +99,8 @@ function nxTyDid(t) {
   if (y.burn > 0) out.push(T(`Burned ${nxTyPc(y.burn)}`, `Queimou ${nxTyPc(y.burn)}`, "Destroyed for good", "Destruído para sempre"));
   if (y.lock > 0) out.push(T(`Sent ${nxTyPc(y.lock)} to contracts`, `Mandou ${nxTyPc(y.lock)} para contratos`, "A lock, a reward or the pool: it is not a sale", "Uma trava, um prêmio ou o pool: não é venda"));
   if (y.fees > 0) out.push(T(n(y.fees, "Took out trading fees once", "Took out trading fees # times"), n(y.fees, "Sacou taxas das negociações uma vez", "Sacou taxas das negociações # vezes"), "What the launchpad pays the dev for the trades: it is not a sale", "O que o launchpad paga ao dev pelas negociações: não é venda"));
-  if (y.sold > 0) out.push(T(n(y.sold, "Sold once", "Sold # times"), n(y.sold, "Vendeu uma vez", "Vendeu # vezes")));
+  if (y.auto > 0) out.push(T(n(y.auto, "The launchpad sold for it once", "The launchpad sold for it # times"), n(y.auto, "O launchpad vendeu por ela uma vez", "O launchpad vendeu por ela # vezes"), "By itself, at each rise, and the money went to this wallet: it counts as a sale by the dev", "Sozinho, a cada subida, e o dinheiro foi para esta carteira: vale como venda do dev"));
+  if (y.sold > (y.auto || 0)) out.push(T(n(y.sold - (y.auto || 0), "Sold once", "Sold # times"), n(y.sold - (y.auto || 0), "Vendeu uma vez", "Vendeu # vezes")));
   if (y.side > 0) out.push(T("A wallet linked to it sold", "Uma carteira ligada a ela vendeu"));
   if (!(y.sold > 0 || y.side > 0) && nxThClean(t)) out.push(T("Never sold", "Nunca vendeu"));
   if (Number.isFinite(y.now)) { const all = Number.isFinite(g.dh) ? g.dh : y.all, more = all > y.now + .05; out.push(T(y.now > 0 ? `Holds ${nxTyPc(y.now)} now` : "Holds nothing now", y.now > 0 ? `Segura ${nxTyPc(y.now)} agora` : "Não segura nada agora", more ? `With the wallets linked to it: ${nxTyPc(all)}` : "", more ? `Com as carteiras ligadas a ela: ${nxTyPc(all)}` : "")); }

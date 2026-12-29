@@ -110,3 +110,20 @@ test('an old map leaves the server without the wallets that were never the dev\'
   assert.equal(cleanMap(now, TOK), now);                 // a map of today is shown as the robot wrote it
   assert.equal(cleanMap(old, SIDE), null);
 });
+
+test('the launchpad that sells for the dev (pool_lp, rule 5): counted, and only that', async () => {
+  const LAUNCH = '0x91121b7c6af1ddeada04923200b5ec86b7ae28e4', OTHER = '0x' + '5'.repeat(40), WETH = L.NETS.base.A.WETH;
+  const ev = (by, delta, tx) => ({ by, delta, tx, block: 5 }), pay = (f, to, tx) => ({ address: WETH, topics: [L.T.TRANSFER, L.pad(f), L.pad(to)], data: L.hex(10 ** 15), transactionHash: tx, blockNumber: '0x5', logIndex: '0x1' });
+  const run = async (evs, rows) => {
+    const before = LOGS.length; LOGS.push(...rows); byTx['0x1'] = { logs: [] };
+    try { return await onBase(() => POOL.autoSales({ ev: evs }, { tx: '0xlaunch', signer: DEV, block: 1 }, new Set([DEV, SIDE]), 9, WETH, deadline(), {})); } finally { LOGS.length = before; delete byTx['0x1']; }
+  };
+  const out = [ev(LAUNCH, 9n, '0xlaunch'), ev(LAUNCH, -9n, '0x1')];
+  assert.deepEqual((await run(out, [pay(LAUNCH, DEV, '0x1')])).map(g => [g.tx, g.wallet, g.by, g.raw]), [['0x1', DEV, LAUNCH, String(10 ** 15)]]);
+  assert.deepEqual(await run(out, [pay(LAUNCH, OTHER, '0x1')]), []);
+  assert.deepEqual(await run(out, [pay(OTHER, DEV, '0x1')]), []);
+  assert.deepEqual(await run([out[0], ev(OTHER, 9n, '0x0'), ev(OTHER, -9n, '0x1')], [pay(OTHER, DEV, '0x1')]), []);
+  assert.ok(TOKEN.VETO.has('DEV_AUTO_SALE'));
+  const fs = require('node:fs'), path = require('node:path'), read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  for (const [f, n] of [['scripts/scan_queue.js', 2], ['scripts/wallets_v3.js', 2], ['scripts/rejected_map.js', 1], ['api/_card.cjs', 1]]) assert.equal(read(f).split('DEV_AUTO_SALE: [').length - 1, n, f);
+});

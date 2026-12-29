@@ -91,6 +91,16 @@ class Links(Example):
         with mock.patch.object(rpc, 'batch', side_effect=AssertionError('a proven link is not asked again')):
             self.assertEqual(proof.proven('base', TOKEN, got), got)
 
+    def test_every_reading_starts_from_a_proven_group(self):
+        kept = {**SEED, FAKE_SIDE: {'via': 'usdg', 'from': DEV, 'hop': 1, 'tx': REAL['poison']['transactionHash']}, CASH: {'via': 'usdg', 'from': DEV, 'hop': 1, 'tx': REAL['real']['transactionHash']}}
+        e = {'mint': {'signer': DEV, 'block': 1, 'tx': '0x1', 'to': None}, 'deep': {'status': 'CLEAN', 'members': kept, 'linked': 2}}
+        with mock.patch.object(token_gate, 'dev_scan', side_effect=RuntimeError('stop')), mock.patch.object(token_gate, 'launches', lambda *a: 0), self.assertRaises(RuntimeError):
+            token_gate.dev_check(TOKEN, {}, 9, {'tokens': {TOKEN: e}}, {})
+        self.assertEqual((set(e['deep']['members']), e['deep']['linked']), ({DEV, CASH}, 1))
+        sold = {'deep': {'status': 'SOLD', 'members': kept}}
+        self.assertEqual(proof.clean('base', TOKEN, sold)['deep']['members'], kept)      # what a sale was judged by is not touched
+        self.assertEqual(proof.clean('base', TOKEN, {}), {})
+
     def test_not_read_is_neither_true_nor_false(self):
         kept = {**SEED, CASH: {'via': 'usdg', 'from': DEV, 'hop': 1, 'tx': '0xunread'}}
         got = proof.proven('base', TOKEN, kept)
@@ -173,6 +183,46 @@ class Copies(unittest.TestCase):
         self.assertEqual(dev_map.drop_crumbs([{'k': 'swap_in', 'a': SIDE, 'amt': 0.0}, {'k': 'launch', 'a': SIDE, 'eth': 0.0, 'pct': None}]), ([{'k': 'launch', 'a': SIDE, 'eth': 0.0, 'pct': None}], 1))
         kept, n = dev_map.drop_crumbs(ev)
         self.assertEqual((n, kept), (3, [ev[0], ev[3], ev[5], ev[6]]))
+
+
+class SoldForTheDev(unittest.TestCase):
+    """Rule 5 of pool_lp.py, with the shape of $MK90: the launch contract takes a sold range out of the pool and hands the money to the dev."""
+    LAUNCH, POOL, PM = '0x91121b7c6af1ddeada04923200b5ec86b7ae28e4', '0x' + 'a7' * 32, token_gate.POOL_MANAGER
+    WETH = bt.bw.WETH
+
+    def ev(self, by, delta, tx, salt='1'):
+        return {'pool': self.POOL, 'by': by, 'lo': 1, 'hi': 2, 'delta': delta, 'salt': salt, 'tx': tx, 'block': 5}
+
+    def pay(self, f, to, tx, v=10 ** 17):
+        return {**spoof(self.WETH, f, to, tx), 'data': hex(v)}
+
+    def go(self, ev, logs, receipts=None, group=(DEV, SIDE)):
+        ask = lambda chain, lo, head, topics, address=None, **k: [x for x in logs if x['address'] == address and x['topics'][1] == topics[1] and x['topics'][2] in (topics[2] if isinstance(topics[2], list) else [topics[2]])]      # noqa: E731
+        with mock.patch.object(rpc, 'logs', ask), mock.patch.object(rpc, 'batch', lambda c, calls, **k: [(receipts or {}).get(p[0], {'logs': []}) for _, p in calls]):
+            return pool_lp.auto_sales('base', {'events': ev, 'quote': self.WETH}, {'tx': '0xlaunch', 'signer': DEV, 'block': 1}, set(group), 1, 9, proof.ASSETS['base'])
+
+    def test_counts(self):
+        ev = [self.ev(self.LAUNCH, 9, '0xlaunch'), self.ev(self.LAUNCH, -9, '0x1'), self.ev(self.LAUNCH, 3, '0x2', '7'), self.ev(self.LAUNCH, -3, '0x3', '7')]
+        got = self.go(ev, [self.pay(self.LAUNCH, DEV, '0x1'), self.pay(self.LAUNCH, DEV, '0x3')])
+        self.assertEqual([(g['tx'], g['wallet'], g['by'], g['raw']) for g in got], [('0x1', DEV, self.LAUNCH, str(10 ** 17)), ('0x3', DEV, self.LAUNCH, str(10 ** 17))])
+
+    def test_does_not_count(self):
+        out = [self.ev(self.LAUNCH, 9, '0xlaunch'), self.ev(self.LAUNCH, -9, '0x1')]
+        other = '0x' + '5' * 40
+        self.assertEqual(self.go(out, [self.pay(self.LAUNCH, other, '0x1')]), [])                       # the money went to somebody else ($RUNNER)
+        self.assertEqual(self.go(out, [self.pay(self.LAUNCH, DEV, '0x9')]), [])                         # paid in a transaction that took nothing out: fees, a prize
+        self.assertEqual(self.go(out, [self.pay(other, DEV, '0x1')]), [])                               # somebody else sends the dev money in it, to make the token look bad
+        strange = [self.ev(self.LAUNCH, 9, '0xlaunch'), self.ev(other, 9, '0x0'), self.ev(other, -9, '0x1')]
+        self.assertEqual(self.go(strange, [self.pay(other, DEV, '0x1')]), [])                           # a position made by a stranger after the launch
+        shared = [self.ev(pool_lp.POSM['base'], 9, '0xlaunch'), self.ev(pool_lp.POSM['base'], -9, '0x1')]
+        self.assertEqual(self.go(shared, [self.pay(pool_lp.POSM['base'], DEV, '0x1')]), [])             # the position manager is of everybody
+        back = {'0x1': {'logs': [{'topics': [pool_lp.MODIFY, self.POOL, rpc.pad(self.LAUNCH)], 'data': '0x' + '0' * 128 + '0' * 63 + '9' + '0' * 64, 'transactionHash': '0x1', 'blockNumber': '0x5'}]}}
+        self.assertEqual(self.go(out, [self.pay(self.LAUNCH, DEV, '0x1')], back), [])                   # the liquidity went to another pool: a graduation
+
+    def test_out_for_good(self):
+        top10 = __import__('top10')
+        self.assertEqual((top10.rej_kind(['DEV_AUTO_SALE']), top10.case_kind(['DEV_AUTO_SALE'])), ('perm', 'sold'))
+        self.assertEqual(pool_lp.gate_check('base', TOKEN, self.POOL, 1, {'lp': {'auto': [1]}}, 9, self.PM, USDC), ['DEV_AUTO_SALE'])
 
 
 class Money(unittest.TestCase):
