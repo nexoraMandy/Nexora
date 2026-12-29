@@ -156,6 +156,35 @@ async function funder(a, lo, hi) {
   return i < 0 ? null : [b1, lc(bl.transactions[i].from), a, bl.transactions[i].value, i];
 }
 
+// The hand behind the payer (29/12/2026, $SKRIMP on Ink). One wallet gave 0.09 ETH to a new one; within a minute the new one split it between the dev and two
+// others, and these two sent theirs to the dev: "three payers", all of the same money. Only the first step was followed, so nobody saw that the wallet behind them
+// had bought the token and was selling it. A wallet made only to pass money on is a pipe: empty a few days before, and with next to nothing signed before it paid.
+// Whoever filled it (half of its money or more: a drop sent to a wallet proves nothing) counts as the one that paid the dev, with the same limits: never a contract
+// nor a service. Up to PIPES pipes in a row. payers = [[wallet, block where it paid]]; gives [{a, from, block, eth, rows}], rows = what `a` sent in the window.
+const FEW = 5, PIPES = 3;
+async function filled(payers, lo, hi, { kinds, nonces, infra }) {
+  const out = [], seen = new Set(payers.map(p => p[0])), todo = payers.map(([f, b]) => [f, b, 1]), dust = BigInt(D.DUST_WEI);
+  while (todo.length) {
+    const [f, b, deep] = todo.shift(), from = Math.max(1, L.oldest(), b - Math.round(FUNDER_DAYS * 86400 / L.NET.sec));
+    const [[n0, had], [n1]] = await states([[f, from, true], [f, b - 1, true]]);
+    if (n0 || had >= dust || n1 > FEW) continue;             // a wallet with a life of its own
+    const by = new Map();
+    let all = 0n;
+    for (const r of await rowsOf([[f, true]], from, b)) if (r[2] === f && r[1] !== f) { const x = by.get(r[1]) || [r[0], 0n], v = L.big(r[3]); by.set(r[1], [Math.min(x[0], r[0]), x[1] + v]); all += v; }
+    const cand = [...by.keys()].filter(a => !seen.has(a) && !infra.has(a) && !L.BURN.has(a) && by.get(a)[1] * 2n >= all);
+    const k = await kinds(cand), eoas = cand.filter(a => k[a] === 'eoa'), n = eoas.length ? await nonces(eoas) : {};
+    for (const a of eoas) {
+      if ((n[a] || 0) >= D.SERVICE_NONCE) continue;
+      const rows = (await rowsOf([[a, false]], lo, hi)).filter(r => r[1] === a);
+      if (new Set(rows.map(r => r[2])).size > D.SERVICE_FANOUT) continue;
+      seen.add(a);
+      out.push({ a, from: f, block: by.get(a)[0], eth: Number(by.get(a)[1] / 10n ** 12n) / 1e6, rows });
+      if (deep < PIPES) todo.push([a, by.get(a)[0], deep + 1]);
+    }
+  }
+  return out;
+}
+
 // Rows [block, from, to, value, place] of the ETH sent by the wallets, and received by those asked with the balance.
 async function rowsOf(wants, lo, hi) {
   const mv = await moves(wants, lo, hi);
@@ -236,4 +265,4 @@ async function scan(dp, ctx, { seeds, kinds, nonces }) {
   return true;
 }
 
-module.exports = { before, scan, moves, rowsOf, states, named, paid, TooMany, funder, born };
+module.exports = { before, scan, filled, moves, rowsOf, states, named, paid, TooMany, funder, born };

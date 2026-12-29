@@ -313,6 +313,13 @@ def deep_check(token, entry, head, prev=None):
             hi = min(head, mint['block'] + int(deep_dev.POST_HOURS * 3600 / bw.BLOCK_S))
             members, services = base_cluster(seeds, mint['signer'], lo, hi, mint['block'], infra)
             lo_hi, read_in = [lo, hi], 1
+        near = (prev or {}).get('near')                        # None = the hand behind the payer was not read yet (deep_dev, rules 7 and 8)
+        if near is None and len(members) <= deep_dev.MAX_MEMBERS and lo_hi[0] >= clock()['oldest']:
+            try:
+                more, near = deep_dev.behind_payers(members, mint['signer'], mint['block'], *lo_hi, infra, clock()['oldest'])
+                members = {**more, **members}
+            except inside_pay.Unread as e:
+                deep_dev.log(f'  {token[:10]}: the hand behind the payer not read ({str(e)[:100]})')
         if len(members) > deep_dev.MAX_MEMBERS:
             return {'v': deep_dev.VERSION, 'status': 'TOO_WIDE', 'window': lo_hi, 'members': members, 'services': services,
                     'checkedTo': head, 'checkedAt': int(time.time())}
@@ -330,15 +337,16 @@ def deep_check(token, entry, head, prev=None):
         if not sold:
             sold = pool_lp.deep_check(CHAIN, token, entry, members, head, bw.POOL_MANAGER)
         total = deep_dev.supply(token)
+        sold = sold or deep_dev.handed(near, mint['signer'], logs, total, mint['tx'])
         bal = deep_dev.balances(members, logs)
-        linked = {a: m for a, m in members.items() if m['via'] != 'seed'}
+        linked = {a: m for a, m in members.items() if m['via'] != 'seed' and not deep_dev.quiet(m)}
         hold = sum(max(0, bal[a]) for a in members)
         return {
             'v': deep_dev.VERSION, 'status': 'SOLD' if sold else 'CLEAN', 'window': lo_hi, 'members': members, 'services': services,
             'sold': sold[:10], 'linked': len(linked),
             'byVia': {k: sum(1 for m in linked.values() if m['via'] == k) for k in deep_dev.VIAS},
             'holdPct': round(100 * hold / total, 3) if total else None,
-            'in': read_in, 'checkedTo': head, 'checkedAt': int(time.time()), 'secs': round(time.time() - t0), 'method': 'nonce',
+            'in': read_in, 'near': near, 'checkedTo': head, 'checkedAt': int(time.time()), 'secs': round(time.time() - t0), 'method': 'nonce',
         }
     except (Incomplete, deep_dev.Incomplete) as e:
         return {'v': deep_dev.VERSION, 'status': 'ERROR', 'why': str(e)[:160], 'checkedAt': int(time.time())}
