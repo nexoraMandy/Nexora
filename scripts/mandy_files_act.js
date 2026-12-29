@@ -9,15 +9,17 @@
 // animacoes, precisamos deixar ela mais completa"). Nobody there for a while: she nods off, and wakes when the visitor comes back.
 const nxMn = {box: null, L: [], f: 0, mix: 1, name: "", q: [], pre: null, on: false, seen: true, bad: null, blob: new Map(), last: {loupe: -3e4}, bag: [], ptr: null, io: null, talk: 0, act: 0, biz: 0, gap: 6e3};
 // what goes with each line: one of these, the one she has not done for longest ("point" = to the side of the board; "groove" only with the music on)
-const nxMnNo = "no wag sigh", nxMnYes = "yes snap wink";
-const nxMnKey = {hello: "brim hat groove", again: "brim hat", sus_look: "loupe", show: "point", mus: "groove", won: "clap laugh", badge: "clap brim", closed: "hat brim", peek: "hush whisper", hint: "point think", poke: "wow laugh wag", taste: "wink",  still: "think", arc: "read", seen: "sigh", cleared: "wink yes",
-  boss_open: "loupe photo", spr_open: "loupe", twin_open: "photo loupe", str_open: "loupe", ser_open: "read", sec_open: "read", cup_open: "think", sus_open: "tie", whl_open: "groove", ser_all: "sigh no", bread_none: "sigh no",
+// (28/12/2026, with the Mandy of out/mandy-3d: scan = eyes half shut, she looks round; brow = one eyebrow up, weighing it; sneer = cold contempt; caught = "got you". The owner asked for the first two)
+const nxMnNo = "no wag sigh", nxMnYes = "yes snap wink caught";
+const nxMnKey = {hello: "brim hat groove", again: "brim hat", sus_look: "loupe scan", show: "point", mus: "groove", won: "clap laugh", badge: "clap brim", closed: "hat brim", peek: "hush whisper", hint: "point think brow", poke: "wow laugh wag brow", taste: "wink",  still: "think scan", arc: "read", seen: "sigh brow", cleared: "wink yes",
+  wait: "scan brow", see_open: "scan", nofind: "brow", hi_fresh: "scan",
+  boss_open: "loupe photo", spr_open: "loupe", twin_open: "photo loupe scan", str_open: "loupe", ser_open: "read", sec_open: "read", cup_open: "think", sus_open: "tie", whl_open: "groove", ser_all: "sneer sigh no", bread_none: "sneer sigh no",
   clk_early: nxMnYes, spr_found: nxMnYes, sec_match: nxMnYes, whl_ok: nxMnYes, cup_ok: nxMnYes, duel_win: nxMnYes, twin_found: nxMnYes, bread_left: nxMnYes, str_found: nxMnYes};
 for (const k of ["clk_late", "ser_mid", "spr_miss", "sec_wrong", "sus_no", "cup_miss", "duel_lose", "twin_miss", "bread_miss", "str_miss"]) nxMnKey[k] = nxMnNo;
 const nxMnAfter = {clk_open: "watch", clk_run: "watch", bread_open: "coffee"};            // once the line is over
 // (chin: the hand is before her mouth for almost three seconds, so it is only for when she says nothing)
 // the small noises of her hands: [second of the clip, noise, how loud]
-const nxMnFx = {snap: [[.97, "snap", 1]], clap: [[1, "clap", .8], [1.5, "clap", .9], [2, "clap", 1]], coin: [[1, "coin", 1], [1.93, "catch", 1]], coffee: [[3.25, "cup", 1]], watch: [[1.1, "tick", 1], [1.6, "tick", .8], [2.1, "tick", 1]], photo: [[2.02, "flap", 1]], tie: [[1.34, "flap", .5], [1.90, "flap", .35]]};
+const nxMnFx = {wink: [[1.76, "harp", 1]], snap: [[.97, "snap", 1]], clap: [[1, "clap", .8], [1.5, "clap", .9], [2, "clap", 1]], coin: [[1, "coin", 1], [1.93, "catch", 1]], coffee: [[3.25, "cup", 1]], watch: [[1.1, "tick", 1], [1.6, "tick", .8], [2.1, "tick", 1]], photo: [[2.02, "flap", 1]], tie: [[1.34, "flap", .5], [1.90, "flap", .35]]};
 const nxMnSide = () => { const a = nxMn.box.getBoundingClientRect(), g = document.querySelector("#nxmf .nxmf-board,#nxmf .nxmf-desk"), r = g && g.getBoundingClientRect(), p = nxMn.ptr && performance.now() - nxMn.ptr.t < 5000 && nxMn.ptr, c = a.left + a.width / 2;
   return (p ? p.x : r ? r.left + r.width / 2 : c + 1) < c ? "l" : "r"; };
 function nxMnGes(key) {
@@ -113,9 +115,10 @@ function nxMnGl(cv, force) {
   const UL = {}, ul = (n, v) => { const l = UL[n] ??= P3.u(n); l && gl["uniform" + v.length + "f"](l, ...v); };
   let sheet = 0;
   const lips = (now) => {
-    const L = nxMlD(), s = nxMlNow(now), z = [0, 0, 0, 0], q = i => [i % L.c, Math.floor(i / L.c)];
+    const L = nxMlD(), s = nxMlNow(now), z = [0, 0, 0, 0], J = [0, 0], q = i => [i % L.c, Math.floor(i / L.c)];
     if (s && !sheet) { tex(4, E); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, nxMl.im); sheet = 1; ul("ls", [1 / L.c, 1 / Math.ceil(L.n / L.c)]); }
-    [["ra0", "ra1", "ga", "ha"], ["rb0", "rb1", "gb", "hb"]].forEach((n, i) => { const l = nxMn.L[i], u = s && l && l.name && nxMlUni(l.name, l.at || 0, s.k); u && (ul(n[0], u.r0), ul(n[1], u.r1), ul(n[3], u.h)); ul(n[2], u ? u.g : z); });
+    [["ra0", "ra1", "ga", "ha"], ["rb0", "rb1", "gb", "hb"]].forEach((n, i) => { const l = nxMn.L[i], u = s && l && l.name && nxMlUni(l.name, l.at || 0, s.k); u && (ul(n[0], u.r0), ul(n[1], u.r1), ul(n[3], u.h)); ul(n[2], u ? u.g : z); J[i] = u ? s.d * u.g[3] : 0; });
+    ul("jd", J);
     s && (ul("lc", [...q(s.i), ...q(s.j)]), ul("lf", [s.f]));
   };
   // mix: 0 = the first video, 1 = the second; s: seconds
@@ -220,6 +223,7 @@ function nxMnShow(l) {
   nxMn.last[l.name] = nxMn.last[l.name.replace(/_v$/, "")] = performance.now();
   if (!/^(idle|look)/.test(l.name)) { nxMn.biz = performance.now() + nxMnV().c[l.name].d * 1000; nxMn.gap = 3500 + Math.random() * 5500; }
   a && a.classList.add("live");
+  l.name === "wink" && nxMfHarp();                                   // the sound of her wink, brought in time
   nxMnPlan();
 }
 // a clip is small: it is downloaded once, whole, and kept
@@ -282,7 +286,7 @@ function nxMnPick() {
   if (V.doze && !sp && now - m.act > 8e4 && ago("doze") > 24e4) return "doze";
   const c = nxMf.id, slow = /2g|3g/.test((navigator.connection || {}).effectiveType || ""), W = {idle1: 3, idle2: 2, idle3: 2, [side]: p ? 5 : c ? 3 : 1.6};
   if (now + left - m.biz > m.gap && !slow && !sp) {
-    const own = {coin: 1, coffee: 1, watch: 1, tie: .8, chin: c ? 1.4 : .8, think: c ? 1 : .5, read: c ? 1.4 : .8, hat: .7, loupe: c ? 1.2 : .6, photo: c ? 1 : .6, groove: nxMfPlays() ? .8 : 0};      // only clips in which her mouth is shut (nxMnTalks)
+    const own = {coin: 1, coffee: 1, watch: 1, tie: .8, chin: c ? 1.4 : .8, think: c ? 1 : .5, read: c ? 1.4 : .8, hat: .7, loupe: c ? 1.2 : .6, photo: c ? 1 : .6, scan: 1, brow: c ? 1 : .6, groove: nxMfPlays() ? .8 : 0};      // only clips in which her mouth is shut (nxMnTalks)
     for (const n in own) W[n] = own[n] * 4 * Math.max(0, Math.min(1, (ago(n) - 5e4) / 5e4));
   }
   const k = Object.keys(W).filter(n => V[n] && n !== m.name && W[n]).map(n => [n, W[n] * Math.min(1, ago(n) / 9000)]);

@@ -1,0 +1,309 @@
+{
+ "kind": "robot",
+ "note": "The reading that closes case 010: the whole life of the robot. On-chain facts and the public quote only: an address is not a person.",
+ "at": "2026-12-28 21:40 UTC",
+ "ts": 1798494057,
+ "block": 148634595,
+ "wallet": "0xd79f7ca93c152381dcfe57edad98e4edf7ab4eda",
+ "born": 1797320329,
+ "bornTx": "0xcb0784bfc9c36c6635be9de27e718e5ef47ab11b9f6204b249cde7cc9263a612",
+ "creator": "0x052eb7d2482ddfbc4f808916bf56c7bd4b5738e9",
+ "days": 13.6,
+ "launches": 7850,
+ "bought": 1073,
+ "sold": 1073,
+ "soldAll": 1073,
+ "kept": 0,
+ "devs": 1069,
+ "late": 15,
+ "fastest": 8,
+ "within3s": 1065,
+ "hold": 120,
+ "longest": 1776,
+ "win": 193,
+ "loss": 880,
+ "paid": 46.934,
+ "back": 47.479,
+ "net": 0.545,
+ "best": [
+  {
+   "t": "0xb12c7ff8aaec6a13babb8607985c8b8d6c3a7596",
+   "dev": "0x262df46083a48e844df97368374a5424e54bf3c5",
+   "ts": 1798477189,
+   "tx": "0x7c321403fc0b4ccbbec07940bf27bb4ad33e2c4c9568e62a4e77a184a94bbcec",
+   "late": 18,
+   "htx": "0x7b3b945fb50a8a3236649db9ee178f7d40061e601edd0263c6f25d7ab4c52d4c",
+   "hand": "0x914bb90b19803e04bf450d1babd2d1666122f207",
+   "tries": 11,
+   "pct": 5.3235,
+   "paid": 0.10246,
+   "b": [
+    148489129,
+    148493232
+   ],
+   "back": 0.27276,
+   "ss": 461,
+   "stx": "0x98d8cfcc825fea79bc9993a913192161fb2ded9e143cd0176a144c836ecc4e1a",
+   "net": 0.1703,
+   "after": [
+    80,
+    3.795
+   ]
+  },
+  {
+   "t": "0xa56de074df6f54bd034c5b908f320fa17f842926",
+   "dev": "0x04f0a4f36bd01da5ab9995b77c1c0092354843a3",
+   "ts": 1798459008,
+   "tx": "0x8e16849bdc2c82af4828d9aebccd1163c4ea19bf85c1e519cc35b08af8504c6d",
+   "late": 20,
+   "htx": "0xef928890006823a4675db2e58b247eff0c79f5f3d9597a2b9c5ba0ef6d0bcbdb",
+   "hand": "0xdfbffbd5501af49d2e8c75a83fac075dd6d97183",
+   "tries": 23,
+   "pct": 5.2645,
+   "paid": 0.10088,
+   "b": [
+    148326752,
+    148327876
+   ],
+   "back": 0.26506,
+   "ss": 139,
+   "stx": "0xe0298694eb25fe3be066aa9186280fc301fcbfa556fa3187aed7ffdc6cc1663c",
+   "net": 0.16419,
+   "after": [
+    29,
+    1.2291
+   ]
+  },
+  {
+   "t": "0x97bd0cd699f78619cd667798cdf87b58efb04f66",
+   "dev": "0xa2f4979a51005e47e46ff93009b4fbe6e7093a5c",
+   "ts": 1797976952,
+   "tx": "0x21a82d4a28389bb588f83364fd8932d4927d12c6eec0aa1604e62fe05a1a2454",
+   "late": 18,
+   "htx": "0xf116fafed008fd71cc64e48ccaa592640108d3014e0f56ac99c1b32ba6bdc4ba",
+   "hand": "0x914bb90b19803e04bf450d1babd2d1666122f207",
+   "tries": 11,
+   "pct": 2.6666,
+   "paid": 0.0483,
+   "b": [
+    144421680,
+    144427872
+   ],
+   "back": 0.21218,
+   "ss": 646,
+   "stx": "0x636137573027849e435416d337d80bbbe5c0f32aa169da541b3a25e1da2e1a70",
+   "net": 0.16387,
+   "after": [
+    241,
+    9.2671
+   ]
+  },
+  {
+   "t": "0xa62628fdf07c2353d91403bd3a9ace32caaa1f48",
+   "dev": "0x5702c24200d0821069e4d9634730307b90423089",
+   "ts": 1797499444,
+   "tx": "0x2446bd7659052a178f64d1237646178eddfca10176d30ca5ff59bad60f2afdc5",
+   "late": 15,
+   "htx": "0xe8acdd2b4084769984b8a1fce8988525b5a4089c23e9e989e81d3fa59d3e265e",
+   "hand": "0x3118a8674a7166097416c9fe98dfc4555be6220b",
+   "tries": 10,
+   "pct": 1.8007,
+   "paid": 0.03585,
+   "b": [
+    140202970,
+    140203053
+   ],
+   "back": 0.14099,
+   "ss": 9,
+   "stx": "0x1205d7baf2c74c26fa0905154389e3f3df3a89d0dc3293c03703e11e7f491075",
+   "net": 0.10513,
+   "after": [
+    2,
+    1.9363
+   ]
+  },
+  {
+   "t": "0x3ecdef9c4f54064dcad8efe55c5f06ac6130fa4a",
+   "dev": "0x136b3b0a1bd3d5e15668c599646c71388676d0f1",
+   "ts": 1797691173,
+   "tx": "0x41095eaf9dc5c1868bb5602443141c7d46e1fb078be9798df0160c7165eb0de8",
+   "late": 9,
+   "htx": "0xaf3918324c7831c8e61110789702ecf94cd79f6e165116d8db08c3a05b6424a2",
+   "hand": "0x181f89a9c36070c280c7792fbebf56b8bdb463d4",
+   "tries": 9,
+   "pct": 2.1822,
+   "paid": 0.04032,
+   "b": [
+    141973793,
+    141975688
+   ],
+   "back": 0.12579,
+   "ss": 230,
+   "stx": "0x6fe79a84af6d90b872c5e993076c9ee8657746b1e1c267bf74f360391874b1f6",
+   "net": 0.08547,
+   "after": [
+    91,
+    3.4454
+   ]
+  }
+ ],
+ "withoutBest5": -0.144,
+ "moneyIn": [
+  0.43431,
+  0.1,
+  0.06,
+  0.08942
+ ],
+ "in": 0.684,
+ "small": 0.094,
+ "holdsEth": 1.135,
+ "hands": 24,
+ "sellers": 1,
+ "tries": [
+  11,
+  24
+ ],
+ "after": [
+  6081,
+  181.8
+ ],
+ "nobodyAfter": 483,
+ "nobodyAfterLost": 481,
+ "winWithSomebodyAfter": 191,
+ "last": 1798484871,
+ "last24h": 36,
+ "perDay": [
+  [
+   "2026-12-15",
+   190
+  ],
+  [
+   "2026-12-16",
+   154
+  ],
+  [
+   "2026-12-17",
+   108
+  ],
+  [
+   "2026-12-18",
+   121
+  ],
+  [
+   "2026-12-19",
+   105
+  ],
+  [
+   "2026-12-20",
+   118
+  ],
+  [
+   "2026-12-21",
+   36
+  ],
+  [
+   "2026-12-22",
+   69
+  ],
+  [
+   "2026-12-23",
+   56
+  ],
+  [
+   "2026-12-24",
+   35
+  ],
+  [
+   "2026-12-25",
+   23
+  ],
+  [
+   "2026-12-26",
+   12
+  ],
+  [
+   "2026-12-27",
+   14
+  ],
+  [
+   "2026-12-28",
+   32
+  ]
+ ],
+ "market": {
+  "source": "DEX Screener",
+  "listed": 64,
+  "traded1000": 20
+ },
+ "nexora": {
+  "t": "0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6",
+  "dev": "0xc7cc7abbc68fd39b1a467de661f748b8279e20c5",
+  "ts": 1797526792,
+  "tx": "0x69f9b0fb9138f521247235d84b0c594bfa3d98d88f37e6d795d063f7985d0212",
+  "late": 14,
+  "htx": "0x7ca936eead8e4477319faafa42525184dc4230f656910a6856050e4d65309438",
+  "hand": "0x181f89a9c36070c280c7792fbebf56b8bdb463d4",
+  "tries": 9,
+  "pct": 2.7752,
+  "paid": 0.05121,
+  "b": [
+   140465257,
+   140469373
+  ],
+  "back": 0.07357,
+  "ss": 416,
+  "stx": "0xf049e32537a54831de0a457cc4986fec02cc4a150d269807dd9ac6cbad8838b9",
+  "net": 0.02236,
+  "after": [
+   18,
+   0.4102
+  ]
+ },
+ "sameWalletInOtherCases": {
+  "001": [
+   19,
+   0
+  ],
+  "002": [
+   0,
+   0
+  ],
+  "003": [
+   0,
+   0
+  ],
+  "004": [
+   0,
+   0
+  ],
+  "005": [
+   8,
+   0
+  ],
+  "006": [
+   0,
+   0
+  ],
+  "007": [
+   1,
+   0
+  ],
+  "009": [
+   0,
+   0
+  ],
+  "011": [
+   7,
+   0
+  ],
+  "012": [
+   0,
+   0
+  ],
+  "013": [
+   0,
+   0
+  ]
+ },
+ "crewIsDev": 0
+}

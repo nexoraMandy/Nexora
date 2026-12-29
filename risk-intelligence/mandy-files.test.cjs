@@ -67,7 +67,9 @@ test('Mandy at her desk: every gesture, clip and recording she is asked for exis
   for (const [k, l] of Object.entries({...keys, ...nxMnAfter})) { assert.ok(lines.includes(`'${k}': [`), `no line '${k}'`); for (const c of l.split(' ')) assert.ok(V.c[c] || c === 'point' && V.c.point_l && V.c.point_r, `${k}: no clip '${c}'`); }
   const snd = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files_sound.js'), 'utf8');
   for (const [c, l] of Object.entries(nxMnFx)) for (const [at, n] of l) { assert.ok(V.c[c].d > at, c); assert.ok(snd.includes(`  ${n}(t`), `no noise '${n}'`); }
-  for (const c of ['idle1', 'idle2', 'idle3', 'look_l', 'look_r', 'think', 'loupe', 'coin', 'coffee', 'watch', 'tie', 'chin', 'photo', 'read', 'hat', 'groove', 'doze', 'sigh', 'laugh']) assert.ok(V.c[c], c);
+  for (const c of ['idle1', 'idle2', 'idle3', 'look_l', 'look_r', 'think', 'loupe', 'coin', 'coffee', 'watch', 'tie', 'chin', 'photo', 'read', 'hat', 'groove', 'doze', 'sigh', 'laugh', 'scan', 'brow', 'sneer', 'caught']) assert.ok(V.c[c], c);
+  assert.ok(V.wink && fs.statSync(path.join(ROOT, V.wink)).size < 4e4, 'the harp of her wink (out/mandy-3d/wink.py, install.py)');
+  assert.ok(nxMnFx.wink[0][1] === 'harp');
   // no clip has a mouth that talks (25/12/2026, the owner: "ela so deve mecher a boca quando tiver linhas de dialogo"): its shapes are laid on it when there is a line (next test)
   for (const n of Object.keys(V.c)) assert.ok(!n.endsWith('_v'), n);
   for (const l of Object.values({...keys, ...nxMnAfter})) for (const c of l.split(' ')) assert.ok(!V.t.includes(c), `${c} is a way of talking, not a gesture`);
@@ -84,6 +86,9 @@ test('her mouth: a shape for every instant of every recording of the page, in bo
   for (const [h, w] of Object.entries({...L.s, any: L.any})) for (const c of w) assert.ok(shape(c) >= 0 && shape(c) < L.n, h);
   for (const [n, c] of Object.entries(V.c)) { const T = L.t[n]; assert.ok(T, `${n}: the mouth was not followed (lips.py track, write)`); assert.ok(Math.abs(T.m.length / 11 * L.k - c.d * 30) <= 2 * L.k + 1, n); for (const [a, b] of T.b || []) assert.ok(a < b && b <= c.d + .1, n); }
   for (const n of V.t) assert.ok(!(L.t[n].b || []).length, `${n}: nothing may pass before her mouth when she talks`);
+  // the mouth is hidden only by a hand, a cup or the hat (28/12/2026: a smile was taken for a hand, and she would have waited, or spoken with her lips shut)
+  assert.equal(L.by, 'out/mandy-3d/site/lips.py');
+  for (const [n, c] of Object.entries(L.t)) assert.ok(!(c.b || []).length || ['hat', 'clap', 'coffee', 'whisper', 'chin', 'hush', 'doze'].includes(n), `${n}: nothing passes before her mouth here`);
   const said = Object.values(pack.L).flatMap(g => Object.values(g).flat()).filter(x => x[1]);
   assert.ok(said.length > 50);
   for (const [t, u] of said) assert.ok(L.s[u.split('/').pop().split('.')[0]], `no mouth for "${t}" (lips.py words)`);

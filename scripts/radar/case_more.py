@@ -51,7 +51,7 @@ def _text(r):
 
 
 def suitcase(c, head_, log=print):
-    head = rpc.head(BASE) - 20
+    head = c.get('upto') or rpc.head(BASE) - 20                              # upto: the block of the reading that closed the file
     windows = [(a, min(a + 44_999, head)) for a in range(c['born'], head + 1, 45_000)]
 
     def opened(w):
@@ -95,7 +95,7 @@ def suitcase(c, head_, log=print):
     overlap = sum(1 for a, b in zip(one, one[1:]) if shut(a) and b['b'] < shut(a)['block'])
     # the hand-over: all the ETH of the wallet that just emptied the pool goes to the wallet that opens the next one
     nonce = _all(BASE, [p['dev'] for p in run], lambda a: ('eth_getTransactionCount', [a, 'latest']))
-    sent = _all(BASE, [(p['dev'], i) for p in run for i in range(min(12, int(nonce[p['dev']], 16)))], lambda k: ('eth_getTransactionBySenderAndNonce', [k[0], hex(k[1])]))
+    sent = _all(BASE, [(p['dev'], i) for p in run for i in range(min(40, int(nonce[p['dev']], 16)))], lambda k: ('eth_getTransactionBySenderAndNonce', [k[0], hex(k[1])]))
     sym = _all(BASE, [p['t'] for p in run], lambda t: ('eth_call', [{'to': t, 'data': '0x95d89b41'}, 'latest']))
     devs, rows = {p['dev'] for p in main}, []
     for p, nx in zip(run, run[1:]):
@@ -107,7 +107,8 @@ def suitcase(c, head_, log=print):
                      'ss': tm[out['block']] - tm[p['b']] if out else None, 'stx': out['tx'] if out else None, 'n': int(nonce[p['dev']], 16),
                      'hop': [to, round(int(hop['value'], 16) / 1e18, 3), hop['hash'], int(to == nx['dev']), int(to in devs)] if hop else None})
     # who trades in the pool while the money is in: wallets that go through the farm's contract, and anybody else
-    farm, seen, trades = set(), [], 0
+    # (28/12/2026: the crowd began to buy through the common router too, so it is known by the list of who is paid at every launch, read by case_suitcase.py)
+    farm, trades = set(json.loads((Path(__file__).resolve().parents[2] / 'data/research' / c['end']).read_text())['crowd']) if c.get('end') else set(), 0
 
     def swaps(p):
         o = shut(p)
@@ -119,12 +120,12 @@ def suitcase(c, head_, log=print):
         t = by[lg['transactionHash']]
         if (t['to'] or '').lower() == c['wallet']:
             farm.add(t['from'].lower())
-    out_eth, out_who, vol = 0, set(), 0
+    out_eth, out_who, vol, farm = 0, set(), 0, farm & {t['from'].lower() for t in by.values()}
     for lg in lgs:
         t, v = by[lg['transactionHash']], _signed(lg['data'][2:66]) / 1e18
         trades += 1
         vol += abs(v)
-        if t['from'].lower() not in farm and t['from'].lower() not in devs and v < 0:
+        if t['from'].lower() not in farm and t['from'].lower() not in devs and t['from'].lower() not in {p['dev'] for p in day} and v < 0:
             out_who.add(t['from'].lower())
             out_eth -= v
     # every amount, a sample along its whole life: is the token of that wallet made by the same contract
@@ -404,6 +405,20 @@ def end(name, case=None):
             out['role'] = [d['roles'][x] for x in ('paid', 'buy', 'bag')]
         if k == 'serial':
             out['all'] = d['soldAll']
+        return out
+    if J.get('kind') == 'robot':                                                 # 010, 28/12/2026 (case_robot.py): the whole life of the robot, every trade
+        n = J['nexora']; out = {'k': 'robot', 'at': J['ts'], 'born': J['born'], 'days': J['days'], 'launches': J['launches'], 'n': J['bought'], 'devs': J['devs'], 'late': J['late'], 'fast': J['fastest'], 'hold': J['hold'], 'win': J['win'], 'loss': J['loss'], 'net': J['net'],
+                                'rest': J['withoutBest5'], 'in': J['in'], 'eth': J['holdsEth'], 'hands': J['hands'], 'after': J['after'], 'alone': [J['nobodyAfter'], J['nobodyAfterLost']], 'with': J['winWithSomebodyAfter'], 'last': J['last'], 'day': J['last24h'],
+                                'tok': [J['market']['traded1000'], J['market']['listed']], 'nx': [n['ts'], n['late'], n['pct'], n['ss'], n['paid'], n['back'], n['htx'], n['stx']]}
+        assert J['bought'] == J['sold'] == J['soldAll'] == J['win'] + J['loss'] and J['kept'] == 0 and J['sellers'] == 1 and J['crewIsDev'] == 0, name          # the page says: everything sold, by one wallet, and none of its wallets launched a token
+        return out
+    if J.get('kind') == 'suitcase':                                              # 009, 29/12/2026 (case_suitcase.py): every hand the money passed through
+        q, m, N = J['sample'], J['joined'], J['names']; b = {x['eth']: x for x in J['bags']}
+        out = {'k': 'suitcase', 'at': J['ts'], 'born': J['born'], 'days': J['days'], 'n': J['rooms'], 'wal': J['wallets'], 'fresh': J['fresh'], 'handed': J['handed'][0], 'cast': J['cast'], 'given': J['given'], 'big': J['bags'][0]['eth'], 'all': J['all'], 'gas': J['gas'], 'usd': J['ethUsd'], 'old': {k: J['old'][k] for k in ('ts', 'tx', 'eth')},
+               's': {'rooms': q['rooms'], 'ct': q['castTrades'], 'ce': q['castEth'], 'w': q['outWallets'], 'oe': q['outEth'], 'left': q['left'], 'once': q['once'], 'most': q['most']},
+               'mix': {'w': m['wallet'], 'tx': m['tx'], **{k: [*m['from'][s][-1][2:5], float(s)] for k, s in (('a', '3.513421'), ('b', '3.211342'))}},
+               'names': {'checked': N['checked'], 'within30': N['within30'], 'median': N['median'], 'top': [{k: x[k] for k in ('s', 'name', 'chain', 'min', 'n', 'tx')} for x in N['top'] if x['chain'] != 'bsc'][:8]}, 'aside': [J['aside']['eth'], J['aside']['becomes'][0][3], J['aside']['crowd']]}
+        assert J['rooms'] == sum(x['n'] for x in J['bags']) and J['handed'][0] > .999 * J['rooms'] and q['castMin'] >= 0 and b[7.513421]['next'][0] > .999 * b[7.513421]['next'][1] and all('DEV_REMOVED_LIQUIDITY' in f[2] for f in J['filter']), name      # the page says: hand to hand, and the filter refuses it
         return out
     ts = lambda s: calendar.timegm(time.strptime(s[:16], '%Y-%m-%d %H:%M'))
     M, B, L, H = J['market'], J['before'], J['ponsLocker'], J['topHolder']
