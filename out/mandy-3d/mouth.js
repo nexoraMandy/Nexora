@@ -38,14 +38,14 @@ vec4 row(vec3 o,vec3 d,vec3 P,vec3 V,bool low,float jaw,float pm,vec3 l,float w_
  // the light: only what comes in between her lips. The nearer the lip and the deeper the tooth, the less
  vec3 lh=l*mR,ph=pq*mR,wn=normalize(mR*n);float dp=-h.z;vec2 at_=h.xy+vec2(0.);vec3 hw=mR*h;float bl=.9+dp*.12,kq=slot(hw.xy+l.xy/max(.35,l.z)*max(0.,-hw.z-.9)+vec2(0.,1.1),bl),sky=slot(hw.xy+vec2(0.,.7),2.6+dp*.16);
  float away=exp(-max(0.,dp-${TEETH.back.toFixed(1)})/19.);vec3 q=E*(kC*w_*kq*pow(clamp((dot(wn,l)+.18)/1.18,0.,1.),1.15)+(amb*1.7+kC*w_*.085+lowl*pC*max(0.,dot(wn,pq)+.15))*sky)*mix(.10,1.,away);
- float fr=(.022+.35*pow(1.-max(dot(wn,V),0.),4.))*(1.-.92*smoothstep(.70,.97,o_));q+=mirror(P,reflect(-V,wn),.17)*fr*(1.-g*.5)*(1.-.8*cr)*sky*away*1.15;return vec4(q,k);}
+ float fr=(.022+.35*pow(1.-max(dot(wn,V),0.),4.))*(1.-.92*smoothstep(.70,.97,o_));q+=mirror(P,reflect(-V,wn),.24)*fr*(1.-g*.5)*(1.-.8*cr)*sky*away*(low?.12:1.)*smoothstep(.0,.9,edge);return vec4(q,k);}
 // → what is seen between her lips
 vec3 inside(vec2 u,vec3 P,vec3 V){float pm=length(fwidth(u))/mA.z*.75;vec2 p=(u-mA.xy)/mA.z;vec3 o=vec3(p,0.)*mR,d=-V*mR,l=normalize(kP-P),pq=pP-P;float pd=dot(pq,pq);pq/=sqrt(pd);          // v*m: turned back into her head
  float w_=smoothstep(c0,c1,dot(-l,kD))*gobo(P)*(1.-hK*brim(P,l))*shadow(P+vec3(0.,0.,.06))*hS,lowl=1./(1.+pd*.05);vec3 amb=mix(aB,aT,.4);float jaw=mA.w;
  vec3 c=vec3(.0016,.0011,.0009);
  // the tongue: it lies in the lower jaw, and its tip goes up to the teeth on L, T, D, N
  {vec3 C=vec3(0.,${(TEETH.edge + TEETH.over).toFixed(2)}-jaw-4.6+mG.x*(2.6+.75*jaw),-34.+3.*mG.x),R_=vec3(19.,8.5+2.*mG.x,23.),a=(o-C)/R_,b=d/R_;float A=dot(b,b),B=dot(a,b),D=B*B-A*(dot(a,a)-1.);if(D>0.){vec3 h=o+d*((-B-sqrt(D))/A);vec3 n=normalize((h-C)/(R_*R_));n=normalize(n+vec3(-.35*h.x*exp(-h.x*h.x/3.),0.,0.)+(vec3(vn(h*1.9),vn(h*1.9+7.),.5)-.5)*.16);
-  vec3 wn=normalize(mR*n),hw=mR*h;float kq=slot(hw.xy+l.xy/max(.35,l.z)*(-hw.z),2.6),sky=slot(hw.xy,5.),aw=exp(-max(0.,-h.z-9.)/19.);vec3 E=vec3(.42,.20,.165);vec3 q=E*(kC*w_*kq*max(0.,dot(wn,l)*.85+.15)+(amb*1.6+kC*w_*.075+lowl*pC*max(0.,dot(wn,pq)+.2))*sky)*aw;q+=mirror(P,reflect(-V,wn),.30)*(.03+.25*pow(1.-max(dot(wn,V),0.),4.))*sky*aw;c=mix(c,q,smoothstep(0.,.10,D/A/(1.+D/A)+.0));}}
+  vec3 wn=normalize(mR*n),hw=mR*h;float kq=slot(hw.xy+l.xy/max(.35,l.z)*(-hw.z),2.6),sky=slot(hw.xy,5.),aw=exp(-max(0.,-h.z-9.)/19.);vec3 E=vec3(.42,.20,.165);vec3 q=E*(kC*w_*kq*max(0.,dot(wn,l)*.85+.15)+(amb*1.6+kC*w_*.075+lowl*pC*max(0.,dot(wn,pq)+.2))*sky)*aw;q+=mirror(P,reflect(-V,wn),.45)*(.006+.03*pow(1.-max(dot(wn,V),0.),4.))*sky*aw;c=mix(c,q,smoothstep(0.,.10,D/A/(1.+D/A)+.0));}}
  vec4 r=row(o,d,P,V,true,jaw,pm,l,w_,amb,pq,lowl);c=mix(c,r.rgb,r.a);r=row(o,d,P,V,false,jaw,pm,l,w_,amb,pq,lowl);c=mix(c,r.rgb,r.a);
  return mix(c,flesh(c*1.02),.72);}
 // her lips at this point: x how much of it is lip, y how much is the opening, z where between the outer edge (0) and the inner one (1), w: 1 the upper, -1 the lower
