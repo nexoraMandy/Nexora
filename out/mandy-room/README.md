@@ -21,13 +21,13 @@ O dono, depois de ver os quatro cenários e os três filtros (`../mandy-set`): "
 
 Bordões: "Red flag: the dev sold." e "Follow the money." As outras falas foram gravadas para este vídeo (`say.py`, 78 créditos).
 
-**Verdade na tela:** os nove tokens das bolhas estavam aprovados na lista ao vivo em 29/12, 13:34 UTC; são exemplo de cada rede, não recomendação. A carteira do cartão é a de exemplo dos vídeos anteriores. Refazendo o vídeo noutro dia, conferir as listas de novo.
+**Verdade na tela:** os nove tokens das bolhas estavam aprovados na lista ao vivo em 29/12, 13:34 UTC; são exemplo de cada rede, não recomendação. A carteira do cartão está ativa no mapa da NEXORA (nenhum número dela aparece, e nada convida a copiar). Refazendo o vídeo noutro dia, conferir as listas de novo.
 
 ## Um episódio novo
 O cenário já está pronto (`modelo/*.blend`, para abrir no Blender; `room.py`): só ela e o que está na mão mudam. Texto novo → `say.py`; atuação → `act.py`; o que aparece → `stage.py` (`front`, `scene`).
 
 ## Refazer
-1. Ela: como em `../mandy-presents/README.md`, com `ACT=out/mandy-room` em todos os passos (as fotos são `b07`, `b12`, `b05` e `b04`; `b04` = `PIC=b04 X0=180 X1=940`). `lips.py` confere a boca.
+1. Ela: como em `../mandy-presents/README.md`, com `ACT=out/mandy-room` em todos os passos (as fotos são `b07`, `b12`, `b05` e `b04`; `b04` = `PIC=b04 X0=330 X1=950`). `lips.py` confere a boca.
 2. O cenário, uma lâmpada por imagem (a luz soma): `V/bin/python room.py NOME WORK/full/NOME.exr .6 64` para `room-day room-dayb room-sign room-neon room-neonb st-key st-ring` (~5 a 8 min cada com um núcleo; `V` = o ambiente do `../mandy-set/README.md`).
 3. As bolhas e o cartão: `bubbles.py WORK/img WORK/fonts ROUTER ARC MNTA EQUI KELD HYDRA PRISM STAX OMEGA glassb card` (fontes em ttf: `bc400`, `bc600`, `bc700`, `lime`).
 4. `words.py` (legendas), `stage.py WORK still FOLHA.jpg 0 2.7 9.7`, `stage.py WORK part 0..3 4`.
