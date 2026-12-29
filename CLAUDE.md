@@ -3735,6 +3735,10 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
   (rosto do painel), com `?mvforce` (AV1); troca de camadas, alinhamento no anel do palco, sombra e luz iguais; sem erros
   de página (só os 404 do `api/` no servidor local).
 
+### A Mandy original viva: 5 segundos sem filtro e sem a roupa de detetive (29/12/2026; fora do site)
+O dono: "Como fica uma animação da Mandy em 5 segundos sem filtro e sem a roupa de detetive? A Mandy original". `out/mandy-original/NEXORA-Mandy-Original.mp4` (1080×1350, sem som): a foto oficial dela, com o moletom azul, animada com o mesmo rosto que atua nos filmes (`out/mandy-3d`, branch `claude/magical-sagan-w0eefp`), sem o preto e dourado, sem batom e sem a frieza.
+O `README.md` de lá diz como refazer. Serve para a Mandy da página e do terminal, se ele quiser.
+
 ### Fase N: idiomas (feito em 03/12/2026, pedido do dono)
 - [x] Seletor de idioma no topo (globo, entre RÁDIO e MÚSICA): English / Português. Troca **sem recarregar**: transição
   estilo HUD (~1 s, "LOADING LANGUAGE · PORTUGUÊS") e a Mandy confirma no idioma novo. Escolha lembrada no navegador;
