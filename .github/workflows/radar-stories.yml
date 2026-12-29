@@ -1,0 +1,60 @@
+# NEXORA radar: THE STORY OF EACH TOKEN (scripts/radar/stories.py).
+# Owner, 29/12/2026: "Todos os tokens do mapa de bolhas devem ter as outras coisas agora: dev, tese, red flag se tiver, quem tá shilando" and "Mas isso deve sempre ser atualizado".
+# One turn every 10 min for ~48 min: the website of each token (every 6 h, new tokens first), what the wallet that launched it did (from the maps the other
+# robots keep), who recommended it with the wallet signed and what was paid to show it (every 30 min). It writes only radar/stories.json and
+# radar/stories_work.json (main -> nexora-radar-state, other branches -> nexora-radar-state-preview); the other jobs never write these two.
+# On main each run starts the next one when it ends, like radar-ink.yml. To stop the chain: cancel the running run in the Actions tab or commit a
+# file .github/keeper-off.
+name: radar-stories
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/radar/stories.py, .github/workflows/radar-stories.yml]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: radar-stories-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75      # more than all the steps together: a job that reaches it counts as cancelled and does not start the next run
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 8
+        with:
+          fetch-depth: 1
+      - name: Rounds
+        timeout-minutes: 60
+        env:
+          BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}
+        run: |
+          end=$((SECONDS + 48 * 60))
+          while :; do
+            t0=$SECONDS
+            rm -rf .st-in .st-out; mkdir -p .st-in .st-out
+            if git fetch -q --depth 1 origin "$BRANCH"; then
+              for f in top10.json base.json ink.json stories.json stories_work.json dv dvb dvi; do git archive FETCH_HEAD "radar/$f" 2>/dev/null | tar -x -C .st-in 2>/dev/null || true; done
+              timeout 420 python3 scripts/radar/stories.py .st-in/radar .st-out || echo "the turn did not finish"
+              if [ -f .st-out/stories.json ] && [ -f .st-out/stories_work.json ]; then
+                scripts/radar/commit_state.sh "$BRANCH" "radar: stories" 'cp .st-out/stories.json .st-out/stories_work.json "$STATE/radar/"' || true
+              fi
+            fi
+            [ "$GITHUB_REF_NAME" = main ] || break
+            [ $((end - SECONDS)) -gt 600 ] || break
+            wait=$((600 - (SECONDS - t0))); [ $wait -gt 20 ] || wait=20      # a turn starts at most every 10 min
+            sleep $wait
+          done
+      - name: Start the next run (GitHub drops most scheduled runs)
+        if: ${{ !cancelled() && github.ref_name == 'main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # keeper-off is asked of GitHub: the download of the project may be what failed
+          gh api "repos/$GITHUB_REPOSITORY/contents/.github/keeper-off?ref=main" >/dev/null 2>&1 && { echo "keeper-off: the chain stops here"; exit 0; }
+          for i in 1 2 3; do gh workflow run radar-stories.yml --repo "$GITHUB_REPOSITORY" --ref main && break; echo "could not start the next run ($i)"; sleep 20; done
+          [ ! -f scripts/radar/keepers.sh ] || bash scripts/radar/keepers.sh radar-stories

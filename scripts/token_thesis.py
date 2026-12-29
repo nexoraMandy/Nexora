@@ -1,4 +1,5 @@
-"""A tese do token aberto (26/12/2026, pedido do dono): TESE, DEV, CALLS e RED FLAG ao lado de MAPA e PREÇO, só quando há o que mostrar.
+"""A tese do token aberto (26/12/2026, pedido do dono): TESE, DEV, CALLS e RED FLAG ao lado de MAPA e PREÇO. Desde 29/12/2026 as três primeiras existem em todo token
+(o que não foi escrito à mão sai do robô: token_story.js, radar/stories.py) e RED FLAG só no que tem uma.
 
 Os textos ficam em data/nexora_theses.json ([inglês, português] em cada campo), escritos por nós a partir do site e dos posts de cada projeto. O build confere
 o arquivo, grava assets/th.<hash>.json (baixado só quando alguém abre uma dessas abas) e põe na página apenas quais abas cada token tem.
@@ -75,7 +76,7 @@ def apply(html):
 
     once('</head>', '<style id="nxth-css">' + css_source('token_thesis.css') + '</style></head>')
     at = 'function R(){const e=ut.view,t=ut.id,n=500,a=280;'
-    once(at, js_source('token_thesis.js') + '\nconst NXTHS = ' + json.dumps({'f': '/' + name, 'has': has}, separators=(',', ':')) + ';\n' + at)
+    once(at, js_source('token_story.js') + '\n' + js_source('token_thesis.js') + '\nconst NXTHS = ' + json.dumps({'f': '/' + name, 'has': has}, separators=(',', ':')) + ';\n' + at)
     once('b && nxPxShow(b.dataset.px === "1"); });', 'b && nxThShow(b.dataset.px); });')
     once('if (!tok) return;\nconst h = `<button type="button" data-px="0"', 'if (!tok) return nxThHide(f);\nconst h = `<button type="button" data-px="0"')
     once('L.seg.innerHTML !== h && (L.seg.innerHTML = h);\n', 'nxThSync(f, h);\n')
