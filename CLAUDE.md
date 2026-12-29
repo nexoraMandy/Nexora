@@ -2739,7 +2739,7 @@ como refazer.
 Pedido do dono: "Faz um vídeo sobre passando por cada filtro e mostrando o que foi corrigido… Faça também um vídeo mostrando as atualizações no dia, dizendo que a memória foi aprimorada para lembrar das wallets ruins (wallets boas ele já lembrava)".
 `out/day-28-videos/`: `NEXORA-Nine-Filters.mp4` (72 s) e `NEXORA-December-28.mp4` (75 s), em inglês. O `README.md` de lá diz cada cena e como refazer; `hist.py` lê um dia inteiro do branch de estado, gravação por gravação (serve para outro dia).
 - **A memória reconhece e mostra a carteira ruim que volta; ainda não reprova um token novo por isso** (itens 1 a 3 do OBJETIVO continuam abertos). Os vídeos não dizem o contrário.
-- [ ] **Achado, não corrigido:** o livro das carteiras (`behind.py`) não esquece quem foi recusado por engano: os devs de $INKAT, $EQUI, $QWO e $BV continuam guardados nele, embora os quatro tokens tenham voltado para a lista.
+- [x] **Achado aqui e corrigido em 29/12:** o livro das carteiras (`behind.py`) não esquecia quem foi recusado por engano ($INKAT, $EQUI, $QWO e $BV). Ver OS REJEITADOS NO MAPA.
 
 ### Vídeo "Still Watching" (29/12/2026)
 Pedido do dono: "Faz um vídeo comparando Nexora com outros bot, outros bot dao o sinal mas não reprova depois, já Nexora fica de olho". `out/day-28-videos/NEXORA-Still-Watching.mp4` (44 s, inglês): à esquerda um bot de sinais, à direita a NEXORA relendo o
