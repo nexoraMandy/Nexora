@@ -3568,6 +3568,12 @@ Pedidos do dono: "Faz um vídeo fechando o caso 10, quero o vídeo com a Mandy n
 - **Filme:** `out/fastest-hand/` (64 s, inglês; `ROTEIRO.md` = cada cena, `README.md` = como refazer): a Mandy nova interroga um crupiê de latão. Seis falas novas dela (só em inglês); a voz dele é feita aqui, sem custo. Bordões: "Low lights, slow bass, nothing to worry about." e "Here's what I found.".
 - **O que ensinou:** com a Mandy nova, M, B e P ficavam entreabertos na fala (a boca de repouso dela não encosta): `seal` no `perform.py` fecha, e o `sync.py` confere. O tempo de gravação quase não depende do tamanho da imagem: cada navegador usa um núcleo só, então são quatro ao mesmo tempo (`render.sh`), nunca junto com os geradores de rosto (memória).
 
+### Filme novo em preparação: "THE HOUSE", o leilão em que a casa dá os lances (29/12/2026)
+Pedido do dono: "vamos fazer um novo video, mude a musica se preciso, video bem sincronizado, antes de mostrar o video completo me mostre em 10 segundos a mandy falando". O tema (o filtro ROBÔS DA CASA contado como um leilão) foi proposto aqui; **o filme inteiro só depois do OK dele nos dez segundos**.
+- `out/the-house/`: `NEXORA-The-House-10s.mp4`, o `README.md` (como refazer) e o `ROTEIRO.md` (o filme inteiro, proposta). Sem o nome dos tokens nem do launchpad: ele diz em público que robôs negociam os tokens dele.
+- **Música nova, GOING, GOING** (`music.py`): 120 batidas por minuto, uma batida = 15 quadros; instrumentos gravados de verdade. Corte, mão que sobe e palavra forte caem na batida; a lista das mãos é uma só, para a imagem e para o som.
+- **A boca não abre mais antes da frase** (`perform.py`, a janela de cada fala); vale para todo filme novo com ela.
+
 ### Caso 009 fechado: a vida inteira da mala (29/12/2026; no `main` desde 29/12, a pedido do dono: "já solta no site")
 Pedido do dono: "apenas feche mais um caso". Foi o 009, A MALA, o mais antigo que continuava aberto.
 - **Última leitura** (`scripts/radar/case_suitcase.py` → `data/research/suitcase-close-2026-12-29.json`, 29/12 06:50 UTC): 16.216 tokens em 18 dias, um a cada ~96 s, todos abertos, esvaziados e passados adiante com as mesmas três chamadas; em 16.210 o dinheiro foi direto para outra carteira do arquivo.
@@ -4035,6 +4041,7 @@ scripts/radar/case_robot.py               → a vida inteira do robô do caso 01
 scripts/radar/case_suitcase.py            → a vida inteira da mala do caso 009, a leitura que fecha ele (29/12/2026)
 out/fastest-hand/                         → o filme "The Fastest Hand" (caso 010 fechado)
 out/the-suitcase/                         → o filme "The Suitcase" (caso 009 fechado) e as peças do teatro
+out/the-house/                            → o filme "The House" (em preparação): os dez segundos, o roteiro e a música nova
 out/mandy-3d/                              → a Mandy detetive em 3D: o modelo de referência, a bancada, as medidas, os clipes da página (site/) e as cenas da abertura (opening/)
 scripts/mandy_noir.py, mandy_files_act.js → a Mandy detetive na mesa do MANDY FILES: dos quadros de out/mandy-site aos clipes (assets/noir/) e o tocador
 scripts/mandy_map.py, mandy_map.js        → mapa de bolhas dentro do terminal da Mandy (Fase D6)

@@ -140,7 +140,7 @@ def play(S, VO):
         E[:, [19, 20], 2] *= .5; E[:, [14, 17], 1] *= .5; d = E[:, 20, 1]; up = np.maximum(d, -.006 + (d + .006) * .35); E[:, 19, 1] += up - d; E[:, 20, 1] = up
     if not S.get('mime'):                                                          # the letters have the last word; the first part of the way of the jaw is lost before the lips let go of each other, so it is given at once
         x0 = E[:, 19, 1] - E[:, 20, 1]; x = np.maximum(x0, 0); y = x + .011 * sm(x, .002, .011)
-        for name, *_ in S.get('say', []): h, text, sh, (p, q0) = VO[name]; ls = [l for l in spoken(h, text) if p - .05 < l[0] < q0 + .05]; on = sm(t, p + sh - .12, p + sh - .02) * (1 - sm(t, q0 + sh + .20, q0 + sh + .32)); lo, let = (0, 1) if new else mouth(t - sh, ls); y = y * (1 - on) + (flow(t - sh, ls, y) if new else np.maximum(y, lo) * let) * on
+        for name, *_ in S.get('say', []): h, text, sh, (p, q0) = VO[name]; ls = [l for l in spoken(h, text) if p - .05 < l[0] < q0 + .05]; on = sm(t, p + sh - .30, p + sh - .20) * (1 - sm(t, q0 + sh + .20, q0 + sh + .32)); lo, let = (0, 1) if new else mouth(t - sh, ls); y = y * (1 - on) + (flow(t - sh, ls, y) if new else np.maximum(y, lo) * let) * on
         E[:, 19, 1] += (y - x0) * talk
     talk *= not S.get('mime')
     I[:, LIP] *= .15                          # no line, no movement of the lips (the owner, 25/12/2026), in every take: after a wink they once came apart by themselves; what she feels still moves them
