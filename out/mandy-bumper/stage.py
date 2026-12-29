@@ -72,7 +72,7 @@ def picture(st, t):
         if i == 2: v = weave(v, t); F = font('bc600', 82); m = Image.new('L', (W, 170)); ImageDraw.Draw(m).text((W / 2, 85), 'a saxophone.', font=F, fill=255, anchor='mm'); m = (np.asarray(m).astype(f32) / 255)[..., None]; v[1600:1770] = v[1600:1770] * (1 - m) + m; return np.clip(v, 0, 1)
         return np.clip(weave(v, t), 0, 1)
     au = gold(t, k); q = st.tr.get(str(n)) or {'face': [540, 780], 's': .75}; her = K.her(f'{WK}/f/{n:04d}.png'); S = FILES if au else DAY; s = files(st, t, k) if au else room(st, t, k, q); a, c = her[..., 3], her[..., :3]
-    if k == 'rf': u = pop(t, 18.53, 3.2, .34); s = R.lay(s, st.spr['sax'], 712, 930 - 16 * u, 800, roll=-8 + 11 * u + 1.2 * np.sin(t * 9), soft=.6, gain=.66)
+    if k == 'rf': u = pop(t, 18.53, 3.2, .34); s = R.lay(s, st.spr['sax'], 682, 930 - 16 * u, 752, roll=-8 + 11 * u + 1.2 * np.sin(t * 9), soft=.6, gain=.66)
     sk = K.skin(c) * a; r = np.random.default_rng(5); pore = B(r.normal(0, 1, (H, W)).astype(f32), 1.1) * 2.6; p = K.light(c, a, S, 1., None); p *= (1 + .035 * pore * sk)[..., None]; p *= (1 + np.stack([sk * .05, sk * -.012, sk * .02], -1))
     if au: an = np.radians(-9); v = st.y * np.cos(an) + st.x * np.sin(an); bl = B(np.clip(np.sin(v / 40 + 2.3 + .10 * np.sin(t * .8)) * 2.4 + .3, 0, 1).astype(f32), 7); p *= (.62 + .58 * bl)[..., None]
     y0, y1 = q['face'][1] + 330 * q['s'] / .75, q['face'][1] + 1010 * q['s'] / .75; g = np.clip((st.y - y0) / (y1 - y0), 0, 1); g = g * g * (3 - 2 * g); p *= (1 - (.86 if au else .60) * g)[..., None]                # the light is for the face: it lets go of her on the way down
