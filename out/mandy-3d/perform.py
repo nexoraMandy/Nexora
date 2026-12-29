@@ -94,6 +94,35 @@ def mouth(t, L):
     return lo, let
 
 
+def calm(x, s):
+    """x without what is faster than s seconds: a jaw and a pair of lips have a weight"""
+    n = int(3 * s * HZ) + 1; g = np.exp(-.5 * (np.arange(-n, n + 1) / (s * HZ)) ** 2); g /= g.sum(); y = x.reshape(len(x), -1); return np.stack([np.convolve(np.pad(c, n, 'edge'), g, 'valid') for c in y.T], 1).reshape(x.shape)
+
+
+def flow(t, L, y):
+    """how open the jaw is while she says these letters, given what was heard (y). Until 29/12/2026 (mouth, above) it went to the end of its way on every vowel and nearly shut again on every letter between: seven times a second, twelve millimetres, a puppet's mouth.
+    People do not open so much, and do not come back between two syllables: a vowel leans on the next one, L, T, D, N, S only bring the jaw up part of the way. Only M, B and P shut it, and F and V nearly; those are put on last, so that nothing softens them"""
+    V_ = dict(A=.0315, O=.0285, E=.0245, I=.0210, U=.0205, Y=.0180); W_ = [l for l in L if l[2] != '|']; up, w = np.zeros(len(t)), np.full(len(t), 1e-3)
+    for i, (a, b, c) in enumerate(L):
+        if c in V_: k = np.exp(-((t - (a + b) / 2) / .085) ** 2); up += V_[c] * (.45 if mute(L, i) else 1.) * k; w += k
+    v = up / np.maximum(w, 1.) ; some = np.clip(w * 1.4, 0, 1); z = .60 * v + .40 * np.minimum(y, .033) * some; soft, let = np.ones(len(t)), np.ones(len(t))
+    for a, b, c in L:
+        if c not in SHUT: continue
+        d, s, k = SHUT[c]; g = np.exp(-((t - (a + b) / 2 - d) / (s * (1. if c in 'MBPFV' else 1.15))) ** 2)
+        if c in 'MBPFV': let *= 1 - k * g
+        else: soft *= 1 - .55 * k * g
+    z = calm(z * soft, .018); floor = np.zeros(len(t))
+    for i, (a, b, c) in enumerate(L):
+        if c in V_ and not mute(L, i): floor = np.maximum(floor, (.92 if c in 'AO' else .76) * V_[c] * np.exp(-((t - (a + b) / 2) / .050) ** 2))                                                    # every vowel is seen, also a short one between two that shut
+    z = np.maximum(z, floor); word = np.zeros(len(t))
+    for a, b, c in W_: word = np.maximum(word, sm(t, a - .10, a - .02) * (1 - sm(t, b + .02, b + .12)))
+    z = np.maximum(z, .0100 * calm(word, .015))                                                                                                   # while she speaks her lips stay a little apart: on S her teeth meet, not her lips (mouth.py brings the jaw up)
+    for p, q in zip(W_, W_[1:]):
+        if q[0] - p[1] > .24: let *= 1 - .92 * sm(t, p[1] + .05, p[1] + .16) * (1 - sm(t, q[0] - .16, q[0] - .05))
+    if W_: let *= 1 - .95 * sm(t, W_[-1][1] + .03, W_[-1][1] + .20)
+    return z * let
+
+
 def shut(u, s=1.):
     """a blink: down in .08 s, shut for .03, up in .23 and the last tenth slowly"""
     u = u / s; return np.where(u < 0, 0, np.where(u < .08, np.clip(u / .08, 0, 1) ** 1.5, np.where(u < .11, 1, (1 - sm(u, .11, .34)) * .92 + .08 * (1 - sm(u, .2, .55)))))
@@ -106,10 +135,10 @@ def play(S, VO):
     for name, mood, n, gain in S.get('say', []):
         h, _, sh, (x, y) = VO[name]; e, a = take(h, mood, n); e = e - rest(h, e); u = (t - sh + .03) * 25; k = sm(t, x + sh - .20, x + sh - .02) * (1 - sm(t, y + sh + .03, y + sh + .26)); g = np.full((21, 1), .6 * gain); g[LIP] = 1.22 * gain; g[[1, 2]] = .9 * gain; g[LIP] *= not S.get('mime'); v = cubic(e, u); w = (t > x + sh - .5) & (t < y + sh + .5); a = cubic(a, u); a = a - a[w].mean(0)
         E += v * g * k[:, None, None]; R += a * k[:, None] * gain; talk = np.maximum(talk, k)
-    ice = S.get('cold', 1.); jw, jx = .038 - .013 * ice, .026 - .009 * ice; q_ = np.maximum(E[:, 19, 1] - E[:, 20, 1], 1e-6); E[:, LIP, 1] *= (np.where(q_ < jw, q_, jw + jx * np.tanh((q_ - jw) / jx)) / q_)[:, None]                    # a detective does not shout: the jaw stops softly
+    new = S.get('flow', 1); E[:, LIP] = calm(E[:, LIP], .022) if new else E[:, LIP]; ice = S.get('cold', 1.); jw, jx = .038 - .013 * ice, .026 - .009 * ice; q_ = np.maximum(E[:, 19, 1] - E[:, 20, 1], 1e-6); E[:, LIP, 1] *= (np.where(q_ < jw, q_, jw + jx * np.tanh((q_ - jw) / jx)) / q_)[:, None]                    # a detective does not shout: the jaw stops softly
     if not S.get('mime'):                                                          # the letters have the last word; the first part of the way of the jaw is lost before the lips let go of each other, so it is given at once
         x0 = E[:, 19, 1] - E[:, 20, 1]; x = np.maximum(x0, 0); y = x + .011 * sm(x, .002, .011)
-        for name, *_ in S.get('say', []): h, text, sh, (p, q0) = VO[name]; lo, let = mouth(t - sh, [l for l in spoken(h, text) if p - .05 < l[0] < q0 + .05]); on = sm(t, p + sh - .12, p + sh - .02) * (1 - sm(t, q0 + sh + .20, q0 + sh + .32)); y = y * (1 - on) + np.maximum(y, lo) * let * on
+        for name, *_ in S.get('say', []): h, text, sh, (p, q0) = VO[name]; ls = [l for l in spoken(h, text) if p - .05 < l[0] < q0 + .05]; on = sm(t, p + sh - .12, p + sh - .02) * (1 - sm(t, q0 + sh + .20, q0 + sh + .32)); lo, let = (0, 1) if new else mouth(t - sh, ls); y = y * (1 - on) + (flow(t - sh, ls, y) if new else np.maximum(y, lo) * let) * on
         E[:, 19, 1] += (y - x0) * talk
     talk *= not S.get('mime')
     I[:, LIP] *= .15                          # no line, no movement of the lips (the owner, 25/12/2026), in every take: after a wink they once came apart by themselves; what she feels still moves them

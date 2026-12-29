@@ -27,6 +27,7 @@ A partir de 27/12/2026 este é o modelo de referência da Mandy em 3D. Nada daqu
 | 10 | Regravar os 37 clipes da página com ela, mais 4 novos | feita, em `site/pronto/`; no site de testes desde 28/12 ("Pode colocar no site de testes"), no `main` só quando ele mandar |
 | 10b | A pele no tom da Mandy antiga, e um pescoço | feita em 28/12, a pedido do dono; vale para a bancada, os clipes da página e os pôsteres |
 | 11 | Pôsteres com luz calculada | feita na bancada (28/12), em `poster/`; **fora do site** |
+| 12 | A boca: lábios firmes, dentes de verdade, mandíbula que flui | feita na bancada (29/12), para os próximos filmes, a pedido do dono: "O modelo ficou muito bom mas a boca dela ficou levemente bugado, comece a aprimorar ela pros próximos vídeos" |
 | 12 | O queixo, e o queixo que desce com a fala | feita em 28/12, a pedido do dono ("O queixo dela está muito feio"); no site de testes |
 | 13 | As três aberturas do MANDY FILES com ela, com luz e sombras novas | feita em 28/12, a pedido do dono ("aprimore ao máximo as sombras e etc"); no site de testes |
 
@@ -368,6 +369,34 @@ O motor dos filmes desenha a sombra por aproximação. Aqui a mesma Mandy, na me
 
 **O que ensinou:** a sombra da aba num olho só, com o outro aceso, é a imagem mais ameaçadora dela; com o abajur mais alto os dois olhos somem. A fumaça não pode receber a luz vermelha (vira um borrão). Filme inteiro assim não compensa: cada quadro leva de 4 a 7 minutos.
 
+## Etapa 12: a boca (29/12/2026)
+O dono, do THE FASTEST HAND: "O modelo ficou muito bom mas a boca dela ficou levemente bugado, comece a aprimorar ela pros próximos vídeos". Olhado quadro a quadro, eram três defeitos:
+
+| Defeito | O que era | Como ficou | Arquivo |
+|---|---|---|---|
+| Os dentes | O modelo da imagem inventava **outros dentes a cada quadro**: largos, curtos, separados, as duas fileiras de ponta com ponta, buracos pretos nos cantos | Duas arcadas em 3D, com medidas de gente (incisivos, laterais, caninos, molares). A de cima é presa ao crânio e nunca anda em relação ao nariz; a de baixo desce com a mandíbula e quase some atrás do lábio; no S, Z, T, D e N ela sobe e os dentes se encontram. Atrás, a língua, que sobe no L, T, D e N, e o escuro. O abajur entra pela abertura e o lábio de cima faz sombra nos dentes | `mouth.js` |
+| Os lábios | Cada quadro era lido sozinho, e a linha tremia; o brilho saía picado | Quatro linhas (fora e dentro, em cima e embaixo), lidas de todos os quadros juntos; o que é menor que a tremida da leitura sai, o que é movimento fica (um B que dura dois quadros continua fechando). O volume, as pregas finas e o brilho saem delas; o canto da boca ganhou a sombra dele | `mouth.py`, `mouth.js`, `mandy.js` |
+| O movimento | A mandíbula ia até o fim do curso em toda vogal e quase fechava em toda letra entre elas: boca de boneco | `flow()`: uma vogal se apoia na outra; L, T, D, N e S só trazem a mandíbula até o meio; só M, B e P fecham, e esses entram por último, para nada amolecer. Enquanto ela fala, os lábios ficam um pouco separados | `perform.py` |
+
+**Medir:** `BENCH=PASTA python3 mouthlook.py` (sincronia continua com o `sync.py`):
+
+| Medida (a mesma fala, "Low lights, slow bass…") | No filme | Agora |
+|---|---|---|
+| Tremida da linha dos lábios em silêncio | 0,30 mm | 0,16 mm |
+| Abertura máxima | 13,2 mm | 8,7 mm |
+| Quanto a boca anda por segundo de fala | 48 mm | 24 mm |
+| Dentes de cima em relação ao nariz | outros em cada quadro | parados (0,13 mm) |
+
+**Bancada da boca:** `talk.html` (a luz do filme, sem legenda): `PAGE=talk.html Q='k=m1&v=mouth' node ../fastest-hand/rec.js preview 1.0167,1.45 4`; `v=face` e `v=bust` afastam a câmera; `old=1` mostra a boca de antes.
+
+**Para um filme novo:** depois de `lash.py`, `skin.py grid` e `jaw.py`, rodar também `mouth.py TOMADA…` com o mesmo `BENCH`. Sem `mouth.json` na pasta dos rostos, vale a boca de antes. `flow=0` numa tomada volta o movimento antigo; `ODD=1 bash talkfaces.sh TOMADA…` faz tudo de uma vez para as tomadas do `acting.py` daqui (rosto, sincronia, textura, poses, boca), ~2 min cada.
+
+**O que ensinou:** dente é osso: se ele se mexe em relação ao nariz, a boca inteira parece errada, mesmo com a sincronia certa. E boca de gente abre menos do que se imagina: 7 a 9 mm numa vogal cheia.
+
+**Ainda não:** o site usa a folha de bocas da etapa 10 (`site/lips.py`), feita com a boca de antes; o filme THE FASTEST HAND não foi regravado.
+
+Antes e depois: `ref/etapa-12-boca.jpg`.
+
 ## Biblioteca de animações (cresce a cada uma)
 Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animação = uma entrada em `SHOTS` (`acting.py`) + uma linha nesta tabela, com o que ela ensinou; o que melhorou nela é aplicado também nas anteriores.
 
@@ -383,6 +412,7 @@ Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animaç
 | `caught` (3,9 s) | Por um instante tudo se abre; depois as pálpebras descem e o canto da boca sobe: te peguei (de `wow`) | — | Sem fala | Espanto de verdade a deixava assustada. Pela metade, e curto, vira cálculo |
 | `think` (4,7 s) | Os olhos sobem para o lado, os lábios se fecham na ideia, e pronto: ela juntou as duas pontas (de `think`; com `snap`, os dedos) | — | Sem fala | O olhar para cima abre as pálpebras junto: o juiz dos olhos confundia isso com a íris presa na pálpebra, e agora desconta o olhar pedido |
 | As nove do filme THE FASTEST HAND (`../fastest-hand/acting.py`) | `f1` ergue a cabeça quando a lâmpada pega, fala e pisca um olho; `f4`, `f6`, `f8` perguntam quase sem se mexer; `f12` só ergue uma sobrancelha; `f13` a lupa; `f14` fala com quem assiste; `f15` bem perto, sem piscar; `f18` "Case closed." e dois dedos na aba | Vozes do filme | OK | Os lábios em repouso do molde novo deixam um fio entre eles, e M, B e P saíam entreabertos: com `seal` no roteiro, ela aperta os lábios nessas letras, e o `sync.py` passou a aprovar. Interrogando, menos é mais: um aceno por frase, sem piscar |
+| `m1` (3,9 s) e `m2` (3,1 s) | As duas falas de prova da boca, no enquadramento dos filmes: "Low lights, slow bass, nothing to worry about." e "You don't have to run.", com a mesma atuação do `f1` e do `f14` | Voz | OK | Toda fala de um filme novo é posta ao lado destas duas. A mandíbula que flui deixa a pessoa olhar para os olhos dela, e não para a boca |
 | Os 17 gestos (`gestures.js`, `office.js`) | Os do site e os três dos filmes, por cima de qualquer tomada: `of=wag@1.9,tie@8.6` no teste | — | Fechada | O braço nasce na pose da manga pendurada, senão o ombro dá um salto no quadro em que ele aparece. O gesto que passava do alcance do pulso só foi achado medindo os 17 quadro a quadro |
 
 **Trejeitos da Mandy antiga:** o roteiro dos 37 clipes do site (cabeça, olhos, rosto, cada um com a sua hora) está no `acting.py` de `out/mandy-site/` (branch `claude/stoic-ramanujan-l9nbma`). Animação refeita aqui parte de lá, descontando a frieza que o rosto novo já tem no repouso (`COLD`: a cabeça já está 2,5° mais baixa).
