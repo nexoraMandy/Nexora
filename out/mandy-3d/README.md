@@ -380,7 +380,7 @@ O que estava errado, olhado quadro a quadro, e o que mudou:
 |---|---|---|---|
 | Os dentes | O modelo da imagem inventava outros a cada quadro: uma fileira, duas, tortos, buracos pretos em lugares diferentes | Um jogo só, sempre o mesmo: o melhor que ele já fez (quadro 133 da `f1` do filme), guardado em `teeth.png` como fica no crânio. A fileira de cima não anda em relação ao nariz; a de baixo desce com a mandíbula e quase some atrás do lábio; no S, T, D e N ela sobe | `mend.py` |
 | O rosnado | Em todo S e E o lábio de cima subia até a gengiva e a boca esticava para os lados | Metade disso | `perform.py` (no `play`, logo depois da fala) |
-| O brilho | Picotado: o grão da imagem era outro a cada quadro, e havia dois brilhos somados, um pintado e um calculado pela sala | As pregas do lábio são uma imagem só (`lips.png`) que se move com ele; o brilho é só o da sala | `mend.py` |
+| O brilho | Picotado: o grão da imagem era outro a cada quadro, e havia dois brilhos somados, um pintado e um calculado pela sala | As pregas do lábio são uma imagem só (`lips.png`) que se move com ele; o brilho é só o da sala, e não cai mais na fenda escura entre os lábios (com a boca fechada ela faiscava) | `mend.py`, `mandy.js` |
 | O tremor | A linha do lábio era lida em cada quadro sozinho | Lida de todos os quadros juntos, e a imagem é movida essas frações de milímetro; um B que dura dois quadros continua fechando | `mouth.py`, `mend.py` |
 | O movimento | A mandíbula ia até o fim do curso em toda vogal: boca de boneco | `flow()`: uma vogal se apoia na outra; só M, B e P fecham | `perform.py` |
 
