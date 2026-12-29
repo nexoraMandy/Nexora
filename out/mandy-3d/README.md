@@ -378,6 +378,17 @@ O dono, do THE FASTEST HAND: "O modelo ficou muito bom mas a boca dela ficou lev
 | Os lábios | Cada quadro era lido sozinho, e a linha tremia; o brilho saía picado | Quatro linhas (fora e dentro, em cima e embaixo), lidas de todos os quadros juntos; o que é menor que a tremida da leitura sai, o que é movimento fica (um B que dura dois quadros continua fechando). O volume, as pregas finas e o brilho saem delas; o canto da boca ganhou a sombra dele | `mouth.py`, `mouth.js`, `mandy.js` |
 | O movimento | A mandíbula ia até o fim do curso em toda vogal e quase fechava em toda letra entre elas: boca de boneco | `flow()`: uma vogal se apoia na outra; L, T, D, N e S só trazem a mandíbula até o meio; só M, B e P fecham, e esses entram por último, para nada amolecer. Enquanto ela fala, os lábios ficam um pouco separados | `perform.py` |
 
+**A 1ª versão foi recusada** no mesmo dia: "O agora ficou pior e a boca tá muito grande tá ruim". Os lábios não tremiam e a fala estava no tempo, mas ninguém tinha medido **quanto do rosto a boca ocupa**, e os lábios eram um vermelho liso de borda dura, um adesivo. A 2ª versão:
+
+| O quê | Como ficou | Arquivo |
+|---|---|---|
+| O tamanho | Debaixo do chapéu, entre o cabelo e a sombra, vê-se menos rosto do que na imagem oficial, e a boca tinha a largura da foto, mais larga ainda em todo S e E: 60 a 68% do rosto visível, contra 44 a 50% na oficial. Agora 45 a 51%. A boca encolhe no próprio rosto, e a pele em volta cede aos poucos até o nariz, o queixo e as bochechas | `PIN` e `SIZE` no `mouth.js` |
+| A fala | Só 40% do que uma palavra alargaria, e metade da boca torta, **só enquanto ela fala**: calada, o canto sobe como foi atuado, e a piscada continua vindo com o sorriso | `mouthAt` no `mandy.js` |
+| Os lábios | Escuros nas bordas e nos cantos, o de cima mais fechado, um brilho largo e fraco só no de baixo, borda macia; afinam antes de acabar no canto | `mandy.js`, `lips` e `lines` no `mouth.js` |
+| Os dentes | Uma faixa clara na sombra do lábio, não um dente depois do outro | `row` no `mouth.js` |
+
+**Medir o tamanho:** `python3 mouthsize.py IMAGEM.jpg …` (o rosto no meio, `v=bust` ou um quadro do filme); reprova acima de 54%. **Regra: nenhuma mudança na boca é mostrada ao dono sem passar nele e sem estar ao lado da Mandy oficial.**
+
 **Medir:** `BENCH=PASTA python3 mouthlook.py` (sincronia continua com o `sync.py`):
 
 | Medida (a mesma fala, "Low lights, slow bass…") | No filme | Agora |
@@ -395,7 +406,7 @@ O dono, do THE FASTEST HAND: "O modelo ficou muito bom mas a boca dela ficou lev
 
 **Ainda não:** só foi vista no rosto dos filmes (o da página, mais aberto, ainda não); o site usa a folha de bocas da etapa 10 (`site/lips.py`), feita com a boca de antes; o filme THE FASTEST HAND não foi regravado.
 
-Antes e depois: `ref/etapa-12-boca.jpg`.
+As três versões lado a lado (a do filme, a recusada, a de agora): `ref/etapa-12-boca.jpg`.
 
 ## Biblioteca de animações (cresce a cada uma)
 Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animação = uma entrada em `SHOTS` (`acting.py`) + uma linha nesta tabela, com o que ela ensinou; o que melhorou nela é aplicado também nas anteriores.
