@@ -1,8 +1,9 @@
 """The room of Mandy in white and blue, and the studio where the light changes (Blender, Cycles; the pieces are ../mandy-set/sets.py).   python room.py NAME OUT.exr [scale] [samples]
 Light adds up, so each lamp is its own picture and the film turns them up, down and into another colour (stage.py):
     room-day   the white room, all its lamps but the sign          room-sign   what the sign and the blue strips throw on it     room-neon   the letters alone, white on black (a mask, out of focus like the rest)
-    room-dayb, room-neonb   the same from 30 cm to the right: a plain wall behind her open hand
+    room-dayb, room-neonb   the same from 21 cm to the right: a plain wall behind her open hand
     st-key     the empty studio in white, lit from above           st-ring     the ring of light and what it throws on the wall
+OUT.blend instead of OUT.exr keeps the set itself, to open in Blender (modelo/).
 Upright, 1188 × 2112 (a story and 10% more, for the camera to move)."""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) + '/../mandy-set'); import bpy, sets as M
@@ -49,4 +50,6 @@ def studio(s, part):
 
 
 if __name__ == '__main__':
-    k, out = sys.argv[1:3]; scale = float(sys.argv[3]) if len(sys.argv) > 3 else 1; n = int(sys.argv[4]) if len(sys.argv) > 4 else 96; s = M.clear(); a, p = k.split('-'); b = p[-1] == 'b'; p = p.rstrip('b') if b else p; (room if a == 'room' else studio)(s, p); cam(s, scale, n, 2.0 if a == 'room' else 2.2, .30 if b else 0.); s.render.filepath = os.path.abspath(out); bpy.ops.render.render(write_still=True)
+    k, out = sys.argv[1:3]; scale = float(sys.argv[3]) if len(sys.argv) > 3 else 1; n = int(sys.argv[4]) if len(sys.argv) > 4 else 96; s = M.clear(); a, p = k.split('-'); b = p[-1] == 'b'; p = p.rstrip('b') if b else p; (room if a == 'room' else studio)(s, p); cam(s, scale, n, 2.0 if a == 'room' else 2.2, .21 if b else 0.); o = os.path.abspath(out)
+    if out.endswith('.blend'): bpy.ops.file.pack_all(); bpy.ops.wm.save_as_mainfile(filepath=o, compress=True)                # the set itself, to open in Blender
+    else: s.render.filepath = o; bpy.ops.render.render(write_still=True)

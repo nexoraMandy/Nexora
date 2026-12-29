@@ -25,7 +25,7 @@ def mix(a, b, u):
     return dict(ev=lerp(A['ev'], C['ev'], u), key=(q(A['key'][0], C['key'][0]), lerp(A['key'][1], C['key'][1], u), tuple(lerp(np.array(A['key'][2]), np.array(C['key'][2]), u))), **{e: (q(A[e][0], C[e][0]), lerp(A[e][1], C[e][1], u)) for e in ('l', 'r', 'amb')})
 
 # ---- the studio: (second the colour starts to spread, wall, ring, light on her, the name on the wall, its tokens)
-WAVE = [(9.0, ('0c1c86', .55), ('9db4ff', 1.15), 'night', None), (9.5, ('6a2bff', .95), ('d9b8ff', 1.), 'ink', 'INK'), (10.5, ('0b52ff', 1.05), ('a8dcff', 1.), 'base', 'BASE'), (11.5, ('008a55', 1.05), ('b9ffd9', 1.), 'robinhood', 'ROBINHOOD'), (12.5, ('c4001b', .95), ('ff5548', .9), 'red', 'RED FLAG'), (14.5, ('1c1007', .42), ('ffc184', .34), 'files', 'MANDY FILES')]
+WAVE = [(9.0, ('0c1c86', .55), ('9db4ff', 1.15), 'night', None), (9.5, ('6a2bff', .95), ('d9b8ff', 1.), 'ink', 'INK'), (10.5, ('0b52ff', 1.05), ('a8dcff', 1.), 'base', 'BASE'), (11.5, ('008a55', 1.05), ('b9ffd9', 1.), 'robinhood', 'ROBINHOOD'), (12.5, ('c4001b', .95), ('ffa196', .42), 'red', 'RED FLAG'), (14.5, ('1c1007', .42), ('ffc184', .34), 'files', 'MANDY FILES')]
 END = [w[0] for w in WAVE[1:]] + [17.]; RC = (540., 800.); RR = 397.                                      # the ring on the picture
 TOK = {'INK': ['ARC', 'MNTA', 'EQUI'], 'BASE': ['KELD', 'HYDRA', 'glassb'], 'ROBINHOOD': ['PRISM', 'STAX', 'OMEGA']}
 PLACE = [(142, 690, 226, 0), (948, 590, 186, .05), (938, 1064, 256, .10)]
@@ -60,14 +60,14 @@ def lay(c, sp, x, y, w, h=None, yaw=0., roll=0., soft=0., gain=1., al=1.):
 
 def name(st, s, word, t, a, z, gain):
     """the name on the wall: the letters come up one after another, each from behind its own line, and it leaves at once"""
-    fn, size, gap, y = ('lime', 150, 5, 232) if word == 'MANDY FILES' else ('bc700', 286, 8 if len(word) > 4 else 24, 214)
+    fn, size, gap, y = ('lime', 150, 5, 222) if word == 'MANDY FILES' else ('bc700', 286, 8 if len(word) > 4 else 24, 190)
     if word not in st.txt:
         F = font(fn, size); size = int(size * min(1, 900 / (sum(F.getlength(c) + gap for c in word) - gap))); F = font(fn, size); w = sum(F.getlength(c) + gap for c in word) - gap; x = (W - w) / 2; L = []
         for c in word: q = int(F.getlength(c)) + 60; im = Image.new('L', (q, size + 120)); ImageDraw.Draw(im).text((30, 60), c, font=F, fill=255); L.append((x - 30, np.asarray(im).astype(f32) / 255)); x += F.getlength(c) + gap
         st.txt[word] = (L, size)
-    L, size = st.txt[word]; o = np.zeros((H, W), f32); gone = 1 - k01(t, z - .10, z)
+    L, size = st.txt[word]; dl = min(.035, .17 / len(L)); o = np.zeros((H, W), f32); gone = 1 - k01(t, z - .10, z)
     for i, (x, g) in enumerate(L):
-        u = out(t, a + .035 * i, a + .035 * i + .42)
+        u = out(t, a + dl * i, a + dl * i + .40)
         if u <= 0: continue
         d = (1 - u) * size * .95; y0 = y - size / 2 - 60; M = f32([[1, 0, -x], [0, 1, -(y0 + d)]]); g = cv2.warpAffine(g, f32([[1, 0, x], [0, 1, y0 + d]]), (W, H), flags=cv2.INTER_LINEAR); g[int(y0 + 60 + size * 1.08):] = 0; o = np.maximum(o, g * min(1, u * 1.6))
     o = B(o, 1.3) * gone; g = (.55 * BB(o, 24) + .35 * BB(o, 70)); return s * (1 - o[..., None]) + o[..., None] * gain + g[..., None] * gain * .16
@@ -75,7 +75,7 @@ def name(st, s, word, t, a, z, gain):
 
 def scene(st, t, k):
     """what is behind her → linear picture, the light on her"""
-    q = st.tr.get(str(int(round(t * FPS)))) or {'face': [540, 740], 's': .5}; sc = 1 / q['s']; dx = (q['face'][0] - 540) * -.05 + 5 * np.sin(t * .7)
+    q = st.tr.get(str(int(round(t * FPS)))) or {'face': [540, 740], 's': .5}; sc = 1 / q['s']; dx = -46 + 4 * np.sin(t * .7) if k == 'rb' else (q['face'][0] - 540) * -.05 + 5 * np.sin(t * .7)
     if k in ('ra', 'rb', 'rf') or t < OFF + .16:
         z = dict(ra=lerp(1.0, 1.035, ss(t, 0, 2)), rb=lerp(1.0, 1.03, k01(t, 2, 6.5)), rc=1.035 + .10 * ss(t, 6.5, 8.2), rf=lerp(1.035, 1.0, k01(t, 17, 20)))[k]
         day, sg = 1., 1.
@@ -86,7 +86,7 @@ def scene(st, t, k):
         m = st.view(st.neonb if b else st.neon, dx, 0, z)[..., None]; m = np.clip(m * 1.5, 0, 1); dk = 1 - np.clip((day - .1) / .7, 0, 1); s = s * (1 - m) + m * (hx('1230ff') * 1.25 * (1 - dk) + hx('dbe4ff') * 5.2 * dk) * min(sg, 1.6)
         low = 'sign' if k == 'rf' else 'night' if k == 'rc' else mix('night', 'sign', .45); return s, mix(low, 'day', float(np.clip((day - .03) * 1.04, 0, 1)))
     if t < RING: return st.view(st.key, dx, 0, 1.12) * hx('0a1444') * .22, mix('night', 'night', 0)
-    z = {'rc': 1.0 + .16 * (1 - ss(t, 8.96, 9.75)) + .012 * (t - 10), 'rd': 1.06 + .02 * (t - 12.5), 're': 1.02 + .014 * (t - 14.5)}[k]; key, rg = st.view(st.key, dx, 0, z), st.view(st.ring, dx, 0, z)
+    z = {'rc': 1.0 + .16 * (1 - ss(t, 8.96, 9.75)) + .012 * (t - 10), 'rd': .985 + .015 * (t - 12.5), 're': .99 + .014 * (t - 14.5)}[k]; key, rg = st.view(st.key, dx, 0, z), st.view(st.ring, dx, 0, z)
     cx, cy = 540 - dx * z, H / 2 + (RC[1] - H / 2) * z; dd = np.hypot(st.x - cx, (st.y - cy)); i = max(j for j, w in enumerate(WAVE) if w[0] <= t + 1e-6); wv = WAVE[i]; cut = wv[4] in ('RED FLAG', 'MANDY FILES') or i == 0; u = 1. if cut else ss(t, wv[0] - .02, wv[0] + .52)
     front = np.clip((u * 1750 - dd) / 260 + .5, 0, 1) if not cut else np.ones_like(dd); front = (front * front * (3 - 2 * front))[..., None]; P = WAVE[max(i - 1, 0)]; wc = lambda w: hx(w[1][0]) * w[1][1]; rc = lambda w: hx(w[2][0]) * w[2][1]; ru = 1. if cut else ss(t, wv[0] - .06, wv[0] + .10)
     wall = wc(P) * (1 - front) + wc(wv) * front if not cut else wc(wv); ringc = lerp(rc(P), rc(wv), ru) if not cut else rc(wv); draw = 1.
