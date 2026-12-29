@@ -15,9 +15,9 @@ SHOTS = {
                head=[(5.6, 3, 9, -2), (6.5, 3, 9, -2), (7.2, 2, 5, -1), (7.62, 1, -2, 2), (8.1, 4, -3, 3), (9, 4, -3, 3)], nod=[(6.95, 1.6), (7.74, 2.2)], look=[(5.6, 24, -3), (7.40, 0, 0)],
                feel=[(5, dict(squint=.32, smirk=.15), .2), (7.42, dict(squint=.10, smirk=.45, arch=.50), .28), (8.15, dict(smirk=.70, arch=.40, squint=.2), .3)], blink=[7.41]),
     # the suitcase goes past her: the eyes half shut follow it from one side to the other, the head comes after, as she did on the site
-    'c2': dict(a=g(24), b=g(26), seed=72, still=.60, say=[('follow', 'neutral:.5,contempt:.5', 0, .95)], idle=('neutral', 2), breath=[],
-               head=[(18, 4, -9, -2), (18.9, 4, -9, -2), (19.6, 3, -2, 0), (20.3, 3, 9, 3), (21, 3, 10, 3)], nod=[(19.68, 1.8)], look=[(18, -26, -5), (19.05, -26, -5), (19.55, -8, -5), (20.10, 14, -4), (20.6, 24, -4)],
-               feel=[(18, dict(lid=.22, squint=.45, smirk=.2), .2), (19.75, dict(lid=.18, squint=.40, smirk=.55), .35)], blink=[]),
+    'c2': dict(a=g(24), b=g(26), seed=72, still=.60, say=[('follow', 'neutral:.5,contempt:.5', 0, .95)], idle=('neutral', 2), breath=[], stare=True,
+               head=[(18, 4, -9, -2), (18.9, 4, -9, -2), (19.6, 3, -2, 0), (20.3, 3, 9, 3), (21, 3, 10, 3)], nod=[(19.68, 1.8)], look=[(18, -26, -2), (19.05, -26, -2), (19.55, -8, -2), (20.10, 14, -1), (20.6, 24, -1)],
+               feel=[(18, dict(lid=.10, squint=.36, smirk=.2), .2), (19.75, dict(lid=.08, squint=.34, smirk=.55, arch=.2), .35)], blink=[]),
     'c3': dict(a=g(41), b=g(44), seed=73, still=.58, say=[('names', 'neutral:.5,contempt:.5', 1, .95)], idle=('neutral', 3), breath=[], stare=True,
                head=[(31.6, 1, 4, -4), (32.5, 1, 4, -4), (33.05, 0, 2, -3), (33.6, 4, -2, 2), (34.3, 6, -3, 3), (35.2, 6, -3, 3)], nod=[(33.86, 1.6), (34.22, 2.6)], look=[(31.6, 14, -9), (32.44, 0, 0)],
                feel=[(31, dict(smirk=.25, arch=.2), .2), (32.95, dict(arch=.75, smirk=.35), .28), (33.70, dict(arch=.10, squint=.35, smirk=.2), .30), (34.35, dict(squint=.45, smirk=.55), .35)], blink=[32.46]),
