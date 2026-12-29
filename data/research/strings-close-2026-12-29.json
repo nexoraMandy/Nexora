@@ -1,0 +1,1066 @@
+{
+ "about": "the whole life of the tills on the Robinhood chain up to the block below; the names of the roles are ours, an address is not a person",
+ "kind": "strings",
+ "block": 149125502,
+ "ts": 1798554990,
+ "roles": {
+  "till1": "0xe80825550fe0a1236c2bd243686819539c9d2e1c",
+  "till2": "0xbdf608fb197186d51e63a32b8d304626542ab8e0",
+  "payer1": "0x301c0474fa425036145120c4929d1485ba40fe7a",
+  "payer2": "0x5e67aa1f44588c25a158b1b821aa8547d989ecf4",
+  "payer3": "0x637dc78235dead0b01e26a10ec2090cc2b07e13d",
+  "payer4": "0x64d5a4305e1fb37ef5c77e3c9a4ef927f36ebaec",
+  "creator": "0xaa4df8c44811b7b707475f0f72ccf527303f3fb2",
+  "opener": "0xe6d48a2da6107f3e0ed72191072a25236f575994",
+  "chonkdev": "0xefd36be2515af70198d8211454f842b8c141fab3",
+  "payer5": "0x4061b15ab88eb1c42f89de65583120f4b680473e",
+  "till3": "0x2a3213331f37be299618a921b840082a1ff5f095",
+  "payer6": "0x5b14ba35bb357d1397b53077a4c047c092fecd8f"
+ },
+ "ends": {
+  "till1": 1797844083,
+  "till2": 1798314319,
+  "payer1": 1797575053,
+  "payer2": 1797602000,
+  "payer3": 1797637998,
+  "payer4": 1798052203,
+  "creator": 1797637323,
+  "opener": 1797637323,
+  "chonkdev": 1798425885,
+  "payer5": 1798313039,
+  "till3": 1798426301,
+  "payer6": 1798425529
+ },
+ "cast": [
+  218,
+  800,
+  940
+ ],
+ "days": 5.7,
+ "first": 1797558225,
+ "lastBuy": 1798052181,
+ "buys": 65061,
+ "rest": 673,
+ "tokens": [
+  {
+   "t": "0x461a60cd5bc258dea87c732b8ff4b2ec761ce252",
+   "s": "LLY",
+   "ts": 1797558225,
+   "buys": 1763,
+   "rest": 24
+  },
+  {
+   "t": "0xe38994555ac82154683a6653c5f4cbe3b78de1f5",
+   "s": "SAKURA",
+   "ts": 1797567242,
+   "buys": 614,
+   "rest": 8
+  },
+  {
+   "t": "0xfef3e553333bd2f28c762f7c2ab5e7936addfb1e",
+   "s": "Capinu",
+   "ts": 1797568334,
+   "buys": 343,
+   "rest": 6
+  },
+  {
+   "t": "0xc11f2d267c2c6963aaa0d9d9867e97d645d02089",
+   "s": "",
+   "ts": 1797569045,
+   "buys": 450,
+   "rest": 7
+  },
+  {
+   "t": "0x332e56ea662ecac6512e4ff9d27d5d7771c69cdc",
+   "s": "",
+   "ts": 1797569593,
+   "buys": 431,
+   "rest": 6
+  },
+  {
+   "t": "0x42ab4ffc4df5c238d0bf5c93936003985fe50a22",
+   "s": "SKYCRAFT",
+   "ts": 1797572851,
+   "buys": 137,
+   "rest": 4
+  },
+  {
+   "t": "0xadcdb90cca525a95bffb6b0cf0fed25b791ed64f",
+   "s": "SKYCRAFT",
+   "ts": 1797572997,
+   "buys": 128,
+   "rest": 4
+  },
+  {
+   "t": "0x6594192907a3be6be9efa1a23a76207b977e9ea7",
+   "s": "SKYCRAFT",
+   "ts": 1797573217,
+   "buys": 213,
+   "rest": 3
+  },
+  {
+   "t": "0xc02e5ca82dceee20537dd8a26f17aaf9bc531abb",
+   "s": "SKYCRAFT",
+   "ts": 1797573418,
+   "buys": 824,
+   "rest": 3
+  },
+  {
+   "t": "0x68ac5858c05352e78f6440bb249f9c17ddb9220f",
+   "s": "NETWORK",
+   "ts": 1797574360,
+   "buys": 354,
+   "rest": 2
+  },
+  {
+   "t": "0x18b925bed9ea0777d5e793913a5ed1ccc4ea4dd1",
+   "s": "NETWORK",
+   "ts": 1797574682,
+   "buys": 248,
+   "rest": 2
+  },
+  {
+   "t": "0xd265e573ac69175e2744e1bb67ee94956d749b7d",
+   "s": "Decider",
+   "ts": 1797576418,
+   "buys": 165,
+   "rest": 2
+  },
+  {
+   "t": "0xda285d129e0b669f83a84b5bda9a140649416f14",
+   "s": "GiGi",
+   "ts": 1797584238,
+   "buys": 2016,
+   "rest": 4
+  },
+  {
+   "t": "0xebc51590af416df83a4178fde6309b825fcf6b3e",
+   "s": "pixel",
+   "ts": 1797586936,
+   "buys": 1,
+   "rest": 0
+  },
+  {
+   "t": "0x88e5a2ef93c4eb25998ff113f16386764f339ef0",
+   "s": "pixel",
+   "ts": 1797586991,
+   "buys": 1244,
+   "rest": 9
+  },
+  {
+   "t": "0x15346735eff8630801e004c252f21755907f8080",
+   "s": "pixel",
+   "ts": 1797591256,
+   "buys": 47,
+   "rest": 1
+  },
+  {
+   "t": "0x8a129dd492d00e06207f4e21a5e85c18dc4c33b7",
+   "s": "pixel",
+   "ts": 1797591532,
+   "buys": 572,
+   "rest": 6
+  },
+  {
+   "t": "0x65cff185bcfec93a6b1f1ac2e9a185808f629270",
+   "s": "ROBOCLAW",
+   "ts": 1797594631,
+   "buys": 66,
+   "rest": 3
+  },
+  {
+   "t": "0x6e47d1dac4dab306d2a48d8f22b6abc26d752c6e",
+   "s": "ROBOCLAW",
+   "ts": 1797594847,
+   "buys": 1462,
+   "rest": 5
+  },
+  {
+   "t": "0xa8ff8e01d6a67d920309f4d3c7e256bb78ff115c",
+   "s": "ZOO",
+   "ts": 1797621356,
+   "buys": 754,
+   "rest": 8
+  },
+  {
+   "t": "0x04f02bd7fd301423aa0749060c8d1dde1d13c7ee",
+   "s": "WALTER",
+   "ts": 1797622411,
+   "buys": 2458,
+   "rest": 14
+  },
+  {
+   "t": "0x7ee27b37f2bceecd2b98adef63f54aaa4bcf2b0f",
+   "s": "A",
+   "ts": 1797628849,
+   "buys": 234,
+   "rest": 12
+  },
+  {
+   "t": "0xa522b56c8f45421c3fa0ae77210749d86543fd2a",
+   "s": "jesus",
+   "ts": 1797633634,
+   "buys": 175,
+   "rest": 16
+  },
+  {
+   "t": "0xd3cbf0b68b2e53124fa8cc657174fbdf183cbbf0",
+   "s": "jesus",
+   "ts": 1797634111,
+   "buys": 1514,
+   "rest": 10
+  },
+  {
+   "t": "0x5bfdda14cb3a4477b72f6b5aba3e1673958efaf9",
+   "s": "e/opt",
+   "ts": 1797636283,
+   "buys": 64,
+   "rest": 9
+  },
+  {
+   "t": "0x1f371b194be3ff15a7baf9e3f92d92b8a7a63dec",
+   "s": "e/opt",
+   "ts": 1797636370,
+   "buys": 395,
+   "rest": 5
+  },
+  {
+   "t": "0xf43c4bb6f9e0c5c442f4db0524e85ac5de129295",
+   "s": "e/opt",
+   "ts": 1797636761,
+   "buys": 15,
+   "rest": 0
+  },
+  {
+   "t": "0xd0232dc05ad3eb1f2ec5aee412ff454864d2347d",
+   "s": "e/opt",
+   "ts": 1797637039,
+   "buys": 295,
+   "rest": 2
+  },
+  {
+   "t": "0xdaafb36fa0f9c70f29d6e396d6c2c2696c5d1d51",
+   "s": "COH",
+   "ts": 1797642737,
+   "buys": 898,
+   "rest": 13
+  },
+  {
+   "t": "0x208e39c8ce3665db3a929fb5ada8e5cc9ce1a18e",
+   "s": "SHAREHOLDER",
+   "ts": 1797644856,
+   "buys": 304,
+   "rest": 3
+  },
+  {
+   "t": "0x96eabd963dcf1c1e521750ab0871bc8dbe15a0de",
+   "s": "SHAREHOLDER",
+   "ts": 1797645196,
+   "buys": 468,
+   "rest": 2
+  },
+  {
+   "t": "0xe8ab43551e5d3b7554a33a316b6b70b63583e917",
+   "s": "SHAREHOLDER",
+   "ts": 1797645662,
+   "buys": 563,
+   "rest": 8
+  },
+  {
+   "t": "0xd55c2516bf01e0d04c62157e5b25c06e425a5fd6",
+   "s": "DagK",
+   "ts": 1797647643,
+   "buys": 1468,
+   "rest": 24
+  },
+  {
+   "t": "0x85ada77071c33a1bcbf35645f6b267a95c67e16a",
+   "s": "Santa",
+   "ts": 1797652582,
+   "buys": 277,
+   "rest": 2
+  },
+  {
+   "t": "0x9bc07a665b04e9bf8c1aaffac1934dc6305fda1e",
+   "s": "Santa",
+   "ts": 1797652815,
+   "buys": 3357,
+   "rest": 17
+  },
+  {
+   "t": "0x947224c5aa60930f30ba736a88398a997df2ec2c",
+   "s": "AGI",
+   "ts": 1797735467,
+   "buys": 134,
+   "rest": 2
+  },
+  {
+   "t": "0x9b53fc8501a6c7e64d26a469f9fb5b3e74a3b101",
+   "s": "INSTAR",
+   "ts": 1797742869,
+   "buys": 473,
+   "rest": 5
+  },
+  {
+   "t": "0xe9f1f8c9ca3a125b0be75938c00e0dd05f01e039",
+   "s": "INSTAR",
+   "ts": 1797744137,
+   "buys": 94,
+   "rest": 3
+  },
+  {
+   "t": "0x03180280ad4f78e9b3dec584d02c2fe7067ed302",
+   "s": "INSTAR",
+   "ts": 1797744443,
+   "buys": 24,
+   "rest": 1
+  },
+  {
+   "t": "0xc857ae0d4555a714bb8568262bf5d18d74f6efdf",
+   "s": "SHROOM",
+   "ts": 1797745117,
+   "buys": 1410,
+   "rest": 38
+  },
+  {
+   "t": "0x5f2efe363a0e35a2502665b7d3c488cdda3ac48f",
+   "s": "ULTIMATE",
+   "ts": 1797756218,
+   "buys": 948,
+   "rest": 32
+  },
+  {
+   "t": "0x0be256aedd80f5d2a9d0414ed2588a18b4bb9041",
+   "s": "CPU",
+   "ts": 1797759398,
+   "buys": 48,
+   "rest": 3
+  },
+  {
+   "t": "0x86e9505abf02870278f1e3563ee320fe08683215",
+   "s": "CPU",
+   "ts": 1797759570,
+   "buys": 579,
+   "rest": 7
+  },
+  {
+   "t": "0x188b27deff53159be81978f56427e9ac60c2f3e9",
+   "s": "CPU",
+   "ts": 1797760692,
+   "buys": 59,
+   "rest": 3
+  },
+  {
+   "t": "0xa7af9a7504d29c036196c9d61fbfc2b8865d89f9",
+   "s": "CPU",
+   "ts": 1797760834,
+   "buys": 42,
+   "rest": 1
+  },
+  {
+   "t": "0xebff95f94ce33c8d3a0cbaeb0cfcb7a9d1ea6eae",
+   "s": "CPU",
+   "ts": 1797761158,
+   "buys": 166,
+   "rest": 0
+  },
+  {
+   "t": "0x387b70403bfb9e7099e7fdeffc2eb7c7ae005ecd",
+   "s": "CPU",
+   "ts": 1797761437,
+   "buys": 59,
+   "rest": 0
+  },
+  {
+   "t": "0x86563d50d0ac12802a4661fab997ca8703227554",
+   "s": "CPU",
+   "ts": 1797761542,
+   "buys": 56,
+   "rest": 0
+  },
+  {
+   "t": "0x3ac84aec4ed223b62d63345bd6dad0c64b299d3b",
+   "s": "CPU",
+   "ts": 1797761615,
+   "buys": 28,
+   "rest": 0
+  },
+  {
+   "t": "0xf4fe8d9f2cf5959bb518ce2eb877c9118ea537b6",
+   "s": "CPU",
+   "ts": 1797761757,
+   "buys": 155,
+   "rest": 0
+  },
+  {
+   "t": "0xa42d454f2b1080f145e359d819590d6cdbbfd33b",
+   "s": "CPU",
+   "ts": 1797761932,
+   "buys": 177,
+   "rest": 1
+  },
+  {
+   "t": "0x0a03af540b2a3cb710e82a4de497b7c0295a4ce5",
+   "s": "COCK",
+   "ts": 1797765223,
+   "buys": 44,
+   "rest": 0
+  },
+  {
+   "t": "0xad2c23d73b77c66ca56e5f40615fbd585127b462",
+   "s": "COCK",
+   "ts": 1797765495,
+   "buys": 17,
+   "rest": 0
+  },
+  {
+   "t": "0xf7602559a49f35be0f68df2a1495ff7e135096b6",
+   "s": "COCK",
+   "ts": 1797765653,
+   "buys": 208,
+   "rest": 0
+  },
+  {
+   "t": "0x4eb9b137b9b1ba3f6f13b8ea792ff726fda8daa7",
+   "s": "DARIOLONG",
+   "ts": 1797765953,
+   "buys": 668,
+   "rest": 0
+  },
+  {
+   "t": "0x0dc2ae5ad2b927713dc5ed551778d1d057b479ac",
+   "s": "FuckDario",
+   "ts": 1797766756,
+   "buys": 5,
+   "rest": 0
+  },
+  {
+   "t": "0x1efa83d48d6315ead44a944aaf8ed485bbe7771f",
+   "s": "FuckDario",
+   "ts": 1797766788,
+   "buys": 606,
+   "rest": 5
+  },
+  {
+   "t": "0x14e56fedfc7a45eafc3d87f6973c6dcdb9d8e876",
+   "s": "MUSK1000",
+   "ts": 1797769182,
+   "buys": 63,
+   "rest": 0
+  },
+  {
+   "t": "0xa434761b9796fe0caecf6295e00c503158708b21",
+   "s": "MUSK1000",
+   "ts": 1797769301,
+   "buys": 7,
+   "rest": 0
+  },
+  {
+   "t": "0x1f7b63c427aadf7eaa01dfdaa4dac411e7557282",
+   "s": "MUSK1000",
+   "ts": 1797769395,
+   "buys": 23,
+   "rest": 1
+  },
+  {
+   "t": "0x6ac269023573a33268468221f26d5f919137e01e",
+   "s": "MUSK1000",
+   "ts": 1797769512,
+   "buys": 268,
+   "rest": 0
+  },
+  {
+   "t": "0xc156d1e7d8e539d927fca4e17e6e7f09e8450064",
+   "s": "MUSK1000",
+   "ts": 1797770090,
+   "buys": 167,
+   "rest": 0
+  },
+  {
+   "t": "0xd605ff8e23c4deb5297117f29f73035d4fb43b58",
+   "s": "FTOOR",
+   "ts": 1797786419,
+   "buys": 151,
+   "rest": 7
+  },
+  {
+   "t": "0xe790857650b9db0490eff36d235246a07d59e0a2",
+   "s": "FTOOR",
+   "ts": 1797786733,
+   "buys": 910,
+   "rest": 7
+  },
+  {
+   "t": "0x44bfffd4dccb7bda9bd62cab244f2f03e6ac1c37",
+   "s": "NISEAI",
+   "ts": 1797787706,
+   "buys": 650,
+   "rest": 3
+  },
+  {
+   "t": "0xafc0aff1573fd750871eb07c8d5a4017e41e3e17",
+   "s": "SAKURA",
+   "ts": 1797789236,
+   "buys": 322,
+   "rest": 2
+  },
+  {
+   "t": "0x63ba753e595f787c8d846e1db14f34f1a1dec385",
+   "s": "PEPEMAS",
+   "ts": 1797794529,
+   "buys": 1649,
+   "rest": 12
+  },
+  {
+   "t": "0x7326396798c7583300e5f18b1827aa8d15de1b21",
+   "s": "M",
+   "ts": 1797797366,
+   "buys": 430,
+   "rest": 5
+  },
+  {
+   "t": "0x9b5ab6e22884aefcafc344669834ea3329380168",
+   "s": "SATOSHI",
+   "ts": 1797799224,
+   "buys": 1687,
+   "rest": 6
+  },
+  {
+   "t": "0x427c334406e375d1afeea05408a7a7ce70733b0b",
+   "s": "Cheese",
+   "ts": 1797830132,
+   "buys": 122,
+   "rest": 1
+  },
+  {
+   "t": "0x1a9ddf05160daad6b2a0c3773e5686595a3df3ea",
+   "s": "DAUGHTER",
+   "ts": 1797830626,
+   "buys": 108,
+   "rest": 0
+  },
+  {
+   "t": "0x25602785b02bc8fa7740e92ab3212ce9f2a2a24d",
+   "s": "DAUGHTER",
+   "ts": 1797830755,
+   "buys": 504,
+   "rest": 2
+  },
+  {
+   "t": "0x6242344923a6780f6bc97f765a30c832b6b349cd",
+   "s": "DAUGHTER",
+   "ts": 1797831149,
+   "buys": 97,
+   "rest": 0
+  },
+  {
+   "t": "0x3288db6f3c7e6134b69d2e74d42e036ef1d08b67",
+   "s": "DAUGHTER",
+   "ts": 1797831306,
+   "buys": 72,
+   "rest": 1
+  },
+  {
+   "t": "0x3802134b1d379aba52a6306f2b2731ed2fdc90c3",
+   "s": "DAUGHTER",
+   "ts": 1797831881,
+   "buys": 287,
+   "rest": 0
+  },
+  {
+   "t": "0xc2a15d9ad53b7500fa0a655937a441d566f32f6a",
+   "s": "COLONY",
+   "ts": 1797832401,
+   "buys": 661,
+   "rest": 4
+  },
+  {
+   "t": "0xe886f3ed9177e5fe277b2eb5c91bbc7e1cc6b553",
+   "s": "KETS",
+   "ts": 1797833729,
+   "buys": 151,
+   "rest": 1
+  },
+  {
+   "t": "0x36acbb370c9231490c9e0382d891da92e2fec4a4",
+   "s": "KETS",
+   "ts": 1797834773,
+   "buys": 44,
+   "rest": 1
+  },
+  {
+   "t": "0xdc01bb40f6e2a0ed6835f74a5b68061aef4938af",
+   "s": "Timothe",
+   "ts": 1797838919,
+   "buys": 47,
+   "rest": 1
+  },
+  {
+   "t": "0x0fbd0ab29e5b11c90c124d5ad193df1ca43daf81",
+   "s": "Timothe",
+   "ts": 1797839070,
+   "buys": 557,
+   "rest": 0
+  },
+  {
+   "t": "0xe5a81488f0132df8e0ef1c681b1e94b6ac0eb58e",
+   "s": "updog",
+   "ts": 1797840919,
+   "buys": 281,
+   "rest": 1
+  },
+  {
+   "t": "0x0aa2b599bf34899dcd7480386cd2a680b59b2a7e",
+   "s": "updog",
+   "ts": 1797841465,
+   "buys": 332,
+   "rest": 3
+  },
+  {
+   "t": "0xf2ee977ef10b6c7e72862b982362e0a2e076f156",
+   "s": "FABLET",
+   "ts": 1797863763,
+   "buys": 293,
+   "rest": 8
+  },
+  {
+   "t": "0xa9e4763c2466bb16a8b094ae9d20c77a6843e856",
+   "s": "FABLET",
+   "ts": 1797864419,
+   "buys": 177,
+   "rest": 2
+  },
+  {
+   "t": "0xedc61ca3615a83a3755a7c3e253fd47b80f720ff",
+   "s": "ADA",
+   "ts": 1797864944,
+   "buys": 800,
+   "rest": 4
+  },
+  {
+   "t": "0xc2d677c7c27d19d4db8298f5810a774074bc61ff",
+   "s": "SKYE",
+   "ts": 1797881792,
+   "buys": 813,
+   "rest": 5
+  },
+  {
+   "t": "0xc5e1ef2387943b8b2f318954892d4bd419fb0474",
+   "s": "Pilly",
+   "ts": 1797912540,
+   "buys": 555,
+   "rest": 4
+  },
+  {
+   "t": "0xe051ab1ac291c6a84ddd5d3a06462d1e6f38e29b",
+   "s": "SHAREHOLDER",
+   "ts": 1797915435,
+   "buys": 3071,
+   "rest": 6
+  },
+  {
+   "t": "0x1af1fca31a0ddefbd605c385414217b5d5a9bf02",
+   "s": "TradeBot",
+   "ts": 1797927552,
+   "buys": 1204,
+   "rest": 4
+  },
+  {
+   "t": "0xe51362d134238f336b199ef464261bbb4b346e07",
+   "s": "Grinch",
+   "ts": 1797960579,
+   "buys": 1559,
+   "rest": 8
+  },
+  {
+   "t": "0x826767ef82a3e479d61d54530a025beb985fccf9",
+   "s": "botbook",
+   "ts": 1797969150,
+   "buys": 361,
+   "rest": 7
+  },
+  {
+   "t": "0x1a92ef1f4c856e7c26297dc7c5662ec70f8bf251",
+   "s": "BCAT",
+   "ts": 1797969860,
+   "buys": 498,
+   "rest": 4
+  },
+  {
+   "t": "0x7d6086c80829c48f0428426225482601c2d1b451",
+   "s": "Clint",
+   "ts": 1797991004,
+   "buys": 485,
+   "rest": 2
+  },
+  {
+   "t": "0x43198784f8f2e42ab879e0e8723f1c0fc0acffcc",
+   "s": "MIRAI",
+   "ts": 1797991584,
+   "buys": 1012,
+   "rest": 9
+  },
+  {
+   "t": "0xc0405aea5f51730aadda42438655f2cca07ee8e3",
+   "s": "ARITHM",
+   "ts": 1797993837,
+   "buys": 90,
+   "rest": 5
+  },
+  {
+   "t": "0x472c3a19272577f11c17f9ee3bb519f193555e88",
+   "s": "Grinch",
+   "ts": 1797994021,
+   "buys": 261,
+   "rest": 6
+  },
+  {
+   "t": "0x609f2e29ba33d109b7015ebac38c02772478fd00",
+   "s": "PLTR",
+   "ts": 1797994438,
+   "buys": 166,
+   "rest": 5
+  },
+  {
+   "t": "0xe21943303f62ad30ea20cfe462d1a36ed16b7d3f",
+   "s": "PLTR",
+   "ts": 1797995215,
+   "buys": 330,
+   "rest": 4
+  },
+  {
+   "t": "0x357b3a68c841956ab5f4c4733d53a2919b342a1e",
+   "s": "gooncoin",
+   "ts": 1798004528,
+   "buys": 1072,
+   "rest": 11
+  },
+  {
+   "t": "0xc1f89936e508f400bcc891975f2dc6de24ad62de",
+   "s": "Monkey",
+   "ts": 1798005373,
+   "buys": 879,
+   "rest": 6
+  },
+  {
+   "t": "0xd43b4a297d9ab91559ce06d4c0ebeb12262d1171",
+   "s": "Monkey",
+   "ts": 1798005785,
+   "buys": 828,
+   "rest": 6
+  },
+  {
+   "t": "0x3aa2f200a5a8edbfb610f58a1e1ff53e8efca7f7",
+   "s": "CURL",
+   "ts": 1798007774,
+   "buys": 230,
+   "rest": 4
+  },
+  {
+   "t": "0xe9c717512874933e23ce3d226a2ef127764b3c5a",
+   "s": "ARTCOIN",
+   "ts": 1798009539,
+   "buys": 323,
+   "rest": 1
+  },
+  {
+   "t": "0xb7f8cc24f99f26347c8030cb7d2349112e8704ab",
+   "s": "FLOCK",
+   "ts": 1798011451,
+   "buys": 139,
+   "rest": 3
+  },
+  {
+   "t": "0xf30fd33b70e95c09d38ced110ac3340200ec1584",
+   "s": "CHUDPE",
+   "ts": 1798011966,
+   "buys": 819,
+   "rest": 5
+  },
+  {
+   "t": "0xf8da35362d52cca8109fca083491b251f7b90d27",
+   "s": "BLOOD",
+   "ts": 1798013173,
+   "buys": 1237,
+   "rest": 8
+  },
+  {
+   "t": "0xec0de28577190f01255433957d23a48922b1347c",
+   "s": "DI",
+   "ts": 1798014607,
+   "buys": 39,
+   "rest": 2
+  },
+  {
+   "t": "0x189f818559e0e31b7064a6a770b4ae645ed1835a",
+   "s": "CURL",
+   "ts": 1798014825,
+   "buys": 89,
+   "rest": 3
+  },
+  {
+   "t": "0x81ff50cf897e4e928c2f2e401a2afe088254f6aa",
+   "s": "20267",
+   "ts": 1798015167,
+   "buys": 540,
+   "rest": 2
+  },
+  {
+   "t": "0x8ea450b274707c2d3d6e72c80c9703c473dae597",
+   "s": "Dropee",
+   "ts": 1798016136,
+   "buys": 853,
+   "rest": 2
+  },
+  {
+   "t": "0x72e756e17935634e31f0f7ce05ddb8d88ef10c06",
+   "s": "Pepina",
+   "ts": 1798017093,
+   "buys": 58,
+   "rest": 2
+  },
+  {
+   "t": "0x2d4c25845bd971e52ee74f4e729a49524ed679a8",
+   "s": "Pepina",
+   "ts": 1798017253,
+   "buys": 98,
+   "rest": 3
+  },
+  {
+   "t": "0x3a4c3e43edc0ff75aebe36e988cce2d092075a48",
+   "s": "DICKMAS",
+   "ts": 1798021022,
+   "buys": 24,
+   "rest": 1
+  },
+  {
+   "t": "0x1d265659bfe8185b4741f7f766430568f714b327",
+   "s": "DICKMAS",
+   "ts": 1798021085,
+   "buys": 186,
+   "rest": 1
+  },
+  {
+   "t": "0x868bd42b872706eefbda308c6ab38c85d58200b2",
+   "s": "TRUMPCOIN",
+   "ts": 1798036857,
+   "buys": 166,
+   "rest": 3
+  },
+  {
+   "t": "0xb41b10c558d87106ed02c30b1cc54ae46ec692f1",
+   "s": "REBATE",
+   "ts": 1798037266,
+   "buys": 52,
+   "rest": 5
+  },
+  {
+   "t": "0xf0a5763c8ebafebe0a3480bdaa236816be4f129a",
+   "s": "REBATE",
+   "ts": 1798037409,
+   "buys": 334,
+   "rest": 7
+  },
+  {
+   "t": "0xc9aba8fdf607e45f1f20d8ab68b052ebbb62de27",
+   "s": "Pumpscroller",
+   "ts": 1798040044,
+   "buys": 24,
+   "rest": 2
+  },
+  {
+   "t": "0x8b31d4d402c7a097a3ea8f04a47ccf41cda6b795",
+   "s": "Pumpscroller",
+   "ts": 1798040146,
+   "buys": 343,
+   "rest": 5
+  },
+  {
+   "t": "0x8c07849f04a884415e286ddc94ae5f036fee2253",
+   "s": "CHIPS",
+   "ts": 1798040713,
+   "buys": 345,
+   "rest": 1
+  },
+  {
+   "t": "0xb98afc79567a7ffcf32b232081dd8715afcd4545",
+   "s": "GAY",
+   "ts": 1798042997,
+   "buys": 43,
+   "rest": 2
+  },
+  {
+   "t": "0xb5c49bef66a241183c59678323b34980fe3b22fc",
+   "s": "GAY",
+   "ts": 1798043133,
+   "buys": 146,
+   "rest": 2
+  },
+  {
+   "t": "0x524b38c2b4d203036b51cbd276a817761e1ee488",
+   "s": "doge.gay",
+   "ts": 1798043601,
+   "buys": 379,
+   "rest": 1
+  },
+  {
+   "t": "0x6ef96ff2c0681234eaf40de4ae34825b488be2d5",
+   "s": "GE",
+   "ts": 1798044829,
+   "buys": 184,
+   "rest": 6
+  },
+  {
+   "t": "0xca378db88f281d5921dc6d5dd3f65662d3d557a2",
+   "s": "humanso",
+   "ts": 1798046271,
+   "buys": 1967,
+   "rest": 22
+  },
+  {
+   "t": "0x2c03d5534c54e36cabfead277c50379a0108c811",
+   "s": "humanso",
+   "ts": 1798048199,
+   "buys": 1015,
+   "rest": 59
+  },
+  {
+   "t": "0x9c97c554cfa587c52c6494fd4343764ad35e2b8a",
+   "s": "humanso",
+   "ts": 1798049234,
+   "buys": 93,
+   "rest": 3
+  },
+  {
+   "t": "0xacba4722fde6998ed8d4cd9e23c0a2911fce6e90",
+   "s": "KEKIUS",
+   "ts": 1798050358,
+   "buys": 339,
+   "rest": 5
+  },
+  {
+   "t": "0x5f7afda092898644d20be418c2da280ee512157f",
+   "s": "BABYELON",
+   "ts": 1798051591,
+   "buys": 635,
+   "rest": 4
+  }
+ ],
+ "market": {
+  "at": 1798556038,
+  "listed": 5,
+  "traded1000": 0,
+  "top": 1562,
+  "chonk": {
+   "v24": 27.43,
+   "cap": 1881,
+   "pool": 23.3
+  }
+ },
+ "pool2": {
+  "pool": "0x635be5b9a6e574f1f2f5669c7abe1c0a88029547ab709442262b709ae728cc86",
+  "open": [
+   1798334343,
+   "0x63c2f46081937de64f3906b2990cbc3b39772a7f55b2663ab3d07942d3274208",
+   0.0
+  ],
+  "from": 1798334397,
+  "to": 1798425461,
+  "trades": 8154,
+  "buys": 6130,
+  "eth": 3851.5,
+  "wallets": 941,
+  "new": 941,
+  "paid": 940,
+  "one": {
+   "a": "0x229d25ed217c1ac665491a6fc8ece9073cd58427",
+   "eth": 0.0005,
+   "ts": 1798406234,
+   "tx": "0x35f1800c7a98dfaff57d2f3c09ee858493fc83c85fb533b2c0659dd3eeee56f4"
+  },
+  "took": [
+   23.5379,
+   1798425554,
+   "0x166ca9a58ed07e2b847100aa368e60446a2682a4d856b3686f50f2bf3b741d2a"
+  ]
+ },
+ "till3": {
+  "in": [
+   40.0,
+   1798331642
+  ],
+  "out": [
+   41.0289,
+   5,
+   1798426301,
+   "0xa45a6300aaf15154223045f421e057ed9c8543d97dbacd1437b7dd86b9a64374"
+  ],
+  "last": [
+   34.0289,
+   1798426220
+  ],
+  "back": [
+   23.5466,
+   1798425885,
+   "0x291c806961a8f7dfe8197ca1fdd8a545393ab39bc40129e65b6597ec1d9fbb7b"
+  ],
+  "home": [
+   143,
+   4.33,
+   1798425576,
+   1798425578
+  ],
+  "paid": [
+   "0x5b14ba35bb357d1397b53077a4c047c092fecd8f",
+   4715
+  ]
+ },
+ "gas": {
+  "till1": [
+   0.01,
+   1797789177,
+   "0x4b3102bf1e1854197b612fc6b33138cd89d213ddf51399c04eb56cf86c5f9e42"
+  ],
+  "till2": [
+   0.1,
+   1798268535,
+   "0x7ff739b280accbfc9e101548d6c379ef36b184b23b2c40c917733ee7b49d2dd8"
+  ],
+  "till3": [
+   0.01,
+   1798331775,
+   "0x2ac425311585bb110b16e3224ebb998ebdfbfe9e2288cd0e4a87a93fa26aea89"
+  ]
+ },
+ "returned": {
+  "till1": [
+   0.0856,
+   1797789522,
+   "0xd24ca58a3b865e80612990ed787d9c3173c6ce6bad47deffdaf252ec9f262cf4"
+  ],
+  "till2": [
+   0.1403,
+   1798313669,
+   "0xd624643c707454667e558c6581440db455d713856c1b8c3506ac8c9cfe9d9c63"
+  ],
+  "till3": [
+   23.5466,
+   1798425885,
+   "0x291c806961a8f7dfe8197ca1fdd8a545393ab39bc40129e65b6597ec1d9fbb7b"
+  ]
+ },
+ "silence": {
+  "wallets": 1968,
+  "signed": 0,
+  "who": 0,
+  "eth": 0.0005,
+  "since": 1798426387
+ },
+ "vault": {
+  "signed": 72,
+  "eth": [
+   15.089,
+   16.072
+  ]
+ }
+}

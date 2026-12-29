@@ -28,6 +28,13 @@ jobs:
         timeout-minutes: 8
         with:
           fetch-depth: 1
+          sparse-checkout: |      # only what the robots use (~60 MB): the whole project is 2.5 GB of videos. radar = the lists, on the state branch
+            .github
+            api
+            data
+            radar
+            risk-intelligence
+            scripts
       - name: Rounds
         timeout-minutes: 60
         env:

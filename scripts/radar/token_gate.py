@@ -88,7 +88,10 @@ KEEP_OK = QUIET | {'WASH_TRADING', 'DRAWDOWN_ABOVE_MAX'}
 # (project_check.py reads the X and the website of every token once a day and rejects by itself with the same codes.)
 # $OVRD (owner, 24/12/2026: "overdrive desativou o x e sumiu, remova o agora e coloque em red flag"). Checked that day at
 # 22:30 UTC: X answers that @UseOverdrive does not exist and get-overdrive.com is offline. The dev did not sell (dev map).
-FLAGGED = {'0x0f49c62d6b594323f7e61a8578c48d41b5e889e2': {'why': ['X_GONE', 'SITE_GONE'], 'at': 1798151449}}
+# $RUNNER (owner, 29/12/2026: "runner nao é bom foi financiado por carteiras possivelmente fraudulentas e o dev tem suply em wallets laterais"). Read that day: the robots of
+# the launch got 19.2% of the supply, sold more than they bought (pool_lp, rule 7), and the wallets that run them were opened by the one that opened the wallet of the launch.
+FLAGGED = {'0x0f49c62d6b594323f7e61a8578c48d41b5e889e2': {'why': ['X_GONE', 'SITE_GONE'], 'at': 1798151449},
+           '0xecb1182fd882fee3eb3d5aba10d5f8c639cf1337': {'why': ['HOUSE_SOLD', 'HOUSE_BOTS'], 'at': 1798551797}}
 MIN_SELLERS = 8                # distinct sellers outside the dev cluster in 24 h
 MIN_TRADERS = 15               # distinct wallets in the trades of the last 24 h
 MIN_PEOPLE = 25                # owner, 29/12/2026: fewer people than this trading in 3 days (pool_lp.crowd) = under observation, once the token is that old

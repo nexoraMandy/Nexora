@@ -22,3 +22,9 @@ node_modules/
 .ink-out/
 /out/devs-hold-video/audio/
 /out/devs-hold-video/prev/
+# the full-quality copy of a new video goes to the owner, not to the repository (scripts/pack_video.py)
+*.full.mp4
+*.full.mov
+*.full.mkv
+*.full.webm
+*.packing.mp4

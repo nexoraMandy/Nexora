@@ -23,6 +23,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          sparse-checkout: |      # only what the robots use (~60 MB): the whole project is 2.5 GB of videos. radar = the lists, on the state branch
+            .github
+            api
+            data
+            radar
+            risk-intelligence
+            scripts
       - name: Collect quotes
         env:
           BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}

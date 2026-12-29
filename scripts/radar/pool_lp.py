@@ -18,6 +18,9 @@ quote went on showing US$ 30 to 45 thousand.
   6. The contract that launched the token also trades it, buying and selling for itself, and makes half or more of the trades = HOUSE_BOTS. $RUNNER, $FROSH
      and $MCAT (29/12/2026): 63%, 88% and 89% of the trades of three days were of the launch contract; the owner: "deveria ser motivo para remover ele".
      It has to be born with the token: a stranger who runs a robot on a good token cannot take it out. It may come back when people trade it.
+  7. The robots that got part of the supply in the launch itself sold more of it than they bought = HOUSE_SOLD, for good, like any sale by the dev. $RUNNER
+     (29/12/2026; the owner: "o dev tem supply em wallets laterais"): three contracts of the launch got 19.2% of the supply, sold 33.1% and bought 25.5%, and all
+     the wallets that run them were opened with money of the wallet that opened the one of the launch. Robots that buy as much as they sell stay in rule 6.
 
 What cannot be read is never a pass: Unread is raised and the token waits (POOL_UNREAD).
 """
@@ -37,6 +40,7 @@ MAX_PAID = 8                   # wallets of the group asked for money of the lau
 MAX_AUTO = 40
 SWAP_V4 = '0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f'
 HOUSE_DAYS, HOUSE_MIN, HOUSE_SHARE, HOUSE_SIDE, HOUSE_S = 3, 20, .5, .2, 2 * 3600      # rule 6: days read, trades to judge, its part of them, its smaller side, read again after
+HOUSE_NET = .01                # rule 7: sold minus bought, in parts of the supply
 MAX_TXS = 5000                 # PIPEDOG (23/12/2026): 2 601 withdrawals by its many liquidity providers
 MODIFY = topic('ModifyLiquidity(bytes32,address,int24,int24,int256,bytes32)')
 INIT = topic('Initialize(bytes32,address,address,uint24,int24,address,uint160,int24)')
@@ -335,6 +339,40 @@ def house(c):
     return c['n'] >= HOUSE_MIN and c['h'] >= HOUSE_SHARE * c['n'] and min(c['hb'], c['h'] - c['hb']) >= HOUSE_SIDE * c['h']
 
 
+def own_trades(chain, token, quote, pool, mint, head, manager):
+    """Rule 7: what the contracts that kept some of the token in the launch transaction bought and sold in the pool since then: {own: {contract: [bought, sold, its last sale, the
+    block of it]}, got, buy, sell} in parts of the supply. A V4 pool only: there the swap says who made it."""
+    if len(pool) != 66:
+        return {}
+    rc = _batch(chain, [('eth_getTransactionReceipt', [mint['tx']])], 'launch')[0]
+    pms = {manager} if isinstance(manager, str) else set(manager)
+    kept, supply = {}, 0
+    for lg in rc['logs']:
+        if lg['address'].lower() == token and lg['topics'][0] == rpc.TRANSFER and len(lg['topics']) == 3 and lg['data'] not in ('0x', ''):
+            a, b, v = rpc.unpad(lg['topics'][1]), rpc.unpad(lg['topics'][2]), int(lg['data'], 16)
+            supply += v if a == NATIVE else 0
+            kept[a], kept[b] = kept.get(a, 0) - v, kept.get(b, 0) + v
+    own = sorted(a for a, v in kept.items() if supply and v * 1000 >= supply and a not in pms and a not in (NATIVE, token))
+    code = _batch(chain, [('eth_getCode', [a, 'latest']) for a in own], 'who got it in the launch') if own else []
+    own, first = [a for a, c in zip(own, code) if len(c) > 60], int(token, 16) < int(quote, 16)      # which side of the pool is the token
+    buy = sell = 0
+    who = {}
+    for a in own:
+        rows, b, s, last = _logs(chain, mint['block'], head, [SWAP_V4, pool, rpc.pad(a)], manager), 0, 0, None
+        for lg in rows:
+            v = _signed(lg['data'][2:66] if first else lg['data'][66:130])                                             # what the one who made the swap got (+) or gave (-) of the token
+            b, s, last = b + max(0, v), s + max(0, -v), lg if v < 0 else last
+        if rows:
+            who[a] = [round(b / supply, 6), round(s / supply, 6), last and last['transactionHash'], last and int(last['blockNumber'], 16)]
+        buy, sell = buy + b, sell + s
+    return {'own': who, 'got': round(sum(kept[a] for a in who) / supply, 4), 'buy': round(buy / supply, 4), 'sell': round(sell / supply, 4)} if who else {}
+
+
+def sold_own(c):
+    """rule 7 over what `own_trades` read"""
+    return bool(c) and c.get('sell', 0) - c.get('buy', 0) >= HOUSE_NET
+
+
 def new_removals(chain, token, pool, lo, head, manager, group):
     """Liquidity the group took out of the pool in [lo, head] (the live watch)."""
     if len(pool) == 66:
@@ -354,6 +392,8 @@ def gate_check(chain, token, pool, price_usd, entry, head, manager, stable):
         return ['DEV_REMOVED_LIQUIDITY']
     if lp.get('auto'):
         return ['DEV_AUTO_SALE']
+    if sold_own(lp.get('own')):
+        return ['HOUSE_SOLD']
     group = set((entry.get('scan') or {}).get('cluster') or {}) | set((entry.get('deep') or {}).get('members') or {})
     try:
         st = read(chain, token, pool, price_usd or 0, max(0, entry['mint']['block'] - 3000), head, manager, stable)
@@ -363,7 +403,12 @@ def gate_check(chain, token, pool, price_usd, entry, head, manager, stable):
         last = lp.get('crowd') or {'at': 0}
         if entry['mint'].get('tx') and time.time() - last['at'] >= HOUSE_S:
             try:
-                last = lp['crowd'] = crowd(chain, token, lp['pool'], entry['mint'], head, manager)
+                last = crowd(chain, token, lp['pool'], entry['mint'], head, manager)
+                own = own_trades(chain, token, st['quote'], lp['pool'], entry['mint'], head, manager) if last['a'] else {}
+                lp['crowd'] = last
+                lp.pop('own', None)
+                if own:
+                    lp['own'] = own
             except Unread:
                 if time.time() - last['at'] > 86400:       # the last reading stands for a day
                     raise
@@ -379,6 +424,8 @@ def gate_check(chain, token, pool, price_usd, entry, head, manager, stable):
     if auto:
         lp['auto'] = auto[-MAX_AUTO:]
         reasons.append('DEV_AUTO_SALE')
+    if sold_own(lp.get('own')):
+        reasons.append('HOUSE_SOLD')
     if last.get('n') and house(last):
         reasons.append('HOUSE_BOTS')
     if holds >= MIN_SHARE:
