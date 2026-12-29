@@ -28,6 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import base_live as B  # noqa: E402  (its list rules; importing it sets the Base constants of the engines, which are not used here)
 import behind  # noqa: E402
+import cross  # noqa: E402
 import pool_lp  # noqa: E402
 import rpc  # noqa: E402
 
@@ -185,6 +186,7 @@ def write(work, out_dir, now, head, state):
         'events': work['events'], 'note': 'Observation only. Not approved, not a buy signal.'}
     # the wallets behind each refused one: beside it on the page, and in the robot's own book (behind.py)
     top10.write_json(out / 'behind_ink.json', {'version': 1, 'at': int(now), 'tokens': behind.add('ink', state, page['rejected'], work)})
+    top10.write_json(out / 'cross_ink.json', cross.run('ink', CHAIN, state, page['rejected'], work, now))      # who bought each one in its first minute
     top10.write_json(out / 'ink.json', page)
     for t, w in ts.items():
         if w.get('map'):

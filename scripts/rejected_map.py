@@ -19,7 +19,7 @@ def apply(html: str) -> str:
 
     once('</head>', '<style id="nxrj-css">' + css_source('rejected_map.css') + '</style></head>')
     at = 'function R(){const e=ut.view,t=ut.id,n=500,a=280;'
-    once(at, MARK + '\n' + js_source('rejected_map.js') + '\n' + at)
+    once(at, MARK + '\n' + js_source('rejected_web.js') + '\n' + js_source('rejected_map.js') + '\n' + at)
     # o mapa: quem está nele e quando é redesenhado
     once('function nxV3MapList() {\n', 'function nxV3MapList() {\nif (nxRjOn()) return nxRjList();\n')
     once('function nxV3MapDraw() {\n', 'function nxV3MapDraw() {\nNXRJ.at = 0; if (nxRjSync()) { W(); H(); X("#side").innerHTML = q(); }\n')
@@ -30,7 +30,7 @@ def apply(html: str) -> str:
          'if (tl) { const nx = Math.min(a.x, tl[0]), ny = Math.min(a.y, tl[1]), d = Math.hypot(a.x - nx, a.y - ny); if (d < a.r + 4) { a.x > tl[0] ? a.x += (a.r + 4 - d) * .6 : a.y += (a.r + 4 - d) * .6; hit = 1; } }\n')
     once('const top = v === "tokens" ? nxV3RadarList(100).length : n, all = v === "tokens" || n <= 24, sig = v + ',
          'const rj = v === "tokens" && nxRjOn(), tl = L.tl = v === "tokens" ? nxRjRoom(W) : null, top = v === "tokens" ? rj ? 0 : nxV3RadarList(100).length : n, all = v === "tokens" || n <= 24, '
-         'sig = v + (tl ? tl.join() : "") + (rj ? N.map(e => nxRjSay(e.d)).join() : "") + ')
+         'sig = v + (tl ? tl.join() : "") + (rj ? NXRW.v + N.map(e => nxRjSay(e.d)).join() : "") + ')
     once('r = nxLkSize(v, i, n, obs) * s0, nm = all || i < 10, f = (slim ? 9.5 : 11) * (i < 10 ? 1.27 : 1);',
          'r = (rj ? nxRjSize(e.d, i, n) : nxLkSize(v, i, n, obs)) * s0, nm = all || i < 10, f = (slim ? 9.5 : 11) * (rj ? slim ? NXRJK.fs : NXRJK.fp : i < 10 ? 1.27 : 1);')
     once('lh: nm ? v === "tokens" ? 1.25 * f + 3 : 2.3 * f + 3 : 0, lw: nm ? v === "tokens" ?', 'lh: nm ? v === "tokens" && !rj ? 1.25 * f + 3 : 2.3 * f + 3 : 0, lw: nm ? rj ? nxRjLw(e.d, f) : v === "tokens" ?')

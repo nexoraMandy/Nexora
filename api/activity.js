@@ -203,7 +203,7 @@ async function read() {
 module.exports = async (req, res) => {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return res.status(405).json({error: 'method_not_allowed'}); }
   const q = req.query || {};
-  if (Object.keys(q).some(k => k !== '_vercel_share' && k !== 'dv')) return res.status(400).json({error: 'unexpected_query'});
+  if (Object.keys(q).some(k => k !== '_vercel_share' && k !== 'dv' && k !== 'x')) return res.status(400).json({error: 'unexpected_query'});
   if ('dv' in q) {
     const token = String(q.dv || '').toLowerCase();
     if (!ADDR.test(token)) return res.status(400).json({error: 'bad_token'});
@@ -216,6 +216,20 @@ module.exports = async (req, res) => {
     } catch (e) {
       res.setHeader('Cache-Control', 'no-store');
       return res.status(503).json({error: 'map_unavailable'});
+    }
+  }
+  // ?x=1: the wallets that two or more refused tokens have in common (asked for only when the refused ones are on the map)
+  if ('x' in q) {
+    const get = (f, g) => readState(f).then(g).catch(() => null), same = x => x;
+    try {
+      const L = await Promise.all(['top10', 'base', 'ink'].map(f => get(f + '.json', cleanTop))), B = await Promise.all(['top10', 'base', 'ink'].map(f => get('cross_' + f + '.json', same)));
+      if (!L.some(Boolean)) throw Error('no lists');
+      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=120, stale-while-revalidate=300');
+      return res.status(200).json(require('./_cross.cjs').web(L, B));
+    } catch (e) {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(503).json({error: 'web_unavailable'});
     }
   }
   try {
