@@ -3217,7 +3217,7 @@ diferentes, interações únicas… simples de entender… a Mandy como detetive
   | 009 A Mala (Base) | `suitcase` | NÃO PERCA A MALA DE VISTA: jogo dos três chapéus; o mesmo dinheiro abre um token atrás do outro |
   | 010 A Mão Mais Rápida | `robot` | DUELE COM O ROBÔ: comprar e vender mais rápido que ele |
   | 011 Os Xarás | `twins` | ACHE O VERDADEIRO: fila de suspeitos com o mesmo nome |
-  | 013 Quem Puxa os Fios (aberto) | `strings` | ACHE QUEM NÃO TEM FIO: sessenta bonecos de lata no mesmo ritmo, só um veio sozinho |
+  | 013 Quem Puxa os Fios | `strings` | ACHE QUEM NÃO TEM FIO: sessenta bonecos de lata no mesmo ritmo, só um veio sozinho |
   | 012 A Moeda no Pão ($PARICHKA) | `bread` | ACHE A MOEDA: cortar o pão fatia por fatia, com as vendas reais no relógio, ou sair da mesa |
 - **Prévia dos casos PREMIUM (24/12/2026, o dono: "os casos que não são free dão uma prévia do caso, mas exigem o supply de 250k do token"):** tocar numa pasta com cadeado (ou
   abrir o link direto dela) mostra a prévia (`nxMfPeek` no `mandy_files_more.js`): nome, resumo, os primeiros lançamentos do quadro, 2 dos 4 números e a prova A com a transação.
@@ -3339,14 +3339,14 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 |---|---|---|---|---|
 | 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, The Suitcase |
 | 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open |
-| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand |
+| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Last Show |
 | 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase |
 | 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect, Who Holds It |
 | 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue |
 | 2 | He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect |
 | 2 | Low lights, slow bass, nothing to worry about. | Luz baixa, baixo lento e nada pra se preocupar. | abertura calma, antes de tudo dar errado | Eighteen Seconds, Clean Hands, The Fastest Hand |
 | 3 | Happy hunting, detective. | Boa investigação, detetive. | despedida, no fim do filme | Eighteen Seconds, Case Closed, Who Bought First |
-| 3 | Good to see you again, detective. | Que bom te ver de novo, detetive. | abertura, falando com quem assiste | Mandy Files |
+| 3 | Good to see you again, detective. | Que bom te ver de novo, detetive. | abertura, falando com quem assiste | Mandy Files, The Last Show |
 | 3 | Open one and follow the money. | Abra uma e siga o dinheiro. | convite para abrir um caso | — |
 | 3 | Follow the money. | Siga o dinheiro. | o rastro do dinheiro começa | The Boss, The Suitcase |
 | 3 | Back already? | Já voltou? | alguém que volta: a pessoa, ou o culpado | The Repeat Offender |
@@ -3574,7 +3574,7 @@ que arquivos fechados ficam uns dias no site".
   em 3D. Bordões usados: "Names can be faked. Addresses can't." e "Happy hunting, detective." (filme "Case Closed" na tabela).
 - Para fechar outro caso do mesmo jeito: uma leitura final em `data/research/`, o `end` no caso, o texto fechado em `say()` e no livro do tipo dele, tirar o `next` e pôr o `shut`.
 
-### Caso 013 do MANDY FILES: "Strings Attached" / "Quem Puxa os Fios" (27/12/2026; PREMIUM, ABERTO; no `main` desde 27/12, a pedido do dono: "Publicar o caso 013")
+### Caso 013 do MANDY FILES: "Strings Attached" / "Quem Puxa os Fios" (27/12/2026; PREMIUM; no `main` desde 27/12, a pedido do dono: "Publicar o caso 013"; fechado em 29/12, ver a seção própria)
 Pedido do dono, com um dossiê de carteiras dele: "crie um caso com isso no mandy files, não lança no site, após fazer lança uma animação no estilo mandy files, exponha tudo e deixe o caso em aberto… crie robôs controlados por alguém,
 pessoa misteriosa, para falar do caso"; e, do estilo: "igual o da music box, mas com os modelos aprimorados claro" (3D, nunca motion graphics).
 - **O caso:** 80 carteiras pagas pelo mesmo caixa fizeram 5.904 das 6.001 compras de 9 tokens em 18/12; o caixa mandou 570 ETH a quatro pagadoras e recebeu 570,55 de volta; em 26/12, 729 carteiras de um segundo caixa fizeram 5.362 das 5.379
@@ -3597,6 +3597,16 @@ Pedidos do dono: "Faz um vídeo fechando o caso 10, quero o vídeo com a Mandy n
 - **Na página:** `'end'` no item do caso → `case_more.end()` (`kind: robot`) → `K.robot` no `nxMfLast` e os números da vida inteira no `say()`. As partes 1 a 3 continuam contando os dois dias de quando o caso abriu. `shut` = a hora em que foi para o `main` (29/12, 10:29 UTC).
 - **Filme:** `out/fastest-hand/` (64 s, inglês; `ROTEIRO.md` = cada cena, `README.md` = como refazer): a Mandy nova interroga um crupiê de latão. Seis falas novas dela (só em inglês); a voz dele é feita aqui, sem custo. Bordões: "Low lights, slow bass, nothing to worry about." e "Here's what I found.".
 - **O que ensinou:** com a Mandy nova, M, B e P ficavam entreabertos na fala (a boca de repouso dela não encosta): `seal` no `perform.py` fecha, e o `sync.py` confere. O tempo de gravação quase não depende do tamanho da imagem: cada navegador usa um núcleo só, então são quatro ao mesmo tempo (`render.sh`), nunca junto com os geradores de rosto (memória).
+
+### Caso 013 fechado: três caixas, um ingresso, e o filme "The Last Show" (29/12/2026; no site de testes)
+Pedido do dono: "Fecha esse caso então, veja a estética do anterior e faça algo legal com a nova Mandy e música nova".
+- **Última leitura** (`scripts/radar/case_strings_close.py` → `data/research/strings-close-2026-12-29.json`, 29/12 14:36 UTC): três caixas, um depois do outro. O primeiro elenco tinha 218 carteiras e fez 65.061 das 65.734 compras de **129 tokens** em 5,7 dias. O último show, o segundo pool do $CHONK: 941 carteiras, todas novas,
+  940 pagas pelo terceiro caixa, e **uma só de fora, com 0,0005 ETH**. Depois que a liquidez saiu, 143 carteiras devolveram o que tinham 22 segundos depois; em 12 minutos o caixa estava vazio. As 1.968 carteiras não assinaram nada desde 28/12, 02:53 UTC.
+- **O arquivo errou e diz que errou:** estava escrito que nenhuma negociação do segundo pool vinha das carteiras do caixa. Era verdade para os dois caixas conhecidos; havia um terceiro. O parágrafo continua na página, com a correção embaixo.
+- **As 1.968 carteiras estão em `data/nexora_side_wallets.json`** (nunca entram no mapa); nenhuma estava nele. A página diz isso, e a coleta para se deixar de ser verdade. A única de fora não está na lista.
+- **Regra:** nunca dizer de quem é a mão nem chamar de crime; não ligar ao caso 009 nem ao 010. As quatro que só assinam continuam sendo só uma suspeita.
+- **Na página:** `'end'` → `case_more.end()` (`kind: strings`) → `K.strings` no `nxMfLast`, que aqui também troca o título, a frase, os quatro números e a conclusão (o sexto item da lista). `shut`: acertar para a hora em que for para o `main`.
+- **Filme:** `out/last-show/` (75 s, inglês; `ROTEIRO.md` = cada cena, `README.md` = como refazer): o teatro apagado, uma lâmpada no palco, os robôs caídos, e a Mandy interroga o nº 17. Música nova, uma valsa de caixinha de música cuja corda acaba no meio. Bordões: "Good to see you again, detective." e "Here's what I found.".
 
 ### Filme novo em preparação: "THE HOUSE", o leilão em que a casa dá os lances (29/12/2026)
 Pedido do dono: "vamos fazer um novo video, mude a musica se preciso, video bem sincronizado, antes de mostrar o video completo me mostre em 10 segundos a mandy falando". O tema (o filtro ROBÔS DA CASA contado como um leilão) foi proposto aqui; **o filme inteiro só depois do OK dele nos dez segundos**.
@@ -3630,7 +3640,7 @@ fechando 2 casos (pesquisar o caso, fechar, depois postar no site os casos fecha
 - **Na página:** `c.end.k` (o tipo do caso) = fechado com leitura própria. `nxMfLast` (`mandy_files_book.js`) põe "Caso fechado." na frase, a prova "A última página", a parte **"A última página: caso fechado"** no dossiê
   (o que foi lido, e "Por que o arquivo está fechado") e a linha do diário. Vale para os tipos `hub`, `second`, `serial` e `spread`; outro tipo = mais uma entrada em `K` dentro de `nxMfLast` e em `case_more.end`. O caso 012 continua com o texto dele.
 - `shut` dos quatro = hora da publicação no `main` (`SHUT` no `case_files.py`): 3 dias na mesa e depois ARQUIVADOS, sozinho. As imagens de link dos quatro foram refeitas (`mandy_share_cards.py`).
-- **Casos ainda abertos:** o 013 (e o 008, do filme); o 009 e o 010 fecharam no site em 29/12.
+- **Casos ainda abertos:** só o 008, do filme (o 013 fechou em 29/12, junto com "The Last Show"; o 009 e o 010, no mesmo dia).
 - **Vídeos dos casos:** `out/cases-closed-video/` (32 s cada, inglês): "One Pocket" (001 + 005) e "Half of the Answer" (003 + 004). O `README.md` de lá diz como refazer. Bordões: "Here's what I found." e "Follow the money."; "Back already?" e
   "Red flag: the dev sold." (tabela atualizada e trancada).
 - **Vídeos de 10 s:** `out/promo-10s/` (inglês, sem voz, música do rádio do site): canal do Telegram (`t.me/nexoraaipons`), Altcoinist (TRADE → CA copiado → colar no bot) e FOMO (`@nexora_pons`). Os links com código de indicação não
@@ -4078,9 +4088,11 @@ scripts/radar/case_close.py               → a leitura final que fecha um caso 
 scripts/radar/case_strings.py             → a leitura do caso 013: caixas, pagadoras e as carteiras pagas por elas (27/12/2026)
 scripts/radar/case_shut.py                → a leitura final dos casos 001, 003, 004 e 005 (26/12/2026)
 scripts/radar/case_robot.py               → a vida inteira do robô do caso 010, a leitura que fecha ele (28/12/2026)
+scripts/radar/case_strings_close.py       → a vida inteira dos três caixas do caso 013, a leitura que fecha ele (29/12/2026)
 scripts/radar/case_suitcase.py            → a vida inteira da mala do caso 009, a leitura que fecha ele (29/12/2026)
 out/fastest-hand/                         → o filme "The Fastest Hand" (caso 010 fechado)
 out/the-suitcase/                         → o filme "The Suitcase" (caso 009 fechado) e as peças do teatro
+out/last-show/                            → o filme "The Last Show" (caso 013 fechado): os robôs caídos, a plateia, a valsa da caixinha de música
 out/the-house/                            → o filme "The House" (em preparação): os dez segundos, o roteiro e a música nova
 out/mandy-3d/                              → a Mandy detetive em 3D: o modelo de referência, a bancada, as medidas, os clipes da página (site/) e as cenas da abertura (opening/)
 scripts/mandy_noir.py, mandy_files_act.js → a Mandy detetive na mesa do MANDY FILES: dos quadros de out/mandy-site aos clipes (assets/noir/) e o tocador
