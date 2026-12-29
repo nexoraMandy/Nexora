@@ -256,6 +256,32 @@ class RobotsOfTheHouse(unittest.TestCase):
         self.assertFalse(self.go(robot + people * 3)[1])                                    # less than half: people trade it
         self.assertEqual(c['w'], 1)                                                         # older than the three days that were counted
 
+    def own(self, swaps, kept=None, code=None):
+        """rule 7: swaps = {contract: [what it got (+) or gave (-) of the token]}; kept = {who: parts of a thousand of the supply after the launch}"""
+        w = lambda v: f'{v % (1 << 256):064x}'      # noqa: E731
+        kept = {self.LAUNCH: 170, **(kept or {})}
+        launch = {'logs': [{'address': TOKEN, 'topics': [rpc.TRANSFER, rpc.pad(a), rpc.pad(b)], 'data': hex(v * 10 ** 18)} for a, b, v in
+                           [(pool_lp.NATIVE, self.PM, 1000)] + [(self.PM, a, v) for a, v in kept.items()]]}
+        logs = lambda c, lo, hi, topics, address=None, **k: [{'topics': topics, 'transactionHash': '0x' + str(i), 'blockNumber': hex(i + 1),      # noqa: E731
+                                                              'data': '0x' + w(-1) + w(v * 10 ** 18)} for i, v in enumerate(swaps.get(rpc.unpad(topics[2]), []))]
+        batch = lambda c, calls, **k: [launch if m == 'eth_getTransactionReceipt' else (code or {}).get(p[0], self.CODE) for m, p in calls]      # noqa: E731
+        with mock.patch.object(rpc, 'logs', logs), mock.patch.object(rpc, 'batch', batch):
+            c = pool_lp.own_trades('robinhood', TOKEN, pool_lp.NATIVE, self.POOL, {'block': 1, 'tx': '0xlaunch'}, 10 ** 7, self.PM)
+        return c, pool_lp.sold_own(c)
+
+    def test_sold_more_than_it_bought(self):
+        top10, other = __import__('top10'), '0x' + '5' * 40
+        c, out = self.own({self.LAUNCH: [100, -120, -60], other: [-40]}, {other: 30})
+        self.assertEqual((c['got'], c['buy'], c['sell'], out), (.2, .1, .22, True))
+        self.assertEqual((c['own'][self.LAUNCH], c['own'][other]), ([.1, .18, '0x2', 3], [0, .04, '0x0', 1]))
+        self.assertFalse(self.own({self.LAUNCH: [100, -105]})[1])                            # as much as it bought: a market made, rule 6
+        self.assertFalse(self.own({self.LAUNCH: [100, -40]})[1])
+        self.assertEqual(self.own({other: [-300]}), ({}, False))                            # it got nothing in the launch: a stranger
+        self.assertEqual(self.own({self.LAUNCH: [-90]}, code={self.LAUNCH: '0x'})[0], {})   # a wallet, not a contract
+        self.assertEqual(pool_lp.own_trades('robinhood', TOKEN, pool_lp.NATIVE, '0x' + '1' * 40, {'block': 1, 'tx': '0x'}, 9, self.PM), {})
+        self.assertEqual((top10.rej_kind(['HOUSE_SOLD', 'HOUSE_BOTS']), top10.case_kind(['HOUSE_SOLD'])), ('perm', 'side'))
+        self.assertEqual(pool_lp.gate_check('robinhood', TOKEN, self.POOL, 1, {'lp': {'own': c}}, 9, self.PM, USDC), ['HOUSE_SOLD'])      # once is for good
+
     def test_may_come_back(self):
         top10 = __import__('top10')
         self.assertEqual((top10.rej_kind(['HOUSE_BOTS']), top10.rej_kind(['FELL_SINCE_FOUND'])), ('mkt', 'mkt'))

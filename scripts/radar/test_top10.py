@@ -487,6 +487,20 @@ class Flagged(unittest.TestCase):
         top10.flag_tokens(work, self.F, NOW + 60)                                   # once
         self.assertEqual((len(work['events']), w['rj']), (n, NOW))
 
+    def test_out_already_for_something_that_may_change(self):
+        t = [x for x, f in self.F.items() if 'HOUSE_SOLD' in f][0]                  # $RUNNER, 29/12/2026: out for its robots, and it could come back
+        w = {'st': 'REJECTED', 'was': 1, 'rk': 'mkt', 'rj': NOW - 5000, 'why': ['HOUSE_BOTS'], 'sym': 'RUNNER', 'e': {'mint': {'signer': tok(500), 'tx': '0x1', 'block': 1}, 'lp': {'pool': '0x' + '6' * 64}},
+             'map': {'dev': tok(500), 'builtAt': NOW - 5000}}
+        work = {'tokens': {t: w}, 'events': []}
+        top10.flag_tokens(work, self.F, NOW); top10.flag_tokens(work, self.F, NOW + 60)
+        self.assertEqual((w['rk'], w['rj'], w['why']), ('perm', NOW, ['HOUSE_SOLD', 'HOUSE_BOTS']))
+        todo, _ = top10.plan([], work, {}, {}, POLICY, NOW + 90)
+        self.assertIn(('remap', t), [x[:2] for x in todo])                          # its map shows what the robots sold
+        own = {'own': {tok(9): [.1, .3, '0x2', 3]}, 'got': .2, 'buy': .1, 'sell': .3}
+        with mock.patch.object(top10.pool_lp, 'own_trades', lambda *a: own), mock.patch.object(top10.dev_map, 'build', lambda t, s, e, h, **k: {'_rows': [], 'own': e['lp']['own']}):
+            top10.remap_token(t, w, 99, {})
+        self.assertEqual(w['map']['own'], own)
+
     def test_a_sale_stays_next_to_it(self):
         work = {'tokens': {self.T: {'st': 'REJECTED', 'was': 1, 'why': ['DEV_SOLD', 'VOLUME_24H_LOW'], 'sym': 'OVRD'}}}
         top10.flag_tokens(work, self.F, NOW)

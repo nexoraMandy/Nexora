@@ -32,7 +32,8 @@ document.addEventListener("click", e => {
 });
 // the tabs this token has: t = thesis, d = dev, c = calls, r = red flag
 const nxThK = t => NXTH.d && NXTH.d[nxThKey(t)] || null, nxThWr = t => NXTHS.has[nxThKey(t)] || "";
-function nxThReds(t, k) { const r = nxThLive(t); return [...r, ...nxTyCon(t, k), ...nxTyFlags(t, k)]; }
+// a red flag of ours that says the same as a reason of the robot, with its numbers (`of` = the code), takes its place
+function nxThReds(t, k) { const own = nxTyCon(t, k), r = nxThLive(t).filter(c => !(c.c && own.some(o => o.of === c.c))); return [...r, ...own, ...nxTyFlags(t, k)]; }
 function nxThHas(t) { return !t ? "" : "tdc" + (nxThWr(t).includes("r") && !nxThK(t) || nxThReds(t, nxThK(t)).length ? "r" : ""); }
 function nxThOn() { return NXTH.on && ut.view === "token" && nxThHas(se[ut.id]).includes(NXTH.on) ? NXTH.on : ""; }
 function nxThShow(v) {

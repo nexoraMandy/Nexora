@@ -191,8 +191,14 @@ async function core(job, ctx, rows, members, soldIn) {
 async function places(job, c) {
   const s = job.s, mint = s.dev.mint, dev = mint.signer, token = job.address, total = s.meta && s.meta.supply ? BigInt(s.meta.supply) : null;
   const services = new Set((s.deep || {}).services || []);
-  const side = Object.entries(c.members).filter(([a]) => a !== dev).map(([a, m]) => ({ a, via: m.via === 'seed' ? 'token' : m.via,
+  const R = (s.lp || {}).own, side = Object.entries(c.members).filter(([a]) => a !== dev).map(([a, m]) => ({ a, via: m.via === 'seed' ? 'token' : m.via,
     from: m.from || (m.hop === 1 ? dev : null), eth: m.eth ?? null, b: m.block ?? null, tx: m.tx || null }));
+  // the robots that got the token in the launch itself (pool_lp, rule 7)
+  if (R) for (const [a, r] of Object.entries(R.own)) {
+    const x = { buy: Math.round(r[0] * 1e5) / 1000, sell: Math.round(r[1] * 1e5) / 1000 };
+    side.push({ a, via: 'bot', from: dev, eth: null, b: mint.block, tx: mint.tx || null, ...x });
+    if (POOL.soldOwn(R) && r[2] && !c.events.some(e => e.bot && e.a === a)) c.events.push({ k: 'side_sell', bot: 1, b: r[3], tx: r[2], a, pct: x.sell, buy: x.buy, via: 'bot' });
+  }
   const addrs = [...new Set([...c.events.map(e => e.a), ...side.map(x => x.a), ...side.map(x => x.from)])].filter(a => a && a !== dev && !L.BURN.has(a));
   const kinds = await L.codeKinds(addrs), eoas = addrs.filter(a => kinds[a] === 'eoa');
   const nn = eoas.length ? await L.batch(eoas.map(a => ['eth_getTransactionCount', [a, 'latest']]), { workers: 3 }) : [];

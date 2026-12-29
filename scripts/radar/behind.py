@@ -14,7 +14,7 @@ KEPT = 40                                          # of each token in the book
 BOOK = 600                                         # tokens in each book
 BOOKS = ('top10', 'base', 'ink')
 # a refusal that is about what wallets did. Lack of volume, a fall or a website that is gone says nothing about the wallets, and they do not go to the book
-ABOUT = {'DEV_SOLD', 'DEV_AUTO_SALE', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'LINKED_TO_RUG', 'DEV_REMOVED_LIQUIDITY', 'WALLET_FARM', 'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY',
+ABOUT = {'DEV_SOLD', 'DEV_AUTO_SALE', 'HOUSE_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'LINKED_TO_RUG', 'DEV_REMOVED_LIQUIDITY', 'WALLET_FARM', 'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY',
          'ONE_PAYER_HOLDS_SUPPLY', 'SNIPER_HOLDS_SUPPLY', 'HONEYPOT', 'CANNOT_SELL_ALL', 'WALLETS_BLOCKED'}
 HELD = {'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY', 'ONE_PAYER_HOLDS_SUPPLY', 'SNIPER_HOLDS_SUPPLY'}      # true while they hold it: a token refused for this alone may come back
 RANK = {'p': 0, 'd': 1, 'g': 3, 's': 4, 'f': 5}

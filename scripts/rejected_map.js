@@ -8,6 +8,7 @@ const NXRJ = {on: 0, el: null, h: "", last: "", at: 0, list: []}, NXRJK = {day: 
 const NXRJW = {
   DEV_REMOVED_LIQUIDITY: [1, "TOOK THE LIQUIDITY", "TIROU A LIQUIDEZ", "The dev took money out of the pool. Without it, whoever holds the token has nowhere to sell.", "O dev tirou dinheiro do pool. Sem ele, quem tem o token não tem para onde vender."],
   DEV_SOLD: [1, "DEV SOLD", "O DEV VENDEU", "Whoever launched it sold their own tokens. One sale is enough: the token never comes back to the list.", "Quem lançou vendeu os próprios tokens. Uma venda já basta: o token não volta mais para a lista."],
+  HOUSE_SOLD: [2, "ITS ROBOTS SOLD", "ROBÔS VENDERAM", "Robots of the launch got part of the supply when it was born, and sold more than they bought. It counts as a sale by the dev.", "Robôs do lançamento ganharam parte do supply quando ele nasceu, e venderam mais do que compraram. Vale como venda do dev."],
   DEV_AUTO_SALE: [1, "SELLS FOR THE DEV", "VENDE PELO DEV", "At each rise the launchpad sells the token by itself and sends the money to the dev. It counts as a sale by the dev.", "A cada subida o launchpad vende o token sozinho e manda o dinheiro ao dev. Vale como venda do dev."],
   HONEYPOT: [1, "HONEYPOT", "HONEYPOT", "Whoever buys it cannot sell.", "Quem compra não consegue vender."],
   CANNOT_SELL_ALL: [1, "CANNOT SELL ALL", "NÃO VENDE TUDO", "The contract does not let a holder sell everything.", "O contrato não deixa o dono vender tudo o que tem."],
@@ -72,7 +73,7 @@ function nxRjWhy(t) {
   const L = C.map(c => {
     const w = NXRJW[c] || NXRJ0, own = /_HOLDS_SUPPLY$/.test(c) && H.length, words = nxV3Why[c] ? nxV3T(...nxV3Why[c]) : nxV3T("did not pass the filter", "não passou no filtro");
     if (own && held++) return null;                        // the wallets were already told, with their numbers
-    return {src: "site", live: 1, t: own ? H.join(". ") : words, d: nxV3T(w[3], w[4])};
+    return {src: "site", live: 1, c, t: own ? H.join(". ") : words, d: nxV3T(w[3], w[4])};
   }).filter(Boolean);
   return L.length ? L : [{src: "site", live: 1, t: nxV3T("did not pass the filter", "não passou no filtro"), d: nxV3T(NXRJ0[3], NXRJ0[4])}];
 }

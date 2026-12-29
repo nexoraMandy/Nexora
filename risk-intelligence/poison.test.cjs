@@ -134,7 +134,9 @@ test('the robots of the house (pool_lp, rule 6): the launch contract that makes 
   assert.ok(!POOL.house(c(569, 0, 0)) && !POOL.house(c(85, 49, 49)) && !POOL.house(c(19, 19, 9)));
   const fs = require('node:fs'), path = require('node:path'), read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
   const py = read('scripts/radar/pool_lp.py').match(/HOUSE_DAYS, HOUSE_MIN, HOUSE_SHARE, HOUSE_SIDE, HOUSE_S = (\S+), (\S+), (\S+), (\S+),/).slice(1).map(Number);
-  const js = read('api/_scan_pool.cjs').match(/const HOUSE = \{ DAYS: (\S+), MIN: (\S+), SHARE: (\S+), SIDE: (\S+), PEOPLE/).slice(1).map(Number);
+  const js = read('api/_scan_pool.cjs').match(/const HOUSE = \{ DAYS: (\S+), MIN: (\S+), SHARE: (\S+), SIDE: (\S+), NET/).slice(1).map(Number);
   assert.deepEqual(js, py);                                 // one ruler for the robots and for the queue
-  for (const code of ['HOUSE_BOTS', 'FELL_SINCE_FOUND']) for (const [f, n] of [['scripts/scan_queue.js', 2], ['scripts/wallets_v3.js', 2], ['scripts/rejected_map.js', 1], ['api/_card.cjs', 1]]) assert.equal(read(f).split(code + ': [').length - 1, n, f + ' ' + code);
+  assert.equal(POOL.HOUSE.NET, Number(read('scripts/radar/pool_lp.py').match(/^HOUSE_NET = (\S+)/m)[1]));
+  assert.ok(POOL.soldOwn({ buy: .2552, sell: .3315 }) && !POOL.soldOwn({ buy: .7518, sell: .6997 }) && !POOL.soldOwn(null) && TOKEN.VETO.has('HOUSE_SOLD'));      // rule 7: $RUNNER, $MCAT
+  for (const code of ['HOUSE_BOTS', 'HOUSE_SOLD', 'FELL_SINCE_FOUND']) for (const [f, n] of [['scripts/scan_queue.js', 2], ['scripts/wallets_v3.js', 2], ['scripts/rejected_map.js', 1], ['api/_card.cjs', 1]]) assert.equal(read(f).split(code + ': [').length - 1, n, f + ' ' + code);
 });
