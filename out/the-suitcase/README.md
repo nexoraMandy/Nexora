@@ -5,6 +5,7 @@ Pedido do dono: "Não precisa [refazer o THE FASTEST HAND], apenas feche mais um
 `NEXORA-The-Suitcase-en.mp4`: 62 s, inglês, 1920×1080, 30 quadros por segundo. É o primeiro filme com a boca consertada (a do THE FASTEST HAND, sem os defeitos). O roteiro, cena a cena, está no `ROTEIRO.md`.
 
 - **Todo número** sai de `data/research/suitcase-close-2026-12-29.json` (`scripts/radar/case_suitcase.py`, 29/12/2026, 06:50 UTC). "104 sentaram, 97 saíram com menos" vale para os 1.248 tokens lidos troca por troca, e a tela diz isso.
+- **Um contrato, não uma mala só:** o dinheiro de três quantias (3,513421, 3,211342 e 7,513421 ETH) é o mesmo; o da de 3,248413 (6.084 tokens) nunca encostou nas outras. O que vale para os 16.216 é o contrato, e é isso que a tela diz.
 - **O que o filme não diz:** quem carrega a mala. Por isso ela anda na mão de uma luva com a manga que some no escuro. Nada liga esta mala aos robôs do caso 013: não usar os bonecos de lata aqui.
 - **"The dev never sold" é verdade:** ele nunca vende o token; ele tira a liquidez. O bordão existe para inocentar, e aqui a frase seguinte vira ele do avesso.
 - **O nome copiado (HELP) é de outra pessoa,** que não tem culpa: o letreiro da esquerda diz THE ORIGINAL e a hora em que ele abriu antes.

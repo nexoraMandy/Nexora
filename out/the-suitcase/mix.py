@@ -53,7 +53,7 @@ SA = json.load(open(D + '/lines.json'))
 # the lamps of the edge strike from the middle to the sides; the curtain; two latches
 def foot(t0, k=0.):
     for j in range(13): a = t0 + .055 * abs(j - 6); put(tick(100 + j, 1500 + 90 * j), a, -21 + k, (j - 6) * .13); put(buzz(.05, j), a, -30 + k, (j - 6) * .13); put(buzz(.18, 40 + j), a + .22, -34 + k, (j - 6) * .13)
-foot(.30)
+foot(.30); put(tick(1, 900), .12, -12); put(thud(9, 120, .2), .12, -18); put(buzz(.5, 9) * np.linspace(1, 0, int(.5 * SR)), .13, -28)          # and the spot, first of all
 put(velvet(g(3) - g(1), 11), g(1) + .1, -21); put(ring([(2100, 1, 9), (3300, .6, 12)], .6, 9, .3) , g(1) + .12, -30)
 for j in range(16): put(tick(140 + j, 2600 + 80 * (j % 5)), g(1) + .14 + .085 * j, -33, -.5 + j / 15)
 for a, k, p in ((g(4), 0, -.15), (g(4.5), 0, .15)): put(latch(12), a, -9 + k, p); put(thud(3, 130, .2), a, -18, p)
