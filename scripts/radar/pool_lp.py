@@ -15,6 +15,9 @@ quote went on showing US$ 30 to 45 thousand.
      (29/12/2026): it left orders to sell in 8 price ranges at the launch and, each time one was sold, sent the money to the dev: 0.753 WETH in 7 payments,
      with nothing leaving the wallet of the dev. The owner: "Acho que conta" (as a sale by the dev). Only positions of the launch contract itself, and only
      money that comes from it: nobody else can make a token look like this.
+  6. The contract that launched the token also trades it, buying and selling for itself, and makes half or more of the trades = HOUSE_BOTS. $RUNNER, $FROSH
+     and $MCAT (29/12/2026): 63%, 88% and 89% of the trades of three days were of the launch contract; the owner: "deveria ser motivo para remover ele".
+     It has to be born with the token: a stranger who runs a robot on a good token cannot take it out. It may come back when people trade it.
 
 What cannot be read is never a pass: Unread is raised and the token waits (POOL_UNREAD).
 """
@@ -32,6 +35,8 @@ MAX_WALLETS = 24               # wallets of the group read for other pools (the 
 MAX_POOLS = 12
 MAX_PAID = 8                   # wallets of the group asked for money of the launch contract (rule 5: the dev first)
 MAX_AUTO = 40
+SWAP_V4 = '0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f'
+HOUSE_DAYS, HOUSE_MIN, HOUSE_SHARE, HOUSE_SIDE, HOUSE_S = 3, 20, .5, .2, 2 * 3600      # rule 6: days read, trades to judge, its part of them, its smaller side, read again after
 MAX_TXS = 5000                 # PIPEDOG (23/12/2026): 2 601 withdrawals by its many liquidity providers
 MODIFY = topic('ModifyLiquidity(bytes32,address,int24,int24,int256,bytes32)')
 INIT = topic('Initialize(bytes32,address,address,uint24,int24,address,uint160,int24)')
@@ -292,6 +297,44 @@ def _paid_eth(chain, took, by, dev):
     return [{'tx': h, 'block': b, 'by': by, 'wallet': dev, 'asset': NATIVE, 'raw': str(v)} for h, b, v in up] if len(up) > 1 else []
 
 
+def crowd(chain, token, pool, mint, head, manager):
+    """Who traded the token in the last HOUSE_DAYS: {n trades, p people, a the launch contract that trades for itself, h its trades, hb its buys, at}. The trader is who
+    ends the transaction with more or less of the token, never who signs it."""
+    lo = max(mint['block'], head - int(HOUSE_DAYS * 86400 / rpc.BLOCK_S[chain]))
+    v4 = len(pool) == 66
+    side, ok = manager if v4 else pool, {lg['transactionHash'] for lg in _logs(chain, lo, head, [SWAP_V4, pool], manager)} if v4 else None
+    per = {}
+    for lg in _logs(chain, lo, head, [rpc.TRANSFER], token):
+        h = lg['transactionHash']
+        if len(lg['topics']) != 3 or lg['data'] in ('0x', '') or ok is not None and h not in ok:
+            continue
+        v, d = int(lg['data'], 16), per.setdefault(h, {})
+        for a, x in ((rpc.unpad(lg['topics'][1]), -v), (rpc.unpad(lg['topics'][2]), v)):
+            d[a] = d.get(a, 0) + x
+    n, trades, buys = 0, {}, {}
+    for d in per.values():
+        went = d.pop(side, 0)
+        who = [(abs(v), a) for a, v in d.items() if v and went and (v > 0) != (went > 0) and a != NATIVE]
+        if who:
+            a = max(who)[1]
+            n, trades[a], buys[a] = n + 1, trades.get(a, 0) + 1, buys.get(a, 0) + (d[a] > 0)
+    out = {'n': n, 'p': len(trades), 'a': None, 'h': 0, 'hb': 0, 'at': int(time.time())}
+    big = [a for a in sorted(trades, key=lambda a: -trades[a])[:3] if trades[a] * 5 >= n and a != token]
+    if big:
+        born = str(_batch(chain, [('eth_getTransactionReceipt', [mint['tx']])], 'launch')[0]['logs'])
+        code = _batch(chain, [('eth_getCode', [a, 'latest']) for a in big], 'who trades it')
+        for a, c in zip(big, code):
+            if len(c) > 60 and a[2:] in born:              # a contract (a wallet with code of its own, EIP-7702, is short), there since the launch
+                out.update(a=a, h=trades[a], hb=buys[a], p=len(trades) - 1)
+                break
+    return out
+
+
+def house(c):
+    """rule 6 over what `crowd` read"""
+    return c['n'] >= HOUSE_MIN and c['h'] >= HOUSE_SHARE * c['n'] and min(c['hb'], c['h'] - c['hb']) >= HOUSE_SIDE * c['h']
+
+
 def new_removals(chain, token, pool, lo, head, manager, group):
     """Liquidity the group took out of the pool in [lo, head] (the live watch)."""
     if len(pool) == 66:
@@ -317,6 +360,13 @@ def gate_check(chain, token, pool, price_usd, entry, head, manager, stable):
         out = group_removed(chain, token, st, group) if st['removals'] else []
         holds = group_holds(chain, st, group) if not out else 0
         auto = auto_sales(chain, st, entry['mint'], group, entry['mint']['block'], head, proof.ASSETS[chain]) if not out and entry['mint'].get('signer') else []
+        last = lp.get('crowd') or {'at': 0}
+        if entry['mint'].get('tx') and time.time() - last['at'] >= HOUSE_S:
+            try:
+                last = lp['crowd'] = crowd(chain, token, lp['pool'], entry['mint'], head, manager)
+            except Unread:
+                if time.time() - last['at'] > 86400:       # the last reading stands for a day
+                    raise
     except Unread as e:
         lp['why'] = str(e)[:100]
         return ['POOL_UNREAD']
@@ -329,6 +379,8 @@ def gate_check(chain, token, pool, price_usd, entry, head, manager, stable):
     if auto:
         lp['auto'] = auto[-MAX_AUTO:]
         reasons.append('DEV_AUTO_SALE')
+    if last.get('n') and house(last):
+        reasons.append('HOUSE_BOTS')
     if holds >= MIN_SHARE:
         reasons.append('DEV_CONTROLS_LIQUIDITY')
     if st['usd'] is not None and st['usd'] < MIN_REAL_USD or st['usd'] is None and not st['amount']:

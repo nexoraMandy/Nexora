@@ -2723,14 +2723,25 @@
    ],
    "con": [
     {
+     "src": "us",
+     "t": [
+      "Most of the trades are of its own robots.",
+      "A maior parte das negociações é dos próprios robôs."
+     ],
+     "d": [
+      "176 of the 281 trades from Dec 26 to 29. They are made by the contract that launched the token, buying and selling by itself.",
+      "176 das 281 trocas de 26 a 29/12. Quem faz é o contrato que lançou o token, comprando e vendendo sozinho."
+     ]
+    },
+    {
      "src": "site",
      "t": [
       "The robots hold 13.6% of the tokens.",
       "Os robôs seguram 13,6% dos tokens."
      ],
      "d": [
-      "It is what the page showed on Dec 29. Part of the trades is of the robots themselves.",
-      "É o que a página mostrava em 29/12. Uma parte das negociações é dos próprios robôs."
+      "It is what the page showed on Dec 29.",
+      "É o que a página mostrava em 29/12."
      ]
     },
     {
@@ -2785,6 +2796,17 @@
     ]
    ],
    "con": [
+    {
+     "src": "us",
+     "t": [
+      "Almost all the trades are of its own robots.",
+      "Quase todas as negociações são dos próprios robôs."
+     ],
+     "d": [
+      "321 of the 366 trades from Dec 26 to 29. In those days only 4 other wallets bought it.",
+      "321 das 366 trocas de 26 a 29/12. Nesses dias só 4 outras carteiras compraram."
+     ]
+    },
     {
      "src": "site",
      "t": [

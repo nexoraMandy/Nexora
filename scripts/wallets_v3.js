@@ -75,6 +75,7 @@ const nxV3Reasons = {
   VOLUME_24H_LOW: ["no volume", "sem volume"],
   LOW_ACTIVITY_6H: ["few trades in 24h", "poucas negociações em 24h"],
   WASH_TRADING: ["tiny trades in bulk (volume bot)", "negociações minúsculas em massa (robô de volume)"],
+  HOUSE_BOTS: ["most of the trades are robots of the launch itself", "a maior parte das negociações é de robôs do próprio lançamento"], FELL_SINCE_FOUND: ["it fell too much since we found it", "caiu demais desde que achamos"],
   PRICE_COLLAPSE: ["price collapsed", "preço desabou"],
   DEV_HOLDS_SUPPLY: ["who launched it holds too much of the supply", "quem lançou segura supply demais"], GROUP_HOLDS_SUPPLY: ["one group of wallets holds too much of the supply", "um grupo de carteiras segura supply demais"], SNIPER_HOLDS_SUPPLY: ["a launch sniper holds too much of the supply", "um sniper do lançamento segura supply demais"], ONE_PAYER_HOLDS_SUPPLY: ["one wallet paid for most of its largest holders", "uma carteira só bancou a maior parte dos maiores donos"],
   DEV_SOLD: ["the dev sold", "o dev vendeu"],
@@ -546,7 +547,8 @@ function nxV3TopOk(t, top) {
 const nxV3Why = {
   NO_BUYS_LAST_60_MIN: ["no buys in the last 24 hours", "nenhuma compra nas últimas 24 horas"], VOLUME_24H_LOW: ["no volume", "sem volume"],
   LOW_ACTIVITY_6H: ["too few trades in 24h", "poucas negociações em 24h"],
-  WASH_TRADING: ["volume bot", "robô de volume"], LIQUIDITY_BELOW_MIN: ["liquidity below the minimum", "liquidez abaixo do mínimo"],
+  WASH_TRADING: ["volume bot", "robô de volume"], HOUSE_BOTS: ["most of the trades are robots of the launch itself", "a maior parte das negociações é de robôs do próprio lançamento"],
+  FELL_SINCE_FOUND: ["it fell too much since we found it, and few people trade it", "caiu demais desde que achamos, e pouca gente negocia"], LIQUIDITY_BELOW_MIN: ["liquidity below the minimum", "liquidez abaixo do mínimo"],
   LIQUIDITY_TO_VALUATION_LOW: ["liquidity too low for its value", "liquidez baixa para o valor"], VALUATION_BELOW_MIN: ["value below US$ 5 thousand", "valor abaixo de US$ 5 mil"],
   VALUATION_ABOVE_MAX: ["value above US$ 1 million", "valor acima de US$ 1 milhão"], PRICE_COLLAPSE: ["price collapse", "queda forte do preço"],
   DRAWDOWN_ABOVE_MAX: ["too far below its recent high", "muito abaixo do topo recente"], BELOW_THE_TOP: ["a better-ranked token came in", "um token mais bem colocado entrou"],
@@ -1157,7 +1159,7 @@ function nxV3RejKind(r) {
   if (r.k === "obs") return nxV3ObsWord();
   if (nxV3Gone(r)) return nxV3T("RED FLAG · OUT FOR GOOD", "RED FLAG · SAIU DE VEZ");
   if (nxV3Held(r)) return nxV3T("TOO MUCH IN ONE HAND · MAY COME BACK", "SUPPLY PRESO · PODE VOLTAR");
-  if (nxV3.calm && r.k === "mkt" && !nxV3Calm(r)) return (r.why || []).includes("WASH_TRADING") ? nxV3T("VOLUME BOT · MAY COME BACK", "ROBÔ DE VOLUME · PODE VOLTAR") : nxV3T("PRICE COLLAPSE · MAY COME BACK", "DESPENCOU · PODE VOLTAR");
+  if (nxV3.calm && r.k === "mkt" && !nxV3Calm(r)) return (r.why || []).some(c => c === "WASH_TRADING" || c === "HOUSE_BOTS") ? nxV3T("VOLUME BOT · MAY COME BACK", "ROBÔ DE VOLUME · PODE VOLTAR") : nxV3T("PRICE COLLAPSE · MAY COME BACK", "DESPENCOU · PODE VOLTAR");
   return r.k === "perm" ? nxV3T("OUT FOR GOOD", "SAIU DE VEZ") : nxV3T("WEAK MARKET · MAY COME BACK", "MERCADO FRACO · PODE VOLTAR");
 }
 // RED FLAG: the project vanished (its X or website, read every day by scripts/radar/project_check.py, or token_gate.FLAGGED)
@@ -1185,6 +1187,8 @@ function nxV3RejBanner(t) {
         "O projeto sumiu: ninguém mais responde pelo token. O X e o site de todos os tokens são conferidos a cada 24 horas, e o que some sai do TOP TOKENS de vez. Equipe que some já é um alerta, mesmo sem venda do dev.")
       : nxV3Held(r) ? _(nxV3Hands(t).map(nxV3Up).join(". ") + (nxV3Hands(t).length ? ". " : "")) + nxV3T("If they sell, the price falls. The robot counts what they hold on every turn, and when they leave the token is read again from the start.", "Se venderem, o preço cai. O robô conta o que elas seguram a cada rodada e, quando saírem, lê o token de novo desde o começo.")
       : r.k === "perm" ? nxV3T("It left the TOP TOKENS for good: it never comes back.", "Saiu do TOP TOKENS de vez: não volta mais.")
+      : (r.why || []).includes("HOUSE_BOTS") ? nxV3T("It left the TOP TOKENS because the trading is not of people. It is read again, and comes back if people start to trade it.",
+        "Saiu do TOP TOKENS porque o movimento não é de gente. Ele é relido, e volta se gente passar a negociar.")
       : nxV3T("It left the TOP TOKENS while the market is weak. When it passes the filter again, it goes back to the top.",
         "Saiu do TOP TOKENS enquanto o mercado está fraco. Quando passar no filtro de novo, volta para o top.")}</small></div>`;
 }

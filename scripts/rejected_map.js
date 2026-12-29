@@ -30,6 +30,8 @@ const NXRJW = {
   SITE_GONE: [4, "SITE IS GONE", "O SITE SUMIU", "The website of the project is offline. A team that vanishes is a warning of its own.", "O site do projeto saiu do ar. Equipe que some já é um alerta."],
   DEV_SHARED_DEPLOYER: [5, "LAUNCH BOT", "ROBÔ LANÇOU", "It was launched by a wallet that launches token after token: nobody can say who the dev is.", "Foi lançado por uma carteira que lança um token atrás do outro: não dá para saber quem é o dev."],
   DEV_CLUSTER_TOO_WIDE: [5, "DEV SPREAD IT", "DEV ESPALHOU", "The dev spread the token over too many wallets to follow.", "O dev espalhou o token por carteiras demais para seguir."],
+  HOUSE_BOTS: [4, "ITS OWN ROBOTS", "ROBÔS DA CASA", "The contract that launched it buys and sells it by itself, and makes most of the trades. It looks like people, and it is not.", "O contrato que lançou ele compra e vende sozinho, e faz a maior parte das negociações. Parece gente, e não é."],
+  FELL_SINCE_FOUND: [6, "FELL ON OUR LIST", "CAIU NA LISTA", "It lost most of what it was worth when NEXORA found it, and few people still trade it.", "Perdeu a maior parte do que valia quando a NEXORA achou ele, e pouca gente ainda negocia."],
   WASH_TRADING: [5, "VOLUME BOT", "ROBÔ DE VOLUME", "The trades are tiny and endless: a robot making it look busy.", "As negociações são minúsculas e sem fim: um robô fingindo movimento."],
   PRICE_COLLAPSE: [6, "PRICE COLLAPSED", "DESPENCOU", "The price fell hard in a short time.", "O preço caiu forte em pouco tempo."],
   DRAWDOWN_ABOVE_MAX: [6, "FELL FROM THE TOP", "CAIU DO TOPO", "It lost most of what it was worth at its highest.", "Perdeu a maior parte do que valia no topo."],

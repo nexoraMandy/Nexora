@@ -31,7 +31,7 @@ async function scan(chain, token, on) {
     row: m.pool ? { drawdownPct: m.drawdownPct ?? null, lifeDropPct: m.lifeDropPct ?? null, floor: m.floor ?? null, realUsd: m.realUsd ?? null } : null,
     gate: { devStatus: d.devStatus === 'SOLD' ? 'SOLD' : x.dev && x.dev.status, sellers24h: x.sellers24h, traders24h: x.traders24h, lastTradeAt: x.lastTradeAt, holders: (s.gp || {}).holders ?? null,
       burns: d.burned || 0, checkedAt: Math.round(Date.now() / 1000), sale: ((s.gp || {}).evm || {}).sale || null },
-    entry: d.mint ? { mint: d.mint, devStatus: d.devStatus || null, burned: d.burned || 0,
+    entry: d.mint ? { mint: d.mint, ...(s.lp && s.lp.crowd ? { lp: { crowd: s.lp.crowd } } : {}), devStatus: d.devStatus || null, burned: d.burned || 0,
       deep: dp.status ? { status: dp.status, members: { ...(d.cluster || {}), ...(dp.members || {}) }, sold: (dp.sold || []).slice(0, 10), linked: dp.linked ?? null, holdPct: dp.holdPct ?? null, checkedTo: s.head, checkedAt: Math.round(Date.now() / 1000) } : null } : null,
     links: ((x.phase2 || {}).links) || null, map: map ? JSON.parse(map) : null,
   };

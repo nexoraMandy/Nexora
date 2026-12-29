@@ -10,7 +10,14 @@ const NXTH = {on: "", el: null, d: null, wait: 0, bad: 0, key: "", html: "", pg:
 const nxThKey = t => t ? t.full.toLowerCase() : "";
 const nxThL = x => Array.isArray(x) ? nxV3T(x[0], x[1]) : x;
 // what the site itself measured against it: it left the list, and why (a weak market is not a red flag)
-function nxThLive(t) { const r = nxV3Rej(t), h = nxV3Hands(t); return h.length ? h.map(x => ({src: "site", live: 1, t: nxV3Up(x), d: nxV3Held(r) ? nxV3T("Too much in one hand: the token is off the list until this changes.", "Supply demais numa mão só: o token fica fora da lista até isso mudar.") : nxV3T("A sale of it brings the price down. An address does not say who the person is: this is only what the wallets did.", "Uma venda disso derruba o preço. Endereço não diz quem é a pessoa: isto é só o que as carteiras fizeram.")})) : r && r.k === "perm" ? [{src: "site", live: 1, t: nxV3WhyText(r.why, t), d: nxV3T("The token left the TOP TOKENS for good.", "O token saiu do TOP TOKENS de vez.")}] : []; }
+function nxThLive(t) { const r = nxV3Rej(t), h = nxV3Hands(t); return h.length ? h.map(x => ({src: "site", live: 1, t: nxV3Up(x), d: nxV3Held(r) ? nxV3T("Too much in one hand: the token is off the list until this changes.", "Supply demais numa mão só: o token fica fora da lista até isso mudar.") : nxV3T("A sale of it brings the price down. An address does not say who the person is: this is only what the wallets did.", "Uma venda disso derruba o preço. Endereço não diz quem é a pessoa: isto é só o que as carteiras fizeram.")})) : r && r.k === "perm" ? [{src: "site", live: 1, t: nxV3WhyText(r.why, t), d: nxV3T("The token left the TOP TOKENS for good.", "O token saiu do TOP TOKENS de vez.")}]
+    : r && (r.why || []).some(c => c === "HOUSE_BOTS" || c === "FELL_SINCE_FOUND") ? [{src: "site", live: 1, t: nxV3Up(nxV3WhyText(r.why, t)), d: nxV3T("The token is off the list. It is read again, and comes back only if this changes.", "O token está fora da lista. Ele é relido, e só volta se isso mudar.")}] : nxThFell(t); }
+// half or more of what it was worth when the site found it is gone (29/12/2026, $RUNNER: it fell 71% on our own list and no screen called it a red flag)
+function nxThFell(t) {
+  const f = nxV3Found(t);
+  return f && f.now <= -50 ? [{src: "site", live: 1, t: nxV3T(`It fell ${Math.round(-f.now)}% since NEXORA found it.`, `Caiu ${Math.round(-f.now)}% desde que a NEXORA achou ele.`),
+    d: nxV3T(`It was worth ${nxV3Usd(f.v)} then. A token that falls this much is examined again to decide whether it stays.`, `Valia ${nxV3Usd(f.v)} naquele dia. Token que cai assim passa por uma nova análise, que decide se ele fica.`)}] : [];
+}
 // the tabs this token has: t = thesis, d = dev, c = calls, r = red flag
 const nxThK = t => NXTH.d && NXTH.d[nxThKey(t)] || null, nxThWr = t => NXTHS.has[nxThKey(t)] || "";
 function nxThReds(t, k) { const r = nxThLive(t); return [...r, ...nxTyCon(t, k), ...nxTyFlags(t, k)]; }

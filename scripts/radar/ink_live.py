@@ -308,7 +308,7 @@ def main(state_dir, out_dir):
     for t in mine:
         if t in ts and t in rows and t not in got and not (ts[t]['st'] == 'REJECTED'):
             keep = {k: ts[t]['row'].get(k) for k in ('drawdownPct', 'lifeDropPct', 'floor', 'dexPaid')}
-            q = dict(rows[t], **{k: v for k, v in keep.items() if v is not None})
+            q = dict(rows[t], **{k: v for k, v in keep.items() if v is not None}, **token_gate.found_of(ts[t]))
             ts[t]['row'] = {k: q[k] for k in B.ROW if q.get(k) is not None}
             top10.track_price(ts[t], q.get('priceUsd'), now)
             why = token_gate.market_reasons(q, policy)

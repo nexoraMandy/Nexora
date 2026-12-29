@@ -44,6 +44,7 @@ TURN_S = 8 * 60                 # no new token (or map) is started after this
 STALE_S = 2 * 3600
 MAX_LIST, MAX_REJ, EVENTS = 60, 20, 20      # 60 = what the page takes (api/activity.js). It was 25: on 28/12/2026 Ink had more clean tokens than that and the last ones stayed out
 ACC_KEEP_S, ACC_MAX, ACC_AGAIN_S = 7 * 86400, 40, 3600         # accepted by the queue: how long, how many, and when one that failed is read again
+TH = json.loads((Path(__file__).resolve().parents[2] / 'risk-intelligence/policy.json').read_text())['thresholds']
 UNREAD = top10.UNREAD | {'DEEP_CHECK_ERROR', 'GOPLUS_NO_DATA', 'DEV_UNKNOWN', bt.NOT_READ}      # for a token that was already read whole once
 WIDE = 'DEEP_CHECK_TOO_WIDE'     # the dev's group was too large to read: a count, not something the dev did
 PERMANENT = top10.PERMANENT | {WIDE}
@@ -85,6 +86,8 @@ def absorb(work, rows, entries, places, now):
             w['un'] = why                                   # not read this time: the last full reading stays
             continue
         w.pop('un', None)
+        if bt.token_gate.fell_since_found({**bt.token_gate.found_of({**w, 'e': entries.get(tok) or w.get('e')}), 'priceUsd': r.get('priceUsd')}, TH) and 'FELL_SINCE_FOUND' not in why:
+            why = [*why, 'FELL_SINCE_FOUND']
         why = why or (hands.codes(w['hd']) if hands.out(w) else [])      # the filter passed it, but a group still holds too much of it
         w['row'] = {k: r[k] for k in ROW if r.get(k) is not None}
         w['e'] = entries.get(tok) or w.get('e') or {}

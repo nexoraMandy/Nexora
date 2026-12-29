@@ -252,6 +252,7 @@ def mark_on(market, work):
         w = work['tokens'].get(t) or {}
         m['on'] = 1 if w.get('was') else 0
         # the price under which it is out (price_path.py), from its last full scan; an old one is measured again, not trusted
+        m.update(token_gate.found_of(w))
         m['floor'] = w.get('fp') if time.time() - (w.get('sc') or 0) < 72 * 3600 else None
 
 
@@ -824,10 +825,13 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
             why = token_gate.market_reasons(m, policy) if m and policy else (['NO_QUOTE'] if not m else [])
         else:
             why = []
+        w.pop('fo', None)
         if not why:
             w.pop('rj', None)
             w.pop('ob', None)
             continue
+        if 'FELL_SINCE_FOUND' in why:                      # out for this: it comes back only when the price recovers a part (token_gate.fell_since_found)
+            w['fo'] = 1
         kind = rej_kind(why)
         if not w.get('rj') or (w.get('rk') == 'perm') != (kind == 'perm'):
             w['rj'] = int(now)
