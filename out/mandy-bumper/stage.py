@@ -28,7 +28,7 @@ def files(st, t, k):
     """gold, a ring of light, the lamp of the street through the blinds"""
     z = dict(fa=1.0 + .012 * (t - 1.5), fb=1.22, fc=1.75, re=1.22)[k]; oy = dict(fa=-28, fb=0, fc=18, re=0)[k]; dy = -oy + (800 - 960) * (1 - 1 / z) * -1 * -1; key, rg = st.view(st.key, 0, dy, z), st.view(st.ring, 0, dy, z); s = key * hx('1c1007') * .42 + rg * hx('ffc184') * .34
     a = np.radians(-9); v = (st.y * np.cos(a) + st.x * np.sin(a)) / z; b = np.clip(np.sin(v / 34 + 1.1 + .10 * np.sin(t * .8)) * 2.4 + .3, 0, 1); el = np.clip(1.25 - np.hypot((st.x - 560) / 640, (st.y - 660) / 720), 0, 1); s = s + key * (hx('ffa84e') * .30) * (B(b, 5 * z) * el * el)[..., None]
-    return R.name(st, s, 'MANDY FILES', t, 1.46, 3.05, hx('ffc878') * 1.5) if k == 'fa' else s
+    return R.name(st, s, 'MANDY FILES', t, .5, 3.05, hx('ffc878') * 1.5) if k == 'fa' else s
 
 
 def words(st, v, t, au):
