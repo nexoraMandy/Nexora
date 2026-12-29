@@ -2687,6 +2687,7 @@ O caso: o mapa do dev do $HYDRA mostrava duas carteiras laterais que não eram d
   2. **Na prova:** toda ligação por dinheiro ou por token precisa de um recibo com valor de verdade, no token ou numa moeda conhecida (nunca em "algum contrato" da transação). Sem prova sai, e sai junto quem entrou por ela. Recibo que não veio não conta contra.
   3. **Na conferência:** no fim de cada execução da `radar-wallets`, as ligações guardadas pelos três robôs são pedidas de novo e os mapas são olhados por outro caminho (carteira que é cópia de outra, movimento de zero). Falso tomado por
      verdadeiro pela leitura de hoje = execução vermelha, e o GitHub avisa o dono. À mão: `python3 scripts/radar/proof.py PASTA`.
+- **Mapa gravado antes disto** (sem `rd`): o servidor tira dele as 8 falsas (`api/_false_links.json`) e os movimentos de zero (`honest` no `api/activity.js`), até o robô escrever o mapa de novo.
 - **A moeda do pool também é lida** (`quote`; ANTc no $HYDRA, ORBIO no $OCTIO): dinheiro do dev mandado nela liga a carteira, como WETH e dólar. **O $OCTIO sai da lista quando isto for publicado:** o dev mandou ORBIO para `0x4ef9…ec9d`
   em 22/11, minutos depois ela tinha 1,68% do token, e vendeu 4 vezes. Os outros relidos (10 da Base, 25 da Ink, 5 da Robinhood) continuam limpos.
 - **No mapa do dev:** TAXAS sacadas (não é venda), a moeda do pool, a poeira de estranhos fora (só a contagem), valor menor que um centavo nunca aparece como 0, e só endereço de queima de verdade se chama QUEIMA (antes, qualquer um com

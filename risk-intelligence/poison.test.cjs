@@ -100,3 +100,13 @@ test('an address is never called a burn for the letters in it', () => {
   assert.equal(rule.test('0x' + '0'.repeat(36) + 'dead'), true);
   assert.equal(rule.test('0x' + '0'.repeat(40)), true);
 });
+
+test('an old map leaves the server without the wallets that were never the dev\'s', () => {
+  const { cleanMap } = require('../api/activity.js');
+  const old = { token: TOK, dev: DEV, nodes: {}, side: [{ a: SIDE, via: 'token' }, { a: FAKE, via: 'usdg' }], events: [{ k: 'launch', a: CASH, eth: 0, pct: null }, { k: 'usdg_out', a: FAKE, amt: 0 }, { k: 'usdg_out', a: SIDE, amt: 5 }] };
+  const m = cleanMap(old, TOK);
+  assert.deepEqual([m.side.map(x => x.a), m.events.map(e => e.k), m.crumbs], [[SIDE], ['launch', 'usdg_out'], 1]);
+  const now = { ...old, rd: 2 };
+  assert.equal(cleanMap(now, TOK), now);                 // a map of today is shown as the robot wrote it
+  assert.equal(cleanMap(old, SIDE), null);
+});

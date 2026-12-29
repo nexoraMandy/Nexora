@@ -139,7 +139,15 @@ function cleanLife(d) {
 // A dev map of the live list, as the page draws it (same file format as assets/dv-<hash>/<token>.json).
 function cleanMap(m, token) {
   if (!m || m.token !== token || !ADDR.test(m.dev || '') || !Array.isArray(m.events) || !Array.isArray(m.side) || !m.nodes) return null;
-  return m;
+  return m.rd ? m : honest(m);
+}
+// A map written before 29/12/2026 (no `rd`): without the moves of nothing and the wallets that were never the dev's (address poisoning, scripts/radar/proof.py). Those are the
+// links that failed the proof that day; the robot writes the map again by itself, and then this is not used any more.
+const FALSE_LINKS = new Set(require('./_false_links.json'));
+function honest(m) {
+  const nothing = e => { const l = [e.amt, e.pct, e.eth].filter(v => v !== null && v !== undefined); return e.k !== 'launch' && l.length > 0 && !l.some(Boolean); };
+  const events = m.events.filter(e => !nothing(e)), side = m.side.filter(x => !FALSE_LINKS.has(m.token + ':' + x.a)), n = m.events.length - events.length + (m.crumbs || 0);
+  return {...m, events, side, ...(n ? {crumbs: n} : {})};
 }
 
 // Who is still in (scripts/radar/watch.py): for each token of the site, the wallets that bought it and still hold (i, with US$) and the
@@ -249,6 +257,7 @@ module.exports = async (req, res) => {
   }
 };
 
+module.exports.cleanMap = cleanMap;
 module.exports.cleanTop = cleanTop;
 module.exports.cleanWallets = cleanWallets;
 module.exports.cleanLife = cleanLife;
