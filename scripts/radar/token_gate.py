@@ -91,6 +91,8 @@ KEEP_OK = QUIET | {'WASH_TRADING', 'DRAWDOWN_ABOVE_MAX'}
 FLAGGED = {'0x0f49c62d6b594323f7e61a8578c48d41b5e889e2': {'why': ['X_GONE', 'SITE_GONE'], 'at': 1798151449}}
 MIN_SELLERS = 8                # distinct sellers outside the dev cluster in 24 h
 MIN_TRADERS = 15               # distinct wallets in the trades of the last 24 h
+MIN_PEOPLE = 25                # owner, 29/12/2026: fewer people than this trading in 3 days (pool_lp.crowd) = under observation, once the token is that old
+WATCH = {'FEW_PEOPLE', 'SUPPLY_WATCH'}      # why a token that passed everything is under observation (top10.watched): never a reason to refuse it
 MAX_TAX = 0.10
 MAX_CLUSTER = 30
 MANY_RECIPS = 200              # more wallets than this got the token from one wallet of the group: see dev_scan
@@ -195,6 +197,30 @@ def mark_market(rows, policy, measure=True):
 
 
 # 1. Market -----------------------------------------------------------------------------------------------
+def fell_since_found(r, th):
+    """29/12/2026, $RUNNER: 71% below what it was worth when NEXORA found it, and still on the list. The falls of price_path.py compare with the last 72 h and with the top of
+    its whole life, and a slow bleed of days passes between the two. A token that lost this much is examined: it stays only while there are people trading it (`people`, counted
+    by pool_lp.crowd). `foundOut` = already out for this: it comes back when the price recovers a part. Of 97 tokens read, 10 fell this much and none got back to half."""
+    ip, px = r.get('found'), r.get('priceUsd')
+    if not ip or not px:
+        return False
+    if r.get('foundOut'):
+        return px <= ip * (1 - th['back_fall_since_found_pct'] / 100)
+    return px <= ip * (1 - th['max_fall_since_found_pct'] / 100) and r.get('people') is not None and r['people'] < th['min_people_after_fall']
+
+
+def found_of(w):
+    """what fell_since_found needs, from what a robot keeps of the token"""
+    c = ((w.get('e') or {}).get('lp') or {}).get('crowd') or {}
+    return {'found': w.get('ip'), 'foundOut': bool(w.get('fo')) or 'FELL_SINCE_FOUND' in (w.get('why') or []), 'people': c.get('p')}
+
+
+def few_people(w):
+    """almost nobody trades it: fewer than MIN_PEOPLE in the last 3 days, counted on the chain. A token younger than that has not had the time"""
+    c = ((w.get('e') or {}).get('lp') or {}).get('crowd') or {}
+    return bool(c.get('w')) and c['p'] < MIN_PEOPLE
+
+
 def excused(r, reasons):
     if r.get('token') in KEEP:
         return [c for c in reasons if c not in KEEP_OK]
@@ -251,6 +277,8 @@ def market_reasons(r, policy):
         out.append('PRICE_COLLAPSE')
     if r.get('floor') and r.get('priceUsd') and r['priceUsd'] <= r['floor']:
         out.append('DRAWDOWN_ABOVE_MAX')     # far below its own top, as the last full scan measured it (price_path.py)
+    if fell_since_found(r, th):
+        out.append('FELL_SINCE_FOUND')
     flag = FLAGGED.get(r.get('token'))
     return (list(flag['why']) if flag else []) + excused(r, out)
 

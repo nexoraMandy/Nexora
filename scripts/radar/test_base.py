@@ -176,6 +176,26 @@ class Live(unittest.TestCase):
         self.assertEqual((w['why'], w['e']['deep']['status']), (['DEV_SIDE_WALLET_SOLD'], 'SOLD'))
 
 
+    def test_under_observation(self):
+        """Owner, 29/12/2026: few people trading it, or 10% of it in one hand: off the list with the reason, read like the others, and back by itself."""
+        w = self.go()
+        w['sh'] = 1
+        w['hd'] = {'lv': 'alert', 'at': 1, 'w': [A], 'it': [{'k': 'GROUP', 'n': 4, 'now': 12.5, 'peak': 14, 'ix': [0]}]}
+        base_live.observe(self.work, 300)
+        self.assertEqual((w['st'], w['why'], w['ob'], [(e['k'], e['why']) for e in self.work['events'][:1]]), ('CLEAN', [], 300, [('out', ['SUPPLY_WATCH'])]))
+        x, = base_live.off_list(self.work['tokens'], base_live.public)
+        self.assertEqual((x['token'], x['rk'], x['why'], x['rj'], 'ob' in x, x['hd']['lv']), (A, 'obs', ['SUPPLY_WATCH'], 300, False, 'alert'))
+        base_live.prune(self.work, 300 + 30 * 86400)        # no deadline
+        base_live.observe(self.work, 400)
+        self.assertEqual((w['ob'], len(self.work['tokens'])), (300, 1))
+        w['hd']['it'][0]['now'] = 9
+        w['e']['lp'] = {'crowd': {'p': 24, 'w': 1}}
+        base_live.observe(self.work, 500)
+        self.assertEqual(base_live.off_list(self.work['tokens'], base_live.public)[0]['why'], ['FEW_PEOPLE'])
+        w['e']['lp']['crowd']['p'] = 25
+        base_live.observe(self.work, 600)
+        self.assertEqual(('ob' in w, base_live.off_list(self.work['tokens'], base_live.public), self.work['events'][0]['k']), (False, [], 'in'))
+
     def test_held_by_one_group_stays_out_until_they_leave(self):
         from unittest import mock
         w, big = self.go(), {'lv': 'refuse', 'at': 1, 'w': [A], 'it': [{'k': 'DEV_GROUP', 'n': 1, 'now': 70.1, 'peak': 70.1, 'ix': [0]}]}
@@ -188,7 +208,7 @@ class Live(unittest.TestCase):
             return {A: ['DEV_HOLDS_SUPPLY']}, set()
         with mock.patch.object(base_live.hands, 'run', run):
             base_live.check_hands(self.work, 200)
-        self.assertEqual((w['st'], w['why'], base_live.kind(w['why']), seen[A][1:]), ('REJECTED', ['DEV_HOLDS_SUPPLY'], 'mkt', (1, {A}, w['row'].get('pool'))))
+        self.assertEqual((w['st'], w['why'], base_live.kind(w['why']), seen[A][1:]), ('REJECTED', ['DEV_HOLDS_SUPPLY'], 'mkt', (1, {A}, w['row'].get('pool'), w['row'].get('fdv'))))
         self.assertEqual(w['sh'], 1)                        # it was on the list before this was marked: never hidden to be read
         n = len(self.work['events'])
         w = self.go(now=300)                                # the filter passes it: nothing changes while they hold it

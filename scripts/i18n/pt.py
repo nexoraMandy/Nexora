@@ -386,7 +386,7 @@ UI = {
     "Everything this wallet traded in the last 30 days, straight from the chain.": "Tudo o que essa carteira negociou nos últimos 30 dias, direto da blockchain.",
     "These watched wallets traded this token. Gold line = still holding.": "Essas carteiras vigiadas negociaram este token. Linha dourada = ainda segura.",
     "Wallets ranked by NEXORA Score, plus the low-cap token radar.": "Carteiras pela NEXORA Score e o radar de tokens de baixo valor de mercado.",
-    "GREEN = JUST PASSED THE SCAN · SOFT RED = NO VOLUME": "VERDE = ACABOU DE PASSAR NO SCAN · VERMELHO SUAVE = SEM VOLUME",
+    "GREEN = JUST PASSED THE SCAN · SOFT RED = NO VOLUME · DASHED = UNDER OBSERVATION": "VERDE = ACABOU DE PASSAR NO SCAN · VERMELHO SUAVE = SEM VOLUME · TRACEJADO = EM OBSERVAÇÃO",
     "GREEN = JUST PASSED THE SCAN · AMBER = UNDER OBSERVATION": "VERDE = ACABOU DE PASSAR NO SCAN · ÂMBAR = EM OBSERVAÇÃO",
     "SIZE = VERIFIED BUYS": "TAMANHO = COMPRAS VERIFICADAS", "DASHED = VERIFIED BUY": "TRACEJADO = COMPRA VERIFICADA",
     "SIZE = HISTORICAL BUYERS": "TAMANHO = COMPRADORES HISTÓRICOS", "GOLD RING = TOKEN": "ARO DOURADO = TOKEN",

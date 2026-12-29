@@ -44,6 +44,7 @@ TURN_S = 8 * 60                 # no new token (or map) is started after this
 STALE_S = 2 * 3600
 MAX_LIST, MAX_REJ, EVENTS = 60, 20, 20      # 60 = what the page takes (api/activity.js). It was 25: on 28/12/2026 Ink had more clean tokens than that and the last ones stayed out
 ACC_KEEP_S, ACC_MAX, ACC_AGAIN_S = 7 * 86400, 40, 3600         # accepted by the queue: how long, how many, and when one that failed is read again
+TH = json.loads((Path(__file__).resolve().parents[2] / 'risk-intelligence/policy.json').read_text())['thresholds']
 UNREAD = top10.UNREAD | {'DEEP_CHECK_ERROR', 'GOPLUS_NO_DATA', 'DEV_UNKNOWN', bt.NOT_READ}      # for a token that was already read whole once
 WIDE = 'DEEP_CHECK_TOO_WIDE'     # the dev's group was too large to read: a count, not something the dev did
 PERMANENT = top10.PERMANENT | {WIDE}
@@ -85,6 +86,8 @@ def absorb(work, rows, entries, places, now):
             w['un'] = why                                   # not read this time: the last full reading stays
             continue
         w.pop('un', None)
+        if bt.token_gate.fell_since_found({**bt.token_gate.found_of({**w, 'e': entries.get(tok) or w.get('e')}), 'priceUsd': r.get('priceUsd')}, TH) and 'FELL_SINCE_FOUND' not in why:
+            why = [*why, 'FELL_SINCE_FOUND']
         why = why or (hands.codes(w['hd']) if hands.out(w) else [])      # the filter passed it, but a group still holds too much of it
         w['row'] = {k: r[k] for k in ROW if r.get(k) is not None}
         w['e'] = entries.get(tok) or w.get('e') or {}
@@ -154,7 +157,7 @@ def check_hands(work, now, chain='base', budget=60, pay_s=90):
         for w in work['tokens'].values():
             if w['st'] == 'CLEAN' and (w.get('in') or 0) < now - 1:
                 w['sh'] = 1
-    items = {t: (w, w['e']['mint']['block'], {w['e']['mint']['signer']} | set((w['e'].get('deep') or {}).get('members') or {}), w['row'].get('pool')) for t, w in work['tokens'].items()
+    items = {t: (w, w['e']['mint']['block'], {w['e']['mint']['signer']} | set((w['e'].get('deep') or {}).get('members') or {}), w['row'].get('pool'), w['row'].get('fdv')) for t, w in work['tokens'].items()
              if (w.get('e') or {}).get('mint') and kind(w['why']) != 'perm' and (w['st'] == 'CLEAN' or hands.out(w))}
     bad, back = hands.run(items, chain, now, work.setdefault('pay', {}), budget, log, pay_s=pay_s)
     for t, w in work['tokens'].items():
@@ -163,6 +166,31 @@ def check_hands(work, now, chain='base', budget=60, pay_s=90):
             reject(work, t, w, why, now)
         if t in back:
             w['try'] = 0                                    # first of the next turn; until then it stays out, with the old reason
+
+
+def observe(work, now):
+    """A token that passed the filter and is under observation (top10.watched): off the list with its reason, read like the others, and back by itself."""
+    for t, w in work['tokens'].items():
+        why = top10.watched(w) if w['st'] == 'CLEAN' else []
+        if why and not w.get('ob'):
+            if project_check.suspect(w) or hands.suspect(w, now):
+                continue                                    # new, and not read whole yet: it does not show anywhere
+            w['ob'] = int(now)
+            if w.get('sh'):
+                event(work, 'out', t, w, now, why)
+            else:                                           # straight under observation: it did not enter the list
+                work['events'][:] = [e for e in work['events'] if not (e['token'] == t and e['k'] == 'in')]
+            w['sh'] = 1
+        elif not why and w.pop('ob', None) and w['st'] == 'CLEAN':
+            event(work, 'in', t, w, now)
+
+
+def off_list(ts, public_of):
+    """the tokens that are off the list, for the page: refused ones and the ones under observation, the last to leave first"""
+    out = [dict(public_of(t, w), rk='obs', why=top10.watched(w), rj=w['ob']) if w['st'] == 'CLEAN' else
+           dict(public_of(t, w), rk=kind(w['why']), why=w['why'][:4], rj=w['rj'], **({'ob': w['rj']} if kind(w['why']) == 'obs' else {}))
+           for t, w in ts.items() if w['st'] == 'REJECTED' or w['st'] == 'CLEAN' and w.get('ob')]
+    return sorted(out, key=lambda x: (x['rk'] != 'obs', -x['rj']))
 
 
 def wide_again(work, oldest):
@@ -239,17 +267,15 @@ def write(work, out_dir, now, head, state):
     (out / 'dvb').mkdir(parents=True)
     behind.right_all(work)
     ts = work['tokens']
-    clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not project_check.suspect(w) and not hands.suspect(w, now)),
+    clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not w.get('ob') and not project_check.suspect(w) and not hands.suspect(w, now)),
                    key=lambda t: (bt.token_gate.thin(ts[t]['row'], ts[t].get('g')), ts[t].get('o') if ts[t].get('o') is not None else 1e9))[:MAX_LIST]
     for t in clean:
         ts[t]['sh'] = 1                                     # on the list: never hidden again to be read (hands.suspect)
-    rej = sorted((t for t, w in ts.items() if w['st'] == 'REJECTED'), key=lambda t: -ts[t]['rj'])
     page = {
         'version': 1, 'chain': 'base', 'at': int(now), 'updatedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
         'slow': True, 'fullAt': work.get('full'), 'read': work.get('read'),
         'std': bt.token_gate.use_standard(),                # volume asked today (servers only)
-        'list': [public(t, ts[t]) for t in clean], 'rejected': [dict(public(t, ts[t]), rk=kind(ts[t]['why']), why=ts[t]['why'][:4], rj=ts[t]['rj'],
-                                                           **({'ob': ts[t]['rj']} if kind(ts[t]['why']) == 'obs' else {})) for t in rej],
+        'list': [public(t, ts[t]) for t in clean], 'rejected': off_list(ts, public),
         'events': work['events'], 'note': 'Observation only. Not approved, not a buy signal.'}
     # the wallets behind each refused one: beside it on the page, and in the robot's own book (behind.py)
     top10.write_json(out / 'behind_base.json', {'version': 1, 'at': int(now), 'tokens': behind.add('base', state, page['rejected'], work)})
@@ -312,6 +338,7 @@ def main(state_dir, out_dir):
     check_projects(work, now)                              # before the list is written: a new token too
     check_hands(work, now)
     prune(work, now)
+    observe(work, now)
     head = bt.clock()['head']
     bw.CACHE.mkdir(parents=True, exist_ok=True)
     shutil.copy(bt.token_gate.CACHE_FILE, GATE)

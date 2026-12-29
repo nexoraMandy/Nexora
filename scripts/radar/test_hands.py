@@ -30,6 +30,17 @@ class Hands(unittest.TestCase):
         lv, why = H.level(H.judge('robinhood', two, 't'))
         self.assertEqual((lv, why[0][0], why[0][1]['now']), ('refuse', 'GROUP', 24.0))
 
+    def test_a_slice_worth_a_lot_refuses_sooner_and_ten_percent_is_watched(self):
+        """Owner, 29/12/2026: "deixe 10% em observação e abaixe de 20% pra 15% se o suply for de mais de 20k" """
+        lv = lambda k, now, value=0: H.level({'items': [(k, H.worth({'now': now, 'peak': now}, value))]})[0]      # noqa: E731
+        self.assertEqual([lv('GROUP', 18.7, 58956), lv('GROUP', 18.7, 140000), lv('DEV_GROUP', 15, 140000), lv('DEV_GROUP', 14.9, 900000), lv('GROUP', 20), lv('GROUP', 15, 133000)],
+                         ['alert', 'refuse', 'refuse', 'alert', 'refuse', 'alert'])      # $WANK: 18.7% worth US$ 11 thousand
+        self.assertEqual(lv('SNIPER', 15), 'refuse')
+        heavy = lambda k, now, lv='alert': H.heavy({'hd': {'lv': lv, 'it': [{'k': k, 'now': now}]}})      # noqa: E731
+        self.assertEqual([heavy('GROUP', 10), heavy('GROUP', 9.9), heavy('SNIPER', 5.5), heavy('SNIPER', 12), heavy('RISE', 40), heavy('GROUP', 30, 'refuse')], [True, False, False, True, False, False])
+        self.assertFalse(H.heavy({}))
+        self.assertEqual(H.codes({'it': [{'k': 'GROUP', 'now': 16, 'usd': 25000}]}), ['GROUP_HOLDS_SUPPLY'])
+
     def test_token_passed_on_ties_and_a_prize_does_not(self):
         P = [w(i) for i in range(1, 60)]
         d = world([(500, POOL, P[0], 120), (600, P[0], P[1], 40)], P)
@@ -173,13 +184,25 @@ class Hands(unittest.TestCase):
         self.assertEqual((H.out(t), t['hd']['r'], t['hd']['it'][0]['n']), (True, H.RULE, 2))
         self.assertEqual(self.go(t, 30, [], now=10_100.0), ({}, set()))      # read once, not at every turn
 
+    def test_the_worth_of_the_slice_follows_the_price(self):
+        """16% of a token of US$ 100 thousand is watched; when the token is worth 130 thousand the slice passes the limit, and falling back does not bring it back by itself"""
+        t = {'hd': {'lv': 'alert', 'it': [{'k': 'GROUP', 'n': 2, 'now': 16.0, 'peak': 16.0, 'ix': [0]}], 'w': [w(1)], 'at': 9_990, 'r': H.RULE}}
+        H.recount = lambda c, t, hd: [x.update(now=held) for x in hd['it']]
+        H.read = None
+        go = lambda value: H.run({'t': (t, 1, set(), None, value)}, 'robinhood', 10_000.0, log=lambda *a: None)      # noqa: E731
+        held = 16.0
+        self.assertEqual((go(100_000), H.heavy(t)), (({}, set()), True))
+        self.assertEqual((go(130_000), H.out(t), H.heavy(t)), (({'t': ['GROUP_HOLDS_SUPPLY']}, set()), True, False))
+        self.assertEqual((go(100_000), H.out(t)), (({}, set()), True))
+        self.assertNotIn('usd', H.public({**t['hd'], 'it': [{**x, 'how': []} for x in t['hd']['it']]})['it'][0])
+
     def test_payers_come_after_every_token_was_read(self):
         """the dev with most of it first; who paid the large holders is asked in the same turn, and the token is judged with the answer"""
         import collections
         order, P = [], [w(1), w(2)]
         H.read = lambda c, t, b, pool, swaps: order.append(t) or {'bal': collections.Counter({P[0]: 30, P[1]: 30}), 'people': set(P), 'supply': 1000, 'head': 9}
         said = {}
-        H.judge = lambda c, d, t, dev, paid=None: said.update({t: paid}) or {'items': []}
+        H.judge = lambda c, d, t, dev, paid=None, value=None: said.update({t: paid}) or {'items': []}
         keep, H.payers, H.rpc.head = (H.payers, H.rpc.head), lambda c, ws, h, end, first=None: {a: w(7) for a in ws}, lambda c: 100
         try:
             items = {t: ({'e': {'mint': {'block': 1}, 'deep': {'holdPct': p}}}, 1, set()) for t, p in (('a', 1), ('b', 70), ('c', 0))}

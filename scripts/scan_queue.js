@@ -110,6 +110,7 @@
     VOLUME_24H_LOW: ["sem volume", "no volume"], VOLUME_6H_LOW: ["sem volume nas últimas 6 horas", "no volume in the last 6 hours"],
     NO_BUYS_LAST_60_MIN: ["nenhuma compra em 24 horas", "no buys in 24 hours"],
     LOW_ACTIVITY_6H: ["pouca atividade em 24h", "little activity in 24h"], WASH_TRADING: ["robô de volume", "volume bot"],
+    HOUSE_BOTS: ["a maior parte das negociações é de robôs do lançamento", "most of the trades are robots of the launch"], FELL_SINCE_FOUND: ["caiu demais desde que achamos", "fell too much since we found it"],
     PRICE_COLLAPSE: ["queda forte de preço", "sharp price drop"], DRAWDOWN_ABOVE_MAX: ["longe demais do topo", "too far below its high"],
     DRAWDOWN_UNREAD: ["o histórico de preço não carregou", "the price history did not load"],
     HONEYPOT_HOLD_OPEN: ["suspeita de honeypot em revisão", "honeypot suspicion under review"],
@@ -926,6 +927,8 @@
     LIQUIDITY_BELOW_MIN: ["Tem pouca liquidez: vender pode derrubar o preço ou nem ser possível.", "There is little liquidity: selling can sink the price or not work at all."],
     LIQUIDITY_TO_VALUATION_LOW: ["A liquidez é pequena para o valor do token: não há dinheiro para todo mundo sair.", "Liquidity is small for the token's value: there is not enough money for holders to get out."],
     VALUATION_BELOW_MIN: ["O valor de mercado é baixo demais.", "The market value is too low."],
+    HOUSE_BOTS: ["O contrato que lançou o token fica comprando e vendendo ele sozinho, e faz a maior parte das negociações. O movimento parece de gente e não é.", "The contract that launched the token keeps buying and selling it by itself, and makes most of the trades. It looks like people trading, and it is not."],
+    FELL_SINCE_FOUND: ["Caiu demais desde que a NEXORA achou ele, e pouca gente ainda negocia.", "It fell too much since NEXORA found it, and few people still trade it."],
     WASH_TRADING: ["O volume parece feito por robô, com muitas negociações minúsculas.", "The volume looks bot made, with many tiny trades."],
     HONEYPOT_HOLD_OPEN: ["Há uma suspeita de honeypot em revisão.", "A honeypot suspicion is under review."],
     X_GONE: ["A conta do projeto no X sumiu: o X responde que ela não existe.", "The project's X account is gone: X answers that it does not exist."],
@@ -1009,6 +1012,10 @@
     var out = '<div class="nxsc-body">' + back + top + '<div class="nxsc-big ' + v[0] + '">' + esc(v[1]) + "<small>" + ago(j.doneAt) + "</small></div>";
     if (r.unchecked) out += '<p class="nxsc-note">' + T("Nada contra o token foi achado: uma das fontes não respondeu. Sem essa checagem ele não passa no filtro. Você pode mandar de novo para a fila.", "Nothing was found against the token: one of the sources did not answer. Without that check it does not pass the filter. You can send it to the queue again.") + "</p>";
     if (j.kind === "token" && nxNet(j.chain).own && r.passed) out += '<p class="nxsc-note">' + T("Passou em todas as checagens. Agora o robô da " + nxNet(j.chain).s + " faz a análise completa dele; se confirmar, o token entra no TOP TOKENS em alguns minutos.", "It passed every check. Now the " + nxNet(j.chain).s + " robot runs its own full analysis; if that confirms it, the token joins TOP TOKENS in a few minutes.") + "</p>";
+    if (j.kind === "token" && r.passed && (r.watch || []).length) out += '<div class="nxsc-why watch"><b>' + T("VAI FICAR EM OBSERVAÇÃO", "IT STAYS UNDER OBSERVATION") + "</b><ul>" + r.watch.map(function (c) { return "<li>" + esc(c === "FEW_PEOPLE"
+      ? T("Pouca gente negociou ele nos últimos 3 dias: pode ser difícil vender.", "Few people traded it in the last 3 days: it may be hard to sell.")
+      : T("Uma mão só segura uma parte grande do supply. Se vender, o preço cai.", "One hand holds a large part of the supply. If it sells, the price falls.")) + "</li>"; }).join("") + "</ul><p>" +
+      T("O resto do filtro está limpo. Ele aparece no site sem botão de compra, e entra na lista quando isso mudar.", "The rest of the filter is clean. It shows on the site without a buy button, and joins the list when this changes.") + "</p></div>";
     if (j.kind === "token") out += whyBox(r) + (self.nxRjReport ? nxRjReport.html(j.address) : "") + (r.phase2 ? phase2Box(j, r) : mapBtn(j, r));
     if (j.live && j.live.ph) {
       out += '<details class="nxsc-how"><summary>' + T("COMO FOI A ANÁLISE", "HOW THE ANALYSIS WENT") + (j.startedAt && j.doneAt ? " · " + clock(j.doneAt - j.startedAt) : "") + "</summary>" + feed(j) + timeline(j) + "</details>";

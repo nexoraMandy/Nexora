@@ -173,16 +173,15 @@ def write(work, out_dir, now, head, state):
     (out / 'dvi').mkdir(parents=True)
     behind.right_all(work)
     ts = work['tokens']
-    clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not project_check.suspect(w) and not B.hands.suspect(w, now)),
+    clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not w.get('ob') and not project_check.suspect(w) and not B.hands.suspect(w, now)),
                    key=lambda t: (token_gate.thin(ts[t]['row'], ts[t].get('g')), ts[t].get('o') if ts[t].get('o') is not None else 1e9))[:B.MAX_LIST]
     for t in clean:
         ts[t]['sh'] = 1                                     # on the list: never hidden again to be read (hands.suspect)
-    rej = sorted((t for t, w in ts.items() if w['st'] == 'REJECTED'), key=lambda t: -ts[t]['rj'])
     page = {
         'version': 1, 'chain': CHAIN, 'at': int(now), 'updatedAt': datetime.fromtimestamp(now, timezone.utc).isoformat(timespec='seconds'),
         'slow': True, 'fullAt': work.get('full'), 'read': len(work.get('seen') or {}) + len(ts), 'std': token_gate.use_standard(),
         'list': [B.public(t, ts[t]) for t in clean],
-        'rejected': [dict(B.public(t, ts[t]), rk=B.kind(ts[t]['why']), why=ts[t]['why'][:4], rj=ts[t]['rj'], **({'ob': ts[t]['rj']} if B.kind(ts[t]['why']) == 'obs' else {})) for t in rej],
+        'rejected': B.off_list(ts, B.public),
         'events': work['events'], 'note': 'Observation only. Not approved, not a buy signal.'}
     # the wallets behind each refused one: beside it on the page, and in the robot's own book (behind.py)
     top10.write_json(out / 'behind_ink.json', {'version': 1, 'at': int(now), 'tokens': behind.add('ink', state, page['rejected'], work)})
@@ -308,7 +307,7 @@ def main(state_dir, out_dir):
     for t in mine:
         if t in ts and t in rows and t not in got and not (ts[t]['st'] == 'REJECTED'):
             keep = {k: ts[t]['row'].get(k) for k in ('drawdownPct', 'lifeDropPct', 'floor', 'dexPaid')}
-            q = dict(rows[t], **{k: v for k, v in keep.items() if v is not None})
+            q = dict(rows[t], **{k: v for k, v in keep.items() if v is not None}, **token_gate.found_of(ts[t]))
             ts[t]['row'] = {k: q[k] for k in B.ROW if q.get(k) is not None}
             top10.track_price(ts[t], q.get('priceUsd'), now)
             why = token_gate.market_reasons(q, policy)
@@ -317,6 +316,7 @@ def main(state_dir, out_dir):
     B.check_projects(work, now)
     B.check_hands(work, now, CHAIN)
     B.prune(work, now)
+    B.observe(work, now)
     for t in [t for t, s in seen.items() if now - s['at'] > SEEN_KEEP_S] + sorted(seen, key=lambda t: seen[t]['at'])[:-3000]:
         seen.pop(t, None)
     write(work, out_dir, now, head, state)

@@ -96,6 +96,12 @@ function nxMfMusic(tap) {
   if (b) { b.innerHTML = `♪ <span>${nxV3T("MUSIC", "MÚSICA")}: ${on ? nxV3T("ON", "SIM") : nxV3T("OFF", "NÃO")}</span>`; b.setAttribute("aria-pressed", String(on)); }
 }
 
+// the harp of her wink, as in the films (27/12/2026, the owner: "A animação aonde ela dá aquela piscada com um efeito sonoro ainda tem?"): seven strings, a recording (out/mandy-3d/wink.py)
+function nxMfHarp() {
+  const u = nxMf.d && nxMf.d.V && nxMf.d.V.wink;
+  if (!u || !we.ctx || !we.on) return Promise.resolve(null);
+  return nxMfHarp.b ||= fetch(u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((y, n) => we.ctx.decodeAudioData(a, y, n))).catch(() => nxMfHarp.b = null);
+}
 // the noises of the office; a name that is not here is a sound of the site
 const nxMfNoises = {
   key(t, v = 1) { nxMfNz(t, .016, .12 * v, "bandpass", 2500 + Math.random() * 1200, 1.3, .001); nxMfNz(t + .004, .035, .13 * v, "lowpass", 620, .8, .001); },
@@ -108,6 +114,7 @@ const nxMfNoises = {
   sting(t) { [26, 38, 41, 44].forEach((m, i) => nxTone("triangle", nxF(m), t + i * .008, 2.1, i ? .075 : .16, {out: we.m, a: .004, lp: 1400, lp2: 200})); nxMfNz(t, 1.3, .03, "highpass", 4200, .6, .003); },
   // her hands (mandy_files_act.js)
   snap(t, v = 1) { nxMfNz(t, .012, .30 * v, "bandpass", 2100, 1.6, .001); nxMfNz(t + .006, .05, .14 * v, "bandpass", 1250, 2.2, .001); },
+  harp(t, v = 1) { nxMfHarp().then(b => { if (!b || we.ctx.currentTime > t + .4) return; const s = we.ctx.createBufferSource(), g = we.ctx.createGain(); s.buffer = b; g.gain.value = .30 * v; s.connect(g); g.connect(we.m); s.start(Math.max(t, we.ctx.currentTime)); }); },
   clap(t, v = 1) { nxMfNz(t, .05, .20 * v, "bandpass", 1050, .8, .002); nxMfNz(t + .008, .10, .07 * v, "lowpass", 700, .7, .003); },
   coin(t) { [[3150, .020, .55], [4720, .012, .40], [7050, .005, .25]].forEach(([f, g, d]) => nxTone("sine", f, t, d, g, {out: we.m, a: .001})); },
   catch(t) { nxMfNz(t, .035, .09, "lowpass", 900, .8, .002); nxTone("sine", 2900, t, .06, .006, {out: we.m, a: .001}); },

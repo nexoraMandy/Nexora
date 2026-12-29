@@ -42,7 +42,7 @@ def check(d):
             two(t['sym'], 'pro', p)
         for c in t.get('con', []):
             two(t['sym'], 'con', c['t']); two(t['sym'], 'con', c['d'])
-            assert c['src'] in ('site', 'dev', 'us'), t['sym']      # us = read by us on the blockchain or in the open data of the project
+            assert c['src'] in ('site', 'dev', 'us') and c.get('al', 1) == 1, t['sym']      # us = read by us on the blockchain or in the open data of the project
         for c in t.get('calls', []):
             two(t['sym'], 'call', c['say']); link(a, c['url'])
             # the wallet only enters when the person signed the text with it (Hookit); then the card says what it did afterwards
@@ -76,7 +76,7 @@ def apply(html):
 
     once('</head>', '<style id="nxth-css">' + css_source('token_thesis.css') + '</style></head>')
     at = 'function R(){const e=ut.view,t=ut.id,n=500,a=280;'
-    once(at, js_source('token_story.js') + '\n' + js_source('token_thesis.js') + '\nconst NXTHS = ' + json.dumps({'f': '/' + name, 'has': has}, separators=(',', ':')) + ';\n' + at)
+    once(at, js_source('token_story.js') + '\n' + js_source('token_thesis.js') + '\nconst NXTHS = ' + json.dumps({'f': '/' + name, 'has': has, 'al': {a: c for a, t in d['tokens'].items() if (c := [x for x in t.get('con') or [] if x.get('al')])}}, ensure_ascii=False, separators=(',', ':')) + ';\n' + at)
     once('b && nxPxShow(b.dataset.px === "1"); });', 'b && nxThShow(b.dataset.px); });')
     once('if (!tok) return;\nconst h = `<button type="button" data-px="0"', 'if (!tok) return nxThHide(f);\nconst h = `<button type="button" data-px="0"')
     once('L.seg.innerHTML !== h && (L.seg.innerHTML = h);\n', 'nxThSync(f, h);\n')

@@ -69,6 +69,6 @@ def apply(html: str) -> str:
         once('function nxThLive(t) {', 'function nxThLive(t) { const rj = nxRjWhy(t); if (rj) return rj;')
         once('L.key = key; L.html = h; L.el.innerHTML = h;', 'L.key = key; L.html = h; L.el.innerHTML = h; nxRjArt();')
         once('["r", "RED FLAG"]]', '["r", nxRjTab(se[ut.id])]]')
-        once('return `<div class="vw"><div class="list n${Math.min(4, L.length)}">${L.map((c, i) => `<article class="cd rf">',
-             'return `<div class="vw">${nxRjHead(t)}<div class="list n${Math.min(4, L.length)}${nxRjCalm(t) ? " rjc" : ""}">${L.map((c, i) => `<article class="cd rf">')
+        once('return `<div class="vw"><div class="list n${Math.min(4, L.length)}">${L.map((c, i) => `<article class="cd rf${c.al ? " al" : ""}">',
+             'return `<div class="vw">${nxRjHead(t)}<div class="list n${Math.min(4, L.length)}${nxRjCalm(t) ? " rjc" : ""}">${L.map((c, i) => `<article class="cd rf${c.al ? " al" : ""}">')
     return html

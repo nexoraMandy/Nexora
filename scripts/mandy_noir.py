@@ -143,6 +143,8 @@ def write(man, acting):
 
 
 def main():
+    if json.loads(MAN.read_text()).get('wink'):
+        sys.exit('28/12/2026: the clips of the page are of the new Mandy now: out/mandy-3d/site/noir.py, then install.py. (This file is still the finish they share.)')
     sys.path.insert(0, str(SITE))
     import acting
     ks = [k for k in sys.argv[1:] if k in acting.SHOTS] or [k for k in acting.SHOTS if k != 'mouths']

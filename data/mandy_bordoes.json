@@ -22,7 +22,8 @@
     "Four Signatures",
     "The Naughty List",
     "Case Closed",
-    "Strings Attached"
+    "Strings Attached",
+    "The Suitcase"
    ],
    "som": {
     "en": [
@@ -56,7 +57,8 @@
     "Eighteen Seconds",
     "Mandy Files",
     "Case Still Open",
-    "Half of the Answer"
+    "Half of the Answer",
+    "My Room"
    ],
    "som": {
     "en": [
@@ -104,6 +106,8 @@
     "The Coin in the Bread",
     "Case Still Open",
     "One Pocket",
+    "Who Bought First",
+    "The Fastest Hand",
     "The Story of Every Token"
    ],
    "som": {
@@ -148,7 +152,9 @@
     "Dev Wallet Map",
     "Scan Queue",
     "The Suspect",
-    "Who Holds It"
+    "Mandy Picks, You Check",
+    "Who Holds It",
+    "The Suitcase"
    ],
    "som": {
     "en": [
@@ -275,7 +281,8 @@
    ],
    "vezes": [
     "Eighteen Seconds",
-    "Clean Hands"
+    "Clean Hands",
+    "The Fastest Hand"
    ],
    "som": {
     "en": [
@@ -306,7 +313,8 @@
    ],
    "vezes": [
     "Eighteen Seconds",
-    "Case Closed"
+    "Case Closed",
+    "Who Bought First"
    ],
    "som": {
     "en": [
@@ -402,7 +410,9 @@
    "vezes": [
     "The Boss",
     "One Pocket",
-    "Strings Attached"
+    "Strings Attached",
+    "The Suitcase",
+    "My Room"
    ],
    "som": {
     "en": [
@@ -477,7 +487,8 @@
    "quando": "antes de mexer nos arquivos",
    "onde": [],
    "vezes": [
-    "Mandy Files"
+    "Mandy Files",
+    "Mandy Picks, You Check"
    ],
    "som": {
     "en": [

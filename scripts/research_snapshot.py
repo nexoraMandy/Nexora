@@ -400,7 +400,7 @@ def apply(html, snapshot, v3=None):
     if not v3:
         html = html.replace("SIZE = NEXORA SCORE", "SIZE = VERIFIED BUYS")
     html = html.replace("SIZE = INTELLIGENCE SCORE", "SIZE = LINKED WALLETS" if v3 else "SIZE = HISTORICAL BUYERS")
-    html = html.replace("RING SEGMENTS = QUALIFIED WALLETS", ("GREEN = JUST PASSED THE SCAN · SOFT RED = NO VOLUME" if v3.get("calm") else "GREEN = JUST PASSED THE SCAN · AMBER = UNDER OBSERVATION") if v3 else "RING = HISTORICAL TOKEN")
+    html = html.replace("RING SEGMENTS = QUALIFIED WALLETS", ("GREEN = JUST PASSED THE SCAN · SOFT RED = NO VOLUME · DASHED = UNDER OBSERVATION" if v3.get("calm") else "GREEN = JUST PASSED THE SCAN · AMBER = UNDER OBSERVATION") if v3 else "RING = HISTORICAL TOKEN")
     html = html.replace("GLOW = CONFIDENCE", "GOLD RING = TOKEN")
     if not v3:
         html = html.replace("TAMANHO = NEXORA SCORE", "TAMANHO = COMPRAS VERIFICADAS")

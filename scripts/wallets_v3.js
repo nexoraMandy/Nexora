@@ -75,6 +75,8 @@ const nxV3Reasons = {
   VOLUME_24H_LOW: ["no volume", "sem volume"],
   LOW_ACTIVITY_6H: ["few trades in 24h", "poucas negociações em 24h"],
   WASH_TRADING: ["tiny trades in bulk (volume bot)", "negociações minúsculas em massa (robô de volume)"],
+  HOUSE_BOTS: ["most of the trades are robots of the launch itself", "a maior parte das negociações é de robôs do próprio lançamento"], FELL_SINCE_FOUND: ["it fell too much since we found it", "caiu demais desde que achamos"],
+  FEW_PEOPLE: ["few people are trading it", "pouca gente está negociando"], SUPPLY_WATCH: ["one hand holds a large part of the supply", "uma mão só segura uma parte grande do supply"],
   PRICE_COLLAPSE: ["price collapsed", "preço desabou"],
   DEV_HOLDS_SUPPLY: ["who launched it holds too much of the supply", "quem lançou segura supply demais"], GROUP_HOLDS_SUPPLY: ["one group of wallets holds too much of the supply", "um grupo de carteiras segura supply demais"], SNIPER_HOLDS_SUPPLY: ["a launch sniper holds too much of the supply", "um sniper do lançamento segura supply demais"], ONE_PAYER_HOLDS_SUPPLY: ["one wallet paid for most of its largest holders", "uma carteira só bancou a maior parte dos maiores donos"],
   DEV_SOLD: ["the dev sold", "o dev vendeu"],
@@ -419,7 +421,7 @@ function nxV3P2List() {
     const t = te.find(o => o.full === x.token), rank = t ? nxV3Rank(t) : null, rej = t && !rank ? nxV3Rej(t) : null;
     const e = {...x, t, sym: t ? t.sym : nxV3P2Sym(x.sym)};
     if (rank) { e.st = rank <= 10 ? "in" : "below"; e.p = rank; }
-    else { delete e.p; if (rej) { e.st = rej.k === "perm" ? "out" : "weak"; e.why = rej.why; } else if (e.st === "in" || e.st === "below") e.st = t && t.kl === 1 ? "weak" : "scan"; }
+    else { delete e.p; if (rej) { e.st = rej.k === "perm" ? "out" : rej.k === "obs" && nxV3Watch(rej) ? "obs" : "weak"; e.why = rej.why; } else if (e.st === "in" || e.st === "below") e.st = t && t.kl === 1 ? "weak" : "scan"; }
     return e;
   }).sort((a, b) => b.at - a.at);
 }
@@ -431,6 +433,7 @@ function nxV3P2State(x) {
     scan: ["run", nxV3T("FULL ANALYSIS RUNNING", "ANÁLISE COMPLETA RODANDO"), nxV3T("Filter, dev, side wallets and dev map, all over again, before it gets a place.", "Filtro, dev, carteiras laterais e mapa do dev, tudo de novo, antes de ter um lugar.")],
     wait: ["run", nxV3T("WAITING FOR THE FULL ANALYSIS", "ESPERANDO A ANÁLISE COMPLETA"), nxV3T("It passed in the scan queue. The server analyses it in full before it gets a place.", "Passou na fila do scan. O servidor faz a análise completa antes de ele ter um lugar.")],
     weak: ["watch", nxV3T("WEAK MARKET NOW", "MERCADO FRACO AGORA"), (why ? why[0].toUpperCase() + why.slice(1) + ". " : "") + nxV3T("It is still followed.", "Continua sendo acompanhado.")],
+    obs: ["watch", nxV3T("UNDER OBSERVATION", "EM OBSERVAÇÃO"), (why ? why[0].toUpperCase() + why.slice(1) + ". " : "") + nxV3T("The rest of the filter is clean. It joins the list when this changes.", "O resto do filtro está limpo. Entra na lista quando isso mudar.")],
     out: ["no", nxV3T("FAILED THE FULL ANALYSIS", "REPROVADO NA ANÁLISE COMPLETA"), why ? why[0].toUpperCase() + why.slice(1) + "." : ""],
   }[x.st];
 }
@@ -546,7 +549,9 @@ function nxV3TopOk(t, top) {
 const nxV3Why = {
   NO_BUYS_LAST_60_MIN: ["no buys in the last 24 hours", "nenhuma compra nas últimas 24 horas"], VOLUME_24H_LOW: ["no volume", "sem volume"],
   LOW_ACTIVITY_6H: ["too few trades in 24h", "poucas negociações em 24h"],
-  WASH_TRADING: ["volume bot", "robô de volume"], LIQUIDITY_BELOW_MIN: ["liquidity below the minimum", "liquidez abaixo do mínimo"],
+  WASH_TRADING: ["volume bot", "robô de volume"], HOUSE_BOTS: ["most of the trades are robots of the launch itself", "a maior parte das negociações é de robôs do próprio lançamento"],
+  FEW_PEOPLE: ["few people are trading it", "pouca gente está negociando"], SUPPLY_WATCH: ["one hand holds a large part of the supply", "uma mão só segura uma parte grande do supply"],
+  FELL_SINCE_FOUND: ["it fell too much since we found it, and few people trade it", "caiu demais desde que achamos, e pouca gente negocia"], LIQUIDITY_BELOW_MIN: ["liquidity below the minimum", "liquidez abaixo do mínimo"],
   LIQUIDITY_TO_VALUATION_LOW: ["liquidity too low for its value", "liquidez baixa para o valor"], VALUATION_BELOW_MIN: ["value below US$ 5 thousand", "valor abaixo de US$ 5 mil"],
   VALUATION_ABOVE_MAX: ["value above US$ 1 million", "valor acima de US$ 1 milhão"], PRICE_COLLAPSE: ["price collapse", "queda forte do preço"],
   DRAWDOWN_ABOVE_MAX: ["too far below its recent high", "muito abaixo do topo recente"], BELOW_THE_TOP: ["a better-ranked token came in", "um token mais bem colocado entrou"],
@@ -591,7 +596,7 @@ function nxV3TopBar() {
     : e.k === "below" ? `<span class="acc">◇ ${sym(e)} ${nxV3T("clean, outside the top 10", "limpo, fora do top 10")} · ${nxV3Mins(e.at)}</span>`
     : e.k === "in"
     ? `<span class="in">↑ ${sym(e)} ${nxV3T("entered", "entrou")} · ${nxV3T("clean scan", "scan limpo")} ${nxV3Mins(e.sc || e.at)}</span>`
-    : e.k === "out" ? `<span class="out">↓ ${sym(e)} ${nxV3T("left", "saiu")} · ${_(nxV3WhyText(e.why, e))}</span>`
+    : e.k === "out" ? `<span class="out">↓ ${sym(e)} ${nxV3Watch(e) ? nxV3T("under observation", "em observação") : nxV3T("left", "saiu")} · ${_(nxV3WhyText(e.why, e))}</span>`
     : `<span class="rej">✕ ${sym(e)} ${nxV3T("failed the scan", "reprovado no scan")} · ${_(nxV3WhyText(e.why, e))}</span>`).join("");
   return `<div class="nx-v3-live"><div class="nx-v3-lh"><b><i class="dot" aria-hidden="true"></i>${nxV3T("TOP 10 LIVE", "TOP 10 AO VIVO")}</b>
     <span>${nxV3T("quotes every 10 s · full scan every ~10 min · last", "cotação a cada 10 s · scan completo a cada ~10 min · último")} ${nxV3Mins(top.at)}</span></div>
@@ -930,7 +935,7 @@ function nxV3Sidebar() {
   if (ut.view === "token") {
     const t = se[ut.id], rank = nxV3Rank(t);
     return `<h3>${rank ? "RADAR · #" + rank + (nxV3Chosen(t) ? ` <small class="nx-v3-pick">${nxV3Chosen(t)}</small>` : "") : nxV3T("TOKEN IN WATCHED WALLETS", "TOKEN DAS CARTEIRAS VIGIADAS")}</h3>
-      ${nxV3RejBanner(t)}
+      ${nxV3RejBanner(t)}${typeof nxThAlarm === "function" ? nxThAlarm(t) : ""}
       ${st("STATUS", `<span class="nx-v3-st">${nxV3Rej(t) ? nxV3Rej(t).k === "obs" ? nxV3T("UNDER OBSERVATION", "EM OBSERVAÇÃO") : nxV3T("REJECTED", "REJEITADO") : nxV3Status(t)}</span>`, 1)}
       ${st(nxV3T("NETWORK", "REDE"), `<span class="nx-history-tag" data-network="${NXNETS[t.chain] ? t.chain : "robinhood"}">${nxNet(t.chain).n}</span>`)}
       <div class="kv nx-v3-mom"><b>${nxV3T("MOMENT", "MOMENTO")}</b><span>${nxV3CatTags(t)}</span></div>
@@ -1130,8 +1135,9 @@ function nxV3ObsText(r) {
     (Number.isFinite(r.nx) && (r.fn || 0) < 4 && r.nx < r.ob + 48 * 3600 ? r.nx > now ? nxV3T(` · next in ~${h(r.nx - now)} h`, ` · próxima em ~${h(r.nx - now)} h`) : nxV3T(" · next one soon", " · próxima em breve") : "") +
     (left > 0 ? nxV3T(` · ${h(left)} h left`, ` · faltam ${h(left)} h`) : "");
 }
-// under observation: only a whole day without a single buy puts a token here (owner, 24/12/2026)
-function nxV3ObsWord() { return nxV3T("UNDER OBSERVATION · 24 H WITHOUT A BUY", "EM OBSERVAÇÃO · 24 H SEM COMPRA"); }
+// under observation: a whole day without a single buy (owner, 24/12/2026), or, since 29/12/2026, a token that passed everything and has few people trading it, or a lot of it in one hand
+const nxV3Watch = r => { const w = r && r.why || []; return w.includes("NO_BUYS_LAST_60_MIN") ? "" : w.includes("SUPPLY_WATCH") ? "s" : w.includes("FEW_PEOPLE") ? "p" : ""; };
+function nxV3ObsWord(r) { const w = nxV3Watch(r); return w === "s" ? nxV3T("UNDER OBSERVATION · A LOT IN ONE HAND", "EM OBSERVAÇÃO · MUITO SUPPLY NUMA MÃO SÓ") : w ? nxV3T("UNDER OBSERVATION · FEW PEOPLE TRADING", "EM OBSERVAÇÃO · POUCA GENTE NEGOCIANDO") : nxV3T("UNDER OBSERVATION · 24 H WITHOUT A BUY", "EM OBSERVAÇÃO · 24 H SEM COMPRA"); }
 // Whose hands it is in (scripts/radar/hands.py; owner, 28/12/2026): a strong suspicion is an alert on the open token, a very ugly one takes it out until they leave.
 // A common one never gets here. An address is not a person: the words say what the wallets did, never who they are.
 const nxV3Held = r => !!r && (r.why || []).some(c => /_HOLDS_SUPPLY$/.test(c));
@@ -1154,17 +1160,17 @@ self.nxV3HandText = nxV3HandText;                         // the scan report say
 const nxV3Hands = t => t && t.hd && t.hd.it.length ? t.hd.it.map(nxV3HandText) : [];
 const nxV3Up = s => s.charAt(0).toUpperCase() + s.slice(1);
 function nxV3RejKind(r) {
-  if (r.k === "obs") return nxV3ObsWord();
+  if (r.k === "obs") return nxV3ObsWord(r);
   if (nxV3Gone(r)) return nxV3T("RED FLAG · OUT FOR GOOD", "RED FLAG · SAIU DE VEZ");
   if (nxV3Held(r)) return nxV3T("TOO MUCH IN ONE HAND · MAY COME BACK", "SUPPLY PRESO · PODE VOLTAR");
-  if (nxV3.calm && r.k === "mkt" && !nxV3Calm(r)) return (r.why || []).includes("WASH_TRADING") ? nxV3T("VOLUME BOT · MAY COME BACK", "ROBÔ DE VOLUME · PODE VOLTAR") : nxV3T("PRICE COLLAPSE · MAY COME BACK", "DESPENCOU · PODE VOLTAR");
+  if (nxV3.calm && r.k === "mkt" && !nxV3Calm(r)) return (r.why || []).some(c => c === "WASH_TRADING" || c === "HOUSE_BOTS") ? nxV3T("VOLUME BOT · MAY COME BACK", "ROBÔ DE VOLUME · PODE VOLTAR") : nxV3T("PRICE COLLAPSE · MAY COME BACK", "DESPENCOU · PODE VOLTAR");
   return r.k === "perm" ? nxV3T("OUT FOR GOOD", "SAIU DE VEZ") : nxV3T("WEAK MARKET · MAY COME BACK", "MERCADO FRACO · PODE VOLTAR");
 }
 // RED FLAG: the project vanished (its X or website, read every day by scripts/radar/project_check.py, or token_gate.FLAGGED)
 // Two reds (owner, 27/12/2026: "deixe vermelhos para os tokens ruins que servem de alerta, crie um vermelho mais suave pra identificar tokens sem volume"):
 // the strong one is an alert (a sale by the dev, the contract, a project that vanished, a price that collapsed); the soft one, a token that only
 // stopped: no buys, no volume, little money in the pool. A reason that is not on this list is an alert.
-const nxV3Still = /^(NO_BUYS|NO_TRADES|NO_VOLUME|VOLUME_|LOW_ACTIVITY|FEW_|POOL_MONEY_LOW|LIQUIDITY_|VALUATION_|NO_QUOTE|BELOW_THE_TOP)|_(UNREAD|UNAVAILABLE)$/;
+const nxV3Still = /^(NO_BUYS|NO_TRADES|NO_VOLUME|VOLUME_|LOW_ACTIVITY|FEW_|POOL_MONEY_LOW|LIQUIDITY_|VALUATION_|NO_QUOTE|BELOW_THE_TOP|SUPPLY_WATCH)|_(UNREAD|UNAVAILABLE)$/;
 const nxV3Calm = r => !!(nxV3.calm && r) && (r.k === "obs" || r.k === "mkt" && (r.why || []).every(c => nxV3Still.test(c)));
 const nxV3RejCls = r => r.k + (nxV3.calm ? nxV3Calm(r) ? " calm" : " alert" : "");
 const nxV3Gone = r => !!r && (r.why || []).some(c => c === "X_GONE" || c === "SITE_GONE");
@@ -1174,17 +1180,27 @@ function nxV3Paint() {
   if (!nxV3.rejOn) return;
   for (const t of te) { const n = je[t.id]; if (n && n.g) { const r = nxV3Rej(t); n.g.classList.toggle("nx-rej", !!r && r.k !== "obs"); n.g.classList.toggle("nx-obs", !!r && r.k === "obs"); nxV3.calm && (n.g.classList.toggle("nx-calm", nxV3Calm(r)), n.g.classList.toggle("nx-novol", !r && nxV3VolLevel(t) === 0)); } }
 }
+// what a token under observation that passed the whole filter is waiting for. The limits are not said (Fase V)
+function nxV3WatchText(r, t) {
+  const s = (r.why || []).includes("SUPPLY_WATCH"), H = s ? nxV3Hands(t).map(nxV3Up) : [];
+  return (H.length ? _(H.join(". ")) + ". " : "") + (s ? nxV3T("If they sell, the price falls. The robot counts what they hold on every turn: when it goes down, the token goes back to the list; if it goes up too much, the token is out.",
+    "Se venderem, o preço cai. O robô conta o que elas seguram a cada rodada: quando diminuir, o token volta para a lista; se aumentar demais, ele sai.") : "")
+    + ((r.why || []).includes("FEW_PEOPLE") ? (s ? " " : "") + nxV3T("Few people traded it in the last 3 days, so it may be hard to sell. It goes back to the list when more people trade it.", "Pouca gente negociou ele nos últimos 3 dias, então pode ser difícil vender. Volta para a lista quando mais gente negociar.") : "")
+    + nxV3T(" The rest of the filter is clean, and it is still read like the others.", " O resto do filtro está limpo, e ele continua sendo lido como os outros.");
+}
 function nxV3RejBanner(t) {
   const r = nxV3Rej(t);
   if (!r) return "";
   return `<div class="nx-v3-rejb ${nxV3RejCls(r)}" role="status"><b>${r.k === "obs" ? nxV3T("UNDER OBSERVATION", "EM OBSERVAÇÃO") : nxV3T("REJECTED", "REJEITADO")}</b>
-    <span>${_(nxV3WhyText(r.why, t))}</span><em>${nxV3RejKind(r)}${r.at ? " · " + nxV3Mins(r.at) : ""}</em>
-    <small>${r.k === "obs" ? _(nxV3ObsText(r)) + (nxV3ObsText(r) ? ". " : "") + (!Number.isFinite(r.ob) ? nxV3T("Nothing against the token: nobody bought it in the last 24 hours. It goes back to the list with the first buy.", "Nada contra o token: ninguém comprou nas últimas 24 horas. Volta para a lista com a primeira compra.") : nxV3T("Nothing against the token: nobody bought it in the last 24 hours. It is watched for up to 48 hours, with the dev checked again. The first buy brings it back to the list; without any, it is discarded.",
+    <span>${_(nxV3WhyText(r.why, t))}</span><em>${nxV3Watch(r) ? "" : nxV3RejKind(r) + (r.at ? " · " : "")}${r.at ? nxV3Mins(r.at) : ""}</em>
+    <small>${r.k === "obs" && nxV3Watch(r) ? nxV3WatchText(r, t) : r.k === "obs" ? _(nxV3ObsText(r)) + (nxV3ObsText(r) ? ". " : "") + (!Number.isFinite(r.ob) ? nxV3T("Nothing against the token: nobody bought it in the last 24 hours. It goes back to the list with the first buy.", "Nada contra o token: ninguém comprou nas últimas 24 horas. Volta para a lista com a primeira compra.") : nxV3T("Nothing against the token: nobody bought it in the last 24 hours. It is watched for up to 48 hours, with the dev checked again. The first buy brings it back to the list; without any, it is discarded.",
         "Nada contra o token: ninguém comprou nas últimas 24 horas. Fica até 48 horas em observação, com o dev checado de novo. A primeira compra traz ele de volta para a lista; sem nenhuma, é descartado."))
       : nxV3Gone(r) ? nxV3T("The project vanished: nobody answers for the token anymore. The X account and the website of every token are checked every 24 hours, and the one that disappears leaves the TOP TOKENS for good. A vanished team is a warning of its own, even without a sale by the dev.",
         "O projeto sumiu: ninguém mais responde pelo token. O X e o site de todos os tokens são conferidos a cada 24 horas, e o que some sai do TOP TOKENS de vez. Equipe que some já é um alerta, mesmo sem venda do dev.")
       : nxV3Held(r) ? _(nxV3Hands(t).map(nxV3Up).join(". ") + (nxV3Hands(t).length ? ". " : "")) + nxV3T("If they sell, the price falls. The robot counts what they hold on every turn, and when they leave the token is read again from the start.", "Se venderem, o preço cai. O robô conta o que elas seguram a cada rodada e, quando saírem, lê o token de novo desde o começo.")
       : r.k === "perm" ? nxV3T("It left the TOP TOKENS for good: it never comes back.", "Saiu do TOP TOKENS de vez: não volta mais.")
+      : (r.why || []).includes("HOUSE_BOTS") ? nxV3T("It left the TOP TOKENS because the trading is not of people. It is read again, and comes back if people start to trade it.",
+        "Saiu do TOP TOKENS porque o movimento não é de gente. Ele é relido, e volta se gente passar a negociar.")
       : nxV3T("It left the TOP TOKENS while the market is weak. When it passes the filter again, it goes back to the top.",
         "Saiu do TOP TOKENS enquanto o mercado está fraco. Quando passar no filtro de novo, volta para o top.")}</small></div>`;
 }
@@ -1218,8 +1234,8 @@ function nxV3RejTable() {
     ["FDV", "n"], [nxV3T("LIQUIDITY", "LIQUIDEZ"), "n"], [nxV3T("24H VOLUME", "VOLUME 24H"), "n"]].concat(dv ? [["DEV"]] : []), body) + `</div>`;
 }
 function nxV3RejNote() {
-  return `<p class="note">${nxV3T("Tokens that were on the TOP TOKENS and failed later. Out for good: the dev or a wallet linked to him sold, honeypot, a contract problem or a project that vanished (red flag). Under observation: only a token that went more than 24 hours without a single buy; watched for up to 48 hours, back to the list with the first buy, or discarded. Weak market: liquidity or value below the minimum, price collapse… it goes back to the top by itself when the market passes the filter again. A token that was never approved never shows here. Red in the wallet galaxies.",
-    "Tokens que estavam no TOP TOKENS e reprovaram depois. Saiu de vez: o dev ou uma carteira ligada a ele vendeu, honeypot, problema no contrato ou projeto que sumiu (red flag). Em observação: só o token que ficou mais de 24 horas sem nenhuma compra; fica até 48 horas, volta para a lista com a primeira compra ou é descartado. Mercado fraco: liquidez ou valor abaixo do mínimo, queda forte… volta sozinho para o top quando o mercado passar no filtro de novo. Token que nunca foi aprovado nunca aparece aqui. Ficam vermelhos nas galáxias das carteiras.") + (nxV3.calm ? nxV3T(" Strong red is an alert; soft red is a token that only stopped.", " Vermelho forte é alerta; vermelho suave é token que só parou.") : "")}</p>`;
+  return `<p class="note">${nxV3T("Tokens that were on the TOP TOKENS and failed later. Out for good: the dev or a wallet linked to him sold, honeypot, a contract problem or a project that vanished (red flag). Under observation: a token that went more than 24 hours without a single buy (watched for up to 48 hours, back to the list with the first buy, or discarded), one that few people trade, or one with a large part of the supply in one hand (back to the list when that changes). Weak market: liquidity or value below the minimum, price collapse… it goes back to the top by itself when the market passes the filter again. A token that was never approved never shows here. Red in the wallet galaxies.",
+    "Tokens que estavam no TOP TOKENS e reprovaram depois. Saiu de vez: o dev ou uma carteira ligada a ele vendeu, honeypot, problema no contrato ou projeto que sumiu (red flag). Em observação: o token que ficou mais de 24 horas sem nenhuma compra (fica até 48 horas, volta para a lista com a primeira compra ou é descartado), o que pouca gente negocia e o que tem uma parte grande do supply numa mão só (volta para a lista quando isso mudar). Mercado fraco: liquidez ou valor abaixo do mínimo, queda forte… volta sozinho para o top quando o mercado passar no filtro de novo. Token que nunca foi aprovado nunca aparece aqui. Ficam vermelhos nas galáxias das carteiras.") + (nxV3.calm ? nxV3T(" Strong red is an alert; soft red is a token that only stopped.", " Vermelho forte é alerta; vermelho suave é token que só parou.") : "")}</p>`;
 }
 if (nxV3 && nxV3.rejOn) {
   // no buy for a rejected token: the BUY / TRADE buttons of the map bar, the terminal and the panels stop here

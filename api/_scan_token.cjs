@@ -31,7 +31,7 @@ const GOPLUS_VETO = {
 // A confirmed veto: the token is REJECTED. Every other reason leaves it in QUARANTINE (outside the filter, or not proven).
 const VETO = new Set([...Object.values(GOPLUS_VETO), 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH', 'MINTABLE_BY_OWNER',
   'DEV_SOLD', 'DEV_AUTO_SALE', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_CONTROLS_LIQUIDITY', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG', 'POOL_MONEY_LOW', 'PRICE_COLLAPSE', 'DRAWDOWN_ABOVE_MAX',
-  'ISSUER_POWERS', 'LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW', 'VALUATION_BELOW_MIN', 'WASH_TRADING', 'HONEYPOT_HOLD_OPEN', 'X_GONE', 'SITE_GONE',
+  'ISSUER_POWERS', 'LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW', 'VALUATION_BELOW_MIN', 'WASH_TRADING', 'HOUSE_BOTS', 'HONEYPOT_HOLD_OPEN', 'X_GONE', 'SITE_GONE',
   'WALLETS_BLOCKED', 'SELL_GIVES_LITTLE', 'WALLET_FARM', 'ONE_PAYER_HOLDS_SUPPLY', 'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY', 'SNIPER_HOLDS_SUPPLY']);
 // Checks that could not be read (the source did not answer). They still keep the token from passing, but they are not a fault
 // of the token: a result with nothing else against it is shown as "could not check", not as outside the filter.
@@ -438,9 +438,9 @@ async function poolCheck(job, ctx) {
   if (ctx.deadline.over(9000)) return 'more';
   try {
     const r = await POOL.check(job.address, m.pool, m.priceUsd, d.mint.block, s.head, new Set(Object.keys(d.cluster)), ctx.deadline, s.pm || (s.pm = {}), d.mint);
-    s.lp = { usd: r.usd, out: r.out.slice(0, 5), holds: r.holds, quote: r.quote, ...(r.auto.length ? { auto: r.auto } : {}) };
+    s.lp = { usd: r.usd, out: r.out.slice(0, 5), holds: r.holds, quote: r.quote, ...(r.auto.length ? { auto: r.auto } : {}), ...(r.crowd ? { crowd: r.crowd } : {}) };
     if (r.usd != null) { m.realUsd = Math.round(r.usd * 100) / 100; s.reasons.market = marketReasons(m); }
-    return [...(r.out.length ? ['DEV_REMOVED_LIQUIDITY'] : []), ...(r.auto.length ? ['DEV_AUTO_SALE'] : []), ...(r.holds >= POOL.MIN_SHARE ? ['DEV_CONTROLS_LIQUIDITY'] : [])];
+    return [...(r.out.length ? ['DEV_REMOVED_LIQUIDITY'] : []), ...(r.auto.length ? ['DEV_AUTO_SALE'] : []), ...(r.crowd && POOL.house(r.crowd) ? ['HOUSE_BOTS'] : []), ...(r.holds >= POOL.MIN_SHARE ? ['DEV_CONTROLS_LIQUIDITY'] : [])];
   } catch (e) {
     if (!(e instanceof POOL.Unread)) throw e;
     s.lp = { why: String(e.message).slice(0, 100) };
@@ -886,7 +886,7 @@ async function deep(job, ctx) {
     // of the list reads it anyway.
     if (ctx.deadline.over(25000)) return 'more';
     s.handsTry = (s.handsTry || 0) + 1;
-    try { s.hands = await HANDS.read(job.address, d.mint.block, s.head, Object.keys(dp.members), ctx.deadline, s.memo || (s.memo = {}), (s.market || {}).pool); } catch (e) {
+    try { s.hands = await HANDS.read(job.address, d.mint.block, s.head, Object.keys(dp.members), ctx.deadline, s.memo || (s.memo = {}), (s.market || {}).pool, (s.market || {}).fdv || (s.market || {}).marketCap); } catch (e) {
       if (e.many) s.handsTry = 3;                        // too many transfers to hold: the same at every try
       else if (e.soft || e instanceof L.Incomplete) { if (s.handsTry < 3) return 'more'; } else console.error('hands', job.address, String(e.message).slice(0, 120));
     }
@@ -982,6 +982,8 @@ function finish(job) {
   const reasons = [...new Set(Object.values(s.reasons).flat())].sort();
   const m = s.market || {};
   const verdict = reasons.some(r => VETO.has(r)) ? 'REJECTED' : 'QUARANTINE';
+  // it passes, and the robot of the list keeps it under observation until this changes (top10.watched)
+  const c = (s.lp || {}).crowd, watch = reasons.length ? [] : [...(s.hands && s.hands.obs ? ['SUPPLY_WATCH'] : []), ...(c && c.w && c.p < POOL.HOUSE.PEOPLE ? ['FEW_PEOPLE'] : [])];
   return {
     kind: 'token', chain: L.CHAIN, address: job.address, symbol: (s.meta || {}).symbol || m.symbol || null, name: (s.meta || {}).name || null,
     verdict, passed: !reasons.length && dp.status === 'CLEAN', reasons,
@@ -1006,6 +1008,7 @@ function finish(job) {
       soldTx: (dp.sold || []).map(x => x.tx).slice(0, 3), soldVia: [...new Set((dp.sold || []).map(x => x.via))],
       hours: [D.PRE_HOURS, D.POST_HOURS], reused: !!dp.reused, why: dp.why || null,
     } : null,
+    ...(watch.length ? { watch } : {}),
     ...(s.hands && s.hands.lv ? { hands: { lv: s.hands.lv, it: s.hands.it } } : {}),
     map: s.map && s.map.at ? s.map : null, mapWhy: s.map && s.map.w ? s.map.w : null,
     ...(s.p2 ? { phase2: { links: s.lk && s.lk.links ? s.lk.links.slice(0, 20) : null, of: LINKS.SITE.size, place: s.place && s.place.st ? s.place : null } } : {}),

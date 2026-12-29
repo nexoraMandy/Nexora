@@ -30,6 +30,8 @@ const NXRJW = {
   SITE_GONE: [4, "SITE IS GONE", "O SITE SUMIU", "The website of the project is offline. A team that vanishes is a warning of its own.", "O site do projeto saiu do ar. Equipe que some já é um alerta."],
   DEV_SHARED_DEPLOYER: [5, "LAUNCH BOT", "ROBÔ LANÇOU", "It was launched by a wallet that launches token after token: nobody can say who the dev is.", "Foi lançado por uma carteira que lança um token atrás do outro: não dá para saber quem é o dev."],
   DEV_CLUSTER_TOO_WIDE: [5, "DEV SPREAD IT", "DEV ESPALHOU", "The dev spread the token over too many wallets to follow.", "O dev espalhou o token por carteiras demais para seguir."],
+  HOUSE_BOTS: [4, "ITS OWN ROBOTS", "ROBÔS DA CASA", "The contract that launched it buys and sells it by itself, and makes most of the trades. It looks like people, and it is not.", "O contrato que lançou ele compra e vende sozinho, e faz a maior parte das negociações. Parece gente, e não é."],
+  FELL_SINCE_FOUND: [6, "FELL ON OUR LIST", "CAIU NA LISTA", "It lost most of what it was worth when NEXORA found it, and few people still trade it.", "Perdeu a maior parte do que valia quando a NEXORA achou ele, e pouca gente ainda negocia."],
   WASH_TRADING: [5, "VOLUME BOT", "ROBÔ DE VOLUME", "The trades are tiny and endless: a robot making it look busy.", "As negociações são minúsculas e sem fim: um robô fingindo movimento."],
   PRICE_COLLAPSE: [6, "PRICE COLLAPSED", "DESPENCOU", "The price fell hard in a short time.", "O preço caiu forte em pouco tempo."],
   DRAWDOWN_ABOVE_MAX: [6, "FELL FROM THE TOP", "CAIU DO TOPO", "It lost most of what it was worth at its highest.", "Perdeu a maior parte do que valia no topo."],
@@ -42,6 +44,8 @@ const NXRJW = {
   NO_TRADES_LAST_60_MIN: [8, "24 H, NO TRADES", "24 H PARADO", "Nobody bought or sold it for a whole day.", "Ninguém comprou nem vendeu durante um dia inteiro."],
   VOLUME_24H_LOW: [9, "NO VOLUME", "SEM VOLUME", "Too little money changed hands in a day.", "Pouco dinheiro trocou de mão em um dia."],
   LOW_ACTIVITY_6H: [9, "FEW TRADES", "POUCO NEGOCIADO", "Too few trades in a day.", "Poucas negociações em um dia."],
+  FEW_PEOPLE: [9, "FEW PEOPLE TRADE", "POUCA GENTE", "Few people traded it in the last days, so it may be hard to sell.", "Pouca gente negociou nos últimos dias, então pode ser difícil vender."],
+  SUPPLY_WATCH: [9, "A LOT IN ONE HAND", "SUPPLY NUMA MÃO SÓ", "One hand holds a large part of the supply. If it sells, the price falls.", "Uma mão só segura uma parte grande do supply. Se vender, o preço cai."],
   FEW_TRADERS: [9, "FEW TRADERS", "POUCA GENTE", "Very few wallets trade it.", "Pouquíssimas carteiras negociam ele."],
   FEW_INDEPENDENT_SELLERS: [9, "FEW REAL SELLERS", "SEM VENDEDORES", "Too few people outside the dev's group managed to sell.", "Pouca gente de fora do grupo do dev conseguiu vender."],
   VALUATION_ABOVE_MAX: [10, "GREW TOO BIG", "CRESCEU DEMAIS", "This is no flaw: it grew past the size of the tokens that this list looks for.", "Isto não é defeito: ele passou do tamanho dos tokens que esta lista procura."]

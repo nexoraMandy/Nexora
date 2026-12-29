@@ -10,7 +10,26 @@ const NXTH = {on: "", el: null, d: null, wait: 0, bad: 0, key: "", html: "", pg:
 const nxThKey = t => t ? t.full.toLowerCase() : "";
 const nxThL = x => Array.isArray(x) ? nxV3T(x[0], x[1]) : x;
 // what the site itself measured against it: it left the list, and why (a weak market is not a red flag)
-function nxThLive(t) { const r = nxV3Rej(t), h = nxV3Hands(t); return h.length ? h.map(x => ({src: "site", live: 1, t: nxV3Up(x), d: nxV3Held(r) ? nxV3T("Too much in one hand: the token is off the list until this changes.", "Supply demais numa mão só: o token fica fora da lista até isso mudar.") : nxV3T("A sale of it brings the price down. An address does not say who the person is: this is only what the wallets did.", "Uma venda disso derruba o preço. Endereço não diz quem é a pessoa: isto é só o que as carteiras fizeram.")})) : r && r.k === "perm" ? [{src: "site", live: 1, t: nxV3WhyText(r.why, t), d: nxV3T("The token left the TOP TOKENS for good.", "O token saiu do TOP TOKENS de vez.")}] : []; }
+function nxThLive(t) { const r = nxV3Rej(t), h = nxV3Hands(t); return h.length ? h.map(x => ({src: "site", live: 1, t: nxV3Up(x), d: nxV3Held(r) ? nxV3T("Too much in one hand: the token is off the list until this changes.", "Supply demais numa mão só: o token fica fora da lista até isso mudar.") : r && (r.why || []).includes("SUPPLY_WATCH") ? nxV3T("The token is under observation, without a buy button, until this goes down. An address does not say who the person is.", "O token está em observação, sem botão de compra, até isso diminuir. Endereço não diz quem é a pessoa.") : nxV3T("A sale of it brings the price down. An address does not say who the person is: this is only what the wallets did.", "Uma venda disso derruba o preço. Endereço não diz quem é a pessoa: isto é só o que as carteiras fizeram.")})) : r && r.k === "perm" ? [{src: "site", live: 1, t: nxV3WhyText(r.why, t), d: nxV3T("The token left the TOP TOKENS for good.", "O token saiu do TOP TOKENS de vez.")}]
+    : r && (r.why || []).some(c => c === "HOUSE_BOTS" || c === "FELL_SINCE_FOUND") ? [{src: "site", live: 1, t: nxV3Up(nxV3WhyText(r.why, t)), d: nxV3T("The token is off the list. It is read again, and comes back only if this changes.", "O token está fora da lista. Ele é relido, e só volta se isso mudar.")}] : nxThFell(t); }
+// half or more of what it was worth when the site found it is gone (29/12/2026, $RUNNER: it fell 71% on our own list and no screen called it a red flag)
+function nxThFell(t) {
+  const f = nxV3Found(t);
+  return f && f.now <= -50 ? [{src: "site", live: 1, t: nxV3T(`It fell ${Math.round(-f.now)}% since NEXORA found it.`, `Caiu ${Math.round(-f.now)}% desde que a NEXORA achou ele.`),
+    d: nxV3T(`It was worth ${nxV3Usd(f.v)} then. A token that falls this much is examined again to decide whether it stays.`, `Valia ${nxV3Usd(f.v)} naquele dia. Token que cai assim passa por uma nova análise, que decide se ele fica.`)}] : [];
+}
+// ALERT: a serious red flag written by us (`al` in data/nexora_theses.json; owner, 29/12/2026: "red flags grave deixa um alerta apenas"): the token stays on the list and the page says it at once, before
+// anybody opens the tab. What the project took off its own site is no longer said (stories.py)
+const nxThAl = t => (t && NXTHS.al && NXTHS.al[nxThKey(t)] || []).length ? nxTyCon(t, {con: NXTHS.al[nxThKey(t)]}) : [];
+function nxThAlarm(t) {
+  const L = nxV3Rej(t) ? [] : nxThAl(t);
+  return L.length ? `<div class="nx-v3-rejb nxth-al" role="status"><b>${nxV3T("ALERT", "ALERTA")}</b><span>${_(nxThL(L[0].t))}</span><small>${_(nxThL(L[0].d))}</small><button type="button" data-thr>${nxV3T("SEE THE RED FLAG ›", "VER A RED FLAG ›")}</button></div>` : "";
+}
+document.addEventListener("click", e => {
+  if (!e.target.closest || !e.target.closest("[data-thr]") || ut.view !== "token") return;
+  e.preventDefault(); nxThShow("r"); nxPxSync();
+  X("#g").parentElement.scrollIntoView({block: "start", behavior: "instant"});
+});
 // the tabs this token has: t = thesis, d = dev, c = calls, r = red flag
 const nxThK = t => NXTH.d && NXTH.d[nxThKey(t)] || null, nxThWr = t => NXTHS.has[nxThKey(t)] || "";
 function nxThReds(t, k) { const r = nxThLive(t); return [...r, ...nxTyCon(t, k), ...nxTyFlags(t, k)]; }
@@ -44,7 +63,7 @@ function nxThSync(f, h) {
   }
   L.el.hidden = !on; f.classList.toggle("nxth-on", !!on); f.classList.toggle("nxth-has", !!has); f.classList.toggle("nxth-many", has.length > 1);
   if (on) h = h.replace('data-px="0" aria-pressed="true"', 'data-px="0" aria-pressed="false"');
-  for (const [k, w] of [["t", nxV3T("THESIS", "TESE")], ["d", "DEV"], ["c", "CALLS"], ["r", "RED FLAG"]]) if (has.includes(k)) h += `<button type="button" data-px="${k}" aria-pressed="${on === k}"${k === "r" ? ' class="rf"' : ""}>${w}</button>`;
+  for (const [k, w] of [["t", nxV3T("THESIS", "TESE")], ["d", "DEV"], ["c", "CALLS"], ["r", "RED FLAG"]]) if (has.includes(k)) h += `<button type="button" data-px="${k}" aria-pressed="${on === k}"${k === "r" ? ` class="rf${nxThAl(se[ut.id]).length ? " al" : ""}"` : ""}>${w}</button>`;
   NXPX.seg.innerHTML !== h && (NXPX.seg.innerHTML = h);
   nxThHead(); nxTyLoad(se[ut.id]);
   if (on) { nxThLoad(); nxThDraw(); }
@@ -108,7 +127,7 @@ function nxThCalls(t, k) {
 }
 function nxThFlags(t, k) {
   const L = nxThReds(t, k), sr = nxTyOf(t).site, who = c => c.live ? nxV3T("Read by our robot", "Lido pelo nosso robô") : c.src === "us" ? nxV3T("Checked by NEXORA", "Conferido pela NEXORA") : c.src === "dev" ? nxV3T("The dev says so", "O dev mesmo diz") : nxV3T("The project says so", "O projeto mesmo diz");
-  return `<div class="vw"><div class="list n${Math.min(4, L.length)}">${L.map((c, i) => `<article class="cd rf"><header><b>${who(c)}</b><span>${i + 1} ${nxV3T("of", "de")} ${L.length}</span></header><h3>${_(c.live ? c.t.charAt(0).toUpperCase() + c.t.slice(1) : nxThL(c.t))}</h3><p>${c.bot ? `${nxV3T("On its site:", "No site dele, em inglês:")} ${nxTyQ(c.q)} ${nxThA(c.u, nxV3T("See the page", "Ver a página"))}` : _(nxThL(c.d))}</p></article>`).join("")}</div>
+  return `<div class="vw"><div class="list n${Math.min(4, L.length)}">${L.map((c, i) => `<article class="cd rf${c.al ? " al" : ""}"><header><b>${c.al ? nxV3T("ALERT", "ALERTA") + " · " : ""}${who(c)}</b><span>${i + 1} ${nxV3T("of", "de")} ${L.length}</span></header><h3>${_(c.live ? c.t.charAt(0).toUpperCase() + c.t.slice(1) : nxThL(c.t))}</h3><p>${c.bot ? `${nxV3T("On its site:", "No site dele, em inglês:")} ${nxTyQ(c.q)} ${nxThA(c.u, nxV3T("See the page", "Ver a página"))}` : _(nxThL(c.d))}</p></article>`).join("")}</div>
     ${L.some(c => !c.live) ? `<p class="src">${nxV3T("Source", "Fonte")}: ${nxThA(k ? k.site : sr.u, nxThHost(k ? k.site : sr.u))}${k ? " · " + nxThDay(k.at) : ""}${sr && sr.at ? nxV3T(" · read again by our robot ", " · relido pelo nosso robô ") + nxV3Mins(sr.at) : ""}</p>` : ""}</div>`;
 }
 function nxThDraw() {

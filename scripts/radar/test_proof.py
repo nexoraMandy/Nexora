@@ -225,6 +225,57 @@ class SoldForTheDev(unittest.TestCase):
         self.assertEqual(pool_lp.gate_check('base', TOKEN, self.POOL, 1, {'lp': {'auto': [1]}}, 9, self.PM, USDC), ['DEV_AUTO_SALE'])
 
 
+class RobotsOfTheHouse(unittest.TestCase):
+    """Rule 6 of pool_lp.py, 29/12/2026: $RUNNER, $FROSH and $MCAT, most of the trades made by the contract that launched the token."""
+    LAUNCH, POOL, PM = '0x445fa7a1c9feb9ffc5cc11469b9f3e96f80ca6ca', '0x' + '63' * 32, '0x' + '9' * 40
+    CODE = '0x' + '60' * 80
+
+    def go(self, trades, born=True, code=None):
+        """trades = [(who, bought?)]"""
+        rows, swaps = [], []
+        for i, (w, buy) in enumerate(trades):
+            h = hex(i + 1)
+            swaps.append({'transactionHash': h})
+            rows.append({'transactionHash': h, 'topics': [rpc.TRANSFER, rpc.pad(self.PM if buy else w), rpc.pad(w if buy else self.PM)], 'data': hex(10 ** 18)})
+        logs = lambda c, lo, hi, topics, address=None, **k: swaps if address == self.PM else rows      # noqa: E731
+        launch = {'logs': [{'topics': [rpc.TRANSFER, rpc.pad(self.PM), rpc.pad(self.LAUNCH if born else DEV)], 'data': '0x1'}]}
+        batch = lambda c, calls, **k: [launch if m == 'eth_getTransactionReceipt' else (code or {}).get(p[0], self.CODE) for m, p in calls]      # noqa: E731
+        with mock.patch.object(rpc, 'logs', logs), mock.patch.object(rpc, 'batch', batch):
+            c = pool_lp.crowd('robinhood', TOKEN, self.POOL, {'block': 1, 'tx': '0xlaunch'}, 10 ** 7, self.PM)
+        return c, pool_lp.house(c)
+
+    def test_house(self):
+        people = [('0x' + f'{i:040x}', i % 2) for i in range(1, 11)]
+        robot = [(self.LAUNCH, i % 2) for i in range(20)]
+        c, out = self.go(robot + people)
+        self.assertEqual((c['n'], c['h'], c['hb'], c['p'], c['a'], out), (30, 20, 10, 10, self.LAUNCH, True))
+        self.assertFalse(self.go(robot + people, born=False)[1])                            # a robot of somebody else cannot take a token out
+        self.assertFalse(self.go([(self.LAUNCH, 1)] * 20 + people)[1])                      # it only buys (a buyback): not a market made by itself
+        self.assertFalse(self.go(robot[:9] + people)[1])                                    # too few trades to say
+        self.assertFalse(self.go(robot + people, code={self.LAUNCH: '0xef0100' + '7' * 40})[1])      # a wallet, not a contract
+        self.assertFalse(self.go(robot + people * 3)[1])                                    # less than half: people trade it
+        self.assertEqual(c['w'], 1)                                                         # older than the three days that were counted
+
+    def test_may_come_back(self):
+        top10 = __import__('top10')
+        self.assertEqual((top10.rej_kind(['HOUSE_BOTS']), top10.rej_kind(['FELL_SINCE_FOUND'])), ('mkt', 'mkt'))
+
+
+class FellSinceFound(unittest.TestCase):
+    def test_fell(self):
+        th = json.loads((Path(proof.__file__).resolve().parents[2] / 'risk-intelligence/policy.json').read_text())['thresholds']
+        fell = lambda **k: token_gate.fell_since_found({'found': 4.063e-5, 'people': 35, **k}, th)      # noqa: E731
+        self.assertTrue(fell(priceUsd=1.169e-5))                                              # $RUNNER on 29/12/2026: -71%, 35 people in three days
+        self.assertFalse(fell(priceUsd=1.3e-5))                                             # -68%
+        self.assertFalse(fell(priceUsd=1.169e-5, people=189))                               # $KOMP: as far down, and people are there
+        self.assertFalse(fell(priceUsd=1.169e-5, people=None))                              # nobody counted them yet: not judged
+        self.assertTrue(fell(priceUsd=1.5e-5, foundOut=True)); self.assertFalse(fell(priceUsd=1.7e-5, foundOut=True))      # it comes back when a part is recovered
+        self.assertFalse(token_gate.fell_since_found({'priceUsd': 1}, th))
+        w = {'ip': 2, 'why': ['FELL_SINCE_FOUND'], 'e': {'lp': {'crowd': {'p': 7}}}}
+        self.assertEqual(token_gate.found_of(w), {'found': 2, 'foundOut': True, 'people': 7})
+        self.assertEqual(token_gate.found_of({}), {'found': None, 'foundOut': False, 'people': None})
+
+
 class Money(unittest.TestCase):
     def test_the_coin_of_the_pool(self):
         self.assertEqual(deep_dev.quote_of({'lp': {'q': ANTC}}), ANTC)
