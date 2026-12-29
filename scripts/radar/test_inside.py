@@ -24,15 +24,15 @@ def call(names):
 class Chain:
     """[block, from, to, ETH/1000, {paid inside: ETH/1000}, is it a trade]"""
 
-    def __init__(self, txs, down=False):
-        self.txs, self.down = txs, down
+    def __init__(self, txs, down=False, empty=()):
+        self.txs, self.down, self.empty = txs, down, empty
 
     def state(self, chain, asks):
         if self.down:
             raise ip.Unread('old state unread')
         out = []
         for a, b, w in asks:
-            n, bal = 0, 10 ** 21 if any(x[1] == a for x in self.txs) else 0      # whoever signs had money; the others start empty
+            n, bal = 0, 10 ** 21 if a not in self.empty and any(x[1] == a for x in self.txs) else 0      # whoever signs had money; the others start empty
             for k, f, t, v, got, _ in self.txs:
                 if k <= b:
                     n += f == a
@@ -94,6 +94,76 @@ class Inside(unittest.TestCase):
         with mock.patch.object(deep_dev, '_nonces', lambda a: {x: 5329 if x == SAFE else 3 for x in a}):
             self.assertEqual(set(deep_dev.pruned(m)), {DEV, SIDE, BOT})      # one hop of WETH / USDG, and no service
 
+
+class HandBehindThePayer(unittest.TestCase):
+    """$SKRIMP (29/12/2026): HAND paid PIPE, a new wallet; PIPE split it between the dev and two more, and these two gave theirs to the dev."""
+    HAND, PIPE, KID1, KID2, PAL = ('0x' + c * 20 for c in ('19', '29', '39', '49', '59'))
+    LO, HI, MINT = 100_000, 140_000, 107_000
+
+    def txs(self):
+        H, P, A, B = self.HAND, self.PIPE, self.KID1, self.KID2
+        return [[90_000, H, self.PAL, 5, {}, 0], [101_000, H, P, 91, {}, 0], [101_300, P, DEV, 30, {}, 0], [101_400, P, A, 30, {}, 0], [101_500, P, B, 30, {}, 0],
+                [103_000, A, DEV, 20, {}, 0], [104_000, B, DEV, 29, {}, 0], [109_000, H, self.PAL, 18, {}, 0]]
+
+    def members(self):
+        return {**{a: {'via': 'seed', 'hop': 1} for a in (DEV, self.KID1, self.KID2)}, self.PIPE: {'via': 'funder', 'from': DEV, 'hop': 1, 'block': 101_300}}
+
+    def read(self, txs, members=None, empty=None):
+        with Chain(txs, empty=(self.PIPE,) if empty is None else empty):
+            return deep_dev.behind_payers(members or self.members(), DEV, self.MINT, self.LO, self.HI, set())
+
+    def test_the_wallet_behind_joins_the_group(self):
+        new, near = self.read(self.txs())
+        self.assertEqual({a: (m['via'], m['from']) for a, m in new.items()}, {self.HAND: ('funder', self.PIPE), self.PAL: ('sibling', self.HAND)})
+        self.assertEqual((new[self.HAND]['block'], new[self.HAND]['eth'], new[self.HAND]['up']), (101_000, .091, 1))
+        self.assertEqual(set(near), {self.PIPE, self.KID1, self.KID2, self.PAL})
+
+    def test_a_payer_with_a_life_of_its_own(self):
+        lived = [[101_010 + i, self.PIPE, OTHER, 0, {}, 0] for i in range(6)]
+        self.assertNotIn(self.HAND, self.read(self.txs() + lived)[0])
+        self.assertNotIn(self.HAND, self.read(self.txs(), empty=())[0])
+
+    def test_a_drop_from_a_stranger_proves_nothing(self):
+        new, _ = self.read([[100_900, SAFE, self.PIPE, 1, {}, 0]] + self.txs())
+        self.assertNotIn(SAFE, new)
+        self.assertIn(self.HAND, new)
+
+    def test_a_service_is_nobody(self):
+        many = [[105_000 + i, self.HAND, '0x' + f'{i + 700:040x}', 1, {}, 0] for i in range(12)]
+        self.assertNotIn(self.HAND, self.read(self.txs() + many)[0])
+
+    def log(self, frm, to, pct, tx='0x77'):
+        return {'topics': [rpc.TRANSFER, rpc.pad(frm), rpc.pad(to)], 'data': hex(int(pct * 10 ** 16)), 'transactionHash': tx, 'blockNumber': hex(self.MINT + 9)}
+
+    def test_the_token_stayed_in_the_same_hand(self):
+        near, total = [self.KID1, self.KID2], 10 ** 18
+        out = deep_dev.handed(near, DEV, [self.log(DEV, self.KID1, .8), self.log(DEV, self.KID2, 1.7)], total, '0x1')
+        self.assertEqual([x['via'] for x in out], ['hand', 'hand'])
+        self.assertEqual(deep_dev.reason({'status': 'SOLD', 'sold': out}), 'DEV_SAME_HAND')
+
+    def test_a_friend_a_test_and_the_launch_itself_are_not(self):
+        near, total = [self.KID1], 10 ** 18
+        self.assertEqual(deep_dev.handed(near, DEV, [self.log(DEV, OTHER, 5)], total, '0x1'), [])            # not tied to the money
+        self.assertEqual(deep_dev.handed(near, DEV, [self.log(DEV, self.KID1, .1)], total, '0x1'), [])       # too little
+        self.assertEqual(deep_dev.handed(near, DEV, [self.log(DEV, self.KID1, 5, '0x1')], total, '0x1'), [])
+        self.assertEqual(deep_dev.handed(near, OTHER, [self.log(DEV, self.KID1, 5)], total, '0x1'), [])
+
+    def test_out_for_good_and_never_called_a_sale(self):
+        import behind
+        import top10
+        self.assertEqual((top10.rej_kind(['DEV_SAME_HAND']), top10.case_kind(['DEV_SAME_HAND'])), ('perm', 'hand'))
+        w = {'dev': DEV, 'e': {'deep': {'members': self.members(), 'sold': [{'wallet': self.KID1, 'via': 'hand', 'raw': '0'}]}}, 'why': ['DEV_SAME_HAND']}
+        self.assertFalse(any(x[3] for x in behind.wallets(w)))
+
+    def test_a_wallet_that_only_got_money_is_watched_and_not_shown(self):
+        import behind
+        up = {'via': 'sibling', 'from': self.HAND, 'hop': 3, 'up': 1}
+        self.assertTrue(deep_dev.quiet(up))
+        self.assertFalse(deep_dev.quiet({'via': 'sibling'}) or deep_dev.quiet({'via': 'funder', 'up': 1}) or deep_dev.quiet(None))
+        w = {'dev': DEV, 'e': {'deep': {'members': {**self.members(), self.PAL: up}}}, 'map': {}}
+        self.assertNotIn(self.PAL, [x[0] for x in behind.wallets(w)])
+        w['map'] = {'side': [{'a': self.PAL, 'via': 'sibling', 'pct': 2.1}]}
+        self.assertIn([self.PAL, 's', 2.1, 0], behind.wallets(w))
 
 if __name__ == '__main__':
     unittest.main()

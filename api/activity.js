@@ -76,7 +76,7 @@ function cleanTop(d) {
   // Case files: tokens that were on the list and went out for good, with the wallets they share with other tokens
   const ROLE = new Set(['dev', 'side', 'funder']);
   const cases = (Array.isArray(d.cases) ? d.cases : []).filter(c => c && ADDR.test(c.token) && ADDR.test(c.dev) && num(c.at)).slice(0, 40).map(c => ({
-    token: c.token, sym: sym(c.sym), dev: c.dev, k: ['sold', 'side', 'contract', 'gone'].includes(c.k) ? c.k : 'contract', why: codes(c.why), at: c.at,
+    token: c.token, sym: sym(c.sym), dev: c.dev, k: ['sold', 'side', 'hand', 'contract', 'gone'].includes(c.k) ? c.k : 'contract', why: codes(c.why), at: c.at,
     fn: num(c.fn) || 0, mapAt: num(c.mapAt),
     links: (Array.isArray(c.links) ? c.links : []).filter(l => l && ADDR.test(l.a) && ROLE.has(l.r)).slice(0, 8).map(l => ({a: l.a, r: l.r,
       with: (Array.isArray(l.with) ? l.with : []).filter(o => o && ADDR.test(o.token) && ROLE.has(o.r)).slice(0, 6).map(o => ({token: o.token, sym: sym(o.sym), r: o.r}))})),
