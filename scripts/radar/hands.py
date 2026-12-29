@@ -597,6 +597,7 @@ def run(items, chain, now, pay=None, budget=60, log=print, clock=time.time, pay_
                 bad[t] = codes(w['hd'])
         elif was:                                      # they left, or it was refused by the old way of counting: the filter reads it again
             back.add(t)
+            w['hl'] = int(t in left)                   # which of the two: who only was miscounted is forgotten (behind.py)
     return bad, back
 
 

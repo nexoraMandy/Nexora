@@ -42,6 +42,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import rpc  # noqa: E402
 import pool_lp  # noqa: E402
+import proof  # noqa: E402
 import price_path  # noqa: E402
 from keccak import topic  # noqa: E402
 
@@ -328,7 +329,7 @@ def _sold_in(receipt, wallet, quotes=None):
             continue
         if t[0] in SWAPS:
             return True
-        if t[0] == rpc.TRANSFER and len(t) == 3 and lg['address'].lower() in (quotes or (WETH, USDG)) and rpc.unpad(t[2]) == wallet:
+        if t[0] == rpc.TRANSFER and len(t) == 3 and lg['address'].lower() in (quotes or (WETH, USDG)) and rpc.unpad(t[2]) == wallet and not rpc.empty(lg):
             return True
     return False
 
@@ -467,6 +468,7 @@ def dev_check(token, gp, head, cache, deployers):
         if not mint:
             return ['DEV_UNKNOWN'], entry
         entry['mint'] = mint
+    proof.clean(CHAIN, token, entry)
     signer = mint['signer']
     if max(deployers.get(signer, 0), launches(signer, head, cache)) >= SHARED_DEPLOYER:
         entry['devStatus'] = 'SHARED_DEPLOYER'

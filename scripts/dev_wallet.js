@@ -3,7 +3,7 @@
 // USDG, and every move of the token (burns, contracts, other wallets, sales in red), with its side wallets.
 // Data: scripts/radar/dev_map.py → assets/dv-<hash>/<token>.json (wallets_v3.write_devmaps), downloaded when the map
 // opens. Facts read on-chain, nothing guessed: ETH = direct transfers from 3 h before to 1 h after the launch; token,
-// WETH and USDG = every transfer since. The full history stays on DeBank and Blockscout (linked in the header).
+// WETH, USDG and the coin the pool is paired with (m.quote, 29/12/2026) = every transfer since, and the trading fees he took out ("fee"). The full history stays on DeBank and Blockscout (linked in the header).
 // Signs are always from the dev's side: + came into his wallet, − went out.
 
 const nxDv = {cache: {}, on: false, t: null, m: null, g: null, sel: null, opener: null, rs: 0};
@@ -12,7 +12,9 @@ const nxDvNet = () => nxNet(nxDv.m && nxDv.m.chain || nxDv.t && nxDv.t.chain);
 const nxDvExp = () => nxDvNet().x;
 const nxDvExpN = () => nxDvNet().e;
 const nxDvUsd = () => nxDvNet().usd;
-const NXDV_IN = new Set(["eth_in", "usdg_in", "weth_in", "swap_in", "tok_in", "tok_mint", "tok_buy", "launch_tok"]);
+const nxDvSym = s => String(s || "").replace(/[^\p{L}\p{N}.$_-]/gu, "").slice(0, 12);      // the name of a coin is written by whoever made it
+const nxDvQ = () => nxDvSym(nxDv.m && nxDv.m.quote);
+const NXDV_IN = new Set(["eth_in", "usdg_in", "weth_in", "quote_in", "fee", "swap_in", "tok_in", "tok_mint", "tok_buy", "launch_tok"]);
 const NXDV_TOK = new Set(["burn", "sell", "side_sell", "tok_contract", "tok_wallet", "tok_side", "tok_in", "tok_mint"]);
 
 function nxDvOk(t) { return !!(t && t.dv && (nxV3.devmap || t.dvl)); }
@@ -64,9 +66,11 @@ function nxDvPct(v) {
 }
 function nxDvAmt(e) {
   if (e.asset === "WETH") return nxV3Num(e.amt, e.amt >= 1 ? 3 : 4) + " WETH";
-  if (e.asset === "USDG" || e.asset === "USDC") return nxV3Usd(e.amt) + " " + nxV3T("in ", "em ") + e.asset;
-  return "";
+  if (/^USD/.test(e.asset || "")) return nxV3Usd(e.amt) + " " + nxV3T("in ", "em ") + nxDvSym(e.asset);
+  return e.asset ? nxDvCoin(e.amt) + " " + nxDvSym(e.asset) : "";
 }
+// an amount of the coin of the pool: it can be worth hundreds of dollars or a fraction of a cent each
+function nxDvCoin(v) { return nxV3Num(v, v >= 1000 ? 0 : v >= 1 ? 2 : 6); }
 function nxDvRel(ts, launch) {
   if (!Number.isFinite(ts) || !Number.isFinite(launch)) return "—";
   const d = ts - launch, a = Math.abs(d);
@@ -88,7 +92,7 @@ function nxDvModel(m) {
   (m.side || []).forEach(s => { get(s.a).side = s; });
   for (const n of map.values()) {
     const ks = n.ks = new Set(n.ev.map(e => e.k));
-    const s = n.s = {ethIn: 0, ethOut: 0, tokIn: 0, tokOut: 0, burn: 0, buyN: 0, buyEth: 0, buyPct: 0, sellN: 0, sellPct: 0, usdIn: 0, usdOut: 0, wIn: 0, wOut: 0};
+    const s = n.s = {ethIn: 0, ethOut: 0, tokIn: 0, tokOut: 0, burn: 0, buyN: 0, buyEth: 0, buyPct: 0, sellN: 0, sellPct: 0, usdIn: 0, usdOut: 0, wIn: 0, wOut: 0, qIn: 0, qOut: 0, feeN: 0, feePct: 0, fee: {}, autoN: 0, auto: {}};
     for (const e of n.ev) {
       switch (e.k) {
         case "eth_in": s.ethIn += e.eth || 0; break;
@@ -96,21 +100,24 @@ function nxDvModel(m) {
         case "launch": s.launch = e; break;
         case "buy": case "tok_buy": s.buyN++; s.buyEth += e.eth || 0; s.buyPct += e.pct || 0; break;
         case "burn": s.burn += e.pct || 0; break;
-        case "sell": case "side_sell": s.sellN++; s.sellPct += e.pct || 0; break;
+        case "sell": case "side_sell": s.sellN++; s.sellPct += e.pct || 0; if (e.auto) { s.autoN++; s.auto[e.asset] = (s.auto[e.asset] || 0) + e.amt; } break;
         case "tok_contract": case "tok_wallet": case "tok_side": s.tokOut += e.pct || 0; break;
         case "tok_in": case "tok_mint": case "launch_tok": s.tokIn += e.pct || 0; break;
         case "usdg_in": s.usdIn += e.amt || 0; break;
         case "usdg_out": s.usdOut += e.amt || 0; break;
         case "weth_in": s.wIn += e.amt || 0; break;
         case "weth_out": s.wOut += e.amt || 0; break;
-        case "swap_in": e.asset === "WETH" ? s.wIn += e.amt || 0 : s.usdIn += e.amt || 0; break;
-        case "swap_out": e.asset === "WETH" ? s.wOut += e.amt || 0 : s.usdOut += e.amt || 0; break;
+        case "quote_in": s.qIn += e.amt || 0; break;
+        case "quote_out": s.qOut += e.amt || 0; break;
+        case "swap_in": s[e.asset === "WETH" ? "wIn" : m.quote && e.asset === m.quote ? "qIn" : "usdIn"] += e.amt || 0; break;
+        case "swap_out": s[e.asset === "WETH" ? "wOut" : m.quote && e.asset === m.quote ? "qOut" : "usdOut"] += e.amt || 0; break;
+        case "fee": s.feeN++; s.feePct += e.pct || 0; if (e.asset) s.fee[e.asset] = (s.fee[e.asset] || 0) + e.amt; break;
       }
     }
     n.sold = s.sellN > 0;
     n.grp = n.sold || [...ks].some(k => NXDV_TOK.has(k)) || n.info.k === "burn" ? "tok"
       : ks.has("launch") || ks.has("launch_tok") || ks.has("buy") || ks.has("tok_buy") ? "top"
-      : ["eth_in", "usdg_in", "weth_in", "swap_in"].some(k => ks.has(k)) ? "in" : "out";
+      : ks.has("fee") ? "top" : ["eth_in", "usdg_in", "weth_in", "quote_in", "swap_in"].some(k => ks.has(k)) ? "in" : "out";
     // a side wallet reached through another wallet (the dev's funder → its other wallets) hangs next to that wallet
     if (n.side && !n.ev.length) {
       if (n.side.from && n.side.from !== dev && map.has(n.side.from)) n.parent = n.side.from;
@@ -126,12 +133,14 @@ function nxDvModel(m) {
 
 function nxDvRole(n) {
   const k = n.info.k, l = n.info.l, ks = n.ks;
-  if (k === "burn" || /^0x0{40}$|dead/i.test(n.a)) return nxV3T("BURN", "QUEIMA");
+  if (k === "burn" || /^0x0{40}$|^0x0{36}dead$/i.test(n.a)) return nxV3T("BURN", "QUEIMA");
+  if (n.s && n.s.autoN) return nxV3T("LAUNCHPAD · SELLS FOR THE DEV", "LAUNCHPAD · VENDE PELO DEV");
   if (n.info.lc && !n.sold) return nxV3T(`LAUNCHED ${n.info.lc} ${n.info.lc === 1 ? "TOKEN" : "TOKENS"}`, `JÁ LANÇOU ${n.info.lc} ${n.info.lc === 1 ? "TOKEN" : "TOKENS"}`);
   if (n.side) {
     const v = {funder: ["DEV'S FUNDER", "FINANCIADOR DO DEV"], eth: ["FUNDED BY THE DEV", "ABASTECIDA PELO DEV"],
       sibling: ["SAME FUNDER AS THE DEV", "MESMO FINANCIADOR"], token: ["GOT TOKEN FROM THE DEV", "RECEBEU TOKEN DO DEV"],
-      weth: ["GOT WETH FROM THE GROUP", "RECEBEU WETH DO GRUPO"], usdg: [`GOT ${nxDvUsd()} FROM THE GROUP`, `RECEBEU ${nxDvUsd()} DO GRUPO`]}[n.side.via];
+      weth: ["GOT WETH FROM THE GROUP", "RECEBEU WETH DO GRUPO"], usdg: [`GOT ${nxDvUsd()} FROM THE GROUP`, `RECEBEU ${nxDvUsd()} DO GRUPO`],
+      quote: [`GOT ${nxDvQ() || "MONEY"} FROM THE GROUP`, `RECEBEU ${nxDvQ() || "DINHEIRO"} DO GRUPO`]}[n.side.via];
     return v ? nxV3T(...v) : nxV3T("SIDE WALLET", "CARTEIRA LATERAL");
   }
   if (ks.has("launch") && l === "CREATE2") return nxV3T("OWN LAUNCH · NO LAUNCHPAD", "LANÇAMENTO PRÓPRIO");
@@ -155,9 +164,11 @@ function nxDvCls(n) {
 // what the bubble did, in one short line (two facts at most), from the dev's side
 function nxDvLine(n, full) {
   const s = n.s, out = [];
-  if (s.sellN) out.push(nxV3T("SOLD ", "VENDEU ") + nxDvPct(s.sellPct));
-  if (s.launch) out.push("−" + nxDvEth(s.launch.eth) + (s.launch.pct ? " → " + nxDvPct(s.launch.pct) : ""));
+  if (s.autoN) out.push(nxDvAuto(s.auto) + nxV3T(" for the dev", " para o dev"));
+  if (s.sellN > s.autoN) out.push(nxV3T("SOLD ", "VENDEU ") + nxDvPct(s.sellPct));
+  if (s.launch && !(s.feeN && !s.launch.eth && !s.launch.pct)) out.push("−" + nxDvEth(s.launch.eth) + (s.launch.pct ? " → " + nxDvPct(s.launch.pct) : ""));
   if (s.buyN) out.push(`${s.buyN}× ${nxV3T(s.buyN === 1 ? "buy" : "buys", s.buyN === 1 ? "compra" : "compras")}` + (s.buyEth ? " · " + nxDvEth(s.buyEth) : ""));
+  if (s.feeN) out.push("+" + (full ? nxDvFees(s) : Object.entries(s.fee).map(([asset, amt]) => nxDvAmt({asset, amt}))[0] || nxDvPct(s.feePct)) + nxV3T(" in fees", " de taxas"));
   if (s.burn) out.push(nxDvPct(s.burn) + nxV3T(" burned", " queimado"));
   if (s.tokOut) out.push("−" + nxDvPct(s.tokOut) + nxV3T(" token", " do token"));
   if (s.tokIn) out.push("+" + nxDvPct(s.tokIn) + nxV3T(" token", " do token"));
@@ -165,10 +176,20 @@ function nxDvLine(n, full) {
   if (s.ethOut) out.push("−" + nxDvEth(s.ethOut));
   if (s.usdIn) out.push("+" + nxV3Usd(s.usdIn) + " " + nxDvUsd());
   if (s.usdOut) out.push("−" + nxV3Usd(s.usdOut) + " " + nxDvUsd());
+  if (s.qIn) out.push("+" + nxDvCoin(s.qIn) + " " + nxDvQ());
+  if (s.qOut) out.push("−" + nxDvCoin(s.qOut) + " " + nxDvQ());
   if (s.wIn) out.push("+" + nxV3Num(s.wIn, 4) + " WETH");
   if (s.wOut) out.push("−" + nxV3Num(s.wOut, 4) + " WETH");
   if (!out.length && n.side) out.push(n.side.eth ? "+" + nxDvEth(n.side.eth) : nxV3T("linked", "ligada"));
   return (full ? out : out.slice(0, 2)).join(" · ");
+}
+
+const nxDvAuto = (a, b = "") => Object.entries(a).map(([asset, amt]) => nxDvAmt({asset, amt})).map(x => b ? `<${b}>${x}</${b}>` : x).join(nxV3T(" and ", " e "));
+// the trading fees he took out: the coin of the pool and, with it, a part of the token
+function nxDvFees(s, b = "") {
+  const l = Object.entries(s.fee).map(([asset, amt]) => nxDvAmt({asset, amt}));
+  if (s.feePct) l.push(nxDvPct(s.feePct) + nxV3T(" of the supply", " da oferta"));
+  return l.map(x => b ? `<${b}>${x}</${b}>` : x).join(nxV3T(" and ", " e "));
 }
 
 function nxDvEvText(e, n) {
@@ -190,10 +211,12 @@ function nxDvEvText(e, n) {
     case "tok_wallet": return nxV3T(`Sent ${pct} of the supply to another wallet`, `Mandou ${pct} da oferta para outra carteira`);
     case "tok_side": return nxV3T(`Passed ${pct} of the supply to a side wallet`, `Passou ${pct} da oferta para uma carteira lateral`);
     case "burn": return nxV3T(`Burned ${pct} of the supply`, `Queimou ${pct} da oferta`);
-    case "sell": return nxV3T(`SOLD ${pct} of the supply`, `VENDEU ${pct} da oferta`);
+    case "sell": if (e.auto) return nxV3T(`The launchpad SOLD token for the dev and sent ${nxDvAmt(e)}`, `O launchpad VENDEU token pelo dev e mandou ${nxDvAmt(e)}`);
+      return nxV3T(`SOLD ${pct} of the supply`, `VENDEU ${pct} da oferta`);
     case "side_sell": return nxV3T(`A wallet of the dev's group SOLD ${pct} of the supply`, `Uma carteira do grupo do dev VENDEU ${pct} da oferta`);
-    case "usdg_in": case "weth_in": return nxV3T(`Received ${nxDvAmt(e)}`, `Recebeu ${nxDvAmt(e)}`);
-    case "usdg_out": case "weth_out": return nxV3T(`Sent ${nxDvAmt(e)}`, `Mandou ${nxDvAmt(e)}`);
+    case "fee": return nxV3T(`Took out trading fees: ${nxDvFees({fee: e.asset ? {[e.asset]: e.amt} : {}, feePct: e.pct || 0})}`, `Sacou taxas das negociações: ${nxDvFees({fee: e.asset ? {[e.asset]: e.amt} : {}, feePct: e.pct || 0})}`);
+    case "usdg_in": case "weth_in": case "quote_in": return nxV3T(`Received ${nxDvAmt(e)}`, `Recebeu ${nxDvAmt(e)}`);
+    case "usdg_out": case "weth_out": case "quote_out": return nxV3T(`Sent ${nxDvAmt(e)}`, `Mandou ${nxDvAmt(e)}`);
     case "swap_out": return nxV3T(`Paid ${nxDvAmt(e)} in a swap`, `Pagou ${nxDvAmt(e)} numa troca`);
     case "swap_in": return nxV3T(`Got ${nxDvAmt(e)} from a swap`, `Recebeu ${nxDvAmt(e)} numa troca`);
   }
@@ -201,7 +224,7 @@ function nxDvEvText(e, n) {
 }
 function nxDvEvCls(e) {
   return e.k === "sell" || e.k === "side_sell" ? "sell" : e.k === "burn" ? "burn" : ["buy", "tok_buy", "launch", "launch_tok"].includes(e.k) ? "buy"
-    : NXDV_TOK.has(e.k) ? "tok" : /usdg|weth|swap/.test(e.k) ? "stab" : "eth";
+    : NXDV_TOK.has(e.k) ? "tok" : /usdg|weth|quote|swap|fee/.test(e.k) ? "stab" : "eth";
 }
 function nxDvAbout(n, m) {
   const k = n.info.k, cls = nxDvCls(n);
@@ -218,7 +241,7 @@ function nxDvAbout(n, m) {
       eth: ["The dev sent it ETH around the launch, so it counts as the dev's group.", "O dev mandou ETH para ela em volta do lançamento, por isso conta como grupo do dev."],
       sibling: ["The dev's funder also funded this wallet around the launch.", "O financiador do dev também abasteceu esta carteira em volta do lançamento."],
       token: ["The dev passed token to it, so it counts as the dev's group.", "O dev passou token para ela, por isso conta como grupo do dev."]}[n.side.via]
-      || [`Linked to the dev by WETH or ${nxDvUsd()} transfers.`, `Ligada ao dev por envios de WETH ou ${nxDvUsd()}.`];
+      || (w => [`The dev's group sent it ${w}: every link here has a transaction that proves it.`, `O grupo do dev mandou ${w} para ela: toda ligação daqui tem uma transação que prova.`])({weth: "WETH", usdg: nxDvUsd()}[n.side.via] || (nxDvQ() || nxV3T("money", "dinheiro")));
     return nxV3T(...why) + held + serial;
   }
   if (n.ks.has("launch") && n.info.l === "CREATE2") return nxV3T("The public deployer contract: the dev created the token himself, with no launchpad.", "Contrato público de criação: o dev criou o token por conta própria, sem launchpad.");
@@ -240,7 +263,7 @@ function nxDvAbout(n, m) {
 // ---- the story of the dev, in plain words (the card shown when nothing is selected)
 function nxDvStory(m, g) {
   const L = m.launch.ts, ev = m.events || [], li = [];
-  const preAll = ev.filter(e => ["eth_in", "usdg_in", "weth_in", "swap_in"].includes(e.k) && e.ts < L);
+  const preAll = ev.filter(e => ["eth_in", "usdg_in", "weth_in", "quote_in", "swap_in"].includes(e.k) && e.ts < L);
   // the 3 biggest (a wallet that launched tokens always shown first); the rest in one line
   const pre = preAll.slice().sort((a, b) => !!((m.nodes || {})[b.a] || {}).lc - !!((m.nodes || {})[a.a] || {}).lc || (b.eth || 0) - (a.eth || 0)).slice(0, 3);
   const node = a => g.nodes.find(n => n.a === a);
@@ -271,6 +294,13 @@ function nxDvStory(m, g) {
   if (buys.length) li.push(["buy", nxV3T(`Bought <b>${buys.length} more ${buys.length === 1 ? "time" : "times"}</b> (${nxDvPct(sum(buys, "pct"))} of the supply${sum(buys, "eth") ? ", " + nxDvEth(sum(buys, "eth")) : ""}).`,
     `Comprou mais <b>${buys.length} ${buys.length === 1 ? "vez" : "vezes"}</b> (${nxDvPct(sum(buys, "pct"))} da oferta${sum(buys, "eth") ? ", " + nxDvEth(sum(buys, "eth")) : ""}).`)]);
   if (burned.length) li.push(["burn", nxV3T(`<b>Burned</b> ${nxDvPct(sum(burned, "pct"))} of the supply (${burned.length}×).`, `<b>Queimou</b> ${nxDvPct(sum(burned, "pct"))} da oferta (${burned.length}×).`)]);
+  const fees = ev.filter(e => e.k === "fee");
+  if (fees.length) {
+    const s = {fee: {}, feePct: sum(fees, "pct")};
+    for (const e of fees) if (e.asset) s.fee[e.asset] = (s.fee[e.asset] || 0) + e.amt;
+    li.push(["buy", nxV3T(`Took out <b>trading fees ${fees.length}×</b>: ${nxDvFees(s, "b")}. It is what the launchpad pays the dev for the trades, not a sale of the token.`,
+      `Sacou <b>taxas das negociações ${fees.length}×</b>: ${nxDvFees(s, "b")}. É o que o launchpad paga ao dev pelas negociações, não é venda do token.`)]);
+  }
   const toC = ev.filter(e => e.k === "tok_contract"), toW = ev.filter(e => e.k === "tok_wallet" || e.k === "tok_side");
   if (toC.length) li.push(["tok", nxV3T(`Sent ${nxDvPct(sum(toC, "pct"))} of the supply to contracts without a swap (${toC.length}×): staking, lock or liquidity, not a sale.`,
     `Mandou ${nxDvPct(sum(toC, "pct"))} da oferta para contratos, sem troca (${toC.length}×): staking, trava ou liquidez, não é venda.`)]);
@@ -287,10 +317,19 @@ function nxDvStory(m, g) {
   const dl = m.devLaunches || {};
   if (dl.n) li.push(["tok", nxV3T(`The dev wallet also launched <b>${dl.n} other ${dl.n === 1 ? "token" : "tokens"}</b> on Pons (${(dl.sym || []).map(x => _(x)).join(", ")}).`,
     `A carteira do dev também lançou <b>${dl.n} ${dl.n === 1 ? "outro token" : "outros tokens"}</b> na Pons (${(dl.sym || []).map(x => _(x)).join(", ")}).`)]);
-  const sold = ev.filter(e => e.k === "sell");
+  const auto = ev.filter(e => e.k === "sell" && e.auto), sold = ev.filter(e => e.k === "sell" && !e.auto);
+  if (auto.length) {
+    const s = {};
+    for (const e of auto) s[e.asset] = (s[e.asset] || 0) + e.amt;
+    li.push(["sell", nxV3T(`The <b>launchpad sold for the dev ${auto.length}×</b>: ${nxDvAuto(s, "b")}. At each rise it sells the token by itself and sends the money to this wallet. For the NEXORA filter, it is a sale by the dev.`,
+      `O <b>launchpad vendeu pelo dev ${auto.length}×</b>: ${nxDvAuto(s, "b")}. A cada subida ele vende o token sozinho e manda o dinheiro para esta carteira. Para o filtro da NEXORA, é venda do dev.`)]);
+  }
   li.push(sold.length ? ["sell", nxV3T(`<b>SOLD ${sold.length}×</b> (${nxDvPct(sum(sold, "pct"))} of the supply).`, `<b>VENDEU ${sold.length}×</b> (${nxDvPct(sum(sold, "pct"))} da oferta).`)]
     : ss.length ? ["sell", nxV3T("<b>The dev's group sold</b>: the token is out of the NEXORA radar for good.", "<b>O grupo do dev vendeu</b>: o token está fora do radar da NEXORA para sempre.")]
+    : auto.length ? ["now", nxV3T("From the wallet itself, no sale.", "Da própria carteira, nenhuma venda.")]
     : ["ok", nxV3T("<b>Never sold the token</b>, not even through a side wallet.", "<b>Nunca vendeu o token</b>, nem por carteira lateral.")]);
+  if (m.crumbs) li.push(["in", nxV3T(`Left out ${m.crumbs} tiny ${m.crumbs === 1 ? "transfer" : "transfers"} from strangers, some from addresses made to look like the ones the dev deals with: a trick to make people copy the wrong address.`,
+    `Deixamos de fora ${m.crumbs} ${m.crumbs === 1 ? "envio minúsculo" : "envios minúsculos"} de estranhos, alguns de endereços feitos para parecer os que o dev usa: golpe para a pessoa copiar o endereço errado.`)]);
   const now = m.now || {};
   li.push(["now", nxV3T(`Now: holds <b>${nxDvPct(now.pct || 0)}</b> of the supply, ${nxDvEth(now.eth)} in the wallet, ${nxV3Num(now.nonce)} transactions sent.`,
     `Agora: segura <b>${nxDvPct(now.pct || 0)}</b> da oferta, ${nxDvEth(now.eth)} na carteira, ${nxV3Num(now.nonce)} transações enviadas.`)]);
@@ -327,7 +366,7 @@ function nxDvGrads() {
 
 // ---- layout: dev in the middle; IN on the left, LAUNCH AND BUYS on top, OUT on the right, THE TOKEN at the bottom
 function nxDvLayout(g, W, H) {
-  const narrow = W < 560, cx = W / 2, cy = H / 2 + (narrow ? 4 : 6);
+  const narrow = nxDv.nar = W < 560, cx = W / 2, cy = H / 2 + (narrow ? 4 : 6);
   const rx = narrow ? W / 2 - 58 : Math.min(W * .37, W / 2 - 96), ry = Math.min(H * .32, H / 2 - 92);
   const zones = {top: [-90, narrow ? 100 : 90, 5], in: [180, 64, 4], out: [0, 64, 4], tok: [90, narrow ? 100 : 90, 5]};
   const byZone = {top: [], in: [], out: [], tok: []};
@@ -446,7 +485,9 @@ function nxDvRelax(shown, W, H, dev, narrow) {
 }
 
 function nxDvLabLines(n) {
-  const role = nxDvRole(n), line = n.many ? nxV3T(`${n.many.length} addresses`, `${n.many.length} endereços`) : nxDvLine(n);
+  const role = nxDvRole(n);
+  let line = n.many ? nxV3T(`${n.many.length} addresses`, `${n.many.length} endereços`) : nxDvLine(n);
+  if (nxDv.nar && line.length > 20) line = line.split(" · ")[0];      // two of these side by side do not fit a phone; the card of the address says it all
   return [[role, "r"], [line, "v"], [n.many ? "" : nxDvShort(n.a), "a"]].filter(x => x[0]).map(([t, c]) => [t.length > 30 ? t.slice(0, 29) + "…" : t, c]);
 }
 function nxDvLabW(n) { return Math.max(...nxDvLabLines(n).map(([t, c]) => t.length * (c === "r" ? 6.1 : 6.3))) + 8; }
@@ -490,7 +531,7 @@ function nxDvCueCls(n) {
   const ks = n.ks || new Set(), c = [], any = f => n.many ? n.many.some(f) : f(n);
   if (any(x => x.sold) || ks.has("sell") || ks.has("side_sell")) c.push("c-sell");
   if (any(x => x.info && x.info.lc)) c.push("c-serial");
-  if (["eth_in", "usdg_in", "weth_in", "swap_in"].some(k => ks.has(k))) c.push("c-in");
+  if (["eth_in", "usdg_in", "weth_in", "quote_in", "swap_in"].some(k => ks.has(k))) c.push("c-in");
   if ((n.info && n.info.k === "burn") || ks.has("burn")) c.push("c-burn");
   if (ks.has("tok_contract")) c.push("c-lock");
   if (ks.has("buy") || ks.has("tok_buy")) c.push("c-buy");
@@ -579,7 +620,7 @@ function nxDvChips(m) {
   let i = 0;
   const chip = (c, h, k) => `<span class="nxdv-chip ${c}"${k ? ` data-c="${k}"` : ""} style="--i:${i++}">${h}</span>`;
   const lp = nxDvLp();      // the liquidity was taken out: never a green verdict
-  const res = lp ? ["bad", nxV3T("✕ LIQUIDITY TAKEN OUT", "✕ TIROU A LIQUIDEZ")] : sold ? ["bad", nxV3T("✕ THE DEV SOLD", "✕ O DEV VENDEU")] : ss ? ["bad", nxV3T("✕ SIDE WALLET SOLD", "✕ CARTEIRA LATERAL VENDEU")]
+  const res = lp ? ["bad", nxV3T("✕ LIQUIDITY TAKEN OUT", "✕ TIROU A LIQUIDEZ")] : sold ? ["bad", ev.some(e => e.k === "sell" && e.auto) && !ev.some(e => e.k === "sell" && !e.auto) ? nxV3T("✕ THE LAUNCHPAD SELLS FOR THE DEV", "✕ O LAUNCHPAD VENDE PELO DEV") : nxV3T("✕ THE DEV SOLD", "✕ O DEV VENDEU")] : ss ? ["bad", nxV3T("✕ SIDE WALLET SOLD", "✕ CARTEIRA LATERAL VENDEU")]
     : ["ok", nxV3T("✓ DEV NEVER SOLD", "✓ DEV NUNCA VENDEU")];
   return [
     `<span class="nxdv-chip v pend" data-c="v" data-res="${res[0]}" style="--i:${i++}" aria-live="polite"><i class="sp" aria-hidden="true"></i><span class="a">${nxV3T("CHECKING SALES…", "CHECANDO VENDAS…")}</span><span class="b">${res[1]}</span></span>`,
@@ -678,8 +719,8 @@ function nxDvFacts(m) {
   const f = {
     sold: has("sell"), side: has("side_sell"),
     spread: new Set(ev.filter(e => e.k === "side_sell" && e.via === "token").map(e => e.a)).size >= 2,
-    serial: ev.some(e => ["eth_in", "usdg_in", "weth_in"].includes(e.k) && (nodes[e.a] || {}).lc) || (m.side || []).some(x => (nodes[x.a] || {}).lc),
-    funded: ev.some(e => ["eth_in", "usdg_in", "weth_in", "swap_in"].includes(e.k) && e.ts < L),
+    serial: ev.some(e => ["eth_in", "usdg_in", "weth_in", "quote_in"].includes(e.k) && (nodes[e.a] || {}).lc) || (m.side || []).some(x => (nodes[x.a] || {}).lc),
+    funded: ev.some(e => ["eth_in", "usdg_in", "weth_in", "quote_in", "swap_in"].includes(e.k) && e.ts < L),
     burn: burn > 0, burnall: burn > 0 && (now.pct || 0) < .01 && burn >= .9 * kept,
     lock: has("tok_contract"), buy: ev.some(e => e.k === "buy" || e.k === "tok_buy"),
     big: (now.pct || 0) >= 5 || ((m.deep || {}).holdPct || 0) >= 5,

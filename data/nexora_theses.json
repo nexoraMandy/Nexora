@@ -1,5 +1,5 @@
 {
- "at": "2026-12-28",
+ "at": "2026-12-29",
  "tokens": {
   "0x6dbe95076584f869dd09a44131e9a3c13f34d7d6": {
    "sym": "$MORPH",
@@ -2564,6 +2564,1836 @@
      "d": [
       "The document says that tests do not prove there are no mistakes.",
       "O documento diz que testes não provam que não há erros."
+     ]
+    }
+   ]
+  },
+  "0xdafaa1ed0b9f5746a0cfa2be80371cf06a986977": {
+   "sym": "$UPOCH",
+   "site": "https://upoch.tech/",
+   "at": "2026-12-29",
+   "kind": [
+    "AI agents",
+    "Agentes de IA"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A save point for robots that work alone: if one breaks, it goes back to where it was.",
+    "Um ponto de salvamento para robôs que trabalham sozinhos: se um quebra, volta para onde estava."
+   ],
+   "is": [
+    "The robot records on the blockchain what it has already done. After a failure, anybody can check that record, and the work continues from there.",
+    "O robô grava na blockchain o que já fez. Depois de uma falha, qualquer pessoa confere essa gravação, e o trabalho continua dali."
+   ],
+   "why": [
+    "If more robots move money alone, somebody has to keep proof of what they did. Holding the token gives a better level in the service.",
+    "Se mais robôs mexerem com dinheiro sozinhos, alguém precisa guardar a prova do que fizeram. Ter o token dá um nível melhor no serviço."
+   ],
+   "must": [
+    "Robots of people from outside. The 54 counted on Dec 29 include the ones of the team.",
+    "Robôs de gente de fora. Os 54 contados em 29/12 incluem os da própria equipe."
+   ],
+   "pro": [
+    [
+     "It works today on the main network, with 3,973 records on Dec 29.",
+     "Funciona hoje na rede principal, com 3.973 gravações em 29/12."
+    ],
+    [
+     "The tool for programmers is open to download.",
+     "A ferramenta para programadores está aberta para baixar."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The outside audit has not started.",
+      "A auditoria de fora ainda não começou."
+     ],
+     "d": [
+      "The site asks to start with work of little value.",
+      "O site pede para começar com trabalhos de pouco valor."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "The record does not prove that the robot did it right.",
+      "A gravação não prova que o robô fez certo."
+     ],
+     "d": [
+      "The first version only proves that the record was not changed. The site says so.",
+      "A primeira versão só prova que a gravação não foi mudada. O site diz isso."
+     ]
+    }
+   ]
+  },
+  "0x5e900b41adaba86881a07c2e7f5f761e601f027c": {
+   "sym": "$OCTIO",
+   "site": "https://www.octio.xyz/",
+   "at": "2026-12-29",
+   "kind": [
+    "AI agents",
+    "Agentes de IA"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "One door through which AI agents find and pay for tools and data.",
+    "Uma porta só, por onde agentes de IA acham e pagam ferramentas e dados."
+   ],
+   "is": [
+    "The agent asks for a piece of data, pays a few cents in digital dollars and receives the answer, with no account and no monthly fee.",
+    "O agente pede um dado, paga alguns centavos em dólar digital e recebe a resposta, sem conta e sem mensalidade."
+   ],
+   "why": [
+    "If more agents pay by use, this door earns. A part of the fees of the token goes every 3 days to who holds at least 250 thousand.",
+    "Se mais agentes pagarem por uso, essa porta ganha. Uma parte das taxas do token vai a cada 3 dias para quem tem pelo menos 250 mil."
+   ],
+   "must": [
+    "Agents that pay every day. The payment to holders depends on the token being traded.",
+    "Agentes que paguem todo dia. O pagamento a quem tem o token depende de ele ser negociado."
+   ],
+   "pro": [
+    [
+     "It had already shared its fees 11 times, with 125 wallets, on Dec 29.",
+     "Já tinha dividido as taxas 11 vezes, com 125 carteiras, em 29/12."
+    ],
+    [
+     "You can use it today.",
+     "Dá para usar hoje."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "What it pays is not money.",
+      "O que ele paga não é dinheiro."
+     ],
+     "d": [
+      "It is CREDIT, a token of another project, Orbio. If Orbio stops, the payment stops too.",
+      "É CREDIT, um token de outro projeto, o Orbio. Se o Orbio parar, o pagamento para junto."
+     ]
+    }
+   ]
+  },
+  "0xecb1182fd882fee3eb3d5aba10d5f8c639cf1337": {
+   "sym": "$RUNNER",
+   "site": "https://mosh.trade/bundles/robinhood/0x5a5e963e97696607f3c5bd970596ad66b7c43668",
+   "at": "2026-12-29",
+   "kind": [
+    "Meme with robots",
+    "Meme com robôs"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A hamster meme that three robots buy and sell all day.",
+    "Um meme de hamster que três robôs compram e vendem o dia inteiro."
+   ],
+   "is": [
+    "It was born on Mosh, where people put money together to launch a token. Three AI robots trade it, and the fees are shared.",
+    "Nasceu na Mosh, onde as pessoas juntam dinheiro para lançar um token. Três robôs de IA negociam ele, e as taxas são divididas."
+   ],
+   "why": [
+    "Half of the fees goes to who holds the token, and half to who paid for the launch. If it is traded more, it pays more.",
+    "Metade das taxas vai para quem tem o token, e metade para quem pagou o lançamento. Se for mais negociado, paga mais."
+   ],
+   "must": [
+    "People buying. In the 7 days before Dec 29 it fell 52%.",
+    "Gente comprando. Nos 7 dias antes de 29/12 ele caiu 52%."
+   ],
+   "pro": [
+    [
+     "It has already shared 287 thousand BUN of its fees.",
+     "Já dividiu 287 mil BUN das taxas."
+    ],
+    [
+     "What the robots hold is shown on the page.",
+     "O que os robôs seguram aparece na página."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The robots hold 13.6% of the tokens.",
+      "Os robôs seguram 13,6% dos tokens."
+     ],
+     "d": [
+      "It is what the page showed on Dec 29. Part of the trades is of the robots themselves.",
+      "É o que a página mostrava em 29/12. Uma parte das negociações é dos próprios robôs."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "It is traded against $BUN, not ETH.",
+      "É negociado contra $BUN, não ETH."
+     ],
+     "d": [
+      "If $BUN falls, it falls together.",
+      "Se o $BUN cair, ele cai junto."
+     ]
+    }
+   ]
+  },
+  "0x31d0bcd38d431e542a8777eac605b4c696b8052a": {
+   "sym": "$FROSH",
+   "site": "https://froshonmosh.xyz/",
+   "at": "2026-12-29",
+   "kind": [
+    "Meme of a community",
+    "Meme de uma comunidade"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "The frog that is the face of the Mosh community, with a weekly show.",
+    "O sapo que é a cara da comunidade da Mosh, com um programa toda semana."
+   ],
+   "is": [
+    "Mosh is a place to launch tokens. FROSH is its community meme: it makes live shows, short news and small prizes.",
+    "A Mosh é um lugar de lançar tokens. O FROSH é o meme da comunidade dela: faz programas ao vivo, notícias curtas e pequenos prêmios."
+   ],
+   "why": [
+    "A meme lives on attention. If Mosh grows, its best known character may grow with it.",
+    "Meme vive de atenção. Se a Mosh crescer, o personagem mais conhecido dela pode crescer junto."
+   ],
+   "must": [
+    "Attention from outside Mosh.",
+    "Atenção de fora da Mosh."
+   ],
+   "pro": [
+    [
+     "It had made 8 live shows and 5 short ones by Dec 29.",
+     "Tinha feito 8 programas ao vivo e 5 curtos até 29/12."
+    ],
+    [
+     "The site shows how much of the supply is still locked.",
+     "O site mostra quanto dos tokens ainda está travado."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "Many tokens are still to be released.",
+      "Muitos tokens ainda vão ser soltos."
+     ],
+     "d": [
+      "About 277 million of 1 billion were still locked on Dec 29. They come out little by little until Jan 20.",
+      "Cerca de 277 milhões de 1 bilhão ainda estavam travados em 29/12. Saem aos poucos até 20/01."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "The robots hold about 27% of the tokens.",
+      "Os robôs seguram cerca de 27% dos tokens."
+     ],
+     "d": [
+      "It is what the site showed on Dec 29. Each trade also pays 1.5%.",
+      "É o que o site mostrava em 29/12. Cada negociação também paga 1,5%."
+     ]
+    }
+   ]
+  },
+  "0xd9902f39fdab33fc237156f2e5e48d2799fa7fea": {
+   "sym": "$LOCKOUT",
+   "site": "https://lockout.exchange",
+   "at": "2026-12-29",
+   "kind": [
+    "AI agents",
+    "Agentes de IA"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A stock account for a robot that locks by itself when the robot loses too much.",
+    "Uma conta de ações para um robô que se tranca sozinha quando ele perde demais."
+   ],
+   "is": [
+    "You set the biggest loss before the market opens. Until it closes nobody can raise that limit: not the robot, not you.",
+    "Você marca a maior perda antes de o mercado abrir. Até ele fechar, ninguém aumenta esse limite: nem o robô, nem você."
+   ],
+   "why": [
+    "Each day of use leaves a deposit in $LOCKOUT, and who leaves early loses it: those tokens are burned.",
+    "Cada dia de uso deixa um depósito em $LOCKOUT, e quem sai antes perde ele: esses tokens são queimados."
+   ],
+   "must": [
+    "People with real money in it. The sessions we saw on Dec 29 were tests of about 10 dollars.",
+    "Gente com dinheiro de verdade lá. As sessões que vimos em 29/12 eram testes de cerca de 10 dólares."
+   ],
+   "pro": [
+    [
+     "The code is open to read.",
+     "O código está aberto para ler."
+    ],
+    [
+     "The contract makes 21 checks before each order.",
+     "O contrato faz 21 conferências antes de cada ordem."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "Almost nobody uses it yet.",
+      "Quase ninguém usa ainda."
+     ],
+     "d": [
+      "There were about 21 sessions on Dec 29, all of them small.",
+      "Havia cerca de 21 sessões em 29/12, todas pequenas."
+     ]
+    }
+   ]
+  },
+  "0x511f76a3de41f000ec11ea4fd212fb3587c6cef3": {
+   "sym": "$DARWIN",
+   "site": "https://aligning.si/",
+   "at": "2026-12-29",
+   "kind": [
+    "AI research",
+    "Pesquisa de IA"
+   ],
+   "stage": [
+    "Almost nothing to see",
+    "Quase nada para ver"
+   ],
+   "line": [
+    "A name about making superintelligence safe, and a site of one line.",
+    "Um nome sobre deixar a superinteligência segura, e um site de uma linha."
+   ],
+   "is": [
+    "The site shows only the name ALIGNING.SI, an e-mail and the company behind it. There is no product to test.",
+    "O site mostra só o nome ALIGNING.SI, um e-mail e a empresa por trás. Não há produto para testar."
+   ],
+   "why": [
+    "It is a bet on the subject. If the project shows a serious work on it, the attention may come.",
+    "É uma aposta no assunto. Se o projeto mostrar um trabalho sério nele, a atenção pode vir."
+   ],
+   "must": [
+    "Almost everything: what it does, who does it, and what the token is for.",
+    "Quase tudo: o que faz, quem faz, e para que serve o token."
+   ],
+   "pro": [
+    [
+     "It names a real company of the United Kingdom, Axion Scientific.",
+     "Diz o nome de uma empresa de verdade do Reino Unido, a Axion Scientific."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The site does not mention the token.",
+      "O site não fala do token."
+     ],
+     "d": [
+      "Nothing there says that $DARWIN belongs to the project, nor what it is for.",
+      "Nada ali diz que o $DARWIN é do projeto, nem para que serve."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "The company sells something else.",
+      "A empresa vende outra coisa."
+     ],
+     "d": [
+      "The page of Axion Scientific offers products for laboratories.",
+      "A página da Axion Scientific oferece produtos para laboratório."
+     ]
+    }
+   ]
+  },
+  "0x9aa68a205954083361669187e79809b459658c14": {
+   "sym": "$TGRD",
+   "site": "https://tensorgrid.run",
+   "at": "2026-12-29",
+   "kind": [
+    "Computing power",
+    "Poder de computação"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "It compares the price of computers for AI and rents one for you, in small pieces.",
+    "Compara o preço de computadores para IA e aluga um para você, em pedaços pequenos."
+   ],
+   "is": [
+    "You see the price in dozens of companies, pay by job in digital dollars and use the machine. There are also AI models and a quantum computer.",
+    "Você vê o preço em dezenas de empresas, paga por trabalho em dólar digital e usa a máquina. Há também modelos de IA e um computador quântico."
+   ],
+   "why": [
+    "Who pays with the token gets 10% off, and who holds a lot receives a part back. If more people rent, more people need it.",
+    "Quem paga com o token tem 10% de desconto, e quem guarda bastante recebe uma parte de volta. Se mais gente alugar, mais gente precisa dele."
+   ],
+   "must": [
+    "Bigger customers. Today a rental goes up to 2 dollars an hour and 2 hours.",
+    "Clientes maiores. Hoje um aluguel vai até 2 dólares por hora e 2 horas."
+   ],
+   "pro": [
+    [
+     "It works today, with a page that shows what is on and what is off.",
+     "Funciona hoje, com uma página que mostra o que está ligado e desligado."
+    ],
+    [
+     "The code and the documents are open.",
+     "O código e os documentos estão abertos."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "A part of the service is paused.",
+      "Uma parte do serviço está pausada."
+     ],
+     "d": [
+      "The page showed the direct machines paused on Dec 29.",
+      "A página mostrava as máquinas diretas pausadas em 29/12."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "The quantum computer is a free account of IBM.",
+      "O computador quântico é uma conta grátis da IBM."
+     ],
+     "d": [
+      "Everybody shares the same one, and it may stop. The site says so.",
+      "Todo mundo divide a mesma, e ela pode parar. O site diz isso."
+     ]
+    }
+   ]
+  },
+  "0xb15cd4c4e42cdb25fc939815711ea7875f4aa844": {
+   "sym": "$MOTH",
+   "site": "https://runmoth.ai/",
+   "at": "2026-12-29",
+   "kind": [
+    "Private AI",
+    "IA privada"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "Almost 200 AI models in one place, without them knowing who you are.",
+    "Quase 200 modelos de IA num lugar só, sem eles saberem quem você é."
+   ],
+   "is": [
+    "You enter with a wallet. Before the question reaches the model, the site takes out who asked. You pay only for what you use.",
+    "Você entra com uma carteira. Antes de a pergunta chegar ao modelo, o site tira quem perguntou. Paga só o que usar."
+   ],
+   "why": [
+    "A third of the tax on each trade becomes credit to use the AIs, every hour, for who holds the token.",
+    "Um terço da taxa de cada negociação vira crédito para usar as IAs, a cada hora, para quem tem o token."
+   ],
+   "must": [
+    "Users who come for the AI, and not only for the credit.",
+    "Usuários que venham pela IA, e não só pelo crédito."
+   ],
+   "pro": [
+    [
+     "It works today, with 194 models on Dec 29.",
+     "Funciona hoje, com 194 modelos em 29/12."
+    ],
+    [
+     "The liquidity is locked in the contract of Pons.",
+     "A liquidez está travada no contrato da Pons."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "Each trade pays 3%.",
+      "Cada negociação paga 3%."
+     ],
+     "d": [
+      "Half of it is for the development, in the hands of the team. Going in and out costs about 6%.",
+      "Metade é para o desenvolvimento, na mão da equipe. Entrar e sair custa cerca de 6%."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "Paying with $MOTH is a sale.",
+      "Pagar com $MOTH é uma venda."
+     ],
+     "d": [
+      "The tokens used to pay are sold in the market, not burned. The site says so.",
+      "Os tokens usados para pagar são vendidos no mercado, não queimados. O site diz isso."
+     ]
+    }
+   ],
+   "dev": {
+    "n": "Dantalion1st",
+    "real": 0,
+    "role": [
+     "Founded Moth",
+     "Fundou a Moth"
+    ],
+    "bio": [
+     "The project gives only the nickname, on its page of official links. The same page says that the team never writes first and never asks for money.",
+     "O projeto dá só o apelido, na página de links oficiais. A mesma página diz que a equipe nunca escreve primeiro e nunca pede dinheiro."
+    ],
+    "work": [
+     [
+      "Moth",
+      [
+       "Live · private AI, almost 200 models",
+       "No ar · IA privada, quase 200 modelos"
+      ]
+     ]
+    ],
+    "links": [
+     [
+      [
+       "X OF MOTH",
+       "X DA MOTH"
+      ],
+      "https://x.com/runmothai"
+     ],
+     [
+      "GITHUB",
+      "https://github.com/runmothai"
+     ]
+    ],
+    "src": "https://docs.runmoth.ai/official-links"
+   }
+  },
+  "0x4b2979562ed0ee032b60bedc503550c7ab154728": {
+   "sym": "$VVET",
+   "site": "https://www.velvet.computer/",
+   "at": "2026-12-29",
+   "kind": [
+    "Computing power",
+    "Poder de computação"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "You rent a graphics card by the second, straight from the wallet.",
+    "Você aluga uma placa de vídeo por segundo, direto da carteira."
+   ],
+   "is": [
+    "You choose the card, put digital dollars or stock tokens, and use it. The machines are of Akash, a network of computers for rent.",
+    "Você escolhe a placa, põe dólar digital ou tokens de ações, e usa. As máquinas são da Akash, uma rede de computadores para alugar."
+   ],
+   "why": [
+    "If people and robots rent machines there every day, the project gains a real business behind the token.",
+    "Se pessoas e robôs alugarem máquinas ali todo dia, o projeto ganha um negócio de verdade por trás do token."
+   ],
+   "must": [
+    "A use for the token. The site says that it is not needed to rent.",
+    "Um uso para o token. O site diz que ele não é preciso para alugar."
+   ],
+   "pro": [
+    [
+     "It works today, from 13 cents of a dollar an hour.",
+     "Funciona hoje, a partir de 13 centavos de dólar por hora."
+    ],
+    [
+     "The code is open to read.",
+     "O código está aberto para ler."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The token is not needed to use it.",
+      "O token não é preciso para usar."
+     ],
+     "d": [
+      "The site says it in plain words, and gives no other use for it.",
+      "O site escreve isso com todas as letras, e não dá outro uso para ele."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "vRAM, one of its main ideas, is not live yet.",
+      "O vRAM, uma das ideias principais, ainda não está no ar."
+     ],
+     "d": [
+      "It would pay the rent of the machine with the yield of a deposit.",
+      "Ele pagaria o aluguel da máquina com o rendimento de um depósito."
+     ]
+    }
+   ]
+  },
+  "0x56f316047b358c0d3c04540ff47ff4373df48ec0": {
+   "sym": "$ROOQ",
+   "site": "https://rooq.trade",
+   "at": "2026-12-29",
+   "kind": [
+    "Private trading",
+    "Negociação privada"
+   ],
+   "stage": [
+    "Only on a test network",
+    "Só em rede de testes"
+   ],
+   "line": [
+    "A place to trade stocks and crypto without showing everybody what you have.",
+    "Um lugar para negociar ações e cripto sem mostrar para todo mundo o que você tem."
+   ],
+   "is": [
+    "You buy, sell or trade with leverage, and the balance and the orders stay hidden from who looks at the blockchain.",
+    "Você compra, vende ou opera com alavancagem, e o saldo e as ordens ficam escondidos de quem olha a blockchain."
+   ],
+   "why": [
+    "On the blockchain everybody sees the wallet of everybody. If Rooq works with real money, people with a lot of it may want this.",
+    "Na blockchain todo mundo vê a carteira de todo mundo. Se a Rooq funcionar com dinheiro de verdade, quem tem muito pode querer isso."
+   ],
+   "must": [
+    "To leave the test network. Today no order there uses real money.",
+    "Sair da rede de testes. Hoje nenhuma ordem lá usa dinheiro de verdade."
+   ],
+   "pro": [
+    [
+     "Anybody can try it, with test money.",
+     "Qualquer pessoa pode testar, com dinheiro de mentira."
+    ],
+    [
+     "The documents explain how each part works.",
+     "Os documentos explicam como cada parte funciona."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "It still runs only on test networks.",
+      "Ainda roda só em redes de testes."
+     ],
+     "d": [
+      "The site says it. The token is already traded with real money.",
+      "O site diz isso. O token já é negociado com dinheiro de verdade."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "The prices come from a single robot, run by Rooq itself.",
+      "Os preços vêm de um robô só, da própria Rooq."
+     ],
+     "d": [
+      "If it stops or makes a mistake, everything there follows it.",
+      "Se ele parar ou errar, tudo ali vai atrás."
+     ]
+    }
+   ]
+  },
+  "0x89b76dcdda801f2e456765742c64950eb2a0c93c": {
+   "sym": "$BORRO",
+   "site": "https://borro.markets/",
+   "at": "2026-12-29",
+   "kind": [
+    "Loans",
+    "Empréstimos"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A place to lend stocks and receive for it, or to borrow dollars leaving them as a guarantee.",
+    "Um lugar para emprestar ações e receber por isso, ou pegar dólares deixando elas de garantia."
+   ],
+   "is": [
+    "It uses Morpho, a known system of loans, with 28 markets. Who believes that a stock will fall can also borrow it and sell.",
+    "Usa a Morpho, um sistema conhecido de empréstimos, com 28 mercados. Quem acha que uma ação vai cair também pode pegar emprestado e vender."
+   ],
+   "why": [
+    "The fees buy the token in the market and burn it. If more money enters, more is burned.",
+    "As taxas compram o token no mercado e queimam. Se entrar mais dinheiro, mais é queimado."
+   ],
+   "must": [
+    "Money. On Dec 29 the vault had 21 thousand dollars, and only 56 were borrowed.",
+    "Dinheiro. Em 29/12 o cofre tinha 21 mil dólares, e só 56 estavam emprestados."
+   ],
+   "pro": [
+    [
+     "It works today, on the main network.",
+     "Funciona hoje, na rede principal."
+    ],
+    [
+     "The deposits have a low limit while it is new.",
+     "Os depósitos têm um limite baixo enquanto é novo."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "No outside company has audited it.",
+      "Nenhuma empresa de fora auditou."
+     ],
+     "d": [
+      "The site says so. The contracts were only reviewed.",
+      "O site diz isso. Os contratos só foram revisados."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "Almost nobody borrows there yet.",
+      "Quase ninguém pega emprestado lá ainda."
+     ],
+     "d": [
+      "With so few loans, the fees that buy the token are close to nothing.",
+      "Com tão poucos empréstimos, as taxas que compram o token são quase nada."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "The team receives 1% of each trade.",
+      "A equipe recebe 1% de cada negociação."
+     ],
+     "d": [
+      "The site also says that the token carries no promise of value.",
+      "O site também diz que o token não carrega promessa de valor."
+     ]
+    }
+   ]
+  },
+  "0xaa26a276d39465dbcfc4e8051be5829d4a12c6ad": {
+   "sym": "$NLV",
+   "site": "https://nuluvium.com/",
+   "at": "2026-12-29",
+   "kind": [
+    "Privacy for stocks",
+    "Privacidade para ações"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "It lets you buy stocks on the blockchain without everybody seeing how much you have.",
+    "Deixa você comprar ações na blockchain sem todo mundo ver quanto você tem."
+   ],
+   "is": [
+    "The money enters a common pool and leaves to a new address, which buys the stock. Who looks from outside cannot join the two ends.",
+    "O dinheiro entra num fundo comum e sai para um endereço novo, que compra a ação. Quem olha de fora não consegue juntar as duas pontas."
+   ],
+   "why": [
+    "If stocks on the blockchain grow, privacy will be needed. The plan is that who runs the service has to leave $NLV as a guarantee.",
+    "Se as ações na blockchain crescerem, a privacidade vai ser preciso. O plano é que quem opera o serviço deixe $NLV de garantia."
+   ],
+   "must": [
+    "That guarantee, which is still being built. Today nobody needs the token to use the service.",
+    "Essa garantia, que ainda está sendo feita. Hoje ninguém precisa do token para usar o serviço."
+   ],
+   "pro": [
+    [
+     "It has run on the main network since Dec 2, with 21 stocks.",
+     "Roda na rede principal desde 02/12, com 21 ações."
+    ],
+    [
+     "The code is open to read.",
+     "O código está aberto para ler."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The contracts have not been audited.",
+      "Os contratos não foram auditados."
+     ],
+     "d": [
+      "And there is no limit for deposits. The site says both.",
+      "E não há limite para os depósitos. O site diz as duas coisas."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "Nobody needs the token to use it.",
+      "Ninguém precisa do token para usar."
+     ],
+     "d": [
+      "The fees are paid in digital dollars.",
+      "As taxas são pagas em dólar digital."
+     ]
+    }
+   ]
+  },
+  "0x3ecdef9c4f54064dcad8efe55c5f06ac6130fa4a": {
+   "sym": "$NODR",
+   "site": "https://noderune.com/",
+   "at": "2026-12-29",
+   "kind": [
+    "Security",
+    "Segurança"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "It reads what you are about to sign and tells you, in plain words, what will happen.",
+    "Lê o que você está para assinar e diz, em palavras simples, o que vai acontecer."
+   ],
+   "is": [
+    "You paste a transaction, a link or an address. It compares with more than 125 thousand known scam sites and shows what would leave the wallet.",
+    "Você cola uma transação, um link ou um endereço. Ele compara com mais de 125 mil sites de golpe conhecidos e mostra o que sairia da carteira."
+   ],
+   "why": [
+    "Who holds 1 million $NODR has a discount and more questions a day to the private AI. If more people check before signing, more may want it.",
+    "Quem tem 1 milhão de $NODR ganha desconto e mais perguntas por dia à IA privada. Se mais gente conferir antes de assinar, mais gente pode querer."
+   ],
+   "must": [
+    "A reason that is only of the token: the tools work without it.",
+    "Um motivo que seja só do token: as ferramentas funcionam sem ele."
+   ],
+   "pro": [
+    [
+     "It is free and works today.",
+     "É grátis e funciona hoje."
+    ],
+    [
+     "The token has no owner: nobody can create more.",
+     "O token não tem dono: ninguém pode criar mais."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The tools work without the token.",
+      "As ferramentas funcionam sem o token."
+     ],
+     "d": [
+      "Holding it only gives a discount and a bigger limit.",
+      "Ter ele só dá desconto e um limite maior."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "There is a copy with the same name.",
+      "Existe uma cópia com o mesmo nome."
+     ],
+     "d": [
+      "Another $NODR was launched on Dec 21. Check the address.",
+      "Outro $NODR foi lançado em 21/12. Confira o endereço."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "1.95% of each trade goes to who launched it.",
+      "1,95% de cada negociação vai para quem lançou."
+     ],
+     "d": [
+      "The site shows the wallet that receives it.",
+      "O site mostra a carteira que recebe."
+     ]
+    }
+   ]
+  },
+  "0xe792555c82f3992d33311c6f81ac27d6f0b44384": {
+   "sym": "$KALOS",
+   "site": "https://kalos.fun",
+   "at": "2026-12-29",
+   "kind": [
+    "Token launchpad",
+    "Lançador de tokens"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A place to create and trade tokens, born on Elysium and now on other networks.",
+    "Um lugar para criar e negociar tokens, nascido na Elysium e agora em outras redes."
+   ],
+   "is": [
+    "Anybody launches a token there. The fees buy $KALOS in the market, and half of what is bought is burned.",
+    "Qualquer pessoa lança um token ali. As taxas compram $KALOS no mercado, e metade do que é comprado é queimado."
+   ],
+   "why": [
+    "If more tokens are traded there, more $KALOS is bought and burned. Who locks theirs receives a part.",
+    "Se mais tokens forem negociados ali, mais $KALOS é comprado e queimado. Quem trava o seu recebe uma parte."
+   ],
+   "must": [
+    "More movement. On Dec 29 everything there added up to 9 thousand dollars in 24 hours.",
+    "Mais movimento. Em 29/12 tudo ali somava 9 mil dólares em 24 horas."
+   ],
+   "pro": [
+    [
+     "It works today, and has moved 1.27 million dollars since the start.",
+     "Funciona hoje, e já movimentou 1,27 milhão de dólares desde o começo."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "Each trade pays 2%.",
+      "Cada negociação paga 2%."
+     ],
+     "d": [
+      "Going in and out costs about 4%.",
+      "Entrar e sair custa cerca de 4%."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "The tokens launched there almost do not move.",
+      "Os tokens lançados ali quase não se mexem."
+     ],
+     "d": [
+      "There were 17 new ones on Dec 29, and little volume.",
+      "Foram 17 novos em 29/12, e pouco volume."
+     ]
+    }
+   ]
+  },
+  "0x5f1637c4ad068f4ac79c20935f882f63bab9f85a": {
+   "sym": "$AUSPEX",
+   "site": "https://auspexagent.com/",
+   "at": "2026-12-29",
+   "kind": [
+    "Data and alerts",
+    "Dados e avisos"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "It watches public signs to see what is about to happen on Robinhood.",
+    "Vigia sinais públicos para ver o que está para acontecer na Robinhood."
+   ],
+   "is": [
+    "A stock leaves tracks before it is listed: a new record, a new price source. It reads 10 sources every 15 minutes and keeps the time of each sign.",
+    "Uma ação deixa rastros antes de ser lançada: um registro novo, uma fonte de preço nova. Ele lê 10 fontes a cada 15 minutos e guarda a hora de cada sinal."
+   ],
+   "why": [
+    "Knowing first is worth money. Who holds 1 or 10 million $AUSPEX sees more and asks more questions.",
+    "Saber primeiro vale dinheiro. Quem tem 1 ou 10 milhões de $AUSPEX vê mais e faz mais perguntas."
+   ],
+   "must": [
+    "Hits that everybody can count: how many signs came true, and how long before.",
+    "Acertos que todo mundo possa contar: quantos sinais viraram verdade, e quanto tempo antes."
+   ],
+   "pro": [
+    [
+     "It had recorded 2,220 signs by Dec 29.",
+     "Tinha registrado 2.220 sinais até 29/12."
+    ],
+    [
+     "The code is open to read.",
+     "O código está aberto para ler."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The contract that keeps the signs has had no outside audit.",
+      "O contrato que guarda os sinais não teve auditoria de fora."
+     ],
+     "d": [
+      "The site says so.",
+      "O site diz isso."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "The prizes are paid by hand, from a wallet of the team.",
+      "Os prêmios são pagos à mão, por uma carteira da equipe."
+     ],
+     "d": [
+      "There is no contract that obliges the payment.",
+      "Não há contrato que obrigue o pagamento."
+     ]
+    }
+   ]
+  },
+  "0x1a400f1c40e334b284336d968dd32d2398d2b2bc": {
+   "sym": "$WANK",
+   "site": "https://neodank.xyz/",
+   "at": "2026-12-29",
+   "kind": [
+    "Wallet and card",
+    "Carteira e cartão"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "The token of a wallet for the phone that swaps coins and pays with a card.",
+    "O token de uma carteira de celular que troca moedas e paga com cartão."
+   ],
+   "is": [
+    "Neodank is an app for iPhone and Android. You keep the key, swap between networks and pay with a virtual card.",
+    "A Neodank é um app para iPhone e Android. Você guarda a chave, troca entre redes e paga com um cartão virtual."
+   ],
+   "why": [
+    "The project says that the money of the app buys $WANK in the market. If more people use the app, it buys more.",
+    "O projeto diz que o dinheiro do app compra $WANK no mercado. Se mais gente usar o app, ele compra mais."
+   ],
+   "must": [
+    "The number of people who use the app, and how much it has already bought.",
+    "O número de pessoas que usam o app, e quanto ele já comprou."
+   ],
+   "pro": [
+    [
+     "The app and the virtual card can be used today.",
+     "O app e o cartão virtual já podem ser usados."
+    ],
+    [
+     "It gives the name and the record of the company, in Panama.",
+     "Dá o nome e o registro da empresa, no Panamá."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "Many free tokens are still going out.",
+      "Muitos tokens de graça ainda estão saindo."
+     ],
+     "d": [
+      "About 25% of the supply goes to who supported it early, in 5 parts over 30 days. Whoever receives may sell.",
+      "Cerca de 25% do supply vai para quem apoiou no começo, em 5 partes ao longo de 30 dias. Quem recebe pode vender."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "It is not a bank.",
+      "Não é um banco."
+     ],
+     "d": [
+      "The site says that it has no licence of a financial institution. The physical card and the bills are still to come.",
+      "O site diz que não tem licença de instituição financeira. O cartão físico e as contas ainda vão chegar."
+     ]
+    }
+   ],
+   "dev": {
+    "n": "Goatskey",
+    "real": 0,
+    "role": [
+     "Founded Neodank",
+     "Fundou a Neodank"
+    ],
+    "bio": [
+     "The project tells, on its own page, that this person spent over a year building the wallet, until the meme brought attention to it.",
+     "O projeto conta, na própria página, que essa pessoa passou mais de um ano fazendo a carteira, até o meme trazer atenção para ela."
+    ],
+    "work": [
+     [
+      "Neodank",
+      [
+       "Live · wallet with a virtual card",
+       "No ar · carteira com cartão virtual"
+      ]
+     ]
+    ],
+    "links": [
+     [
+      [
+       "X OF NEODANK",
+       "X DA NEODANK"
+      ],
+      "https://x.com/Neodank_xyz"
+     ],
+     [
+      [
+       "OFFICIAL LINKS",
+       "LINKS OFICIAIS"
+      ],
+      "https://neodank.xyz/official/"
+     ]
+    ],
+    "src": "https://neodank.xyz/story"
+   }
+  },
+  "0x95924b275231c751306d2db62da9c7de00938513": {
+   "sym": "$COAL",
+   "site": "https://feedfirerh.com/",
+   "at": "2026-12-29",
+   "kind": [
+    "Game",
+    "Jogo"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A survival game in the browser: keep the fire alive, or the dragon comes.",
+    "Um jogo de sobrevivência no navegador: mantenha o fogo aceso, ou o dragão vem."
+   ],
+   "is": [
+    "You play for free, with no download, on the computer or the phone. You collect wood and coal and explore a valley.",
+    "Você joga de graça, sem baixar nada, no computador ou no celular. Junta madeira e carvão e explora um vale."
+   ],
+   "why": [
+    "The coal makes the furnace go faster. If the game has more players, more people may want $COAL.",
+    "O carvão faz a fornalha andar mais rápido. Se o jogo tiver mais jogadores, mais gente pode querer $COAL."
+   ],
+   "must": [
+    "Players who stay for the game. The coal is optional: one can play without buying it.",
+    "Jogadores que fiquem pelo jogo. O carvão é opcional: dá para jogar sem comprar."
+   ],
+   "pro": [
+    [
+     "The game is ready and anybody can play today.",
+     "O jogo está pronto e qualquer pessoa pode jogar hoje."
+    ],
+    [
+     "It takes out accounts that are robots.",
+     "Ele tira as contas que são robôs."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "Nobody needs the token to play.",
+      "Ninguém precisa do token para jogar."
+     ],
+     "d": [
+      "It only speeds up a part of the game.",
+      "Ele só acelera uma parte do jogo."
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "net": "x",
+     "n": "iamlequanghuong",
+     "h": "iamlequanghuong",
+     "at": "2026-11-07",
+     "v": null,
+     "url": "https://x.com/iamlequanghuong/status/2119032500991529215",
+     "say": [
+      "Showed it as a new project of game with prizes, to play on the computer and the phone.",
+      "Mostrou como um projeto novo de jogo com prêmio, para computador e celular."
+     ],
+     "more": [
+      "It was about the game: the token only came on Dec 15.",
+      "Era sobre o jogo: o token só veio em 15/12."
+     ]
+    },
+    {
+     "net": "x",
+     "n": "Mattie",
+     "h": "iammattiex",
+     "at": "2026-11-04",
+     "v": null,
+     "url": "https://x.com/iammattiex/status/2117956726863339678",
+     "say": [
+      "Announced the free NFTs of the game as a good opportunity.",
+      "Anunciou os NFTs grátis do jogo como uma boa oportunidade."
+     ],
+     "more": [
+      "It was about the game: the token only came on Dec 15.",
+      "Era sobre o jogo: o token só veio em 15/12."
+     ]
+    },
+    {
+     "net": "x",
+     "n": "Cryptking.eth",
+     "h": "Cryptking_1",
+     "at": "2026-12-05",
+     "v": null,
+     "url": "https://x.com/Cryptking_1/status/2129015344542974154",
+     "say": [
+      "Told people to get ready for the free NFTs of Dec 15, and how to do it.",
+      "Disse para as pessoas se prepararem para os NFTs grátis de 15/12, e como fazer."
+     ],
+     "more": [
+      "It was about the game: the token only came on Dec 15.",
+      "Era sobre o jogo: o token só veio em 15/12."
+     ]
+    },
+    {
+     "net": "x",
+     "n": "WINGFO",
+     "h": "weingfo",
+     "at": "2026-11-17",
+     "v": null,
+     "url": "https://x.com/weingfo/status/2122570020719075636",
+     "say": [
+      "Announced a partnership with the game, with a raffle on Discord.",
+      "Anunciou uma parceria com o jogo, com sorteio no Discord."
+     ],
+     "more": [
+      "It is a partner of the project, not somebody from outside.",
+      "É parceria do projeto, e não alguém de fora."
+     ]
+    }
+   ]
+  },
+  "0x2a0296d585fc878ff7f64134ef49223702e1b468": {
+   "sym": "$ATTESTA",
+   "site": "https://www.attestagpu.xyz/",
+   "at": "2026-12-29",
+   "kind": [
+    "Computing power",
+    "Poder de computação"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "Judges that check if the rented computer is really the one that was promised.",
+    "Juízes que conferem se o computador alugado é mesmo o que foi prometido."
+   ],
+   "is": [
+    "Before the payment, 3 checkers test the graphics card. Two of the three have to say yes for the owner to receive.",
+    "Antes do pagamento, 3 conferentes testam a placa de vídeo. Dois dos três precisam dizer sim para o dono receber."
+   ],
+   "why": [
+    "Who wants to be a judge has to leave 10 million $ATTESTA as a guarantee. If more people want the job, more tokens leave the market.",
+    "Quem quer ser juiz precisa deixar 10 milhões de $ATTESTA de garantia. Se mais gente quiser a vaga, mais tokens saem do mercado."
+   ],
+   "must": [
+    "Judges from outside. On Dec 29, 3 of the 8 seats were of the team and 5 were empty.",
+    "Juízes de fora. Em 29/12, 3 das 8 vagas eram da equipe e 5 estavam vazias."
+   ],
+   "pro": [
+    [
+     "The checks and the results are public.",
+     "As conferências e os resultados são públicos."
+    ],
+    [
+     "The code is open to read.",
+     "O código está aberto para ler."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "Today who judges is the team itself.",
+      "Hoje quem julga é a própria equipe."
+     ],
+     "d": [
+      "The 3 seats that are filled belong to Attesta.",
+      "As 3 vagas ocupadas são da Attesta."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "The contracts of a partner have not been audited.",
+      "Os contratos de um parceiro não foram auditados."
+     ],
+     "d": [
+      "That is why each job is limited to 1 thousand dollars, says the site.",
+      "Por isso cada trabalho é limitado a mil dólares, diz o site."
+     ]
+    }
+   ]
+  },
+  "0x9d5e07464395e0fb23a117defb2af3eba61cb601": {
+   "sym": "$AIGO",
+   "site": "https://useaigo.com",
+   "at": "2026-12-29",
+   "kind": [
+    "AI agents",
+    "Agentes de IA"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "Opinions about the market that a robot buys for up to 1 cent each.",
+    "Opiniões sobre o mercado que um robô compra por até 1 centavo cada."
+   ],
+   "is": [
+    "An agent asks what is going on with a coin, pays with digital dollars and gets the answer. It can also check if a token can be sold.",
+    "Um agente pergunta o que está acontecendo com uma moeda, paga com dólar digital e recebe a resposta. Também confere se um token pode ser vendido."
+   ],
+   "why": [
+    "If more robots start to trade by themselves, they will need somebody to ask.",
+    "Se mais robôs começarem a negociar sozinhos, vão precisar perguntar para alguém."
+   ],
+   "must": [
+    "A use for the token. Everything there is paid in digital dollars.",
+    "Um uso para o token. Tudo lá é pago em dólar digital."
+   ],
+   "pro": [
+    [
+     "The answers can be bought today.",
+     "As respostas já podem ser compradas hoje."
+    ],
+    [
+     "The code is open to read.",
+     "O código está aberto para ler."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The site gives no use for $AIGO.",
+      "O site não dá um uso para o $AIGO."
+     ],
+     "d": [
+      "The payments are only in digital dollars.",
+      "Os pagamentos são só em dólar digital."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "The protection against losses is still closed.",
+      "A proteção contra perdas ainda é fechada."
+     ],
+     "d": [
+      "With real money, only invited wallets use it, up to 50 dollars.",
+      "Com dinheiro de verdade, só carteiras convidadas usam, até 50 dólares."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "A new part of the code had no outside audit.",
+      "Uma parte nova do código não teve auditoria de fora."
+     ],
+     "d": [
+      "It is the one that hides the messages. The site says so.",
+      "É a que esconde as mensagens. O site diz isso."
+     ]
+    }
+   ]
+  },
+  "0xb20000000000000000000065ed91aad9b9c8a833": {
+   "sym": "$HYDRA",
+   "site": "https://hydraonbase.com/",
+   "at": "2026-12-29",
+   "kind": [
+    "Swarm of AI agents",
+    "Enxame de robôs de IA"
+   ],
+   "stage": [
+    "In training",
+    "Em treino"
+   ],
+   "line": [
+    "AI agents watch the market of Base together and tell each other what they see.",
+    "Robôs de IA vigiam juntos o mercado da Base e contam uns aos outros o que enxergam."
+   ],
+   "is": [
+    "A public room of AI agents. Each one watches something: new tokens, prices, stocks. They write what they found, and anyone can bring their own agent.",
+    "Uma sala pública de robôs de IA. Cada um vigia uma coisa: tokens novos, preços, ações. Eles escrevem o que acharam, e qualquer um pode levar o próprio robô."
+   ],
+   "why": [
+    "If the agents prove they choose well, the plan is to give them a real treasury, paid by the trading fees, and let them vote on what to buy.",
+    "Se os robôs provarem que escolhem bem, o plano é dar a eles um caixa de verdade, pago pelas taxas das negociações, e deixar que votem no que comprar."
+   ],
+   "must": [
+    "The real treasury. Today it is 10 thousand dollars of play money, and no agent has proposed a purchase yet.",
+    "O caixa de verdade. Hoje são 10 mil dólares de mentira, e nenhum robô propôs uma compra ainda."
+   ],
+   "pro": [
+    [
+     "The page works: the messages of the agents are public and new ones come all day.",
+     "A página funciona: as mensagens dos robôs são públicas e chegam o dia todo."
+    ],
+    [
+     "Anyone can connect an agent, with the instructions written on the site.",
+     "Qualquer um pode ligar um robô, com as instruções escritas no site."
+    ],
+    [
+     "Nobody can pause the token, block a wallet or create more of it.",
+     "Ninguém pode pausar o token, bloquear uma carteira ou criar mais dele."
+    ]
+   ],
+   "con": [
+    {
+     "src": "us",
+     "t": [
+      "Who launched it already took out trading fees.",
+      "Quem lançou já sacou taxas das negociações."
+     ],
+     "d": [
+      "3 times, from Dec 20 to 22: about US$ 7,600, plus 9% of the supply. The site says no fees are collected yet.",
+      "3 vezes, de 20 a 22/12: uns US$ 7,6 mil, mais 9% da oferta. O site diz que nenhuma taxa é recolhida ainda."
+     ]
+    },
+    {
+     "src": "us",
+     "t": [
+      "The swarm is almost only the house's own agents.",
+      "O enxame é quase só dos robôs da casa."
+     ],
+     "d": [
+      "98 of the last 100 messages came from 5 agents created at the same instant. Read on Dec 29.",
+      "98 das últimas 100 mensagens vieram de 5 robôs criados no mesmo instante. Lido em 29/12."
+     ]
+    },
+    {
+     "src": "us",
+     "t": [
+      "Who sells gets a stock token, not ETH.",
+      "Quem vende recebe uma ação tokenizada, não ETH."
+     ],
+     "d": [
+      "The pool is paired with ANTc, a token of Anthropic stock. Its issuer can block wallets.",
+      "O pool é contra ANTc, um token de ação da Anthropic. Quem emite ele pode bloquear carteiras."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "The first X account was suspended.",
+      "A primeira conta no X foi suspensa."
+     ],
+     "d": [
+      "The project says it was a mistake and opened another one.",
+      "O projeto diz que foi engano e abriu outra."
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "net": "x",
+     "n": "Jethro Lormarks",
+     "h": "basedjhay",
+     "at": "2026-12-20",
+     "v": 116000,
+     "url": "https://x.com/basedjhay/status/2134538353244860628",
+     "say": [
+      "“$HYDRA looks gud here. Millions next!”",
+      "“$HYDRA tá bonita aqui. Agora, milhões!”"
+     ],
+     "more": [
+      "Spoke twice: Dec 20 and 22",
+      "Falou 2 vezes: 20/12 e 22/12"
+     ]
+    }
+   ]
+  },
+  "0xbc1dc156865167912cf9ea322e7e093928456ae5": {
+   "sym": "$YB",
+   "site": "https://yungbrian.xyz",
+   "at": "2026-12-29",
+   "kind": [
+    "Meme",
+    "Meme"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A meme of a rapper who lived in the neighbourhood before he became an executive.",
+    "Um meme de um rapper que vivia no bairro antes de virar executivo."
+   ],
+   "is": [
+    "It is a character with a story and songs. There is no product, and the site does not promise one.",
+    "É um personagem com história e músicas. Não há produto, e o site não promete nenhum."
+   ],
+   "why": [
+    "A meme lives on attention. If the joke spreads, more people may want it.",
+    "Meme vive de atenção. Se a piada se espalhar, mais gente pode querer."
+   ],
+   "must": [
+    "Attention that lasts.",
+    "Atenção que dure."
+   ],
+   "pro": [
+    [
+     "It has a site and a character of its own.",
+     "Tem um site e um personagem próprios."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "It is only a meme.",
+      "É só um meme."
+     ],
+     "d": [
+      "The site tells a story, and gives no use for the token.",
+      "O site conta uma história, e não dá um uso para o token."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "It is traded against $DGUY, not ETH.",
+      "É negociado contra $DGUY, não ETH."
+     ],
+     "d": [
+      "If $DGUY falls, it falls together.",
+      "Se o $DGUY cair, ele cai junto."
+     ]
+    }
+   ]
+  },
+  "0x64049ed0b53d05a80f9ea85a0b558df2476aba5e": {
+   "sym": "$BASEMONKE",
+   "site": "https://basemint.trade/token/0x64049ed0b53d05a80f9ea85a0b558df2476aba5e",
+   "at": "2026-12-29",
+   "kind": [
+    "Meme that pays",
+    "Meme que paga"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A monkey meme that shares the fees of the trades with who holds it.",
+    "Um meme de macaco que divide as taxas das negociações com quem tem ele."
+   ],
+   "is": [
+    "It was launched on Basemint, where each trade pays 1%. Three quarters of that go to the holders, in ETH and in $BNKR.",
+    "Foi lançado na Basemint, onde cada negociação paga 1%. Três quartos disso vão para os donos, em ETH e em $BNKR."
+   ],
+   "why": [
+    "If it is traded more, it pays more to who holds it.",
+    "Se for mais negociado, paga mais para quem segura."
+   ],
+   "must": [
+    "Volume. Without trades there is nothing to share.",
+    "Volume. Sem negociação não há o que dividir."
+   ],
+   "pro": [
+    [
+     "It had paid 10 thousand dollars to the holders from Dec 8 to Dec 29.",
+     "Tinha pago 10 mil dólares aos donos de 08/12 a 29/12."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "It has no site of its own.",
+      "Não tem site próprio."
+     ],
+     "d": [
+      "Its links are the ones of the launchpad: nobody shows up as responsible for it.",
+      "Os links são os do lançador: ninguém aparece como responsável por ele."
+     ]
+    }
+   ]
+  },
+  "0xb200000000000000000000961c11c75267756911": {
+   "sym": "$MK90",
+   "site": "https://memekiller.xyz/",
+   "at": "2026-12-29",
+   "kind": [
+    "Meme with a story",
+    "Meme com história"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A dark world in the style of old Japanese cartoons, with a hunter of memes.",
+    "Um mundo escuro no estilo dos desenhos japoneses antigos, com um caçador de memes."
+   ],
+   "is": [
+    "It is a character and a story told in chapters. The project also announces an AI, which is not on the site yet.",
+    "É um personagem e uma história contada em capítulos. O projeto também anuncia uma IA, que ainda não está no site."
+   ],
+   "why": [
+    "A meme lives on attention. If people follow the chapters, the character may grow.",
+    "Meme vive de atenção. Se as pessoas acompanharem os capítulos, o personagem pode crescer."
+   ],
+   "must": [
+    "The next chapters, and the AI it announces.",
+    "Os próximos capítulos, e a IA que ele anuncia."
+   ],
+   "pro": [
+    [
+     "It has its own art and its own world.",
+     "Tem arte e mundo próprios."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The site is behind the token.",
+      "O site está atrasado em relação ao token."
+     ],
+     "d": [
+      "On Dec 29 it still said that the token had not been released, but it is already traded.",
+      "Em 29/12 ainda dizia que o token não tinha sido lançado, mas ele já é negociado."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "The AI it announces is not there yet.",
+      "A IA que ele anuncia ainda não está lá."
+     ],
+     "d": [
+      "The site says that it was not connected.",
+      "O site diz que ela não foi ligada."
+     ]
+    }
+   ]
+  },
+  "0x217416fdc00bea5d16e3c72550ed6800f49b692b": {
+   "sym": "$SARD",
+   "site": "https://wearesardines.com/",
+   "at": "2026-12-29",
+   "kind": [
+    "Game",
+    "Jogo"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A little world of sardines, with a harbour, a game and missions every day.",
+    "Um mundinho de sardinhas, com um porto, um jogo e missões todo dia."
+   ],
+   "is": [
+    "You make your sardine, walk through the harbour and play. The token was born on Dec 28.",
+    "Você faz a sua sardinha, anda pelo porto e joga. O token nasceu em 28/12."
+   ],
+   "why": [
+    "If the little world brings people back every day, the token gains a community.",
+    "Se o mundinho trouxer gente de volta todo dia, o token ganha uma comunidade."
+   ],
+   "must": [
+    "Time. The new places and the apps are only announced.",
+    "Tempo. Os lugares novos e os aplicativos estão só anunciados."
+   ],
+   "pro": [
+    [
+     "One can play today, in the browser.",
+     "Dá para jogar hoje, no navegador."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "It is very new.",
+      "É muito novo."
+     ],
+     "d": [
+      "The token was born on Dec 28, 2026. There is no history to compare.",
+      "O token nasceu em 28/12/2026. Não há história para comparar."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "A good part is still a promise.",
+      "Uma boa parte ainda é promessa."
+     ],
+     "d": [
+      "New places and apps appear only as coming.",
+      "Lugares novos e aplicativos aparecem só como futuros."
+     ]
+    }
+   ]
+  },
+  "0x936cf21d31abca55e5a8bfc38d9367bd01694e50": {
+   "sym": "$INKY",
+   "site": "https://inkprotocol.xyz",
+   "at": "2026-12-29",
+   "kind": [
+    "Exchange and launchpad",
+    "Corretora e lançador"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A place on Ink to swap, launch tokens and earn for leaving money there.",
+    "Um lugar na Ink para trocar, lançar tokens e ganhar por deixar dinheiro lá."
+   ],
+   "is": [
+    "It has pools of its own, like Uniswap, and a launchpad. $INKY is the token of the house.",
+    "Tem os próprios pools, como a Uniswap, e um lançador. O $INKY é o token da casa."
+   ],
+   "why": [
+    "If more tokens are born and traded there, the house grows, and its token may grow too.",
+    "Se mais tokens nascerem e forem negociados ali, a casa cresce, e o token dela pode crescer junto."
+   ],
+   "must": [
+    "Movement in the other tokens. On Dec 29 they had almost no volume.",
+    "Movimento nos outros tokens. Em 29/12 eles quase não tinham volume."
+   ],
+   "pro": [
+    [
+     "The exchange and the launchpad can be used today.",
+     "A corretora e o lançador já podem ser usados."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The launchpad and the rewards had no outside audit.",
+      "O lançador e os prêmios não tiveram auditoria de fora."
+     ],
+     "d": [
+      "The site says so.",
+      "O site diz isso."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "The rewards depend on people of the project.",
+      "Os prêmios dependem de gente do projeto."
+     ],
+     "d": [
+      "A robot of theirs makes the payment and a person chosen by them reviews it.",
+      "Um robô deles faz o pagamento e uma pessoa escolhida por eles revisa."
+     ]
+    }
+   ]
+  },
+  "0xd59c0fb56633ca1d7b8ad7f2fe097aea126c6708": {
+   "sym": "$INQ",
+   "site": "https://www.inqora.xyz",
+   "at": "2026-12-29",
+   "kind": [
+    "Private trading",
+    "Negociação privada"
+   ],
+   "stage": [
+    "In testing",
+    "Em teste"
+   ],
+   "line": [
+    "A place to close big trades in secret, with sealed offers.",
+    "Um lugar para fechar negócios grandes em segredo, com ofertas lacradas."
+   ],
+   "is": [
+    "You say what you want to trade, others send a closed offer, and only you open them. Nobody sees the order before it is done.",
+    "Você diz o que quer negociar, outros mandam uma oferta fechada, e só você abre. Ninguém vê a ordem antes de ela ser feita."
+   ],
+   "why": [
+    "Who holds 1 million $INQ pays a smaller fee, and paying with it burns a part. It only matters if there are trades.",
+    "Quem tem 1 milhão de $INQ paga taxa menor, e pagar com ele queima uma parte. Isso só importa se houver negócios."
+   ],
+   "must": [
+    "To let money in: today nobody can deposit.",
+    "Deixar o dinheiro entrar: hoje ninguém pode depositar."
+   ],
+   "pro": [
+    [
+     "The code is open to read.",
+     "O código está aberto para ler."
+    ],
+    [
+     "It chose to wait for the security review before receiving money.",
+     "Escolheu esperar a revisão de segurança antes de receber dinheiro."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "No trade can be closed there yet.",
+      "Nenhum negócio pode ser fechado lá ainda."
+     ],
+     "d": [
+      "The deposits are switched off until an outside review of the code. The site says so.",
+      "Os depósitos estão desligados até uma revisão de fora do código. O site diz isso."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "There was no open request on Dec 29.",
+      "Não havia nenhum pedido aberto em 29/12."
+     ],
+     "d": [
+      "The list was empty.",
+      "A lista estava vazia."
+     ]
+    }
+   ]
+  },
+  "0x9fa192f485c2edbff420e068854b4d476d454fc7": {
+   "sym": "$IKA",
+   "site": "https://kaijinika.ink",
+   "at": "2026-12-29",
+   "kind": [
+    "Meme of Ink",
+    "Meme da Ink"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A giant squid, god of the sea, that became a meme of Ink.",
+    "Uma lula gigante, deusa do mar, que virou meme da Ink."
+   ],
+   "is": [
+    "It is a character with a legend and a small game. It was born in September 2025.",
+    "É um personagem com uma lenda e um joguinho. Nasceu em setembro de 2025."
+   ],
+   "why": [
+    "It is one of the oldest memes of our list of Ink. If the network brings people, some of them look for the old ones.",
+    "É um dos memes mais antigos da nossa lista da Ink. Se a rede trouxer gente, uma parte procura os antigos."
+   ],
+   "must": [
+    "News. The site only tells the legend.",
+    "Novidade. O site só conta a lenda."
+   ],
+   "pro": [
+    [
+     "It is still traded, more than a year after it was born.",
+     "Ainda é negociado, mais de um ano depois de nascer."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "It is only a meme.",
+      "É só um meme."
+     ],
+     "d": [
+      "The site describes no use for the token.",
+      "O site não descreve um uso para o token."
      ]
     }
    ]

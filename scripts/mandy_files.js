@@ -45,7 +45,7 @@ function nxMfBar() {             // on top of the radar list: the most relevant 
 }
 function nxMfChip(bad) {        // in the dev map: the case of this token
   if (!nxV3.mf) return "";
-  return `<button class="nxdv-chip nxmf-chip ${bad ? "closed" : "open"}" data-mf type="button">${bad ? nxV3T("CASE CLOSED", "CASO FECHADO") : nxV3T("CASE OPEN · NO RED FLAG SO FAR", "CASO ABERTO · SEM RED FLAG ATÉ AGORA")}</button>`;
+  return `<button class="nxdv-chip nxmf-chip ${bad ? "closed" : "open"}" data-mf type="button">${bad ? nxV3T("CASE CLOSED", "CASO FECHADO") : typeof nxThHas === "function" && nxThHas(nxDv.t).includes("r") ? nxV3T("CASE OPEN · IT HAS A RED FLAG", "CASO ABERTO · TEM RED FLAG") : nxV3T("CASE OPEN · NO RED FLAG SO FAR", "CASO ABERTO · SEM RED FLAG ATÉ AGORA")}</button>`;
 }
 function nxMfCaseBtn() {
   return nxV3.mf ? `<button class="nxdv-cs nxmf-cs" data-mf type="button"><b>MANDY FILES ›</b><span>${nxV3T("the full cases", "os casos completos")}</span></button>` : "";

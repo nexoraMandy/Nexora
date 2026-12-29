@@ -200,13 +200,19 @@ def head(chain):
     return int(call(chain, 'eth_blockNumber', []), 16)
 
 
+def empty(lg):
+    """An ERC-20 transfer of nothing. Anybody can write one in the name of anybody (address poisoning, proof.py): it is never a movement. An NFT has its number in a 4th topic."""
+    t = lg.get('topics') or []
+    return len(t) == 3 and t[0] == TRANSFER and not (lg.get('data') or '').replace('0x', '').strip('0')
+
+
 class TooMany(RuntimeError):
     """more results than the caller said it can hold"""
 
 
 def logs(chain, start, end, topics, address=None, span=None, workers=4, progress=None, slim=None, most=None):
     """getLogs over [start, end] in windows the node accepts; splits a window that fails. `slim` turns each one into what the caller keeps (None = dropped) as soon as it comes: the
-    raw answer of a busy token takes gigabytes, and the machine of a robot has 7. More than `most` = TooMany."""
+    raw answer of a busy token takes gigabytes, and the machine of a robot has 7. More than `most` = TooMany. Empty transfers never come out of here."""
     span = span or LOG_SPAN[chain]
     windows = [(a, min(a + span - 1, end)) for a in range(start, end + 1, span)]
     done, count = [0], [0]
@@ -221,6 +227,7 @@ def logs(chain, start, end, topics, address=None, span=None, workers=4, progress
         try:
             res = call(chain, 'eth_getLogs', [query], tries=4, urls=None if address else WIDE.get(chain))
             count[0] += len(res)
+            res = [x for x in res if not empty(x)]
             if slim:
                 res = [y for y in map(slim, res) if y is not None]
         except TooMany:

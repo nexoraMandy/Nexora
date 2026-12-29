@@ -69,7 +69,7 @@ async function moves(address, kind, from, batch = L.batch) {
   }
   const seen = new Set(), M = [];
   for (const g of rows) {
-    if (!g.topics || g.topics.length !== 3 || g.data === '0x') continue;
+    if (!g.topics || g.topics.length !== 3 || g.data === '0x' || L.empty(g)) continue;
     const id = g.transactionHash + g.logIndex;
     if (seen.has(id)) continue;
     seen.add(id);

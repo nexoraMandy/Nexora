@@ -1,7 +1,7 @@
 // Live feed of the watched Robinhood wallets (written every minute by .github/workflows/radar-wallets.yml
 // on the state branch). Observation only: events are swaps the wallets signed, never approvals or signals.
 // Also the live top 10 of the radar (scripts/radar/top10.py, .github/workflows/radar-top10.yml): `top` in the same
-// answer, the live Base list (scripts/radar/base_live.py, .github/workflows/radar-base.yml): `base`, and ?dv=0x… gives the dev wallet map of a token of that list (radar/dv/<token>.json, radar/dvb/ for Base, radar/dvi/ for Ink); `ink` = the live list of Ink (ink_live.py, radar-ink.yml).
+// answer, the live Base list (scripts/radar/base_live.py, .github/workflows/radar-base.yml): `base`, and ?dv=0x… gives the dev wallet map of a token of that list (radar/dv/<token>.json, radar/dvb/ for Base, radar/dvi/ for Ink); `ink` = the live list of Ink (ink_live.py, radar-ink.yml). ?st=0x… gives the story of a token (stories.py, radar-stories.yml).
 const {createStateReader, BASE} = require('./_state.cjs');
 const URL = BASE + 'activity.json';
 const ADDR = /^0x[0-9a-f]{40}$/, TX = /^0x[0-9a-f]{64}$/, POOL = /^0x(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
@@ -139,7 +139,15 @@ function cleanLife(d) {
 // A dev map of the live list, as the page draws it (same file format as assets/dv-<hash>/<token>.json).
 function cleanMap(m, token) {
   if (!m || m.token !== token || !ADDR.test(m.dev || '') || !Array.isArray(m.events) || !Array.isArray(m.side) || !m.nodes) return null;
-  return m;
+  return m.rd ? m : honest(m);
+}
+// A map written before 29/12/2026 (no `rd`): without the moves of nothing and the wallets that were never the dev's (address poisoning, scripts/radar/proof.py). Those are the
+// links that failed the proof that day; the robot writes the map again by itself, and then this is not used any more.
+const FALSE_LINKS = new Set(require('./_false_links.json'));
+function honest(m) {
+  const nothing = e => { const l = [e.amt, e.pct, e.eth].filter(v => v !== null && v !== undefined); return e.k !== 'launch' && l.length > 0 && !l.some(Boolean); };
+  const events = m.events.filter(e => !nothing(e)), side = m.side.filter(x => !FALSE_LINKS.has(m.token + ':' + x.a)), n = m.events.length - events.length + (m.crumbs || 0);
+  return {...m, events, side, ...(n ? {crumbs: n} : {})};
 }
 
 // Who is still in (scripts/radar/watch.py): for each token of the site, the wallets that bought it and still hold (i, with US$) and the
@@ -203,7 +211,7 @@ async function read() {
 module.exports = async (req, res) => {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return res.status(405).json({error: 'method_not_allowed'}); }
   const q = req.query || {};
-  if (Object.keys(q).some(k => k !== '_vercel_share' && k !== 'dv' && k !== 'x')) return res.status(400).json({error: 'unexpected_query'});
+  if (Object.keys(q).some(k => k !== '_vercel_share' && k !== 'dv' && k !== 'x' && k !== 'st')) return res.status(400).json({error: 'unexpected_query'});
   if ('dv' in q) {
     const token = String(q.dv || '').toLowerCase();
     if (!ADDR.test(token)) return res.status(400).json({error: 'bad_token'});
@@ -217,6 +225,15 @@ module.exports = async (req, res) => {
       res.setHeader('Cache-Control', 'no-store');
       return res.status(503).json({error: 'map_unavailable'});
     }
+  }
+  // ?st=0x…: the story of one token (its site, its dev, who recommends it), asked for when somebody opens it
+  if ('st' in q) {
+    const token = String(q.st || '').toLowerCase();
+    if (!ADDR.test(token)) return res.status(400).json({error: 'bad_token'});
+    const live = await readState('stories.json').catch(() => null);
+    res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+    res.setHeader('Vercel-CDN-Cache-Control', live ? 'public, s-maxage=120, stale-while-revalidate=300' : 'public, s-maxage=20');
+    return res.status(200).json(require('./_stories.cjs').story(token, live));
   }
   // ?x=1: the wallets that two or more refused tokens have in common (asked for only when the refused ones are on the map)
   if ('x' in q) {
@@ -249,6 +266,7 @@ module.exports = async (req, res) => {
   }
 };
 
+module.exports.cleanMap = cleanMap;
 module.exports.cleanTop = cleanTop;
 module.exports.cleanWallets = cleanWallets;
 module.exports.cleanLife = cleanLife;

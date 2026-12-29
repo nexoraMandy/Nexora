@@ -8,6 +8,7 @@ const NXRJ = {on: 0, el: null, h: "", last: "", at: 0, list: []}, NXRJK = {day: 
 const NXRJW = {
   DEV_REMOVED_LIQUIDITY: [1, "TOOK THE LIQUIDITY", "TIROU A LIQUIDEZ", "The dev took money out of the pool. Without it, whoever holds the token has nowhere to sell.", "O dev tirou dinheiro do pool. Sem ele, quem tem o token não tem para onde vender."],
   DEV_SOLD: [1, "DEV SOLD", "O DEV VENDEU", "Whoever launched it sold their own tokens. One sale is enough: the token never comes back to the list.", "Quem lançou vendeu os próprios tokens. Uma venda já basta: o token não volta mais para a lista."],
+  DEV_AUTO_SALE: [1, "SELLS FOR THE DEV", "VENDE PELO DEV", "At each rise the launchpad sells the token by itself and sends the money to the dev. It counts as a sale by the dev.", "A cada subida o launchpad vende o token sozinho e manda o dinheiro ao dev. Vale como venda do dev."],
   HONEYPOT: [1, "HONEYPOT", "HONEYPOT", "Whoever buys it cannot sell.", "Quem compra não consegue vender."],
   CANNOT_SELL_ALL: [1, "CANNOT SELL ALL", "NÃO VENDE TUDO", "The contract does not let a holder sell everything.", "O contrato não deixa o dono vender tudo o que tem."],
   WALLETS_BLOCKED: [1, "BUYERS BLOCKED", "BLOQUEIA GENTE", "The contract keeps some of the buyers from selling.", "O contrato impede alguns compradores de vender."],

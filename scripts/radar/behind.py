@@ -14,8 +14,9 @@ KEPT = 40                                          # of each token in the book
 BOOK = 600                                         # tokens in each book
 BOOKS = ('top10', 'base', 'ink')
 # a refusal that is about what wallets did. Lack of volume, a fall or a website that is gone says nothing about the wallets, and they do not go to the book
-ABOUT = {'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'LINKED_TO_RUG', 'DEV_REMOVED_LIQUIDITY', 'WALLET_FARM', 'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY',
+ABOUT = {'DEV_SOLD', 'DEV_AUTO_SALE', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'LINKED_TO_RUG', 'DEV_REMOVED_LIQUIDITY', 'WALLET_FARM', 'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY',
          'ONE_PAYER_HOLDS_SUPPLY', 'SNIPER_HOLDS_SUPPLY', 'HONEYPOT', 'CANNOT_SELL_ALL', 'WALLETS_BLOCKED'}
+HELD = {'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY', 'ONE_PAYER_HOLDS_SUPPLY', 'SNIPER_HOLDS_SUPPLY'}      # true while they hold it: a token refused for this alone may come back
 RANK = {'p': 0, 'd': 1, 'g': 3, 's': 4, 'f': 5}
 
 
@@ -114,12 +115,27 @@ def note(book, token, sym, why, at, L):
         book[token] = {'s': sym, 'at': int(at), 'why': sorted(set(why) & ABOUT), 'w': sorted(keep.values(), key=lambda x: (-x[2], RANK[x[1]], x[0]))[:KEPT]}
 
 
+def forget(book, tokens):
+    """A token that was refused and is good again (29/12/2026: $INKAT, $EQUI, $QWO and $BV had been refused by a wrong count, and their devs stayed in the book). Refused by mistake:
+    its line goes, with everybody in it. The group that held too much of it and left (`hl`, hands.py) did hold it: the group stays, the dev goes, and the token is no longer told as a
+    refused one (`ok`)."""
+    for t in [t for t in book if (tokens.get(t) or {}).get('st') == 'CLEAN' and not book[t].get('ok')]:
+        x, w = book[t], tokens[t]
+        if (w.get('hd') or {}).get('lv') == 'refuse':        # still held: it is on its way out
+            continue
+        W = [a for a in x['w'] if a[1] in 'pg'] if w.get('hl') and set(x['why']) <= HELD else []
+        if W:
+            book[t] = {**x, 'w': W, 'ok': 1}
+        else:
+            del book[t]
+
+
 def also(books, token):
     """{wallet: [symbols of the other refused tokens it is behind]}"""
     out = {}
     for b in books.values():
         for t, x in b.items():
-            if t != token:
+            if t != token and not x.get('ok'):
                 for a in x.get('w') or []:
                     s = out.setdefault(a[0], [])
                     x['s'] in s or s.append(x['s'])
@@ -130,6 +146,7 @@ def add(robot, state, rejected, work):
     """writes `wl` (and `wn` when there are more) beside each refused token of the public list, and brings the book of this robot up to date. Returns the book."""
     books = read(state)
     book, L = books[robot], {}
+    forget(book, work['tokens'])
     for x in rejected:
         if x.get('rk') != 'obs':
             L[x['token']] = wallets(work['tokens'][x['token']], work.get('pay'))

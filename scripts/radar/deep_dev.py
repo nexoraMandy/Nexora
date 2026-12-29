@@ -17,7 +17,9 @@ What this adds, per token (fail closed: a check that could not finish never coun
  3. Funder and siblings: the wallets that sent ETH to the dev inside the window, and the other wallets those funded
     inside the window, unless the funder is a service (bridge solver, exchange, relayer: SERVICE_NONCE transactions
     or more, or more than SERVICE_FANOUT different recipients in the window).
- 4. WETH and USDG sent by the cluster to wallets, over the whole life of the token (logs), count like ETH (one hop).
+ 4. WETH, USDG and the coin the pool is paired with, sent by the cluster to wallets over the whole life of the token
+    (logs), count like ETH (one hop). $HYDRA (29/12/2026) pays its fees in ANTc: US$ 4 051 went out unseen.
+    Every link of 4 and 5 needs a proof in the receipt (proof.py): an empty transfer is written by anybody.
  5. Token flow: tokens a new member passes to another wallet follow that wallet (one hop).
  6. Sale: any transfer of the token out of a member in a transaction with a DEX swap, or that pays the member in WETH
     or USDG (token_gate._sold_in), is a sale by the dev through a side wallet. The token is out for good
@@ -47,6 +49,7 @@ import rpc  # noqa: E402
 import token_gate  # noqa: E402
 import pool_lp  # noqa: E402
 import inside_pay  # noqa: E402
+import proof  # noqa: E402
 
 CHAIN = token_gate.CHAIN
 VERSION = 1
@@ -59,6 +62,7 @@ MAX_MEMBERS = 120
 ETH_HOPS = 2
 SERVICE_NONCE = 1000
 SERVICE_FANOUT = 10
+VIAS = ('eth', 'funder', 'sibling', 'weth', 'usdg', 'quote', 'token')      # how a wallet can be linked to the dev
 DUST_WEI = 10 ** 13           # 0.00001 ETH: below this a transfer is gas dust, not funding
 TARGET_CLEAN = int(os.environ.get('NEXORA_DEEP_TARGET', 10))     # top 5 + 5 in reserve for when one leaves
 MAX_TRIES = int(os.environ.get('NEXORA_DEEP_TRIES', 25))
@@ -224,7 +228,11 @@ def eth_cluster(seeds, dev, rows, infra):
         if len(members) > MAX_MEMBERS:
             return members, []
     # The dev's funder(s) inside the window, and the other wallets they funded there (unless it is a service).
-    funders = {f: (b, v, h) for b, f, v, h in in_by.get(dev, []) if f not in members and f not in infra}
+    moved = defaultdict(int)
+    for _, a, v, _ in in_by.get(dev, []) + out_by.get(dev, []):
+        moved[a] += v
+    fake = proof.copies(moved)                             # a drop of ETH from an address made to look like one he really uses
+    funders = {f: (b, v, h) for b, f, v, h in in_by.get(dev, []) if f not in members and f not in infra and f not in fake}
     services = []
     if funders:
         kinds = _kinds(funders)
@@ -306,14 +314,21 @@ def fund_queries(members, start, head, read_to):
     return out
 
 
-def erc20_funding(members, start, head, infra, read_to=None):
-    """WETH / USDG the members sent to other wallets over the token's life (one hop: a wallet found this way is not followed, also not by the
+def quote_of(entry):
+    """The coin the pool is paired with (pool_lp.gate_check reads it), when it is not ETH, WETH or the dollar: they are read anyway."""
+    q = ((entry.get('lp') or {}).get('q') or '').lower()
+    return q if q and q not in (pool_lp.NATIVE, token_gate.WETH, token_gate.USDG) else None
+
+
+def erc20_funding(members, start, head, infra, read_to=None, quote=None, quote_to=None):
+    """WETH / USDG, and the coin of the pool (`quote`, read up to `quote_to`), the members sent to other wallets over the token's life (one hop: a wallet found this way is not followed, also not by the
     next check). read_to: wallet -> last block already read by an earlier check (what was found then is already in members). A service (many
     transactions) is not a wallet of the dev: $MORPH, 27/12/2026, paid one in USDG and 46 of its customers came along."""
     found = {}
-    todo = fund_queries([a for a in members if members[a]['via'] not in ('weth', 'usdg')], start, head, read_to or {})
-    for asset in (token_gate.WETH, token_gate.USDG):
-        for group, lo, span in todo:
+    who = [a for a in members if members[a]['via'] not in proof.MONEY]
+    todo, mine = fund_queries(who, start, head, read_to or {}), fund_queries(who, start, head, quote_to or {}) if quote else []
+    for asset in (token_gate.WETH, token_gate.USDG) + ((quote,) if quote else ()):
+        for group, lo, span in mine if asset == quote else todo:
             padded = [rpc.pad(a) for a in group]
             got = rpc.logs(CHAIN, lo, head, [rpc.TRANSFER, padded if len(padded) > 1 else padded[0]], address=asset, span=span, workers=4)
             for lg in got:
@@ -322,7 +337,7 @@ def erc20_funding(members, start, head, infra, read_to=None):
                 f, t = rpc.unpad(lg['topics'][1]), rpc.unpad(lg['topics'][2])
                 if t in members or t in infra or t in token_gate.BURN or f not in members:
                     continue
-                found.setdefault(t, {'via': 'weth' if asset == token_gate.WETH else 'usdg', 'from': f,
+                found.setdefault(t, {'via': 'weth' if asset == token_gate.WETH else 'usdg' if asset == token_gate.USDG else 'quote', 'from': f,
                                      'hop': members[f]['hop'] + 1, 'tx': lg['transactionHash'], 'block': int(lg['blockNumber'], 16)})
     kinds = _kinds(found)
     eoas = [t for t in found if kinds.get(t) == 'eoa']
@@ -330,19 +345,16 @@ def erc20_funding(members, start, head, infra, read_to=None):
     return {t: found[t] for t in eoas if nonces[t] < SERVICE_NONCE}
 
 
-def pruned(members):
-    """The group an earlier check kept, without what the rule above leaves out: services paid in WETH / USDG and whoever they paid."""
-    one = {a for a, m in members.items() if m['via'] in ('weth', 'usdg')}
+def pruned(members, token=None, quote=None):
+    """The group an earlier check kept, without what the rule above leaves out: services paid in WETH / USDG and whoever they paid, and
+    (with the token) the links that have no proof."""
+    if token:
+        members = proof.proven(CHAIN, token, members, quote)
+    one = {a for a, m in members.items() if m['via'] in proof.MONEY}
     if not one:
         return dict(members)
     nonces = _nonces(one)
-    out = {a: m for a, m in members.items() if a not in one or nonces[a] < SERVICE_NONCE and m.get('from') not in one}
-    while True:                                                # and who came in through a wallet that is out
-        gone = [a for a, m in out.items() if m['via'] != 'seed' and m.get('from') in members and m.get('from') not in out]
-        if not gone:
-            return out
-        for a in gone:
-            out.pop(a)
+    return proof.rooted(members, {a: m for a, m in members.items() if a not in one or nonces[a] < SERVICE_NONCE and m.get('from') not in one})
 
 
 def token_logs(token, start, head):
@@ -419,11 +431,12 @@ def check(token, entry, head, prev=None):
     if not mint or not seeds:
         return {'v': VERSION, 'status': 'ERROR', 'why': 'no dev (mint or cluster unknown)', 'checkedAt': int(time.time())}
     infra = {token, token_gate.POOL_MANAGER, token_gate.WETH, token_gate.USDG, (mint.get('factory') or ''), (mint.get('to') or '')}
-    t0 = time.time()
+    t0, quote = time.time(), quote_of(entry)
+    infra.add(quote or '')
     try:
         signed, read_in = {}, (prev or {}).get('in')           # in: 1 = the money inside contracts was read too
         if prev and prev.get('status') in ('CLEAN', 'TOO_WIDE'):
-            members = pruned(prev['members'])
+            members = pruned(prev['members'], token, quote)
             lo_hi, services = prev['window'], prev.get('services', [])
             rows = []
         else:
@@ -443,10 +456,13 @@ def check(token, entry, head, prev=None):
                     'checkedTo': head, 'checkedAt': int(time.time())}
         read_to = dict((prev or {}).get('fundTo') or {})
         read_now = list(members)
-        members.update(erc20_funding(members, mint['block'], head, infra, read_to))
+        quote_to = dict((prev or {}).get('quoteTo') or {}) if quote and (prev or {}).get('quote') == quote else {}      # another coin: read from the start
+        members.update(proof.proven(CHAIN, token, {**members, **erc20_funding(members, mint['block'], head, infra, read_to, quote, quote_to)}, quote))
         read_to.update({a: max(head, read_to.get(a, 0)) for a in read_now})     # the ones found now are read by the next check
+        quote_to.update({a: max(head, quote_to.get(a, 0)) for a in read_now if quote})
         logs = token_logs(token, mint['block'], head)
-        members.update(follow_tokens(members, logs, infra))
+        more = follow_tokens(members, logs, infra)
+        members.update({a: m for a, m in proof.proven(CHAIN, token, {**members, **more}, quote).items() if a in more})
         if signed:
             members.update(bought_for(members, logs, {**signed, mint['tx']: mint['signer']} if mint['signer'] in members else signed, infra))
         if len(members) > MAX_MEMBERS:
@@ -462,9 +478,9 @@ def check(token, entry, head, prev=None):
         out = {
             'v': VERSION, 'status': 'SOLD' if sold else 'CLEAN', 'window': lo_hi, 'members': members, 'services': services,
             'sold': sold[:10], 'linked': len(linked),
-            'byVia': {k: sum(1 for m in linked.values() if m['via'] == k) for k in ('eth', 'funder', 'sibling', 'weth', 'usdg', 'token')},
+            'byVia': {k: sum(1 for m in linked.values() if m['via'] == k) for k in VIAS},
             'holdPct': round(100 * hold / total, 3) if total else None,
-            'fundTo': read_to, 'in': read_in, 'checkedTo': head, 'checkedAt': int(time.time()), 'secs': round(time.time() - t0),
+            'fundTo': read_to, **({'quote': quote, 'quoteTo': quote_to} if quote else {}), 'in': read_in, 'checkedTo': head, 'checkedAt': int(time.time()), 'secs': round(time.time() - t0),
         }
         return out
     except Incomplete as e:

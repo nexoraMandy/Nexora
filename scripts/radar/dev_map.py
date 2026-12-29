@@ -8,7 +8,9 @@ For each token of the radar list (the deep-checked tokens in data/nexora_deep_wa
   - every transfer of the token to or from the dev since the launch: the launch buy, buys, sales (a swap in the
     transaction or WETH / USDG paid to the dev, the rule of token_gate._sold_in), burns, tokens sent to contracts
     (staking, lock, liquidity), tokens sent to or received from wallets;
-  - WETH and USDG the dev sent or received since the window start (outside a token buy or sale);
+  - WETH, USDG and the coin the pool is paired with (ANTc in $HYDRA) the dev sent or received since the window start (outside a
+    token buy or sale), and the trading fees he took out: what the launch contract got from the pool and handed over to him;
+  - never what proves nothing (proof.py): empty transfers, and crumbs sent to him from addresses made to look like his own;
   - the side wallets of the deep check (funded with ETH, the dev's funder and its other wallets, token passed on), with
     what each one holds now;
   - the dev now: ETH balance, transactions sent (nonce) and the share of the supply it holds.
@@ -31,11 +33,16 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 import deep_dev  # noqa: E402
+import pool_lp  # noqa: E402
+import proof  # noqa: E402
 import rpc  # noqa: E402
 import token_gate  # noqa: E402
 from keccak import topic  # noqa: E402
 
-VERSION = 1
+VERSION = 1                   # the file format
+READ = 2                      # goes up when the way of reading changes: the maps already built are built again (base_map.pulse)
+LIMITS = {'usdg_in': (.01, 5), 'weth_in': (1e-5, .002), 'eth_in': (1e-5, .002), 'quote_in': (0, 1e99), 'tok_in': (0, 1e99)}      # less than the first is
+#                               dust; less than the second, from an address that looks like another one of the dev, too (address poisoning, proof.py)
 CHAIN = token_gate.CHAIN
 OUT = token_gate.ROOT / 'data/nexora_dev_maps.json'
 TOKEN_SPAN = deep_dev.TOKEN_SPAN
@@ -130,6 +137,34 @@ def pons_launches(addresses, head, known=None):
     return out
 
 
+def _fees(receipt, giver, asset):
+    """The launch contract took this out of the pool and gave it to the dev: trading fees. Liquidity taken out is not a fee."""
+    ins = False
+    for lg in receipt.get('logs', []):
+        t = lg.get('topics') or [None]
+        if t[0] == pool_lp.MODIFY and pool_lp.modify(lg)['delta'] < 0:
+            return False
+        if t[0] == rpc.TRANSFER and len(t) == 3 and lg['address'].lower() == asset and rpc.unpad(t[1]) == token_gate.POOL_MANAGER and rpc.unpad(t[2]) == giver:
+            ins = True
+    return ins
+
+
+def drop_crumbs(events):
+    """Without the crumbs sent to the dev by strangers: dust, and little money from an address made to look like another one he deals with (address
+    poisoning). Returns (events, how many left out)."""
+    size = lambda e: e.get('eth') or e.get('amt') or e.get('pct') or 0      # noqa: E731
+    got = defaultdict(float)
+    for e in events:
+        got[e['a']] += size(e) + (e['k'] not in LIMITS)      # somebody the dev paid is no stranger
+    fake = proof.copies(got)
+    out = []
+    for e in events:
+        few, few_of_a_copy = LIMITS.get(e['k'], (0, 0))
+        if size(e) >= (few_of_a_copy if e['a'] in fake else few) and not proof.nothing(e):
+            out.append(e)
+    return out, len(events) - len(out)
+
+
 def _pct(raw, total):
     if not total or raw is None:
         return None
@@ -159,8 +194,8 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
     pdev = rpc.pad(dev)
     tok = rpc.logs(CHAIN, mint['block'], head, [rpc.TRANSFER, pdev], address=token, span=TOKEN_SPAN) + \
         rpc.logs(CHAIN, mint['block'], head, [rpc.TRANSFER, None, pdev], address=token, span=TOKEN_SPAN)
-    erc = []
-    for asset in (token_gate.WETH, token_gate.USDG):
+    erc, quote = [], deep_dev.quote_of(entry)
+    for asset in (token_gate.WETH, token_gate.USDG) + ((quote,) if quote else ()):
         erc += rpc.logs(CHAIN, lo, head, [rpc.TRANSFER, pdev], address=asset, span=TOKEN_SPAN)
         erc += rpc.logs(CHAIN, lo, head, [rpc.TRANSFER, None, pdev], address=asset, span=TOKEN_SPAN)
     tok = [lg for lg in tok if len(lg['topics']) == 3]
@@ -173,7 +208,12 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
 
     rc = _receipts([r[4] for r in rows if r[1] == dev] + [lg['transactionHash'] for lg in tok + erc])
     total = deep_dev.supply(token)
-    usdg_dec = int(_call(token_gate.USDG, DECIMALS) or '0x6', 16)
+    coin = {token_gate.WETH: ('weth_', 'WETH', 18), token_gate.USDG: ('usdg_', STABLE, int(_call(token_gate.USDG, DECIMALS) or '0x6', 16))}      # kind, name, decimals
+    if quote:
+        dec = _call(quote, DECIMALS)
+        if dec is None:
+            raise deep_dev.Incomplete('decimals of the coin of the pool')
+        coin[quote] = ('quote_', _symbol(quote) or quote[:8], int(dec, 16))
     events, other_tokens = [], {}
     tok_txs = {lg['transactionHash'] for lg in tok}
 
@@ -191,7 +231,7 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
             events.append({'k': 'buy', 'b': b, 'tx': h, 'a': t, 'eth': eth, 'pct': _pct(mine, total)})
         elif t == token_gate.WETH:
             events.append({'k': 'wrap', 'b': b, 'tx': h, 'a': t, 'eth': eth})
-        elif back and back[0][0] not in (token_gate.WETH, token_gate.USDG):
+        elif back and back[0][0] not in coin:
             other_tokens.setdefault(back[0][0], None)
             events.append({'k': 'buy_other', 'b': b, 'tx': h, 'a': t, 'eth': eth, 'tk': back[0][0]})
         elif t in members:
@@ -223,6 +263,8 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
                 k = 'tok_buy'
             elif f == '0x' + '0' * 40:
                 k = 'tok_mint'
+            elif f == mint.get('factory') and _fees(r, f, token):
+                k = 'fee'
             else:
                 k = 'tok_in'
             events.append({'k': k, 'b': b, 'tx': h, 'a': f, 'pct': _pct(raw, total)})
@@ -239,27 +281,43 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
 
     wraps = {e['tx'] for e in events if e['k'] == 'wrap'}
     grouped = {}
+    fees = {e['tx']: e for e in events if e['k'] == 'fee'}
+    auto, auto_e = {(x['tx'], x['by']) for x in (entry.get('lp') or {}).get('auto') or [] if x['wallet'] == dev}, {}
     for lg in erc:
         h = lg['transactionHash']
-        if h in tok_txs or h in launch_tok or h in wraps:
-            continue                                       # part of a token buy or sale, or the WETH of a wrap
         f, t = rpc.unpad(lg['topics'][1]), rpc.unpad(lg['topics'][2])
         raw = int(lg['data'], 16) if lg['data'] not in ('0x', '') else 0
-        weth = lg['address'].lower() == token_gate.WETH
-        amount = raw / 1e18 if weth else raw / 10 ** usdg_dec
+        asset = lg['address'].lower()
+        kind, name, dec = coin[asset]
+        amount = raw / 10 ** dec
+        if t == dev and h != mint['tx'] and f == mint.get('factory') and not _has_swap(rc[h]) and _fees(rc[h], f, asset):
+            if h not in fees:                              # fees of this side only: no token came with them
+                fees[h] = {'k': 'fee', 'b': int(lg['blockNumber'], 16), 'tx': h, 'a': f}
+                events.append(fees[h])
+            fees[h].update(asset=name, amt=round(fees[h].get('amt', 0) + amount, 6))
+            continue
+        if t == dev and (h, f) in auto:                    # the launch contract sold for the dev and handed over the money (pool_lp, rule 5)
+            if h not in auto_e:
+                auto_e[h] = {'k': 'sell', 'auto': 1, 'b': int(lg['blockNumber'], 16), 'tx': h, 'a': f, 'asset': name, 'amt': 0.0}
+                events.append(auto_e[h])
+            auto_e[h]['amt'] = round(auto_e[h]['amt'] + amount, 6)
+            continue
+        if h in tok_txs or h in launch_tok or h in wraps:
+            continue                                       # part of a token buy or sale, or the WETH of a wrap
         side = 'in' if t == dev else 'out'
         swap = _has_swap(rc[h])
         # A swap moves WETH / USDG through several contracts in one transaction: one event per transaction and side.
-        g = (h, side, weth) if swap else (h, side, weth, f, t)
+        g = (h, side, asset) if swap else (h, side, asset, f, t)
         if g not in grouped:
-            grouped[g] = {'k': ('swap_' if swap else ('weth_' if weth else 'usdg_')) + side, 'b': int(lg['blockNumber'], 16), 'tx': h,
-                          'a': f if side == 'in' else t, 'asset': 'WETH' if weth else STABLE, 'amt': 0.0}
+            grouped[g] = {'k': ('swap_' if swap else kind) + side, 'b': int(lg['blockNumber'], 16), 'tx': h,
+                          'a': f if side == 'in' else t, 'asset': name, 'amt': 0.0}
             events.append(grouped[g])
         grouped[g]['amt'] += amount
         if swap and token_gate.POOL_MANAGER in (f, t):
             grouped[g]['a'] = token_gate.POOL_MANAGER
     for g in grouped.values():
-        g['amt'] = round(g['amt'], 6 if g['asset'] == 'WETH' else 2)
+        g['amt'] = (round(g['amt'], 2) if g['asset'] == STABLE else 0) or round(g['amt'], 6)      # less than a cent is said as it is, never as 0
+    events, crumbs = drop_crumbs(events)
 
     # Sales by wallets of the dev's group (deep check + token-flow scan of token_gate): a side wallet that sold.
     seen = {e['tx'] for e in events if e['k'] == 'sell'}
@@ -314,7 +372,7 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
             nodes[a]['l'] = label
     # Who already launched tokens on Pons: the dev, who sent him money, his funder and its other wallets.
     # Order: the dev, who sent him money before the launch (biggest first), his funder's wallets, then the later senders.
-    ins = sorted((e for e in events if e['k'] in ('eth_in', 'usdg_in', 'weth_in') and e['a'] not in token_gate.BURN),
+    ins = sorted((e for e in events if e['k'] in ('eth_in', 'usdg_in', 'weth_in', 'quote_in') and e['a'] not in token_gate.BURN),
                  key=lambda e: (e['b'] >= mint['block'], -(e.get('eth') or e.get('amt') or 0)))
     look = [dev] + [e['a'] for e in ins if e['b'] < mint['block']] + [s_['a'] for s_ in side if s_['via'] in ('funder', 'sibling')] + \
         [e['a'] for e in ins if e['b'] >= mint['block']]
@@ -361,12 +419,12 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
     held = _balance(token, dev)
     sold = [e for e in events if e['k'] == 'sell']
     out = {
-        'v': VERSION, 'chain': CHAIN, 'token': token, 'sym': symbol, 'dev': dev, 'builtAt': int(time.time()), 'head': head,
+        'v': VERSION, 'chain': CHAIN, 'token': token, 'sym': symbol, 'dev': dev, 'builtAt': int(time.time()), 'head': head, 'rd': READ,
         'launch': {'b': mint['block'], 'ts': times.get(mint['block']), 'tx': mint['tx'], 'factory': mint.get('factory')},
         'win': {'lo': lo, 'hi': hi, 'loTs': times.get(lo), 'hiTs': times.get(hi), 'pre': deep_dev.PRE_HOURS, 'post': deep_dev.POST_HOURS},
         'now': {'eth': round(int(bal, 16) / 1e18, 6) if bal else None, 'nonce': int(nonce, 16) if nonce else None, 'pct': _pct(held, total)},
         'deep': {'status': deep.get('status'), 'holdPct': deep.get('holdPct'), 'linked': deep.get('linked')},
-        'sold': len(sold), 'sideSold': sum(1 for e in events if e['k'] == 'side_sell'), 'dropped': dropped, 'events': events,
+        'sold': len(sold), 'sideSold': sum(1 for e in events if e['k'] == 'side_sell'), 'dropped': dropped, **({'crumbs': crumbs} if crumbs else {}), **({'quote': coin[quote][1]} if quote else {}), 'events': events,
         'side': side, 'nodes': nodes, 'devLaunches': {'n': len(dev_launches), 'sym': [lsym.get(t) or t[:8] for t in dev_launches[-6:]]},
         'secs': round(time.time() - t0, 1),
     }

@@ -11,12 +11,17 @@ quote went on showing US$ 30 to 45 thousand.
      owner's rule for sales: one cent is enough). A migration (the same transaction puts it in another pool) is not one.
   3. The dev group still owns an unlocked position with 20% or more of the pool = DEV_CONTROLS_LIQUIDITY.
   4. A wallet of the group opened another pool and took half or more of its own liquidity out = LINKED_TO_RUG.
+  5. The contract that launched the token takes liquidity of the pool out by itself and hands the money to the dev = DEV_AUTO_SALE, for good. $MK90
+     (29/12/2026): it left orders to sell in 8 price ranges at the launch and, each time one was sold, sent the money to the dev: 0.753 WETH in 7 payments,
+     with nothing leaving the wallet of the dev. The owner: "Acho que conta" (as a sale by the dev). Only positions of the launch contract itself, and only
+     money that comes from it: nobody else can make a token look like this.
 
 What cannot be read is never a pass: Unread is raised and the token waits (POOL_UNREAD).
 """
 import math
 import time
 
+import proof
 import rpc
 from keccak import keccak256, topic
 
@@ -25,6 +30,8 @@ MIN_SHARE = 0.2
 LOOKBACK_DAYS = 7              # other pools opened by the group: this long before the launch
 MAX_WALLETS = 24               # wallets of the group read for other pools (the dev and its funder come first)
 MAX_POOLS = 12
+MAX_PAID = 8                   # wallets of the group asked for money of the launch contract (rule 5: the dev first)
+MAX_AUTO = 40
 MAX_TXS = 5000                 # PIPEDOG (23/12/2026): 2 601 withdrawals by its many liquidity providers
 MODIFY = topic('ModifyLiquidity(bytes32,address,int24,int24,int256,bytes32)')
 INIT = topic('Initialize(bytes32,address,address,uint24,int24,address,uint160,int24)')
@@ -36,7 +43,7 @@ ADDS = {MINT_V2, MINT_V3}
 NATIVE = '0x' + '0' * 40
 OWNER_OF, BALANCE_OF, DECIMALS = '0x6352211e', '0x70a08231', '0x313ce567'
 TOKEN0, TOKEN1, EXTSLOAD, SLOT0 = '0x0dfe1681', '0xd21220a7', '0x1e2eaeaf', '0x3850c7bd'
-VIA_ORDER = {'seed': 0, 'funder': 1, 'eth': 2, 'weth': 3, 'usdg': 3, 'sibling': 4, 'token': 5}
+VIA_ORDER = {'seed': 0, 'funder': 1, 'eth': 2, 'weth': 3, 'usdg': 3, 'quote': 3, 'sibling': 4, 'token': 5}
 
 
 class Unread(Exception):
@@ -240,6 +247,51 @@ def quote_usd(pair):
         return None
 
 
+def auto_sales(chain, st, mint, group, start, head, coins):
+    """Rule 5: [{tx, block, by, wallet, asset, raw}], the money of liquidity taken out by the launch contract that went to the dev group. A V4 pool only.
+    coins: WETH and the dollars of the chain (the coin of the pool is added). Fees do not count (nothing is taken out), nor a move to another pool."""
+    born = {e['by'] for e in st['events'] if e['tx'] == mint.get('tx') and e['delta'] > 0} - {POSM.get(chain)} - set(group)
+    took = {e['tx']: e['block'] for e in st['events'] if e['delta'] < 0 and e['by'] in born}
+    if not took:
+        return []
+    who = ([mint['signer']] + sorted(set(group) - {mint['signer']}))[:MAX_PAID]
+    lists = [who] if chain == 'base' and len(who) > 1 else [[w] for w in who]      # Robinhood reads long ranges only with one wallet per query
+    got = []
+    for by in sorted(born):
+        for asset in dict.fromkeys([*coins, *([st['quote']] if st['quote'] != NATIVE else [])]):
+            for ws in lists:
+                for lg in _logs(chain, start, head, [rpc.TRANSFER, rpc.pad(by), [rpc.pad(w) for w in ws] if len(ws) > 1 else rpc.pad(ws[0])], asset):
+                    if lg['transactionHash'] in took:
+                        got.append({'tx': lg['transactionHash'], 'block': took[lg['transactionHash']], 'by': by, 'wallet': rpc.unpad(lg['topics'][2]), 'asset': asset, 'raw': str(int(lg['data'], 16))})
+    if not got and st['quote'] == NATIVE:                  # paid in ETH itself: no event says it, the balance of the dev does
+        got = _paid_eth(chain, took, sorted(born)[0], mint['signer'])
+    hashes = sorted({g['tx'] for g in got})[:MAX_AUTO]
+    moved = {h for h, rc in zip(hashes, _batch(chain, [('eth_getTransactionReceipt', [h]) for h in hashes], 'automatic sale')) if _adds(rc)}
+    return sorted((g for g in got if g['tx'] in hashes and g['tx'] not in moved), key=lambda g: g['block'])
+
+
+def _adds(receipt):
+    """Liquidity went in somewhere in the same transaction: a graduation or a move, not a sale."""
+    return any((lg.get('topics') or [None])[0] in ADDS or ((lg.get('topics') or [None])[0] == MODIFY and modify(lg)['delta'] > 0) for lg in receipt['logs'])
+
+
+def _paid_eth(chain, took, by, dev):
+    """In two or more of these blocks the ETH of the dev went up, and it was not the dev who signed."""
+    import inside_pay
+    last = sorted(took.items(), key=lambda x: -x[1])[:6]
+    signed = signers(chain, [h for h, _ in last])
+    last = [(h, b) for h, b in last if signed[h] != dev]
+    if len(last) < 2:
+        return []
+    try:
+        was = inside_pay.state(chain, [(dev, b + d, 'b') for _, b in last for d in (-1, 0)])
+    except inside_pay.Unread as e:
+        raise Unread('balance of the dev') from e
+    up = [(h, b, was[2 * i + 1][1] - was[2 * i][1]) for i, (h, b) in enumerate(last)]
+    up = [x for x in up if x[2] >= inside_pay.DUST_WEI]
+    return [{'tx': h, 'block': b, 'by': by, 'wallet': dev, 'asset': NATIVE, 'raw': str(v)} for h, b, v in up] if len(up) > 1 else []
+
+
 def new_removals(chain, token, pool, lo, head, manager, group):
     """Liquidity the group took out of the pool in [lo, head] (the live watch)."""
     if len(pool) == 66:
@@ -257,20 +309,26 @@ def gate_check(chain, token, pool, price_usd, entry, head, manager, stable):
     lp['pool'] = pool.lower()
     if lp.get('out'):                                      # taken out once = out for good
         return ['DEV_REMOVED_LIQUIDITY']
+    if lp.get('auto'):
+        return ['DEV_AUTO_SALE']
     group = set((entry.get('scan') or {}).get('cluster') or {}) | set((entry.get('deep') or {}).get('members') or {})
     try:
         st = read(chain, token, pool, price_usd or 0, max(0, entry['mint']['block'] - 3000), head, manager, stable)
         out = group_removed(chain, token, st, group) if st['removals'] else []
         holds = group_holds(chain, st, group) if not out else 0
+        auto = auto_sales(chain, st, entry['mint'], group, entry['mint']['block'], head, proof.ASSETS[chain]) if not out and entry['mint'].get('signer') else []
     except Unread as e:
         lp['why'] = str(e)[:100]
         return ['POOL_UNREAD']
     lp.pop('why', None)
-    lp.update(usd=round(st['usd'], 2) if st['usd'] is not None else None, at=int(time.time()))
+    lp.update(usd=round(st['usd'], 2) if st['usd'] is not None else None, at=int(time.time()), q=st['quote'])
     reasons = []
     if out:
         lp['out'] = out[:5]
         reasons.append('DEV_REMOVED_LIQUIDITY')
+    if auto:
+        lp['auto'] = auto[-MAX_AUTO:]
+        reasons.append('DEV_AUTO_SALE')
     if holds >= MIN_SHARE:
         reasons.append('DEV_CONTROLS_LIQUIDITY')
     if st['usd'] is not None and st['usd'] < MIN_REAL_USD or st['usd'] is None and not st['amount']:

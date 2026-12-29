@@ -273,12 +273,18 @@ const oldest = () => { const n = net(); return n.days && n.seen ? Math.max(0, n.
 // address and one value per topic, 100 000 with a list). One request at a time on the official RPC, newest windows
 // first; a window with too many results is split. Throws Incomplete when out of time or a window cannot be read.
 // `memo` (saved with the analysis) keeps the windows already read, so a read cut by the end of a tick goes on where it was.
+// Empty transfers never come out of here: anybody can write "the dev sent 0 to X" (address poisoning, scripts/radar/proof.py).
+const empty = lg => { const t = (lg && lg.topics) || []; return t.length === 3 && t[0] === T.TRANSFER && !/[1-9a-f]/i.test(String(lg.data || '').replace(/^0x/i, '')); };
+// Two addresses made to be mistaken for each other: the same first 3 and last 4 letters. `copies`: of {address: what went between it and the
+// dev}, the ones that look like another one that moved more.
+const alike = (a, b) => a !== b && a.slice(2, 5) === b.slice(2, 5) && a.slice(-4) === b.slice(-4);
+const copies = amounts => { const l = Object.entries(amounts); return new Set(l.filter(([a, v]) => l.some(([b, w]) => w > v && alike(a, b))).map(x => x[0])); };
 async function logs(from, to, topics, { address, span = 30000, deadline, workers = 2, onProgress, memo, most, slim } = {}) {
   const wide = !address && net().wide;                       // Ink: only one of the nodes answers without a contract address
   span = Math.min(span, wide ? net().wideSpan : net().span); workers = Math.max(workers, net().workers); from = Math.max(from, oldest());
   const wins = [];
   for (let hi = to; hi >= from; hi -= span) wins.push([Math.max(from, hi - span + 1), hi]);
-  const out = [], put = l => { for (const x of l) { const y = slim ? slim(x) : x; if (y) out.push(y); } };      // `slim` = what the caller keeps of each one: a busy token does not fit in memory as it comes
+  const out = [], put = l => { for (const x of l) { if (empty(x)) continue; const y = slim ? slim(x) : x; if (y) out.push(y); } };      // `slim` = what the caller keeps of each one: a busy token does not fit in memory as it comes
   let next = 0, done = 0, count = 0, failure = null;
   async function one([lo, hi], depth = 0) {
     const key = memo && [address, topics.join(), lo, hi].join('|');
@@ -409,7 +415,7 @@ const unpack = s => (s ? JSON.parse(zlib.inflateRawSync(Buffer.from(s, 'base64')
 module.exports = {
   NETS, CHAINS, EXPLORERS, on, money, vaults, oldest, T, BURN, ADDRESS, UA,
   sleep, within, pad, unpad, hex, int, big, num, now, Deadline, Incomplete, fetchJson,
-  call, batch, head, logsHead, logs, stats, Limited, codeKinds, blockTimes, decodeString, cleanSymbol,
+  call, batch, head, logsHead, logs, empty, alike, copies, stats, Limited, codeKinds, blockTimes, decodeString, cleanSymbol,
   RestStore, storeFromEnv, envValue, storeWhy, pack, unpack,
 };
 // What depends on the chain is read at the time of use, never copied when a module loads.
