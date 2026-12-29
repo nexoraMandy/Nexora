@@ -38,6 +38,6 @@ Um token novo atravessa os nove filtros. Em cada um: a pergunta, um caso de verd
 1. `python3 hist.py ESTADO`, `python3 data.py ESTADO`, `python3 day_data.py ESTADO`, `python3 veriq.py`, `python3 voice.py` (o dia já está em `data/`; só para outro dia).
 2. As imagens da Mandy (`img/m/`, fora do git) saem dos clipes do site, `assets/mandy/{point,count,listening}-bust.*.avc.mp4` → `pb`, `cb`, `lb`: `ffmpeg -i CLIPE -filter_complex "[0]fps=30,split[a][b];[a]crop=iw:ih/2:0:0,format=rgba[c];[b]crop=iw:ih/2:0:ih/2,format=gray[m];[c][m]alphamerge,format=rgba,scale=800:-1" -frames:v 100 -c:v libwebp -pix_fmt yuva420p -quality 82 img/m/pb_%03d.webp`. As `th` e as fontes vêm de `../devs-hold-video/`.
 3. Som: os comandos do alto do `mix.py`, depois `python3 mix.py filters` e `day`.
-4. `node rec.js FILME preview 4.8,33` e `python3 sheet.py FILME folha.jpg 3` para olhar; `node rec.js FILME video 0 1080` … em quatro pedaços ao mesmo tempo (~3 min por filme); `node rec.js FILME join SAIDA.mp4`.
+4. `node rec.js FILME preview 4.8,33` e `python3 sheet.py FILME folha.jpg 3` para olhar; `node rec.js FILME video 0 1080` … em quatro pedaços ao mesmo tempo (~3 min por filme); `node rec.js FILME join SAIDA.mp4`; os arquivos guardados aqui passaram por mais um `libx264 -crf 20` (51 MB cada).
 
 `kit.js` tem o palco, as letras, as bolhas e o rastro de movimento (média de até 6 quadros por quadro nas passagens); `filters.js` e `day.js` são os dois filmes, calculados a partir do tempo.
