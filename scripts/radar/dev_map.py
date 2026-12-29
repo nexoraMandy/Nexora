@@ -323,7 +323,7 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
     seen = {e['tx'] for e in events if e['k'] == 'sell'}
     for s_ in list(deep.get('sold') or []) + list((entry.get('scan') or {}).get('sold') or []):
         w, h = s_.get('wallet'), (s_.get('tx') or '').split(':')[0]
-        if not w or w == dev or not h or h in seen or s_.get('via') in ('lp', 'rug'):      # liquidity taken out is not a sale
+        if not w or w == dev or not h or h in seen or s_.get('via') in ('lp', 'rug', 'hand'):      # liquidity taken out is not a sale, and neither is the token passed on
             continue
         seen.add(h)
         m_ = members.get(w) or {}
@@ -332,16 +332,23 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
         if w not in members:                               # sold, seen by the token-flow scan only: it is in the group
             members[w] = {'via': 'token', 'hop': 1}
 
-    # Side wallets of the deep check, with what they hold now.
-    side = []
+    # Side wallets of the deep check, with what they hold now, and the robots that got the token in the launch itself (pool_lp, rule 7).
+    side = [{'a': a, 'via': 'bot', 'from': dev, 'eth': None, 'b': mint['block'], 'tx': mint.get('tx'), 'buy': round(100 * r[0], 3), 'sell': round(100 * r[1], 3),
+             'pct': _pct(_balance(token, a), total)} for a, r in ((entry.get('lp') or {}).get('own') or {}).get('own', {}).items()]
+    if pool_lp.sold_own((entry.get('lp') or {}).get('own')):
+        events += [{'k': 'side_sell', 'bot': 1, 'b': r[3], 'tx': r[2], 'a': a, 'pct': round(100 * r[1], 3), 'buy': round(100 * r[0], 3), 'via': 'bot'}
+                   for a, r in entry['lp']['own']['own'].items() if r[2]]
     for a, m in members.items():
         if a == dev:
             continue
         via = m.get('via')
         if via == 'seed':                                  # reached by the token flow of token_gate (the dev passed it on)
             via = 'token'
+        pct = _pct(_balance(token, a), total)
+        if deep_dev.quiet(m) and not pct and all(e['a'] != a for e in events):
+            continue                                       # it got money from the same hand and never held the token: watched, not shown
         side.append({'a': a, 'via': via, 'from': m.get('from') or (dev if m.get('hop') == 1 else None), 'eth': m.get('eth'),
-                     'b': m.get('block'), 'tx': m.get('tx'), 'pct': _pct(_balance(token, a), total)})
+                     'b': m.get('block'), 'tx': m.get('tx'), 'pct': pct})
 
     # Node kinds (contract / wallet / service), labels and nonces.
     addrs = {e['a'] for e in events} | {s['a'] for s in side} | {s['from'] for s in side if s.get('from')}
@@ -354,7 +361,7 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
     for a in addrs:
         n = nonces.get(a)
         n = int(n, 16) if n else None
-        if a in members:
+        if a in members or any(s['a'] == a and s['via'] == 'bot' for s in side):
             k = 'side'
         elif a in services or (n is not None and n >= deep_dev.SERVICE_NONCE):
             k = 'service'

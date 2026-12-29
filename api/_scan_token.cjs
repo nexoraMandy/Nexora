@@ -30,7 +30,7 @@ const GOPLUS_VETO = {
 };
 // A confirmed veto: the token is REJECTED. Every other reason leaves it in QUARANTINE (outside the filter, or not proven).
 const VETO = new Set([...Object.values(GOPLUS_VETO), 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH', 'MINTABLE_BY_OWNER',
-  'DEV_SOLD', 'DEV_AUTO_SALE', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_CONTROLS_LIQUIDITY', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG', 'POOL_MONEY_LOW', 'PRICE_COLLAPSE', 'DRAWDOWN_ABOVE_MAX',
+  'DEV_SOLD', 'DEV_AUTO_SALE', 'HOUSE_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_SAME_HAND', 'DEV_CONTROLS_LIQUIDITY', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG', 'POOL_MONEY_LOW', 'PRICE_COLLAPSE', 'DRAWDOWN_ABOVE_MAX',
   'ISSUER_POWERS', 'LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW', 'VALUATION_BELOW_MIN', 'WASH_TRADING', 'HOUSE_BOTS', 'HONEYPOT_HOLD_OPEN', 'X_GONE', 'SITE_GONE',
   'WALLETS_BLOCKED', 'SELL_GIVES_LITTLE', 'WALLET_FARM', 'ONE_PAYER_HOLDS_SUPPLY', 'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY', 'SNIPER_HOLDS_SUPPLY']);
 // Checks that could not be read (the source did not answer). They still keep the token from passing, but they are not a fault
@@ -438,9 +438,9 @@ async function poolCheck(job, ctx) {
   if (ctx.deadline.over(9000)) return 'more';
   try {
     const r = await POOL.check(job.address, m.pool, m.priceUsd, d.mint.block, s.head, new Set(Object.keys(d.cluster)), ctx.deadline, s.pm || (s.pm = {}), d.mint);
-    s.lp = { usd: r.usd, out: r.out.slice(0, 5), holds: r.holds, quote: r.quote, ...(r.auto.length ? { auto: r.auto } : {}), ...(r.crowd ? { crowd: r.crowd } : {}) };
+    s.lp = { usd: r.usd, out: r.out.slice(0, 5), holds: r.holds, quote: r.quote, ...(r.auto.length ? { auto: r.auto } : {}), ...(r.crowd ? { crowd: r.crowd } : {}), ...(r.own ? { own: r.own } : {}) };
     if (r.usd != null) { m.realUsd = Math.round(r.usd * 100) / 100; s.reasons.market = marketReasons(m); }
-    return [...(r.out.length ? ['DEV_REMOVED_LIQUIDITY'] : []), ...(r.auto.length ? ['DEV_AUTO_SALE'] : []), ...(r.crowd && POOL.house(r.crowd) ? ['HOUSE_BOTS'] : []), ...(r.holds >= POOL.MIN_SHARE ? ['DEV_CONTROLS_LIQUIDITY'] : [])];
+    return [...(r.out.length ? ['DEV_REMOVED_LIQUIDITY'] : []), ...(r.auto.length ? ['DEV_AUTO_SALE'] : []), ...(POOL.soldOwn(r.own) ? ['HOUSE_SOLD'] : []), ...(r.crowd && POOL.house(r.crowd) ? ['HOUSE_BOTS'] : []), ...(r.holds >= POOL.MIN_SHARE ? ['DEV_CONTROLS_LIQUIDITY'] : [])];
   } catch (e) {
     if (!(e instanceof POOL.Unread)) throw e;
     s.lp = { why: String(e.message).slice(0, 100) };
@@ -635,11 +635,40 @@ async function ethCluster(seeds, dev, rows, infra) {
   return { members, services };
 }
 
+// The wallets tied to the dev by the money of the launch (29/12/2026): the ones that paid him before it, and the ones paid by whoever paid him. When he passes the
+// token to them it did not change hands: $SKRIMP, the owner: "isso nao deveria ascender uma red flag instantaneamente?". Being one of them says nothing by itself.
+function kin(rows, members, dev, mint) {
+  const out = new Set();
+  for (const [b, f, t] of rows) {
+    if (t === dev && f !== dev && b <= mint && f in members) out.add(f);
+    if (t !== dev && f !== dev && members[f] && members[f].via === 'funder') out.add(t);
+  }
+  return out;
+}
+// Whoever filled the wallets that paid the dev (api/_scan_sends.cjs, filled) joins them, with who else it paid in the window. True when it was read.
+async function payersOf(job, dp, infra) {
+  const s = job.s, dev = s.dev.mint.signer, mem = dp.members;
+  const payers = Object.keys(mem).filter(a => mem[a].via === 'funder' && mem[a].block).map(a => [a, mem[a].block]);
+  const more = payers.length ? await SENDS.filled(payers, dp.lo, dp.hi, { kinds, nonces, infra }) : [], sib = {};
+  const near = new Set(dp.kin || []);
+  for (const x of more) {
+    if (!(x.a in mem)) mem[x.a] = { via: 'funder', from: x.from, hop: 2, tx: null, block: x.block, eth: x.eth, up: 1 };
+    for (const [b, , t, v] of x.rows) {
+      if (t !== dev) near.add(t);
+      if (!(t in mem) && !infra.has(t) && !L.BURN.has(t) && !(t in sib)) sib[t] = { via: 'sibling', from: x.a, hop: 3, tx: null, block: b, eth: Number(BigInt(v) / 10n ** 12n) / 1e6, up: 1 };
+    }
+  }
+  const k = await kinds(Object.keys(sib));
+  for (const [t, info] of Object.entries(sib)) if (k[t] === 'eoa') mem[t] = info;
+  dp.kin = [...near];
+}
+const HANDED = 0.5;                                        // % of the supply the dev passed to them: less is a test or a gift
+
 // WETH / USDG, and the coin the pool is paired with (`quote`), the members sent to other wallets over the token's life (one hop). Two ways to ask the node, whichever needs fewer
 // requests: one wallet per query (10 million blocks per window) or a list of wallets (100 000 blocks per window). Resumable.
 async function erc20Funding(dp, start, head, infra, deadline, save = () => {}, memo, quote) {
   const assets = [...L.money(), ...(quote ? [quote] : [])];
-  const members = Object.keys(dp.members);
+  const members = Object.keys(dp.members).filter(a => !dp.members[a].up);      // the hand behind a payer has a life of its own: whom it pays in dollars is not the dev's
   if (!dp.funding) {
     const single = Math.ceil((head - start + 1) / Math.min(D.TOKEN_SPAN, L.NET.span)) * members.length;
     const list = Math.ceil((head - start + 1) / Math.min(D.LIST_SPAN, L.NET.span)) * Math.ceil(members.length / 200);
@@ -747,9 +776,12 @@ async function tokenFlow(job, dp, infra, deadline) {
     if (f in members) bal[f] = (bal[f] || 0n) - a;
     if (t in members) bal[t] = (bal[t] || 0n) + a;
   }
+  const near = new Set(dp.kin || []);
+  const handed = all.reduce((acc, lg) => (lg.topics.length === 3 && lg.transactionHash !== d.mint.tx && L.unpad(lg.topics[1]) === d.mint.signer && near.has(L.unpad(lg.topics[2])) ? acc + L.big(lg.data) : acc), 0n);
   const hold = Object.keys(members).reduce((acc, a) => acc + (bal[a] > 0n ? bal[a] : 0n), 0n);
   const supply = s.meta.supply ? BigInt(s.meta.supply) : null;
-  return { sold, holdPct: supply ? Number((hold * 100000n) / supply) / 1000 : null };
+  const part = v => (supply ? Number((v * 100000n) / supply) / 1000 : null);
+  return { sold, holdPct: part(hold), handed: part(handed) };
 }
 
 // A token somebody sent (not the ones the server picks by itself, api/_scan_auto.cjs) and that did not pass gets the bubble
@@ -843,12 +875,22 @@ async function deep(job, ctx) {
     const { members, services } = await ethCluster(Object.keys(d.cluster), d.mint.signer, dp.rows, infra);
     dp.devRows = dp.rows.filter(r => r[1] === dp.dev || r[2] === dp.dev);
     dp.members = members; dp.services = services; dp.infraAll = [...infra];
+    dp.kin = [...kin(dp.rows, members, d.mint.signer, d.mint.block)];
     dp.rows = undefined; dp.fan = undefined; dp.tracked = undefined;
     if (Object.keys(members).length > D.MAX_MEMBERS) { dp.status = 'TOO_WIDE'; return; }
     if (ctx.deadline.over(8000)) return 'more';
   }
   const quote = POOL.coin((s.lp && s.lp.quote) || (s.market && s.market.quote));
   const infra = new Set([...(dp.infraAll || []), job.address, ...L.vaults().flat(), ...L.money(), quote || '', d.mint.factory || '', d.mint.to || '']);
+  if (!dp.up && (dp.upTry || 0) < 3) {                      // nodes that do not answer change nothing: the robot of the list reads it again at its next turn
+    if (ctx.deadline.over(15000)) return 'more';
+    dp.upTry = (dp.upTry || 0) + 1;
+    try { await payersOf(job, dp, infra); dp.up = 1; } catch (e) {
+      if (e instanceof SENDS.TooMany) dp.up = 1;           // a wallet that moves too much to be a hand behind anybody
+      else if (e.soft || e instanceof L.Incomplete) { if (dp.upTry < 3) return 'more'; } else throw e;
+    }
+    if (ctx.save) ctx.save();
+  }
   if (!(await erc20Funding(dp, d.mint.block, s.head, infra, ctx.deadline, ctx.save, home() ? undefined : s.memo || (s.memo = {}), quote))) return 'more';
   if (!dp.proven) {                                        // no link without a receipt that shows it
     const bad = await unproven(dp.members, job.address, quote);
@@ -868,7 +910,9 @@ async function deep(job, ctx) {
     d.sold = [...(d.sold || []), ...own.slice(0, 40)];
   }
   dp.holdPct = flow.holdPct;
-  const linked = Object.values(dp.members).filter(m => m.via !== 'seed');
+  dp.handed = flow.handed;
+  if (flow.handed >= HANDED && !(s.reasons.dev || []).includes('DEV_SAME_HAND')) s.reasons.dev = [...(s.reasons.dev || []), 'DEV_SAME_HAND'];
+  const linked = Object.values(dp.members).filter(m => m.via !== 'seed' && !(m.up && m.via === 'sibling'));      // (api/_scan_map.cjs, quiet)
   dp.linked = linked.length;
   dp.byVia = Object.fromEntries(['eth', 'funder', 'sibling', 'weth', 'usdg', 'quote', 'token'].map(k => [k, linked.filter(m => m.via === k).length]));
   if (known && known.status === 'SOLD' && !dp.sold.length) dp.sold = splitSales(known.sold || []).side;   // a sale already read never goes away
@@ -1208,4 +1252,4 @@ function tape(s, cluster) {
   return Object.keys(v).length ? v : null;
 }
 
-module.exports = { unproven, erc20Funding, say, links, place, deepScan, groupTransfers, firstMint, step, abort, progress, STAGES, PHASES, live, tape, VETO, UNREAD, tradesAgain, splitSales, pairRow, marketStandard, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };
+module.exports = { kin, HANDED, unproven, erc20Funding, say, links, place, deepScan, groupTransfers, firstMint, step, abort, progress, STAGES, PHASES, live, tape, VETO, UNREAD, tradesAgain, splitSales, pairRow, marketStandard, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };

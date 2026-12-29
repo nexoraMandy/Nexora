@@ -24,7 +24,13 @@ What this adds, per token (fail closed: a check that could not finish never coun
  6. Sale: any transfer of the token out of a member in a transaction with a DEX swap, or that pays the member in WETH
     or USDG (token_gate._sold_in), is a sale by the dev through a side wallet. The token is out for good
     (DEV_SIDE_WALLET_SOLD; DEV_SIBLING_SOLD when the seller came from the dev's funder).
- 7. Every run reads the token from the last block checked, so a side wallet that sells later is caught; between runs,
+ 7. The hand behind the payer (29/12/2026, $SKRIMP on Ink): a wallet made only to pass the money on is a pipe (empty a few days before, next to
+    nothing signed before it paid the dev), and whoever filled it counts as the one that paid the dev, up to PIPES in a row. Three wallets had
+    paid that dev, all with money of a fourth, and the fourth was the one selling: nobody looked at it. A sale there is DEV_SIBLING_SOLD.
+ 8. The dev passed the token to wallets that had paid for the launch, or that were paid by whoever paid for it: it did not change hands, it was
+    hidden (DEV_SAME_HAND, for good). Owner: "isso nao deveria ascender uma red flag instantaneamente?". Measured that day in 119 tokens of the
+    three chains: 7 and 8 take out $SKRIMP and two that were already out. The same rules in api/_scan_sends.cjs (filled) and api/_scan_token.cjs.
+ 9. Every run reads the token from the last block checked, so a side wallet that sells later is caught; between runs,
     watch.py does the same every 5 minutes for the tokens in data/nexora_deep_watch.json (live veto on the site).
 
 Statuses: CLEAN (checked, nobody linked to the dev sold), SOLD (veto), TOO_WIDE (more than MAX_MEMBERS linked wallets:
@@ -63,6 +69,9 @@ ETH_HOPS = 2
 SERVICE_NONCE = 1000
 SERVICE_FANOUT = 10
 VIAS = ('eth', 'funder', 'sibling', 'weth', 'usdg', 'quote', 'token')      # how a wallet can be linked to the dev
+PIPES, PIPE_TXS, PIPE_DAYS = 3, 5, 4      # rule 7: how many in a row, what a pipe signed before it paid, how new it is
+HANDED = .5                   # rule 8: % of the supply the dev passed to them; less is a test or a gift
+SEC = {'robinhood': .1, 'base': .2}
 DUST_WEI = 10 ** 13           # 0.00001 ETH: below this a transfer is gas dust, not funding
 TARGET_CLEAN = int(os.environ.get('NEXORA_DEEP_TARGET', 10))     # top 5 + 5 in reserve for when one leaves
 MAX_TRIES = int(os.environ.get('NEXORA_DEEP_TRIES', 25))
@@ -273,6 +282,79 @@ def with_inside(seeds, dev, rows, infra, lo, hi, limit=40):
     return members, services, {x[4]: x[1] for x in extra if x[1] in members}
 
 
+def kin(rows, members, dev, mint_block):
+    """Wallets tied to the dev by the money of the launch: they paid him before it, or were paid by whoever paid him. Says nothing by itself."""
+    return {f for b, f, t, *_ in rows if t == dev and f != dev and b <= mint_block and f in members} | \
+        {t for _, f, t, *_ in rows if t != dev and f != dev and (members.get(f) or {}).get('via') == 'funder'}
+
+
+def filled(payers, lo, hi, infra, oldest=1):
+    """Rule 7. payers = {wallet: block where it paid}. {wallet that filled a pipe: (the pipe, block, wei, what it sent in the window)}."""
+    out, seen, todo = {}, set(payers), [(f, b, 1) for f, b in payers.items()]
+    while todo:
+        f, b, deep = todo.pop(0)
+        start = max(oldest, 1, b - int(PIPE_DAYS * 86400 / SEC[CHAIN]))
+        (n0, had), (n1, _) = inside_pay.state(CHAIN, [(f, start, 'nb'), (f, b - 1, 'nb')])
+        if n0 or had >= DUST_WEI or n1 > PIPE_TXS:
+            continue                                       # a wallet with a life of its own
+        by, first = defaultdict(int), {}
+        for k, x, t, v, _h in inside_pay.rows(CHAIN, [f], f, start, b):
+            if t == f and x != f:
+                by[x] += int(v, 16)
+                first[x] = min(k, first.get(x, k))
+        cand = [a for a, v in by.items() if a not in seen and a not in infra and a not in token_gate.BURN and v * 2 >= sum(by.values())]
+        kinds = _kinds(cand)
+        eoas = [a for a in cand if kinds.get(a) == 'eoa']
+        nonces = _nonces(eoas) if eoas else {}
+        for a in eoas:
+            if nonces[a] >= SERVICE_NONCE or inside_pay.moved(CHAIN, [a], lo, hi).get(a) is None:
+                continue
+            sent = [r for r in inside_pay.rows(CHAIN, [a], '', lo, hi) if r[1] == a]
+            if len({r[2] for r in sent}) > SERVICE_FANOUT:
+                continue
+            seen.add(a)
+            out[a] = (f, first[a], by[a], sent)
+            if deep < PIPES:
+                todo.append((a, first[a], deep + 1))
+    return out
+
+
+def behind_payers(members, dev, mint_block, lo, hi, infra, oldest=1):
+    """(wallets that join the group by rule 7, wallets tied to the dev by the money of the launch for rule 8). Raises inside_pay.Unread."""
+    payers = {a: m['block'] for a, m in members.items() if m['via'] == 'funder' and m.get('block') and not m.get('up')}
+    more = filled(payers, lo, hi, infra, oldest) if payers else {}
+    near, new, sib = kin(inside_pay.rows(CHAIN, [dev, *payers], dev, lo, hi), members, dev, mint_block), {}, {}
+    for a, (pipe, b, wei, sent) in more.items():
+        if a not in members:
+            new[a] = {'via': 'funder', 'from': pipe, 'hop': 2, 'block': b, 'eth': round(wei / 1e18, 6), 'up': 1}
+        for k, _, t, v, h in sent:
+            if t != dev:
+                near.add(t)
+            if t not in members and t not in more and t not in infra and t not in token_gate.BURN:
+                sib.setdefault(t, {'via': 'sibling', 'from': a, 'hop': 3, 'tx': h, 'block': k, 'eth': round(int(v, 16) / 1e18, 6), 'up': 1})
+    kinds = _kinds(sib)
+    new.update({t: m for t, m in sib.items() if kinds.get(t) == 'eoa'})
+    return new, sorted(near)
+
+
+def quiet(m):
+    """A wallet that only got money from the hand behind the payer: the robot keeps an eye on it, and the page ties it to the dev only if it holds or sold the token."""
+    return bool((m or {}).get('up')) and m.get('via') == 'sibling'
+
+
+def handed(near, dev, logs, total, skip_tx):
+    """Rule 8: rows in the shape of `sold` (via 'hand') when the dev passed HANDED % or more of the supply to wallets tied to him by the money of the launch."""
+    near, out, got = set(near or ()), {}, 0
+    for lg in logs:
+        if len(lg['topics']) != 3 or lg['transactionHash'] == skip_tx or rpc.unpad(lg['topics'][1]) != dev:
+            continue
+        t, v = rpc.unpad(lg['topics'][2]), int(lg['data'], 16) if lg['data'] not in ('0x', '') else 0
+        if t in near and v:
+            got += v
+            out.setdefault(t, {'wallet': t, 'via': 'hand', 'from': dev, 'tx': lg['transactionHash'], 'block': int(lg['blockNumber'], 16), 'raw': '0'})
+    return list(out.values()) if total and 100 * got / total >= HANDED else []
+
+
 def bought_for(members, logs, signed, infra):
     """Wallets that got the token in a transaction a member signed, from somebody else (the pool): bought for them, by the same hand. A small
     part of what the wallets of that transaction got is a commission."""
@@ -325,7 +407,7 @@ def erc20_funding(members, start, head, infra, read_to=None, quote=None, quote_t
     next check). read_to: wallet -> last block already read by an earlier check (what was found then is already in members). A service (many
     transactions) is not a wallet of the dev: $MORPH, 27/12/2026, paid one in USDG and 46 of its customers came along."""
     found = {}
-    who = [a for a in members if members[a]['via'] not in proof.MONEY]
+    who = [a for a in members if members[a]['via'] not in proof.MONEY and not members[a].get('up')]      # the hand behind a payer has a life of its own
     todo, mine = fund_queries(who, start, head, read_to or {}), fund_queries(who, start, head, quote_to or {}) if quote else []
     for asset in (token_gate.WETH, token_gate.USDG) + ((quote,) if quote else ()):
         for group, lo, span in mine if asset == quote else todo:
@@ -451,6 +533,13 @@ def check(token, entry, head, prev=None):
                 members, read_in = {**more, **members}, 1
             except inside_pay.Unread as e:
                 log(f'  deep {token[:10]}: money inside contracts not read ({e})')
+        near = (prev or {}).get('near')                        # None = rules 7 and 8 were not read yet: once is enough, the window is in the past
+        if near is None and len(members) <= MAX_MEMBERS:
+            try:
+                more, near = behind_payers(members, mint['signer'], mint['block'], *lo_hi, infra)
+                members = {**more, **members}
+            except inside_pay.Unread as e:
+                log(f'  deep {token[:10]}: the hand behind the payer not read ({e})')
         if len(members) > MAX_MEMBERS:
             return {'v': VERSION, 'status': 'TOO_WIDE', 'window': lo_hi, 'members': members, 'services': services,
                     'checkedTo': head, 'checkedAt': int(time.time())}
@@ -472,15 +561,16 @@ def check(token, entry, head, prev=None):
         if not sold:                                       # the pool: liquidity taken out by the group, or other pools it emptied
             sold = pool_lp.deep_check(CHAIN, token, entry, members, head, token_gate.POOL_MANAGER)
         total = supply(token)
+        sold = sold or handed(near, mint['signer'], logs, total, mint['tx'])
         bal = balances(members, logs)
-        linked = {a: m for a, m in members.items() if m['via'] != 'seed'}
+        linked = {a: m for a, m in members.items() if m['via'] != 'seed' and not quiet(m)}
         hold = sum(max(0, bal[a]) for a in members)
         out = {
             'v': VERSION, 'status': 'SOLD' if sold else 'CLEAN', 'window': lo_hi, 'members': members, 'services': services,
             'sold': sold[:10], 'linked': len(linked),
             'byVia': {k: sum(1 for m in linked.values() if m['via'] == k) for k in VIAS},
             'holdPct': round(100 * hold / total, 3) if total else None,
-            'fundTo': read_to, **({'quote': quote, 'quoteTo': quote_to} if quote else {}), 'in': read_in, 'checkedTo': head, 'checkedAt': int(time.time()), 'secs': round(time.time() - t0),
+            'fundTo': read_to, **({'quote': quote, 'quoteTo': quote_to} if quote else {}), 'in': read_in, 'near': near, 'checkedTo': head, 'checkedAt': int(time.time()), 'secs': round(time.time() - t0),
         }
         return out
     except Incomplete as e:
@@ -497,6 +587,8 @@ def reason(deep):
         return 'DEV_REMOVED_LIQUIDITY'
     if 'rug' in vias:
         return 'LINKED_TO_RUG'
+    if vias == {'hand'}:
+        return 'DEV_SAME_HAND'
     return 'DEV_SIDE_WALLET_SOLD' if vias - {'funder', 'sibling'} else 'DEV_SIBLING_SOLD'
 
 

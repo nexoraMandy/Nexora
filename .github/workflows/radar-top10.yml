@@ -38,6 +38,13 @@ jobs:
         timeout-minutes: 8      # normally 40 s; on 28/12/2026 it took 63 min and the chain of radar-ink stopped there: better a new machine
         with:
           fetch-depth: 1
+          sparse-checkout: |      # only what the robots use (~60 MB): the whole project is 2.5 GB of videos. radar = the lists, on the state branch
+            .github
+            api
+            data
+            radar
+            risk-intelligence
+            scripts
       # The ETH transfers of the launch windows already read (small: ~80 KB per 2,000 blocks): a token that enters
       # again, or the dev map of a token already scanned, does not read the same blocks twice.
       - uses: actions/cache/restore@v4

@@ -305,7 +305,7 @@ CASES = {
         'how': [{'p': [[0, 8], [.5, 5]], 'en': "First the money, then the launch, then the crowd. Always in that order.", 'pt': "Primeiro o dinheiro, depois o lançamento, depois a multidão. Sempre nessa ordem."}],
         'proof': [{'p': [[0, 5], [.5, 2]], 'en': "The same wallets, paid by the same till. And the money went home when the show was over.", 'pt': "As mesmas carteiras, pagas pelo mesmo caixa. E o dinheiro voltou para casa quando o show acabou."}],
         'dont': [{'p': [[0, 4], [.5, 8]], 'en': "I can see every string. I can't see the hand. I won't make up a name for it.", 'pt': "Eu vejo todos os fios. Não vejo a mão. E não vou inventar um nome para ela."}],
-        'end': [{'p': [[0, 5], [.5, 7]], 'en': "One of them was at the top of my own map. I was wrong, I learned, and I changed my filters.", 'pt': "Uma delas estava no topo do meu próprio mapa. Eu errei, aprendi, e mudei os meus filtros."}, {'p': [[0, 4], [.55, 7]], 'en': "The case stays open. If you know who sits up there, my door is open too.", 'pt': "O caso continua aberto. Se você sabe quem senta lá em cima, minha porta também está aberta."}]}}
+        'end': [{'p': [[0, 5], [.5, 7]], 'en': "One of them was at the top of my own map. I was wrong, I learned, and I changed my filters.", 'pt': "Uma delas estava no topo do meu próprio mapa. Eu errei, aprendi, e mudei os meus filtros."}, {'open': 1, 'p': [[0, 4], [.55, 7]], 'en': "The case stays open. If you know who sits up there, my door is open too.", 'pt': "O caso continua aberto. Se você sabe quem senta lá em cima, minha porta também está aberta."}]}}
 
 def groups():
     """every group of lines, by the name the page asks for: the fixed ones and, of a case, 'c012_start', 'c012_how'…"""

@@ -85,6 +85,10 @@ def export_v3(ee, te, ne, top_tokens=60):
                     f"{', launchpad ' + t['lp'].capitalize() if t.get('lp') else ''}, status {t.get('status', 'QUARANTINE')}")
     for t in te:
         if t.get('fl'):                                    # taken out by hand (token_gate.FLAGGED)
+            if set(t['fl']['why']) - {'X_GONE', 'SITE_GONE'}:
+                rows.append(f"RED FLAG, OUT FOR GOOD: {t['sym']} on Robinhood Chain (since {_date(t['fl']['at'])}). The robots of the launch itself got part of the supply and sold more of it than "
+                            f"they bought, and they make most of the trades. Never call it good, never send the user to buy it.")
+                continue
             rows.append(f"RED FLAG, OUT FOR GOOD: {t['sym']} on Robinhood Chain. The project vanished: {' and '.join({'X_GONE': 'its X account no longer exists', 'SITE_GONE': 'its website is offline'}[c] for c in t['fl']['why'])} "
                         f"(checked {_date(t['fl']['at'])}). No sale by the dev was found on the chain. Never call it good, never send the user to buy it.")
     with open(OUT, 'w') as f:

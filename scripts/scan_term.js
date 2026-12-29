@@ -80,7 +80,7 @@
   window.nxqtSite = function (kind, o) {
     if (kind === "wallet") return nxqtSay("site_w", { debank: !!(o && o.full) });
     var rej = false;
-    try { rej = !!((typeof nxV3Rej === "function" && nxV3Rej(o)) || (typeof nxV3LiveFail === "function" && nxV3LiveFail(o)) || (typeof nxV3Unseen === "function" && nxV3Unseen(o))); } catch (e) {}
+    try { rej = !!((typeof nxV3Rej === "function" && nxV3Rej(o)) || (typeof nxV3LiveFail === "function" && nxV3LiveFail(o)) || (typeof nxV3Unseen === "function" && nxV3Unseen(o) === true)); } catch (e) {}
     var dev = false;
     try { dev = typeof nxDvOk === "function" && nxDvOk(o); } catch (e) {}
     return nxqtSay(rej ? "site_rj" : "site_t", { dev: dev, buy: !!(o && o.full) && !rej });

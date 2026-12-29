@@ -2725,24 +2725,48 @@
    "con": [
     {
      "src": "us",
+     "of": "HOUSE_SOLD",
+     "t": [
+      "The robots of the launch sold more than they bought.",
+      "Os robôs do lançamento venderam mais do que compraram."
+     ],
+     "d": [
+      "They got 19.2% of the tokens when it was born. They sold 33.1% and bought 25.5%. Two of the three only sold. They still hold 12%.",
+      "Ganharam 19,2% dos tokens quando ele nasceu. Venderam 33,1% e compraram 25,5%. Dois dos três só venderam. Ainda seguram 12%."
+     ]
+    },
+    {
+     "src": "us",
+     "t": [
+      "The same money is behind the launch and the robots.",
+      "O mesmo dinheiro está por trás do lançamento e dos robôs."
+     ],
+     "d": [
+      "0xbeb1…38db paid part of the launch. It opened 0x2ffb…0c7e, which opened the wallet that launched the token and the 21 that run the robots.",
+      "A 0xbeb1…38db pagou parte do lançamento. Ela abriu a 0x2ffb…0c7e, que abriu a carteira que lançou o token e as 21 que operam os robôs."
+     ]
+    },
+    {
+     "src": "us",
+     "t": [
+      "12 wallets bought together and left in two minutes.",
+      "12 carteiras compraram juntas e saíram em dois minutos."
+     ],
+     "d": [
+      "They bought one after the other in the same block, 24 seconds after the launch, almost the same amount each. 142 seconds after the launch they had sold everything.",
+      "Compraram uma atrás da outra no mesmo bloco, 24 segundos depois do lançamento, quase o mesmo valor cada. Aos 142 segundos já tinham vendido tudo."
+     ]
+    },
+    {
+     "src": "us",
+     "of": "HOUSE_BOTS",
      "t": [
       "Most of the trades are of its own robots.",
       "A maior parte das negociações é dos próprios robôs."
      ],
      "d": [
-      "176 of the 281 trades from Dec 26 to 29. They are made by the contract that launched the token, buying and selling by itself.",
-      "176 das 281 trocas de 26 a 29/12. Quem faz é o contrato que lançou o token, comprando e vendendo sozinho."
-     ]
-    },
-    {
-     "src": "site",
-     "t": [
-      "The robots hold 13.6% of the tokens.",
-      "Os robôs seguram 13,6% dos tokens."
-     ],
-     "d": [
-      "It is what the page showed on Dec 29.",
-      "É o que a página mostrava em 29/12."
+      "168 of the 244 trades from Dec 26 to 29.",
+      "168 das 244 trocas de 26 a 29/12."
      ]
     },
     {
@@ -2806,7 +2830,8 @@
      "d": [
       "321 of the 366 trades from Dec 26 to 29. In those days only 4 other wallets bought it.",
       "321 das 366 trocas de 26 a 29/12. Nesses dias só 4 outras carteiras compraram."
-     ]
+     ],
+     "of": "HOUSE_BOTS"
     },
     {
      "src": "site",

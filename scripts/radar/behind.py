@@ -14,7 +14,7 @@ KEPT = 40                                          # of each token in the book
 BOOK = 600                                         # tokens in each book
 BOOKS = ('top10', 'base', 'ink')
 # a refusal that is about what wallets did. Lack of volume, a fall or a website that is gone says nothing about the wallets, and they do not go to the book
-ABOUT = {'DEV_SOLD', 'DEV_AUTO_SALE', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'LINKED_TO_RUG', 'DEV_REMOVED_LIQUIDITY', 'WALLET_FARM', 'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY',
+ABOUT = {'DEV_SOLD', 'DEV_AUTO_SALE', 'HOUSE_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_SAME_HAND', 'LINKED_TO_RUG', 'DEV_REMOVED_LIQUIDITY', 'WALLET_FARM', 'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY',
          'ONE_PAYER_HOLDS_SUPPLY', 'SNIPER_HOLDS_SUPPLY', 'HONEYPOT', 'CANNOT_SELL_ALL', 'WALLETS_BLOCKED'}
 HELD = {'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY', 'ONE_PAYER_HOLDS_SUPPLY', 'SNIPER_HOLDS_SUPPLY'}      # true while they hold it: a token refused for this alone may come back
 RANK = {'p': 0, 'd': 1, 'g': 3, 's': 4, 'f': 5}
@@ -39,10 +39,11 @@ def wallets(w, pay=None):
     ev = m.get('events') or []
     put(m.get('dev') or w.get('dev'), 'd', (m.get('now') or {}).get('pct'), any(e.get('k') == 'sell' for e in ev))
     for a, x in (deep.get('members') or {}).items():
-        put(a, 'f' if (x or {}).get('via') == 'funder' else 's')
+        if not ((x or {}).get('up') and x.get('via') == 'sibling'):      # it comes from `side`, below, when it has to do with the token (deep_dev.quiet)
+            put(a, 'f' if (x or {}).get('via') == 'funder' else 's')
     for s in m.get('side') or []:
         put(s.get('a'), 'f' if s.get('via') == 'funder' else 's', s.get('pct'))
-    for a in [e.get('a') for e in ev if e.get('k') == 'side_sell'] + [s.get('wallet') for s in deep.get('sold') or [] if isinstance(s, dict)]:
+    for a in [e.get('a') for e in ev if e.get('k') == 'side_sell'] + [s.get('wallet') for s in deep.get('sold') or [] if isinstance(s, dict) and s.get('via') != 'hand']:
         put(a, L[str(a).lower()][1] if str(a).lower() in L else 's', None, 1)
     if hd.get('lv') in ('alert', 'refuse'):                # a common suspicion never leaves the robot (hands.py)
         W, fed = hd.get('w') or [], Counter()
@@ -68,7 +69,7 @@ def right(w):
     if 'DEV_SIDE_WALLET_SOLD' not in why or not dev:
         return False
     ev = (w.get('map') or {}).get('events') or []
-    who = {str(s.get('wallet') or '').lower() for s in ((w.get('e') or {}).get('deep') or {}).get('sold') or [] if isinstance(s, dict) and s.get('via') not in ('lp', 'rug')}
+    who = {str(s.get('wallet') or '').lower() for s in ((w.get('e') or {}).get('deep') or {}).get('sold') or [] if isinstance(s, dict) and s.get('via') not in ('lp', 'rug', 'hand')}
     who |= {str(e.get('a') or '').lower() for e in ev if e.get('k') == 'side_sell'} | ({dev} if any(e.get('k') == 'sell' for e in ev) else set())
     if who - {''} != {dev}:
         return False
