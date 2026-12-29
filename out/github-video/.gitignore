@@ -1,0 +1,4 @@
+# o repositorio ja tem quase 7 GB: o video e as fotos das telas nao entram aqui (sao refeitos com os passos do README)
+*.mp4
+shots/
+vo/

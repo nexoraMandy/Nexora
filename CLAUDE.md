@@ -2783,6 +2783,16 @@ O caso: o $HOP estava na lista com a carteira que lançou segurando 70,1% do sup
 - `api/_held.json`: os dois reprovados saem da lista já na publicação e só voltam se o robô tiver lido aquele token (`hr`). Na 1ª rodada a lista sai antes da leitura: o $HOP voltou por alguns minutos.
 - Endereço não é pessoa: os textos dizem o que as carteiras fizeram. Testes: `python3 -m unittest scripts/radar/test_hands.py`, `risk-intelligence/scan-hands.test.cjs`.
 
+### Vídeo "O GitHub da NEXORA, pasta por pasta" e o que está errado no repositório (29/12/2026)
+Pedido do dono: "Eu não entendo como funciona o GitHub… faça um vídeo em português completo, me mostrando as pastas… faça um desenho também, intuitivo". `out/github-video/` (9 min 40 s; o `README.md` de lá diz como refazer; o vídeo em si não fica no repositório).
+**Para explicar qualquer coisa a ele, usar a mesma imagem:** a NEXORA é um restaurante, ele é o dono, `scripts` é a cozinha, build é cozinhar, `index.html` é o prato pronto, a `api` é o garçom, os workflows são o turno da noite.
+O que foi achado (nada foi mexido; ele decide):
+- [ ] **O repositório é público:** este arquivo e a conta da nota podem ser lidos por qualquer pessoa. **Não tornar privado sem plano:** os robôs só rodam de graça em repositório público (privado, ~US$ 1.300 por mês). Caminho: os segredos num repositório à parte, fechado.
+- [ ] **Peso:** 6,97 GB; o GitHub recomenda no máximo 10. Vídeos (`out/`, 2,2 GB) e mais de 8 mil gravações dos robôs em `nexora-radar-state`.
+- [ ] **O ✕ vermelho em todo commit é a Cloudflare** (`Workers Builds: nexora`), que continua ligada ao repositório e falha; a Vercel está certa. Desligar no painel da Cloudflare.
+- [ ] Robôs o dia inteiro nas máquinas do GitHub, que são para testar programa: ele pode reclamar.
+- [ ] Bagunça: 109 branches (56 sem nada a mais que o `main`), 10 arquivos velhos na raiz (`home-radar.*`, `radar.*`, `observation-map.css`, `map_*.png`, `research-v3.html`) e o `CONTINUAR.md`, que manda trabalhar no branch `mandy-video`, abandonado.
+
 ### Vídeo "Who Holds It?" (28/12/2026)
 Pedido do dono: "faz o vídeo bonitinho… usa a identidade do site. Coloca a musiquinha… bate sincronizado. Mostra esses dois tokens, mostra que tá segurando os devs lá". `out/devs-hold-video/NEXORA-Who-Holds-It.mp4` (29 s, inglês): $HOP e $FCC REWARD, os dois devs que nunca venderam e quanto cada um segura. O `README.md` de lá diz
 como refazer.

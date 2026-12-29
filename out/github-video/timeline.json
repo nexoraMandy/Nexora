@@ -1,0 +1,435 @@
+{
+"lines": [
+{
+"id": "a1",
+"a": 0.5,
+"b": 8.561,
+"s": "Oi, aqui é o Claude. Esse é o GitHub da NEXORA. Eu sei que ele assusta: um monte de pasta, um monte de nome em inglês."
+},
+{
+"id": "a2",
+"a": 8.811,
+"b": 17.104,
+"s": "Nesse vídeo eu abro pasta por pasta e explico para que serve cada uma. No final, eu mostro o que você pode mexer e o que eu achei de errado."
+},
+{
+"id": "a3",
+"a": 17.704,
+"b": 24.152,
+"s": "Primeiro: o que é o GitHub? Pensa numa pasta do seu computador, só que guardada na internet, e com memória."
+},
+{
+"id": "a4",
+"a": 24.452,
+"b": 30.712,
+"s": "Toda vez que alguém muda alguma coisa, ele tira uma foto de como ficou. Essa foto se chama commit."
+},
+{
+"id": "a5",
+"a": 31.112,
+"b": 37.71,
+"s": "A NEXORA já tem seiscentas e dezoito fotos dessas. Se alguma coisa quebrar, dá para voltar para qualquer uma."
+},
+{
+"id": "a6",
+"a": 38.11,
+"b": 44.278,
+"s": "E essa pasta grande, com tudo dentro, se chama repositório. É só o nome chique para a pasta do projeto."
+},
+{
+"id": "a7",
+"a": 44.778,
+"b": 53.327,
+"s": "Como ler essa tela? Cada linha é uma pasta ou um arquivo. O azul é pasta: dá para entrar. A folhinha é arquivo: dá para abrir e ler."
+},
+{
+"id": "a8",
+"a": 53.627,
+"b": 58.593,
+"s": "No meio fica o recado da última mudança. Na direita, há quanto tempo foi."
+},
+{
+"id": "a9",
+"a": 58.893,
+"b": 66.717,
+"s": "E lá em cima você só precisa de duas abas: Code, que são as pastas, e Actions, que são os robôs. O resto pode ignorar."
+},
+{
+"id": "b1",
+"a": 67.767,
+"b": 73.061,
+"s": "Agora, as letrinhas depois do ponto. Elas só dizem que tipo de arquivo é aquele."
+},
+{
+"id": "b2",
+"a": 73.361,
+"b": 82.471,
+"s": "O .md é um texto. Só isso. É tipo um bloco de notas: você escreve com uma cerquinha na frente, e o GitHub mostra como título."
+},
+{
+"id": "b3",
+"a": 82.871,
+"b": 92.511,
+"s": "O mais importante é o CLAUDE.md. É o caderno do projeto. Eu leio ele no começo de toda conversa, e é por isso que eu lembro das suas regras."
+},
+{
+"id": "b4",
+"a": 93.011,
+"b": 102.501,
+"s": "O .html é a página do site. O .css é a roupa dela: cor, tamanho, letra. O .js é o movimento: o que acontece quando você clica."
+},
+{
+"id": "b5",
+"a": 102.901,
+"b": 110.769,
+"s": "O .py é Python, a língua dos robôs e das ferramentas. O .json é uma lista de dados, tipo uma planilha sem as linhas."
+},
+{
+"id": "b6",
+"a": 111.169,
+"b": 118.974,
+"s": "O .yml é a agenda de um robô: que horas ele acorda e o que ele faz. E o resto você já conhece: som, vídeo e foto."
+},
+{
+"id": "c1",
+"a": 120.024,
+"b": 126.97,
+"s": "Agora, o desenho. Imagina que a NEXORA é um restaurante. Você é o dono. Eu sou o cozinheiro."
+},
+{
+"id": "c2",
+"a": 127.27,
+"b": 130.911,
+"s": "Cada pasta é uma sala. Vamos entrar em uma por uma."
+},
+{
+"id": "d1",
+"a": 131.761,
+"b": 137.753,
+"s": "A primeira é a scripts. É a cozinha, onde tudo é feito. São trezentos arquivos."
+},
+{
+"id": "d2",
+"a": 138.053,
+"b": 144.389,
+"s": "Cada peça do site tem o seu arquivo aqui: o mapa de bolhas, a rádio, o Mandy Files, o botão de compra."
+},
+{
+"id": "d3",
+"a": 144.689,
+"b": 153.676,
+"s": "Um deles é muito útil: o features. É o quadro de luz do site. Cada novidade tem uma chave. True é ligada, False é desligada."
+},
+{
+"id": "d4",
+"a": 154.076,
+"b": 161.243,
+"s": "E dentro da cozinha tem a pasta radar. É a parte que lê a blockchain: as carteiras, os tokens, e se o dev vendeu."
+},
+{
+"id": "e1",
+"a": 162.093,
+"b": 170.53,
+"s": "Do lado fica a data. É a despensa, onde ficam os ingredientes: as carteiras com nota, os tokens, as teses que a gente escreveu."
+},
+{
+"id": "e2",
+"a": 170.83,
+"b": 176.853,
+"s": "Olha uma por dentro. Parece feio, mas é simples: o nome da coisa, dois pontos, e o valor dela."
+},
+{
+"id": "f1",
+"a": 177.703,
+"b": 187.143,
+"s": "E aqui entra a palavra build. Build é cozinhar. Um programa pega as peças da cozinha, pega os ingredientes da despensa, e junta tudo num prato só."
+},
+{
+"id": "f2",
+"a": 187.543,
+"b": 196.639,
+"s": "O prato pronto é esse arquivo: o index.html. É ele que a pessoa vê quando abre o site. É tão grande que nem o GitHub consegue mostrar."
+},
+{
+"id": "f3",
+"a": 197.039,
+"b": 204.546,
+"s": "Por isso, guarda essa regra: nunca mexa no index direto. No próximo build ele é feito de novo, do zero, e a sua mudança some."
+},
+{
+"id": "g1",
+"a": 205.495,
+"b": 214.502,
+"s": "A assets é a decoração: as fotos, as letras, os vídeos curtos, e a voz da Mandy. São mais de mil e trezentas gravações. Escuta uma."
+},
+{
+"id": "g2",
+"a": 217.102,
+"b": 225.288,
+"s": "Os nomes são estranhos de propósito. Esse código no meio muda quando o arquivo muda. Assim o celular sabe que precisa baixar o novo."
+},
+{
+"id": "h1",
+"a": 226.138,
+"b": 237.193,
+"s": "A api é o garçom. A página fica na mesa com o cliente. Quando precisa de uma coisa fresca, tipo o preço de agora, ela chama o garçom. Ele vai lá fora, busca, e traz."
+},
+{
+"id": "h2",
+"a": 237.593,
+"b": 247.005,
+"s": "O market busca o preço. O scan cuida da fila do scan. O chart faz o gráfico. E o que começa com tracinho é só ajudante dos outros."
+},
+{
+"id": "i1",
+"a": 247.855,
+"b": 255.874,
+"s": "A .github é o turno da noite. Dentro dela tem a pasta workflows, com nove robôs que trabalham sozinhos, sem ninguém pedir."
+},
+{
+"id": "i2",
+"a": 256.174,
+"b": 259.789,
+"s": "Quer ver eles vivos? Clica em Actions, lá em cima."
+},
+{
+"id": "i3",
+"a": 260.189,
+"b": 270.465,
+"s": "Bolinha amarela: esperando ou trabalhando agora. Verde: terminou bem. Cinza: cancelado, e aqui isso é normal. Vermelho: deu erro. Aí você me chama."
+},
+{
+"id": "i4",
+"a": 270.865,
+"b": 278.346,
+"s": "O que eles descobrem vai para uma gaveta separada, e o garçom lê dali. É por isso que o site muda sozinho, sem ninguém publicar."
+},
+{
+"id": "j1",
+"a": 279.196,
+"b": 287.727,
+"s": "A risk-intelligence é a fiscalização. Tem as regras para aceitar um token, e tem os testes: programinhas que conferem se nada quebrou."
+},
+{
+"id": "j2",
+"a": 288.027,
+"b": 294.563,
+"s": "Eu rodei todos hoje, para fazer esse vídeo. São quinhentos e oitenta e dois. Passaram todos."
+},
+{
+"id": "k1",
+"a": 295.413,
+"b": 302.862,
+"s": "A wallet-rainbow faz duas coisas: a janela de conectar a carteira, e a embalagem, que deixa o site menor antes da entrega."
+},
+{
+"id": "l1",
+"a": 303.712,
+"b": 312.263,
+"s": "E a out é o estúdio de propaganda. Os vídeos que a gente fez estão aqui, cada um com o roteiro. Nada dessa pasta aparece no site."
+},
+{
+"id": "l2",
+"a": 312.563,
+"b": 318.652,
+"s": "Quer um vídeo antigo? Entra na pasta dele, abre o arquivo .mp4, e aperta o botão de baixar."
+},
+{
+"id": "m1",
+"a": 319.502,
+"b": 330.912,
+"s": "E os arquivos soltos? São os recados na porta. O vercel.json diz como entregar o site. O package.json é a lista de compras: o que o projeto usa de fora."
+},
+{
+"id": "m2",
+"a": 331.212,
+"b": 338.112,
+"s": "O .gitignore diz o que não precisa guardar. E o README é a capa: o primeiro texto que qualquer visitante lê."
+},
+{
+"id": "n1",
+"a": 339.162,
+"b": 343.455,
+"s": "Agora, o caminho completo. Você me pede: muda a cor desse botão."
+},
+{
+"id": "n2",
+"a": 343.755,
+"b": 350.259,
+"s": "Eu não mexo no restaurante aberto. Eu abro uma cozinha de teste, uma cópia. Isso se chama branch."
+},
+{
+"id": "n3",
+"a": 350.559,
+"b": 357.162,
+"s": "Ali eu mudo a peça, faço o build, tiro a foto, que é o commit, e mando para o GitHub. Mandar se chama push."
+},
+{
+"id": "n4",
+"a": 357.462,
+"b": 365.294,
+"s": "A Vercel é a empresa que entrega o site. Ela vê a cópia e monta um site de teste, só para você olhar. Isso é o preview."
+},
+{
+"id": "n5",
+"a": 365.594,
+"b": 373.194,
+"s": "Você gostou? Aí eu junto a cópia com o original. Juntar se chama merge. E o original tem nome: main."
+},
+{
+"id": "n6",
+"a": 373.494,
+"b": 379.886,
+"s": "Tudo que entra na main vai para o site de verdade, em uns dois minutos. Essa entrega se chama deploy."
+},
+{
+"id": "r1",
+"a": 380.936,
+"b": 385.037,
+"s": "Faltaram umas palavras que você ainda vai ouvir. Rapidinho."
+},
+{
+"id": "r2",
+"a": 385.337,
+"b": 393.03,
+"s": "Clone é baixar uma cópia inteira. Pull é puxar o que mudou. Pull request é pedir para juntar uma cópia com o original."
+},
+{
+"id": "r3",
+"a": 393.33,
+"b": 402.741,
+"s": "Issue é um bilhete avisando de um problema. Fork é quando outra pessoa copia o projeto para a conta dela. Hash é o código que identifica cada foto."
+},
+{
+"id": "r4",
+"a": 403.041,
+"b": 410.826,
+"s": "Frontend é o salão, o que o cliente vê. Backend é o que acontece atrás. E código aberto é quando todo mundo pode ler."
+},
+{
+"id": "o1",
+"a": 411.876,
+"b": 415.249,
+"s": "E você, como mexe nisso? Pensa num semáforo."
+},
+{
+"id": "o2",
+"a": 415.549,
+"b": 423.416,
+"s": "Verde, pode à vontade: abrir pasta, ler arquivo, ver o histórico, baixar vídeo, olhar os robôs. Olhar nunca quebra nada."
+},
+{
+"id": "o3",
+"a": 423.816,
+"b": 431.982,
+"s": "Amarelo, com calma: mudar um texto. Existe um lápis no canto do arquivo, mas é mais seguro me pedir, porque depois precisa do build."
+},
+{
+"id": "o4",
+"a": 432.382,
+"b": 439.612,
+"s": "Vermelho, sozinho não: apagar pasta, mexer no index, mexer direto na main. E nunca, nunca cole senha ou chave aqui."
+},
+{
+"id": "o5",
+"a": 440.012,
+"b": 446.47,
+"s": "E se quebrar? Respira. Tudo tem foto. É só me dizer: volta para como estava ontem."
+},
+{
+"id": "p1",
+"a": 447.52,
+"b": 451.085,
+"s": "Agora, o que eu achei de errado. São cinco coisas."
+},
+{
+"id": "p2",
+"a": 451.385,
+"b": 463.085,
+"s": "Número um. Está vendo essa palavrinha, Public? Quer dizer que qualquer pessoa no mundo lê tudo: o nosso caderno, as regras, e até como a nota das carteiras é calculada, que era para ser segredo."
+},
+{
+"id": "p3",
+"a": 463.385,
+"b": 472.331,
+"s": "Só que não dá para simplesmente fechar. Os robôs rodam de graça porque o projeto é público. Fechado, a conta passaria de mil dólares por mês."
+},
+{
+"id": "p4",
+"a": 472.631,
+"b": 476.77,
+"s": "O caminho é separar: o que é segredo vai para outro repositório, fechado."
+},
+{
+"id": "p5",
+"a": 477.27,
+"b": 489.063,
+"s": "Número dois. O peso. Ele já tem quase sete gigas, e o máximo que o GitHub recomenda é dez. São os vídeos e as gravações dos robôs. Nesse ritmo, passa em janeiro."
+},
+{
+"id": "p6",
+"a": 489.563,
+"b": 499.971,
+"s": "Número três. Esse xis vermelho, que aparece em toda mudança. Parece grave, mas não é. É a Cloudflare, a empresa antiga, que ainda tenta montar o site e falha."
+},
+{
+"id": "p7",
+"a": 500.271,
+"b": 506.007,
+"s": "O site de verdade está saindo certo. É só desligar isso lá no painel da Cloudflare."
+},
+{
+"id": "p8",
+"a": 506.507,
+"b": 517.231,
+"s": "Número quatro. Os robôs usam computadores emprestados do GitHub, feitos para testar programa, não para trabalhar o dia inteiro. Um dia ele pode reclamar, e parar tudo."
+},
+{
+"id": "p9",
+"a": 517.731,
+"b": 532.159,
+"s": "Número cinco. Bagunça. São mais de cem cópias de trabalho, e metade já foi aproveitada. Tem arquivo velho solto na entrada. E tem um bilhete antigo, o CONTINUAR.md, que manda continuar no lugar errado."
+},
+{
+"id": "px",
+"a": 532.659,
+"b": 539.762,
+"s": "E a parte boa: eu procurei senhas e chaves vazadas, e não achei nenhuma. Os testes passam, e os robôs estão vivos."
+},
+{
+"id": "py",
+"a": 540.062,
+"b": 544.44,
+"s": "Eu não mexi em nada disso. Você decide o que arrumar primeiro."
+},
+{
+"id": "q1",
+"a": 545.49,
+"b": 558.478,
+"s": "Para guardar. scripts é a cozinha. data é a despensa. build é cozinhar. index é o prato pronto. api é o garçom. workflows são os robôs. out são os vídeos."
+},
+{
+"id": "q2",
+"a": 558.778,
+"b": 566.9,
+"s": "Commit é a foto. Push é mandar. Branch é a cópia de teste. Main é o original. Deploy é a entrega."
+},
+{
+"id": "q3",
+"a": 567.2,
+"b": 574.47,
+"s": "Eu vou deixar esse quadro parado um pouquinho: tira um print. E qualquer nome que você não entender, me manda, que eu explico."
+}
+],
+"total": 580.27,
+"ch": {
+"a": "O que é o GitHub",
+"b": "As letrinhas depois do ponto",
+"c": "As pastas, uma por uma",
+"n": "O caminho de uma mudança",
+"r": "Mais palavras",
+"o": "Como você mexe",
+"p": "O que está errado",
+"q": "Resumo"
+}
+}
