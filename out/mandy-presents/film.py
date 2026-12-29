@@ -67,18 +67,29 @@ def fill(c, m, S=(2, 5, 12, 30, 80)):
 
 # ---- the silver stripe (the owner, 29/12/2026: "tava com a iluminacao bugada"): in the pictures it is a foil full of clouds, and any light on it burns. With SATIN = 1 in act.py it is woven again, once, on the photo: a grey-blue satin,
 # one wide soft shine, darker where the body turns away, no clouds. box: where it is; cords: the two cords in front of it (x, y at the top; x, y where the cloth ends; y of the metal tip); side: the piece of it on the sleeve
-SATIN = getattr(act, 'SATIN', 0); BAND = dict(b07=dict(box=(800, 1440, 1860, 1970), mid=1345, half=505, cords=((1207, 1440, 1226, 1716, 1782), (1431, 1440, 1441, 1704, 1758)), side=850), b04=dict(box=(905, 1325, 1730, 1640), mid=1316, half=415, cords=((1221, 1325, 1235, 1522, 1590), (1428, 1325, 1431, 1522, 1590)), side=0),
-    b12=dict(box=(1405, 1415, 2475, 2010), mid=1940, half=512, cords=((1841, 1415, 1833, 1697, 1754), (2057, 1415, 2043, 1708, 1759)), side=0), b05=dict(box=(820, 1375, 1865, 1900), mid=1340, half=508, cords=((1251, 1375, 1266, 1642, 1698), (1472, 1375, 1487, 1634, 1686)), side=0)).get(PIC)
+SATIN = getattr(act, 'SATIN', 0); BAND = dict(b07=dict(box=(780, 1420, 1880, 1990), mid=1345, half=505, cords=((1213, 1440, 1225.5, 1716, 1777), (1433, 1440, 1441, 1704, 1757)), side=849), b04=dict(box=(890, 1305, 1745, 1650), mid=1316, half=415, cords=((1221, 1325, 1235, 1522, 1590), (1428, 1325, 1431, 1522, 1590)), side=0, dark=1),
+    b12=dict(box=(1385, 1400, 2490, 2020), mid=1940, half=512, cords=((1841, 1415, 1833, 1697, 1754), (2057, 1415, 2043, 1708, 1759)), side=1440), b05=dict(box=(800, 1290, 1885, 1910), mid=1340, half=508, cords=((1251, 1375, 1266, 1642, 1698), (1472, 1375, 1487, 1634, 1686)), side=0, close=51)).get(PIC)
 
 
 def satin(rgb, foil):
-    x0, y0, x1, y1 = BAND['box']; r = (slice(y0, y1), slice(x0, x1)); c = rgb[r].copy(); Y, X = np.mgrid[y0:y1, x0:x1].astype(f32); blue = c[..., 2] - np.maximum(c[..., 0], c[..., 1]); warm = c[..., 0] - c[..., 2]
-    m = ((foil[r] > .5) | ((blue < .10) & (np.abs(X - BAND['mid']) < BAND['half'] - 2))) & (warm < .07); m = cv2.morphologyEx(cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((31, 31), np.uint8)), cv2.MORPH_OPEN, np.ones((15, 15), np.uint8)); m[cv2.dilate((warm > .09).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0] = 0; d = cv2.distanceTransform(m, cv2.DIST_L2, 5); m = b(m.astype(f32), 1.4)
-    u = (X - BAND['mid']) / BAND['half']; v = np.clip((Y - y0) / 470, 0, 1); L = .255 + .31 * np.exp(-((u + .26 + .06 * v) / .40) ** 2) + .07 * np.exp(-((u - .52 - .05 * v) / .17) ** 2) + .012 * np.sin(7.3 * u + 1.1 * v) - .055 * v; L *= 1 - .55 * sm(np.abs(u), .70, 1.04)                      # the shine, and the body turning away
-    n = np.random.default_rng(4).standard_normal(u.shape).astype(f32); L = L * (1 + .035 * cv2.GaussianBlur(n, (0, 0), sigmaX=7., sigmaY=.8) * 4.) * (1 - .34 * np.exp(-(d / 4.5) ** 2) - .10 * np.exp(-(d / 26) ** 2)); L = np.where(X < BAND['side'], L * .42, L)                                                                             # the weave; the seams
-    e = sm(np.abs(u), .35, 1.05)[..., None]; q = L[..., None] * (f32([.93, .97, 1.10]) * (1 - e) + f32([.62, .70, 1.34]) * e); g = np.zeros_like(u); sh = np.zeros_like(u)                                                          # its edges take the blue of the hoodie
-    for ax, ay, bx, by, ty in BAND['cords']: line = ax + (bx - ax) * (Y - ay) / (by - ay); w = np.where(Y > by, 9., 13.); on = 1 - sm(Y, ty - 6, ty + 2); g = np.maximum(g, (1 - sm(np.abs(X - line), w, w + 5)) * on); sh = np.maximum(sh, np.exp(-((X - line + 17) / 15) ** 2) * (1 - sm(Y, ty - 10, ty + 34)))
-    q = q * (1 - .42 * sh[..., None]); k = (m * (1 - g))[..., None]; o = rgb.copy(); o[r] = c * (1 - k) + q * k; f = np.zeros_like(foil); f[r] = m * (1 - g) * (X >= BAND['side']); return o, f
+    x0, y0, x1, y1 = BAND['box']; r = (slice(y0, y1), slice(x0, x1)); c = rgb[r].copy(); Y, X = np.mgrid[y0:y1, x0:x1].astype(f32); blue = c[..., 2] - np.maximum(c[..., 0], c[..., 1]); warm = c[..., 0] - c[..., 2]; g8_ = c.min(-1)
+    m = foil[r] > .5
+    if BAND.get('dark'): m |= (blue < .10) & (np.abs(X - BAND['mid']) < BAND['half'] - 2) & (g8_ > .03)                                                    # in this picture its corners are in the dark
+    m &= (warm < .07) & (X >= BAND['side']); K_ = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n)); m = cv2.morphologyEx(cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, K_(31)), cv2.MORPH_CLOSE, K_(BAND.get('close', 19))); nl, lb, sz, _ = cv2.connectedComponentsWithStats(m); m = (lb == 1 + sz[1:, 4].argmax()).astype(np.uint8); m[cv2.dilate((warm > .09).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0] = 0
+    m = (b(m.astype(f32), 5.) > .5).astype(np.uint8); d = cv2.distanceTransform(m, cv2.DIST_L2, 5); al = np.clip(b(m.astype(f32), 1.3) * 1.0, 0, 1); rest = ((foil[r] > .1) | ((blue < .07) & (g8_ > .14))) & (warm < .07) & (cv2.dilate(m, K_(71)) > 0) & (X >= BAND['side']); near = np.maximum(cv2.dilate(m, K_(15)), cv2.dilate(rest.astype(np.uint8), K_(11))).astype(f32); near[cv2.dilate((warm > .06).astype(np.uint8), K_(5)) > 0] = 0                                                                                          # one clean line all round
+    # the cords, found row by row by the dark line on their left
+    g = np.zeros_like(X); sh = np.zeros_like(X); lum_ = b(c.mean(-1), .8)
+    for ax, ay, bx, by, ty in BAND['cords']:
+        c0 = lambda y: ax + (bx - ax) * (y - ay) / (by - ay); R_ = np.arange(max(y0, int(ay)), int(by) - 6); L_ = []
+        for y in R_: q = lum_[y - y0]; i0 = int(c0(y)) - 20 - x0; L_.append(i0 + int(np.argmax(np.diff(q[i0:i0 + 17]))) + 1 + x0)
+        k = np.polyfit(R_, L_, 2); left = np.polyval(k, Y); left = np.where(np.abs(left + 11.5 - c0(Y)) < 9, left, c0(Y) - 11.5); mid_ = left + 11.5; w = np.where(Y > by, 8., 12.); on = 1 - sm(Y, ty - 3, ty + 1); g = np.maximum(g, (1 - sm(np.abs(X - mid_), w - 1, w + 1.2)) * on); sh = np.maximum(sh, np.exp(-((X - mid_ + 17) / 13) ** 2) * (1 - sm(Y, ty - 10, ty + 34)))
+    # the cloth goes on under the edge: the white line of the enlarged picture goes away
+    known = ((near < .5) & (blue > .10)).astype(f32); cloth = fill(c, known, (2, 5, 12, 25)); o_ = c * (1 - near[..., None]) + np.where(near[..., None] > 0, cloth, 0) * near[..., None]
+    u = (X - BAND['mid']) / BAND['half']; v = np.clip((Y - y0) / 470, 0, 1); L = .30 + .34 * np.exp(-((u + .26 + .06 * v) / .42) ** 2) + .09 * np.exp(-((u - .54 - .05 * v) / .19) ** 2) + .012 * np.sin(7.3 * u + 1.1 * v) - .06 * v; L *= 1 - .52 * sm(np.abs(u), .68, 1.04)                      # the shine, and the body turning away
+    n = np.random.default_rng(4).standard_normal(u.shape).astype(f32); L = L * (1 + .035 * cv2.GaussianBlur(n, (0, 0), sigmaX=7., sigmaY=.8) * 4.) * (1 - .30 * np.exp(-(d / 4.) ** 2) - .10 * np.exp(-(d / 26) ** 2))                                                                             # the weave; the seams
+    e = sm(np.abs(u), .35, 1.05)[..., None]; q = L[..., None] * (f32([.94, .97, 1.08]) * (1 - e) + f32([.64, .72, 1.30]) * e) * (1 - .40 * sh[..., None])                                                                                                      # its edges take the blue of the hoodie
+    o_ = o_ * (1 - al[..., None]) + q * al[..., None]; o_ = o_ * (1 - g[..., None]) + c * g[..., None]; past = (X < BAND['side'] - 1) & (foil[r] > .02); o_ = np.where(b(past.astype(f32), 6)[..., None] > .05, o_ * (1 - .72 * np.clip(b(past.astype(f32), 5)[..., None] * 1.4, 0, 1)), o_)
+    o = rgb.copy(); o[r] = o_; f = np.zeros_like(foil); f[r] = al * (1 - g); return o, f
 
 
 def canvas():
