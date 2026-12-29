@@ -14,7 +14,7 @@ O dono, depois de ver os quatro cenários e os três filtros (`../mandy-set`): "
 | 0 | Só o letreiro aceso; as luzes do quarto acendem. "Welcome to my room." | `b07` |
 | 2 | "Projects." uma bolha na palma da mão; "Wallets." a bolha vira um cartão. "Everything I find, I show you here." | `b12` |
 | 6,5 | "And when something matters..." As luzes apagam; o anel se desenha. "the lights change." | `b07` |
-| 9,5 | "Purple for Ink. Blue for Base. Green for Robinhood." uma cor por segundo, com três tokens de cada rede | `b07` |
+| 9,5 | "Purple for Ink. Blue for Base. Green for Robinhood." uma cor por segundo, com tokens de cada rede em bolhas | `b07` |
 | 12,5 | "Red flag: the dev sold." | `b05` |
 | 14,5 | MANDY FILES: braços cruzados, luz de persiana. "Follow the money." | `b04` |
 | 17 | De volta ao quarto. "Come back anytime. I'll leave the light on." A piscada, as luzes apagam e o letreiro fica aceso | `b07` |
