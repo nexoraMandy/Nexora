@@ -382,18 +382,18 @@ O dono, do THE FASTEST HAND: "O modelo ficou muito bom mas a boca dela ficou lev
 
 | Medida (a mesma fala, "Low lights, slow bass…") | No filme | Agora |
 |---|---|---|
-| Tremida da linha dos lábios em silêncio | 0,30 mm | 0,16 mm |
+| Tremida da linha dos lábios em silêncio | 0,30 mm (na outra fala, 0,42) | 0,16 mm (0,24) |
 | Abertura máxima | 13,2 mm | 8,7 mm |
 | Quanto a boca anda por segundo de fala | 48 mm | 24 mm |
 | Dentes de cima em relação ao nariz | outros em cada quadro | parados (0,13 mm) |
 
 **Bancada da boca:** `talk.html` (a luz do filme, sem legenda): `PAGE=talk.html Q='k=m1&v=mouth' node ../fastest-hand/rec.js preview 1.0167,1.45 4`; `v=face` e `v=bust` afastam a câmera; `old=1` mostra a boca de antes.
 
-**Para um filme novo:** depois de `lash.py`, `skin.py grid` e `jaw.py`, rodar também `mouth.py TOMADA…` com o mesmo `BENCH`. Sem `mouth.json` na pasta dos rostos, vale a boca de antes. `flow=0` numa tomada volta o movimento antigo; `ODD=1 bash talkfaces.sh TOMADA…` faz tudo de uma vez para as tomadas do `acting.py` daqui (rosto, sincronia, textura, poses, boca), ~2 min cada.
+**Para um filme novo:** depois de `lash.py`, `skin.py grid` e `jaw.py`, rodar também `mouth.py TOMADA…` com o mesmo `BENCH`. Sem `mouth3d.json` na pasta dos rostos, vale a boca de antes. `flow=0` numa tomada volta o movimento antigo; `ODD=1 bash talkfaces.sh TOMADA…` faz tudo de uma vez para as tomadas do `acting.py` daqui (rosto, sincronia, textura, poses, boca), ~2 min cada.
 
-**O que ensinou:** dente é osso: se ele se mexe em relação ao nariz, a boca inteira parece errada, mesmo com a sincronia certa. E boca de gente abre menos do que se imagina: 7 a 9 mm numa vogal cheia.
+**O que ensinou:** o arquivo se chama `mouth3d.json` porque alguns filmes antigos têm um `mouth.json` deles, de outra coisa, e a cena não abria. Dente é osso: se ele se mexe em relação ao nariz, a boca inteira parece errada, mesmo com a sincronia certa. E boca de gente abre menos do que se imagina: 7 a 9 mm numa vogal cheia.
 
-**Ainda não:** o site usa a folha de bocas da etapa 10 (`site/lips.py`), feita com a boca de antes; o filme THE FASTEST HAND não foi regravado.
+**Ainda não:** só foi vista no rosto dos filmes (o da página, mais aberto, ainda não); o site usa a folha de bocas da etapa 10 (`site/lips.py`), feita com a boca de antes; o filme THE FASTEST HAND não foi regravado.
 
 Antes e depois: `ref/etapa-12-boca.jpg`.
 

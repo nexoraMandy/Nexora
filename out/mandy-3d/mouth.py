@@ -5,7 +5,7 @@ Here the mouth is read from all the frames together:
   - her skull: the corners of the eyes and the foot of the nose, turned as the head was told to turn, say where the upper teeth are. They never move against the nose;
   - her jaw: the lower teeth go down with it, and come up to meet the others on S, Z, T, D, N, whatever the lips do;
   - the tip of the tongue, on L, T, D, N.
-    NXV_WORK=… BENCH=<folder with poses.json> python3 mouth.py [take …]  → mouth.json {n, q: {take: [first frame, frames]}} + mouth.bin (float32, K a frame)
+    NXV_WORK=… BENCH=<folder with poses.json> python3 mouth.py [take …]  → mouth3d.json {n, q: {take: [first frame, frames]}} + mouth3d.bin (float32, K a frame)
 A frame: centre u v, angle, half its width · 4 lines of n heights (in half widths, at x = sin) · where the lips meet at rest u v, one millimetre in u, jaw (mm), tongue 0…1, open (mm)"""
 import json, os, sys
 import numpy as np
@@ -86,7 +86,7 @@ def speech(k, t):
 
 
 def main(ks):
-    J = json.load(open(f'{B}/poses.json')); P_ = f'{B}/mouth.json'; old = json.load(open(P_)) if os.path.exists(P_) else {'q': {}}; ks = ks or [k for k in J['q'] if os.path.isdir(f'{W}/raw/{k}')]; m, V = basis(None); new = {}
+    J = json.load(open(f'{B}/poses.json')); P_ = f'{B}/mouth3d.json'; old = json.load(open(P_)) if os.path.exists(P_) else {'q': {}}; ks = ks or [k for k in J['q'] if os.path.isdir(f'{W}/raw/{k}')]; m, V = basis(None); new = {}
     rest = {}
     for k in ks:
         S = J['q'][k]; r = J['rig'][S['rig']]; n = len(S['f']); fr, P = read(k, n); st = int(np.median(np.diff(fr))) if len(fr) > 1 else 1; L = [lines(p) for p in P]; c = np.array([l[0] for l in L]); an = np.array([l[1] for l in L]); hw = np.array([l[2] for l in L]); Y = np.array([l[3].ravel() for l in L]); raw = Y.copy()
@@ -107,7 +107,7 @@ def main(ks):
             foot = X[4:].mean(0)
             for i in np.where(gap < .5)[0]: A.append(Rt[i, :2] * mm); b.append(se[i] - T[i] - Rt[i, :2] @ foot)
         A, b = np.concatenate(A), np.concatenate(b); x = np.linalg.solve(A.T @ A + np.diag([0, 0, 1e-3 * len(A)]), A.T @ b); base[rig] = x.tolist(); print(rig, 'lips under the foot of the nose (mm):', x.round(1), 'from', len(b) // 2, 'shut mouths')
-    json.dump(base, open(pf, 'w')); out, idx, at = [], {}, 0; bin_ = np.fromfile(f'{B}/mouth.bin', np.float32).reshape(-1, K) if old['q'] and old.get('k') == K else None; old = old if bin_ is not None else {'q': {}}
+    json.dump(base, open(pf, 'w')); out, idx, at = [], {}, 0; bin_ = np.fromfile(f'{B}/mouth3d.bin', np.float32).reshape(-1, K) if old['q'] and old.get('k') == K else None; old = old if bin_ is not None else {'q': {}}
     for k in ks:
         fr, c, an, hw, Y, raw, S, n = new[k]; rig, mm, X, T, Rt, gap, se, lo = rest[k]; foot = X[4:].mean(0); an3 = foot + np.array(base[rig]) * mm; A = T + np.einsum('fij,j->fi', Rt[:, :2], an3); t = S['t0'] + np.arange(n) / 60
         dn = -Rt[:, :2, 1]; dn /= np.linalg.norm(dn, axis=1, keepdims=True); low = ((lo - A) * dn).sum(1) / mm                                                                                                     # how far the lower lip is under where it rests
@@ -115,7 +115,7 @@ def main(ks):
         j = np.clip(.92 * F[:, -3] - .5, 0, 17); F[:, -3] = j * (1 - near) + np.minimum(j, 1.2) * near; F[:, -2] = tip; o = F.copy(); o[:, [0, 4 + 4 * N]] /= 1024; o[:, [1, 5 + 4 * N]] = 1 + o[:, [1, 5 + 4 * N]] / 1024; o[:, 3] /= 1024; o[:, 6 + 4 * N] /= 1024; new[k] = o.astype(np.float32)
         e = (raw - Y.reshape(len(raw), -1)) * hw[:, None] / mm; print(f'{k}: {len(fr)} faces, 1 mm = {mm:.2f} px, open {gap.max():.1f} mm, jaw {F[:, -3].max():.1f}; the lines moved {np.sqrt((e ** 2).mean()):.2f} mm (rms)')
     for k in sorted({*old['q'], *new}): a = new[k] if k in new else bin_[old['q'][k][0]:sum(old['q'][k])]; out.append(a); idx[k] = [at, len(a)]; at += len(a)
-    np.vstack(out).astype(np.float32).tofile(f'{B}/mouth.bin'); json.dump(dict(n=N, k=K, q=idx), open(P_, 'w'))
+    np.vstack(out).astype(np.float32).tofile(f'{B}/mouth3d.bin'); json.dump(dict(n=N, k=K, q=idx), open(P_, 'w'))
 
 
 if __name__ == '__main__': main(sys.argv[1:])

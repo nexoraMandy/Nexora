@@ -11,7 +11,7 @@ const skinT = SJ && await got('/w/skin.png', async r => { const b = await create
 // where her face ends (jaw.py): the line of her jaw in every frame. Without it the relief decides, as before
 const JJ = await got('jaw.json', r => r.json()), JB = JJ && new Uint16Array(await got('jaw.bin', r => r.arrayBuffer()));
 // her mouth (mouth.py, mouth.js): the lines of her lips, where her teeth are. Without it the mouth is the one of the picture, as before
-const MJ = await got('mouth.json', r => r.json()), MB = MJ && new Float32Array(await got('mouth.bin', r => r.arrayBuffer()));
+const MJ = await got('mouth3d.json', r => r.json()), MB = MJ && new Float32Array(await got('mouth3d.bin', r => r.arrayBuffer()));
 const FL = v => v.toFixed(5), SKIN = `uniform sampler2D skM;uniform vec4 skK;vec3 hide(vec2 q){vec3 h=texture2D(skM,(q-vec2(${FL(BX[0])},${FL(1 - BX[1] - BX[2])}))/${FL(BX[2])},-.4).rgb;return vec3((h.rg-.5)*1.2*skK.x,(h.b-.5)*2.*skK.y);}`;          // the slope of the relief, to the right and up, and what is darker or paler
 const G = () => new T.Group();
 // the relief of her face, kept in 256 steps, read over a small disc so that no step is left. jw: where the chin is at the bottom of a close frame (centre, half width)

@@ -1,4 +1,4 @@
-"""Is her mouth a mouth?  BENCH=<folder> python3 mouthlook.py [take …]      (reads mouth.bin, which is what is drawn; sync.py says whether it is in time with the voice)
+"""Is her mouth a mouth?  BENCH=<folder> python3 mouthlook.py [take …]      (reads mouth3d.bin, which is what is drawn; sync.py says whether it is in time with the voice)
 What it asks of each take, and what the film THE FASTEST HAND had (f1, before mouth.py and before the jaw of perform.py: flow), when the owner said that her mouth was "levemente bugado":
   shake     mm    how much the line of the lips trembles from one picture to the next while nothing is said      limit .25      it was .30 to .38, as each picture was read
   open      mm    how far her lips part at most                                                                 limit 11       13.4
@@ -30,6 +30,6 @@ def look(k, J, A, raw=False):
 
 
 if __name__ == '__main__':
-    J = json.load(open(f'{B}/mouth.json')); A = np.fromfile(f'{B}/mouth.bin', np.float32).reshape(-1, J['k']); bad = 0
+    J = json.load(open(f'{B}/mouth3d.json')); A = np.fromfile(f'{B}/mouth3d.bin', np.float32).reshape(-1, J['k']); bad = 0
     for k in sys.argv[1:] or J['q']: r = look(k, J, A); no = [n for n, v in r.items() if v > LIM[n]]; bad += len(no); print(f"{k:8s}" + '  '.join(f"{n} {v:.2f}{'!' if n in no else ''}" for n, v in r.items()), ' OK' if not no else ' LOOK AGAIN')
     sys.exit(bad > 0)
