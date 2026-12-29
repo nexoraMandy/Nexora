@@ -370,43 +370,41 @@ O motor dos filmes desenha a sombra por aproximação. Aqui a mesma Mandy, na me
 **O que ensinou:** a sombra da aba num olho só, com o outro aceso, é a imagem mais ameaçadora dela; com o abajur mais alto os dois olhos somem. A fumaça não pode receber a luz vermelha (vira um borrão). Filme inteiro assim não compensa: cada quadro leva de 4 a 7 minutos.
 
 ## Etapa 12: a boca (29/12/2026)
-O dono, do THE FASTEST HAND: "O modelo ficou muito bom mas a boca dela ficou levemente bugado, comece a aprimorar ela pros próximos vídeos". Olhado quadro a quadro, eram três defeitos:
+O dono, do THE FASTEST HAND: "O modelo ficou muito bom mas a boca dela ficou levemente bugado, comece a aprimorar ela pros próximos vídeos". Duas bocas desenhadas do zero (lábios e dentes em 3D) foram **recusadas**: "O agora ficou pior e a boca tá muito grande tá ruim" e "Ficou muito estranho essa, volta pra antiga e aprimora ela apenas".
+
+**REGRA: a boca é a do filme, com o desenho e o tamanho dela. Só se conserta o que está errado; nunca se redesenha nem se encolhe.** O código das duas recusadas saiu (está no histórico do git, `mouth.js`).
+
+O que estava errado, olhado quadro a quadro, e o que mudou:
 
 | Defeito | O que era | Como ficou | Arquivo |
 |---|---|---|---|
-| Os dentes | O modelo da imagem inventava **outros dentes a cada quadro**: largos, curtos, separados, as duas fileiras de ponta com ponta, buracos pretos nos cantos | Duas arcadas em 3D, com medidas de gente (incisivos, laterais, caninos, molares). A de cima é presa ao crânio e nunca anda em relação ao nariz; a de baixo desce com a mandíbula e quase some atrás do lábio; no S, Z, T, D e N ela sobe e os dentes se encontram. Atrás, a língua, que sobe no L, T, D e N, e o escuro. O abajur entra pela abertura e o lábio de cima faz sombra nos dentes | `mouth.js` |
-| Os lábios | Cada quadro era lido sozinho, e a linha tremia; o brilho saía picado | Quatro linhas (fora e dentro, em cima e embaixo), lidas de todos os quadros juntos; o que é menor que a tremida da leitura sai, o que é movimento fica (um B que dura dois quadros continua fechando). O volume, as pregas finas e o brilho saem delas; o canto da boca ganhou a sombra dele | `mouth.py`, `mouth.js`, `mandy.js` |
-| O movimento | A mandíbula ia até o fim do curso em toda vogal e quase fechava em toda letra entre elas: boca de boneco | `flow()`: uma vogal se apoia na outra; L, T, D, N e S só trazem a mandíbula até o meio; só M, B e P fecham, e esses entram por último, para nada amolecer. Enquanto ela fala, os lábios ficam um pouco separados | `perform.py` |
+| Os dentes | O modelo da imagem inventava outros a cada quadro: uma fileira, duas, tortos, buracos pretos em lugares diferentes | Um jogo só, sempre o mesmo: o melhor que ele já fez (quadro 133 da `f1` do filme), guardado em `teeth.png` como fica no crânio. A fileira de cima não anda em relação ao nariz; a de baixo desce com a mandíbula e quase some atrás do lábio; no S, T, D e N ela sobe | `mend.py` |
+| O rosnado | Em todo S e E o lábio de cima subia até a gengiva e a boca esticava para os lados | Metade disso | `perform.py` (no `play`, logo depois da fala) |
+| O brilho | Picotado: o grão da imagem era outro a cada quadro, e havia dois brilhos somados, um pintado e um calculado pela sala | As pregas do lábio são uma imagem só (`lips.png`) que se move com ele; o brilho é só o da sala | `mend.py` |
+| O tremor | A linha do lábio era lida em cada quadro sozinho | Lida de todos os quadros juntos, e a imagem é movida essas frações de milímetro; um B que dura dois quadros continua fechando | `mouth.py`, `mend.py` |
+| O movimento | A mandíbula ia até o fim do curso em toda vogal: boca de boneco | `flow()`: uma vogal se apoia na outra; só M, B e P fecham | `perform.py` |
 
-**A 1ª versão foi recusada** no mesmo dia: "O agora ficou pior e a boca tá muito grande tá ruim". Os lábios não tremiam e a fala estava no tempo, mas ninguém tinha medido **quanto do rosto a boca ocupa**, e os lábios eram um vermelho liso de borda dura, um adesivo. A 2ª versão:
-
-| O quê | Como ficou | Arquivo |
-|---|---|---|
-| O tamanho | Debaixo do chapéu, entre o cabelo e a sombra, vê-se menos rosto do que na imagem oficial, e a boca tinha a largura da foto, mais larga ainda em todo S e E: 60 a 68% do rosto visível, contra 44 a 50% na oficial. Agora 45 a 51%. A boca encolhe no próprio rosto, e a pele em volta cede aos poucos até o nariz, o queixo e as bochechas | `PIN` e `SIZE` no `mouth.js` |
-| A fala | Só 40% do que uma palavra alargaria, e metade da boca torta, **só enquanto ela fala**: calada, o canto sobe como foi atuado, e a piscada continua vindo com o sorriso | `mouthAt` no `mandy.js` |
-| Os lábios | Escuros nas bordas e nos cantos, o de cima mais fechado, um brilho largo e fraco só no de baixo, borda macia; afinam antes de acabar no canto | `mandy.js`, `lips` e `lines` no `mouth.js` |
-| Os dentes | Uma faixa clara na sombra do lábio, não um dente depois do outro | `row` no `mouth.js` |
-
-**Medir o tamanho:** `python3 mouthsize.py IMAGEM.jpg …` (o rosto no meio, `v=bust` ou um quadro do filme); reprova acima de 54%. **Regra: nenhuma mudança na boca é mostrada ao dono sem passar nele e sem estar ao lado da Mandy oficial.**
-
-**Medir:** `BENCH=PASTA python3 mouthlook.py` (sincronia continua com o `sync.py`):
+**Medir:** `NXV_WORK=… BENCH=PASTA python3 mouthlook.py [tomada …]` (a sincronia continua com o `sync.py`):
 
 | Medida (a mesma fala, "Low lights, slow bass…") | No filme | Agora |
 |---|---|---|
-| Tremida da linha dos lábios em silêncio | 0,30 mm (na outra fala, 0,42) | 0,16 mm (0,24) |
-| Abertura máxima | 13,2 mm | 8,7 mm |
-| Quanto a boca anda por segundo de fala | 48 mm | 24 mm |
-| Dentes de cima em relação ao nariz | outros em cada quadro | parados (0,13 mm) |
+| Quanto os dentes mudam de um quadro para o outro | 15% (na outra fala, 20%) | 2% |
+| Quanto o brilho do lábio muda de um quadro para o outro | 7% | 0,5% |
+| Quanto do dente aparece, no máximo | 6,5 mm | 4,7 mm |
+| Abertura máxima | 13,2 mm | 8,3 mm |
+| Quanto a boca anda por segundo de fala | 48 mm | 25 mm |
 
-**Bancada da boca:** `talk.html` (a luz do filme, sem legenda): `PAGE=talk.html Q='k=m1&v=mouth' node ../fastest-hand/rec.js preview 1.0167,1.45 4`; `v=face` e `v=bust` afastam a câmera; `old=1` mostra a boca de antes.
+**O tamanho é o do filme:** a boca ocupa 56 a 63% do rosto que se vê (no filme, 51 a 67%).
 
-**Para um filme novo:** depois de `lash.py`, `skin.py grid` e `jaw.py`, rodar também `mouth.py TOMADA…` com o mesmo `BENCH`. Sem `mouth3d.json` na pasta dos rostos, vale a boca de antes. `flow=0` numa tomada volta o movimento antigo; `ODD=1 bash talkfaces.sh TOMADA…` faz tudo de uma vez para as tomadas do `acting.py` daqui (rosto, sincronia, textura, poses, boca), ~2 min cada.
+**Para um filme novo:** nada a mais. `face.tex(…, play=P(k), t0=SHOTS[k]['a'])` já conserta a boca de toda tomada (as do filme THE FASTEST HAND e as daqui já chamam assim); sem o `play`, sai a boca de antes. `ODD=1 bash talkfaces.sh TOMADA…` faz tudo de uma vez para as tomadas do `acting.py` daqui, ~2 min cada. `flow=0` numa tomada volta o movimento antigo.
 
-**O que ensinou:** o arquivo se chama `mouth3d.json` porque alguns filmes antigos têm um `mouth.json` deles, de outra coisa, e a cena não abria. Dente é osso: se ele se mexe em relação ao nariz, a boca inteira parece errada, mesmo com a sincronia certa. E boca de gente abre menos do que se imagina: 7 a 9 mm numa vogal cheia.
+**Bancada da boca:** `talk.html` (a luz do filme, sem legenda): `PAGE=talk.html Q='k=m1&v=mouth' node ../fastest-hand/rec.js preview 1.0167,1.45 4`; `v=face` e `v=bust` afastam a câmera.
 
-**Ainda não:** só foi vista no rosto dos filmes (o da página, mais aberto, ainda não); o site usa a folha de bocas da etapa 10 (`site/lips.py`), feita com a boca de antes; o filme THE FASTEST HAND não foi regravado.
+**O que ensinou:** quando ele gosta do modelo e reclama de um detalhe, o conserto é no detalhe, e o que se mostra é o quadro do filme ao lado do mesmo quadro consertado. Dente que muda de lugar faz a boca inteira parecer errada, mesmo com a sincronia certa. Mancha branca pintada no lábio abre um buraco na máscara do vermelho, e o brilho calculado se parte em volta dela.
 
-As três versões lado a lado (a do filme, a recusada, a de agora): `ref/etapa-12-boca.jpg`.
+**Ainda não:** o site usa a folha de bocas da etapa 10 (`site/lips.py`), feita com a boca de antes; o filme THE FASTEST HAND não foi regravado.
+
+Os mesmos quadros, no filme e agora: `ref/etapa-12-boca.jpg`.
 
 ## Biblioteca de animações (cresce a cada uma)
 Regra do dono: cada animação feita entra aqui e ajuda a próxima. Nova animação = uma entrada em `SHOTS` (`acting.py`) + uma linha nesta tabela, com o que ela ensinou; o que melhorou nela é aplicado também nas anteriores.

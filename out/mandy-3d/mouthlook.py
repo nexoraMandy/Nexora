@@ -1,35 +1,39 @@
-"""Is her mouth a mouth?  BENCH=<folder> python3 mouthlook.py [take …]      (reads mouth3d.bin, which is what is drawn; sync.py says whether it is in time with the voice)
-What it asks of each take, and what the film THE FASTEST HAND had (f1, before mouth.py and before the jaw of perform.py: flow), when the owner said that her mouth was "levemente bugado":
-  shake     mm    how much the line of the lips trembles from one picture to the next while nothing is said      limit .25      it was .30 to .38, as each picture was read
-  open      mm    how far her lips part at most                                                                 limit 11       13.4
-  travel    mm/s  how far they go, open and shut, in one second of speech: a puppet's mouth travels, hers leans       limit 40       48
-  shut      mm    how far apart they still are on M, B and P, the worst one                                     limit .6       0
-  teeth     mm    how far the upper teeth wander from the foot of her nose                                      limit .35      a new set in every picture
-  hidden    mm    how much of the lower teeth stands above the lower lip on vowels, at most                     limit 3        the whole row"""
-import json, os, sys, numpy as np
-D = os.path.dirname(os.path.abspath(__file__)); B = os.environ.get('BENCH', D); LIM = dict(shake=.25, open=11., travel=40., shut=.6, teeth=.35, hidden=3.)
+"""Is her mouth a mouth?  NXV_WORK=… BENCH=<folder with poses.json> python3 mouthlook.py [take …]      (sync.py says whether it is in time with the voice)
+What it asks of each take. In brackets, what the film THE FASTEST HAND had (f1), when the owner said that her mouth was "levemente bugado":
+  open      mm    how far her lips part at most                                                                                limit 11     (13)
+  travel    mm/s  how far they go, open and shut, in one second of speech: a puppet's mouth travels, hers leans                limit 40     (48)
+  shut      mm    how far apart they still are on M, B and P, the worst one                                                    limit .6     (0)
+  bare      mm    how much of her upper teeth is seen, at most: a word is not a snarl                                          limit 6      (6.5)
+  wide            the widest she speaks, against her mouth at rest                                                             limit 1.28   (1.32)
+  teeth     %     how much the picture of her upper teeth changes from one picture to the next, held still on her skull        limit 6      (15; in f14, 20)
+  shine     %     the same for the light on her lower lip                                                                      limit 3      (7)
+The last two are read in the skin itself (tex), the others in the lines of her lips (mouth.py)"""
+import json, os, sys
+import cv2, numpy as np
+D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D); B = os.environ.get('BENCH', D); LIM = dict(open=11., travel=40., shut=.6, bare=6., wide=1.28, teeth=6., shine=3.); W = os.environ['NXV_WORK']; REST = 21.5
+import mend, mouth as mo
 
 
-def look(k, J, A, raw=False):
-    from acting import SHOTS, VO; from perform import spoken; N, K = J['n'], J['k']; a = A[J['q'][k][0]:sum(J['q'][k])][1::2]; P = json.load(open(f'{B}/poses.json'))['q'][k]; t = P['t0'] + (1 + 2 * np.arange(len(a))) / 60; b = 4 + 4 * N; mm = a[:, b + 2]; gap, jaw = a[:, b + 5].copy(), a[:, b + 3]; hw = a[:, 3] / mm; Y = a[:, 4:b].reshape(-1, 4, N) * hw[:, None, None]
-    say = np.zeros(len(t), bool); shut = 0.; S = SHOTS.get(k, {}); vow = np.zeros(len(t), bool)
-    for v, *_ in S.get('say', []) if not S.get('mime') else []:
-        h, text, sh, (x, y) = VO[v]; say |= (t > x + sh - .15) & (t < y + sh + .25)
+def look(k, J, tex='tex'):
+    from perform import spoken; from acting import SHOTS, VO; S = J['q'][k]; m = mend.Mend(k, S, J['rig'][S['rig']], ink=False); t = S['t0'] + np.array(m.fr) / 60; dt = np.median(np.diff(t)); say = np.zeros(len(t), bool); shut = 0.; SH = SHOTS.get(k) or next((SHOTS[q] for q in SHOTS if SHOTS[q].get('say') and q == {'f1': 'm1', 'f14': 'm2'}.get(k)), {}); off = S['t0'] - SH.get('a', 0)
+    for v, *_ in SH.get('say', []):
+        h, text, sh, (x, y) = VO[v]; sh += off; say |= (t > x + sh - .15) & (t < y + sh + .25)
         for p, q, c in spoken(h, text):
-            if not x - .05 < p < y + .05: continue
-            m = (p + q) / 2 + sh
-            if c in 'MBP': shut = max(shut, min(gap[np.abs(t - m) < .06], default=0.))
-            if c in 'AEIOU': vow |= np.abs(t - m) < .03
-    calm = ~say; calm[1:-1] &= calm[:-2] & calm[2:]; d2 = np.diff(np.c_[hw[:, None] * 2, Y[:, :, N // 2]], 2, axis=0) / np.sqrt(6); shake = float(np.sqrt((d2[calm[1:-1]] ** 2).mean())) if calm[1:-1].sum() > 6 else 0.
-    way = float(np.abs(np.diff(gap))[say[1:]].sum() / max(.4, say.sum() / 30))
-    fp = f"{os.environ['NXV_WORK']}/raw/{k}/"; nose = np.stack([np.load(fp + f'{2 * i + 1:04d}.npy')[188:197].mean(0) for i in range(len(a))]) / 1024; nose[:, 1] = 1 - nose[:, 1]; r = (a[:, b:b + 2] - nose) / mm[:, None]; f = np.array(P['f'])[1::2][:len(r), :3]; X = np.c_[np.ones(len(r)), f, f ** 2]; q = r - X @ np.linalg.lstsq(X, r, rcond=None)[0]                     # what the turn of the head does not explain
-    low = -(Y[:, 2, N // 2]); seen = (-1.5 - jaw) - ((a[:, 1] + a[:, 3] * a[:, 4 + 2 * N + N // 2]) - a[:, b + 1]) / mm
-    if raw:                                                                       # the same, as each picture was read on its own
-        from mouth import lines, ST; Q = [lines(np.load(fp + f'{2 * i + 1:04d}.npy').astype(float)) for i in range(len(a))]; h_ = np.array([q[2] for q in Q]) / 1024 / mm; y_ = np.array([q[3] for q in Q]) * h_[:, None, None]; d2 = np.diff(np.c_[h_[:, None] * 2, y_[:, :, N // 2]], 2, axis=0) / np.sqrt(6); shake = float(np.sqrt((d2[calm[1:-1]] ** 2).mean()))
-    return dict(shake=shake, open=float(gap.max()), travel=way, shut=float(shut), teeth=float(np.sqrt((q ** 2).sum(1).mean())), hidden=float(seen[vow].max()) if vow.any() else 0.)
+            if x - .05 < p < y + .05 and c in 'MBP': shut = max(shut, min(m.gap[np.abs(t - (p + q) / 2 - sh) < .06], default=0.))
+    n = len(m.fr); way = float(np.abs(np.diff(m.gap))[say[1:]].sum() / max(.4, say.sum() * dt)); w = m.hw / m.mm / REST; T, LP, bare = [], [], np.zeros(n); xs, ys = np.meshgrid(np.linspace(-13, 13, 105), np.linspace(mend.EDGE + .4, mend.EDGE + 5, 20)); ks, us = np.meshgrid(np.linspace(.22, .78, 160), np.linspace(.25, .75, 24))
+    for i, f in enumerate(m.fr):
+        L = cv2.imread(f'{W}/{tex}/{k}/{f:04d}.jpg', 0)[:1536, :1536].astype(np.float32) / 255; at = lambda q: cv2.remap(L, (q[..., 0] * 1.5 + .25).astype(np.float32), (q[..., 1] * 1.5 + .25).astype(np.float32), cv2.INTER_LINEAR); R = m.R[i]; q = m.A[i] + np.stack([R[0, 0] * xs + R[0, 1] * ys + R[0, 2] * mend.arch(xs), R[1, 0] * xs + R[1, 1] * ys + R[1, 2] * mend.arch(xs)], -1) * m.mm
+        c, s = np.cos(m.an[i]), np.sin(m.an[i]); d = (q - m.c[i]) / m.hw[i]; x, y = c * d[..., 0] + s * d[..., 1], -s * d[..., 0] + c * d[..., 1]; g = lambda j, x: np.interp(x, mo.ST, m.Y[i, j]); h = m.hw[i] / m.mm; see = ((g(1, x) - y) * h > 1.) & ((y - g(2, x)) * h > .7) & (np.abs(x) < .6); T.append((at(q * [1, -1]), see)); e = np.array([m.A[i] + (R[:2] @ [0, mend.EDGE, -mend.ARCH[2]]) * m.mm - m.c[i]])[0] / m.hw[i]; bare[i] = (g(1, 0) - (-s * e[0] + c * e[1])) * h
+        x = 2 * ks - 1; y = (g(3, x) + (g(2, x) - g(3, x)) * us); p = m.c[i] + m.hw[i] * np.stack([c * x - s * y, s * x + c * y], -1); LP.append(at(p * [1, -1]))
+    r = [];
+    for (a, u), (b, v) in zip(T, T[1:]):
+        o = u & v
+        if o.sum() > 250: z = b[o] / b[o].mean() - a[o] / a[o].mean(); r.append(np.abs(z).mean())
+    l = [np.abs(b / b.mean() - a / a.mean()).mean() for a, b in zip(LP, LP[1:])]
+    return dict(open=float(m.gap.max()), travel=way, shut=float(shut), bare=float(bare.max()), wide=float(w[say].max() if say.any() else w.max()), teeth=100 * float(np.mean(r)) if r else 0., shine=100 * float(np.mean(l)))
 
 
 if __name__ == '__main__':
-    J = json.load(open(f'{B}/mouth3d.json')); A = np.fromfile(f'{B}/mouth3d.bin', np.float32).reshape(-1, J['k']); bad = 0
-    for k in sys.argv[1:] or J['q']: r = look(k, J, A); no = [n for n, v in r.items() if v > LIM[n]]; bad += len(no); print(f"{k:8s}" + '  '.join(f"{n} {v:.2f}{'!' if n in no else ''}" for n, v in r.items()), ' OK' if not no else ' LOOK AGAIN')
+    J = json.load(open(f'{B}/poses.json')); bad = 0
+    for k in sys.argv[1:] or J['q']: r = look(k, J, os.environ.get('TEX', 'tex')); no = [n for n, v in r.items() if v > LIM[n]]; bad += len(no); print(f"{k:8s}" + '  '.join(f"{n} {v:.2f}{'!' if n in no else ''}" for n, v in r.items()), ' OK' if not no else ' LOOK AGAIN')
     sys.exit(bad > 0)

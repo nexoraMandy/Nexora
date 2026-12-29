@@ -43,7 +43,7 @@ SHOTS = {
     'think': dict(rig='T', a=0, b=4.737, seed=53, mum=1, still=.45, idle=('neutral', 1), breath=[.3, 3.3],
                   head=[(-.5, 1, -1, 0), (.40, 1, -1, 0), (.98, -3, -8, -4), (1.8, -5, -11, -6), (2.7, -3, -7, -3), (3.25, 3, -1, 0), (4.7, 3, -1, 0)],
                   look=[(0, 0, 0), (.36, 22, 12), (1.20, 15, 15), (1.84, 26, 10), (2.40, 18, 13), (2.92, 0, 0)], feel=[(.42, dict(squint=.45, press=.45, frown=.25), .35), (1.5, dict(press=.7), .4), (2.86, dict(press=0, frown=0, arch=.75, smirk=.65, squint=.15), .30)], blink=[.38, 2.90]),
-    # ---- 29/12/2026, the mouth (mouth.py, mouth.js) and the jaw that flows (perform.py, flow): the same two lines, said as in THE FASTEST HAND (f1, f14), to be put beside them. Every line of a new film is judged against these. Rig W, thirty pictures a second (ODD=1)
+    # ---- 29/12/2026, the mouth (mend.py) and the jaw that flows (perform.py, flow): the same two lines, said as in THE FASTEST HAND (f1, f14), to be put beside them. Every line of a new film is judged against these. Rig W, thirty pictures a second (ODD=1)
     'm1': dict(rig='W', a=0, b=3.9333, seed=61, still=.50, seal=1, say=[('low', 'neutral:.6,contempt:.4', 1, .95)], idle=('neutral', 0), breath=[.30],
                head=[(-.5, 14, -6, -4), (.42, 14, -6, -4), (1.05, 1, -2, 0), (1.9, 2, 3, -2), (2.5, -1, 4, -3), (3.1, 0, -3, 1), (3.34, -3, -3, 0), (3.62, 3.6, -2, 4), (4.2, 1, -2, 4)], nod=[(1.36, 1.8), (2.95, 2.4)],
                look=[(-.5, 0, -13), (.80, 0, 0)], feel=[(-1, dict(lid=.45, smirk=.2), .2), (.78, dict(lid=0, smirk=.30), .28), (2.35, dict(smirk=.60, arch=.55), .35), (3.10, dict(smirk=1.05, smile=.22, squint=.25, arch=.2), .30)], blink=[.80], wink=(3.40, .13)),
@@ -61,9 +61,9 @@ def main(a):
             p = f'{W}/raw/{s}/{f:04d}.png'
             if not os.path.exists(p): im = L.frame(frame(o, f)); np.save(p[:-4] + '.npy', L.pts.astype(np.float32)); Image.fromarray((im * 255 + .5).astype(np.uint8)).save(p + '.tmp', 'PNG', compress_level=2); os.rename(p + '.tmp', p)
     if cmd == 'tex' and os.environ.get('ODD'): os.makedirs(f'{W}/tex/{s}', exist_ok=True); [open(f'{W}/tex/{s}/{f:04d}.jpg', 'ab').close() for f in range(0, N(s), 2)]                    # ODD: a film of 30 pictures a second asks only for the odd ones
-    if cmd == 'tex': face.tex(s, SHOTS[s]['rig'], N(s), i, n)
+    if cmd == 'tex': face.tex(s, SHOTS[s]['rig'], N(s), i, n, P(s) if SHOTS[s].get('say') and not SHOTS[s].get('mime') else None, SHOTS[s]['a'])
     if cmd == 'poses' and os.environ.get('ODD'):                                  # for a film: into BENCH, only the takes named, with everything that hangs from a face
-        import subprocess, sys; ks = s.split(',') if s else [k for k in SHOTS if SHOTS[k]['rig'] == 'W']; B = os.environ['BENCH']; os.makedirs(B, exist_ok=True); face.poses({k: (SHOTS[k]['rig'], SHOTS[k]['a'], P(k)) for k in ks}, B); [subprocess.run([sys.executable, f'{D}/{c[0]}', *c[1:]], check=True, env={**os.environ, 'SITE_OV': B}) for c in (('lash.py',), ('skin.py', 'grid', *ks), ('jaw.py', *ks), ('mouth.py', *ks))]; return
+        import subprocess, sys; ks = s.split(',') if s else [k for k in SHOTS if SHOTS[k]['rig'] == 'W']; B = os.environ['BENCH']; os.makedirs(B, exist_ok=True); face.poses({k: (SHOTS[k]['rig'], SHOTS[k]['a'], P(k)) for k in ks}, B); [subprocess.run([sys.executable, f'{D}/{c[0]}', *c[1:]], check=True, env={**os.environ, 'SITE_OV': B}) for c in (('lash.py',), ('skin.py', 'grid', *ks), ('jaw.py', *ks))]; return
     if cmd == 'poses': face.poses({k: (SHOTS[k]['rig'], SHOTS[k]['a'], P(k)) for k in SHOTS if not s or k in s.split(',')}, D); import subprocess, sys; subprocess.run([sys.executable, f'{D}/lash.py'], check=True); subprocess.run([sys.executable, f'{D}/skin.py', 'grid'], env={**__import__('os').environ, 'BENCH': D}, check=True)                    # the lashes and the skin belong to the poses: made apart, they were once forgotten and floated off her eyes
 
 

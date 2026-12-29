@@ -1,15 +1,11 @@
-"""Her mouth in every frame, for mouth.js (29/12/2026, the owner, of THE FASTEST HAND: "o modelo ficou muito bom mas a boca dela ficou levemente bugado").
-What was wrong: every frame came with other teeth (the picture model invents them again each time: wide, short, apart, both rows on edge), and the line of the lips shook by one or two millimetres, because each frame was read on its own.
-Here the mouth is read from all the frames together:
+"""Her mouth, read from all the frames of a take together (29/12/2026), for mend.py, which mends the picture, and mouthlook.py, which measures it:
   - the four lines of her lips (outside and inside, above and below), in the few ways lips can move (what the frames of all the takes have in common), quieted in time without losing a mouth that shuts;
   - her skull: the corners of the eyes and the foot of the nose, turned as the head was told to turn, say where the upper teeth are. They never move against the nose;
-  - her jaw: the lower teeth go down with it, and come up to meet the others on S, Z, T, D, N, whatever the lips do;
-  - the tip of the tongue, on L, T, D, N.
-    NXV_WORK=… BENCH=<folder with poses.json> python3 mouth.py [take …]  → mouth3d.json {n, q: {take: [first frame, frames]}} + mouth3d.bin (float32, K a frame)
-A frame: centre u v, angle, half its width · 4 lines of n heights (in half widths, at x = sin) · where the lips meet at rest u v, one millimetre in u, jaw (mm), tongue 0…1, open (mm)"""
+  - her jaw: the lower teeth go down with it, and come up to meet the others on S, Z, T, D, N, whatever the lips do.
+    from mouth import read, solve; solve(take, S, r) → a dict, one row for each face that was made      (S, r: the take and its model, from poses.json)"""
 import json, os, sys
 import numpy as np
-D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D); W = os.environ['NXV_WORK']; B = os.environ.get('BENCH', D); N = 25; K = 4 + 4 * N + 6; ST = np.sin(np.linspace(-np.pi / 2, np.pi / 2, N)); PD = 62.                      # PD: from eye to eye, in mm: the ruler
+D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D); W = os.environ['NXV_WORK']; B = os.environ.get('BENCH', D); N = 25; ST = np.sin(np.linspace(-np.pi / 2, np.pi / 2, N)); PD = 62.                      # PD: from eye to eye, in mm: the ruler
 RIGID = [0, 12, 24, 36, *range(188, 197)]; COMP = 9
 
 
@@ -72,7 +68,8 @@ def skull(P, R):
 def speech(k, t):
     """from the letters of the line: how near the teeth are (0…1), and the tip of the tongue at the upper teeth"""
     near, tip = np.zeros(len(t)), np.zeros(len(t))
-    try: from acting import SHOTS, VO; from perform import spoken
+    try:
+        A_ = sys.modules['__main__']; A_ = A_ if hasattr(A_, 'SHOTS') else __import__('acting'); SHOTS, VO = A_.SHOTS, A_.VO; from perform import spoken                                   # the film that is running has its own acting.py
     except Exception: return near, tip
     for v, *_ in SHOTS.get(k, {}).get('say', []) if not SHOTS.get(k, {}).get('mime') else []:
         h, text, sh, (a, b) = VO[v]; L_ = [l for l in spoken(h, text) if a - .05 < l[0] < b + .05]
@@ -85,37 +82,15 @@ def speech(k, t):
     return near, tip
 
 
-def main(ks):
-    J = json.load(open(f'{B}/poses.json')); P_ = f'{B}/mouth3d.json'; old = json.load(open(P_)) if os.path.exists(P_) else {'q': {}}; ks = ks or [k for k in J['q'] if os.path.isdir(f'{W}/raw/{k}')]; m, V = basis(None); new = {}
-    rest = {}
-    for k in ks:
-        S = J['q'][k]; r = J['rig'][S['rig']]; n = len(S['f']); fr, P = read(k, n); st = int(np.median(np.diff(fr))) if len(fr) > 1 else 1; L = [lines(p) for p in P]; c = np.array([l[0] for l in L]); an = np.array([l[1] for l in L]); hw = np.array([l[2] for l in L]); Y = np.array([l[3].ravel() for l in L]); raw = Y.copy()
-        kk = 2 if st > 1 else 4
-        # ---- the bones
-        Rt = np.stack([turn(r, S['f'][f]) for f in fr]); G = P[:, RIGID] * [1, -1]; mm = np.linalg.norm(P[:, 0:24].mean(1) - P[:, 24:48].mean(1), axis=1); mm = np.median(mm / np.sqrt(np.maximum(.5, Rt[:, 0, 0] ** 2 + Rt[:, 1, 0] ** 2))) / PD; X, T = skull(G, Rt); T = smooth(T, 3 * kk // 2)
-        e_ = .50 * mm; c = quiet(c, kk + 1, e_); an = quiet(an, kk + 1, .50 / 22); hw = quiet(hw, kk + 1, e_); Y = quiet(((Y - m) @ V.T @ V + m) * hw[:, None], kk + 1, e_) / hw[:, None]; Y = Y.reshape(len(L), 4, N); mid = lambda i, a: c[i] + hw[i] * (np.array([-np.sin(an[i]), np.cos(an[i])]) * np.interp(0, ST, a))
-        gap = np.array([(np.interp(0, ST, Y[i, 1]) - np.interp(0, ST, Y[i, 2])) * hw[i] / mm for i in range(len(fr))])
-        rest[k] = (S['rig'], mm, X, T, Rt, gap, np.array([(mid(i, Y[i, 1]) + mid(i, Y[i, 2])) / 2 for i in range(len(fr))]), np.array([mid(i, Y[i, 2]) for i in range(len(fr))])); new[k] = [fr, c, an, hw, Y, raw, S, n]
-    # ---- where the lips meet when she has nothing to say, against the foot of her nose: once for a model of her face, from every shut mouth
-    base = {}
-    pf = f'{W}/lips.rest.json'; base = json.load(open(pf)) if os.path.exists(pf) else {}
-    for rig in {v[0] for v in rest.values()}:
-        if rig in base: continue
-        A, b = [], []
-        for k, (rg, mm, X, T, Rt, gap, se, lo) in rest.items():
-            if rg != rig: continue
-            foot = X[4:].mean(0)
-            for i in np.where(gap < .5)[0]: A.append(Rt[i, :2] * mm); b.append(se[i] - T[i] - Rt[i, :2] @ foot)
-        A, b = np.concatenate(A), np.concatenate(b); x = np.linalg.solve(A.T @ A + np.diag([0, 0, 1e-3 * len(A)]), A.T @ b); base[rig] = x.tolist(); print(rig, 'lips under the foot of the nose (mm):', x.round(1), 'from', len(b) // 2, 'shut mouths')
-    json.dump(base, open(pf, 'w')); out, idx, at = [], {}, 0; bin_ = np.fromfile(f'{B}/mouth3d.bin', np.float32).reshape(-1, K) if old['q'] and old.get('k') == K else None; old = old if bin_ is not None else {'q': {}}
-    for k in ks:
-        fr, c, an, hw, Y, raw, S, n = new[k]; rig, mm, X, T, Rt, gap, se, lo = rest[k]; foot = X[4:].mean(0); an3 = foot + np.array(base[rig]) * mm; A = T + np.einsum('fij,j->fi', Rt[:, :2], an3); t = S['t0'] + np.arange(n) / 60
-        dn = -Rt[:, :2, 1]; dn /= np.linalg.norm(dn, axis=1, keepdims=True); low = ((lo - A) * dn).sum(1) / mm                                                                                                     # how far the lower lip is under where it rests
-        F = np.concatenate([c, an[:, None], hw[:, None], Y.reshape(len(fr), -1), A, np.full((len(fr), 1), mm), low[:, None], np.zeros((len(fr), 1)), gap[:, None]], 1); F = np.stack([np.interp(np.arange(n), fr, F[:, j]) for j in range(F.shape[1])], 1); near, tip = speech(k, t)
-        j = np.clip(.92 * F[:, -3] - .5, 0, 17); F[:, -3] = j * (1 - near) + np.minimum(j, 1.2) * near; F[:, -2] = tip; o = F.copy(); o[:, [0, 4 + 4 * N]] /= 1024; o[:, [1, 5 + 4 * N]] = 1 + o[:, [1, 5 + 4 * N]] / 1024; o[:, 3] /= 1024; o[:, 6 + 4 * N] /= 1024; new[k] = o.astype(np.float32)
-        e = (raw - Y.reshape(len(raw), -1)) * hw[:, None] / mm; print(f'{k}: {len(fr)} faces, 1 mm = {mm:.2f} px, open {gap.max():.1f} mm, jaw {F[:, -3].max():.1f}; the lines moved {np.sqrt((e ** 2).mean()):.2f} mm (rms)')
-    for k in sorted({*old['q'], *new}): a = new[k] if k in new else bin_[old['q'][k][0]:sum(old['q'][k])]; out.append(a); idx[k] = [at, len(a)]; at += len(a)
-    np.vstack(out).astype(np.float32).tofile(f'{B}/mouth3d.bin'); json.dump(dict(n=N, k=K, q=idx), open(P_, 'w'))
-
-
-if __name__ == '__main__': main(sys.argv[1:])
+def solve(k, S, r, fr=None, P=None):
+    """one take, read from all its frames together: the lines of her lips without their tremble, the turn of her head, where her upper teeth hang (A), how far the jaw is down (mm) and how far apart her lips are (mm), one row for each face that was made"""
+    if fr is None: fr, P = read(k, len(S['f']))
+    m, V = basis(None); st = int(np.median(np.diff(fr))) if len(fr) > 1 else 1; L = [lines(p) for p in P]; c, an, hw = [np.array([l[j] for l in L]) for j in range(3)]; Y = np.array([l[3].ravel() for l in L]); raw = Y.copy(); kk = 2 if st > 1 else 4
+    Rt = np.stack([turn(r, S['f'][f]) for f in fr]); Q = P[:, RIGID] * [1, -1]; mm = np.linalg.norm(P[:, 0:24].mean(1) - P[:, 24:48].mean(1), axis=1); mm = float(np.median(mm / np.sqrt(np.maximum(.5, Rt[:, 0, 0] ** 2 + Rt[:, 1, 0] ** 2))) / PD); X, T = skull(Q, Rt); T = smooth(T, 3 * kk // 2)
+    e = .50 * mm; c = quiet(c, kk + 1, e); an = quiet(an, kk + 1, .50 / 22); hw = quiet(hw, kk + 1, e); Y = quiet(((Y - m) @ V.T @ V + m) * hw[:, None], kk + 1, e) / hw[:, None]; Y = Y.reshape(len(L), 4, N); mid = lambda i, a: c[i] + hw[i] * (np.array([-np.sin(an[i]), np.cos(an[i])]) * np.interp(0, ST, a))
+    n = len(L); gap = np.array([(np.interp(0, ST, Y[i, 1]) - np.interp(0, ST, Y[i, 2])) * hw[i] / mm for i in range(n)]); seam = np.array([(mid(i, Y[i, 1]) + mid(i, Y[i, 2])) / 2 for i in range(n)]); low = np.array([mid(i, Y[i, 2]) for i in range(n)]); foot = X[4:].mean(0)
+    # where the lips meet when she has nothing to say, against the foot of her nose: once for a model of her face, from the shut mouths of its first take, and kept beside the frames
+    pf = f'{W}/lips.rest.json'; base = json.load(open(pf)) if os.path.exists(pf) else {}; rig = S['rig']
+    if rig not in base: i = np.where(gap < .5)[0]; A = np.concatenate([Rt[j, :2] * mm for j in i]); b = np.concatenate([seam[j] - T[j] - Rt[j, :2] @ foot for j in i]); base[rig] = np.linalg.solve(A.T @ A + np.diag([0, 0, 1e-3 * len(A)]), A.T @ b).tolist(); json.dump(base, open(pf, 'w'))
+    A = T + np.einsum('fij,j->fi', Rt[:, :2], foot + np.array(base[rig]) * mm); dn = -Rt[:, :2, 1]; dn /= np.linalg.norm(dn, axis=1, keepdims=True); jaw = np.clip(.92 * ((low - A) * dn).sum(1) / mm - .5, 0, 17); near, tip = speech(k, S['t0'] + np.array(fr) / 60)
+    return dict(fr=fr, mm=mm, c=c, an=an, hw=hw, Y=Y, raw=raw.reshape(Y.shape), R=Rt, A=A, jaw=jaw * (1 - near) + np.minimum(jaw, 1.2) * near, gap=gap)

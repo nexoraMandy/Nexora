@@ -137,9 +137,10 @@ def gloss(im, p):
     c = np.stack([v + hi * .55, v * .115 + hi * .62, v * .165 + hi * .60], -1); im = im.copy(); im[y0:y1, x0:x1] = np.clip(R * (1 - m[..., None]) + c * m[..., None], 0, 1); return im
 
 
-def tex(shot, rig, N, i=0, n=1):
+def tex(shot, rig, N, i=0, n=1, play=None, t0=0.):
     """the frames, 60 per second, as one grey atlas: light of the skin (1536²), matte and red (768²), relief nx ny z (384²). A frame that was
     not made is the two next to it, moved half way along the motion between them."""
+    from mend import of; fix = of(shot, rig, play, t0) if play else None                                             # play: what perform.py worked out. With it her mouth is mended (mend.py); without it, as it was until THE FASTEST HAND
     cv2.setNumThreads(1); A = f18.S and np.array([[512 / RIG[rig][2], 0, -(RIG[rig][0] - RIG[rig][2] / 2) * 512 / RIG[rig][2]], [0, 512 / RIG[rig][2], -(RIG[rig][1] - RIG[rig][2] / 2) * 512 / RIG[rig][2]]], np.float32); warpA = lambda a: cv2.warpAffine(a, A, (512, 512), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE)
     d = cv2.GaussianBlur(np.load(f'{W}/depth.npy'), (0, 0), 5); face = d[420:700, 560:860]; z = np.clip((d - np.median(face)) * 260 / (np.percentile(d, 99.5) - np.percentile(d, 40)), -260, 260)
     gx, gy = cv2.Sobel(z, cv2.CV_32F, 1, 0, ksize=3) / 8, cv2.Sobel(z, cv2.CV_32F, 0, 1, ksize=3) / 8; q = 1 / np.sqrt(gx ** 2 + gy ** 2 + 1); nm = warpA(np.dstack([-gx * q, gy * q, z / 260]).astype(np.float32)); g8 = lambda a: cv2.cvtColor(a, cv2.COLOR_RGB2GRAY); ref = g8(warpA(np.array(Image.open(f'{W}/src.png'))))
@@ -147,7 +148,7 @@ def tex(shot, rig, N, i=0, n=1):
 
     def big(f):
         if f in memo: return memo[f]
-        a = np.array(Image.open(f'{W}/raw/{shot}/{f:04d}.png')); q = f'{W}/raw/{shot}/{f:04d}.npy'; a = (gloss(a.astype(np.float32) / 255, np.load(q)) * 255 + .5).astype(np.uint8) if os.path.exists(q) else a; s5 = cv2.resize(a, (512, 512), interpolation=cv2.INTER_AREA); u = a.astype(np.float32) / 255; r, g, b = u[..., 0], u[..., 1], u[..., 2]
+        a = np.array(Image.open(f'{W}/raw/{shot}/{f:04d}.png')); q = f'{W}/raw/{shot}/{f:04d}.npy'; a = ((fix(a.astype(np.float32) / 255, np.load(q), f) if fix else gloss(a.astype(np.float32) / 255, np.load(q))) * 255 + .5).astype(np.uint8) if os.path.exists(q) else a; s5 = cv2.resize(a, (512, 512), interpolation=cv2.INTER_AREA); u = a.astype(np.float32) / 255; r, g, b = u[..., 0], u[..., 1], u[..., 2]
         al = 1 - box(g - np.maximum(r, b), .05, .26); low = .70 if rig == 'W' else .86; al *= 1 - box(b - np.maximum(r, g), .05, .10) * box(Y, low, low + .03); al = np.clip((cv2.GaussianBlur(al, (0, 0), 1.4) - .25) / .65, 0, 1)
         m = box(r / (g + .02), 2.4, 3.6) * box(r, .10, .2) * box(Y, .5, .55); lum = .62 * r + .30 * g + .08 * b; lum = lum * (1 - m) + (r * .80 + .02) * m
         l = cv2.resize(lum, (1536, 1536), interpolation=cv2.INTER_CUBIC); l = np.clip(l + .7 * (l - cv2.GaussianBlur(l, (0, 0), 1.6)), 0, 1); F = dis.calc(g8(s5), ref, None); N_ = cv2.remap(nm, xx + F[..., 0], yy + F[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
