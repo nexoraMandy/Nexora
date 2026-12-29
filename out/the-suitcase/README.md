@@ -24,4 +24,4 @@ Pedido do dono: "Não precisa [refazer o THE FASTEST HAND], apenas feche mais um
 ## Refazer
 O ambiente é o de `../mandy-3d` (o `README.md` de lá). `python3 acting.py takes`, `./faces.sh` (~45 min), `python3 acting.py sync`, `python3 lines.py`; depois `./look.sh SAÍDA 640 3 4 1.2 5.6 …` (provas), `./render.sh 4`, `python3 mix.py`, `node rec.js join`.
 - O `sync` acusa o `c6`: a primeira metade daquela fala é dita com ela fora de cena.
-- **O que ensinou:** olhar que atravessa a tela faz ela piscar sozinha; numa cena curta, `stare=True`. Close com a cabeça baixa: a câmera desce junto, senão a aba tapa os olhos.
+- **O que ensinou:** olhar que atravessa a tela faz ela piscar sozinha; numa cena curta, `stare=True`. Close com a cabeça baixa: a câmera desce junto, senão a aba tapa os olhos. Rosto virado num close: a câmera vai para o mesmo lado do rosto, senão uma mecha da nuca pega a luz vermelha e aparece como um risco atrás do queixo (`c2`).
