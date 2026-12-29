@@ -151,3 +151,26 @@ test('every reason of the rule has its words on the page, in the scan report and
     assert.ok(read('api/_card.cjs').includes(' ' + c + ':') && read('scripts/radar/hands.py').includes(c) && read('api/_scan_token.cjs').includes(c), c);
   }
 });
+
+test('from 10% on it is under observation, and a slice worth a lot refuses it sooner (the owner, 29/12/2026); the same numbers as the robots', () => {
+  const one = (k, now, usd) => H.verdict([{k, now, peak: now, n: 2, how: ['token'], ...(usd ? {usd} : {})}]);
+  assert.deepEqual([one('GROUP', 18.7, 11000), one('GROUP', 18.7, 20001), one('DEV_GROUP', 14.9, 9e5), one('SNIPER', 5.5), one('SNIPER', 12), one('GROUP', 20)].map(v => [v.lv, v.obs || 0]),
+    [['alert', 1], ['refuse', 0], ['alert', 1], ['alert', 0], ['alert', 1], ['refuse', 0]]);
+  assert.equal('usd' in one('GROUP', 12, 5000).it[0], false);
+  const P = [1, 2].map(w), d = world([[50500, POOL, P[0], 170], [50600, P[0], P[1], 40]], P);
+  assert.deepEqual([H.verdict(H.judge('robinhood', d, [], {}, 100000)).lv, H.verdict(H.judge('robinhood', d, [], {}, 130000)).lv], ['alert', 'refuse']);
+  const py = fs.readFileSync(path.join(__dirname, '../scripts/radar/hands.py'), 'utf8'), gate = fs.readFileSync(path.join(__dirname, '../scripts/radar/token_gate.py'), 'utf8');
+  const read = n => JSON.parse(py.match(new RegExp('^' + n + ' = (\\{.*?\\})', 'm'))[1].replace(/'/g, '"'));
+  assert.deepEqual([read('REFUSE'), read('OBS'), read('ALERT')], [H.REFUSE, H.OBS, H.ALERT]);
+  assert.match(py, new RegExp(`^SLICE, SLICE_USD = ${H.SLICE}, 20_000 `, 'm')); assert.equal(H.SLICE_USD, 20000);
+  assert.equal(+gate.match(/^MIN_PEOPLE = (\d+)/m)[1], require('../api/_scan_pool.cjs').HOUSE.PEOPLE);
+});
+
+test('the page says why a token that passed everything is under observation', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../scripts/wallets_v3.js'), 'utf8'), D = '0x' + 'd'.repeat(40);
+  const out = cleanTop({version: 1, at: 5, list: [], rejected: [{token: D, sym: '$A', rj: 5, rk: 'obs', why: ['SUPPLY_WATCH', 'FEW_PEOPLE'], hd: {lv: 'alert', it: [{k: 'GROUP', n: 3, now: 12, peak: 13, how: ['token'], usd: 9}]}}],
+    phase2: [{token: D, sym: '$A', at: 5, st: 'obs', why: ['SUPPLY_WATCH']}]});
+  assert.deepEqual([out.rejected[0].rk, out.rejected[0].why, out.rejected[0].ob, out.rejected[0].hd.lv, 'usd' in out.rejected[0].hd.it[0], out.phase2[0].st], ['obs', ['SUPPLY_WATCH', 'FEW_PEOPLE'], null, 'alert', false, 'obs']);
+  for (const c of ['SUPPLY_WATCH', 'FEW_PEOPLE']) assert.equal(src.split(c + ': [').length, 3, c);      // both lists of reasons
+  assert.doesNotMatch(src.slice(src.indexOf('function nxV3WatchText'), src.indexOf('function nxV3RejBanner')), /\b(10|15|20|25)\b/);      // the limits are not said
+});

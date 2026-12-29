@@ -34,6 +34,8 @@ watch.py. The radar itself (token_radar.py) is still run by hand; this keeps its
      list as soon as somebody buys. After OBS_S without it: discarded (off the site; only a new full scan, as for a token
      never seen, brings it back). With buys but little trading (token_gate.thin) a token of the site stays on the list, after
      the ones that have it. One that passes and has no seat in the top 10 stays below it, like the ones of FASE 2.
+     29/12/2026, the owner: also under observation, with no deadline (`watched`): a token that passes the whole filter and has almost
+     nobody trading it (token_gate.few_people), or a good part of the supply in one hand (hands.heavy).
 
   7. FASE 2 (owner, 24/12/2026: "se o token passar no filtro, de uma atencao a ele, veja se ele esta ligado a wallets do site,
      e acrescente o na lista, fazendo todo o processo de antes colocar ele fora do top 10, analisar e etc, nesse processo gere
@@ -246,6 +248,12 @@ def market_rows(tokens, base):
     return out
 
 
+def watched(w):
+    """Why a token that passed the whole filter is under observation (owner, 29/12/2026): almost nobody trades it, or one hand holds a good part of it. It is off the list and has no
+    buy, is read as often as the ones below the ten, and goes back by itself when that changes: no 48 hours for it."""
+    return ['SUPPLY_WATCH'] * hands.heavy(w) + ['FEW_PEOPLE'] * token_gate.few_people(w)
+
+
 def mark_on(market, work):
     """The tokens already shown on the site (`on`): lack of trades alone never takes them out while somebody buys."""
     for t, m in market.items():
@@ -363,7 +371,7 @@ def place_of(tok, order, work):
 
 def phase2_board(work, market, live, listed, top_now, scanning, policy, veto, now):
     """One line per accepted token for the page: where it is in the process and why.
-    st: wait (its turn did not come), scan (being read), in (top 10), below (clean, outside the top 10), weak (the market
+    st: wait (its turn did not come), scan (being read), in (top 10), below (clean, outside the top 10), obs (clean, under observation), weak (the market
     is weak now: it goes on being read), out (failed the full scan)."""
     out = []
     on = [t for t in listed if t in live]
@@ -377,8 +385,8 @@ def phase2_board(work, market, live, listed, top_now, scanning, policy, veto, no
             why = [behind.sale(veto[t], w)] if t in veto else list(w.get('why') or ['REJECTED'])
             k = 'out' if rej_kind(why) == 'perm' or not weak else 'weak'
         elif st == 'CLEAN':
-            k = 'in' if t in top_now else 'below' if t in on else 'weak'
-            why = weak if k == 'weak' else []
+            k = 'in' if t in top_now else 'below' if t in on else 'obs' if not weak and watched(w) else 'weak'
+            why = weak if k == 'weak' else watched(w) if k == 'obs' else []
         elif weak and not w.get('go'):
             k, why = 'weak', weak
         else:
@@ -426,6 +434,10 @@ def plan(rows, work, market, veto, policy, now):
                 continue
         elif not w.get('st') and not w.get('cm') and set(base_reasons.get(tok) or []) & PERMANENT:
             continue                                        # the last radar already rejected it for good
+        elif w.get('st') == 'CLEAN' and watched(w):         # under observation: no place on the list, and never forgotten
+            if now - (w.get('rf') or w.get('sc') or 0) >= ACC_REFRESH_S and now - (w.get('ff') or 0) >= FAIL_S:
+                todo.append(('refresh', tok, TOP + RESERVE))
+            continue
         live.append(tok)
         slot = len(top)
         if full:
@@ -588,7 +600,7 @@ def case_files(work, now, old_cases=()):
 
 def rej_kind(why):
     s = set(why or [])
-    return 'perm' if s & PERMANENT else 'obs' if s & token_gate.NO_BUYS and s <= token_gate.QUIET else 'mkt'
+    return 'perm' if s & PERMANENT else 'obs' if s & (token_gate.NO_BUYS | token_gate.WATCH) and s <= token_gate.QUIET | token_gate.WATCH else 'mkt'
 
 
 def flag_tokens(work, flags, now, prev_top=()):
@@ -627,9 +639,9 @@ def check_hands(work, now, budget=60, market=None, pay_s=60):
     """Whose hands each token is in (hands.py; owner, 28/12/2026): one group, one sniper or the dev with most of it = out; when they leave, the whole scan again."""
     items = {}
     for t, w in work['tokens'].items():
-        e = w.get('e') or {}
+        e, m = w.get('e') or {}, (market or {}).get(t) or {}
         if e.get('mint') and (w.get('st') == 'CLEAN' or hands.out(w)) and not (w.get('st') == 'REJECTED' and rej_kind(w.get('why')) == 'perm'):
-            items[t] = (w, e['mint']['block'], {e['mint']['signer']} | set((e.get('deep') or {}).get('members') or {}), ((market or {}).get(t) or {}).get('pool'))
+            items[t] = (w, e['mint']['block'], {e['mint']['signer']} | set((e.get('deep') or {}).get('members') or {}), m.get('pool'), m.get('fdv') or m.get('marketCap'))
     bad, back = hands.run(items, CHAIN, now, work.setdefault('pay', {}), budget, log, pay_s=pay_s)
     for t, why in bad.items():
         w = work['tokens'][t]
@@ -809,7 +821,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
     keep = keep[:MAX_LIST]
     top_now = [t for t in keep if t in live][:TOP]
     for t in top_now:                                      # back in the top: the follow-up starts over if it falls again
-        for k in ('fn', 'fa', 'fe', 'ft', 'ob', 'rj', 'rk'):
+        for k in ('fn', 'fa', 'fe', 'ft', 'ob', 'oq', 'rj', 'rk'):
             work['tokens'][t].pop(k, None)
     for t in keep:
         work['tokens'][t]['was'] = 1                       # shown on the site: may go to TOKENS REJEITADOS later
@@ -823,12 +835,14 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
         elif w.get('st') == 'CLEAN':
             m = market.get(t)
             why = token_gate.market_reasons(m, policy) if m and policy else (['NO_QUOTE'] if not m else [])
+            if not why or rej_kind(why) == 'obs':
+                why = watched(w) + why
         else:
             why = []
         w.pop('fo', None)
         if not why:
-            w.pop('rj', None)
-            w.pop('ob', None)
+            for k in ('rj', 'ob', 'oq'):
+                w.pop(k, None)
             continue
         if 'FELL_SINCE_FOUND' in why:                      # out for this: it comes back only when the price recovers a part (token_gate.fell_since_found)
             w['fo'] = 1
@@ -837,23 +851,27 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
             w['rj'] = int(now)
         w['rk'] = kind
         if kind == 'obs':
+            quiet = bool(set(why) & token_gate.NO_BUYS)
             if not w.get('ob'):                            # the 48 h start now, with their own checks
                 w['ob'] = int(now)
                 for k in ('fn', 'fa', 'fe', 'ft'):
                     w.pop(k, None)
-            if now - w['ob'] > OBS_S:                      # the volume did not come back: discarded
+            # oq = since when nobody buys it (0 = somebody does, and it is here for another reason: that has no deadline)
+            w['oq'] = (w['ob'] if w.get('oq') is None else w['oq'] or int(now)) if quiet else 0
+            if quiet and now - w['oq'] > OBS_S:            # the volume did not come back: discarded
                 dropped.append(t)
                 w.update(st='REJECTED', why=['NO_VOLUME_48H'], sc=int(now))
-                for k in ('was', 'rj', 'rk', 'ob', 'in', 'ip', 'mp', 'ma', 'fn', 'fa', 'fe', 'ft'):
+                for k in ('was', 'rj', 'rk', 'ob', 'oq', 'in', 'ip', 'mp', 'ma', 'fn', 'fa', 'fe', 'ft'):
                     w.pop(k, None)
                 continue
         elif kind == 'perm':
             w.pop('ob', None)
+            w.pop('oq', None)
         if kind != 'obs' and now - w['rj'] > (REJ_PERM_S if kind == 'perm' else REJ_MKT_S):
             continue
         rejected.append((t, why, kind))
-    rejected.sort(key=lambda x: -work['tokens'][x[0]]['rj'])
-    rejected = rejected[:MAX_REJ]
+    rejected.sort(key=lambda x: (x[2] != 'obs', -work['tokens'][x[0]]['rj']))      # the ones under observation never fall off the end
+    rejected = sorted(rejected[:MAX_REJ], key=lambda x: -work['tokens'][x[0]]['rj'])
     keep = [t for t in keep if t not in dropped]
     prev = load_json(state / 'top10.json', {})
     prev_top = [x['token'] for x in prev.get('list', []) if x.get('mk')][:TOP] if prev.get('list') else None
@@ -876,7 +894,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
                 elif project_check.suspect(w):             # read again in minutes: gone for good, or back on the list
                     why = project_check.missing(w['pj'])
                 elif t in market:
-                    why = token_gate.market_reasons(market[t], policy)[:3] or ['BELOW_THE_TOP']   # a better token came in
+                    why = token_gate.market_reasons(market[t], policy)[:3] or watched(w) or ['BELOW_THE_TOP']   # a better token came in
                 else:
                     why = ['NO_QUOTE']
                 events.insert(0, {'at': int(now), 'k': 'out', 'token': t, 'sym': wallets_v3.symbol(w.get('sym') or t[:8]),
@@ -907,8 +925,8 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
         'phase2': phase2_board(work, market, live, listed, top_now, scanning, policy or {}, veto or {}, now),
         'rejected': [dict(public_token(t, work['tokens'][t], market.get(t) or {}, launchpads), rk=kind, why=why[:4],
                           rj=work['tokens'][t]['rj'],
-                          **({'ob': work['tokens'][t]['ob'], 'fn': work['tokens'][t].get('fn') or 0,
-                              'nx': int(follow_due(work['tokens'][t]))} if kind == 'obs' else {})) for t, why, kind in rejected],
+                          **({'ob': work['tokens'][t]['oq'], 'fn': work['tokens'][t].get('fn') or 0,
+                              'nx': int(follow_due(work['tokens'][t]))} if kind == 'obs' and work['tokens'][t].get('oq') else {})) for t, why, kind in rejected],
         # RED FLAG on a token that was never on the list: it shows in the galaxies of the wallets, red from now on
         'gone': [{'token': t, 'why': w['why'][:4], 'at': w['sc']} for t, w in work['tokens'].items()
                  if w.get('st') == 'REJECTED' and set(w.get('why') or []) & GONE and not w.get('was')],

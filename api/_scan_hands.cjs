@@ -8,7 +8,7 @@ const {ENTRY} = require('./_scan_trades.cjs');
 const ZERO = '0x' + '0'.repeat(40), DEAD = '0x' + '0'.repeat(36) + 'dead';
 const BPS = {robinhood: 10, base: 5, ink: 1}, TIMES = {robinhood: 2, base: 2, ink: 3}, SPAN = {robinhood: 5e6, base: 45000, ink: 50000};
 const SNIPE_S = 60, SPRAY = 25, BURST = 3, FAN = 3, CRUMB = 20n;
-const REFUSE = {GROUP: 20, DEV_GROUP: 20, SNIPER: 15}, ALERT = {GROUP: 10, DEV_GROUP: 10, SNIPER: 5}, PAID = 5, SEEN = 2;
+const REFUSE = {GROUP: 20, DEV_GROUP: 20, SNIPER: 15}, SLICE = 15, SLICE_USD = 20000, OBS = {GROUP: 10, DEV_GROUP: 10, SNIPER: 10}, ALERT = {GROUP: 10, DEV_GROUP: 10, SNIPER: 5}, PAID = 5, SEEN = 2;
 const LOOK = 20, WIDE = 60, READ = 10, HALF = 0.5, SOME = 5, RISEN = 35, CLIMB = 2;
 const SINCE = {base: 30 * 43200}, SERVICE = 1000, MOST = 500000;      // MOST: transfers of one token, what a function can hold
 const CODES = {PAYER: 'ONE_PAYER_HOLDS_SUPPLY', GROUP: 'GROUP_HOLDS_SUPPLY', DEV_GROUP: 'DEV_HOLDS_SUPPLY', SNIPER: 'SNIPER_HOLDS_SUPPLY'};
@@ -128,7 +128,8 @@ const largest = (d, n) => [...d.bal].filter(([a, v]) => d.people.has(a) && v * 1
 const most = m => [...m.values()].reduce((a, s) => Math.max(a, s.size), 0);
 const byPayer = (list, paid) => { const m = new Map(); for (const a of list) if (paid[a]) add(m, paid[a], a); return m; };
 
-function judge(chain, d, dev0 = [], paid = {}) {
+// `value` = what the whole token is worth, in US$: a slice worth more than SLICE_USD refuses it sooner (owner, 29/12/2026)
+function judge(chain, d, dev0 = [], paid = {}, value = 0) {
   const P = d.people, dev = new Set([...dev0].filter(a => P.has(a))), {list, first: start} = groups(d, TIMES[chain], paid), items = [], inside = new Set();
   for (const [g, how] of list) {
     const f = {k: 'GROUP', ...facts(d, g), how}, fed = most(byPayer(g, paid));
@@ -152,16 +153,18 @@ function judge(chain, d, dev0 = [], paid = {}) {
   }
   const top = largest(d, LOOK).filter(a => a in paid), [f, ws] = [...byPayer(top, paid)].sort((a, b) => b[1].size - a[1].size)[0] || [];
   if (f && ws.size >= 3) { const all = new Set(Object.keys(paid).filter(a => paid[a] === f && P.has(a))); items.push(mark({k: 'PAYER', ...facts(d, all), n: ws.size, of: top.length, how: ['payer']}, all, f)); }
+  if (value) for (const x of items) x.usd = Math.floor(x.now * value / 100);
   return items.sort((a, b) => b.now - a.now);
 }
 
-// {lv: 'refuse' | 'alert' | null, it, codes}: a common suspicion says nothing
+// {lv: 'refuse' | 'alert' | null, it, codes, obs}: a common suspicion says nothing; obs = it passes, and stays under observation (hands.heavy)
+const limit = x => (x.k !== 'SNIPER' && x.usd > SLICE_USD ? SLICE : REFUSE[x.k]);
 function verdict(items) {
   const fits = (x, ruler) => (x.k === 'PAYER' ? x.of >= READ && x.n >= (ruler === REFUSE ? HALF * x.of : SOME) : x.k === 'RISE' ? ruler === ALERT && x.now >= SEEN
-    : x.now >= (ruler === ALERT && x.fed ? PAID : ruler[x.k]));
+    : x.now >= (ruler === ALERT && x.fed ? PAID : ruler === REFUSE ? limit(x) : ruler[x.k]));
   for (const [lv, ruler] of [['refuse', REFUSE], ['alert', ALERT]]) {
     const hit = items.filter(x => fits(x, ruler)).sort((a, b) => (a.k === 'RISE') - (b.k === 'RISE')).slice(0, 3);
-    if (hit.length) return {lv, it: hit.map(({fed, ...x}) => x), codes: lv === 'refuse' ? [...new Set(hit.map(x => CODES[x.k]))].sort() : []};
+    if (hit.length) return {lv, ...(lv === 'alert' && items.some(x => x.now >= (OBS[x.k] || 101)) ? {obs: 1} : {}), it: hit.map(({fed, usd, ...x}) => x), codes: lv === 'refuse' ? [...new Set(hit.map(x => CODES[x.k]))].sort() : []};
   }
   return {lv: null, it: [], codes: []};
 }
@@ -230,7 +233,7 @@ async function payers(wallets, head, first, deadline, memo) {
 }
 
 const signed = h => BigInt.asIntN(256, BigInt('0x' + h));
-async function read(token, birth, head, dev, deadline, memo, pool) {
+async function read(token, birth, head, dev, deadline, memo, pool, value) {
   const chain = L.CHAIN, logs = await L.logs(birth, head, [L.T.TRANSFER], {address: token, span: SPAN[chain], deadline, workers: 3, memo, most: MOST, slim: slimmer()});
   const d = world(chain, logs, birth), code = await L.batch(d.big.map(a => ['eth_getCode', [a, 'latest']]), {workers: 4});
   d.pools = new Set([L.A.POOL_MANAGER, pool]);
@@ -253,7 +256,7 @@ async function read(token, birth, head, dev, deadline, memo, pool) {
     const S = await L.logs(birth, head, [L.T.SWAP_V4, pool], {address: L.A.POOL_MANAGER, span: SPAN[chain], deadline: spare, workers: 3, most: MOST, slim: x => [parseInt(x.blockNumber, 16), parseInt(x.logIndex, 16), x.transactionHash, signed(x.data.slice(2, 66)), signed(x.data.slice(66, 130)), BigInt('0x' + x.data.slice(130, 194))]}).catch(() => []);
     d.S = S.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   }
-  const items = judge(chain, d, dev, memo.pay || {}), v = verdict(items);
+  const items = judge(chain, d, dev, memo.pay || {}, value), v = verdict(items);
   return {...v, ...(v.lv === 'refuse' ? {wl: behind(d, items, v)} : {}), ...(left ? {nopay: left} : {})};
 }
 
@@ -267,4 +270,4 @@ function behind(d, items, v) {
   return [...M.values()].sort((a, b) => (b[1] === 'p') - (a[1] === 'p') || b[2] - a[2]).slice(0, 40);
 }
 
-module.exports = {behind, read, world, judge, verdict, groups, payers, rise, tail, REFUSE, ALERT};
+module.exports = {behind, read, world, judge, verdict, groups, payers, rise, tail, REFUSE, ALERT, SLICE, SLICE_USD, OBS};

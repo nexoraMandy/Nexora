@@ -50,3 +50,8 @@
 #nxth .stp.in { border-color: #7fd8a6; color: #a6ecc4; }
 #nxth q { font-style: italic; color: #f2f5ff; quotes: "“" "”"; } #nxth h3 q { font-style: normal; color: inherit; } #nxth .cd a:not(.bt) { color: #c5d2ff; text-decoration: underline; text-underline-offset: 3px; } #nxth ul.sm li { padding-bottom: 7px; } #nxth .who i.q { background: #33428f; } #nxth .who i.d { background: #b23a52; }
 @media (min-width: 861px) and (max-width: 1420px) { .fig.nxth-many #nxpxs button { padding: 0 10px; min-width: 0; letter-spacing: .05em; } }
+/* a serious red flag (`al`): said on the panel of the open token, on the tab and on its card */
+.nx-v3-rejb.nxth-al { border-color: rgba(255, 140, 90, .8); background: linear-gradient(180deg, rgba(104, 34, 14, .55), rgba(42, 13, 6, .5)); box-shadow: none; } .nx-v3-rejb.nxth-al b { font-size: 24px; color: #ff9468; text-shadow: none; } .nx-v3-rejb.nxth-al span { font-size: 15px; color: #fff0e8; } .nx-v3-rejb.nxth-al small { color: #f0cdbd; }
+.nxth-al button { justify-self: start; margin-top: 7px; min-height: 40px; padding: 0 14px; border: 1px solid rgba(255, 148, 104, .6); border-radius: 6px; background: rgba(255, 120, 70, .14); color: #ffe3d6; font: 500 14px/1 var(--f1); letter-spacing: .06em; } .nxth-al button:is(:hover, :focus-visible) { background: rgba(255, 120, 70, .28); }
+#nxpxs .rf.al::before { content: "!"; display: inline-grid; place-items: center; width: 15px; height: 15px; margin-right: 5px; border-radius: 50%; background: #ff6f4a; color: #1a0602; font: 700 12px/1 var(--f1); letter-spacing: 0; }
+#nxth .rf.al header { color: #ffc2a6; } #nxth .cd.rf.al { background: linear-gradient(180deg, #5a1f14, #17070c 72%) padding-box, linear-gradient(150deg, #ffcbb0, #a2401f 40%, #ffa27a 70%, #6a2412) border-box; }

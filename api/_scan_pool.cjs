@@ -187,7 +187,7 @@ async function autoSales(st, mint, group, head, quote, deadline, keep) {
 
 // Who traded the token in the last days, and whether the contract that launched it does most of it, buying and selling for itself (pool_lp.crowd and .house, rule 6, 29/12/2026).
 const SWAP_V4 = '0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f';
-const HOUSE = { DAYS: 3, MIN: 20, SHARE: .5, SIDE: .2 };
+const HOUSE = { DAYS: 3, MIN: 20, SHARE: .5, SIDE: .2, PEOPLE: 25 };      // PEOPLE: token_gate.MIN_PEOPLE
 async function crowd(token, pool, mint, head, deadline) {
   const now = Math.round(Date.now() / 1000), at = await L.call('eth_getBlockByNumber', [L.hex(Math.max(1, head - 100000)), false], { tries: 2 }).catch(e => rethrow(e, 'clock'));
   const lo = Math.max(mint.block, head - Math.ceil(HOUSE.DAYS * 86400 * 100000 / Math.max(1, now - L.int(at.timestamp))));
@@ -207,7 +207,7 @@ async function crowd(token, pool, mint, head, deadline) {
     for (const [a, v] of d) if (v && went && (v > 0n) !== (went > 0n) && a !== L.A.NATIVE && (!who || mag(v) > mag(d.get(who)))) who = a;
     if (who) { n++; trades[who] = (trades[who] || 0) + 1; buys[who] = (buys[who] || 0) + (d.get(who) > 0n ? 1 : 0); }
   }
-  const out = { n, p: Object.keys(trades).length, a: null, h: 0, hb: 0, at: now };
+  const out = { n, p: Object.keys(trades).length, w: lo > mint.block ? 1 : 0, a: null, h: 0, hb: 0, at: now };
   const big = Object.keys(trades).sort((a, b) => trades[b] - trades[a]).slice(0, 3).filter(a => trades[a] * 5 >= n && a !== token);
   if (big.length && mint.tx) {
     const born = JSON.stringify((await many([['eth_getTransactionReceipt', [mint.tx]]], 'launch'))[0].logs), code = await many(big.map(a => ['eth_getCode', [a, 'latest']]), 'who trades it');
@@ -297,4 +297,4 @@ function quoteUsd(p) {
 // The coin the pool is paired with, when it is not ETH, WETH or a dollar (they are read anyway): the dev is paid his fees in it too.
 const coin = q => (q && q !== L.A.NATIVE && !L.money().includes(q) && L.ADDRESS.test(q) ? q : null);
 
-module.exports = { coin, autoSales, crowd, house, check, linked, vaultOf, shareOf, quoteUsd, keccak, positions, amounts, modify, movedPool, Unread, MIN_SHARE, MODIFY };
+module.exports = { coin, autoSales, crowd, house, HOUSE, check, linked, vaultOf, shareOf, quoteUsd, keccak, positions, amounts, modify, movedPool, Unread, MIN_SHARE, MODIFY };

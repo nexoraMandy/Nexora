@@ -1343,6 +1343,7 @@
    "con": [
     {
      "src": "site",
+     "al": 1,
      "t": [
       "MetaMask marked its site as malicious.",
       "A MetaMask marcou o site dele como malicioso."
@@ -2920,6 +2921,7 @@
    "con": [
     {
      "src": "site",
+     "al": 1,
      "t": [
       "The site does not mention the token.",
       "O site não fala do token."
@@ -3963,6 +3965,7 @@
    "con": [
     {
      "src": "us",
+     "al": 1,
      "t": [
       "Who launched it already took out trading fees.",
       "Quem lançou já sacou taxas das negociações."

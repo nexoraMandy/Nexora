@@ -57,14 +57,14 @@ function cleanTop(d) {
   const held = x => x && !x.hr && HELD[x.token];
   const list = d.list.filter(x => x && ADDR.test(x.token) && !held(x)).slice(0, 60).map(one_);
   // TOKENS REJEITADOS: tokens that were on the list and fail now (rk: perm = out for good, mkt = weak market, may return, obs = under
-  // observation, a day without a buy: since ob, fn checks done, next one at nx)
+  // observation: a day without a buy since ob, fn checks done, next one at nx; or, with no `ob`, few people trading it or a lot of it in one hand)
   const rejected = [...d.list.filter(held).map(x => ({...x, rk: 'mkt', why: held(x).why, rj: held(x).at, hd: held(x).hd})), ...(Array.isArray(d.rejected) ? d.rejected : [])].filter(x => x && ADDR.test(x.token) && num(x.rj)).slice(0, 30)
     .map(x => Object.assign(one_(x), {rk: x.rk === 'perm' || x.rk === 'obs' ? x.rk : 'mkt', why: codes(x.why), rj: x.rj},
       x.rk === 'obs' ? {ob: num(x.ob), fn: num(x.fn), nx: num(x.nx)} : {}));
   const ev = (Array.isArray(d.events) ? d.events : []).filter(e => e && ADDR.test(e.token) && num(e.at) && ['in', 'out', 'rej', 'acc', 'below'].includes(e.k))
     .slice(0, 30).map(e => ({at: e.at, k: e.k, token: e.token, sym: sym(e.sym), why: codes(e.why), sc: num(e.sc), ...(num(e.p) ? {p: e.p} : {})}));
   // FASE 2: the tokens the scan queue accepted and where each one is in the server's own process
-  const phase2 = (Array.isArray(d.phase2) ? d.phase2 : []).filter(x => x && ADDR.test(x.token) && num(x.at) && ['wait', 'scan', 'in', 'below', 'weak', 'out'].includes(x.st))
+  const phase2 = (Array.isArray(d.phase2) ? d.phase2 : []).filter(x => x && ADDR.test(x.token) && num(x.at) && ['wait', 'scan', 'in', 'below', 'obs', 'weak', 'out'].includes(x.st))
     .slice(0, 30).map(x => ({token: x.token, sym: sym(x.sym), at: x.at, st: x.st, why: codes(x.why), sc: num(x.sc), fdv: num(x.fdv), liq: num(x.liq), lk: linksOf(x.lk),
       ...(typeof x.id === 'string' && /^[0-9a-z]{1,24}$/.test(x.id) ? {id: x.id} : {}), ...(num(x.p) ? {p: x.p, n: num(x.n)} : {}),
       ...(typeof x.dv === 'string' && ADDR.test(x.dv) ? {dv: x.dv} : {})}));

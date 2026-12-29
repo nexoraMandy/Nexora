@@ -886,7 +886,7 @@ async function deep(job, ctx) {
     // of the list reads it anyway.
     if (ctx.deadline.over(25000)) return 'more';
     s.handsTry = (s.handsTry || 0) + 1;
-    try { s.hands = await HANDS.read(job.address, d.mint.block, s.head, Object.keys(dp.members), ctx.deadline, s.memo || (s.memo = {}), (s.market || {}).pool); } catch (e) {
+    try { s.hands = await HANDS.read(job.address, d.mint.block, s.head, Object.keys(dp.members), ctx.deadline, s.memo || (s.memo = {}), (s.market || {}).pool, (s.market || {}).fdv || (s.market || {}).marketCap); } catch (e) {
       if (e.many) s.handsTry = 3;                        // too many transfers to hold: the same at every try
       else if (e.soft || e instanceof L.Incomplete) { if (s.handsTry < 3) return 'more'; } else console.error('hands', job.address, String(e.message).slice(0, 120));
     }
@@ -982,6 +982,8 @@ function finish(job) {
   const reasons = [...new Set(Object.values(s.reasons).flat())].sort();
   const m = s.market || {};
   const verdict = reasons.some(r => VETO.has(r)) ? 'REJECTED' : 'QUARANTINE';
+  // it passes, and the robot of the list keeps it under observation until this changes (top10.watched)
+  const c = (s.lp || {}).crowd, watch = reasons.length ? [] : [...(s.hands && s.hands.obs ? ['SUPPLY_WATCH'] : []), ...(c && c.w && c.p < POOL.HOUSE.PEOPLE ? ['FEW_PEOPLE'] : [])];
   return {
     kind: 'token', chain: L.CHAIN, address: job.address, symbol: (s.meta || {}).symbol || m.symbol || null, name: (s.meta || {}).name || null,
     verdict, passed: !reasons.length && dp.status === 'CLEAN', reasons,
@@ -1006,6 +1008,7 @@ function finish(job) {
       soldTx: (dp.sold || []).map(x => x.tx).slice(0, 3), soldVia: [...new Set((dp.sold || []).map(x => x.via))],
       hours: [D.PRE_HOURS, D.POST_HOURS], reused: !!dp.reused, why: dp.why || null,
     } : null,
+    ...(watch.length ? { watch } : {}),
     ...(s.hands && s.hands.lv ? { hands: { lv: s.hands.lv, it: s.hands.it } } : {}),
     map: s.map && s.map.at ? s.map : null, mapWhy: s.map && s.map.w ? s.map.w : null,
     ...(s.p2 ? { phase2: { links: s.lk && s.lk.links ? s.lk.links.slice(0, 20) : null, of: LINKS.SITE.size, place: s.place && s.place.st ? s.place : null } } : {}),

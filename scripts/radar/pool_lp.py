@@ -298,7 +298,7 @@ def _paid_eth(chain, took, by, dev):
 
 
 def crowd(chain, token, pool, mint, head, manager):
-    """Who traded the token in the last HOUSE_DAYS: {n trades, p people, a the launch contract that trades for itself, h its trades, hb its buys, at}. The trader is who
+    """Who traded the token in the last HOUSE_DAYS: {n trades, p people, w the token is older than those days, a the launch contract that trades for itself, h its trades, hb its buys, at}. The trader is who
     ends the transaction with more or less of the token, never who signs it."""
     lo = max(mint['block'], head - int(HOUSE_DAYS * 86400 / rpc.BLOCK_S[chain]))
     v4 = len(pool) == 66
@@ -318,7 +318,7 @@ def crowd(chain, token, pool, mint, head, manager):
         if who:
             a = max(who)[1]
             n, trades[a], buys[a] = n + 1, trades.get(a, 0) + 1, buys.get(a, 0) + (d[a] > 0)
-    out = {'n': n, 'p': len(trades), 'a': None, 'h': 0, 'hb': 0, 'at': int(time.time())}
+    out = {'n': n, 'p': len(trades), 'w': int(lo > mint['block']), 'a': None, 'h': 0, 'hb': 0, 'at': int(time.time())}
     big = [a for a in sorted(trades, key=lambda a: -trades[a])[:3] if trades[a] * 5 >= n and a != token]
     if big:
         born = str(_batch(chain, [('eth_getTransactionReceipt', [mint['tx']])], 'launch')[0]['logs'])

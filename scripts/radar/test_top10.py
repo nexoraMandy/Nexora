@@ -357,11 +357,11 @@ class Rejected(unittest.TestCase):
         big = {'lv': 'refuse', 'at': NOW, 'w': [tok(9)], 'it': [{'k': 'DEV_GROUP', 'n': 1, 'now': 70.1, 'peak': 70.1, 'ix': [0]}]}
 
         def run(items, chain, now, pay, budget, log, pay_s):
-            self.assertEqual(items[T][1:], (5, {tok(8), tok(9)}, 'the pool'))
+            self.assertEqual(items[T][1:], (5, {tok(8), tok(9)}, 'the pool', 90000))
             items[T][0]['hd'] = big
             return {T: ['DEV_HOLDS_SUPPLY']}, set()
         with mock.patch.object(top10.hands, 'run', run):
-            top10.check_hands(work, NOW, market={T: {'pool': 'the pool'}})
+            top10.check_hands(work, NOW, market={T: {'pool': 'the pool', 'fdv': 90000}})
         market = {T: good(1)}
         plan = lambda: top10.plan([{'token': T, 'symbol': 'A'}], work, market, {}, POLICY, NOW + 2 * 3600)      # noqa: E731
         self.assertEqual(plan()[1], [])                                 # not even an hour later: they still hold it
@@ -682,6 +682,69 @@ class DayRule(unittest.TestCase):
         self.assertEqual([x['token'] for x in out['list'] if x['th']], [tok(1), tok(2)])
         self.assertEqual([(x['token'], x['rk']) for x in out['rejected']], [(tok(3), 'obs')])
         self.assertEqual([e['why'] for e in out['events']], [['BELOW_THE_TOP']])       # "no buys" is no longer true for 15
+
+
+class Watched(unittest.TestCase):
+    """Owner, 29/12/2026: "Mude o 2 deixando os tokens em observação", "deixe 10% em observação". A token that passed the whole filter."""
+    P, row = DayRule.P, DayRule.row
+
+    def w(self, i, people=60, whole=1, held=None, **kw):
+        hd = {'hd': {'lv': 'alert', 'at': NOW, 'w': [], 'it': [{'k': 'GROUP', 'n': 5, 'now': held, 'peak': held, 'ix': []}]}} if held else {}
+        return {'st': 'CLEAN', 'was': 1, 'in': NOW - 9 * 86400, 'sc': NOW - 3 * 3600, 'rf': NOW - 3 * 3600, 'g': {'sellers24h': 20, 'traders24h': 40}, 'sym': f'T{i}', 'o': i,
+                'e': {'mint': {'signer': tok(500), 'block': 1}, 'lp': {'crowd': {'n': 90, 'p': people, 'w': whole, 'a': None, 'h': 0, 'hb': 0}}}, **hd, **kw}
+
+    def turn(self, work, market, now=NOW):
+        import tempfile
+        top10.mark_on(market, work)
+        todo, live = top10.plan([], work, market, {}, self.P, now)
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'radar').mkdir()
+            (Path(d) / 'radar/top10.json').write_text(json.dumps({'list': [{'token': tok(1), 'mk': 1}, {'token': tok(4), 'mk': 1}]}))
+            return top10.write_outputs(d, {}, [], work, market, live, [], now, 1, None, self.P, {}), todo
+
+    def test_why(self):
+        self.assertEqual([top10.watched(x) for x in (self.w(1), self.w(1, 24), self.w(1, 25), self.w(1, 3, whole=0), self.w(1, held=10), self.w(1, held=9.9), self.w(1, 4, held=18.7), {})],
+                         [[], ['FEW_PEOPLE'], [], [], ['SUPPLY_WATCH'], [], ['SUPPLY_WATCH', 'FEW_PEOPLE'], []])
+        self.assertEqual([top10.rej_kind(x) for x in (['SUPPLY_WATCH'], ['FEW_PEOPLE', 'NO_BUYS_LAST_60_MIN'], ['SUPPLY_WATCH', 'PRICE_COLLAPSE'], ['FEW_PEOPLE', 'DEV_SOLD'])], ['obs', 'obs', 'mkt', 'perm'])
+
+    def test_off_the_list_read_like_the_others_and_back(self):
+        work = {'tokens': {tok(1): self.w(1, held=12), tok(2): self.w(2, 13), tok(3): self.w(3), tok(4): self.w(4)}, 'events': []}
+        market = {tok(i): self.row(i) for i in range(1, 5)}
+        out, todo = self.turn(work, market)
+        self.assertEqual([x['token'] for x in out['list']], [tok(3), tok(4)])
+        self.assertEqual({x['token']: (x['rk'], x['why'], 'ob' in x) for x in out['rejected']}, {tok(1): ('obs', ['SUPPLY_WATCH'], False), tok(2): ('obs', ['FEW_PEOPLE'], False)})
+        self.assertEqual({t: k for k, t, _ in todo}, {tok(i): 'refresh' for i in range(1, 5)})             # the dev of a token under observation is still read
+        self.assertEqual([(e['token'], e['k'], e['why']) for e in out['events'] if e['k'] == 'out'], [(tok(1), 'out', ['SUPPLY_WATCH'])])
+        self.assertNotIn('wl', out['rejected'][0])                                                           # nobody is told as being behind a rejected token
+        # no deadline: ten days later it is still there; and when more people come, it is back with the day it was found
+        out, _ = self.turn(work, market, NOW + 10 * 86400)
+        self.assertEqual({x['token'] for x in out['rejected']}, {tok(1), tok(2)})
+        work['tokens'][tok(2)]['e']['lp']['crowd']['p'] = 25
+        work['tokens'][tok(2)]['rf'] = NOW + 10 * 86400
+        out, _ = self.turn(work, market, NOW + 10 * 86400)
+        self.assertIn(tok(2), [x['token'] for x in out['list']])
+        self.assertEqual((work['tokens'][tok(2)]['in'], 'ob' in work['tokens'][tok(2)]), (NOW - 9 * 86400, False))
+
+    def test_a_day_without_a_buy_starts_its_own_48_hours(self):
+        work, market = {'tokens': {tok(2): self.w(2, 13)}, 'events': []}, {tok(2): self.row(2)}
+        self.turn(work, market)
+        later = NOW + 5 * 86400
+        market[tok(2)] = self.row(2, buys=0, sells=3)
+        out, _ = self.turn(work, market, later)
+        self.assertEqual([(x['why'], x['ob']) for x in out['rejected']], [(['FEW_PEOPLE', 'NO_BUYS_LAST_60_MIN', 'LOW_ACTIVITY_6H'], later)])      # not discarded for the days it was watched
+        out, _ = self.turn(work, market, later + top10.OBS_S + 60)
+        self.assertEqual((out['rejected'], work['tokens'][tok(2)]['why']), ([], ['NO_VOLUME_48H']))
+
+    def test_one_refused_before_is_read_again_and_not_left_aside(self):
+        work = {'tokens': {tok(2): self.w(2, 13, st='REJECTED', why=['PRICE_COLLAPSE'], sc=NOW - 2 * 3600)}, 'events': []}
+        market = {tok(2): self.row(2)}
+        top10.mark_on(market, work)
+        self.assertEqual([x[:2] for x in top10.plan([{'token': tok(2), 'symbol': 'T2', 'gateReasons': []}], work, market, {}, self.P, NOW)[0]], [('scan', tok(2))])
+
+    def test_phase2_says_it(self):
+        work = {'tokens': {tok(1): self.w(1, held=12, cm={'at': NOW - 60, 'o': 1})}, 'events': []}
+        out, _ = self.turn(work, {tok(1): self.row(1)})
+        self.assertEqual([(x['st'], x['why']) for x in out['phase2']], [('obs', ['SUPPLY_WATCH'])])
 
 
 class Unread(unittest.TestCase):

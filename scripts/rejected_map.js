@@ -44,6 +44,8 @@ const NXRJW = {
   NO_TRADES_LAST_60_MIN: [8, "24 H, NO TRADES", "24 H PARADO", "Nobody bought or sold it for a whole day.", "Ninguém comprou nem vendeu durante um dia inteiro."],
   VOLUME_24H_LOW: [9, "NO VOLUME", "SEM VOLUME", "Too little money changed hands in a day.", "Pouco dinheiro trocou de mão em um dia."],
   LOW_ACTIVITY_6H: [9, "FEW TRADES", "POUCO NEGOCIADO", "Too few trades in a day.", "Poucas negociações em um dia."],
+  FEW_PEOPLE: [9, "FEW PEOPLE TRADE", "POUCA GENTE", "Few people traded it in the last days, so it may be hard to sell.", "Pouca gente negociou nos últimos dias, então pode ser difícil vender."],
+  SUPPLY_WATCH: [9, "A LOT IN ONE HAND", "SUPPLY NUMA MÃO SÓ", "One hand holds a large part of the supply. If it sells, the price falls.", "Uma mão só segura uma parte grande do supply. Se vender, o preço cai."],
   FEW_TRADERS: [9, "FEW TRADERS", "POUCA GENTE", "Very few wallets trade it.", "Pouquíssimas carteiras negociam ele."],
   FEW_INDEPENDENT_SELLERS: [9, "FEW REAL SELLERS", "SEM VENDEDORES", "Too few people outside the dev's group managed to sell.", "Pouca gente de fora do grupo do dev conseguiu vender."],
   VALUATION_ABOVE_MAX: [10, "GREW TOO BIG", "CRESCEU DEMAIS", "This is no flaw: it grew past the size of the tokens that this list looks for.", "Isto não é defeito: ele passou do tamanho dos tokens que esta lista procura."]

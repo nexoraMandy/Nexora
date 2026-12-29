@@ -2,6 +2,7 @@
     python3 scripts/radar/hands.py robinhood 0xTOKEN [0xTOKEN …]      (prints one line per token)
 28/12/2026, the owner: a bad wallet does not bring a token down, it raises a suspicion. A strong one (a group getting in together, a sniper still holding, a lot of supply in side
 wallets, many wallets paid by one) is an alert; a very ugly one on the first reading refuses the token, and when those wallets leave the token is read again.
+29/12/2026, the owner: from OBS on the token goes under observation (off the list, no buy, still read like the others), and a slice worth more than SLICE_USD refuses it sooner.
 What counts is who RECEIVES and SENDS the token, never who signs: a deliverer of smart accounts signs for other people ($SUMI). Same block once is chance, twice or more is a pattern.
 What a contract hands out to many wallets at once (rewards to the holders, a delivery) is not a trade of theirs: $INKAT pays its holders like that, and all of them looked like one group.
 An address is not a person: a group may be one hand, or the customers of one copy-trade robot. For whoever buys, it is the same risk: they sell together."""
@@ -230,8 +231,8 @@ def largest(d, n):
     return [a for a, v in d['bal'].most_common(300) if a in d['people'] and v * 1000 >= d['supply']][:n]
 
 
-def judge(chain, d, token, dev=(), bad=(), paid=None, hubs=()):
-    """{'items': [(kind, numbers)], …}: what the wallets inside the token did. What is too much is said by `level`."""
+def judge(chain, d, token, dev=(), bad=(), paid=None, hubs=(), value=None):
+    """{'items': [(kind, numbers)], …}: what the wallets inside the token did. What is too much is said by `level`. `value` = what the whole token is worth, in US$."""
     G, start = groups(d, TIMES[chain], paid, hubs)
     up, times = rise(d, token)
     P, out, dev = d['people'], [], {a for a in dev if a in d['people']}
@@ -270,6 +271,7 @@ def judge(chain, d, token, dev=(), bad=(), paid=None, hubs=()):
     for _, f in out:
         f['w'] = sorted(f['w'], key=lambda a: (-d['bal'][a], a))      # the ones with most of it first
         f['top'] = round(100 * sum(d['bal'][a] for a in f['w'][:KEEP]) / (d['supply'] or 1), 4)
+        worth(f, value)
     out.sort(key=lambda x: -x[1]['now'])
     return {'items': out, 'times': times, 'one': one and [one[0], round(100 * one[1], 1)], 'holders': sum(d['bal'][a] > 0 for a in P)}
 
@@ -277,6 +279,8 @@ def judge(chain, d, token, dev=(), bad=(), paid=None, hubs=()):
 
 # the ruler, in one place (28/12/2026, measured on the 73 tokens of that day's lists): % of the supply held NOW by one group, one sniper, or the creator with the wallets tied to him
 REFUSE = {'GROUP': 20, 'DEV_GROUP': 20, 'SNIPER': 15}
+SLICE, SLICE_USD = 15, 20_000                       # owner, 29/12/2026: a group or the dev is refused from here on when what it holds is worth more than this (US$)
+OBS = {'GROUP': 10, 'DEV_GROUP': 10, 'SNIPER': 10}  # owner, 29/12/2026: from here on the token is under observation
 ALERT = {'GROUP': 10, 'DEV_GROUP': 10, 'SNIPER': 5}
 PAID = 5                                            # a group with three or more wallets paid by one is worth an alert from here (two of them are somebody with two wallets)
 LOOK, WIDE, READ, HALF, SOME = 20, 60, 10, .5, 5    # one payer behind the LOOK largest holders: with READ of them read, this part of them refuses the token and this many are an alert. WIDE: how far its share is looked for
@@ -287,13 +291,25 @@ KEEP = 100                                          # wallets of each item that 
 CODES = {'PAYER': 'ONE_PAYER_HOLDS_SUPPLY', 'GROUP': 'GROUP_HOLDS_SUPPLY', 'DEV_GROUP': 'DEV_HOLDS_SUPPLY', 'SNIPER': 'SNIPER_HOLDS_SUPPLY'}
 
 
+def worth(f, value):
+    """what this slice of the token is worth now, in US$ (an estimate: selling it all would give less)"""
+    if value:
+        f['usd'] = int(f['now'] * value / 100)
+    return f
+
+
+def limit(k, f):
+    """the part of the supply that refuses the token"""
+    return SLICE if k in ('GROUP', 'DEV_GROUP') and (f.get('usd') or 0) > SLICE_USD else REFUSE[k]
+
+
 def fits(k, f, ruler):
     """does this item reach the limit of `ruler`?"""
     if k == 'PAYER':
         return f['of'] >= READ and f['n'] >= (HALF * f['of'] if ruler is REFUSE else SOME)
     if k == 'RISE':                                    # it raised the price and may bring it down: said, never a reason to refuse
         return ruler is ALERT and f['now'] >= SEEN
-    return k in ruler and f['now'] >= (PAID if ruler is ALERT and f.get('fed', 0) >= 3 else ruler[k])
+    return k in ruler and f['now'] >= (PAID if ruler is ALERT and f.get('fed', 0) >= 3 else limit(k, f) if ruler is REFUSE else ruler[k])
 
 
 def level(j):
@@ -422,7 +438,7 @@ def verdict(j):
         mine = f['w'][:KEEP]
         w += [a for a in mine if a not in w]
         x = {'k': k, 'n': f['n'], 'now': f['now'], 'peak': f['peak'], **({'how': f['how']} if f.get('how') else {}), **({'dev': 1} if f.get('dev') and k != 'DEV_GROUP' else {}),
-             **({'of': f['of']} if k == 'PAYER' else {}), **({'fed': f['fed']} if f.get('fed', 0) >= 3 else {}), **({'rise': f['rise'], 'up': f['up']} if k == 'RISE' else {}), 'ix': [w.index(a) for a in mine]}
+             **({'of': f['of']} if k == 'PAYER' else {}), **({'fed': f['fed']} if f.get('fed', 0) >= 3 else {}), **({'usd': f['usd']} if f.get('usd') else {}), **({'rise': f['rise'], 'up': f['up']} if k == 'RISE' else {}), 'ix': [w.index(a) for a in mine]}
         if len(f['w']) > KEEP and f.get('top'):       # too many to keep: what the biggest ones have of it
             x['b'] = [f['now'], f['top']]
         it.append(x)
@@ -448,6 +464,12 @@ def codes(hd):
 def out(w):
     """refused by this rule, and they still hold it"""
     return (w.get('hd') or {}).get('lv') == 'refuse'
+
+
+def heavy(w):
+    """not refused, and one hand holds enough of it to keep the token under observation (top10.watched)"""
+    hd = w.get('hd') or {}
+    return hd.get('lv') == 'alert' and any(fits(x['k'], x, OBS) for x in hd.get('it') or [])
 
 
 def suspect(w, now=None):
@@ -514,10 +536,10 @@ def carry(old, new, now, swaps=True):
 
 
 def run(items, chain, now, pay=None, budget=60, log=print, clock=time.time, pay_s=60):
-    """items = {token: (w, birth, dev wallets, pool)}. Keeps in w['hd'] what was found. Returns {token: codes} for the ones to refuse now, and the set of the ones refused before whose
+    """items = {token: (w, birth, dev wallets, pool, what the token is worth)}. Keeps in w['hd'] what was found. Returns {token: codes} for the ones to refuse now, and the set of the ones refused before whose
     wallets left (the filter reads them again from the start). `pay_s` = the time kept in every turn for who paid the largest holders, besides `budget`."""
     start, spent, bad, back, pay = clock(), 0, {}, set(), {} if pay is None else pay
-    items = {t: (*v, None)[:4] for t, v in items.items()}
+    items = {t: (*v, None, None)[:5] for t, v in items.items()}
     hd_of = lambda t: items[t][0].get('hd') or {}      # noqa: E731
     old = lambda t: bool(hd_of(t)) and hd_of(t).get('r') != RULE      # noqa: E731
     left = set()
@@ -531,8 +553,10 @@ def run(items, chain, now, pay=None, budget=60, log=print, clock=time.time, pay_
                 log('  hands: not counted again', t, str(e)[:80])
                 continue
             hd['ck'] = int(now)
+            for x in hd['it']:
+                worth(x, items[t][4])
             if hd['lv'] == 'refuse':                   # they left: the whole token is read again, and only without anybody else in their place it goes back
-                near = lambda x: x['n'] >= BACK * HALF * x['of'] if x['k'] == 'PAYER' else x['k'] in REFUSE and x['now'] >= BACK * REFUSE[x['k']]      # noqa: E731
+                near = lambda x: x['n'] >= BACK * HALF * x['of'] if x['k'] == 'PAYER' else x['k'] in REFUSE and x['now'] >= BACK * limit(x['k'], x)      # noqa: E731
                 if not any(map(near, hd['it'])):
                     left.add(t)
             follow(hd, had, now)
@@ -550,7 +574,7 @@ def run(items, chain, now, pay=None, budget=60, log=print, clock=time.time, pay_
         slow = 15 if chain in SINCE else 8
         if clock() - spent >= start + budget or not whole(t) and spent + slow > pay_s:
             continue
-        w, birth, dev, pool = items[t]
+        w, birth, dev, pool, value = items[t]
         t0, had, was, waited = clock(), hd_of(t), codes(w['hd']) if out(w) else None, spent
         swaps = bool(pool) and len(pool) == 66 and now - had.get('rt', 0) >= SWAPS_S and had.get('s', 0) < 60
         try:
@@ -573,7 +597,7 @@ def run(items, chain, now, pay=None, budget=60, log=print, clock=time.time, pay_
                 said = [pay.get(a) for a in some]
                 log('  hands: payers of', t, f'{len(some)} largest holders, {round(spent - waited)} s:', sum(bool(f) for f in said), 'told,', said.count(''), 'older than the token,',
                     sum(f == 0 and f != '' for f in said), 'service or nobody,', said.count(None), 'not read')
-            hd = verdict(judge(chain, d, t, dev, paid=paid))
+            hd = verdict(judge(chain, d, t, dev, paid=paid, value=value))
             if had.get('r') == RULE:
                 hd = carry(had, hd, now, swaps)
             miss = sum(a not in pay for a in some) if chain in STATE else 0

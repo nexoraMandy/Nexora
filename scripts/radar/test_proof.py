@@ -254,6 +254,7 @@ class RobotsOfTheHouse(unittest.TestCase):
         self.assertFalse(self.go(robot[:9] + people)[1])                                    # too few trades to say
         self.assertFalse(self.go(robot + people, code={self.LAUNCH: '0xef0100' + '7' * 40})[1])      # a wallet, not a contract
         self.assertFalse(self.go(robot + people * 3)[1])                                    # less than half: people trade it
+        self.assertEqual(c['w'], 1)                                                         # older than the three days that were counted
 
     def test_may_come_back(self):
         top10 = __import__('top10')
