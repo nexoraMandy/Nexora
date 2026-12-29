@@ -2723,6 +2723,12 @@ Pedido do dono: "quais tokens subiram mais nas 24 horas desde que a Nexora encon
 Os três do dia ($ARC, $STAX, $QYRON), mais sete em cartas, e a $STAFFA (+391% no topo desde que foi achada, sempre com o valor de agora ao lado). Token com alerta aberto no site não entra. O `README.md` de lá diz como refazer com os números de outro dia.
 A legenda dele leva nome, @ e ticker de cada um dos três e da $STAFFA, e o dev só quando o próprio projeto publicou quem é.
 
+### Vídeo da $STAFFA (29/12/2026)
+Pedido do dono: "Faz um só do staf, veja mais da tese e tudo mais". `out/staffa-video/NEXORA-STAFFA.mp4` (48 s, 1920×1080, inglês, sem voz): o token que mais subiu da NEXORA, num mundo em 3D de colunas de basalto (o logo do projeto). O `README.md` de lá diz como refazer.
+- **Lido na blockchain:** o piso (ETH no cofre ÷ tokens em circulação) não caiu nenhuma vez em 154 leituras, nem quando o preço caiu 45%. O preço é 78 vezes o piso, e o vídeo diz isso.
+- **O dev nunca vendeu, mas espalhou:** 7,5% do supply estão na carteira dele e em cinco que receberam dela, duas novas (28/12, 18:25 e 23:11 UTC). O robô da Base já segue essas mesmas seis (`cluster` no `base_work.json`), sem nenhuma venda. Se uma vender, o vídeo e a carta ficam errados.
+- **Valor de mercado = preço × supply sem o que foi queimado** (é a conta da DEX Screener). Preço × 1 bilhão dava 7% a mais.
+
 ### Vídeo "Who Holds It?" (28/12/2026)
 Pedido do dono: "faz o vídeo bonitinho… usa a identidade do site. Coloca a musiquinha… bate sincronizado. Mostra esses dois tokens, mostra que tá segurando os devs lá". `out/devs-hold-video/NEXORA-Who-Holds-It.mp4` (29 s, inglês): $HOP e $FCC REWARD, os dois devs que nunca venderam e quanto cada um segura. O `README.md` de lá diz
 como refazer.
