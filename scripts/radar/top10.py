@@ -102,6 +102,7 @@ SLOW_MAX = 5
 TURN_S = 5 * 60                # a launch window still being read stops after this and goes on in the next turn (blocks are kept)
 STEP_S = 90                    # a step takes no new token after this: what was read is saved and shown
 LATE_S = 20 * 60               # a token of the list not read for this long goes first, slow or not
+OLD_S = 75 * 60                # outside the top 10: not read for this long, it opens the round (after 2 h the page takes it off the list)
 FAIL_S = 2 * 60                # a refresh that failed waits this long, so it never holds back the others
 RETRY_S = 60 * 60              # a token that failed for a reason that can change is scanned again after this
 DROP_S = 6 * 3600              # a clean token out of the top for this long leaves the list (a new scan brings it back)
@@ -482,20 +483,30 @@ def is_slow(w):
 
 
 def round_of(todo, work, now):
-    """The work of one round, in order: tokens of the list that are late, every quick token (no limit), then at most
-    SLOW_MAX slow ones, then the follow-ups. The step saves after STEP_S and the next one plans again."""
+    """The work of one round, in order: one token from outside the top 10 that waited too long (first), tokens of the top 10
+    that are late, every quick token (no limit), then at most SLOW_MAX slow ones, then the follow-ups. The step saves after
+    STEP_S and the next one plans again.
+    The first place: the top 10 alone fills the time of the robot, and who stood last in the line was never read ($ROOQ and
+    $OFFROUTER left the page with nothing against them, 29/12/2026; the follow-ups waited days). When nobody of the list waited
+    too long and the top 10 is on time, it goes to a new token or to a follow-up."""
     def w(x):
         return work['tokens'].get(x[1]) or {}
 
     def last(x):
         return w(x).get('rf') or w(x).get('sc') or 0
     top = [x for x in todo if x[0] == 'refresh' and x[2] < TOP]
+    out = sorted((x for x in todo if x[0] == 'refresh' and x[2] >= TOP), key=last)
+    follow = sorted((x for x in todo if x[0] == 'follow'), key=lambda x: follow_due(w(x)))
     late = sorted((x for x in top if now - last(x) >= LATE_S), key=last)
-    rest = [x for x in todo if x not in late and x[0] != 'follow']
+    # a reading that failed, or that is done in turns, never keeps the first place for itself
+    first = [x for x in out if now - max(last(x), w(x).get('ff') or 0) >= OLD_S and not (late and w(x).get('go'))][:1]
+    if not first and not late:
+        first = ([x for x in todo if x[0] == 'scan' and x[2] >= TOP] + follow)[:1]
+    rest = [x for x in todo if x not in late and x not in first and x not in out and x[0] != 'follow'] + [x for x in out if x not in first]
     quick = sorted((x for x in rest if x in top and not is_slow(w(x))), key=last)
     quick += [x for x in rest if x not in top and not is_slow(w(x))]
     slow = sorted((x for x in rest if is_slow(w(x))), key=lambda x: (x not in top, last(x)))
-    return late + quick + slow[:max(0, SLOW_MAX - sum(1 for x in late if is_slow(w(x))))] + [x for x in todo if x[0] == 'follow']
+    return first + late + quick + slow[:max(0, SLOW_MAX - sum(1 for x in late if is_slow(w(x))))] + [x for x in follow if x not in first]
 
 
 def wide_again(work, market, policy):

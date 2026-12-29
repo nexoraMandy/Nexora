@@ -101,15 +101,73 @@ class Round(unittest.TestCase):
         todo = [('refresh', tok(i), i) for i in range(10)] + [('scan', tok(20 + i), 5) for i in range(4)] + \
                [('scan', tok(30 + i), 6) for i in range(6)] + [('follow', tok(40), 12)]
         got = [t for k, t, s in top10.round_of(todo, work, NOW)]
+        self.assertEqual(got[0], tok(40))                                          # the top 10 is on time: one of the line outside opens
+        got = got[1:]
         self.assertEqual(got[:7], [tok(i) for i in range(9, 2, -1)])               # quick refreshes, the oldest first
         self.assertEqual(got[7:13], [tok(30 + i) for i in range(6)])               # every new token, more than 5
-        self.assertEqual(got[13:18], [tok(2), tok(1), tok(0), tok(23), tok(22)])   # 5 slow: the list first, then the oldest
-        self.assertEqual(got[18:], [tok(40)])
+        self.assertEqual(got[13:], [tok(2), tok(1), tok(0), tok(23), tok(22)])     # 5 slow: the list first, then the oldest
 
     def test_a_late_token_of_the_list_goes_first_even_if_slow(self):
         work = {'tokens': {tok(0): {'st': 'CLEAN', 'rf': NOW - 1300, 'tm': 600}, tok(1): {'st': 'CLEAN', 'rf': NOW - 500, 'tm': 5}}}
         todo = [('refresh', tok(1), 0), ('refresh', tok(0), 1)]
         self.assertEqual([x[1] for x in top10.round_of(todo, work, NOW)], [tok(0), tok(1)])
+
+    def order(self, tokens, todo):
+        return [t for k, t, s in top10.round_of(todo, {'tokens': tokens}, NOW)]
+
+    def test_who_waited_too_long_outside_the_top_opens_the_round(self):
+        # $ROOQ and $OFFROUTER (29/12/2026): last in the line, never read, out of the page after two hours with nothing against them
+        tokens = {tok(i): {'st': 'CLEAN', 'rf': NOW - 1300, 'tm': 20} for i in range(10)}                       # the whole top 10 is late
+        tokens.update({tok(11): {'rf': NOW - 3100}, tok(12): {'rf': NOW - top10.OLD_S - 60}, tok(13): {'rf': NOW - 4 * 3600, 'tm': 500}})
+        todo = [('refresh', tok(i), i) for i in range(10)] + [('refresh', tok(i), 12) for i in (11, 12, 13)] + [('follow', tok(40), 12)]
+        got = self.order(tokens, todo)
+        self.assertEqual(got[0], tok(13))                                          # the oldest one, even slow
+        self.assertEqual(got[1:11], [tok(i) for i in range(10)])                   # only one: then the top 10
+        self.assertEqual(got[11:], [tok(12), tok(11), tok(40)])                    # and the others, the oldest first
+        self.assertEqual(sorted(got), sorted(t for k, t, s in todo))               # nobody twice, nobody forgotten
+
+    def test_a_reading_that_fails_does_not_keep_the_first_place(self):
+        tokens = {tok(0): {'st': 'CLEAN', 'rf': NOW - 1300}, tok(11): {'rf': NOW - 9 * 3600, 'ff': NOW - 300}, tok(12): {'rf': NOW - top10.OLD_S}}
+        todo = [('refresh', tok(0), 0), ('refresh', tok(11), 12), ('refresh', tok(12), 12)]
+        self.assertEqual(self.order(tokens, todo)[0], tok(12))
+        tokens[tok(12)]['go'] = 1                                                  # read in turns: not before a late token of the top 10
+        self.assertEqual(self.order(tokens, todo)[0], tok(0))
+
+    def test_the_first_place_goes_to_a_new_token_then_to_the_oldest_follow_up(self):
+        tokens = {tok(0): {'st': 'CLEAN', 'rf': NOW - 600}, tok(41): {'st': 'REJECTED', 'sc': NOW - 9 * 3600}, tok(40): {'st': 'REJECTED', 'sc': NOW - 7 * 3600}}
+        todo = [('refresh', tok(0), 0), ('scan', tok(20), top10.TOP), ('follow', tok(40), 12), ('follow', tok(41), 12)]
+        self.assertEqual(self.order(tokens, todo), [tok(20), tok(0), tok(41), tok(40)])
+        self.assertEqual(self.order(tokens, todo[:1] + todo[2:]), [tok(41), tok(0), tok(40)])
+        tokens[tok(0)]['rf'] = NOW - 1300                                          # the top 10 is late: it goes before them
+        self.assertEqual(self.order(tokens, todo)[0], tok(0))
+
+    def test_nobody_is_left_behind_in_a_whole_day(self):
+        # the reading times of 29/12/2026 on a slow day: the top 10 alone (one token of it takes minutes) fills the time of the robot.
+        # The old order left one of them the whole day without a reading, and gave a look to 1 of the 18 that had left.
+        top = [12, 15, 14, 33, 28, 16, 55, 300, 68, 38]
+        out = [34, 70, 129, 55, 98, 9, 25, 35, 12, 27, 18, 28, 43, 30, 40, 28, 90]
+        w = {tok(i): {'st': 'CLEAN', 'rf': NOW - 60 * i, 'tm': 1.5 * s} for i, s in enumerate(top + out)}
+        w.update({tok(50 + i): {'st': 'REJECTED', 'rf': NOW - 40 * 3600, 'tm': 25} for i in range(18)})
+        now, seen, worst = NOW, set(), {'top': 0, 'out': 0}
+        while now < NOW + 86400:
+            todo = [('refresh', tok(i), i) for i in range(10) if now - w[tok(i)]['rf'] >= top10.REFRESH_S]
+            todo += [('refresh', tok(i), 12) for i in range(10, 27) if now - w[tok(i)]['rf'] >= top10.ACC_REFRESH_S]
+            todo += [('follow', tok(i), 12) for i in range(50, 68) if now >= top10.follow_due(w[tok(i)])]
+            now, start = now + 17, now
+            for kind, t, slot in top10.round_of(todo, {'tokens': w}, now):
+                if now - start > top10.STEP_S + 17:
+                    break
+                now += w[t]['tm']
+                if kind == 'follow':
+                    seen.add(t)
+                else:
+                    k = 'top' if slot < top10.TOP else 'out'
+                    worst[k] = max(worst[k], now - w[t]['rf'])
+                w[t]['rf'] = now
+        self.assertLess(worst['out'], 2 * 3600)                                    # the page takes off the list what was not read for 2 h
+        self.assertLess(max(now - w[tok(i)]['rf'] for i in range(27)), 2 * 3600)
+        self.assertLess(worst['top'], 45 * 60)
+        self.assertEqual(len(seen), 18)                                            # and the tokens that left get their looks
 
     def item(self, work, kind, st, why):
         market = {tok(1): good(1)}
