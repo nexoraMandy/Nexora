@@ -39,5 +39,7 @@ for(const c of JSON.parse(readFileSync(resolve(root,'wallet-rainbow/files.json')
 }
 copyFileSync(resolve(root,'og-mandyfiles.jpg'),resolve(dist,'og-mandyfiles.jpg'));
 copyFileSync(resolve(root,'og.jpg'),resolve(dist,'og.jpg'));
+// the robots' panel (/painel): test site only, never on the official one
+if(process.env.VERCEL_ENV==='preview')cpSync(resolve(root,'painel'),resolve(dist,'painel'),{recursive:true});
 process.env.NEXORA_WALLET_OUT=resolve(dist,'wallet-ui');
 await import('./build.mjs');

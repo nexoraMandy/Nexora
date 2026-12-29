@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#05070f">
+<title>Painel dos robôs · NEXORA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23070a16'/%3E%3Cpath d='M2 5h7M2 8h10M2 11h5' stroke='%23b4ff3a' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/painel/painel.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="/" title="Abrir o site de testes">NEXORA</a>
+  <span class="onde">Painel dos robôs</span>
+  <span class="lido" id="lido" role="status"></span>
+  <button class="bt" id="ler" type="button">Atualizar</button>
+</header>
+<main>
+  <section class="chamada" aria-live="polite"><h1 id="frase">Lendo os robôs…</h1><p id="sub"></p></section>
+  <ul class="alertas" id="alertas"></ul>
+  <div class="comando" id="comando"></div>
+  <div id="robos"></div>
+  <section id="testes" hidden></section>
+  <section class="historico" id="historico" hidden></section>
+</main>
+<div class="dica" id="dica" role="tooltip" hidden></div>
+<dialog id="caixa"></dialog>
+<div class="aviso" id="aviso" role="status" hidden></div>
+<noscript>O painel precisa de JavaScript.</noscript>
+<script src="/painel/leitura.js"></script>
+<script src="/painel/painel.js"></script>
+</body>
+</html>

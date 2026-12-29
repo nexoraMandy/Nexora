@@ -62,6 +62,8 @@ function verifiedPairedSample(r,w,now){
  return {score:Math.max(0,Math.min(100,Math.round(50+roiPct/2))),roiPct,quoteAsset:r.quoteAsset,quotePaidRaw:r.quotePaidRaw,quoteReceivedRaw:r.quoteReceivedRaw,buyTx:r.buyTx,sellTx:r.sellTx,token:r.token,matchedTokenRaw:r.buyTokenRaw,closedSampleCount:1,observedAt:r.observedAt,netPnlVerified:false,approved:false};
 }
 module.exports=async(req,res)=>{
+ // the robots' panel (/painel) shares this function (the free plan of Vercel limits how many there are); it does not exist on the official site
+ if(req.query?.painel!==undefined&&process.env.VERCEL_ENV==='preview')return require('./_painel.cjs').painel(req,res);
  if(req.method!=='GET'){res.setHeader('Allow','GET');return res.status(405).json({error:'method_not_allowed'});}
  if(Object.keys(req.query||{}).some(k=>k!=='_vercel_share'))return res.status(400).json({error:'unexpected_query'});
  try{
