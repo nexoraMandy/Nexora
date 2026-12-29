@@ -4,15 +4,18 @@ O dono, depois de ver os quatro cenários e os três filtros (`../mandy-set`): "
 
 `pronto/NEXORA-My-Room.mp4`: 20 s, 1080×1920 (em pé, como um story), 60 quadros por segundo, inglês, com a voz dela e legendas. **Fora do site.** O arquivo daqui é a cópia leve; o inteiro foi mandado no chat e se refaz com `join.sh`.
 
+**2ª versão (29/12, à tarde).** O dono, da primeira: "a lista no meio… tava com a iluminação bugada… Na segunda parte ficou estranho, ela ficou apontando e o rosto dela ficou mexendo com o corpo parado… nesse modo a Mandy sempre tenha que ficar mais pra frente… um close bem fechado". A listra do moletom foi tecida de novo como um cetim liso (`SATIN`), a luz vai soltando o corpo de cima para baixo, todas as cenas são de perto (`CAM`), o corpo acompanha a cabeça (`LEAN`) e a mão aberta saiu do quadro: a bolha e o cartão flutuam ao lado do rosto.
+
 ## ESCOLHIDO PELO DONO: vale para todo vídeo da série
-- **Cenário padrão = O QUARTO**, branco e azul: parede branca, o letreiro NEXORA em azul, prateleira com luz azul, janela no fim da tarde, o mapa na tela. Na estante só há bolhas de vidro: **token nenhum fica de enfeite** (dois que estavam lá caíram para os rejeitados no mesmo dia). O token só entra na mão dela, no episódio dele.
+- **Sempre em close:** rosto grande, pouco corpo, nada de braço apontando.
+- **Cenário padrão = O QUARTO**, branco e azul: parede branca, o letreiro NEXORA em azul, prateleira com luz azul, janela no fim da tarde, o mapa na tela. Na estante só há bolhas de vidro: **token nenhum fica de enfeite** (dois que estavam lá caíram para os rejeitados no mesmo dia). O token só entra no episódio dele.
 - **O ESTÚDIO** entra quando algo pede uma cor: roxo = Ink, azul = Base, verde = Robinhood, vermelho = red flag, dourado com luz de persiana = MANDY FILES. As luzes do quarto apagam, o anel se desenha, a cor se espalha pela parede e o nome sobe atrás dela.
 - **Filtro = FILME VIVO** (o A). A luz da cena cai nela, o fundo vaza na borda, grão de filme, brilho; pele e azul do moletom continuam vivos.
 
 | Segundo | O que acontece | Foto dela |
 |---|---|---|
 | 0 | Só o letreiro aceso; as luzes do quarto acendem. "Welcome to my room." | `b07` |
-| 2 | "Projects." uma bolha na palma da mão; "Wallets." a bolha vira um cartão. "Everything I find, I show you here." | `b12` |
+| 2 | "Projects." uma bolha ao lado do rosto; "Wallets." a bolha vira um cartão. "Everything I find, I show you here." | `b12` |
 | 6,5 | "And when something matters..." As luzes apagam; o anel se desenha. "the lights change." | `b07` |
 | 9,5 | "Purple for Ink. Blue for Base. Green for Robinhood." uma cor por segundo, com tokens de cada rede em bolhas | `b07` |
 | 12,5 | "Red flag: the dev sold." | `b05` |
@@ -21,7 +24,7 @@ O dono, depois de ver os quatro cenários e os três filtros (`../mandy-set`): "
 
 Bordões: "Red flag: the dev sold." e "Follow the money." As outras falas foram gravadas para este vídeo (`say.py`, 78 créditos).
 
-**Verdade na tela:** os nove tokens das bolhas estavam aprovados na lista ao vivo em 29/12, 13:34 UTC; são exemplo de cada rede, não recomendação. A carteira do cartão está ativa no mapa da NEXORA (nenhum número dela aparece, e nada convida a copiar). Refazendo o vídeo noutro dia, conferir as listas de novo.
+**Verdade na tela:** os nove tokens das bolhas estavam aprovados na lista ao vivo em 29/12, 15:50 UTC; são exemplo de cada rede, não recomendação. A carteira do cartão está ativa no mapa da NEXORA (nenhum número dela aparece, e nada convida a copiar). Refazendo o vídeo noutro dia, conferir as listas de novo.
 
 ## Um episódio novo
 O cenário já está pronto (`modelo/*.blend`, para abrir no Blender; `room.py`): só ela e o que está na mão mudam. Texto novo → `say.py`; atuação → `act.py`; o que aparece → `stage.py` (`front`, `scene`).
