@@ -20,6 +20,7 @@ Pedido do dono: "Não precisa [refazer o THE FASTEST HAND], apenas feche mais um
 | `mix.py` | a banda do site, as vozes, a harpa da piscada e os ruídos feitos aqui (a palma da plateia é junta demais, de propósito) |
 | `lab.js`, `look.sh`, `sheet.sh` | a bancada do teatro e as folhas de prova |
 | `rec.js`, `cut.json`, `render.sh` | a gravação em pedaços |
+| `patch.py` | limpa, num pedaço já gravado, uma lâmpada do fundo que aparece por uma fresta do cabelo (`c6`: `patch.py …/20.mp4 17 33 1112 640 54 50`) |
 
 ## Refazer
 O ambiente é o de `../mandy-3d` (o `README.md` de lá). `python3 acting.py takes`, `./faces.sh` (~45 min), `python3 acting.py sync`, `python3 lines.py`; depois `./look.sh SAÍDA 640 3 4 1.2 5.6 …` (provas), `./render.sh 4`, `python3 mix.py`, `node rec.js join`.
