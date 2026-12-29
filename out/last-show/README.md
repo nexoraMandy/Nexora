@@ -18,4 +18,4 @@ NXV_WORK=<filme> node rec.js join && python3 ../../scripts/pack_video.py NEXORA-
 
 `<filme>/tex` é um link para `<rostos>/tex`, e `<filme>/skin.png` para o de lá.
 
-**O que ensinou:** num grupo de robôs `lamp` escurece o robô inteiro, não só o olho; numa poltrona vazia o assento fica em pé, e é ali que cabe um ingresso; quatro geradores de rosto ao mesmo tempo não cabem na memória quando outra coisa roda junto (são três agora, e o `faces.sh` para se um deles morrer).
+**O que ensinou:** conferir o pico do som no arquivo pronto, não só na mixagem (a compressão do áudio criou um de −0,1 dB no tombo dos robôs, e `-aac_coder fast` resolveu); num grupo de robôs `lamp` escurece o robô inteiro, não só o olho; numa poltrona vazia o assento fica em pé, e é ali que cabe um ingresso; quatro geradores de rosto ao mesmo tempo não cabem na memória quando outra coisa roda junto (são três agora, e o `faces.sh` para se um deles morrer).
