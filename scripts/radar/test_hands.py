@@ -167,7 +167,7 @@ class Hands(unittest.TestCase):
         old = lambda: {'lv': 'refuse', 'it': [{'k': 'GROUP', 'n': 283, 'now': 48.0, 'peak': 50.0}], 'w': [w(1)], 'i': [[0]], 'at': 9_990, 'r': 2}      # noqa: E731
         t = {'hd': old()}
         self.assertEqual(self.go(t, 48), ({}, {'t'}))       # nothing there by the rule of today: the filter reads it again
-        self.assertEqual(t['hd'], {'lv': None, 'at': 10_000, 'r': H.RULE})
+        self.assertEqual((t['hd'], t['hl']), ({'lv': None, 'at': 10_000, 'r': H.RULE}, 0))      # a mistake, not somebody who left: the memory forgets it (behind.py)
         t = {'hd': old()}
         self.assertEqual(self.go(t, 48, big), ({}, set()))      # still too much by the rule of today: it stays out, and nothing is said twice
         self.assertEqual((H.out(t), t['hd']['r'], t['hd']['it'][0]['n']), (True, H.RULE, 2))
@@ -261,6 +261,7 @@ class Hands(unittest.TestCase):
         t = {'e': {'mint': {'block': 1}}}
         self.go(t, 0, self.group(39.0))
         self.assertEqual(self.go(t, 12.0, self.group(12.0), now=10_100.0), ({}, {'t'}))
+        self.assertEqual(t['hl'], 1)                        # they held it and left: the memory keeps them (behind.py)
         self.assertEqual((t['hd']['lv'], [(x['now'], x['was']) for x in H.public(t['hd'])['it']]), ('alert', [(12.0, 39.0)]))
 
     def test_who_made_it_rise_stays_between_two_readings_of_the_trades(self):
