@@ -1,7 +1,7 @@
 # O GitHub da NEXORA, pasta por pasta (29/12/2026)
 
 Aula em vídeo para o dono: o que é cada pasta, o que quer dizer cada termo (.md, build, commit, branch, deploy…), como mexer e o que está errado no repositório.
-9 min 40 s, 1920×1080, português, narrado e com legenda. **O vídeo não fica no repositório** (o peso é um dos problemas que ele mostra).
+9 min 40 s, 1920×1080, português, narrado e com legenda. O vídeo está aqui na versão leve (`scripts/pack_video.py`): foi o primeiro a entrar assim, pela regra que o dono deu no mesmo dia.
 
 - **A ideia:** a NEXORA é um restaurante. scripts = cozinha, data = despensa, build = cozinhar, index.html = prato pronto, api = garçom, .github = turno da noite, risk-intelligence = fiscalização, wallet-rainbow = embalagem, out = estúdio de vídeo.
 - **De um lado a tela de verdade** (fotos das páginas do GitHub, com o mouse e o marcador), **do outro o desenho** que se desenha sozinho.

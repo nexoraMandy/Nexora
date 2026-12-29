@@ -2783,19 +2783,19 @@ O caso: o $HOP estava na lista com a carteira que lançou segurando 70,1% do sup
 - Endereço não é pessoa: os textos dizem o que as carteiras fizeram. Testes: `python3 -m unittest scripts/radar/test_hands.py`, `risk-intelligence/scan-hands.test.cjs`.
 
 ### Vídeo "O GitHub da NEXORA, pasta por pasta" e o que está errado no repositório (29/12/2026)
-Pedido do dono: "Eu não entendo como funciona o GitHub… faça um vídeo em português completo, me mostrando as pastas… faça um desenho também, intuitivo". `out/github-video/` (9 min 40 s; o `README.md` de lá diz como refazer; o vídeo em si não fica no repositório).
+Pedido do dono: "Eu não entendo como funciona o GitHub… faça um vídeo em português completo, me mostrando as pastas… faça um desenho também, intuitivo". `out/github-video/` (9 min 40 s; o `README.md` de lá diz como refazer).
 **Para explicar qualquer coisa a ele, usar a mesma imagem:** a NEXORA é um restaurante, ele é o dono, `scripts` é a cozinha, build é cozinhar, `index.html` é o prato pronto, a `api` é o garçom, os workflows são o turno da noite.
 **A arrumação, passo a passo** (o dono, 29/12: "vamos começar a corrigir os erros, passo a passo para não ter erro"). Um passo de cada vez, sempre com cópia antes e com o OK dele no que apaga:
 - [x] **Os robôs baixam só o que usam** (`sparse-checkout` nos sete `radar-*.yml`): ~90 MB em 5 s, no lugar do projeto inteiro (2,5 GB de vídeos, ~50 s; foi esse download que parou a `radar-ink` em 28/12). **Robô novo que ler uma pasta fora de `.github`, `api`, `data`, `radar`, `risk-intelligence` e
   `scripts` precisa dela na lista.** `radar` está ali por causa da branch de estado: a pasta dela segue a mesma lista. Testado numa cópia: 4 robôs gravando ao mesmo tempo (20 de 20), seis robôs de verdade por uma volta e os testes. **Só vale depois de publicado no `main`.**
 - [x] **Arquivos velhos da raiz fora** (radar antigo, dois prints, `research-v3.html` e o `CONTINUAR.md`, que mandava trabalhar na branch abandonada `mandy-video`). Tudo continua no histórico do git. O redirecionamento de `/radar` ficou.
-- [ ] **Cofre dos vídeos:** um repositório à parte, fechado, com a cópia do projeto inteiro (todas as branches), conferida antes de apagar qualquer coisa. As Releases do GitHub serviriam, mas esta sessão não tem permissão para criar. **No cofre, desligar as Actions antes de mandar a cópia:** os robôs iriam junto e rodariam pagos.
-- [ ] **Vídeo novo não entra mais neste repositório** (`.gitignore` e regra aqui), só depois de o cofre existir.
+- [ ] **Cofre dos vídeos** (o dono, 29/12: "depois fazemos um clone para isso"; até lá não se apaga vídeo nem branch)**:** um repositório à parte, fechado, com a cópia do projeto inteiro (todas as branches), conferida antes de apagar qualquer coisa. As Releases do GitHub serviriam, mas esta sessão não tem permissão para criar. **No cofre, desligar as Actions antes de mandar a cópia:** os robôs iriam junto e rodariam pagos.
+- [x] **Vídeo novo entra compactado ao máximo; modelo 3D de referência entra inteiro** (regra do dono, 29/12: "vídeos novos entram compactados ao máximo, modelos 3D de referência para a criação de vídeos entram com a qualidade total"). O passo a passo está na seção 6.
 - [ ] **Branches antigas:** apagar depois do cofre, com a lista vista por ele.
 - [ ] **O ✕ vermelho em todo commit é a Cloudflare** (`Workers Builds: nexora`), ainda ligada ao repositório; a Vercel está certa. Só ele desliga, no painel da Cloudflare.
 - [ ] **O repositório é público:** este arquivo e a conta da nota podem ser lidos por qualquer pessoa. **Não tornar privado sem plano:** os robôs só rodam de graça em repositório público (privado, ~US$ 1.300 por mês). Caminho: os segredos num repositório à parte, fechado.
 - **O peso, medido em 29/12** (cópia completa: 7,14 GB; o GitHub recomenda no máximo 10): **94% são vídeos**; as gravações dos robôs não pesam quase nada (o que estava escrito aqui, que elas pesavam, era engano). 4,3 GB só existem em branches fora do `main`: sem elas ficam 2,8 GB, sem mexer no site nem reescrever o histórico. Na última semana
-  entraram ~600 MB por dia: nesse ritmo os 10 GB chegam em cerca de cinco dias. Apagar uma branch não libera o espaço na hora: o GitHub limpa quando quer.
+  entraram ~600 MB por dia (nesse ritmo os 10 GB chegariam em cerca de cinco dias; quase tudo eram filmes prontos, que agora entram compactados: THE FASTEST HAND foi de 59 para 7 MB, ONE HAND de 16 para 4). Apagar uma branch não libera o espaço na hora: o GitHub limpa quando quer.
 
 ### Vídeo "Who Holds It?" (28/12/2026)
 Pedido do dono: "faz o vídeo bonitinho… usa a identidade do site. Coloca a musiquinha… bate sincronizado. Mostra esses dois tokens, mostra que tá segurando os devs lá". `out/devs-hold-video/NEXORA-Who-Holds-It.mp4` (29 s, inglês): $HOP e $FCC REWARD, os dois devs que nunca venderam e quanto cada um segura. O `README.md` de lá diz
@@ -3962,6 +3962,15 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
 - Para mudanças, me mande o pedido no chat ou um zip novo. Eu sincronizo os arquivos (apagando os que saíram da pasta `assets/`, porque os nomes têm código de versão), faço o commit e dou push.
 - Tokens novos: mande o **CA** no chat.
 
+### Vídeo novo: compactado ao máximo. Modelo 3D de referência: inteiro (REGRA DO DONO, 29/12/2026)
+O dono: "vídeos novos entram compactados ao máximo, modelos 3D de referência para a criação de vídeos entram com a qualidade total".
+- **Antes do commit de um vídeo:** `python3 scripts/pack_video.py out/…/NOME.mp4`. Vídeo só de desenho, texto e telas: `--drawing` antes do nome (aperta mais). O arquivo leve fica com o nome dele e entra no repositório; o inteiro fica ao lado, `NOME.full.mp4`, que o git ignora. **É o inteiro que se manda ao dono,** para postar: o X e os iPhones mais antigos não abrem o leve (AV1).
+- O inteiro se perdeu: `python3 scripts/pack_video.py --post out/…/NOME.mp4` faz uma cópia que o X aceita.
+- Dica nossa (não é regra dele): mandar só a versão final. Cada versão que entra fica no histórico para sempre, mesmo apagada depois; teste e prévia ficam na pasta de rascunho.
+- **Nunca compactar nem reduzir** o que é modelo de referência: `out/mandy-3d/` e `out/mandy-kit/` (malhas, texturas, imagens e clipes de lá). Modelo novo em outra pasta = pôr a pasta em `MODELS`, no `pack_video.py`.
+- Os vídeos do site (`assets/`) têm os seus próprios conversores. Os 138 de antes da regra (`data/old_videos.json`) ficam como estão: trocar por um menor deixaria o repositório mais pesado.
+- Quem confere: `risk-intelligence/pack-video.test.cjs` (`node --test`) e `pack_video.py --check`. A compressão foi escolhida olhando os quadros: com mais aperto, o rosto da Mandy ganha manchas de cor.
+
 ---
 
 ## 7. Estrutura do repositório
@@ -4024,6 +4033,7 @@ scripts/token_logo.*, map_look.*, radar_new.*, look_new.*, app_phone.*, price_ch
 api/logo.js, chart.js, card.js, share.js, _logo.cjs, _share.cjs → a foto, o preço e o cartão de compartilhar de cada token e carteira; _logo_block.json tira uma foto do ar
 data/                                     → listas geradas pela análise (não públicas; vazia no momento)
 scripts/pipeline/                         → análise on-chain usada para achar as wallets
+scripts/pack_video.py                     → compacta vídeo novo antes do commit (seção 6); data/old_videos.json = os de antes da regra
 scripts/build_site.py                     → injeta data/nexora_wallets.json no index.html (rótulo da rede: NEXORA_CHAIN_LABEL; relógio = hora do snapshot, `generated_at` do holdings, ou NEXORA_NOW)
 scripts/polish.py, perf.py, galaxy.py…    → ajustes aplicados pelo build_site.py (polimento visual, desempenho, galáxia, Mandy, rádio)
 scripts/band.py, band.js                  → a banda dos filmes: música do MANDY FILES e estação JAZZ LOUNGE (assets/band/, data/band.json)
