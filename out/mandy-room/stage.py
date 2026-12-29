@@ -75,15 +75,16 @@ def name(st, s, word, t, a, z, gain):
 
 def scene(st, t, k):
     """what is behind her → linear picture, the light on her"""
-    q = st.tr.get(str(int(round(t * FPS)))) or {'face': [540, 740], 's': .5}; sc = 1 / q['s']; dx = -46 + 4 * np.sin(t * .7) if k == 'rb' else (q['face'][0] - 540) * -.05 + 5 * np.sin(t * .7)
+    q = st.tr.get(str(int(round(t * FPS)))) or {'face': [540, 740], 's': .5}; sc = 1 / q['s']; dx = -106 + 4 * np.sin(t * .7) if k == 'rb' else (q['face'][0] - 540) * -.05 + 5 * np.sin(t * .7)
     if k in ('ra', 'rb', 'rf') or t < OFF + .16:
         z = dict(ra=lerp(1.0, 1.035, ss(t, 0, 2)), rb=lerp(1.0, 1.03, k01(t, 2, 6.5)), rc=1.035 + .10 * ss(t, 6.5, 8.2), rf=lerp(1.035, 1.0, k01(t, 17, 20)))[k]
         day, sg = 1., 1.
         if k == 'ra': day = .035 + .965 * ss(t, .16, .62); sg = lerp(1.9, 1., day)
         if k == 'rc': day = 1 - ss(t, OFF - .02, OFF + .07); sg = 1 - ss(t, OFF + .02, OFF + .12)
         if k == 'rf': off = ss(t, 18.98, 19.10); day = 1 - .972 * off; sg = 1 + .9 * off * (1 - .35 * np.exp(-max(0, t - 19.) * 9) * (np.sin(t * 95) > .2))
-        b = k == 'rb'; s = st.view(st.dayb if b else st.day, dx, 0, z); s = s * hx('ffffff') * day if day > .5 else s * lerp(hx('6f8bff'), hx('ffffff'), day) * day; g = st.view(st.sign, dx, 0, z) if not b else 0; s = s + g * sg * 1.5 if not b else s
-        m = st.view(st.neonb if b else st.neon, dx, 0, z)[..., None]; m = np.clip(m * 1.5, 0, 1); dk = 1 - np.clip((day - .1) / .7, 0, 1); s = s * (1 - m) + m * (hx('1230ff') * 1.25 * (1 - dk) + hx('dbe4ff') * 5.2 * dk) * min(sg, 1.6)
+        near = 1.13 + .02 * (k == 'rb'); z *= near; up_ = -(960 - 250) * (1 - 1 / z)                                     # nearer to her, so the room is nearer too, and softer; the sign stays over her head
+        b = k == 'rb'; s = st.view(st.dayb if b else st.day, dx, up_, z); s = s * hx('ffffff') * day if day > .5 else s * lerp(hx('6f8bff'), hx('ffffff'), day) * day; g = st.view(st.sign, dx, up_, z) if not b else 0; s = s + g * sg * 1.5 if not b else s
+        s = np.where((st.y / H > .22)[..., None], B(s, 5.), B(s, 1.)); m = st.view(st.neonb if b else st.neon, dx, up_, z)[..., None]; m = np.clip(m * 1.5, 0, 1); dk = 1 - np.clip((day - .1) / .7, 0, 1); s = s * (1 - m) + m * (hx('1230ff') * 1.25 * (1 - dk) + hx('dbe4ff') * 5.2 * dk) * min(sg, 1.6)
         low = 'sign' if k == 'rf' else 'night' if k == 'rc' else mix('night', 'sign', .45); return s, mix(low, 'day', float(np.clip((day - .03) * 1.04, 0, 1)))
     if t < RING: return st.view(st.key, dx, 0, 1.12) * hx('0a1444') * .22, mix('night', 'night', 0)
     z = {'rc': 1.0 + .16 * (1 - ss(t, 8.96, 9.75)) + .012 * (t - 10), 'rd': .985 + .015 * (t - 12.5), 're': .99 + .014 * (t - 14.5)}[k]; key, rg = st.view(st.key, dx, 0, z), st.view(st.ring, dx, 0, z)
@@ -108,7 +109,7 @@ def scene(st, t, k):
 def front(st, c, t, k):
     """what floats over her hand: a project, a wallet, both"""
     if k != 'rb': return c
-    q = st.tr[str(int(round(t * FPS)))]; px, py = q['palm']; bob = 7 * np.sin(t * 2.2); both = ss(t, 4.16, 4.60); g1, g2 = pop(t, 2.46), pop(t, 3.46); flip = ss(t, 3.34, 3.62)
+    px, py = 196, 990; bob = 7 * np.sin(t * 2.2); both = ss(t, 4.16, 4.60); g1, g2 = pop(t, 2.46), pop(t, 3.46); flip = ss(t, 3.34, 3.62)
     bx, by, bw = lerp(px + 62, px - 6, both), lerp(py - 205, py - 128, both), lerp(300, 214, both); wx, wy, ww = lerp(px + 70, px + 116, both), lerp(py - 190, py - 292, both), lerp(372, 330, both)
     a = lambda y: 90 * y
     if t > 3.48: c = lay(c, st.sprite('card'), wx, wy + bob * .8, ww * min(1, max(g2, 0) * .3 + .7), yaw=a(1 - out(t, 3.48, 3.92)) * -1 + 7 * np.sin(t * 1.4) * (t > 3.9), roll=-4 + 2 * np.sin(t * 1.1), soft=1.1 * both, gain=1.)
@@ -129,8 +130,9 @@ def caption(st, v, t):
 
 def picture(st, t):
     k = shot(t); n = int(round(t * FPS)); her = K.her(f'{WK}/f/{n:04d}.png'); s, S = scene(st, t, k); a, c = her[..., 3], her[..., :3]; sk = K.skin(c) * a; r = np.random.default_rng(5); pore = B(r.normal(0, 1, (H, W)).astype(f32), 1.1) * 2.6
-    p = K.light(c, a, S, 1., np.maximum(s, .02)); p *= (1 + .035 * pore * sk)[..., None]; p *= (1 + np.stack([sk * .05, sk * -.012, sk * .02], -1))
+    p = K.light(c, a, S, 1., None); p *= (1 + .035 * pore * sk)[..., None]; p *= (1 + np.stack([sk * .05, sk * -.012, sk * .02], -1))
     if k == 're': an = np.radians(-9); y = K.H; v = st.y * np.cos(an) + st.x * np.sin(an); bl = B(np.clip(np.sin(v / 34 + 2.3 + .10 * np.sin(t * .8)) * 2.4 + .3, 0, 1).astype(f32), 6); p *= (.62 + .58 * bl)[..., None]
+    q = st.tr[str(n)]; y0, y1 = q['face'][1] + 440 * q['s'], q['face'][1] + 1350 * q['s']; g = np.clip((st.y - y0) / (y1 - y0), 0, 1); g = g * g * (3 - 2 * g); p *= (1 - (.60 if k in ('ra', 'rb', 'rf') or t < OFF else .74) * g)[..., None]                # the light is for the face
     s = s * S['ev']; al = np.clip((B(a, .8) - .12) / .80, 0, 1)[..., None]; wrap = BB(np.minimum(s, 3) * (1 - a[..., None]), 26); o = p * al + s * (1 - al); o += wrap * al * np.clip(1 - B(a, 9), 0, 1)[..., None] * (1.5 if k in ('rc', 'rd', 're') and t > OFF else .85); o *= (1 - .20 * BB(a, 60) * (1 - al[..., 0]))[..., None]; o = front(st, o, t, k)
     hi = np.maximum(o - .75, 0); hi = hi / (1 + hi * .12); L = lum(o); o = o + .20 * B(hi, 7) + .16 * BB(hi, 26) + .10 * BB(hi, 80); hl = np.maximum(L - .62, 0) * (1 if k in ('rc', 'rd', 're') and t > OFF else .25); o += (B(hl, 10) + .5 * BB(hl, 26))[..., None] * hx('ff4a20') * .42 * (0 if k in ('ra', 'rb', 'rf') else .6); v = K.srgb(K.curve(o * 1.12, 1.16))
     d = np.hypot((st.x - W / 2) / (W * .80), (st.y - H * .44) / (H * .66)); room = k in ('ra', 'rb', 'rf') or t < OFF; v *= (1 - (.12 if room else .34) * np.clip(d - .55, 0, 1) ** 1.5)[..., None]; L = lum(v)[..., None]; v = v + (1 - L) ** 3 * f32([.002, .005, .030]) * (0 if k == 're' else 1) + L ** 2 * f32([.012, .004, -.012]) * (0 if room else 1)

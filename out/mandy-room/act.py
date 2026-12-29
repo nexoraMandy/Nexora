@@ -3,7 +3,7 @@ Four official pictures of her: b07 (hands in the pockets), b12 (the open hand), 
 degrees: head (t, down, to the left of the picture, tilt) · look (t, to the right of the picture, up)"""
 import os, sys, numpy as np
 sys.path.insert(0, os.environ['KIT3']); import perform as P
-FPS, B, DUR, OH = 60, .5, 20., 1920; HP = 'happy:.5,neutral:.5'; HARD = 'neutral:.6,contempt:.4'
+FPS, B, DUR, OH = 60, .5, 20., 1920; SATIN = LEAN = 1; HP = 'happy:.5,neutral:.5'; HARD = 'neutral:.6,contempt:.4'
 SH, LI, NE, BA = 'Projects. Wallets. Everything I find, I show you here.', 'And when something matters... the lights change.', 'Purple for Ink. Blue for Base. Green for Robinhood.', "Come back anytime. I'll leave the light on."
 # line: recording, its words, second of the video − second of the recording, the part that is used (one recording is cut where she breathes, so that each part falls on its beat)
 VO = {'room': ('room1', 'Welcome to my room.', .35, (.04, 1.08)), 'proj': ('show1', SH, 2.40, (.05, .72)), 'wall': ('show1', SH, 2.58, (.86, 1.48)), 'every': ('show1', SH, 2.55, (1.58, 3.72)),
@@ -38,8 +38,8 @@ frame = lambda S, f: {**{k: float(S[k][f]) for k in KEYS}, 'E': S['E'][f]}
 play = lambda k: P.play({x: v for x, v in SHOTS[k].items() if x != 'pic'}, VO)
 first = lambda k: int(round(SHOTS[k]['a'] * FPS)); count = lambda k: int(round((SHOTS[k]['b'] - SHOTS[k]['a']) * FPS))
 # the camera: (second, px of the photo to one of the screen × 1080, where her face is on the screen)
-CAM = dict(ra=[(0., 2240, 540, 690), (2., 2110, 540, 690)], rb=[(2., 2700, 776, 700), (6.5, 2580, 784, 694)], rc=[(6.5, 1880, 540, 720), (8.0, 1720, 540, 732), (8.96, 1700, 540, 734), (9.7, 2330, 540, 738), (12.5, 2240, 540, 736)],
-           rd=[(12.5, 2360, 590, 690), (14.5, 2200, 592, 692)], re=[(14.5, 2300, 540, 740), (17., 2160, 540, 742)], rf=[(17., 2110, 540, 690), (20., 2230, 540, 690)])
+CAM = dict(ra=[(0., 1660, 540, 772), (2., 1540, 540, 776)], rb=[(2., 1440, 742, 772), (6.5, 1370, 748, 770)], rc=[(6.5, 1500, 540, 778), (8.0, 1400, 540, 786), (8.96, 1390, 540, 788), (9.7, 1600, 540, 790), (12.5, 1520, 540, 790)],
+           rd=[(12.5, 1600, 640, 772), (14.5, 1500, 646, 776)], re=[(14.5, 1680, 540, 740), (17., 1560, 540, 746)], rf=[(17., 1540, 540, 774), (20., 1620, 540, 772)])                      # close, always (the owner, 29/12/2026): her face, little body
 EASE = lambda k, i: k == 'rc' and i == 2
 HAND = dict(rb=[(2., 2), (2.34, 2), (2.52, -6), (2.90, 3), (3.36, 2), (3.52, -6), (3.90, 3), (4.7, 0), (5.36, 1), (5.56, -7), (5.95, 7), (6.5, 1)], rd=[(12.5, 0), (12.60, 1), (12.80, -6), (12.98, 1), (13.4, 0), (13.72, -6), (14.0, 0), (14.5, 0)])
 FORE = dict(rb=[(2., .4), (2.52, -1.4), (2.95, .8), (3.52, -1.4), (3.95, .8), (4.7, 0), (5.56, -1.8), (6.0, 2.0), (6.5, .4)], rd=[(12.5, 0), (12.80, -1.1), (13.0, .2), (13.72, -1.1), (14.05, 0), (14.5, 0)])

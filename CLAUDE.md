@@ -3309,7 +3309,7 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 |---|---|---|---|---|
 | 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, The Suitcase |
 | 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open, Half of the Answer, My Room |
-| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Story of Every Token |
+| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Story of Every Token, Does Anybody Else Hear Jazz |
 | 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase |
 | 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect, Who Holds It, The Story of Every Token |
 | 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue |
@@ -3319,7 +3319,7 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 | 3 | Good to see you again, detective. | Que bom te ver de novo, detetive. | abertura, falando com quem assiste | Mandy Files |
 | 3 | Open one and follow the money. | Abra uma e siga o dinheiro. | convite para abrir um caso | — |
 | 3 | Follow the money. | Siga o dinheiro. | o rastro do dinheiro começa | The Boss, The Suitcase, My Room |
-| 3 | Back already? | Já voltou? | alguém que volta: a pessoa, ou o culpado | The Repeat Offender |
+| 3 | Back already? | Já voltou? | alguém que volta: a pessoa, ou o culpado | The Repeat Offender, Does Anybody Else Hear Jazz |
 | 3 | Let's find something interesting. | Bora achar alguma coisa interessante. | antes de mexer nos arquivos | Mandy Files, Mandy Picks, You Check |
 
 - A contagem veio do som dos próprios vídeos, comparado com cada gravação. As que o dono tirou da lista ("Only clean devs…", "Good news…", "He spread tokens…", "There you are.", "Scanning the dev's moves.") continuam no site como falas normais.
@@ -3813,9 +3813,16 @@ São três fotos oficiais dela que falam e mexem a mão, não um modelo 3D. O `R
 O dono, do vídeo acima: "isso ficou otimo, algo como uma influencer, mas preciso de filtros para disfaracar o 3d cru (como o files) mas mantendo a as cores vivas e bonitas, me de ideias para um cenario de fundo padrao, quero criar uma identidade para gerar mais videos assim, videos da mandy mostrando bons projetos e boas wallets".
 Depois de ver quatro cenários e três filtros (`out/mandy-set/`): "a identidade do site é aquele minimalismo branco e azul, faca o quarto com isso… mantenha o estudio… mais com a cara dos motion apple… o melhor filtro foi o primeiro… um cenario padrao e clean como um story com a id do site, e o estudio uma ideia de cores mudando para coisas que precisarem, como red fla, cores de redes, ou mencoes a mandy files".
 - **REGRA PARA TODO VÍDEO DA SÉRIE:** em pé, como um story (1080×1920); cenário padrão = **O QUARTO** branco e azul; **O ESTÚDIO** só quando algo pede uma cor (roxo Ink, azul Base, verde Robinhood, vermelho red flag, dourado MANDY FILES); filtro = **FILME VIVO**.
+- **REGRA DO DONO, O CLOSE (29/12):** "nesse modo a Mandy sempre tenha que ficar mais pra frente… sem mostrar tanto o corpo, porque o corpo não mexe… igual o da detetive mesmo… um close bem fechado". Rosto grande, pouco corpo, nada de braço apontando. No `act.py` de cada filme: `CAM` até ~1.700 e `LEAN = 1` (o corpo inteiro acompanha a cabeça, atrasado).
+- **A listra prateada** ("tava com a iluminação bugada"): na foto ela é uma folha cheia de manchas, e qualquer luz estourava. `SATIN = 1` tece ela de novo como um cetim liso, e a luz da cena vai soltando o corpo de cima para baixo. Os dois valem sempre.
 - **O vídeo que apresenta isso:** `out/mandy-room/pronto/NEXORA-My-Room.mp4` (20 s, inglês, com a voz dela). O quarto e o estúdio são modelos 3D inteiros em `out/mandy-room/modelo/`; o `README.md` de lá diz como fazer um episódio novo: só ela e o que está na mão mudam.
 - **Token nenhum fica de enfeite no cenário:** cai para os rejeitados e o vídeo fica errado. Ele só entra na mão dela, no episódio dele, conferido na lista ao vivo no dia.
 - **Nos episódios:** projeto mostrado leva a red flag junto quando tem uma; carteira é o que ela fez, com a data, nunca um convite para copiar (seguir as carteiras perdeu dinheiro na medição).
+
+### Vídeo "Does Anybody Else Hear Jazz?": a Mandy com bumpers (29/12/2026; fora do site)
+O dono: "a parte que ela cruza o braço ficou bem interessante, porque foi um corte seco… aquela coisa que a MTV Adult Swim fazia… cortes secos, rápido, com a musiquinha rápida. Jazz. Uma frase engraçada, com outro tom, e volta pro normal. Algo bem maluco mesmo… Acho que chama bumper". `out/mandy-bumper/pronto/NEXORA-Hear-Jazz.mp4` (20 s, em pé, inglês).
+- **Como é o bumper:** ela fala simpática no quarto; corte seco para o MANDY FILES (ou para uma tela preta com letras brancas pequenas), um segundo de jazz a 240 batidas por minuto, uma frase fria, e volta como se nada tivesse acontecido, no mesmo compasso da música do quarto. Nunca fusão nem transição.
+- **O que serve para outros vídeos:** `out/mandy-bumper/`: o jazz com instrumentos de verdade (`jazz.py`), a tela preta (`card` no `stage.py`) e o saxofone 3D de óculos escuros (`modelo/sax.blend`). O `README.md` de lá diz como fazer outro.
 
 ### Fase N: idiomas (feito em 03/12/2026, pedido do dono)
 - [x] Seletor de idioma no topo (globo, entre RÁDIO e MÚSICA): English / Português. Troca **sem recarregar**: transição

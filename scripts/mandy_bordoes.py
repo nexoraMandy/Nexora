@@ -27,7 +27,7 @@ LOCK = ROOT / 'data/mandy_bordoes.json'
 TAG = {'en': 'bt1', 'pt': 'js3'}
 # os filmes com a voz dela, do mais antigo ao mais novo
 FILMES = ['Dev Wallet Map', 'Scan Queue', 'Eighteen Seconds', 'The Boss', 'The Music Box', 'The Suspect', 'Mandy Files', 'Clean Hands', 'The Repeat Offender', 'The Partner', 'Four Signatures', 'The Naughty List',
-          'The Coin in the Bread', 'Case Still Open', 'Case Closed', 'One Pocket', 'Half of the Answer', 'Strings Attached', 'Mandy Picks, You Check', 'Who Bought First', 'Who Holds It', 'The Fastest Hand', 'The Suitcase', 'The Story of Every Token', 'My Room']
+          'The Coin in the Bread', 'Case Still Open', 'Case Closed', 'One Pocket', 'Half of the Answer', 'Strings Attached', 'Mandy Picks, You Check', 'Who Bought First', 'Who Holds It', 'The Fastest Hand', 'The Suitcase', 'The Story of Every Token', 'My Room', 'Does Anybody Else Hear Jazz']
 FOUND = dict(en="Here's what I found. The details are on the screen.", pt="Aqui está o que eu encontrei. Os detalhes estão na tela.")
 CENT = dict(en="The dev never sold. Not one cent.", pt="O dev nunca vendeu. Nem um centavo.")
 BACK = dict(en="Back already? Let's find something interesting.", pt="Voltou rápido! Bora achar alguma coisa interessante.")
@@ -39,7 +39,7 @@ BORDOES = [
     dict(k='flag', prio=1, en="Red flag: the dev sold.", pt="Alerta: o dev vendeu.", p=[[0, 16]],
          quando='a prova da venda aparece', onde=['ser_mid', 'mapa'], vezes=['Dev Wallet Map', 'Eighteen Seconds', 'Mandy Files', 'Case Still Open', 'Half of the Answer', 'My Room']),
     dict(k='found', prio=1, en="Here's what I found.", pt="Aqui está o que eu encontrei.", grava=FOUND, corte=dict(en=(0, 1.30), pt=(0, 1.65)), p=[[0, 4]],
-         quando='abrir ou fechar a investigação; sem "the details are on the screen"', onde=['closed', 'still'], vezes=['The Repeat Offender', 'The Coin in the Bread', 'Case Still Open', 'One Pocket', 'Who Bought First', 'The Fastest Hand', 'The Story of Every Token']),
+         quando='abrir ou fechar a investigação; sem "the details are on the screen"', onde=['closed', 'still'], vezes=['The Repeat Offender', 'The Coin in the Bread', 'Case Still Open', 'One Pocket', 'Who Bought First', 'The Fastest Hand', 'The Story of Every Token', 'Does Anybody Else Hear Jazz']),
     dict(k='sold', prio=1, en="The dev never sold.", pt="O dev nunca vendeu.", mais='Not one cent.', grava=CENT, corte=dict(en=(0, 1.15)), p=[[0, 7]],
          quando='dev inocentado; "Not one cent." é opcional', onde=['cleared', 'mapa'], vezes=['Dev Wallet Map', 'Scan Queue', 'The Suspect', 'Mandy Picks, You Check', 'Who Holds It', 'The Suitcase']),
     # prioridade 2: já em dois vídeos
@@ -61,7 +61,7 @@ BORDOES = [
     dict(k='money', prio=3, en="Follow the money.", pt="Siga o dinheiro.", grava=MONEY, corte=dict(en=(.775, 1.80)), p=[[0, 3]],
          quando='o rastro do dinheiro começa', onde=[], vezes=['The Boss', 'One Pocket', 'Strings Attached', 'The Suitcase', 'My Room']),
     dict(k='back', prio=3, en="Back already?", pt="Já voltou?", grava=BACK, corte=dict(en=(0, .88)), p=[[0, 0]],
-         quando='alguém que volta: a pessoa, ou o culpado', onde=[], vezes=['The Repeat Offender', 'Half of the Answer']),
+         quando='alguém que volta: a pessoa, ou o culpado', onde=[], vezes=['The Repeat Offender', 'Half of the Answer', 'Does Anybody Else Hear Jazz']),
     dict(k='find', prio=3, en="Let's find something interesting.", pt="Bora achar alguma coisa interessante.", grava=BACK, corte=dict(en=(.88, 2.60)), p=[[0, 7]],
          quando='antes de mexer nos arquivos', onde=[], vezes=['Mandy Files', 'Mandy Picks, You Check']),
 ]
