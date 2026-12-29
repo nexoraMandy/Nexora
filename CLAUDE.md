@@ -3268,9 +3268,9 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 |---|---|---|---|---|
 | 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List |
 | 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open |
-| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open |
+| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, The Story of Every Token |
 | 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Who Holds It |
-| 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect, Who Holds It |
+| 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect, Who Holds It, The Story of Every Token |
 | 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue |
 | 2 | He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect |
 | 2 | Low lights, slow bass, nothing to worry about. | Luz baixa, baixo lento e nada pra se preocupar. | abertura calma, antes de tudo dar errado | Eighteen Seconds, Clean Hands |
@@ -3738,6 +3738,10 @@ Pedido do dono: a Mandy vai virar animações curtas em loop (~6 s). O site já 
 ### A Mandy original viva: 5 segundos sem filtro e sem a roupa de detetive (29/12/2026; fora do site)
 O dono: "Como fica uma animação da Mandy em 5 segundos sem filtro e sem a roupa de detetive? A Mandy original". `out/mandy-original/NEXORA-Mandy-Original.mp4` (1080×1350, sem som): a foto oficial dela, com o moletom azul, animada com o mesmo rosto que atua nos filmes (`out/mandy-3d`, branch `claude/magical-sagan-w0eefp`), sem o preto e dourado, sem batom e sem a frieza.
 O `README.md` de lá diz como refazer. Serve para a Mandy da página e do terminal, se ele quiser.
+
+### Vídeo "The Story of Every Token": a Mandy original apresenta o site (29/12/2026; fora do site)
+O dono, depois de ver a Mandy original viva: "Experimente fazer um vídeo com esse modelo 3d apresentando algo do site". `out/mandy-presents/NEXORA-The-Story-of-Every-Token.mp4` (27,5 s, 1080×1350, 60 quadros por segundo, inglês, com a voz dela e legendas): o mapa de verdade na palma da mão dela, a tese, o dev, quem recomenda e a red flag de um token de exemplo.
+São três fotos oficiais dela que falam e mexem a mão, não um modelo 3D. O `README.md` de lá diz como fazer outro com outra fala ou outro token.
 
 ### Fase N: idiomas (feito em 03/12/2026, pedido do dono)
 - [x] Seletor de idioma no topo (globo, entre RÁDIO e MÚSICA): English / Português. Troca **sem recarregar**: transição
