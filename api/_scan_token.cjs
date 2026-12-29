@@ -278,7 +278,7 @@ function soldIn(receipt, wallet) {
     const t = lg.topics || [];
     if (!t.length) continue;
     if (L.SWAPS.has(t[0])) return true;
-    if (t[0] === L.T.TRANSFER && t.length === 3 && L.money().includes(lc(lg.address)) && L.unpad(t[2]) === wallet) return true;
+    if (t[0] === L.T.TRANSFER && t.length === 3 && L.money().includes(lc(lg.address)) && L.unpad(t[2]) === wallet && !L.empty(lg)) return true;
   }
   return false;
 }
@@ -438,7 +438,7 @@ async function poolCheck(job, ctx) {
   if (ctx.deadline.over(9000)) return 'more';
   try {
     const r = await POOL.check(job.address, m.pool, m.priceUsd, d.mint.block, s.head, new Set(Object.keys(d.cluster)), ctx.deadline, s.pm || (s.pm = {}));
-    s.lp = { usd: r.usd, out: r.out.slice(0, 5), holds: r.holds };
+    s.lp = { usd: r.usd, out: r.out.slice(0, 5), holds: r.holds, quote: r.quote };
     if (r.usd != null) { m.realUsd = Math.round(r.usd * 100) / 100; s.reasons.market = marketReasons(m); }
     return [...(r.out.length ? ['DEV_REMOVED_LIQUIDITY'] : []), ...(r.holds >= POOL.MIN_SHARE ? ['DEV_CONTROLS_LIQUIDITY'] : [])];
   } catch (e) {
@@ -612,8 +612,10 @@ async function ethCluster(seeds, dev, rows, infra) {
     }
     if (Object.keys(members).length > D.MAX_MEMBERS) return { members, services: [] };
   }
-  const funders = {};
-  for (const [b, f, v, h] of inBy[dev] || []) if (!(f in members) && !infra.has(f) && !(f in funders)) funders[f] = [b, v, h];
+  const funders = {}, moved = {};
+  for (const [, a, v] of [...(inBy[dev] || []), ...(outBy[dev] || [])]) moved[a] = (moved[a] || 0) + Number(BigInt(v));
+  const fake = L.copies(moved);                            // a drop of ETH from an address made to look like one he really uses
+  for (const [b, f, v, h] of inBy[dev] || []) if (!fake.has(f) && !(f in members) && !infra.has(f) && !(f in funders)) funders[f] = [b, v, h];
   const services = [];
   const fk = await kinds(Object.keys(funders));
   const feoas = Object.keys(funders).filter(f => fk[f] === 'eoa');
@@ -633,10 +635,10 @@ async function ethCluster(seeds, dev, rows, infra) {
   return { members, services };
 }
 
-// WETH / USDG the members sent to other wallets over the token's life (one hop). Two ways to ask the node, whichever needs fewer
+// WETH / USDG, and the coin the pool is paired with (`quote`), the members sent to other wallets over the token's life (one hop). Two ways to ask the node, whichever needs fewer
 // requests: one wallet per query (10 million blocks per window) or a list of wallets (100 000 blocks per window). Resumable.
-async function erc20Funding(dp, start, head, infra, deadline, save = () => {}, memo) {
-  const assets = L.money();
+async function erc20Funding(dp, start, head, infra, deadline, save = () => {}, memo, quote) {
+  const assets = [...L.money(), ...(quote ? [quote] : [])];
   const members = Object.keys(dp.members);
   if (!dp.funding) {
     const single = Math.ceil((head - start + 1) / Math.min(D.TOKEN_SPAN, L.NET.span)) * members.length;
@@ -657,7 +659,7 @@ async function erc20Funding(dp, start, head, infra, deadline, save = () => {}, m
       if (lg.topics.length !== 3) continue;
       const from = L.unpad(lg.topics[1]), to = L.unpad(lg.topics[2]);
       if (to in dp.members || infra.has(to) || L.BURN.has(to) || !(from in dp.members) || to in f.found) continue;
-      f.found[to] = { via: t.asset === L.A.WETH ? 'weth' : 'usdg', from, hop: dp.members[from].hop + 1, tx: lg.transactionHash, block: L.int(lg.blockNumber) };
+      f.found[to] = { via: t.asset === L.A.WETH ? 'weth' : t.asset === quote ? 'quote' : 'usdg', from, hop: dp.members[from].hop + 1, tx: lg.transactionHash, block: L.int(lg.blockNumber) };
     }
     f.i++;
     save();
@@ -666,6 +668,18 @@ async function erc20Funding(dp, start, head, infra, deadline, save = () => {}, m
   const n = eoas.length ? await nonces(eoas) : {};
   for (const t of eoas) if ((n[t] || 0) < D.SERVICE_NONCE) dp.members[t] = f.found[t];      // a service it paid is not a wallet of the dev
   return true;
+}
+
+// The wallets linked by money whose receipt does not show it (scripts/radar/proof.py, the same rule): a transfer above zero, of a known money, from
+// the one that paid to it. What did not come is read again at the next tick, never believed.
+async function unproven(members, token, quote) {
+  const list = Object.keys(members).filter(a => ['weth', 'usdg', 'quote'].includes(members[a].via) && members[a].tx);
+  if (!list.length) return [];
+  const good = new Set([...L.money(), ...(quote ? [quote] : [])]);
+  const rc = await L.batch(list.map(a => ['eth_getTransactionReceipt', [members[a].tx]]), { workers: 3 });
+  if (rc.some(r => r == null)) throw new L.Incomplete('receipt missing');
+  return list.filter((a, i) => !(rc[i].logs || []).some(lg => (lg.topics || []).length === 3 && lg.topics[0] === L.T.TRANSFER && !L.empty(lg) && good.has(lc(lg.address)) &&
+    L.unpad(lg.topics[1]) === members[a].from && L.unpad(lg.topics[2]) === a));
 }
 
 // The transfers tokenFlow looks at. A busy token has tens of thousands of transfers (many requests); of a small group only what
@@ -833,8 +847,14 @@ async function deep(job, ctx) {
     if (Object.keys(members).length > D.MAX_MEMBERS) { dp.status = 'TOO_WIDE'; return; }
     if (ctx.deadline.over(8000)) return 'more';
   }
-  const infra = new Set([...(dp.infraAll || []), job.address, ...L.vaults().flat(), ...L.money(), d.mint.factory || '', d.mint.to || '']);
-  if (!(await erc20Funding(dp, d.mint.block, s.head, infra, ctx.deadline, ctx.save, home() ? undefined : s.memo || (s.memo = {})))) return 'more';
+  const quote = POOL.coin((s.lp && s.lp.quote) || (s.market && s.market.quote));
+  const infra = new Set([...(dp.infraAll || []), job.address, ...L.vaults().flat(), ...L.money(), quote || '', d.mint.factory || '', d.mint.to || '']);
+  if (!(await erc20Funding(dp, d.mint.block, s.head, infra, ctx.deadline, ctx.save, home() ? undefined : s.memo || (s.memo = {}), quote))) return 'more';
+  if (!dp.proven) {                                        // no link without a receipt that shows it
+    const bad = await unproven(dp.members, job.address, quote);
+    for (const a of bad) delete dp.members[a];
+    dp.proven = 1;
+  }
   if (ctx.deadline.over(12000)) return 'more';
   if (Object.keys(dp.members).length > D.MAX_MEMBERS) { dp.status = 'TOO_WIDE'; return; }
   const flow = await tokenFlow(job, dp, infra, ctx.deadline);
@@ -850,7 +870,7 @@ async function deep(job, ctx) {
   dp.holdPct = flow.holdPct;
   const linked = Object.values(dp.members).filter(m => m.via !== 'seed');
   dp.linked = linked.length;
-  dp.byVia = Object.fromEntries(['eth', 'funder', 'sibling', 'weth', 'usdg', 'token'].map(k => [k, linked.filter(m => m.via === k).length]));
+  dp.byVia = Object.fromEntries(['eth', 'funder', 'sibling', 'weth', 'usdg', 'quote', 'token'].map(k => [k, linked.filter(m => m.via === k).length]));
   if (known && known.status === 'SOLD' && !dp.sold.length) dp.sold = splitSales(known.sold || []).side;   // a sale already read never goes away
   if (!dp.sold.length && !own.length && s.market && s.market.pool) {
     // Nobody sold: did a linked wallet take liquidity out, or empty another pool it had opened?
@@ -1162,7 +1182,7 @@ function live(job) {
 //   g  the wallets of the dev's group, in the order they came in: how it is linked (d = the dev, e = got ETH, f = funded the dev, s = sibling,
 //      w/u = WETH/USDG, t = got the token, q = still being followed), where in the launch window (base 36) and ! when it sold
 //   l  the wallets of the site that traded it: the first letters of the address and ! when it still holds
-const VIA = { seed: 'd', eth: 'e', funder: 'f', sibling: 's', weth: 'w', usdg: 'u', token: 't' };
+const VIA = { seed: 'd', eth: 'e', funder: 'f', sibling: 's', weth: 'w', usdg: 'u', quote: 'u', token: 't' };
 const LOTS = 48, GROUP = 28;
 function tape(s, cluster) {
   const v = {}, d = s.dev || {}, dp = s.deep || {};
@@ -1185,4 +1205,4 @@ function tape(s, cluster) {
   return Object.keys(v).length ? v : null;
 }
 
-module.exports = { say, links, place, deepScan, groupTransfers, firstMint, step, abort, progress, STAGES, PHASES, live, tape, VETO, UNREAD, tradesAgain, splitSales, pairRow, marketStandard, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };
+module.exports = { unproven, erc20Funding, say, links, place, deepScan, groupTransfers, firstMint, step, abort, progress, STAGES, PHASES, live, tape, VETO, UNREAD, tradesAgain, splitSales, pairRow, marketStandard, marketReasons, tradeReasons, soldIn, ethCluster, eat, track };

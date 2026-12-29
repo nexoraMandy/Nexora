@@ -328,7 +328,7 @@ def _sold_in(receipt, wallet, quotes=None):
             continue
         if t[0] in SWAPS:
             return True
-        if t[0] == rpc.TRANSFER and len(t) == 3 and lg['address'].lower() in (quotes or (WETH, USDG)) and rpc.unpad(t[2]) == wallet:
+        if t[0] == rpc.TRANSFER and len(t) == 3 and lg['address'].lower() in (quotes or (WETH, USDG)) and rpc.unpad(t[2]) == wallet and not rpc.empty(lg):
             return True
     return False
 

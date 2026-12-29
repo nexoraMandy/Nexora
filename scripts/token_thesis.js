@@ -100,7 +100,7 @@ function nxThCalls(t, k) {
     <p class="src">${nxV3T("It is what each person said in public, not a signal of the NEXORA. They may hold the token or have been paid to talk about it.", "É o que cada pessoa disse em público, não é sinal da NEXORA. Quem fala pode ter o token ou ter sido pago para falar.")}</p></div>`;
 }
 function nxThFlags(t, k) {
-  const L = [...nxThLive(t), ...(k && k.con || [])], who = c => c.live ? nxV3T("Read by our robot", "Lido pelo nosso robô") : c.src === "dev" ? nxV3T("The dev says so", "O dev mesmo diz") : nxV3T("The project says so", "O projeto mesmo diz");
+  const L = [...nxThLive(t), ...(k && k.con || [])], who = c => c.live ? nxV3T("Read by our robot", "Lido pelo nosso robô") : c.src === "us" ? nxV3T("Checked by NEXORA", "Conferido pela NEXORA") : c.src === "dev" ? nxV3T("The dev says so", "O dev mesmo diz") : nxV3T("The project says so", "O projeto mesmo diz");
   return `<div class="vw"><div class="list n${Math.min(4, L.length)}">${L.map((c, i) => `<article class="cd rf"><header><b>${who(c)}</b><span>${i + 1} ${nxV3T("of", "de")} ${L.length}</span></header><h3>${_(c.live ? c.t.charAt(0).toUpperCase() + c.t.slice(1) : nxThL(c.t))}</h3><p>${_(nxThL(c.d))}</p></article>`).join("")}</div>
     ${k && k.con ? `<p class="src">${nxV3T("Source", "Fonte")}: ${nxThA(k.site, nxThHost(k.site))} · ${nxThDay(k.at)}</p>` : ""}</div>`;
 }

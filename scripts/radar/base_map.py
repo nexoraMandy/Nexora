@@ -74,13 +74,14 @@ def window_rows(dev, lo, hi):
 
 
 def pulse(token, entry):
-    """What changes when the dev or a wallet linked to him moves: the dev's ETH, nonce, WETH and USDC, and the token balance
+    """What changes when the dev or a wallet linked to him moves: the dev's ETH, nonce, WETH, USDC and coin of the pool, and the token balance
     of every wallet of the group. The same pulse = nothing happened, and the map does not need to be built again."""
     dev = entry['mint']['signer']
     group = sorted(set((entry.get('deep') or {}).get('members') or {}) | {dev})
     bal = lambda t, a: ('eth_call', [{'to': t, 'data': dev_map.BALANCE_OF + a[2:].rjust(64, '0')}, 'latest'])   # noqa: E731
-    return ask([('eth_getBalance', [dev, 'latest']), ('eth_getTransactionCount', [dev, 'latest']), bal(bw.WETH, dev), bal(bw.USDC, dev)] +
-               [bal(token, a) for a in group])
+    quote = bt.deep_dev.quote_of(entry)
+    return ['read %d' % dev_map.READ, *ask([('eth_getBalance', [dev, 'latest']), ('eth_getTransactionCount', [dev, 'latest']), bal(bw.WETH, dev), bal(bw.USDC, dev)] +
+                                           ([bal(quote, dev)] if quote else []) + [bal(token, a) for a in group])]
 
 
 def build(token, symbol, entry, head, rows=None):

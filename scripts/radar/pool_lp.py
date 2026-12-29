@@ -36,7 +36,7 @@ ADDS = {MINT_V2, MINT_V3}
 NATIVE = '0x' + '0' * 40
 OWNER_OF, BALANCE_OF, DECIMALS = '0x6352211e', '0x70a08231', '0x313ce567'
 TOKEN0, TOKEN1, EXTSLOAD, SLOT0 = '0x0dfe1681', '0xd21220a7', '0x1e2eaeaf', '0x3850c7bd'
-VIA_ORDER = {'seed': 0, 'funder': 1, 'eth': 2, 'weth': 3, 'usdg': 3, 'sibling': 4, 'token': 5}
+VIA_ORDER = {'seed': 0, 'funder': 1, 'eth': 2, 'weth': 3, 'usdg': 3, 'quote': 3, 'sibling': 4, 'token': 5}
 
 
 class Unread(Exception):
@@ -266,7 +266,7 @@ def gate_check(chain, token, pool, price_usd, entry, head, manager, stable):
         lp['why'] = str(e)[:100]
         return ['POOL_UNREAD']
     lp.pop('why', None)
-    lp.update(usd=round(st['usd'], 2) if st['usd'] is not None else None, at=int(time.time()))
+    lp.update(usd=round(st['usd'], 2) if st['usd'] is not None else None, at=int(time.time()), q=st['quote'])
     reasons = []
     if out:
         lp['out'] = out[:5]

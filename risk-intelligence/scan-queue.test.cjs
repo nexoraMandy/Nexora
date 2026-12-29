@@ -419,7 +419,8 @@ test('token rules: the same market cuts as the radar (token_gate.market_reasons)
 test('token rules: a sale is a transfer out in a swap or paid in WETH / USDG', () => {
   const w = A(5);
   assert.equal(TOKEN.soldIn({ logs: [{ address: A(9), topics: [L.T.SWAP_V4, '0x' + '1'.repeat(64)], data: '0x' }] }, w), true);
-  assert.equal(TOKEN.soldIn({ logs: [{ address: L.A.WETH, topics: [L.T.TRANSFER, L.pad(A(9)), L.pad(w)], data: '0x' }] }, w), true);
+  assert.equal(TOKEN.soldIn({ logs: [{ address: L.A.WETH, topics: [L.T.TRANSFER, L.pad(A(9)), L.pad(w)], data: '0x5' }] }, w), true);
+  assert.equal(TOKEN.soldIn({ logs: [{ address: L.A.WETH, topics: [L.T.TRANSFER, L.pad(A(9)), L.pad(w)], data: '0x' }] }, w), false);      // paid with nothing is not paid (29/12/2026)
   assert.equal(TOKEN.soldIn({ logs: [{ address: L.A.WETH, topics: [L.T.TRANSFER, L.pad(w), L.pad(A(9))], data: '0x' }] }, w), false);
   assert.equal(TOKEN.soldIn({ logs: [{ address: A(3), topics: [L.T.TRANSFER, L.pad(w), L.pad(A(9))], data: '0x' }] }, w), false);
 });

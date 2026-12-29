@@ -47,6 +47,7 @@ import b20  # noqa: E402
 import token_gate  # noqa: E402
 import deep_dev  # noqa: E402
 import pool_lp  # noqa: E402
+import proof  # noqa: E402
 import inside_pay  # noqa: E402
 import token_radar  # noqa: E402
 import price_path  # noqa: E402
@@ -130,7 +131,7 @@ def kept_logs(start, end, topics, address, span, workers=4, most=None):
     tmp.write_text(json.dumps({'lo': old['lo'] if old else start, 'hi': upto,
                                'logs': [x for x in rows if int(x['blockNumber'], 16) <= upto]}, separators=(',', ':')))
     tmp.replace(path)                                 # also marks it as used today
-    return [x for x in rows if start <= int(x['blockNumber'], 16) <= end]
+    return [x for x in rows if start <= int(x['blockNumber'], 16) <= end and not rpc.empty(x)]      # what was kept before 29/12/2026 still has them
 
 
 def drop_old_logs(days=2):
@@ -295,10 +296,12 @@ def deep_check(token, entry, head, prev=None):
     if not mint or not seeds:
         return {'v': deep_dev.VERSION, 'status': 'ERROR', 'why': 'no dev (mint or cluster unknown)', 'checkedAt': int(time.time())}
     infra = {token, bw.POOL_MANAGER, bw.WETH, bw.USDC, (mint.get('factory') or ''), (mint.get('to') or '')}
-    t0, read_in = time.time(), (prev or {}).get('in')          # in: 1 = the money inside contracts was read too
+    t0, quote = time.time(), deep_dev.quote_of(entry)
+    infra.add(quote or '')
+    read_in = (prev or {}).get('in')                           # in: 1 = the money inside contracts was read too
     try:
         if prev and prev.get('status') in ('CLEAN', 'TOO_WIDE'):
-            members, lo_hi, services = deep_dev.pruned(prev['members']), prev['window'], prev.get('services', [])
+            members, lo_hi, services = deep_dev.pruned(prev['members'], token, quote), prev['window'], prev.get('services', [])
             if not read_in and len(members) <= deep_dev.MAX_MEMBERS and lo_hi[0] >= clock()['oldest']:      # read before the money inside contracts was
                 try:
                     more, services = base_cluster(seeds, mint['signer'], *lo_hi, mint['block'], infra)
@@ -313,9 +316,10 @@ def deep_check(token, entry, head, prev=None):
         if len(members) > deep_dev.MAX_MEMBERS:
             return {'v': deep_dev.VERSION, 'status': 'TOO_WIDE', 'window': lo_hi, 'members': members, 'services': services,
                     'checkedTo': head, 'checkedAt': int(time.time())}
-        members.update(deep_dev.erc20_funding(members, mint['block'], head, infra))
+        members.update(proof.proven(CHAIN, token, {**members, **deep_dev.erc20_funding(members, mint['block'], head, infra, quote=quote)}, quote))
         logs = member_logs(token, members, mint['block'], head)
         more = deep_dev.follow_tokens(members, logs, infra)
+        more = {a: m for a, m in proof.proven(CHAIN, token, {**members, **more}, quote).items() if a in more}
         if more:
             members.update(more)
             logs = member_logs(token, members, mint['block'], head)
@@ -332,7 +336,7 @@ def deep_check(token, entry, head, prev=None):
         return {
             'v': deep_dev.VERSION, 'status': 'SOLD' if sold else 'CLEAN', 'window': lo_hi, 'members': members, 'services': services,
             'sold': sold[:10], 'linked': len(linked),
-            'byVia': {k: sum(1 for m in linked.values() if m['via'] == k) for k in ('eth', 'funder', 'sibling', 'weth', 'usdg', 'token')},
+            'byVia': {k: sum(1 for m in linked.values() if m['via'] == k) for k in deep_dev.VIAS},
             'holdPct': round(100 * hold / total, 3) if total else None,
             'in': read_in, 'checkedTo': head, 'checkedAt': int(time.time()), 'secs': round(time.time() - t0), 'method': 'nonce',
         }

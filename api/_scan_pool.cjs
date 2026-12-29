@@ -12,7 +12,7 @@ const ADDS = new Set(['0x4c209b5fc8ad50758f13e2e1088ba56a560dff690a1c6fef26394f4
 const T_MINT_V3 = '0x7a53080ba414158be7ec69b987b5fb7d07dee101fe85488f0853ae16239d0bde', INCREASE_V3 = '0x3067048beee31b25b2f1681f88dac838c8bba36af25bfb2b7cf7473a5847e35f';
 const SPAN = 10000000, BEFORE = 3000, LOOKBACK = 7 * 86400;
 const MAX_WALLETS = 24, MAX_POOLS = 12, MAX_TXS = 600, MIN_SHARE = 0.2;
-const VIA = { seed: 0, funder: 1, eth: 2, weth: 3, usdg: 3, sibling: 4, token: 5 };
+const VIA = { seed: 0, funder: 1, eth: 2, weth: 3, usdg: 3, quote: 3, sibling: 4, token: 5 };
 const lc = a => String(a || '').toLowerCase();
 
 class Unread extends Error {}
@@ -200,7 +200,7 @@ async function check(token, pool, priceUsd, mintBlock, head, group, deadline, ke
     const own = await L.batch(big.map(p => ['eth_call', [{ to: p.by, data: '0x6352211e' + p.salt }, 'latest']]), { workers: 2, tries: 2 }).catch(e => { if (e.soft) throw e; return []; });
     holds = big.reduce((a, p, i) => a + (own[i] && own[i].length >= 66 && group.has(L.unpad(own[i].slice(0, 66))) ? Number(p.liq * 10000n / total) / 10000 : 0), 0);
   } else if (!L.NET.goplus && pool.length === 42 && !out.length) holds = await shareOf(pool, from, head, group, deadline, keep);
-  return { usd, out, holds };
+  return { usd, out, holds, quote };
 }
 
 // Liquidity taken out by a wallet linked to the dev (via 'lp'), or another pool one of them opened and emptied (via 'rug').
@@ -241,4 +241,7 @@ function quoteUsd(p) {
   return q != null && u != null && n > 0 ? Math.round(q * u / n * 100) / 100 : null;
 }
 
-module.exports = { check, linked, vaultOf, shareOf, quoteUsd, keccak, positions, amounts, modify, movedPool, Unread, MIN_SHARE, MODIFY };
+// The coin the pool is paired with, when it is not ETH, WETH or a dollar (they are read anyway): the dev is paid his fees in it too.
+const coin = q => (q && q !== L.A.NATIVE && !L.money().includes(q) && L.ADDRESS.test(q) ? q : null);
+
+module.exports = { coin, check, linked, vaultOf, shareOf, quoteUsd, keccak, positions, amounts, modify, movedPool, Unread, MIN_SHARE, MODIFY };

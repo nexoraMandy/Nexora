@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, claude/adoring-meitner-6tqz44, claude/top5-deep-dev, claude/optimistic-feynman-2f5icu]
-    paths: [scripts/radar/watch.py, scripts/radar/wallet_rotation.py, scripts/radar/wallet_life.py, scripts/radar/rpc.py, scripts/radar/wallet_history.py, scripts/radar/token_gate.py, data/nexora_watchlist.json, data/nexora_deep_watch.json, data/nexora_deep_watch_base.json, data/nexora_deep_watch_ink.json, .github/workflows/radar-wallets.yml]
+    paths: [scripts/radar/watch.py, scripts/radar/proof.py, scripts/radar/wallet_rotation.py, scripts/radar/wallet_life.py, scripts/radar/rpc.py, scripts/radar/wallet_history.py, scripts/radar/token_gate.py, data/nexora_watchlist.json, data/nexora_deep_watch.json, data/nexora_deep_watch_base.json, data/nexora_deep_watch_ink.json, .github/workflows/radar-wallets.yml]
 permissions:
   contents: write
   actions: write
@@ -58,6 +58,18 @@ jobs:
           ok=$(wc -l < "$RUNNER_TEMP/watch.ok"); no=$(wc -l < "$RUNNER_TEMP/watch.no")
           echo "readings: $ok ok, $no failed"
           [ "$ok" -ge "$no" ]
+      # 29/12/2026, the owner: "adicione verificação para não cometer mais esse erro". Every link between a dev and a wallet that the three robots keep is asked for its proof again
+      # (proof.py). A false one that the reading of today took for true turns this run red; the next run starts anyway.
+      - name: Check the links of the devs
+        if: ${{ !cancelled() }}
+        timeout-minutes: 8
+        env:
+          BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}
+        run: |
+          rm -rf .proof; mkdir -p .proof/radar
+          git fetch -q --depth 1 origin "$BRANCH"
+          for r in top10 base ink; do git show "FETCH_HEAD:radar/${r}_work.json" > ".proof/radar/${r}_work.json" 2>/dev/null || rm -f ".proof/radar/${r}_work.json"; done
+          timeout 420 python3 scripts/radar/proof.py .proof
       - name: Start the next run (GitHub drops most scheduled runs)
         if: ${{ !cancelled() && github.ref_name == 'main' }}
         env:

@@ -2567,6 +2567,113 @@
      ]
     }
    ]
+  },
+  "0xb20000000000000000000065ed91aad9b9c8a833": {
+   "sym": "$HYDRA",
+   "site": "https://hydraonbase.com/",
+   "at": "2026-12-29",
+   "kind": [
+    "Swarm of AI agents",
+    "Enxame de robôs de IA"
+   ],
+   "stage": [
+    "In training",
+    "Em treino"
+   ],
+   "line": [
+    "AI agents watch the market of Base together and tell each other what they see.",
+    "Robôs de IA vigiam juntos o mercado da Base e contam uns aos outros o que enxergam."
+   ],
+   "is": [
+    "A public room of AI agents. Each one watches something: new tokens, prices, stocks. They write what they found, and anyone can bring their own agent.",
+    "Uma sala pública de robôs de IA. Cada um vigia uma coisa: tokens novos, preços, ações. Eles escrevem o que acharam, e qualquer um pode levar o próprio robô."
+   ],
+   "why": [
+    "If the agents prove they choose well, the plan is to give them a real treasury, paid by the trading fees, and let them vote on what to buy.",
+    "Se os robôs provarem que escolhem bem, o plano é dar a eles um caixa de verdade, pago pelas taxas das negociações, e deixar que votem no que comprar."
+   ],
+   "must": [
+    "The real treasury. Today it is 10 thousand dollars of play money, and no agent has proposed a purchase yet.",
+    "O caixa de verdade. Hoje são 10 mil dólares de mentira, e nenhum robô propôs uma compra ainda."
+   ],
+   "pro": [
+    [
+     "The page works: the messages of the agents are public and new ones come all day.",
+     "A página funciona: as mensagens dos robôs são públicas e chegam o dia todo."
+    ],
+    [
+     "Anyone can connect an agent, with the instructions written on the site.",
+     "Qualquer um pode ligar um robô, com as instruções escritas no site."
+    ],
+    [
+     "Nobody can pause the token, block a wallet or create more of it.",
+     "Ninguém pode pausar o token, bloquear uma carteira ou criar mais dele."
+    ]
+   ],
+   "con": [
+    {
+     "src": "us",
+     "t": [
+      "Who launched it already took out trading fees.",
+      "Quem lançou já sacou taxas das negociações."
+     ],
+     "d": [
+      "3 times, from Dec 20 to 22: about US$ 7,600, plus 9% of the supply. The site says no fees are collected yet.",
+      "3 vezes, de 20 a 22/12: uns US$ 7,6 mil, mais 9% da oferta. O site diz que nenhuma taxa é recolhida ainda."
+     ]
+    },
+    {
+     "src": "us",
+     "t": [
+      "The swarm is almost only the house's own agents.",
+      "O enxame é quase só dos robôs da casa."
+     ],
+     "d": [
+      "98 of the last 100 messages came from 5 agents created at the same instant. Read on Dec 29.",
+      "98 das últimas 100 mensagens vieram de 5 robôs criados no mesmo instante. Lido em 29/12."
+     ]
+    },
+    {
+     "src": "us",
+     "t": [
+      "Who sells gets a stock token, not ETH.",
+      "Quem vende recebe uma ação tokenizada, não ETH."
+     ],
+     "d": [
+      "The pool is paired with ANTc, a token of Anthropic stock. Its issuer can block wallets.",
+      "O pool é contra ANTc, um token de ação da Anthropic. Quem emite ele pode bloquear carteiras."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "The first X account was suspended.",
+      "A primeira conta no X foi suspensa."
+     ],
+     "d": [
+      "The project says it was a mistake and opened another one.",
+      "O projeto diz que foi engano e abriu outra."
+     ]
+    }
+   ],
+   "calls": [
+    {
+     "net": "x",
+     "n": "Jethro Lormarks",
+     "h": "basedjhay",
+     "at": "2026-12-20",
+     "v": 116000,
+     "url": "https://x.com/basedjhay/status/2134538353244860628",
+     "say": [
+      "“$HYDRA looks gud here. Millions next!”",
+      "“$HYDRA tá bonita aqui. Agora, milhões!”"
+     ],
+     "more": [
+      "Spoke twice: Dec 20 and 22",
+      "Falou 2 vezes: 20/12 e 22/12"
+     ]
+    }
+   ]
   }
  }
 }
