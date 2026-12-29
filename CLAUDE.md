@@ -3743,6 +3743,11 @@ O `README.md` de lá diz como refazer. Serve para a Mandy da página e do termin
 O dono, depois de ver a Mandy original viva: "Experimente fazer um vídeo com esse modelo 3d apresentando algo do site". `out/mandy-presents/NEXORA-The-Story-of-Every-Token.mp4` (27,5 s, 1080×1350, 60 quadros por segundo, inglês, com a voz dela e legendas): o mapa de verdade na palma da mão dela, a tese, o dev, quem recomenda e a red flag de um token de exemplo.
 São três fotos oficiais dela que falam e mexem a mão, não um modelo 3D. O `README.md` de lá diz como fazer outro com outra fala ou outro token.
 
+### A SÉRIE DA MANDY INFLUENCER: o cenário e o filtro (29/12/2026; ideias, esperando o dono escolher; fora do site)
+O dono, do vídeo acima: "isso ficou otimo, algo como uma influencer, mas preciso de filtros para disfaracar o 3d cru (como o files) mas mantendo a as cores vivas e bonitas, me de ideias para um cenario de fundo padrao, quero criar uma identidade para gerar mais videos assim, videos da mandy mostrando bons projetos e boas wallets".
+`out/mandy-set/`: quatro cenários com luz de verdade (O QUARTO, A VITRINE, O TERRAÇO, O ESTÚDIO DE COR), três filtros (FILME VIVO, CELULAR, PÔSTER) e um exemplo de episódio de projeto e um de carteira. O `README.md` de lá diz como refazer. Nada disso está escolhido.
+**Nos episódios:** projeto mostrado leva a red flag junto quando tem uma; carteira é o que ela fez, com a data, nunca um convite para copiar (seguir as carteiras perdeu dinheiro na medição).
+
 ### Fase N: idiomas (feito em 03/12/2026, pedido do dono)
 - [x] Seletor de idioma no topo (globo, entre RÁDIO e MÚSICA): English / Português. Troca **sem recarregar**: transição
   estilo HUD (~1 s, "LOADING LANGUAGE · PORTUGUÊS") e a Mandy confirma no idioma novo. Escolha lembrada no navegador;

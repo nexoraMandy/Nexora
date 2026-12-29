@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:B;font-weight:300;src:url(../mandy-presents/img/bc300.woff2)}@font-face{font-family:B;font-weight:400;src:url(../mandy-presents/img/bc400.woff2)}@font-face{font-family:B;font-weight:600;src:url(../mandy-presents/img/bc600.woff2)}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;overflow:hidden;position:relative;font-family:B;color:#fff;background:#000}
+#bg{position:absolute;inset:0;width:1080px;height:1350px}#obj{position:absolute}
+.tag{position:absolute;left:46px;bottom:294px;display:flex;gap:14px;align-items:center;font-weight:600;font-size:34px;letter-spacing:3px}
+.tag i{font-style:normal;padding:8px 20px 7px;border-radius:40px;background:var(--c);color:#0a0820}
+h1{position:absolute;left:52px;top:128px;font-weight:600;font-size:118px;line-height:.92;letter-spacing:-1px;text-shadow:0 6px 40px rgba(10,0,40,.75)}
+h1 s{text-decoration:none;color:var(--c)}
+.bar{position:absolute;left:44px;right:44px;bottom:52px;border-radius:30px;padding:30px 34px 28px;background:linear-gradient(150deg,rgba(46,28,130,.82),rgba(10,7,40,.92));backdrop-filter:blur(26px);height:222px;border:1.5px solid rgba(255,255,255,.22);box-shadow:0 24px 70px rgba(5,0,30,.6),inset 0 1px 0 rgba(255,255,255,.25)}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:0}.row div{padding:0 22px;border-left:1.5px solid rgba(255,255,255,.16)}.row div:first-child{border:0;padding-left:0}
+.row b{display:block;font-weight:600;font-size:58px;line-height:1;white-space:nowrap}.row p{font-weight:400;font-size:27px;color:#c9c4f2;margin-top:8px;line-height:1.1}
+.f{margin-top:20px;padding-top:16px;border-top:1.5px solid rgba(255,255,255,.14);font-size:25px;color:#aaa4dd;letter-spacing:.3px}
+.card{position:absolute;left:34px;top:352px;width:330px;border-radius:26px;padding:24px 26px 22px;background:linear-gradient(140deg,#ffe3a8,#e8a63d 45%,#ffd78a 60%,#c67d1f);color:#2a1500;transform:rotate(-5deg);box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 2px 0 rgba(255,255,255,.7)}
+.card small{font-weight:600;letter-spacing:3px;font-size:22px}.card b{display:block;white-space:nowrap;font-size:55px;font-weight:600;line-height:1;margin:22px 0 4px;letter-spacing:.5px}.card p{font-size:25px;font-weight:600;opacity:.8}
+</style><body></body><script>
+const q=new URLSearchParams(location.search).get('k'),P=q=='p';document.body.innerHTML=`<img id=bg src="${new URLSearchParams(location.search).get("d")}/bg_${q}.png">`+(P?`<img id=obj src="${new URLSearchParams(location.search).get("d")}/bub.png" style="left:-20px;top:196px;width:440px">`:`<div class=card><small>WALLET</small><b>0xaa28…a757</b><p>Robinhood Chain</p></div>`)+
+`<div style="--c:${P?'#5fe3ff':'#ffc861'}"><div class=tag><i>${P?'PROJECT':'WALLET'}</i>MANDY FOUND IT · EP. 01</div></div>`+
+`<div class=bar style="--c:#fff"><div class=row>${(P?[['Private AI','what it is'],['Never sold','the dev, so far'],['No audit','the red flag, shown too']]:[['19 of 21','trades closed in profit'],['+$2,149','realized in 30 days'],['Fast','usually out within the hour']]).map(a=>`<div><b>${a[0]}</b><p>${a[1]}</p></div>`).join('')}</div><div class=f>${P?'$ROUTER · Ink · an example, not a recommendation':'Read on Dec 24, 2026 · past results · not a signal to copy'}</div></div>`
+</script>
