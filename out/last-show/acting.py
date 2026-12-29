@@ -1,5 +1,5 @@
 """Mandy in THE LAST SHOW (case 013, closed): the score that ../mandy-3d/perform.py plays. A waltz, 90 to the minute: a beat is 2/3 s = 20 pictures, a bar is two seconds, and every cut falls on a bar (b).
-    NXV_WORK=… BENCH=<folder of the poses of this film> NXV_VO=vo python3 acting.py takes · gen SHOT [i n] · tex SHOT [i n] · poses (then lashes, skin and jaw) · sync"""
+    NXV_WORK=… BENCH=<folder of the poses of this film> NXV_VO=vo python3 acting.py takes · gen SHOT [i n] · tex SHOT [i n] · poses (then lashes, skin and jaw) · sync · mouth"""
 import os, sys
 D = os.path.dirname(os.path.abspath(__file__)); K = f'{D}/../mandy-3d'; sys.path[:0] = [D, K]; os.environ.setdefault('NXV_VO', D + '/vo'); OUT = os.environ.get('BENCH', D)
 import say
@@ -46,6 +46,10 @@ def main(a):
     if cmd == 'poses':
         os.makedirs(OUT, exist_ok=True); face.poses({k: ('W', SHOTS[k]['a'], P(k)) for k in ks}, OUT); [subprocess.run([sys.executable, f'{K}/{c[0]}', *c[1:]], check=True, env={**os.environ, 'BENCH': OUT, 'SITE_OV': OUT}) for c in (('lash.py',), ('skin.py', 'grid', *ks), ('jaw.py', *ks))]
     if cmd == 'sync': sys.modules['acting'] = sys.modules['__main__']; import sync; print('OK' if all([sync.check(k) for k in ks if SHOTS[k].get('say')]) else 'LOOK AGAIN')
+    if cmd == 'mouth':                                                             # mouthlook.py with the lines of THIS film: on its own it reads the bench's, finds none and says OK
+        sys.modules['acting'] = sys.modules['__main__']; import json, mouthlook as ml; J = json.load(open(f'{OUT}/poses.json')); bad = 0
+        for k in ks: r = ml.look(k, J); no = [q for q, v in r.items() if v > ml.LIM[q]] + ['no line found'] * (r['travel'] == 0 and bool(SHOTS[k].get('say'))); bad += len(no); print(f'{k:4s}', '  '.join(f'{q} {v:.2f}' for q, v in r.items()), ' OK' if not no else f'  LOOK AGAIN: {no}')
+        sys.exit(bad > 0)
 
 
 if __name__ == '__main__': main(sys.argv[1:])

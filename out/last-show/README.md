@@ -9,7 +9,7 @@ Filme de fechamento do caso 013 (75,4 s, 1920×1080, 30 quadros por segundo, ing
 ```
 . env.sh                                   # como em ../mandy-3d/README.md: NXV_OV, NXV_MODELS, NODE_PATH
 NXV_WORK=<rostos> BENCH=<poses> ./faces.sh          # ~15 min, três processos de 3 GB. Nunca junto com o render
-NXV_WORK=<rostos> BENCH=<poses> NXV_VO=vo python3 acting.py sync      # a boca contra cada letra
+NXV_WORK=<rostos> BENCH=<poses> NXV_VO=vo python3 acting.py sync      # a boca contra cada letra; `mouth` no lugar de `sync` mede abertura, dentes e brilho com as falas deste filme
 NXV_WORK=<filme> python3 tinvoice.py && python3 lines.py && NXV_BAND=<band> python3 music.py && python3 mix.py
 NXV_WORK=<filme> OVER=<poses> ./sheet.sh folha.jpg 3.5,12.95,41.8167        # quadros soltos; cena com ela: segundos (n + .5) / 30
 NXV_WORK=<filme> OVER=<poses> ./render.sh 4          # 45 pedaços
