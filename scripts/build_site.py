@@ -216,6 +216,10 @@ if os.path.abspath(OUT) == os.path.join(project_root, 'index.html'):
         with open(os.path.join(project_root, 'api', '_share_tokens.json'), 'w') as share_file:
             json.dump({'th': lines, 'nw': {t['full']: t['nw'] for t in te if t.get('nw')}}, share_file, ensure_ascii=False, separators=(',', ':'))
             share_file.write('\n')
+        # os tokens com que a página sai publicada, para o robô da história de cada token (scripts/radar/stories.py, 29/12/2026)
+        with open(os.path.join(root_data, 'nexora_map_tokens.json'), 'w') as map_file:
+            json.dump({t['full'].lower(): [t['chain'], t['sym'].lstrip('$').split('·')[0], t.get('web')] for t in te}, map_file, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+            map_file.write('\n')
 J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
 def jsobj(d): return '{'+','.join(f'{k}:{J(v)}' for k,v in d.items())+'}'
 ee_js='['+','.join(jsobj(e) for e in ee)+']'

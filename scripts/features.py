@@ -134,7 +134,7 @@ FEATURES = {
     'ficha_carteira': True,   # 27/12/2026: o caixa da carteira agora, o lucro dela e quanto ganhou em cada token (wallet_card.py)
     'mapa_ligacoes': True,    # 27/12/2026: o 2º anel do token ou da carteira aberta, com as ligações das ligações (map_web.py)
     'grafico_periodos': True,  # 27/12/2026: 1 DIA | 1 SEMANA | 1 MÊS | TUDO no gráfico de preço (price_chart.py, api/chart.js)
-    'tese_token': True,       # TESE, DEV, CALLS e RED FLAG ao lado de MAPA e PREÇO, só no token que tem o que mostrar (token_thesis.py, data/nexora_theses.json)
+    'tese_token': True,       # TESE, DEV, CALLS (em todo token) e RED FLAG (quando tem) ao lado de MAPA e PREÇO (token_thesis.py, token_story.js, data/nexora_theses.json)
     'rejeitados_mapa': True,  # 28/12/2026: a chave NA LISTA | REJEITADOS no mapa dos tokens, com o motivo em cada bolha e uma carta por motivo (rejected_map.py)
     'carta_token': True,      # 28/12/2026: a carta de cada token, frente e verso, no botão COMPARTILHAR (token_card.py, api/_card.cjs)
     'link_cartao': True,      # 9: compartilhar um token ou uma carteira com a imagem dele no link (share_link.py, api/share.js, api/card.js)

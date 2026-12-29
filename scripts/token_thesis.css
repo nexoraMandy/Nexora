@@ -48,3 +48,5 @@
 #nxth.mr { -webkit-mask-image: linear-gradient(#000 calc(100% - 52px), transparent); mask-image: linear-gradient(#000 calc(100% - 52px), transparent); }
 @media (prefers-reduced-motion: reduce) { #nxth.new .cd, #nxth .w i { animation: none; } }
 #nxth .stp.in { border-color: #7fd8a6; color: #a6ecc4; }
+#nxth q { font-style: italic; color: #f2f5ff; quotes: "“" "”"; } #nxth h3 q { font-style: normal; color: inherit; } #nxth .cd a:not(.bt) { color: #c5d2ff; text-decoration: underline; text-underline-offset: 3px; } #nxth ul.sm li { padding-bottom: 7px; } #nxth .who i.q { background: #33428f; } #nxth .who i.d { background: #b23a52; }
+@media (min-width: 861px) and (max-width: 1420px) { .fig.nxth-many #nxpxs button { padding: 0 10px; min-width: 0; letter-spacing: .05em; } }
