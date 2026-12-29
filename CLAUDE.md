@@ -2723,6 +2723,7 @@ Pedidos do dono: "seria possivel desenvolver algo dentro da vercel, fora do ende
 - **Botões:** iniciar, reiniciar, pausar, ligar e todos de uma vez. Pausar desliga o workflow antes de cancelar, senão ele começaria o próximo. Execução de outro branch é teste de outra conversa: nunca é tocada.
 - **O site de testes abre para qualquer pessoa com o link.** Olhar é livre (é o que o GitHub já mostra); botão só com a senha, conferida no servidor. Variáveis na Vercel, só em Preview e só neste branch: `PAINEL_GITHUB` (chave do GitHub deste repositório, só Actions: Read and write) e `PAINEL_SENHA` (12 letras ou mais). Sem elas, só dá para olhar. Nunca pedir nenhuma pelo chat.
 - Sem a chave, o GitHub dá 60 leituras por hora: o servidor lê a cada 2 min e, se for recusado, a própria página lê.
+- **Uma página só:** o estilo e o código vão dentro dela (`wallet-rainbow/painel.mjs`): separados, a proteção da Vercel recusava um dos arquivos (403) e a página ficava em "Lendo".
 - Código: `painel/` (a página; `leitura.js` é a conta, a mesma no servidor) e `api/_painel.cjs`. Workflow novo = uma linha em `ROBOS` no `leitura.js` (há teste). Testes: `risk-intelligence/painel.test.cjs`.
 
 ### ROBÔS DA CASA E A QUEDA DESDE QUE ACHAMOS (29/12/2026; vistoria pedida pelo dono; no `main` desde 29/12)

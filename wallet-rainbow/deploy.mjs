@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { slim } from './slim.mjs';
+import { painel } from './painel.mjs';
 const root = fileURLToPath(new URL('../',import.meta.url));
 const dist = resolve(root,'dist');
 rmSync(dist,{recursive:true,force:true});
@@ -40,6 +41,6 @@ for(const c of JSON.parse(readFileSync(resolve(root,'wallet-rainbow/files.json')
 copyFileSync(resolve(root,'og-mandyfiles.jpg'),resolve(dist,'og-mandyfiles.jpg'));
 copyFileSync(resolve(root,'og.jpg'),resolve(dist,'og.jpg'));
 // the robots' panel (/painel): test site only, never on the official one
-if(process.env.VERCEL_ENV==='preview')cpSync(resolve(root,'painel'),resolve(dist,'painel'),{recursive:true});
+if(process.env.VERCEL_ENV==='preview'){mkdirSync(resolve(dist,'painel'),{recursive:true});writeFileSync(resolve(dist,'painel/index.html'),painel(root));}
 process.env.NEXORA_WALLET_OUT=resolve(dist,'wallet-ui');
 await import('./build.mjs');

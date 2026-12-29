@@ -77,7 +77,14 @@ test('the official site has no panel', async () => {
   assert.equal(w.calls.length, 0);
   const radar = fs.readFileSync(path.join(__dirname, '../api/radar.js'), 'utf8'), deploy = fs.readFileSync(path.join(__dirname, '../wallet-rainbow/deploy.mjs'), 'utf8');
   assert.match(radar, /painel!==undefined&&process\.env\.VERCEL_ENV==='preview'/);
-  assert.match(deploy, /VERCEL_ENV==='preview'\)cpSync\(resolve\(root,'painel'\)/);
+  assert.match(deploy, /VERCEL_ENV==='preview'\)\{mkdirSync\(resolve\(dist,'painel'\)/);
+});
+test('the page goes out as one file, with its style and its code inside', async () => {
+  const {painel} = await import('../wallet-rainbow/painel.mjs'), page = painel(path.join(__dirname, '..')), code = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  assert.equal(code.length, 2);
+  for (const c of code) new (require('node:vm').Script)(c);
+  assert.match(page, /<style>@font-face/);
+  for (const f of page.match(/\/assets\/[\w.-]+/g)) assert.ok(fs.existsSync(path.join(__dirname, '..', f)), f);
 });
 test('reading is open, slim, and never carries the key, the password or the text of a commit', async () => {
   const w = world({runs: [run('radar-top10.yml', 20, null)]}), r = await w.ask('GET'), s = JSON.stringify(r.body);

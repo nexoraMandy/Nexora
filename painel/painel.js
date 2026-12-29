@@ -55,11 +55,17 @@
     const seen = new Set();
     return {runs: own.p1 && [...own.p1, ...own.p2].filter(r => !seen.has(r.id) && seen.add(r.id)), wf: own.wf, lido: own.t1 || null};
   }
+  // the protection of Vercel answers 403 to a request it doubts; only the page itself can pass its check: load it again, once every 10 min
+  function conferir() {
+    try { if (Date.now() - Number(sessionStorage.getItem('nx_painel_c') || 0) < 600e3 || $('caixa').open) return false; sessionStorage.setItem('nx_painel_c', Date.now()); } catch (e) { return false; }
+    location.reload(); return true;
+  }
   async function ler(fresco) {
     if (busy) return;
     busy = true; clearTimeout(timer); $('ler').disabled = true;
     try {
       const s = segredo.ler(), r = await fetch(API + (fresco && s ? '&fresco=1' : ''), {headers: fresco && s ? {'x-painel-senha': s} : {}, cache: 'no-store', signal: AbortSignal.timeout(25000)});
+      if (r.status === 403 && conferir()) return;
       if (!r.ok) throw Error(r.status);
       const d = await r.json();
       d.salto = d.agora - Date.now();
