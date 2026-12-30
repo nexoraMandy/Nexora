@@ -1098,9 +1098,47 @@ def refresh():
     log('refresh done', new['counts'], new['reasons'])
 
 
+def grow(state=None, tokens=90, need=3, most=260):
+    """New wallets to study, when the winners of the week share no early buyer (30/12/2026: 11 winners, 82 early wallets, none in two of them): everyone that bought and sold three or more of
+    the Base tokens that are moving now, and the early buyers of the winners. They only enter the file to be read (NO_DATA): then base_active.py (who moves together) and `refresh` (the score).
+    state = a copy of the radar/ folder of the state branch, for the live list of Base."""
+    f = ROOT / 'data/nexora_wallet_scores_base.json'
+    old = json.loads(f.read_text())
+    clock = Clock()
+    live = json.loads((Path(state) / 'base.json').read_text()) if state else {}
+    rows = {x['token']: x.get('born') for k in ('list', 'rejected') for x in live.get(k) or []}
+    radar = json.loads((ROOT / 'data/nexora_token_radar_base.json').read_text())['tokens']
+    for r in sorted(radar, key=lambda r: -((r.get('volume') or {}).get('h24') or 0)):
+        rows.setdefault(r['token'], r.get('createdAt'))
+    won = load('early.json', {})
+    toks = list(dict.fromkeys(list(won) + list(rows)))[:tokens]
+    lo, got, sent = max(clock.oldest, clock.head - int(14 * 86400 / BLOCK_S)), defaultdict(set), defaultdict(set)
+    for i in range(0, len(toks), 5):
+        for lg in token_logs(toks[i:i + 5], lo, clock.head):
+            if len(lg['topics']) == 3 and int(lg['data'] or '0x0', 16):
+                sent[rpc.unpad(lg['topics'][1])].add(lg['address'].lower())
+                got[rpc.unpad(lg['topics'][2])].add(lg['address'].lower())
+        log(f'  buyers {min(i + 5, len(toks))}/{len(toks)}: {len(got)} addresses')
+    have = {w['address'] for w in old['wallets']}
+    both = {a: len(ts & sent[a]) for a, ts in got.items() if len(ts & sent[a]) >= need and a not in have}
+    early_ = {a: [{'token': t, 'sym': d['sym'], 'room': e['room']}] for t, d in won.items() for a, e in (d.get('early') or {}).items() if a not in have}
+    ask = list(dict.fromkeys(list(early_) + sorted(both, key=lambda a: -both[a])))
+    kinds = code_kind(ask)
+    ask = [a for a in ask if kinds.get(a) == 'eoa']
+    n = rpc.batch(CHAIN, [('eth_getTransactionCount', [a, 'latest']) for a in ask])
+    ask = [a for a, x in zip(ask, n, strict=True) if x and 5 <= int(x, 16) <= 20_000][:most]
+    log('new wallets to read', len(ask), 'early', sum(1 for a in ask if a in early_), 'of', len(both), 'that trade', need, 'or more of', len(toks), 'tokens')
+    old['wallets'] += [{'address': a, 'chain': CHAIN, 'sources': ['base_early' if a in early_ else 'base_buyers'], 'status': 'NO_DATA', 'reasons': [], 'score': None, 'parts': None, 'stats': {},
+                        'syncWith': [], 'earlyIn': early_.get(a, []), 'funder': None, 'positions': [], 'positionsTotal': 0} for a in ask]
+    f.write_text(json.dumps(old, separators=(',', ':')) + '\n')
+
+
 if __name__ == '__main__':
     if sys.argv[1:] == ['refresh']:
         refresh()
+        sys.exit()
+    if sys.argv[1:2] == ['grow']:
+        grow(*sys.argv[2:3])
         sys.exit()
     step = sys.argv[1] if len(sys.argv) > 1 else 'all'
     for name, fn in (('discover', discover), ('early', early), ('cross', cross), ('history', history), ('score', score)):

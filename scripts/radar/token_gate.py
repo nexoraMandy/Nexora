@@ -80,9 +80,32 @@ QUIET = {'VOLUME_24H_LOW', 'VOLUME_6H_LOW', 'NO_BUYS_LAST_60_MIN', 'LOW_ACTIVITY
 # the recent high), do not take them out. Everything else does (liquidity, pool money, price collapse, contract, dev).
 # Empty since 24/12/2026: $OVRD, the only one, is in FLAGGED now.
 KEEP = set()
-# The first place, chosen by the owner by hand (28/12/2026, $QYRON: "já coloca ele no top 1 que ele é bom"). It only changes the order: the
-# token passes the same filter as the others and leaves like them, and the page says that the place is a pick, not a measure.
-FIRST = ('0x480400115cd265dea4f2e692537dcc3dc6378c27',)
+# The first place, chosen by the owner by hand (28/12/2026). It only changes the order: the token passes the same filter as the others and leaves like them, and the page says that the
+# place is a pick, not a measure. Since 30/12/2026 the pick has a deadline and no protection (owner: "você fixa durante um curto período de tempo… Você vai fixar, mas se der merda,
+# você tira"): it is over PIN_S after `at`, or before that when the token goes hours without a buy, falls hard from the price it had when it was picked, or gets an alert.
+# Released once is released for good. To pick one: FIRST = {'0x…': {'at': epoch of now, 'px': its price in US$ now}} and the build. The page follows the same rules (nxV3Picked).
+FIRST = {}
+PIN_S = 24 * 3600
+PIN_FALL = 0.30                # part of the price it had when it was picked
+
+
+def released(tok, now, m=None, w=None):
+    """Why the pick is over ('' = it still holds the first place). m = its row of the market now, w = what the robot knows of it."""
+    p, m = FIRST.get(tok), m or {}
+    if not p:
+        return 'NOT_PICKED'
+    if now >= p['at'] + PIN_S:
+        return 'TIME'
+    if tok in FLAGGED or ((w or {}).get('hd') or {}).get('lv'):
+        return 'ALERT'
+    if ((m.get('txns') or {}).get('h6') or {}).get('buys') == 0:
+        return 'NO_BUYS'
+    px = m.get('priceUsd')
+    if p.get('px') and px and px < (1 - PIN_FALL) * p['px']:
+        return 'FELL'
+    return ''
+
+
 KEEP_OK = QUIET | {'WASH_TRADING', 'DRAWDOWN_ABOVE_MAX'}
 # RED FLAG by hand: what the chain does not show. Out for good, whatever the market says, with the reason on the site.
 # (project_check.py reads the X and the website of every token once a day and rejects by itself with the same codes.)
@@ -230,6 +253,11 @@ def excused(r, reasons):
     if r.get('on') and (((r.get('txns') or {}).get('h24') or {}).get('buys') or 0) >= MIN_BUYS_24H:
         return [c for c in reasons if c not in QUIET]        # already on the site and somebody bought it today: it stays
     return list(reasons)
+
+
+def rests(r):
+    """Nobody bought it in the last 6 hours: it goes after the ones that are being bought (30/12/2026: the order follows what is moving now)."""
+    return ((r.get('txns') or {}).get('h6') or {}).get('buys') == 0
 
 
 def thin(r, g=None):

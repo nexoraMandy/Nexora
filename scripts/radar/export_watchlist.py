@@ -61,6 +61,22 @@ def rotation(prev, scores, kept, why=None):
                           key=lambda x: -x['was'])}
 
 
+def renewed(before, v3, off):
+    """The same for a renewal of the whole map (renew_map.py): the three networks, each wallet with its own (c), and why each one that left was left out.
+    before = api/_share_wallets.json, the map of the last build; v3 = the readings of now."""
+    was, now, by = {x[0]: (x[1], x[2]) for x in before['list']}, {}, {}
+    for chain, d in (('robinhood', v3['scores']), ('base', (v3.get('base') or {}).get('scores')), ('ink', (v3.get('ink') or {}).get('scores'))):
+        for w in (d or {}).get('wallets', []):
+            by.setdefault(w['address'], {})[chain] = w
+        for w in wallets_v3.kept_wallets(d) if d else []:
+            now.setdefault(w['address'], (w['score'], chain))
+    seen = lambda a, c: (by.get(a) or {}).get(c)
+    return {'version': 1, 'at': v3['scores']['observedAt'], 'before': before['scoresAt'], 'read': sum(1 for w in by.values() if any(x['status'] != 'NO_DATA' for x in w.values())),
+            'in': [{'a': a, 's': s, 'c': c} for a, (s, c) in sorted(now.items(), key=lambda x: -x[1][0]) if a not in was],
+            'out': sorted(({'a': a, 'was': s, 's': (seen(a, c) or {}).get('score'), 'c': c, 'why': off.get(a) or why_out(seen(a, c))} for a, (s, c) in was.items() if a not in now),
+                          key=lambda x: -x['was'])}
+
+
 def main():
     scores = json.loads((ROOT / 'data/nexora_wallet_scores.json').read_text())
     kept = wallets_v3.kept_wallets(scores)
@@ -74,8 +90,10 @@ def main():
     }
     path = ROOT / 'data/nexora_watchlist.json'
     prev = json.loads(path.read_text()) if path.exists() else None
+    off, before = wallets_v3.renewal(), ROOT / 'api/_share_wallets.json'
     if prev and prev['scoresAt'] != scores['observedAt']:
-        rot = rotation(prev, scores, kept)
+        new = v3 and before.exists() and (off.get('scoresAt') or {}).get(scores['chain']) == scores['observedAt']
+        rot = renewed(json.loads(before.read_text()), v3, off['off']) if new else rotation(prev, scores, kept)
         (ROOT / 'data/nexora_wallet_rotation.json').write_text(json.dumps(rot, separators=(',', ':')) + '\n')
         print(f"rotation: {len(rot['in'])} in, {len(rot['out'])} out")
     elif prev and prev.get('rule', 1) != wallets_v3.RULE:

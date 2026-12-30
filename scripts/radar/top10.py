@@ -362,12 +362,23 @@ def place_accepted(work, market, radar, site, policy, now):
 def place_of(tok, order, work):
     """The place of a token on the list: the last radar's, or the one measured when the queue accepted it, the better one."""
     w = work['tokens'].get(tok) or {}
-    if tok in token_gate.FIRST:
-        return token_gate.FIRST.index(tok) - len(token_gate.FIRST)         # below zero: before the first of the radar
+    if tok in (work.get('pin') or []):
+        return work['pin'].index(tok) - len(work['pin'])                   # below zero: before the first of the radar
     cm = (w.get('cm') or {}).get('o')
     if tok in order:
         return order[tok] if cm is None else min(order[tok], cm)
     return cm if cm is not None else w.get('o', 1e9)
+
+
+def pins(work, market, now):
+    """The first places given by hand (token_gate.FIRST) that still hold: work['pin'], in order. One that was released does not come back when it gets better."""
+    off = work['pinOff'] = {t: v for t, v in (work.get('pinOff') or {}).items() if (token_gate.FIRST.get(t) or {}).get('at') == v[0]}
+    for t, p in token_gate.FIRST.items():
+        why = None if t in off else token_gate.released(t, now, market.get(t), work['tokens'].get(t))
+        if why:
+            off[t] = [p['at'], why, int(now)]
+            log(f'  first place released: {t[:10]} {why}')
+    work['pin'] = [t for t in token_gate.FIRST if t not in off]
 
 
 def phase2_board(work, market, live, listed, top_now, scanning, policy, veto, now):
@@ -406,7 +417,12 @@ def phase2_board(work, market, live, listed, top_now, scanning, policy, veto, no
 def thin(tok, work, market):
     """On the site with too little trading today: after the tokens that have it (token_gate.thin)."""
     m = market.get(tok) or {}
-    return tok not in token_gate.FIRST and bool(m.get('on')) and token_gate.thin(m, (work['tokens'].get(tok) or {}).get('g'))
+    return bool(m.get('on')) and token_gate.thin(m, (work['tokens'].get(tok) or {}).get('g'))
+
+
+def tier(tok, work, market):
+    """0 = being bought now, 1 = nobody bought it in the last hours, 2 = too little trading today. The order inside each one is the place of the token."""
+    return 2 if thin(tok, work, market) else 1 if token_gate.rests(market.get(tok) or {}) else 0
 
 
 # ------------------------------------------------------------------ plan
@@ -417,7 +433,7 @@ def plan(rows, work, market, veto, policy, now):
     cands = [r['token'] for r in rows[:CANDIDATES]]
     seen = set(cands)
     cands += [t for t, w in work['tokens'].items() if (w.get('st') == 'CLEAN' or w.get('cm')) and t not in seen]
-    cands.sort(key=lambda t: (thin(t, work, market), place_of(t, order, work)))
+    cands.sort(key=lambda t: (tier(t, work, market), place_of(t, order, work)))
     live, todo, top = [], [], []
     for tok in cands:
         w = work['tokens'].get(tok) or {}
@@ -828,7 +844,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
     for tok, w in work['tokens'].items():
         if tok in order or w.get('cm'):
             w['o'] = place_of(tok, order, work)
-    clean = sorted((t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN'), key=lambda t: (thin(t, work, market), work['tokens'][t].get('o', 1e9)))
+    clean = sorted((t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN'), key=lambda t: (tier(t, work, market), work['tokens'][t].get('o', 1e9)))
     for t in clean:
         if t in market:
             market[t]['_ok'] = t in live
@@ -953,6 +969,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
         'cases': cases,
         'slow': True,                                          # pages opened before 24/12/2026: a day without a buy, not an hour
         'std': token_gate.use_standard(),                      # volume asked today: read by the servers, never sent to the page
+        'pin': work.get('pin') or [],                          # the first places given by hand that still hold (pins)
         'scanning': scanning, 'queue': queue, 'events': work['events'],
         'stats': {'candidates': min(CANDIDATES, len(rows)), 'live': len(live), 'clean': len(clean),
                   'rejected': sum(1 for w in work['tokens'].values() if w.get('st') == 'REJECTED')},
@@ -1090,6 +1107,7 @@ def main(mode, state_dir, done_file=None):
     mark_on(market, work)
     token_gate.use_standard(before.get('std'))
     token_gate.mark_market(market.values(), policy)
+    pins(work, market, time.time())
     wide_again(work, market, policy)
     place_accepted(work, market, radar, site, policy, now)
     if mode == 'step':
@@ -1125,6 +1143,7 @@ def main(mode, state_dir, done_file=None):
     market = market_rows(list(dict.fromkeys(want + [t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN'])), base)
     mark_on(market, work)
     token_gate.mark_market(market.values(), policy)
+    pins(work, market, time.time())
     place_accepted(work, market, radar, site, policy, now)
     check_projects(work, market, rows, now, prev_top)          # the tokens that just passed, before they are shown
     check_hands(work, now, 40, market, 40)

@@ -221,6 +221,9 @@ function nxV3Kept(token) { return ((nxV3.gate || {}).keep || []).includes(token.
 function nxV3Quiet(token) { return nxV3LiveFail(token) ? "" : nxV3LiveFail(token, 1) || (token.kth ? "quiet" : ""); }
 // After the tokens that have trading (token_gate.thin, the same order as the server's).
 function nxV3Thin(token) { return !nxV3Kept(token) && !!nxV3Quiet(token); }
+// THE ORDER FOLLOWS WHAT IS MOVING NOW (the owner, 30/12/2026: "tá há muito tempo no top 1, tá ficando estranho"): a token nobody bought in the last 6 hours goes after the ones that are
+// being bought (token_gate.rests, the same rule on the server), and the first place is of the first one bought in the last hour.
+function nxV3Rests(token) { const q = nxV3Quote(token); return !!q && q.buys6h === 0; }
 // strict = every rule a new token has to pass; without it, what takes out a token already on the site
 function nxV3LiveFail(token, strict) {
   if (nxV3Vetoed(token)) return "dev";
@@ -665,7 +668,17 @@ function nxV3Status(token) {
   return nxV3T("NOT REVIEWED", "SEM REVISÃO");
 }
 
-const nxV3Chosen = token => (nxV3.first || []).includes(token.full) && nxV3Rank(token) ? nxV3T("NEXORA'S PICK", "ESCOLHA DA NEXORA") : "";
+// THE FIRST PLACE GIVEN BY HAND (the owner, 30/12/2026: "é para fixar, mas ficar de olho"): it has a deadline and no protection. The rules of token_gate.released, with the live quote:
+// over at the end of its time, after hours without a buy, after a hard fall from the price it had when it was picked, or with an alert. Released once, it does not come back in this visit.
+const nxV3PinOff = new Set();
+function nxV3Picked(t) {
+  const p = (nxV3.first || {})[t.full], q = p && nxV3Quote(t), top = p && t.chain === "robinhood" && nxV3Top();
+  if (!p || nxV3PinOff.has(t.full)) return false;
+  const [long, fall] = nxV3.pinS, px = q && q.priceUsd;
+  if (Date.now() / 1000 >= p.at + long || q && q.buys6h === 0 || p.px && px && px < (1 - fall) * p.px || t.hd && t.hd.lv || top && top.pin && !top.pin.includes(t.full)) { nxV3PinOff.add(t.full); return false; }
+  return true;
+}
+const nxV3Chosen = token => (nxV3.first || {})[token.full] && nxV3Picked(token) && nxV3Rank(token) ? nxV3T("NEXORA'S PICK", "ESCOLHA DA NEXORA") : "";
 // WHERE THE SITE FOUND IT (the owner, 28/12/2026: "você precisa mostrar em quantos que ele foi achado"): what the token was worth when it entered the
 // list, and what it did since. The same moment the chart marks (nxPxSince). null = it was never on the list, or its price then is not known.
 function nxV3Found(token) {
@@ -833,11 +846,18 @@ const nxV3RotWhy = {
   HEAVY_LOSSES: ["heavy losses", "perdas pesadas"],
   NO_DATA: ["no trades to read in 30 days", "sem operações para ler em 30 dias"],
   RAISED_BAR: ["the map asks for more proof now", "o mapa agora pede mais prova"],
+  EMPTY: ["it has no money in it now", "está sem dinheiro agora"],
+  NO_ROOM: ["others with a higher score came in", "entraram outras com nota maior"],
+  BAD_MONEY: ["its first money came from a wallet of a coordinated group", "o primeiro dinheiro dela veio de uma carteira de grupo coordenado"],
+  WALLET_FARM: ["it belongs to a farm of wallets", "faz parte de uma fazenda de carteiras"],
+  SMART_CONTRACT: ["it is a contract, not a wallet", "é um contrato, não uma carteira"],
+  BOT: ["it trades like a robot", "opera como robô"],
+  UNREAD: ["it could not be checked this time", "não deu para conferir desta vez"],
 };
-function nxV3RotChip(a, s, extra) {
+function nxV3RotChip(a, s, extra, chain) {
   const w = nxV3WalletOf(a), short = a.slice(0, 6) + "..." + a.slice(-4);
   const inner = `<b>${short}</b>${Number.isFinite(s) ? `<i>${s.toFixed(1)}</i>` : ""}${extra ? `<small>${extra}</small>` : ""}`;
-  return w ? `<button type="button" data-open="w:${w.id}" data-nav>${inner}</button>` : `<a href="https://robinhoodchain.blockscout.com/address/${a}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
+  return w ? `<button type="button" data-open="w:${w.id}" data-nav>${inner}</button>` : `<a href="${nxNet(chain).x}/address/${a}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
 }
 function nxV3RotBoard() {
   const d = nxV3RotData(), b = nxV3.rot, why = c => nxV3RotWhy[c] ? nxV3T(...nxV3RotWhy[c]) : "";
@@ -854,13 +874,13 @@ function nxV3RotBoard() {
       col("no", nxV3T("PASSED IN THE QUEUE, STOPPED HERE", "PASSARAM NA FILA, PARARAM AQUI"), nxV3T("independence check", "checagem de independência"), d.refused.length ? d.refused.slice(0, 6).map(x => nxV3RotChip(x.a, x.s, why(x.why))).join("") : none(nxV3T("None.", "Nenhuma."))) + `</div>`;
   }
   if (b && b.at && (b.in.length || b.out.length)) {
-    const day = nxResearchTime(Date.parse(b.at) / 1000), left = b.out.map(x => nxV3RotChip(x.a, null, b.bar ? "" : why(x.why))).join("");
+    const day = nxResearchTime(Date.parse(b.at) / 1000), left = b.out.map(x => nxV3RotChip(x.a, null, b.bar ? "" : why(x.why), x.c)).join("");
     out += b.bar      // the bar went up (wallets_v3.RULE): one line, and the list for whoever wants it
       ? `<p class="nx-v3-bar"><b>${nxV3T("THE MAP ASKS FOR MORE NOW", "O MAPA AGORA PEDE MAIS")}</b> ${nxV3T("Fewer wallets, each with a stronger record. The ones that left can come back when their own record grows.", "Menos carteiras, cada uma com um histórico mais forte. As que saíram podem voltar quando o histórico delas crescer.")}</p>
         <details class="nx-v3-rotb"><summary>${nxV3T(`${b.out.length} wallets left`, `${b.out.length} carteiras saíram`)}${b.in.length ? nxV3T(` · ${b.in.length} entered`, ` · ${b.in.length} entraram`) : ""} · ${day}</summary><div class="nx-v3-rot all"><div class="weak">${left}</div></div></details>`
       : `<details class="nx-v3-rotb"${d && swaps.length ? "" : " open"}><summary>${nxV3T(`LAST FULL READING · ${day} · ${b.in.length} entered, ${b.out.length} left`,
         `ÚLTIMA LEITURA COMPLETA · ${day} · ${b.in.length} entraram, ${b.out.length} saíram`)}</summary><div class="nx-v3-rot two">` +
-        col("line", nxV3T("ENTERED", "ENTRARAM"), "", b.in.map(x => nxV3RotChip(x.a, x.s)).join("") || none("—")) +
+        col("line", nxV3T("ENTERED", "ENTRARAM"), "", b.in.map(x => nxV3RotChip(x.a, x.s, "", x.c)).join("") || none("—")) +
         col("weak", nxV3T("LEFT", "SAÍRAM"), "", left || none("—")) + `</div></details>`;
   }
   return out;
@@ -1024,8 +1044,11 @@ function nxV3RadarAll() {
   const top = nxV3Top();
   const list = top ? te.filter(t => t.dpb ? nxV3BaseOk(t) : nxV3TopOk(t, top)).map(t => [t.dpb ? t.bo : t.ko, t])
     : te.filter(t => t.dpb ? nxV3BaseOk(t) : t.rel && t.dp && !nxV3LiveFail(t) && !(t.kr && t.kr.rk === "perm")).map(t => [t.dpb ? t.br : t.rel, t]);
-  const first = nxV3.first || [];                                  // the place the owner gave by hand (token_gate.FIRST): it still has to pass everything above
-  return list.map(x => { const i = first.indexOf(x[1].full); return i < 0 ? [nxV3Thin(x[1]) ? 1 : 0, ...x] : [-1, i, x[1]]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+  const first = Object.keys(nxV3.first || {});                     // the place the owner gave by hand (token_gate.FIRST): it still has to pass everything above
+  const L = list.map(x => { const i = first.indexOf(x[1].full), slow = nxV3Thin(x[1]) ? 2 : nxV3Rests(x[1]) ? 1 : 0; return i < 0 || slow || !nxV3Picked(x[1]) ? [slow, ...x] : [-1, i, x[1]]; }).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]);
+  const go = L[0] && !nxV3Picked(L[0]) ? L.findIndex(t => (nxV3Quote(t) || {}).buys1h > 0 && !nxV3Rests(t) && !nxV3Thin(t)) : 0;
+  if (go > 0) L.unshift(L.splice(go, 1)[0]);
+  return L;
 }
 // Base and Ink tokens are on the same list (owner, 21/12/2026: "os tokens da base não aparecem em top token"). A Base token needs its
 // own live quote inside the filter (no quote = not shown) and, while the live Base list is fresh, to be on it with a full
