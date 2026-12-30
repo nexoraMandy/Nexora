@@ -44,6 +44,8 @@ jobs:
         timeout-minutes: 70
         env:
           BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}
+          TELEGRAM_TOKEN: ${{ github.ref_name == 'main' && secrets.TELEGRAM_TOKEN || '' }}      # the message of a token that enters (notify.py)
+          TELEGRAM_CHAT: ${{ github.ref_name == 'main' && secrets.TELEGRAM_CHAT || '' }}
         run: |
           end=$((SECONDS + 48 * 60))
           while :; do
