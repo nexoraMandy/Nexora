@@ -22,6 +22,7 @@ def pores():
     return _noise['p']
 K_grain, K.grain = K.grain, grain; DAY = dict(R.S_['day'], key=('fffaf2', 1.06, (-.62, -.50, .66))); FILES = R.S_['files']; S_ = R.S_; mix = R.mix
 S_['green'] = dict(key=('f6fff6', 1.00, (-.55, -.5, .7)), l=('46e08e', 1.4), r=('b4ffd2', 1.4), amb=('14a862', .26), ev=1.); S_['blue'] = dict(key=('f6faff', 1.02, (-.55, -.5, .7)), l=('7fa2ff', 1.4), r=('b4c8ff', 1.5), amb=('2a55ff', .30), ev=1.)
+sys.path.insert(0, D); import fast; SLOW = bool(os.environ.get('SLOW'))                          # SLOW=1: the sums written plainly, to compare
 WALLS = dict(blue=(('0b3cff', 1.0), ('a8c0ff', 1.0)), red=(('c4001b', .95), ('ffa196', .42)), green=(('00a050', 1.0), ('b9ffd2', 1.0)), night=(('0c1c86', .55), ('9db4ff', 1.15)), ink=(('6a2bff', .95), ('d9b8ff', 1.)))
 
 
@@ -70,6 +71,18 @@ def files(st, t, z=1., oy=0., word=None):
 def her(st, t, s, S, gold=False, low=1.):
     """s: what is behind her; S: the light on her.  low: how much of the light lets go of her on the way down"""
     n = int(round(t * FPS)); q = st.tr[str(n)]; h = K.her(f'{WK}/f/{n:04d}.png'); top = np.flatnonzero(h[..., 3].max(1) > .01); y0 = max(0, int(top[0]) - 150) if len(top) else H - 200; hh = h[y0:]; a, c = hh[..., 3], hh[..., :3]; Y, X = st.y[y0:], st.x[y0:]     # above her there is nothing to work out
+    if SLOW: return her_slow(st, t, s, S, gold, low)
+    p, sk = fast.light(K, np.ascontiguousarray(c), np.ascontiguousarray(a), S); K.H = H; r, g, b = cv2.split(np.ascontiguousarray(c)); po = pores()[y0:]; p = [fast.ev('p*(1+.035*po*s)*(1+s*k)', p=p[i], po=po, s=sk, k=(.05, -.012, .02)[i]) for i in range(3)]
+    cl = B(np.clip((b - np.maximum(r, g) - .08) / .14, 0, 1), 1.) * a; g = cv2.max(cv2.max(p[0], p[1]), p[2]); p = [fast.ev('p*(1-c)+c*(p*.80/(1+.75*g)+g*k)', p=p[i], c=cl, g=g, k=(.030, .058, .035)[i]) for i in range(3)]                          # wool, not paint: the blue stops before it burns
+    u0, u1 = q['face'][1] + 330 * q['s'] / .75, q['face'][1] + 1010 * q['s'] / .75; g = np.clip((Y[:, :1] - u0) / (u1 - u0), 0, 1); m = 1 - (.86 if gold else .58 * low) * g * g * (3 - 2 * g)
+    if gold: an = np.radians(-9); v = Y * np.cos(an) + X * np.sin(an); m = m * (.62 + .58 * B(np.clip(np.sin(v / 40 + 2.3 + .10 * np.sin(t * .8)) * 2.4 + .3, 0, 1).astype(f32), 7))
+    m = m.astype(f32); s = (s * f32(S['ev'])).astype(f32); r = cv2.split(np.ascontiguousarray(s[y0:])); al = fast.ev(fast.clip('(b-.12)/.80'), b=B(a, .8)); w = cv2.split(BB(cv2.merge([fast.ev('where(r<3,r,3)*(1-a)', r=q_, a=a) for q_ in r]), 26)); e = fast.ev('al*' + fast.clip('1-b') + '*k', al=al, b=B(a, 9), k=1.3 if gold else .62); far = BB(a, 60)
+    s[y0:] = cv2.merge([fast.ev('(p*m*al+r*(1-al)+w*e)*(1-.20*f*(1-al))', p=p[i], m=m, al=al, r=r[i], w=w[i], e=e, f=far) for i in range(3)]); return s
+
+
+def her_slow(st, t, s, S, gold=False, low=1.):
+    """s: what is behind her; S: the light on her.  low: how much of the light lets go of her on the way down"""
+    n = int(round(t * FPS)); q = st.tr[str(n)]; h = K.her(f'{WK}/f/{n:04d}.png'); top = np.flatnonzero(h[..., 3].max(1) > .01); y0 = max(0, int(top[0]) - 150) if len(top) else H - 200; hh = h[y0:]; a, c = hh[..., 3], hh[..., :3]; Y, X = st.y[y0:], st.x[y0:]     # above her there is nothing to work out
     sk = K.skin(c) * a; K.H = len(a); p = K.light(c, a, S, 1., None); K.H = H; p *= (1 + .035 * pores()[y0:] * sk)[..., None]; p *= (1 + np.stack([sk * .05, sk * -.012, sk * .02], -1))
     cl = (B(np.clip((c[..., 2] - np.maximum(c[..., 0], c[..., 1]) - .08) / .14, 0, 1), 1.) * a)[..., None]; g = p.max(-1, keepdims=True); p = p * (1 - cl) + cl * (p * .80 / (1 + .75 * g) + g * f32([.030, .058, .035]))                                            # wool, not paint: the blue stops before it burns
     if gold: an = np.radians(-9); v = Y * np.cos(an) + X * np.sin(an); bl = B(np.clip(np.sin(v / 40 + 2.3 + .10 * np.sin(t * .8)) * 2.4 + .3, 0, 1).astype(f32), 7); p *= (.62 + .58 * bl)[..., None]
@@ -78,6 +91,14 @@ def her(st, t, s, S, gold=False, low=1.):
 
 
 def film(st, o, t, day=True):
+    """from light to picture"""
+    if SLOW: return film_slow(st, o, t, day)
+    k = 'vd' if day else 'vn'
+    if k not in st.st: d = np.hypot((st.x - W / 2) / (W * .80), (st.y - H * .44) / (H * .66)); st.st[k] = (1 - (.13 if day else .40) * np.clip(d - (.55 if day else .45), 0, 1) ** 1.5).astype(f32)
+    return fast.finish(K, np.ascontiguousarray(o.astype(f32)), st.st[k], int(round(t * FPS)), day, H, W, K.grain((H, W), int(round(t * FPS))))
+
+
+def film_slow(st, o, t, day=True):
     """from light to picture"""
     n = int(round(t * FPS)); hi = np.maximum(o - .75, 0); hi = hi / (1 + hi * .12); L = lum(o); o = o + .20 * B(hi, 7) + .16 * BB(hi, 26) + .10 * BB(hi, 80)
     if not day: hl = np.maximum(L - .62, 0); o += (B(hl, 10) + .5 * BB(hl, 26))[..., None] * hx('ff4a20') * .25

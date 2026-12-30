@@ -14,7 +14,7 @@ def questions(st, v, t):
     for i, (a, z, h, b, c, l) in enumerate(ASK):
         if a <= t < z - 1e-6 and not (i == 0 and t >= 1.):
             s = C.sticker(st, h, b, 720 if len(b) < 16 else 800, c, ink='9aa4c8' if i == 0 else '0e1a5e'); u = pop(t, a - .06, 2.6, .52); r = (-3.5, 3., -2.5, 3., -3., 2.5, -3.)[i]; hold = max(0., t - a); x = W / 2 + 4 * np.sin(hold * 1.1 + i)
-            v = C.paste(v, s, x, 1262 + 52 * near(t) - 40 * (1 - min(u, 1.)) + 3 * np.sin(hold * 1.7), s.shape[1] * (.80 + .20 * u), roll=r * u + .5 * np.sin(hold * .9), al=k01(t, a - .04, a + .05), shadow=.36)
+            v = C.paste(v, s, x, 1262 + 52 * near(t) - 40 * (1 - min(u, 1.)) + 3 * np.sin(hold * 1.7), s.shape[1] * (.80 + .20 * u), roll=r * u + .5 * np.sin(hold * .9), al=1., shadow=.36)
     return v
 
 

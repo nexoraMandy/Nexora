@@ -6,7 +6,7 @@ DUR = 25.
 VO = dict(ask=('ask', 'Good to see you again. Ask me anything.', -1.26, (1.38, 2.25)), blue=('blue', "Blue, of course. Look around, it's everywhere.", 1.67, (.04, 2.36)), love=('love', "I'm in a serious relationship with the blockchain. It's complicated, but it works.", 5.42, (.04, 4.50)),
           low=('low', 'Jazz Lounge. Low lights, slow bass, nothing to worry about.', 10.11, (1.0, 3.70)), sold=('sold', 'Red flag: the dev sold.', 15.05, (.03, 1.62)), whale=('whale', 'I asked a whale for trading advice. It just said: keep swimming.', 17.65, (.05, 4.02)))
 SHOTS = dict(
-    aa=dict(pic='b07', a=0., b=1., seed=4, still=.1, say=[('ask', HP, 1, 1.05)], head=[(-1, 1, -4, -2), (.05, 1, -4, -2), (.40, -2, 1, 3), (1., 0, 2, 4)], nod=[(.55, 2.2)], feel=[(-1, dict(smile=.55, brow=2.2), .1), (.60, dict(smile=.80, brow=2.8, open=.4), .25)], blink=[.06]),
+    aa=dict(pic='b07', a=0., b=1., seed=4, still=.1, say=[('ask', HP, 1, 1.05)], head=[(-1, 1, -4, -2), (.05, 1, -4, -2), (.40, -2, 1, 3), (1., 0, 2, 4)], nod=[(.55, 2.2)], feel=[(-1, dict(smile=.55, brow=2.2), .1), (.60, dict(smile=.80, brow=2.8, open=.4), .25)], blink=[-.6]),
     # blue. Obviously
     ab=dict(pic='b07', a=1., b=4.5, seed=11, still=.1, say=[('blue', HP, 0, 1.05)], head=[(0, 0, 2, 4), (1.05, 0, 2, 4), (1.30, 5, 0, 1), (1.72, -1, -1, -2), (2.30, 1, 2, 2), (2.62, -1, 9, 2), (3.05, -1, -9, -3), (3.45, -2, 0, 1), (4.5, 0, 1, 4)], nod=[(1.85, 2.2), (2.18, 1.8), (3.55, 2.2)],
             look=[(0, 0, 0), (1.12, *READ), (1.62, 0, 0), (2.60, -20, 6), (2.98, 20, 6), (3.36, 0, 0)], feel=[(0, dict(smile=.60, brow=2.2), .1), (1.2, dict(smile=.35, brow=1.4), .2), (1.62, dict(smile=.60, brow=2.6), .2), (3.95, dict(smile=.95, brow=2.0, open=.8), .3)], blink=[1.60, 3.34]),

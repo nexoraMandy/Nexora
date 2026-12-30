@@ -7,7 +7,7 @@ VO = dict(name=('name', 'A name is free. Anybody can use it, seconds after you.'
 SHOTS = dict(
     # one name, and then nine of them
     na=dict(pic='b07', a=0., b=4., seed=6, still=.1, say=[('name', HP, 0, 1.05)], head=[(-1, 1, -4, -2), (.05, 1, -4, -2), (.55, -2, 1, 2), (1.10, 1, 1, 1), (1.45, 0, -3, -3), (2.0, 0, 4, 3), (2.45, 2, 1, 0), (3.05, 2, 0, 0), (3.35, -2, 8, 3), (3.70, -2, -7, -3), (4., 1, 0, 1)], nod=[(.62, 2.2), (1.52, 2.), (2.62, 2.2)],
-            look=[(-1, 0, 0), (.78, -8, -10), (1.10, 0, 0), (3.20, -22, 7), (3.55, 22, 5), (3.88, 0, 0)], feel=[(-1, dict(smile=.50, brow=2.), .1), (.75, dict(smile=.60, brow=2.6), .2), (2.2, dict(smile=.25, brow=.8, squint=.10), .25), (3.15, dict(smile=.10, smirk=.35, brow=3.2, squint=0.), .2)], blink=[.05, 1.08, 3.18, 3.86]),
+            look=[(-1, 0, 0), (.78, -8, -10), (1.10, 0, 0), (3.20, -22, 7), (3.55, 22, 5), (3.88, 0, 0)], feel=[(-1, dict(smile=.50, brow=2.), .1), (.75, dict(smile=.60, brow=2.6), .2), (2.2, dict(smile=.25, brow=.8, squint=.10), .25), (3.15, dict(smile=.10, smirk=.35, brow=3.2, squint=0.), .2)], blink=[-.6, 1.08, 3.18, 3.86]),
     # she shuts hers first, and then one of them cannot wait
     nb=dict(pic='b07', a=4., b=7., seed=13, still=.15, say=[('point', HP, 1, 1.05)], head=[(3, 1, 0, 2), (4.2, 1, 0, 2), (4.60, 3, 0, 0), (5.10, 4, 0, -1), (5.60, 1, -3, -3), (5.95, 3, 2, 3), (6.40, 2, 4, 5), (7., -1, 1, 2)], nod=[(4.75, 2.), (5.40, 2.)], look=[(3, 0, 0), (6.30, 0, 0)],
             feel=[(3, dict(smile=.45, brow=2.), .1), (4.85, dict(smile=.60, brow=1.2), .2), (6.12, dict(smile=.55, smirk=.4, brow=3.), .2), (6.62, dict(smile=.80, brow=2.2, open=.4), .2)], eyes=[(4.92, 6.50, 'l'), (4.92, 6.02, 'r')]),

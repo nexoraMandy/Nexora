@@ -39,12 +39,13 @@ def picture(st, t):
     if t < 7: s = balls(st, s, t, False)
     v = C.film(st, C.her(st, t, s, S), t)
     if t < 7: v = balls(st, v, t, True)
-    if k == 'nb': q = C.sticker(st, '9 TOKENS CALLED NEXORA', 'one of them is ours', 860, size=92); u = pop(t, 3.96, 2.6, .52); v = C.paste(v, q, W / 2, 1316 + 3 * np.sin(t * 1.7), q.shape[1] * (.8 + .2 * u), roll=-2.5 * u, al=k01(t, 3.98, 4.06), shadow=.36)
+    if k == 'nb': q = C.sticker(st, '9 TOKENS CALLED NEXORA', 'one of them is ours', 860, size=92); u = pop(t, 3.96, 2.6, .52); v = C.paste(v, q, W / 2, 1316 + 3 * np.sin(t * 1.7), q.shape[1] * (.8 + .2 * u), roll=-2.5 * u, al=1., shadow=.36)
     if k in PICK:
-        a, wall, net, ad, p, r = PICK[k]; q = C.sticker(st, net, ad, 860, ('5b1fe0', 'a45cff') if wall == 'ink' else ('0a62ff', '4fb4ff') if wall == 'blue' else ('0e1a5e', '2a55ff'), size=112); u = pop(t, a - .04, 2.6, .52); v = C.paste(v, q, W / 2, 1284 + 3 * np.sin(t * 1.7), q.shape[1] * (.8 + .2 * u), roll=r * u, al=k01(t, a - .02, a + .06), shadow=.36)
+        a, wall, net, ad, p, r = PICK[k]; q = C.sticker(st, net, ad, 860, ('5b1fe0', 'a45cff') if wall == 'ink' else ('0a62ff', '4fb4ff') if wall == 'blue' else ('0e1a5e', '2a55ff'), size=112); u = pop(t, a - .04, 2.6, .52); v = C.paste(v, q, W / 2, 1284 + 3 * np.sin(t * 1.7), q.shape[1] * (.8 + .2 * u), roll=r * u, al=1., shadow=.36)
         x, y = 170, 1130 + 6 * np.sin(t * 2.1)
         if t < p: v = C.paste(v, C.bubble(st), x, y, 236 * pop(t, a + .08, 2.7, .45), shadow=.34, soft=20, drop=22)
         v = C.burst(v, x, y, 118, t, p, seed=int(a)); v = C.stamp(st, v, 'NOT OURS', 742, 1098, t, p + .0, size=118, roll=-7 if r > 0 else 6)
     if k == 'nf':
-        q = C.sticker(st, 'NEXORA', '0xe3dc…7fd6', 860, right='ROBINHOOD CHAIN', size=124); u = pop(t, 12.96, 2.4, .42); v = C.paste(v, q, W / 2, 1284 + 3 * np.sin(t * 1.7), q.shape[1] * (.78 + .22 * u), roll=-2. * u, al=k01(t, 12.98, 13.06), shadow=.36); v = C.stamp(st, v, 'OURS', 214, 1146, t, 14.25, col='00a65a', size=118, roll=-9); v = C.confetti(v, t, 13.5)
+        v = C.confetti(v, t, 13.5, n=64)                                            # it falls behind the paper: the address stays clean
+        q = C.sticker(st, 'NEXORA', '0xe3dc…7fd6', 860, right='ROBINHOOD CHAIN', size=124); u = pop(t, 12.96, 2.4, .42); v = C.paste(v, q, W / 2, 1284 + 3 * np.sin(t * 1.7), q.shape[1] * (.78 + .22 * u), roll=-2. * u, al=1., shadow=.36); v = C.stamp(st, v, 'OURS', 214, 1146, t, 14.25, col='00a65a', size=118, roll=-9)
     return C.words(st, v, t, CUTS)
