@@ -5,17 +5,17 @@ Em inglês, para colar no post. Terminam com o CA, sem o link do site. Os númer
 ```
 Today's top signals. Three networks, three races, 24 hours of real prices.
 
-Base: $KIT, +475% since we found it 22 hours ago at $7.2K
+Base: $KIT, +335% since we found it 23 hours ago at $7.2K
 Robinhood Chain: $QYRON, +64% in 24 hours
 Ink: $ROUTER, +25% in 24 hours
 
-We don't count the launch. One token was up 1,300% today and down 22% since we found it. It didn't make the video.
+We don't count the launch. One token was up 1,400% today and down 14% since we found it. It didn't make the video.
 
 Every signal carries its red flag. $KIT lists no website and no X. MetaMask marked $QYRON's site as malicious. $ROUTER has no outside audit.
 
-And the part nobody posts: 55 signals on our list, 19 up, 36 down.
+And the part nobody posts: 52 signals on our list, 21 up, 30 down, 1 flat.
 
-Not a recommendation. Read on 30 Dec, 23:16 UTC.
+Not a recommendation. Read on 30 Dec, 23:30 UTC.
 
 $NEXORA
 0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6

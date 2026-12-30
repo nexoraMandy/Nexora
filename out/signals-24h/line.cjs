@@ -1,0 +1,15 @@
+// The road of each of the nine: every trade of its pool in the 24 hours, read on the chain with the code of the site (api/_price_path.cjs), one close every five minutes → r.line in data.json.   node line.cjs
+// The candles of GeckoTerminal run about four hours late on Ink, and a line drawn over a hole is a price that never was. Between two trades the price does not move: the line stays flat and then jumps.
+// A pool against another small coin (not ETH, not a dollar) keeps the candles in dollars that data.py read.
+const fs = require('fs'), path = require('path'), PATH = require('../../api/_price_path.cjs'), F = path.join(__dirname, 'data.json'), d = JSON.parse(fs.readFileSync(F)), T0 = d.at - 86400, OK = /^(W?ETH|USDG|USDC|USD₮0|USDT0)$/;
+const step = L => { const o = [L[0]]; for (const p of L.slice(1)) { const q = o[o.length - 1]; if (p[0] - q[0] > .12) o.push([p[0] - .084, q[1]]); o.push(p); } return o; };
+process.on('unhandledRejection', () => {});   // the clock of _price_path.cjs can fail before anybody waits for it; the next line asks again
+const again = async f => { for (let k = 0; ; k++) try { const S = await f(); if (S.length || k > 4) return S; } catch (e) { if (k > 4) throw e; await new Promise(r => setTimeout(r, 1500)); } };   // two nodes do not always know the same last block
+(async () => { const all = Object.values(d.top).flat(); await Promise.all(all.map(async r => {
+  const q = await (await fetch(`https://api.dexscreener.com/tokens/v1/${r.net}/${r.t}`)).json(), p = q.sort((a, b) => ((b.liquidity || {}).usd || 0) - ((a.liquidity || {}).usd || 0))[0], sym = p.quoteToken.symbol; let how = 'candles', off = 0;
+  if (OK.test(sym)) { const S = await again(() => PATH.swaps({chain: r.net, pool: p.pairAddress.toLowerCase(), token: r.t, quote: p.quoteToken.address.toLowerCase(), price: r.px}, T0 - 6 * 3600, 25000)), C = PATH.candles(S, 300).filter(c => c[0] + 300 <= d.at + 300);
+    if (!C.length) throw new Error(r.sym + ': nothing read'); const g = v => (v / r.base - 1) * 100, h = t => Math.min(24, (t + 300 - T0) / 3600), before = C.filter(c => c[0] + 300 <= r.start).pop(); off = before ? g(before[1]) : 0;
+    r.line = [[Math.max(0, (r.start - T0) / 3600), 0], ...C.filter(c => c[0] + 300 > r.start).map(c => [h(c[0]), g(c[1])])]; how = `${S.length} trades`; }
+  r.line = step(r.line); if (24 - r.line[r.line.length - 1][0] > .01) r.line.push([24, r.line[r.line.length - 1][1]]); const end = r.line[r.line.length - 1][1]; r.line[r.line.length - 1][1] = r.g; r.line = r.line.map(x => [+x[0].toFixed(3), +x[1].toFixed(2)]);
+  console.log(r.net.padEnd(10), r.sym.padEnd(9), sym.padEnd(5), how.padEnd(12), 'at the start', off.toFixed(1) + '%', '| at the end', end.toFixed(1), 'and DEX Screener', r.g.toFixed(1), '| lowest', Math.min(...r.line.map(x => x[1])).toFixed(0), 'highest', Math.max(...r.line.map(x => x[1])).toFixed(0), '| last trade', (24 - Math.max(...r.line.slice(0, -1).map(x => x[0]))).toFixed(1), 'h before'); if (Math.abs(end - r.g) > 6 || Math.abs(off) > 6) console.log('   CHECK', r.sym); }));
+  fs.writeFileSync(F, JSON.stringify(d)); })().catch(e => { console.error(e); process.exit(1); });
