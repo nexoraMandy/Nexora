@@ -1,0 +1,16 @@
+{
+ "real": "0x4d6155e119415af4b61b4356c04d2befb13fe9e9",
+ "fake": "0x4d61062862cfa6f5159108037df0f8e2eb38e9e9",
+ "different": 29,
+ "t1": "04:47:58 UTC",
+ "t2": "04:50:22 UTC",
+ "day": "22 Dec 2026",
+ "later": "2 MIN 24 S",
+ "txReal": "0xf78b3707057ba0b87d7dbabbad279a3d3a736f9f2de90d764d601cbfa936c4a2",
+ "txFake": "0x558c964f8b29bc7d5523d5af8c11caf5e93072e7bb5f66a96619df096366eb01",
+ "stranger": "0x3959e49639d3b1bd9d1746a7971155e94fecf1f6",
+ "symbol": "ꓴ឵ՏᎠ឵Ⅽ឵",
+ "read": 178,
+ "fakes": 8,
+ "tokens": 4
+}

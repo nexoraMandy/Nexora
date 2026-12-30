@@ -2813,6 +2813,12 @@ Pedido do dono: "Eu não entendo como funciona o GitHub… faça um vídeo em po
 - **O peso, medido em 29/12** (cópia completa: 7,14 GB; o GitHub recomenda no máximo 10): **94% são vídeos**; as gravações dos robôs não pesam quase nada (o que estava escrito aqui, que elas pesavam, era engano). 4,3 GB só existem em branches fora do `main`: sem elas ficam 2,8 GB, sem mexer no site nem reescrever o histórico. Na última semana
   entraram ~600 MB por dia (nesse ritmo os 10 GB chegariam em cerca de cinco dias; quase tudo eram filmes prontos, que agora entram compactados: THE FASTEST HAND foi de 59 para 7 MB, ONE HAND de 16 para 4). Apagar uma branch não libera o espaço na hora: o GitHub limpa quando quer.
 
+### Três vídeos com a cara do site: sinais por rede, endereço parecido e quanto tempo as carteiras ficam (30/12/2026)
+Pedido do dono: "Faça 1 vídeo com a identidade do site no estilo motion mostrando os sinais que mais subiram em cada rede nas últimas 24 horas. E mais 2 conteúdos sobre algo relacionado ao site. Legendas juntos um poucos maiores". `out/signals-24h/` (o `README.md` de lá diz como refazer; os textos dos posts, em `LEGENDAS.md`).
+- **Regra da conta:** um sinal conta de quando a NEXORA achou o token, ou de 24 horas atrás, o que for mais novo. O "24 h" da DEX Screener num token de hoje é desde o lançamento e engana (+1.323% num token que estava −22% desde que foi achado). Todo token mostrado leva a red flag dele, e o vídeo termina com quantos da lista subiram e quantos caíram.
+- **Medido em 30/12, 23:12 UTC** (só a Robinhood Chain): 32 das 63 carteiras vigiadas fizeram 488 operações em 81 tokens; em 96 entradas com saída no mesmo dia, a do meio durou 2 min 41 s da primeira compra à última venda, e 14 passaram de uma hora.
+- **`kit.js`** é o visual do site pronto para outros vídeos (palco, bolhas de vidro com a foto do token, letras); `synth.py` e `music.py`, a música no mesmo relógio da imagem. **`data.py` refaz o ranking do dia inteiro sozinho:** dá para virar um vídeo diário.
+
 ### Vídeo "Who Holds It?" (28/12/2026)
 Pedido do dono: "faz o vídeo bonitinho… usa a identidade do site. Coloca a musiquinha… bate sincronizado. Mostra esses dois tokens, mostra que tá segurando os devs lá". `out/devs-hold-video/NEXORA-Who-Holds-It.mp4` (29 s, inglês): $HOP e $FCC REWARD, os dois devs que nunca venderam e quanto cada um segura. O `README.md` de lá diz
 como refazer.

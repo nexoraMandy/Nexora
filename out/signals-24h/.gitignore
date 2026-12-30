@@ -1,0 +1,6 @@
+audio/
+work/
+img/m_*
+full/
+__pycache__/
+*.full.mp4
