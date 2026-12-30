@@ -2806,6 +2806,7 @@ Pedido do dono: "tô aqui do top 1, tá há muito tempo no top 1, tá ficando es
 - **Não é uma corrente:** o `keepers.sh`, chamado no fim de cada execução dos outros robôs, começa a busca quando a última tem mais de duas horas. Doze horas sem nenhuma busca terminar = execução vermelha, e o GitHub avisa o dono. Para parar: `.github/keeper-off` ou cancelar a última.
 - **O CASO DO $CORHEALTH:** o primeiro ensaio recusou um token que a rodada à mão tinha aprovado. Uma carteira abriu o pool de outro token ($AINN), tirou toda a liquidez seis minutos depois, e o dinheiro passou por quatro carteiras novas até pagar o lançamento dele. O robô seguia três. Agora os dois leitores seguem `PIPES` (`deep_dev.py` e `_scan_sends.cjs`,
   com teste que compara), e a análise guardada que tinha parado no limite antigo é continuada sozinha (`pp`). De todos os tokens das três listas, só ele tinha chegado no limite. Ficou na página por cerca de quinze minutos, sem entrar na lista ao vivo.
+- **Achado junto, defeito antigo:** um servidor que não devolvia o bloco mais novo derrubava o programa inteiro da análise (a busca, o robô da Ink e a fila), e não só aquele token (`stamp` no `_price_path.cjs`).
 - **Ensinou:** todo token novo de uma rodada à mão merece também a leitura da fila antes de publicar: são dois programas diferentes, e aqui um viu o que o outro não viu.
 - Testes: `test_search.py`, `test_what_the_search_found_waits_its_turn_a_few_at_a_time` no `test_top10.py`, `test_a_long_row_of_new_wallets_is_followed_to_its_end` no `test_inside.py`.
 

@@ -58,4 +58,5 @@ async function main(jobsFile, outFile) {
   if (!tokens.length) fs.writeFileSync(outFile, '{}');
 }
 module.exports = { scan };
+if (require.main === module) process.on('unhandledRejection', e => console.error('  a reading nobody waited for failed:', String((e && e.message) || e).slice(0, 160)));      // never the end of the other tokens
 if (require.main === module) main(process.argv[2], process.argv[3]).then(() => process.exit(0), e => { console.error(e); process.exit(1); });

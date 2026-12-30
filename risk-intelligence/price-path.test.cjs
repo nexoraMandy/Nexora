@@ -50,3 +50,25 @@ test('the swaps of the pool become the line, and the last one is worth the price
     assert.equal(P.raw(lg(1, 4), false).toFixed(4), '0.2500');
   } finally { global.fetch = real; }
 });
+
+test('a server that does not have the newest block yet is no reason to fall, and a failed reading never ends the program', async () => {
+  const real = global.fetch, head = 1e7, T0 = Math.floor(Date.now() / 1000), word = v => BigInt(Math.floor(v)).toString(16).padStart(64, '0'), loose = [], hear = e => loose.push(e);
+  const lg = b => ({topics: [P.SWAP_V4], blockNumber: '0x' + b.toString(16), data: '0x' + word(0) + word(0) + word(2 ** 96) + word(0) + word(0)});
+  const q = {chain: 'robinhood', pool: POOL, token: TOK, quote: QUO, price: 1};
+  let late = 1, down = false;
+  global.fetch = async (u, o) => {
+    const c = JSON.parse(o.body), ok = r => ({ok: true, json: async () => ({result: r})});
+    if (c.method === 'eth_blockNumber') return ok('0x' + head.toString(16));
+    if (c.method === 'eth_getLogs') { if (down) throw Error('down'); return ok([lg(head - 10)]); }
+    const b = parseInt(c.params[0], 16);
+    return ok(down || (b === head && late-- > 0) ? null : {timestamp: '0x' + Math.floor(T0 - (head - b) * P.NET.robinhood.sec).toString(16)});
+  };
+  process.on('unhandledRejection', hear);
+  try {
+    assert.equal((await P.swaps(q, T0 - 3600, 4000)).length, 1);
+    down = true;
+    await assert.rejects(P.swaps(q, T0 - 3600, 400));
+    await new Promise(ok => setTimeout(ok, 2800));
+    assert.deepEqual(loose, []);
+  } finally { global.fetch = real; process.off('unhandledRejection', hear); }
+});

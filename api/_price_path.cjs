@@ -76,12 +76,22 @@ async function ethHours() {
   return eth && eth.v;
 }
 
+// When a block was made. A server a little behind the others does not have the newest one yet and answers null: another is asked.
+async function stamp(net, b, end) {
+  for (let i = 0; i < 4; i++) {
+    const k = await rpc(net, 'eth_getBlockByNumber', ['0x' + b.toString(16), false], end);
+    if (k && k.timestamp) return [b, parseInt(k.timestamp, 16)];
+    await new Promise(ok => setTimeout(ok, 250 * (i + 1)));
+  }
+  throw Error('block not read');
+}
 // [[when, US$], ...] of every swap of the pool since `since` (seconds). q = {chain, pool, token, quote, price}
 async function swaps(q, since, ms = 20000) {
   const net = NET[q.chain], end = Date.now() + ms, now = Date.now() / 1000;
   if (!net || !q.quote || !(q.price > 0)) return [];
   const head = parseInt(await rpc(net, 'eth_blockNumber', [], end), 16), from = Math.max(since || 0, now - net.days * 86400), lo = Math.max(1, Math.floor(head - (now - from) / net.sec - 3000 / net.sec)), mid = Math.floor((lo + head) / 2);
-  const four = q.pool.length === 66, clock = Promise.all([lo, mid, head].map(async b => [b, parseInt((await rpc(net, 'eth_getBlockByNumber', ['0x' + b.toString(16), false], end)).timestamp, 16)]));
+  const four = q.pool.length === 66, clock = Promise.all([lo, mid, head].map(b => stamp(net, b, end)));
+  clock.catch(() => {});                                     // it is awaited below; if the logs fail first, nobody would hear it and Node ends the whole program (30/12/2026)
   let L = await logs(net, lo, head, four ? [SWAP_V4, q.pool] : [SWAP_V3], four ? net.pm : q.pool, end);
   if (!L.length && !four) L = await logs(net, lo, head, [SYNC_V2], q.pool, end);
   const first = q.token.toLowerCase() < q.quote.toLowerCase(), T = await clock;

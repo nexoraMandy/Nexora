@@ -42,6 +42,7 @@ jobs:
         env:
           BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}
           SCAN_WORKERS: 2
+          SCAN_EACH_MS: 420000      # a new token is read whole in one go here; the queue of the site does it in pieces
         run: |
           rm -rf .find-in .find-out; mkdir -p .find-in/radar .find-out
           git fetch -q --depth 1 origin "$BRANCH"
