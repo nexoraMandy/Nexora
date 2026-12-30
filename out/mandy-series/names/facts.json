@@ -1,0 +1,53 @@
+{
+ "read": "2026-12-30T00:10:14Z",
+ "source": "api.dexscreener.com/latest/dex/search?q=nexora: every token whose name or symbol is exactly Nexora",
+ "ours": "robinhood:0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6",
+ "note": "Same name does not mean copy: some are older than ours. They are other tokens, that is all that is said.",
+ "tokens": [
+  [
+   "robinhood",
+   "0xe3dc40F3951B4a4079eC689E6E59E57bE2707FD6",
+   "2026-12-17"
+  ],
+  [
+   "solana",
+   "2KvhH3umhfo2UPkrTvcond5ftrxAWGPpcie228xmpump",
+   "2026-12-22"
+  ],
+  [
+   "xrpl",
+   "rLcsJMgpT1bn5jy6dyPAqjyMYtDSZsxKM5",
+   "2026-12-08"
+  ],
+  [
+   "solana",
+   "EHWxpdD4dL1TyXsduFKTTSuewX2vNnPFKXu4CZyApump",
+   "2026-12-27"
+  ],
+  [
+   "solana",
+   "DB6unXwpyssvi7ktiXzEe1sxx4Uz9FVkvimgFwBmpump",
+   "2026-12-29"
+  ],
+  [
+   "solana",
+   "29aRSBaCjoCsNsg9HoNwhz9tkedrNHDS1GrgKEqopump",
+   "2026-11-30"
+  ],
+  [
+   "ton",
+   "EQCdleazAUhC-JlXYXdrNZzp1kAPEMauIVOil8IaguxjHZSi",
+   "2026-12-28"
+  ],
+  [
+   "solana",
+   "6XSN71vt4utyBxRg7BXj6LueeNJPgyDihnuTwx1Zpump",
+   "2026-12-25"
+  ],
+  [
+   "another network, out of the project",
+   "",
+   "2026-10-09"
+  ]
+ ]
+}

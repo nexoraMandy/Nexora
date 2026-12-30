@@ -23,7 +23,8 @@
     "The Naughty List",
     "Case Closed",
     "Strings Attached",
-    "The Suitcase"
+    "The Suitcase",
+    "The Name Game"
    ],
    "som": {
     "en": [
@@ -58,7 +59,8 @@
     "Mandy Files",
     "Case Still Open",
     "Half of the Answer",
-    "My Room"
+    "My Room",
+    "You Asked"
    ],
    "som": {
     "en": [
@@ -156,7 +158,8 @@
     "The Suspect",
     "Mandy Picks, You Check",
     "Who Holds It",
-    "The Suitcase"
+    "The Suitcase",
+    "In or Out"
    ],
    "som": {
     "en": [
@@ -219,7 +222,8 @@
    ],
    "vezes": [
     "Dev Wallet Map",
-    "Scan Queue"
+    "Scan Queue",
+    "In or Out"
    ],
    "som": {
     "en": [
@@ -249,7 +253,8 @@
    ],
    "vezes": [
     "Dev Wallet Map",
-    "The Suspect"
+    "The Suspect",
+    "In or Out"
    ],
    "som": {
     "en": [
@@ -284,7 +289,8 @@
    "vezes": [
     "Eighteen Seconds",
     "Clean Hands",
-    "The Fastest Hand"
+    "The Fastest Hand",
+    "You Asked"
    ],
    "som": {
     "en": [
@@ -316,7 +322,8 @@
    "vezes": [
     "Eighteen Seconds",
     "Case Closed",
-    "Who Bought First"
+    "Who Bought First",
+    "The Name Game"
    ],
    "som": {
     "en": [

@@ -85,7 +85,7 @@ def lips(S, shot, VO, P, smile=.62):
 
 def player(P, SHOTS, VO):
     """act.play of a film that speaks by the sounds"""
-    teach(P); return lambda k: (lambda q: lips(P.play(q, VO), q, VO, P, SHOTS[k].get('grin', .62)))({x: v for x, v in SHOTS[k].items() if x not in ('pic', 'grin')})
+    teach(P); return lambda k: (lambda q: lips(P.play(q, VO), q, VO, P, SHOTS[k].get('grin', .62)))({x: v for x, v in SHOTS[k].items() if x not in ('pic', 'grin', 'eyes')})
 
 
 if __name__ == '__main__' and sys.argv[1:2] == ['learn']:

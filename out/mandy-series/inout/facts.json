@@ -1,0 +1,208 @@
+{
+ "read": "2026-12-30",
+ "$NYSE": {
+  "token": "0x2e3af3c78dde94b51a703108eec05abb31064a52",
+  "dev": "0xcfb917f007c217b659baf4f3fae7e44b3607e865",
+  "launch": "2026-12-19T20:14:21Z",
+  "dev_holds_now_pct": 0.0,
+  "moves": [
+   {
+    "kind": "launch",
+    "pct": 15.0812,
+    "at": "2026-12-19T20:14:21Z",
+    "wallet": "0x134216de473810945cd63d6c874e7a5c42e64ced",
+    "tx": "0x462495d66b49f6f9caf8fd5cde620c95704058d1039dc71cf08c7189759183c5"
+   },
+   {
+    "kind": "sell",
+    "pct": 7.5406,
+    "at": "2026-12-19T20:14:35Z",
+    "wallet": "0x8366a39cc670b4001a1121b8f6a443a643e40951",
+    "tx": "0xb8e5d65629332b19aac7f3c6513535f494e1afd873e6fb28971577759eaa9e32"
+   },
+   {
+    "kind": "sell",
+    "pct": 7.5406,
+    "at": "2026-12-19T20:15:01Z",
+    "wallet": "0x8366a39cc670b4001a1121b8f6a443a643e40951",
+    "tx": "0x2d56f0ecc764bdf83a3835f1bab85bd6f0a911cc416a95acb04015825b31da1e"
+   }
+  ]
+ },
+ "$CUBS": {
+  "token": "0xf2883cc7f288d249eb8d707592bf262bc823b67c",
+  "dev": "0xf8bcb13186e77d568ee94396767b460b5640e4fd",
+  "launch": "2026-12-17T15:38:34Z",
+  "dev_holds_now_pct": 0,
+  "moves": [
+   {
+    "kind": "launch",
+    "pct": 1.1701,
+    "at": "2026-12-17T15:38:34Z",
+    "wallet": "0x134216de473810945cd63d6c874e7a5c42e64ced",
+    "tx": "0x0820298ad9b92669b893f162086a06437e3b11ff33b4094dcfabf039ba8a745e"
+   },
+   {
+    "kind": "burn",
+    "pct": 1.1701,
+    "at": "2026-12-17T15:43:42Z",
+    "wallet": "0x000000000000000000000000000000000000dead",
+    "tx": "0x24bed7f79d4b34c16af4ee10e87ae867f41a3516855fea7721fe2e36fe8dbb76"
+   },
+   {
+    "kind": "tok_buy",
+    "pct": 0.0027,
+    "at": "2026-12-18T07:49:02Z",
+    "wallet": "0x8366a39cc670b4001a1121b8f6a443a643e40951",
+    "tx": "0xb489bcceec33372b028bab84e838a236259d8d375affd2dc103149bb6a221e94"
+   },
+   {
+    "kind": "tok_contract",
+    "pct": 0.0001,
+    "at": "2026-12-18T11:26:10Z",
+    "wallet": "0x699812fb26607478b9c1ee5a765499c44131ee8f",
+    "tx": "0x2e24e131d711ef7adf054c78eaf9f4da5d0d40b7ea77a14ded4de3b04b529b90"
+   },
+   {
+    "kind": "tok_contract",
+    "pct": 0.0001,
+    "at": "2026-12-18T19:22:12Z",
+    "wallet": "0x3dd9a43a11f302aaadc1b0e88bfea82692d0db2d",
+    "tx": "0x525fb365d0d35635d09b014b1afad4189f5fb174511a31981ee82e71bac3a6fa"
+   },
+   {
+    "kind": "tok_contract",
+    "pct": 0.0027,
+    "at": "2026-12-18T19:26:02Z",
+    "wallet": "0x3dd9a43a11f302aaadc1b0e88bfea82692d0db2d",
+    "tx": "0x507a35aed49bfab23c8f30bc4d396dad595d7b8eb68fd979d52b8eb3fbd555bb"
+   },
+   {
+    "kind": "tok_buy",
+    "pct": 0.2096,
+    "at": "2026-12-19T18:43:12Z",
+    "wallet": "0x8366a39cc670b4001a1121b8f6a443a643e40951",
+    "tx": "0x7c7ce25dc434b9ad8940f4b2b2a865df0b8a6f759f4410942dd0fbb50fb12f76"
+   },
+   {
+    "kind": "burn",
+    "pct": 0.2096,
+    "at": "2026-12-19T18:44:06Z",
+    "wallet": "0x000000000000000000000000000000000000dead",
+    "tx": "0x190a25958bff7e275674a256c623289b0bf984f66a218ab3e2bc708e6b18f7e0"
+   },
+   {
+    "kind": "tok_buy",
+    "pct": 0.0525,
+    "at": "2026-12-20T17:06:39Z",
+    "wallet": "0x8366a39cc670b4001a1121b8f6a443a643e40951",
+    "tx": "0x373e3aa8e43380322794eccdeb90a1e8a0ce27700173955f1918c732c72ccfb6"
+   },
+   {
+    "kind": "burn",
+    "pct": 0.0525,
+    "at": "2026-12-20T17:08:40Z",
+    "wallet": "0x000000000000000000000000000000000000dead",
+    "tx": "0x9ee3f3f57e3f1bd77d5eae1ad3733fd35a9bca01c36ef172a8e189dfd7c88f0b"
+   },
+   {
+    "kind": "burn",
+    "pct": 0.009,
+    "at": "2026-12-24T19:49:02Z",
+    "wallet": "0x000000000000000000000000000000000000dead",
+    "tx": "0x0249531ec95d30d287c9519e059e03e76414615f1221e1d9c22a817c3b53f5d8"
+   }
+  ]
+ },
+ "$HRGL": {
+  "token": "0x4e25fc4ca42f79d59c5076d5c944ef69a111f086",
+  "dev": "0xf35960e72d6f4e457702540b63ebab5c81191702",
+  "launch": "2026-12-18T17:29:54Z",
+  "dev_holds_now_pct": 0.0,
+  "moves": [
+   {
+    "kind": "launch",
+    "pct": 1.3433,
+    "at": "2026-12-18T17:29:54Z",
+    "wallet": "0x134216de473810945cd63d6c874e7a5c42e64ced",
+    "tx": "0x6bc583c810c6e12f4239f697af7eb5dc484e5d0869678bf908dc0a656d3066e7"
+   },
+   {
+    "kind": "side_sell",
+    "pct": 1.1887,
+    "at": "2026-12-18T17:49:26Z",
+    "wallet": "0x5270be08c092f9388107ad8e6be86d3b982387d0",
+    "tx": "0xc948d120210dbf67dfd598ffaf07e81a3fb8d1aa40cf137e39149a743fb2c002"
+   },
+   {
+    "kind": "burn",
+    "pct": 1.3433,
+    "at": "2026-12-18T18:03:59Z",
+    "wallet": "0x000000000000000000000000000000000000dead",
+    "tx": "0xd964a2bca7b5242638c0ea269b1f5b4a8430017ed51d7b0e967ad8966edb1f7e"
+   }
+  ]
+ },
+ "$OMEGA": {
+  "token": "0xb08efb3599b2fab3df19cef1009524fd168a8fa4",
+  "dev": "0x79c1230cab12d53d040f5fe1f5279e1a481ccea2",
+  "launch": "2026-12-18T22:47:45Z",
+  "dev_holds_now_pct": 0,
+  "moves": [
+   {
+    "kind": "launch",
+    "pct": 3.7602,
+    "at": "2026-12-18T22:47:45Z",
+    "wallet": "0x134216de473810945cd63d6c874e7a5c42e64ced",
+    "tx": "0x25336ac20912c336c25476053cd77a3f7e984c82c967d7e3debfe266b0da6990"
+   },
+   {
+    "kind": "tok_contract",
+    "pct": 3.7602,
+    "at": "2026-12-18T22:49:34Z",
+    "wallet": "0xd0f7d8c6e9f6d80c297bebe4f7fd1b9c8125c32f",
+    "tx": "0xd661dc6576b0ad044598d00b75a62178e2690fa64847ed46ccf352857cd2cb7c"
+   }
+  ],
+  "lock": {
+   "contract": "0xd0f7d8c6e9f6d80c297bebe4f7fd1b9c8125c32f",
+   "function": "lock(token, amount, unlock time) 0xe2ab691d",
+   "until": "2028-01-18T22:49:00Z",
+   "holds_now_pct": 3.8302
+  }
+ },
+ "$KELD": {
+  "token": "0xc9ac8abb30a5b390433df02f285bb771fb2fcccc",
+  "dev": "0x783feea75434a8777008f3030212f7d7fc522b2e",
+  "launch": "2026-12-08T18:37:41Z",
+  "dev_holds_now_pct": 0.0272,
+  "moves": [
+   {
+    "kind": "launch",
+    "pct": null,
+    "at": "2026-12-08T18:37:41Z",
+    "wallet": "0x572e88d3cd7f23e4241eb6cedd96667271bf09a0",
+    "tx": "0x6dfe0e4869ac24b778359eec829576125a1882ab9eb3c027d2169f16d1220a43"
+   },
+   {
+    "kind": "tok_buy",
+    "pct": 0.0186,
+    "at": "2026-12-09T15:23:02Z",
+    "wallet": "0xc3ace43169bbf51752b1603067f91ef60f8a662a",
+    "tx": "0x45712866176fd93b9484e04603888d149efaaab5f1b839661c2f2d5ce56359fb"
+   },
+   {
+    "kind": "tok_buy",
+    "pct": 0.0086,
+    "at": "2026-12-24T16:39:52Z",
+    "wallet": "0xc3ace43169bbf51752b1603067f91ef60f8a662a",
+    "tx": "0xfde6838f585f4e17a19c2bd1aabab422d32cb20e831697e73ebd61ea4d04440d"
+   }
+  ]
+ },
+ "red_flags": {
+  "$CUBS": "In the site's own table, Vultr and DigitalOcean cost less for a machine of the same size.",
+  "$OMEGA": "The weekly payment starts only when the rewards are switched on, says the site.",
+  "$KELD": "No utility and no share of the profit, says the site."
+ }
+}

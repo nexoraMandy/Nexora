@@ -224,7 +224,7 @@ if __name__ == '__main__':
             for f in range(act.count(k)): o[act.first(k) + f] = dict(face=where(s, f, (703 - OX, 560 - OY)), s=round(1 / cam(k, s.T[f])[2], 4), **(dict(palm=where(s, f, ARM['palm'])) if ARM else {}))
         json.dump(o, open(f'{OUT}/track.{PIC}.json', 'w')); sys.exit()
     Z = canvas(); C, A, FO = Z['rgb'], Z['a'], Z['foil']; Yc = np.arange(CH)[:, None]; C = skin(C, np.broadcast_to((Yc < 1330).astype(f32), (CH, CW))); C0 = C[PY:PY + PS, PX:PX + PS].copy(); A0 = A[PY:PY + PS, PX:PX + PS].copy()
-    if V3: C = folds(C, A); q = slice(880, 1500); g = sm(np.arange(620, dtype=f32), 30, 110)[:, None, None]; C[q] = C[q] * (1 - g) + seamless(C[q], A[q]) * g; C0 = C[PY:PY + PS, PX:PX + PS].copy(); STRAY = stray(A0)
+    if V3: C = folds(C, A); q = slice(880, 1500); g = (sm(np.arange(620, dtype=f32), 30, 110) * (1 - sm(np.arange(620, dtype=f32), 480, 600)))[:, None, None]; C[q] = C[q] * (1 - g) + seamless(C[q], A[q]) * g; C0 = C[PY:PY + PS, PX:PX + PS].copy(); STRAY = stray(A0)
     COMB = comb(C0, A0); C0 = np.clip(C0 * (1 + .105 * COMB[..., None]) + .0025 * COMB[..., None], 0, 1); half = lambda q: cv2.resize(q, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA); hp = lambda c, a: (lambda d: half(c * np.maximum(a, 1e-3)[..., None]) / np.maximum(half(np.maximum(a, 1e-3)), 1e-3)[..., None])(0)
     LV = {1: (C, A, FO), 2: (hp(C, A), half(A), half(FO))}
     if ARM: AT = Z['at']; HD = {1: (Z['hand'], Z['ha']), 2: (half(Z['hand']), half(Z['ha']))}

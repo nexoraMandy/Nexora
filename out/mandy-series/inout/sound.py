@@ -1,0 +1,3 @@
+"""the TECHNO of the radio; before the second OUT it stops and lets him wait"""
+MUSIC = 'techno'; LOW = (); UNDER = [(0., 2., 1100, .9), (2., 3., 420, 1.), (5., 5.75, 420, 1.), (8., 9., 420, 1.), (11., 13.5, 520, 1.), (14.5, 15.5, 420, 1.)]; STOP = [(9.98, 10.75)]; OTHER = []; HUSH = [(10.1, 10.69)]
+SFX = [(.20, 'swoosh', 1.), (.26, 'token', .7), (1., 'tick', 2.)] + [q for a, w, s, ok in ((2., 3., 4.25, 0), (5., 5.75, 6.5, 1), (8., 9., 10.75, 0), (11., 13.5, 14., 1), (14.5, 15.5, 16.25, 1)) for q in ((a - .06, 'swoosh', 1.), (a + .02, 'token', .6), (w, 'chime' if ok else 'rev', .6), (s, 'pulse', 1.1), (s, 'wallet' if ok else 'blip', .9 if ok else 3.))] + [(16.94, 'swoosh', 1.), (17., 'wallet', .9), (19., 'tick', 2.), (19.3, 'chime', .55)]

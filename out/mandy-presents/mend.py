@@ -96,7 +96,7 @@ def fill(k):
     d = f'{W}/raw/{k}/'; n = act.count(k)
     for f in range(n):
         p = d + f'{f:04d}.npy'
-        if not os.path.exists(p) and f: a = d + f'{f - 1:04d}.npy'; b = d + f'{f + 1:04d}.npy'; np.save(p, (np.load(a) + np.load(b)) / 2 if os.path.exists(b) else np.load(a))
+        if not os.path.exists(p) and f and os.path.exists(d + f'{f - 1:04d}.png'): a = d + f'{f - 1:04d}.npy'; b = d + f'{f + 1:04d}.npy'; np.save(p, (np.load(a) + np.load(b)) / 2 if os.path.exists(b) else np.load(a))
 
 
 def face(k, f):

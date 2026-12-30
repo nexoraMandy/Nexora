@@ -3337,15 +3337,15 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 
 | Prioridade | Bordão | Em português | Quando | Vídeos |
 |---|---|---|---|---|
-| 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, The Suitcase |
-| 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open, Half of the Answer, My Room |
+| 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, The Suitcase, The Name Game |
+| 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open, Half of the Answer, My Room, You Asked |
 | 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Story of Every Token, Does Anybody Else Hear Jazz, The Last Show |
-| 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase |
+| 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase, In or Out |
 | 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect, Who Holds It, The Story of Every Token |
-| 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue |
-| 2 | He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect |
-| 2 | Low lights, slow bass, nothing to worry about. | Luz baixa, baixo lento e nada pra se preocupar. | abertura calma, antes de tudo dar errado | Eighteen Seconds, Clean Hands, The Fastest Hand |
-| 3 | Happy hunting, detective. | Boa investigação, detetive. | despedida, no fim do filme | Eighteen Seconds, Case Closed, Who Bought First |
+| 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue, In or Out |
+| 2 | He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect, In or Out |
+| 2 | Low lights, slow bass, nothing to worry about. | Luz baixa, baixo lento e nada pra se preocupar. | abertura calma, antes de tudo dar errado | Eighteen Seconds, Clean Hands, The Fastest Hand, You Asked |
+| 3 | Happy hunting, detective. | Boa investigação, detetive. | despedida, no fim do filme | Eighteen Seconds, Case Closed, Who Bought First, The Name Game |
 | 3 | Good to see you again, detective. | Que bom te ver de novo, detetive. | abertura, falando com quem assiste | Mandy Files, The Last Show |
 | 3 | Open one and follow the money. | Abra uma e siga o dinheiro. | convite para abrir um caso | — |
 | 3 | Follow the money. | Siga o dinheiro. | o rastro do dinheiro começa | The Boss, The Suitcase, My Room |
@@ -3870,6 +3870,13 @@ O dono: "a parte que ela cruza o braço ficou bem interessante, porque foi um co
 - **Como é o bumper:** ela fala simpática no quarto; corte seco para o MANDY FILES (ou para uma tela preta com letras brancas pequenas), um segundo de jazz a 240 batidas por minuto, uma frase fria, e volta como se nada tivesse acontecido, no mesmo compasso da música do quarto. Nunca fusão nem transição.
 - **O que serve para outros vídeos:** `out/mandy-bumper/`: o jazz com instrumentos de verdade (`jazz.py`), a tela preta (`card` no `stage.py`) e o saxofone 3D de óculos escuros (`modelo/sax.blend`). O `README.md` de lá diz como fazer outro.
 
+### A SÉRIE DA MANDY, MÁQUINA NOVA: a boca, o resto e três episódios (30/12/2026; fora do site)
+O dono: "Aprimore a boca dela e todo o resto e faça 3 vídeos com essa identidade sobre assuntos diversos". Tudo em `out/mandy-series/` (o `README.md` de lá diz como fazer um episódio novo: uma pasta com `act.py`, `scene.py` e `sound.py`).
+- **A boca (vale para todo vídeo com a Mandy original):** ela segue os **sons** da fala (dicionário de pronúncia), não as letras: o lábio arredonda em "to" e "room", fecha em M, B e P. Um jogo de dentes só, o dela, preso ao crânio. Sem o risco preto no canto. `phones.py` e `mend.py`, em `out/mandy-presents/`.
+- **O resto:** sombra no pescoço, pescoço mais curto, gola sem linha clara, dobras no moletom, fios soltos, e o azul do moletom não estoura mais. Metade dos rostos é calculada entre dois vizinhos: o filme sai em metade do tempo.
+- **Os três** (inglês, em pé, voz dela, 0 crédito: só falas já gravadas): **YOU ASKED** (25 s, seis perguntas e seis respostas, com um corte para o MANDY FILES), **THE NAME GAME** (21 s: nove tokens se chamam Nexora; o endereço diz qual é o nosso) e **IN OR OUT** (20 s: cinco devs, uma carteira cada, vermelho ou verde).
+- **Regras que ficaram:** o papel cobre o pescoço e o peito; token mostrado leva a red flag dele no papel, com a data e "not advice"; token com o mesmo nome nunca é chamado de cópia nem de falso, só de "not ours" (alguns são mais velhos que o nosso); "locked" só com a trava lida na blockchain (contrato, quantidade, até quando).
+
 ### Fase N: idiomas (feito em 03/12/2026, pedido do dono)
 - [x] Seletor de idioma no topo (globo, entre RÁDIO e MÚSICA): English / Português. Troca **sem recarregar**: transição
   estilo HUD (~1 s, "LOADING LANGUAGE · PORTUGUÊS") e a Mandy confirma no idioma novo. Escolha lembrada no navegador;
@@ -4115,6 +4122,7 @@ scripts/radar/case_strings_close.py       → a vida inteira dos três caixas do
 scripts/radar/case_suitcase.py            → a vida inteira da mala do caso 009, a leitura que fecha ele (29/12/2026)
 out/fastest-hand/                         → o filme "The Fastest Hand" (caso 010 fechado)
 out/the-suitcase/                         → o filme "The Suitcase" (caso 009 fechado) e as peças do teatro
+out/mandy-series/                         → a série da Mandy original: o que todo episódio divide (lugares, papéis, som) e os episódios
 out/last-show/                            → o filme "The Last Show" (caso 013 fechado): os robôs caídos, a plateia, a valsa da caixinha de música
 out/the-house/                            → o filme "The House" (em preparação): os dez segundos, o roteiro e a música nova
 out/mandy-3d/                              → a Mandy detetive em 3D: o modelo de referência, a bancada, as medidas, os clipes da página (site/) e as cenas da abertura (opening/)
