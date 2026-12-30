@@ -904,19 +904,60 @@ class CaseFiles(unittest.TestCase):
 class FoundAndFirst(unittest.TestCase):
     """Owner, 28/12/2026: every token says when the site found it and at what value, also below the top 10; and one place can be given by hand."""
 
+    def pick(self, **k):
+        """tok(4) picked by hand an hour ago at US$ 1; what the robot thinks of it after one look at the market"""
+        rows, market, work = [{'token': tok(i), 'gateReasons': []} for i in range(1, 5)], {tok(i): good(i) for i in range(1, 5)}, k.pop('work', None) or {'tokens': {}}
+        at, now = k.pop('at', NOW - 3600), k.pop('now', NOW)
+        market[tok(4)] = good(4, **{'priceUsd': 1.0, **k})
+        with mock.patch.object(top10.token_gate, 'FIRST', {tok(4): {'at': at, 'px': 1.0}}):
+            top10.pins(work, market, now)
+            return work, top10.plan(rows, work, market, {}, POLICY, now)[1]
+
     def test_the_first_place_is_given_by_hand_but_the_filter_still_rules(self):
-        rows = [{'token': tok(i), 'gateReasons': []} for i in range(1, 5)]
-        old, top10.token_gate.FIRST = top10.token_gate.FIRST, (tok(4),)
-        try:
-            order = {r['token']: i for i, r in enumerate(rows)}
-            self.assertLess(top10.place_of(tok(4), order, {'tokens': {}}), top10.place_of(tok(1), order, {'tokens': {}}))
-            market = {tok(i): good(i) for i in range(1, 5)}
-            self.assertEqual(top10.plan(rows, {'tokens': {}}, market, {}, POLICY, NOW)[1][0], tok(4))
-            market[tok(4)] = good(4, liquidity=100)                                       # no money in the pool: it leaves like any other
-            self.assertNotIn(tok(4), top10.plan(rows, {'tokens': {}}, market, {}, POLICY, NOW)[1])
-            self.assertNotIn(tok(4), top10.plan(rows, {'tokens': {}}, {tok(4): good(4)}, {tok(4): {}}, POLICY, NOW)[1])      # nor after a veto
-        finally:
-            top10.token_gate.FIRST = old
+        work, order = self.pick()
+        self.assertEqual((work['pin'], order[0]), ([tok(4)], tok(4)))
+        self.assertNotIn(tok(4), self.pick(liquidity=100)[1])                             # no money in the pool: it leaves like any other
+        with mock.patch.object(top10.token_gate, 'FIRST', {tok(4): {'at': NOW, 'px': 1}}):
+            self.assertNotIn(tok(4), top10.plan([{'token': tok(4), 'gateReasons': []}], {'tokens': {}, 'pin': [tok(4)]}, {tok(4): good(4)}, {tok(4): {}}, POLICY, NOW)[1])      # nor after a veto
+
+    def test_the_pick_has_a_deadline_and_no_protection(self):
+        """Owner, 30/12/2026: "você fixa durante um curto período de tempo… se der merda, você tira"."""
+        day = top10.token_gate.PIN_S
+        quiet = {'txns': {'h1': {'buys': 0, 'sells': 1}, 'h6': {'buys': 0, 'sells': 3}, 'h24': {'buys': 40, 'sells': 40}}}
+        for why, k in (('TIME', {'at': NOW - day}), ('NO_BUYS', quiet), ('FELL', {'priceUsd': 0.6}), ('ALERT', {'work': {'tokens': {tok(4): {'hd': {'lv': 'alert'}}}}})):
+            work, order = self.pick(**k)
+            self.assertEqual((work['pin'], work['pinOff'][tok(4)][1]), ([], why))
+            self.assertNotEqual(order[:1], [tok(4)], why)
+        self.assertEqual(self.pick(priceUsd=0.8)[0]['pin'], [tok(4)], 'a small fall is not a reason')
+        work = self.pick(**quiet)[0]
+        self.assertEqual(self.pick(work=work)[0]['pin'], [], 'released once: it does not come back when somebody buys')
+        self.assertEqual(self.pick(work=work, at=NOW - 60)[0]['pin'], [tok(4)], 'picked again by the owner: a new pick')
+
+    def test_a_pick_with_little_trading_goes_after_the_others(self):
+        m = good(4, volume={'h1': 1, 'h6': 5, 'h24': 40})
+        m['on'] = 1
+        self.assertTrue(top10.thin(tok(4), {'tokens': {}, 'pin': [tok(4)]}, {tok(4): m}))
+
+    def test_what_is_moving_now_comes_first(self):
+        """Owner, 30/12/2026: a token stayed in the first place for days with nobody buying it."""
+        rows, market = [{'token': tok(i), 'gateReasons': []} for i in range(1, 4)], {tok(i): good(i) for i in range(1, 4)}
+        market[tok(1)]['txns']['h6'] = {'buys': 0, 'sells': 4}
+        self.assertEqual(top10.plan(rows, {'tokens': {}}, market, {}, POLICY, NOW)[1], [tok(2), tok(3), tok(1)])
+
+    def test_a_token_that_left_in_a_renewal_comes_back_only_as_a_new_one(self):
+        G = top10.token_gate
+        slow = good(3, volume={'h1': 0, 'h6': 50, 'h24': 400}, txns={'h1': {'buys': 0, 'sells': 0}, 'h6': {'buys': 1, 'sells': 0}, 'h24': {'buys': 6, 'sells': 5}})
+        slow['on'] = 1
+        self.assertEqual(G.market_reasons(slow, POLICY), [], 'on the site, and somebody bought it today: it stays')
+        with mock.patch.object(G, 'LEFT', {tok(3): 'too little trading'}):
+            self.assertIn('VOLUME_24H_LOW', G.market_reasons(slow, POLICY))
+            busy = good(3)
+            busy['on'] = 1
+            self.assertEqual(G.market_reasons(busy, POLICY), [], 'it trades again: it passes like any other')
+
+    def test_nobody_is_held_there_today(self):
+        for t, p in top10.token_gate.FIRST.items():
+            self.assertTrue(isinstance(p.get('at'), (int, float)) and p.get('px'), 'a pick needs its hour and its price')
 
     def test_found_before_the_robot_kept_the_price(self):
         q = '0x480400115cd265dea4f2e692537dcc3dc6378c27'

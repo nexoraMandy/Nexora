@@ -25,7 +25,7 @@ ETH, WETH or USDG around the launch, and where they passed the token, must never
 (DEV_SIDE_WALLET_SOLD / DEV_SIBLING_SOLD). Only deep-clean tokens may be on the site's radar list.
 Paid DEX Screener profile (orders endpoint): the site shows the project's website and X only then.
 
-Uso: python3 scripts/radar/token_radar.py
+Uso: python3 scripts/radar/token_radar.py [ESTADO]      (ESTADO = pasta com o top10.json do branch de estado: os tokens que estão no site agora também são lidos)
 Saída: data/nexora_token_radar.json
 """
 import json
@@ -169,7 +169,8 @@ def num(v):
         return None
 
 
-def main():
+def main(state=None):
+    """state: a folder with the top10.json of the state branch: what is on the site now is read too, also the tokens that came by the scan queue."""
     policy = json.loads((ROOT / 'risk-intelligence/policy.json').read_text())
     th = policy['thresholds']
     scores = json.loads((ROOT / 'data/nexora_wallet_scores.json').read_text())
@@ -198,7 +199,8 @@ def main():
               and (p['buyUsd'] >= wallets_v3.MIN_POSITION_USD or (p.get('openUsd') or 0) >= wallets_v3.MIN_POSITION_USD)]
         ps.sort(key=lambda p: -wallets_v3.position_weight(p, now))
         own |= {p['token'] for p in ps[:wallets_v3.PER_WALLET]}
-    cands = set(buyers) | set(holders) | set(seeds) | set(gk) | own
+    mine = {t['token'] for t in json.loads((Path(state) / 'top10.json').read_text())['list']} if state else set()
+    cands = set(buyers) | set(holders) | set(seeds) | set(gk) | own | mine
     pairs = dex_pairs(cands)
     rows = []
     for tok in cands:
@@ -319,4 +321,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    main(sys.argv[1] if len(sys.argv) > 1 else None)

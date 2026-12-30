@@ -13,6 +13,7 @@ const SENDS = require('./_scan_sends.cjs');
 const LINKS = require('./_scan_links.cjs');
 const B20 = require('./_scan_b20.cjs');
 const EVM = require('./_scan_evm.cjs');
+const FACTORY = require('./_scan_factory.cjs');
 const { createStateReader } = require('./_state.cjs');
 const { marketRule, volumeLevel } = require('./_market_data.cjs');
 
@@ -177,6 +178,7 @@ async function market(job) {
 
 // ---------------------------------------------------------------- 2. contract (GoPlus; a B20 token of Base is read on chain)
 async function contract(job, ctx) {
+  await factory(job, ctx);
   if (!L.NET.goplus) return contractHere(job);
   const d = await L.fetchJson(`https://api.gopluslabs.io/api/v1/token_security/${L.CHAIN_ID}?contract_addresses=${job.address}`, { timeout: 8000, tries: 2 }).catch(() => null);
   let res = d && d.code === 1 ? ((d.result || {})[job.address] || null) : null;
@@ -201,7 +203,28 @@ async function contract(job, ctx) {
     lp: (res.lp_holders || []).slice(0, 20).map(h => ({ a: lc(h.address), locked: Number(h.is_locked) ? 1 : 0,
       nft: (h.NFT_list || []).slice(0, 10).map(n => ({ id: n.NFT_id, pct: L.num(n.NFT_percentage) })) })),
   };
-  job.s.reasons.contract = out;
+  job.s.reasons.contract = FACTORY.clear(out, (job.s.fac || {}).seal);
+}
+
+// The factory that keeps the contract, and who asked Bankr for the launch (api/_scan_factory.cjs). What does not answer changes nothing: the alarms stay, and so does the dev that was found.
+async function factory(job, ctx) {
+  const s = job.s;
+  if (s.fac) return;
+  const [seal, rec] = await Promise.all([FACTORY.sealed(job.address).catch(() => ({ no: 'unread' })), FACTORY.record(job.address).catch(() => ({ no: 'unread' }))]);
+  // a source that did not answer is asked again before anything is said about the token: without it, an old launch of Bankr looks like one nobody can read
+  if ([seal, rec].some(x => x && x.no === 'unread') && (s.facTry = (s.facTry || 0) + 1) < 5) {
+    await L.sleep(1500 * s.facTry);
+    throw Object.assign(new L.Incomplete('who launched it: not read yet'), { soft: true });
+  }
+  s.fac = { ...(seal ? { seal } : {}), ...(rec ? { rec } : {}) };
+  if (!rec || rec.no) return;
+  const head = s.head || (s.head = await L.head());
+  // launched before what the public nodes keep: read whole, from the one that keeps everything (api/_scan_old.cjs)
+  say(job, ctx, 'bankr', { a: rec.by || rec.fees[0], ...(rec.byX ? { x: rec.byX } : {}) });
+  if (!L.ARCHIVE[L.CHAIN] || rec.mint.block >= head - Math.round((L.NET.days - 1) * 86400 / L.NET.sec)) return;
+  const b = await L.call('eth_getBlockByNumber', [L.hex(rec.mint.block), false]).catch(() => null);
+  s.old = { asked: {}, days: b ? Math.round((Date.now() / 1000 - L.int(b.timestamp)) / 86400) : null };
+  say(job, ctx, 'old', { d: s.old.days });
 }
 
 // A chain GoPlus does not read (Ink): the code and the sale are read here (api/_scan_evm.cjs).
@@ -398,6 +421,11 @@ async function dev(job, ctx) {
     s.reasons.dev = ['DEV_SOLD']; d.status = 'DONE';
     return;
   }
+  const rec = s.fac && s.fac.rec;
+  if (!d.mint && rec && !rec.no) {                          // Bankr signed it for somebody: that somebody is the dev, and whoever receives the fees goes with them
+    d.by = await FACTORY.people(rec);
+    d.mint = { ...rec.mint, signer: d.by.dev, ...(d.by.dev === rec.mint.signer ? {} : { relay: rec.mint.signer }) };
+  }
   if (!d.mint) {
     const mint = await firstMint(job.address, head, ctx.deadline, s.memo || (s.memo = {}));
     if (mint === 'old') { s.reasons.dev = ['DEV_TOO_OLD']; d.status = 'DONE'; s.skipDeep = 'too old'; return; }
@@ -406,14 +434,16 @@ async function dev(job, ctx) {
   }
   if (!d.cluster) {
     const signer = d.mint.signer;
+    if (d.by && d.by.robot) { s.reasons.dev = ['DEV_SHARED_DEPLOYER']; d.dev = signer; d.devStatus = 'SHARED_DEPLOYER'; d.status = 'DONE'; s.skipDeep = 'shared deployer'; return; }
     const shared = sharers().includes(signer) ||
       L.int(await L.call('eth_getTransactionCount', [signer, 'latest'])) >= D.SERVICE_NONCE ||
       (await MAP.launched(signer, head, ctx.deadline)).length >= DATA.gate.SHARED_DEPLOYER;      // a launch robot: nobody can say who the dev is
     if (shared) { s.reasons.dev = ['DEV_SHARED_DEPLOYER']; d.dev = signer; d.devStatus = 'SHARED_DEPLOYER'; d.status = 'DONE'; s.skipDeep = 'shared deployer'; return; }
-    const extra = [s.gp && s.gp.creator, s.gp && s.gp.owner, d.mint.to].filter(a => a && L.ADDRESS.test(a) && !L.BURN.has(a) && a !== signer);
+    const extra = [...((d.by && d.by.all) || []), s.gp && s.gp.creator, s.gp && s.gp.owner, d.mint.to].filter(a => a && L.ADDRESS.test(a) && !L.BURN.has(a) && a !== signer && a !== d.mint.relay);      // the robot of Bankr signs for everybody: never of the group
     const kinds = extra.length ? await L.codeKinds(extra) : {};
     d.cluster = known && known.cluster ? { ...known.cluster } : { [signer]: 0 };
-    for (const a of extra) if (kinds[a] === 'eoa' && !sharers().includes(a) && !(a in d.cluster)) d.cluster[a] = 0;
+    const named = (d.by && d.by.all) || [];                    // the ones the launch names count even when they are a contract (a shared wallet)
+    for (const a of extra) if ((kinds[a] === 'eoa' || named.includes(a)) && !sharers().includes(a) && !(a in d.cluster)) d.cluster[a] = 0;
     d.dev = signer;
     d.scannedTo = {};
     d.sold = []; d.moved = []; d.burned = 0; d.spread = false;
@@ -431,13 +461,14 @@ async function dev(job, ctx) {
   d.status = 'DONE';
 }
 
+const locked = s => !!((s.fac || {}).seal || {}).ok;          // the factory holds the liquidity of the launch for good (api/_scan_factory.cjs)
 // The pool itself, read on chain (api/_scan_pool.cjs): real money in it, liquidity taken out or still held by the dev group.
 async function poolCheck(job, ctx) {
   const s = job.s, d = s.dev, m = s.market;
   if (!m || !m.pool) return [];
   if (ctx.deadline.over(9000)) return 'more';
   try {
-    const r = await POOL.check(job.address, m.pool, m.priceUsd, d.mint.block, s.head, new Set(Object.keys(d.cluster)), ctx.deadline, s.pm || (s.pm = {}), d.mint);
+    const r = await POOL.check(job.address, m.pool, m.priceUsd, d.mint.block, s.head, new Set(Object.keys(d.cluster)), ctx.deadline, s.pm || (s.pm = {}), d.mint, locked(s));
     s.lp = { usd: r.usd, out: r.out.slice(0, 5), holds: r.holds, quote: r.quote, ...(r.auto.length ? { auto: r.auto } : {}), ...(r.crowd ? { crowd: r.crowd } : {}), ...(r.own ? { own: r.own } : {}) };
     if (r.usd != null) { m.realUsd = Math.round(r.usd * 100) / 100; s.reasons.market = marketReasons(m); }
     return [...(r.out.length ? ['DEV_REMOVED_LIQUIDITY'] : []), ...(r.auto.length ? ['DEV_AUTO_SALE'] : []), ...(POOL.soldOwn(r.own) ? ['HOUSE_SOLD'] : []), ...(r.crowd && POOL.house(r.crowd) ? ['HOUSE_BOTS'] : []), ...(r.holds >= POOL.MIN_SHARE ? ['DEV_CONTROLS_LIQUIDITY'] : [])];
@@ -523,7 +554,7 @@ async function deepScan(job, ctx, dp = job.s.deep) {
     dp.hi = Math.min(head, d.mint.block + Math.round(D.POST_HOURS * 3600 * rate));
     dp.cursor = dp.lo - (dp.lo % D.CHUNK);
     dp.dev = d.mint.signer;
-    dp.infra = [job.address, ...L.vaults().flat(), ...L.money(), d.mint.factory || '', d.mint.to || ''].filter(Boolean);
+    dp.infra = [job.address, ...L.vaults().flat(), ...L.money(), d.mint.factory || '', d.mint.to || '', d.mint.relay || ''].filter(Boolean);
     dp.tracked = {}; dp.rows = []; dp.fan = {}; dp.back = []; dp.pass = null;
     for (const a of Object.keys(d.cluster)) dp.tracked[a] = [0, 0, 'seed'];
     dp.phase = process.env.SCAN_FULL_WINDOW === '1' ? 'scan' : 'fast';
@@ -881,7 +912,7 @@ async function deep(job, ctx) {
     if (ctx.deadline.over(8000)) return 'more';
   }
   const quote = POOL.coin((s.lp && s.lp.quote) || (s.market && s.market.quote));
-  const infra = new Set([...(dp.infraAll || []), job.address, ...L.vaults().flat(), ...L.money(), quote || '', d.mint.factory || '', d.mint.to || '']);
+  const infra = new Set([...(dp.infraAll || []), job.address, ...L.vaults().flat(), ...L.money(), quote || '', d.mint.factory || '', d.mint.to || '', d.mint.relay || '']);
   if (!dp.up && (dp.upTry || 0) < 3) {                      // nodes that do not answer change nothing: the robot of the list reads it again at its next turn
     if (ctx.deadline.over(15000)) return 'more';
     dp.upTry = (dp.upTry || 0) + 1;
@@ -919,7 +950,7 @@ async function deep(job, ctx) {
   if (!dp.sold.length && !own.length && s.market && s.market.pool) {
     // Nobody sold: did a linked wallet take liquidity out, or empty another pool it had opened?
     if (ctx.deadline.over(9000)) return 'more';
-    try { dp.sold = (await POOL.linked(job.address, s.market.pool, dp.members, d.mint.block, s.head, ctx.deadline, s.pm)).slice(0, 10); } catch (e) {
+    try { dp.sold = (await POOL.linked(job.address, s.market.pool, dp.members, d.mint.block, s.head, ctx.deadline, s.pm, locked(s))).slice(0, 10); } catch (e) {
       if (!(e instanceof POOL.Unread)) throw e;
       dp.status = 'ERROR'; dp.why = String(e.message).slice(0, 100);
       return;
@@ -1052,6 +1083,7 @@ function finish(job) {
       soldTx: (dp.sold || []).map(x => x.tx).slice(0, 3), soldVia: [...new Set((dp.sold || []).map(x => x.via))],
       hours: [D.PRE_HOURS, D.POST_HOURS], reused: !!dp.reused, why: dp.why || null,
     } : null,
+    ...(FACTORY.info(s) ? { factory: FACTORY.info(s) } : {}),
     ...(watch.length ? { watch } : {}),
     ...(s.hands && s.hands.lv ? { hands: { lv: s.hands.lv, it: s.hands.it } } : {}),
     map: s.map && s.map.at ? s.map : null, mapWhy: s.map && s.map.w ? s.map.w : null,
@@ -1090,7 +1122,8 @@ function abort(job) {
 }
 
 // One tick of work. Returns {done, result?}. job.s holds the state between ticks.
-const step = (job, ctx) => L.within(ctx.deadline, () => run(job, ctx));
+const step = (job, ctx) => L.within(ctx.deadline, () => (job.s && job.s.old ? L.past(L.CHAIN, { token: job.address, coin: POOL.coin((job.s.market || {}).quote), store: ctx.store, k: ctx.k, asked: job.s.old.asked,
+  note: (n, of) => { job.s.old.n = n; job.s.old.of = of; } }, () => run(job, ctx)) : run(job, ctx)));
 async function run(job, ctx) {
   const s = job.s || (job.s = { stage: 0, reasons: { market: [], contract: [], trades: [], dev: [], deep: [] } });
   while (s.stage < STAGES.length) {
@@ -1134,6 +1167,7 @@ async function run(job, ctx) {
       if (name !== 'meta') sayEarly(job, ctx);
     }
     if (ctx.save) ctx.save();
+    if (name === 'contract' && s.old) return { done: false };      // from here on the chain is read with its old node (step)
   }
   return { done: true, result: finish(job) };
 }
@@ -1220,6 +1254,7 @@ function live(job) {
   if (s.place && s.place.st) f.pl = s.place;
   if (s.map && s.map.at) f.mp = { n: s.map.moves, side: s.map.side };
   else if (at === PHASES.indexOf('map') && s.win && s.win.hi > s.win.lo) f.mp = { b: s.win.scanned || 0, of: s.win.hi - s.win.lo };
+  if (s.old && s.old.of) f.old = [s.old.n || 0, s.old.of, s.old.days || null];
   const v = tape(s, cluster);
   return { ph, f, ...(v ? { v } : {}), ...(s.p2 ? { p2: 1 } : {}) };
 }

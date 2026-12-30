@@ -129,11 +129,19 @@ def fits(score, closed, without, wide=False):
     return (score or 0) >= MIN_SCORE and (closed or 0) >= MIN_CLOSED and (not STRICT or without is None or without > 0)
 
 
-def kept_wallets(scores, wide=False):
-    """The wallets of the map, best score first. wide = the bar before 25/12/2026, only to look for tokens."""
-    out = []
+def renewal():
+    """{address: why} of the wallets that reach the bar and are not on the map since the last renewal (scripts/radar/renew_map.py): emptied, stopped, coordinated, paid by a bad one…
+    Only for the readings it was made from: after a new full reading it says nothing until it is run again."""
+    f = ROOT / 'data/nexora_map_renewal.json'
+    return json.loads(f.read_text()) if f.exists() else {}
+
+
+def kept_wallets(scores, wide=False, renewed=True):
+    """The wallets of the map, best score first. wide = the bar before 25/12/2026, only to look for tokens. renewed = without the ones the last renewal left out."""
+    out, new = [], renewal() if renewed and not wide else {}
+    gone = new.get('off') or {} if (new.get('scoresAt') or {}).get(scores.get('chain')) == scores.get('observedAt') else {}
     for w in scores['wallets']:
-        if w['status'] != 'WATCHLIST' or not ADDRESS.fullmatch(w['address']):
+        if w['status'] != 'WATCHLIST' or not ADDRESS.fullmatch(w['address']) or w['address'] in gone:
             continue
         if any(r.startswith('SHARED_FUNDING_GROUP') for r in w.get('reasons', [])) or w.get('syncWith'):
             continue      # cabal rule: coordinated wallets never go on the main map
@@ -229,7 +237,7 @@ def volume_tags(rows_by_chain):
 
 def graph(v3, ring_layout, short):
     sys.path.insert(0, str(Path(__file__).parent / 'radar'))
-    from token_gate import FIRST, FLAGGED, KEEP                   # taken out by hand (RED FLAG) / kept in the ranking through quiet spells
+    from token_gate import FIRST, FLAGGED, KEEP, PIN_FALL, PIN_S                   # taken out by hand (RED FLAG) / kept in the ranking through quiet spells
     scores, radar = v3['scores'], v3['radar']
     now = datetime.fromisoformat(radar['observedAt']).timestamp()
     wallets = kept_wallets(scores)
@@ -450,7 +458,7 @@ def graph(v3, ring_layout, short):
         gate_cfg['floors'] = json.loads(fell.read_text())
     for k in ('minVolume24h', 'minVolume6h', 'std'):    # the standard follows the market and never goes to the page
         gate_cfg.pop(k, None)
-    meta_out = {'first': list(FIRST), 'gate': dict(gate_cfg, passed=len(passed), checked=len(radar['tokens']),
+    meta_out = {'first': FIRST, 'pinS': [PIN_S, PIN_FALL], 'gate': dict(gate_cfg, passed=len(passed), checked=len(radar['tokens']),
                              deep=sum(1 for t in tokens if t.get('dp') and not t.get('fl'))),
                 'lp': brand_links.js_config(), 'scoresAt': scores['observedAt'], 'radarAt': radar['observedAt'], 'days': scores['window']['days'],
                 'universe': len(scores['wallets']), 'kept': len(ee), 'rule': RULE, 'styles': STYLES,

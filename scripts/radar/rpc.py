@@ -49,6 +49,11 @@ class RangeTooLarge(RuntimeError):
 _RANGE_WORDS = ('range', 'results', 'too many', 'limit exceeded', 'exceeds limit', 'narrow', 'response size')
 
 
+def many(out):
+    """A list of one question comes back from some nodes (Pocket) as the answer alone, not as a list: taken as a refusal, it was asked again until the time was over (30/12/2026)."""
+    return [out] if isinstance(out, dict) and out.get('id') is not None else out
+
+
 def call(chain, method, params, tries=5, urls=None):
     for i in range(tries):
         try:
@@ -105,8 +110,8 @@ def batch(chain, calls, size=50, workers=4, tries=5, fast=False, url=None):
     def run(chunk):
         for i in range(tries):
             try:
-                out = _post(chain, [{'jsonrpc': '2.0', 'id': k, 'method': m, 'params': p} for k, (m, p) in enumerate(chunk)], attempt=i,
-                            urls=urls)
+                out = many(_post(chain, [{'jsonrpc': '2.0', 'id': k, 'method': m, 'params': p} for k, (m, p) in enumerate(chunk)], attempt=i,
+                                 urls=urls))
                 if not isinstance(out, list):
                     raise RuntimeError(str(out)[:200])
                 by_id = {o.get('id'): o for o in out}
@@ -165,7 +170,7 @@ def batch_spread(chain, calls, size=50, tries=12):
             try:
                 req = urllib.request.Request(url, headers=UA, data=json.dumps(
                     [{'jsonrpc': '2.0', 'id': j, 'method': calls[j][0], 'params': calls[j][1]} for j in idx]).encode())
-                res = json.load(urllib.request.urlopen(req, timeout=60))
+                res = many(json.load(urllib.request.urlopen(req, timeout=60)))
                 if not isinstance(res, list):
                     raise RuntimeError(str(res)[:200])
                 got = {o.get('id'): o.get('result') for o in res if isinstance(o, dict) and o.get('result') is not None}

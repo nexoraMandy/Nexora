@@ -176,6 +176,9 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
     """The map of one token. window_rows: the dev's ETH transfers in the window ([block, from, to, value_hex, hash]),
     when already known (scripts/radar/top10.py keeps them: the window is in the past and never changes); without them
     the window is read from the block cache of deep_dev.py. launches_known: see pons_launches."""
+    if entry.get('fac'):                                       # a launch of Bankr: the analysis that read it drew the map too (factory.py)
+        m = entry.pop('map', None)
+        return {**m, '_rows': window_rows} if m else None
     mint = entry.get('mint') or {}
     deep = entry.get('deep') or {}
     dev = mint.get('signer')
@@ -343,7 +346,7 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
             continue
         via = m.get('via')
         if via == 'seed':                                  # reached by the token flow of token_gate (the dev passed it on)
-            via = 'token'
+            via = 'token' if m.get('hop') else 'named'         # hop 0: the launch itself names it (creator, owner, who gets the fees)
         pct = _pct(_balance(token, a), total)
         if deep_dev.quiet(m) and not pct and all(e['a'] != a for e in events):
             continue                                       # it got money from the same hand and never held the token: watched, not shown

@@ -44,6 +44,7 @@ import rpc  # noqa: E402
 import pool_lp  # noqa: E402
 import proof  # noqa: E402
 import price_path  # noqa: E402
+import factory  # noqa: E402
 from keccak import topic  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -80,9 +81,49 @@ QUIET = {'VOLUME_24H_LOW', 'VOLUME_6H_LOW', 'NO_BUYS_LAST_60_MIN', 'LOW_ACTIVITY
 # the recent high), do not take them out. Everything else does (liquidity, pool money, price collapse, contract, dev).
 # Empty since 24/12/2026: $OVRD, the only one, is in FLAGGED now.
 KEEP = set()
-# The first place, chosen by the owner by hand (28/12/2026, $QYRON: "já coloca ele no top 1 que ele é bom"). It only changes the order: the
-# token passes the same filter as the others and leaves like them, and the page says that the place is a pick, not a measure.
-FIRST = ('0x480400115cd265dea4f2e692537dcc3dc6378c27',)
+# The first place, chosen by the owner by hand (28/12/2026). It only changes the order: the token passes the same filter as the others and leaves like them, and the page says that the
+# place is a pick, not a measure. Since 30/12/2026 the pick has a deadline and no protection (owner: "você fixa durante um curto período de tempo… Você vai fixar, mas se der merda,
+# você tira"): it is over PIN_S after `at`, or before that when the token goes hours without a buy, falls hard from the price it had when it was picked, or gets an alert.
+# Released once is released for good. To pick one: FIRST = {'0x…': {'at': epoch of now, 'px': its price in US$ now}} and the build. The page follows the same rules (nxV3Picked).
+FIRST = {}
+PIN_S = 24 * 3600
+PIN_FALL = 0.30                # part of the price it had when it was picked
+
+
+# LEFT IN A RENEWAL OF THE LIST (30/12/2026, owner: "vamos renovar a lista de tokens"; "sai quem parou"): looked at one by one, with too little trading for days. They lose what a token of the site
+# has over a new one (a quiet day is forgiven, `excused`): each one goes on being read and comes back by itself on the day it passes the whole filter, as a new token does.
+LEFT = {
+    '0x4b2979562ed0ee032b60bedc503550c7ab154728': '$VVET: 7 buys and US$ 350 in the day of 30/12',
+    '0x5f1637c4ad068f4ac79c20935f882f63bab9f85a': '$AUSPEX: 5 buys and US$ 780 in the day of 30/12',
+    '0xaa26a276d39465dbcfc4e8051be5829d4a12c6ad': '$NLV: 9 buys and US$ 980 in the day of 30/12',
+    '0x9cc546a4091f184898c4155c1b9f6290075ef8fb': '$STAX: 1 buy in 6 hours, US$ 18, on 30/12',
+    '0x016b77a95fceae9271e85c8e89501ec5001acccc': '$TYPTO: 2 buys in 6 hours, US$ 88, on 30/12',
+    '0xbf781264ecb994889fb8af25666d92d1a0b74188': '$JIGGY: 1 buy in the day of 30/12',
+    '0x3665e561c1a41ff92aafb3ad96897b7ef0eddaa8': '$IDEAD: 4 buys and US$ 73 in the day of 30/12',
+    '0x3b2b6457dd4e19e2e84c6e58ec8a61c50ae7acb8': '$SHEAF: 4 buys and US$ 410 in the day of 30/12',
+    '0x58825f8c1c3fe8872fbaac19bdeb23f9e6853af8': '$INKFAM: no buy in 6 hours, 9 in the day of 30/12',
+    '0x9fa192f485c2edbff420e068854b4d476d454fc7': '$IKA: 8 buys in the day of 30/12',
+    '0x334c5be51a4310dcc55436416edb7e643963f977': '$WSTRAT: 8 buys in the day of 30/12',
+}
+
+
+def released(tok, now, m=None, w=None):
+    """Why the pick is over ('' = it still holds the first place). m = its row of the market now, w = what the robot knows of it."""
+    p, m = FIRST.get(tok), m or {}
+    if not p:
+        return 'NOT_PICKED'
+    if now >= p['at'] + PIN_S:
+        return 'TIME'
+    if tok in FLAGGED or ((w or {}).get('hd') or {}).get('lv'):
+        return 'ALERT'
+    if ((m.get('txns') or {}).get('h6') or {}).get('buys') == 0:
+        return 'NO_BUYS'
+    px = m.get('priceUsd')
+    if p.get('px') and px and px < (1 - PIN_FALL) * p['px']:
+        return 'FELL'
+    return ''
+
+
 KEEP_OK = QUIET | {'WASH_TRADING', 'DRAWDOWN_ABOVE_MAX'}
 # RED FLAG by hand: what the chain does not show. Out for good, whatever the market says, with the reason on the site.
 # (project_check.py reads the X and the website of every token once a day and rejects by itself with the same codes.)
@@ -227,9 +268,14 @@ def few_people(w):
 def excused(r, reasons):
     if r.get('token') in KEEP:
         return [c for c in reasons if c not in KEEP_OK]
-    if r.get('on') and (((r.get('txns') or {}).get('h24') or {}).get('buys') or 0) >= MIN_BUYS_24H:
+    if r.get('on') and r.get('token') not in LEFT and (((r.get('txns') or {}).get('h24') or {}).get('buys') or 0) >= MIN_BUYS_24H:
         return [c for c in reasons if c not in QUIET]        # already on the site and somebody bought it today: it stays
     return list(reasons)
+
+
+def rests(r):
+    """Nobody bought it in the last 6 hours: it goes after the ones that are being bought (30/12/2026: the order follows what is moving now)."""
+    return ((r.get('txns') or {}).get('h6') or {}).get('buys') == 0
 
 
 def thin(r, g=None):
@@ -548,6 +594,26 @@ def summary(entry, gp, tr, cluster):
     }
 
 
+FACTORY_S = 600                                            # the longest one launch of Bankr is read at a time
+
+
+def by_factory(r, cache, why):
+    """Reads the token with the analysis of the queue when it is a launch of Bankr (factory.py). True = the row has its answer."""
+    tok, entry = r['token'], cache['tokens'].get(r['token']) or {}
+    if not factory.ours(tok, entry, why):
+        return False
+    got = factory.scan(CHAIN, tok, r.get('on'), time.time() + FACTORY_S, log=log)
+    if got:
+        cache['tokens'][tok] = got['entry']
+        factory.put(r, got, excused)
+        log(f"  {r['symbol']}: launch of Bankr,", ' '.join(r['gateReasons']) or 'PASS')
+        return True
+    if not entry.get('fac'):
+        return False                                       # not one of them after all, or not read: what the robot found stands
+    r['gateReasons'], r['gate'] = ['DEV_CHECK_FAILED'], summary(entry, None, None, set())
+    return True
+
+
 def gate(rows, policy, now, progress=True):
     """Applies the four checks to radar rows (in place): r['gate'] = summary, r['gateReasons'] = failures."""
     cache = load_cache()
@@ -574,13 +640,17 @@ def gate(rows, policy, now, progress=True):
             deployers[e['mint']['signer']] = deployers.get(e['mint']['signer'], 0) + 1
     for i, r in enumerate(live):
         tok = r['token']
+        if by_factory(r, cache, []):                       # a launch of Bankr already known: read by the analysis of the queue
+            continue
         gp = goplus(tok)
-        reasons = goplus_reasons(gp)
+        reasons = factory.reasons(CHAIN, tok, goplus_reasons(gp), gp)
         try:
             dev_reasons, entry = dev_check(tok, gp, head, cache, deployers)
         except Exception as e:  # noqa: BLE001
             dev_reasons, entry = ['DEV_CHECK_FAILED'], {}
             log('  dev check failed', r['symbol'], str(e)[:120])
+        if by_factory(r, cache, dev_reasons):              # signed by a robot of Bankr: who asked for it can be read (factory.py)
+            continue
         reasons += dev_reasons
         if entry.get('mint') and not dev_reasons:          # the pool itself, read on chain (pool_lp.py)
             try:

@@ -10,6 +10,13 @@ const https = (u, host) => typeof u === 'string' && u.length <= 300 && u.startsW
 const words = (s, n) => typeof s === 'string' && s.length > 5 && s.length <= n && !/[<>"\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e]|https?:|www\.|0x[0-9a-f]{6}/i.test(s) ? s : null;
 const DEV = ['ts', 'at', 'got', 'buys', 'burn', 'lock', 'sent', 'fees', 'auto', 'sold', 'side', 'now', 'all', 'links', 'made'];
 
+// a launch of Bankr (api/_scan_factory.cjs)
+function bankr(f) {
+  if (!f || !['old', 'new'].includes(f.era)) return null;
+  const a = x => ADDR.test(x || '') ? x : null, h = x => typeof x === 'string' && /^\w{1,15}$/.test(x) ? x : null;
+  return {era: f.era, by: a(f.by), byX: h(f.byX), fees: (Array.isArray(f.fees) ? f.fees : []).filter(a).slice(0, 3), feesX: h(f.feesX), ...(a(f.relay) ? {relay: f.relay} : {}), ...(f.seal === 1 ? {seal: 1} : {}), ...(num(f.n) ? {n: f.n} : {}), ...(f.more ? {more: 1} : {})};
+}
+
 function clean(s) {
   if (!s || typeof s !== 'object') return null;
   const out = {}, w = s.site, d = s.dev, c = s.calls, p = s.pay, l = s.lk;
@@ -22,7 +29,7 @@ function clean(s) {
   }
   // what its profile on DEX Screener shows: the name, and whether anybody filled in a website and an X
   if (l && num(l.at)) out.lk = {at: l.at, ...(https(l.w) ? {w: l.w} : {}), ...(typeof l.x === 'string' && /^\w{1,15}$/.test(l.x) ? {x: l.x} : {}), ...(typeof l.nm === 'string' && l.nm.length <= 40 && /^[\p{L}\p{N}_ .,&'’()-]+$/u.test(l.nm) ? {nm: l.nm} : {})};
-  if (d && ADDR.test(d.a)) out.dev = {a: d.a, ...Object.fromEntries(DEV.filter(k => num(d[k]) !== null).map(k => [k, d[k]]))};
+  if (d && ADDR.test(d.a)) out.dev = {a: d.a, ...Object.fromEntries(DEV.filter(k => num(d[k]) !== null).map(k => [k, d[k]])), ...(bankr(d.fac) ? {fac: bankr(d.fac)} : {})};
   if (c && num(c.at)) out.calls = {at: c.at, l: (Array.isArray(c.l) ? c.l : []).filter(x => Array.isArray(x) && ADDR.test(x[0]) && num(x[1])).slice(0, 12).map(x => [x[0], x[1], num(x[2]), num(x[3]) || 1, 'sphnu'.includes(x[4]) && x[4] ? x[4] : 'u'])};
   if (p && num(p.at)) out.pay = {at: p.at, o: (Array.isArray(p.o) ? p.o : []).filter(x => Array.isArray(x) && ['P', 'A', 'T', 'C'].includes(x[0]) && num(x[1])).slice(0, 8).map(x => [x[0], x[1]]), ...(num(p.b) ? {b: p.b} : {})};
   return Object.keys(out).length ? out : null;

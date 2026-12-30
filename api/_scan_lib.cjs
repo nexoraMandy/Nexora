@@ -73,6 +73,10 @@ const EXPLORERS = { robinhood: 'https://robinhoodchain.blockscout.com', base: 'h
 const WHERE = new AsyncLocalStorage();
 const net = () => WHERE.getStore() || NETS.robinhood;
 const on = (chain, fn) => WHERE.run(NETS[chain] || NETS.robinhood, fn);
+// A launch older than what the public nodes of the chain keep (Base, ~28 days), read whole (30/12/2026, $FYP): one public node still has the old logs, 10 000 blocks at a
+// time, and the old state. Inside past() the chain has no "oldest block": api/_scan_old.cjs brings what is before `pub`, the usual nodes the rest.
+const ARCHIVE = { base: { logs: urls('SCAN_RPC_BASE_OLD', 'https://base.api.pocket.network'), span: 10000 } };
+const past = (chain, o, fn) => { const n = NETS[chain], a = ARCHIVE[chain]; return WHERE.run({ ...n, days: 0, steady: 0, main: [...n.main, ...a.logs], state: a.logs, old: { ...a, ...o } }, fn); };
 const BURN = new Set(['0x' + '0'.repeat(40), '0x000000000000000000000000000000000000dead', '0xdead000000000000000042069420694206942069']);
 const ADDRESS = /^0x[0-9a-f]{40}$/;
 
@@ -221,7 +225,10 @@ async function call(method, params, { tries = 6, timeout = 30000, urls = urlsFor
 }
 
 // calls = [[method, params]] (never eth_getLogs); results in order, null where every endpoint failed.
+// A list of one question comes back from some nodes (Pocket) as the answer alone, not as a list: taken as a refusal, it was asked again for ever.
+const many = r => (r && !Array.isArray(r) && r.id != null ? [r] : r);
 async function batch(calls, { size = 50, workers = 4, tries = 6, timeout = 30000, urls = net().main } = {}) {
+  if (net().old) tries *= 4;                               // the node with the old blocks is many: some of them answer "pruned", another one has it
   const out = new Array(calls.length).fill(null);
   const starts = [];
   for (let i = 0; i < calls.length; i += size) starts.push(i);
@@ -235,13 +242,13 @@ async function batch(calls, { size = 50, workers = 4, tries = 6, timeout = 30000
         // After a few refusals in a row every other try goes to the second endpoint.
         const url = urls[Math.min(Math.max(fails >> 1, limitedTries > 3 ? limitedTries % 2 : 0), urls.length - 1)];
         try {
-          const res = await post(url, todo.map(k => ({ jsonrpc: '2.0', id: k, method: calls[k][0], params: calls[k][1] })), timeout, todo.length);
+          const res = many(await post(url, todo.map(k => ({ jsonrpc: '2.0', id: k, method: calls[k][0], params: calls[k][1] })), timeout, todo.length));
           if (!Array.isArray(res)) throw new Error('batch: ' + JSON.stringify(res).slice(0, 120));
           const byId = new Map(res.map(o => [o.id, o]));
           for (const k of todo) { const o = byId.get(k); if (o && !o.error && o.result != null) out[k] = o.result; }
           const before = todo.length;
-          todo = todo.filter(k => out[k] == null);
-          if (todo.length) { if (todo.length === before) fails++; await pause(300 + 300 * fails); }
+          todo = todo.filter(k => out[k] == null && !(net().old && byId.get(k) && (byId.get(k).error || {}).code === 3));      // code 3: the contract refused, and that is an answer
+          if (todo.length) { if (todo.length === before) fails++; await pause(net().old ? 250 : 300 + 300 * fails); }
         } catch (e) {
           if (e.soft) throw e;
           checkTime('batch');
@@ -282,6 +289,11 @@ const copies = amounts => { const l = Object.entries(amounts); return new Set(l.
 async function logs(from, to, topics, { address, span = 30000, deadline, workers = 2, onProgress, memo, most, slim } = {}) {
   const wide = !address && net().wide;                       // Ink: only one of the nodes answers without a contract address
   span = Math.min(span, wide ? net().wideSpan : net().span); workers = Math.max(workers, net().workers); from = Math.max(from, oldest());
+  let before = [];
+  if (net().old) {
+    const O = require('./_scan_old.cjs'), pub = await O.edge();
+    if (from < pub) { before = await O.logs(from, Math.min(to, pub - 1), topics, { address, deadline, slim, most }); from = pub; if (to < from) return before; }
+  }
   const wins = [];
   for (let hi = to; hi >= from; hi -= span) wins.push([Math.max(from, hi - span + 1), hi]);
   const out = [], put = l => { for (const x of l) { if (empty(x)) continue; const y = slim ? slim(x) : x; if (y) out.push(y); } };      // `slim` = what the caller keeps of each one: a busy token does not fit in memory as it comes
@@ -318,7 +330,7 @@ async function logs(from, to, topics, { address, span = 30000, deadline, workers
   }
   await Promise.all(Array.from({ length: Math.min(workers, wins.length) }, worker));
   if (failure) throw failure;
-  return out;
+  return before.concat(out);
 }
 
 // 'eoa' (no code or an EIP-7702 delegation) or 'contract' for each address; null where the node failed.
@@ -413,9 +425,9 @@ const pack = obj => zlib.deflateRawSync(Buffer.from(JSON.stringify(obj))).toStri
 const unpack = s => (s ? JSON.parse(zlib.inflateRawSync(Buffer.from(s, 'base64')).toString()) : null);
 
 module.exports = {
-  NETS, CHAINS, EXPLORERS, on, money, vaults, oldest, T, BURN, ADDRESS, UA,
+  NETS, CHAINS, EXPLORERS, on, past, ARCHIVE, money, vaults, oldest, T, BURN, ADDRESS, UA,
   sleep, within, pad, unpad, hex, int, big, num, now, Deadline, Incomplete, fetchJson,
-  call, batch, head, logsHead, logs, empty, alike, copies, stats, Limited, codeKinds, blockTimes, decodeString, cleanSymbol,
+  call, batch, many, head, logsHead, logs, empty, alike, copies, stats, Limited, codeKinds, blockTimes, decodeString, cleanSymbol,
   RestStore, storeFromEnv, envValue, storeWhy, pack, unpack,
 };
 // What depends on the chain is read at the time of use, never copied when a module loads.

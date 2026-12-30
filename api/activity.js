@@ -82,7 +82,7 @@ function cleanTop(d) {
       with: (Array.isArray(l.with) ? l.with : []).filter(o => o && ADDR.test(o.token) && ROLE.has(o.r)).slice(0, 6).map(o => ({token: o.token, sym: sym(o.sym), r: o.r}))})),
   }));
   return {version: 1, at: d.at, updatedAt: typeof d.updatedAt === 'string' ? d.updatedAt.slice(0, 30) : null, top: num(d.top) || 10,
-    refreshS: num(d.refreshS), slow: d.slow === true, cases, list, rejected, gone, phase2, scanning: one(d.scanning), queue, events: ev,
+    refreshS: num(d.refreshS), slow: d.slow === true, ...(Array.isArray(d.pin) ? {pin: d.pin.filter(a => ADDR.test(a)).slice(0, 5)} : {}), cases, list, rejected, gone, phase2, scanning: one(d.scanning), queue, events: ev,
     stats: {candidates: num(st.candidates), live: num(st.live), clean: num(st.clean), rejected: num(st.rejected)},
     stale: Date.now() - d.at * 1000 > 45 * 60e3};
 }

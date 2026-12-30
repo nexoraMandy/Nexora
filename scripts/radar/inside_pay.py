@@ -85,7 +85,7 @@ def _old(calls):
             t = time.time()
             try:
                 body = json.dumps([{'jsonrpc': '2.0', 'id': i, 'method': calls[i][0], 'params': calls[i][1]} for i in ix]).encode()
-                got = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA, data=body), timeout=12))
+                got = rpc.many(json.load(urllib.request.urlopen(urllib.request.Request(url, headers=UA, data=body), timeout=12)))
                 for x in got if isinstance(got, list) else ():
                     if x.get('result') is not None and x.get('id') in ix:
                         out[x['id']] = x['result']

@@ -283,7 +283,7 @@ def old_state(calls, end):
             t, miss = time.time(), ix
             try:
                 req = urllib.request.Request(url, headers=UA, data=json.dumps([{'jsonrpc': '2.0', 'id': i, 'method': calls[i][0], 'params': calls[i][1]} for i in ix]).encode())
-                got = json.load(urllib.request.urlopen(req, timeout=12))
+                got = rpc.many(json.load(urllib.request.urlopen(req, timeout=12)))
                 by = {x.get('id'): x.get('result') for x in got} if isinstance(got, list) else {}
                 for i in ix:
                     out[i] = by.get(i) if by.get(i) is not None else out[i]

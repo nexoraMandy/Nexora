@@ -43,6 +43,8 @@ MIN_RISE, MIN_PEAK, MIN_VOLUME = 4, 60_000, 20_000   # a winner: 4 times its fir
 MAX_PEAK = 1_000_000_000
 EARLY_SHARE, MIN_BUY = 4, 20            # early = below a quarter of the peak; US$ 20 or more in all
 MIN_WINNERS = 2
+MORE_RISE, MORE_PEAK, MORE_VOLUME, MORE_SHARE = 2, 20_000, 10_000, 2      # the smaller ones, bought below half of the peak: two of them, or one and
+BUSY = (12, 1500)                       # this many transactions in the window, is enough to be READ. It widens who is read, never who passes
 SNIPE_BLOCKS = 3                        # one block a second here: up to 3 s after the launch
 BOT_TXS, BOT_SWAPS, BOT_NONCE = 3000, 100, 30_000
 SYNC_MIN, SYNC_SHARE = 3, 0.25          # the same second in 3 tokens or more, and in a quarter of the tokens both bought
@@ -271,30 +273,36 @@ def winners():
                   'peak': top * s, 'now': pts[-1][2] * s, 'volume': sum(q[3] for q in pts), 'pts': pts, 'hours': {k: statistics.median(v) for k, v in h.items()}}
     theirs = farm()[1]                                       # tokens the farm made look like winners
     win = [t for t, x in out.items() if t not in theirs and x['born'] > head - DAYS * DAY and MIN_PEAK <= x['peak'] < MAX_PEAK and x['peak'] >= MIN_RISE * max(x['launch'], 1) and x['volume'] >= MIN_VOLUME]
-    save('winners.pkl', {'head': head, 'tokens': {t: {k: v for k, v in x.items() if k not in ('pts', 'hours')} for t, x in out.items()}, 'win': {t: out[t] for t in win}, 'eth': px.eth, 'prices': px.t})
-    log('tokens', len(out), 'winners', len(win), 'coins with a price of their own', len(px.t))
+    more = [t for t, x in out.items() if t not in theirs and t not in win and x['born'] > head - DAYS * DAY and MORE_PEAK <= x['peak'] < MAX_PEAK
+            and x['peak'] >= MORE_RISE * max(x['launch'], 1) and x['volume'] >= MORE_VOLUME]
+    save('winners.pkl', {'head': head, 'more': {t: {**out[t], 'pts': [p for p in out[t]['pts'] if p[5] and p[3] >= 5]} for t in more}, 'tokens': {t: {k: v for k, v in x.items() if k not in ('pts', 'hours')} for t, x in out.items()}, 'win': {t: out[t] for t in win}, 'eth': px.eth, 'prices': px.t})
+    log('tokens', len(out), 'winners', len(win), 'smaller', len(more), 'coins with a price of their own', len(px.t))
 
 
 def early():
     d, need = load('winners.pkl'), {}
-    for t, x in d['win'].items():
-        bar = x['peak'] / EARLY_SHARE / x['supply']
+    all_ = {**d['win'], **d['more']}
+    for t, x in all_.items():
+        bar = x['peak'] / (EARLY_SHARE if t in d['win'] else MORE_SHARE) / x['supply']
         over = [h for h in sorted(x['hours']) if x['hours'][h] >= bar]
         need[t] = [p for p in x['pts'] if p[0] < (over[0] + 1) * 3600 and p[2] < bar and p[3] >= 5 and p[5]] if over else []
     hs = sorted({p[4] for v in need.values() for p in v})
     who = {h: (r or {}).get('from') for h, r in zip(hs, batch([('eth_getTransactionByHash', [h]) for h in hs], 100, 12))}
     got = defaultdict(dict)
     for t, v in need.items():
-        x = d['win'][t]
+        x = all_[t]
         for b, _li, p, usd, tx, _in in v:
             w = who.get(tx)
             if w:
                 e = got[w].setdefault(t, {'usd': 0, 'first': b, 'room': round(x['peak'] / max(p * x['supply'], 1), 1)})
                 e['usd'] += usd
     got = {w: {t: e for t, e in v.items() if e['usd'] >= MIN_BUY} for w, v in got.items()}
-    got = {w: v for w, v in got.items() if len(v) >= MIN_WINNERS}
+    theirs, one = farm()[0], sorted(w for w, v in got.items() if len(v) < MIN_WINNERS)
+    n = batch([('eth_getTransactionCount', [w, hex(b)]) for w in one for b in (d['head'] - DAYS * DAY, d['head'])], 100, 12)
+    busy = {w for i, w in enumerate(one) if n[2 * i] and n[2 * i + 1] and BUSY[0] <= int(n[2 * i + 1], 16) - int(n[2 * i], 16) <= BUSY[1]}
+    got = {w: v for w, v in got.items() if w not in theirs and (len(v) >= MIN_WINNERS or w in busy)}
     save('early.pkl', got)
-    log('early buys', len(hs), 'unread', sum(not who[h] for h in hs), 'wallets in', MIN_WINNERS, 'or more', len(got))
+    log('early buys', len(hs), 'unread', sum(not who[h] for h in hs), 'wallets in', MIN_WINNERS, 'or more', len(got) - len(busy & set(got)), 'in one, and busy', len(busy & set(got)))
 
 
 def transfers():
@@ -515,7 +523,7 @@ def score():
     for p in info.values():
         for c in p[1:3]:
             born[c] = min(born.get(c, p[3]), p[3])
-    snipes = Counter(w for w, f in first.items() for t in cands[w] if t in f and f[t] - W['win'].get(t, {}).get('born', 0) <= SNIPE_BLOCKS)
+    snipes = Counter(w for w, f in first.items() for t in cands[w] if t in f and f[t] - (W['win'].get(t) or W['more'].get(t) or {}).get('born', 0) <= SNIPE_BLOCKS)
 
     used = sorted({e[3] for ev in events.values() for e in ev})
     wh.CHAIN = CHAIN

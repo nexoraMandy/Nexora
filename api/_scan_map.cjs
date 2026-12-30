@@ -5,6 +5,7 @@
 const L = require('./_scan_lib.cjs');
 const DATA = require('./_scan_data.json');
 const POOL = require('./_scan_pool.cjs');
+const FACTORY = require('./_scan_factory.cjs');
 
 const D = DATA.deep;
 const MAX_EVENTS = 200, MAX_LOOKUPS = 16, MAX_ROWS = 300;
@@ -196,7 +197,8 @@ async function places(job, c) {
   const seen = new Set(c.events.map(e => e.a)), all = Object.entries(c.members).filter(([a]) => a !== dev), shy = all.filter(([a, m]) => quiet(m) && !seen.has(a)).map(([a]) => a);
   const has = shy.length ? await L.batch(shy.map(a => ['eth_call', [{ to: token, data: '0x70a08231' + a.slice(2).padStart(64, '0') }, 'latest']]), { workers: 3 }) : [];
   const none = new Set(shy.filter((a, i) => !has[i] || !L.big(has[i])));
-  const R = (s.lp || {}).own, side = all.filter(([a]) => !none.has(a)).map(([a, m]) => ({ a, via: m.via === 'seed' ? 'token' : m.via,
+  const R = (s.lp || {}).own, side = all.filter(([a]) => !none.has(a)).map(([a, m]) => ({ a, via: m.via === 'seed' ? (m.hop === 0 ? 'named' : 'token') : m.via,      // hop 0: the launch itself names it (who asked, who gets the fees); the dev passed it nothing
+   
     from: m.from || (m.hop === 1 ? dev : null), eth: m.eth ?? null, b: m.block ?? null, tx: m.tx || null }));
   // the robots that got the token in the launch itself (pool_lp, rule 7)
   if (R) for (const [a, r] of Object.entries(R.own)) {
@@ -214,7 +216,7 @@ async function places(job, c) {
     const i = eoas.indexOf(a), n = i >= 0 && nn[i] ? L.int(nn[i]) : null;
     nodes[a] = { k: a in c.members ? 'side' : services.has(a) || (n != null && n >= D.SERVICE_NONCE) ? 'service' : kinds[a] === 'contract' ? 'contract' : 'wallet' };
     if (n != null) nodes[a].n = n;
-    const label = nameOf(a) || (a === token && s.meta && s.meta.symbol) || (a === mint.factory && 'launchpad');
+    const label = nameOf(a) || (a === token && s.meta && s.meta.symbol) || (a === mint.relay && 'Bankr') || (a === mint.factory && (mint.relay ? 'Bankr' : 'launchpad'));
     if (label) nodes[a].l = label;
   }
   for (const e of c.events) {
@@ -248,7 +250,7 @@ async function closing(job, c, p) {
   const dp = s.deep || {}, sym = (s.meta || {}).symbol;
   return {
     v: 1, ...(L.CHAIN === 'robinhood' ? {} : { chain: L.CHAIN }), token, sym: '$' + String(sym || token.slice(0, 8)).replace(/^\$/, ''), dev, builtAt: Math.round(Date.now() / 1000), head: s.head,
-    launch: { b: mint.block, ts: times[mint.block] ?? null, tx: mint.tx, factory: mint.factory || null },
+    launch: { b: mint.block, ts: times[mint.block] ?? null, tx: mint.tx, factory: mint.factory || null }, ...((FACTORY.info(s) || {}).bankr ? { fac: FACTORY.info(s) } : {}),
     win: { lo, hi, loTs: times[lo] ?? null, hiTs: times[hi] ?? null, pre: D.PRE_HOURS, post: D.POST_HOURS },
     now: { eth: bal ? eth(bal) : null, nonce: nonce ? L.int(nonce) : null, pct: p.held },
     deep: { status: dp.status || null, holdPct: dp.holdPct ?? null, linked: dp.linked ?? null },

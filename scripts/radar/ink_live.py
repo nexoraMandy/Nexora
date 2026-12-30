@@ -158,7 +158,7 @@ def scan(tokens, work, until):
         return {}
     with tempfile.TemporaryDirectory() as d:
         jobs, out = Path(d) / 'jobs.json', Path(d) / 'out.json'
-        jobs.write_text(json.dumps({'chain': CHAIN, 'until': int(until * 1000), 'shared': shared(work), 'tokens': [{'token': t, 'on': 1 if on else 0} for t, on in tokens]}))
+        jobs.write_text(json.dumps({'chain': CHAIN, 'until': int(until * 1000), 'shared': shared(work), 'tokens': [{'token': t, 'on': 1 if on and t not in token_gate.LEFT else 0} for t, on in tokens]}))
         try:
             subprocess.run(['node', str(SCANNER), str(jobs), str(out)], timeout=max(60, until - time.time() + 330), check=False)
         except subprocess.TimeoutExpired:

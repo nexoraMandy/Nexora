@@ -253,6 +253,8 @@
       if (!f.tr) return run ? T("lendo as últimas negociações do pool", "reading the pool's latest trades") : "";
       return num(f.tr.n) + T(" negociações em 24h · ", " trades in 24h · ") + num(f.tr.sel) + T(" vendedores reais · ", " real sellers · ") + num(f.tr.trd) + T(" carteiras", " wallets");
     }
+    // a launch of Bankr older than the public nodes keep: its months are read piece by piece (api/_scan_old.cjs)
+    if (run && f.old && f.old[0] < f.old[1] && (k === "dev" || k === "deep" || k === "map")) return T("lendo a história inteira dele", "reading its whole history") + (f.old[2] ? T(", " + num(f.old[2]) + " dias", ", " + num(f.old[2]) + " days") : "") + " · " + Math.floor(100 * f.old[0] / f.old[1]) + "%";
     if (k === "dev") {
       if (!f.dv) return run ? T("achando quem lançou o token", "finding who launched the token") : "";
       var st = { SOLD: T("VENDEU", "SOLD"), CLEAN: T("nunca vendeu", "never sold"), SPREAD: T("grupo grande demais", "group too large"), SHARED_DEPLOYER: T("robô de lançamento", "launch bot") }[f.dv.st];
@@ -316,6 +318,8 @@
         : css === "no" ? ["no", "Dev " + short(f.a) + ": " + bad] : cut("A checagem do dev não terminou", "The dev check did not finish");
       case "deep": return css === "ok" ? ["ok", f.lk ? num(f.lk) + T(f.lk === 1 ? " carteira ligada ao dev: não vendeu" : " carteiras ligadas ao dev: nenhuma vendeu", f.lk === 1 ? " wallet linked to the dev: it did not sell" : " wallets linked to the dev: none sold") : T("O dev não abasteceu nenhuma carteira no lançamento", "The dev funded no wallet around the launch")]
         : css === "no" ? ["no", T("Carteiras do dev: ", "Dev wallets: ") + bad] : ["inf", T("Carteiras do dev ", "Dev wallets ") + (SKIP[f.w] ? T(SKIP[f.w][0], SKIP[f.w][1]) : T("não checadas", "not checked"))];
+      case "bankr": return ["inf", T("É um lançamento da Bankr. Vou atrás de quem pediu ele, ", "It is a launch of Bankr. I am going after the one who asked for it, ") + short(f.a) + T(", e não do robô que assinou", ", not after the robot that signed it")];
+      case "old": return ["inf", T("Foi lançado há ", "It was launched ") + num(f.d) + T(" dias: vou ler a história inteira dele. Demora mais, uns 30 minutos", " days ago: I am reading its whole history. It takes longer, about 30 minutes")];
       case "p2": return ["p2", T("Passou no filtro! Começa a FASE 2: mais atenção neste token", "It passed the filter! PHASE 2 starts: more attention on this token")];
       case "add": return ["p2", T("Entrou na lista da NEXORA, por enquanto fora do TOP 10", "It joined the NEXORA list, outside the TOP 10 for now")];
       case "links0": return ["inf", T("Procurando as ", "Looking for the ") + num(f.of) + T(" carteiras do site neste token", " wallets of the site in this token")];
@@ -957,6 +961,11 @@
       (bad.length && open.length ? "<p>" + T("Ficou sem checar: ", "Left unchecked: ") + esc(open.map(reason).join(" · ")) + ".</p>" : "") + "</div>";
   }
 
+  // A launch of Bankr: who really asked for it, who gets the fees, and what the factory that keeps the contract can do (30/12/2026)
+  function bankrBox(r) {
+    var li = self.nxBankr && r.factory && r.factory.bankr ? nxBankr(r.factory, T(1, 0)) : [];
+    return li.length ? '<div class="nxsc-why nc"><b>' + T("QUEM ESTÁ POR TRÁS DESTE LANÇAMENTO", "WHO IS BEHIND THIS LAUNCH") + "</b><ul>" + li.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : "";
+  }
   // CARTEIRA DO DEV of a token that did not pass (22/12/2026): the bubble map the server built in this analysis.
   function mapBtn(j, r) {
     if (r.map && r.dev && self.nxDvOpenScan) {
@@ -982,7 +991,7 @@
   function openMap(j, btn) {
     var r = j && j.result;
     if (!r || !r.map || !r.dev) return;
-    nxDvOpenScan({ t: j.address, s: j.symbol || short(j.address), dv: r.dev.address, at: r.map.at, no: r.verdict === "REJECTED", ok: !!r.passed, lp: (r.reasons || []).indexOf("DEV_REMOVED_LIQUIDITY") >= 0, why: (r.reasons || []).map(reason), seen: j.doneAt }, btn);
+    nxDvOpenScan({ t: j.address, c: j.chain, s: j.symbol || short(j.address), dv: r.dev.address, at: r.map.at, no: r.verdict === "REJECTED", ok: !!r.passed, lp: (r.reasons || []).indexOf("DEV_REMOVED_LIQUIDITY") >= 0, why: (r.reasons || []).map(reason), seen: j.doneAt }, btn);
   }
   function detail(id) {
     var j = pick(id);
@@ -1020,7 +1029,7 @@
       ? T("Pouca gente negociou ele nos últimos 3 dias: pode ser difícil vender.", "Few people traded it in the last 3 days: it may be hard to sell.")
       : T("Uma mão só segura uma parte grande do supply. Se vender, o preço cai.", "One hand holds a large part of the supply. If it sells, the price falls.")) + "</li>"; }).join("") + "</ul><p>" +
       T("O resto do filtro está limpo. Ele aparece no site sem botão de compra, e entra na lista quando isso mudar.", "The rest of the filter is clean. It shows on the site without a buy button, and joins the list when this changes.") + "</p></div>";
-    if (j.kind === "token") out += whyBox(r) + (self.nxRjReport ? nxRjReport.html(j.address) : "") + (r.phase2 ? phase2Box(j, r) : mapBtn(j, r));
+    if (j.kind === "token") out += whyBox(r) + bankrBox(r) + (self.nxRjReport ? nxRjReport.html(j.address) : "") + (r.phase2 ? phase2Box(j, r) : mapBtn(j, r));
     if (j.live && j.live.ph) {
       out += '<details class="nxsc-how"><summary>' + T("COMO FOI A ANÁLISE", "HOW THE ANALYSIS WENT") + (j.startedAt && j.doneAt ? " · " + clock(j.doneAt - j.startedAt) : "") + "</summary>" + feed(j) + timeline(j) + "</details>";
     }
