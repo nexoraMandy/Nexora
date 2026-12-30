@@ -36,3 +36,19 @@ O dono pediu um vídeo da Mandy influencer mostrando o bot que vamos fazer: o si
 Como no `../README.md`, com duas coisas a mais:
 1. **A máquina.** Os rostos usam uma peça do processador (AMX) que nem toda máquina tem (`grep amx /proc/cpuinfo`). Sem ela: precisão `f32` no `face.py` do kit (com `bf16` cada rosto levava dez vezes mais), dois programas com `TH=2`, uns 13 rostos por minuto. Por isso o `keys.py` escolhe quais fazer (um em cada cinco, mais os lábios que fecham, as piscadas e as viradas) e o `mend.py` calcula os do meio: 609 no lugar de 1.245.
 2. `WORK/ui` = as fontes, `glassb.png`, as capturas de `site/` e `prices.json`; `scene.py WORK pip 0..3 4`, depois `node ui/rec.js WORK part 0..3 4`, depois `common.py bot WORK part 0..3 4`.
+3. **Quatro cuidados que este ensinou:** (a) todos os rostos de uma cena saem da mesma precisão de cálculo: misturar `bf16` e `f32` faz o rosto pular (medir o passo de um quadro ao outro acha isso na hora); (b) não mexer em `raw/` enquanto o `film.py` lê; (c) palavras grandes na parede pedem `ring=0` no `studio` (fica só a luz do anel), e `st.nm` muda o tamanho e a altura da palavra acesa, para o cabelo dela não cobrir; (d) o vídeo redondo dela (`pip`) tem de existir antes da camada do celular.
+
+## Texto do post
+```
+I'm moving into your Telegram.
+
+Nine filters before a single signal. Then I keep watching.
+It doubles, I tell you. A dev wallet sells, I tell you that too.
+
+Find a good one first and the signal goes out with your name on it.
+
+Coming soon.
+
+$NEXORA
+0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6
+```

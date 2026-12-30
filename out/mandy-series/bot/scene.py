@@ -49,7 +49,7 @@ def picture(st, t):
         if k == 'ae': S = {**S, 'ev': S['ev'] * lerp(1., .92, (1 - lamp))}
     elif k == 'ac': s = C.studio(st, t, 'night', .97); S = C.S_['blue']
     elif k == 'ad': s, S = wall(st, t, [(28., 'blue'), (28.9, 'ink'), (29.75, 'green'), (30.6, 'amber')], .97 + .01 * (t - a))
-    elif k == 'af': s = C.studio(st, t, 'red', .97 + .012 * (t - a), word='OUT', a=40.62); S = C.S_['red']
+    elif k == 'af': st.nm = (232, 128); s = C.studio(st, t, 'red', .97 + .012 * (t - a), word='OUT', a=40.62); st.nm = None; S = C.S_['red']
     elif k == 'ai': s = C.studio(st, t, 'blue', .97 + .008 * (t - a)); S = C.S_['blue']
     v = C.film(st, C.her(st, t, s, S), t)
     if k == 'ah': v = C.confetti(v, t, 58.5, n=64)

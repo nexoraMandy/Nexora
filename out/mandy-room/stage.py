@@ -61,6 +61,7 @@ def lay(c, sp, x, y, w, h=None, yaw=0., roll=0., soft=0., gain=1., al=1.):
 def name(st, s, word, t, a, z, gain):
     """the name on the wall: the letters come up one after another, each from behind its own line, and it leaves at once"""
     fn, size, gap, y = ('lime', 150, 5, 222) if word == 'MANDY FILES' else ('bc700', 286, 8 if len(word) > 4 else 24, 190)
+    size, y = getattr(st, 'nm', None) or (size, y)                                      # a film may ask for another size and height
     if word not in st.txt:
         F = font(fn, size); size = int(size * min(1, 900 / (sum(F.getlength(c) + gap for c in word) - gap))); F = font(fn, size); w = sum(F.getlength(c) + gap for c in word) - gap; x = (W - w) / 2; L = []
         for c in word: q = int(F.getlength(c)) + 60; im = Image.new('L', (q, size + 120)); ImageDraw.Draw(im).text((30, 60), c, font=F, fill=255); L.append((x - 30, np.asarray(im).astype(f32) / 255)); x += F.getlength(c) + gap
