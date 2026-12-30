@@ -7,8 +7,9 @@ O dono: "Aprimore a boca dela e todo o resto e faça 3 vídeos com essa identida
 | `asked/` YOU ASKED (25 s) | ela | Seis perguntas em papel e seis respostas. A cor preferida pinta o quarto inteiro, o encontro perfeito é no MANDY FILES, e "are you real?" ela responde só com os olhos |
 | `names/` THE NAME GAME (21 s) | segurança | Nove tokens se chamam Nexora. De olhos fechados não dá para saber qual é o nosso; pelo endereço dá. Termina com o CA inteiro |
 | `inout/` IN OR OUT (20 s) | o filtro | Cinco devs, uma carteira cada: o que ela fez decide. Parede vermelha ou verde |
+| `bot/` MANDY ON TELEGRAM (70 s) | o bot | O que acontece antes, durante e depois de um sinal, com o celular e o site de verdade (`bot/README.md`) |
 
-Os vídeos daqui (`pronto/`) são as cópias leves; os inteiros foram mandados no chat e se refazem com `join.sh`. **Nenhuma fala foi gravada para eles:** todas já estavam no site (0 crédito).
+Os vídeos daqui (`pronto/`) são as cópias leves; os inteiros foram mandados no chat e se refazem com `join.sh`. **Nenhuma fala foi gravada para os três primeiros:** todas já estavam no site (0 crédito); o do bot tem 16 novas.
 
 Bordões: YOU ASKED leva "Low lights, slow bass, nothing to worry about." e "Red flag: the dev sold."; THE NAME GAME, "Names can be faked. Addresses can't." e "Happy hunting, detective."; IN OR OUT, "He burned everything he kept.", "The dev sold through a side wallet. Out." e "The dev never sold. Not one cent."
 

@@ -3,7 +3,7 @@
   - the line of the lips does not tremble (read from all the pictures of a shot together: ../mandy-3d/mouth.py);
   - where the lips meet at the corners there is a fold, not a black slit;
   - the creases of the lips are one picture that moves with them, and the shine is wide and soft.
-    (faces.py gen i n 2 is enough: every second face; the others are made here, half way)
+    (faces.py does not have to make them all: `gen i n 2` every second one, or KEYS=… only the ones keys.py chose; the others are made here, in between)
     PIC=b07 python3 mend.py base                 once (cut: makes teeth.png again)
     PIC=b07 python3 mend.py part i n [step]      $NXV_WORK/raw → $NXV_WORK/fix (film.py reads fix when it is there)
     PIC=b07 python3 mend.py judge                how much the teeth change from one picture to the next, before and after"""
@@ -83,25 +83,29 @@ def cut():
 
 
 _dis = None
-def between(A, B):
-    """the picture half way between two that are a thirtieth of a second apart: faces.py makes every second face, this makes the others"""
+def between(A, B, u=.5):
+    """the picture between two that are a little apart, u of the way from A to B: faces.py does not make every face, this makes the others"""
     global _dis
     if _dis is None: _dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); _dis.setFinestScale(0)
     g = lambda a: cv2.cvtColor(cv2.resize(a, (512, 512), interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2GRAY); g = (lambda h: lambda a: (h(a) * 255).astype(np.uint8))(g); a, b = g(A), g(B); y, x = np.mgrid[0:1024, 0:1024].astype(f32); up = lambda f: cv2.resize(G(f, 1.2), (1024, 1024), interpolation=cv2.INTER_CUBIC) * 2; F, H = up(_dis.calc(a, b, None)), up(_dis.calc(b, a, None))
-    w = lambda I, f: cv2.remap(I, x - .5 * f[..., 0], y - .5 * f[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); return (w(A, F) + w(B, H)) / 2
+    w = lambda I, f, v: cv2.remap(I, x - v * f[..., 0], y - v * f[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); return w(A, F, f32(u)) * (1 - u) + w(B, H, f32(1 - u)) * u
+
+
+def near(k, f):
+    """the two made faces around the picture f, and how far it is from the first to the second"""
+    d = f'{W}/raw/{k}/'; n = act.count(k); on = lambda i: os.path.exists(d + f'{i:04d}.png'); a = next(i for i in range(f, -1, -1) if on(i)); b = next((i for i in range(f, n) if on(i)), a); return a, b, (f - a) / max(1, b - a)
 
 
 def fill(k):
-    """the points of the faces that were not made: half way too (a small file of its own, so that every program that reads raw/ finds one for each picture)"""
+    """the points of the faces that were not made (a small file of its own, so that every program that reads raw/ finds one for each picture)"""
     d = f'{W}/raw/{k}/'; n = act.count(k)
     for f in range(n):
         p = d + f'{f:04d}.npy'
-        if not os.path.exists(p) and f and os.path.exists(d + f'{f - 1:04d}.png'): a = d + f'{f - 1:04d}.npy'; b = d + f'{f + 1:04d}.npy'; np.save(p, (np.load(a) + np.load(b)) / 2 if os.path.exists(b) else np.load(a))
+        if not os.path.exists(p): a, b, u = near(k, f); np.save(p, np.load(d + f'{a:04d}.npy') * (1 - u) + np.load(d + f'{b:04d}.npy') * u)
 
 
 def face(k, f):
-    r = lambda i: f'{W}/raw/{k}/{i:04d}.png'; rd = lambda p: cv2.imread(p)[..., ::-1].astype(f32) / 255
-    return rd(r(f)) if os.path.exists(r(f)) else between(rd(r(f - 1)), rd(r(f + 1))) if os.path.exists(r(f + 1)) else rd(r(f - 1))
+    rd = lambda i: cv2.imread(f'{W}/raw/{k}/{i:04d}.png')[..., ::-1].astype(f32) / 255; a, b, u = near(k, f); return rd(a) if u == 0 else between(rd(a), rd(b), u)
 
 
 def teeth(im, m, i):

@@ -34,7 +34,7 @@ def together(P):
     """two pieces of one short sentence are one line again"""
     o = []
     for p in P:
-        if o and o[-1][-1][0][-1] not in '.!?:' and len(' '.join(x[0] for x in o[-1] + p)) <= 26 and p[0][1] - o[-1][-1][2] < .25: q = o[-1]; q[-1] = [q[-1][0] + ',', *q[-1][1:]]; q += [[p[0][0][0].lower() + p[0][0][1:], *p[0][1:]], *p[1:]]
+        if o and o[-1][-1][0][-1] not in '.!?:' and len(' '.join(x[0] for x in o[-1] + p)) <= 26 and p[0][1] - o[-1][-1][2] < .25: q = o[-1]; q[-1] = [q[-1][0] + ',', *q[-1][1:]]; q += [[p[0][0] if p[0][0].split("'")[0] == 'I' else p[0][0][0].lower() + p[0][0][1:], *p[0][1:]], *p[1:]]
         else: o.append(p)
     return o
 

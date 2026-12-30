@@ -3339,10 +3339,10 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 |---|---|---|---|---|
 | 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, The Suitcase, The Name Game |
 | 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open, Half of the Answer, My Room, You Asked |
-| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Story of Every Token, Does Anybody Else Hear Jazz, The Last Show |
+| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Story of Every Token, Does Anybody Else Hear Jazz, The Last Show, Mandy on Telegram |
 | 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase, In or Out |
 | 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect, Who Holds It, The Story of Every Token |
-| 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue, In or Out |
+| 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue, In or Out, Mandy on Telegram |
 | 2 | He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect, In or Out |
 | 2 | Low lights, slow bass, nothing to worry about. | Luz baixa, baixo lento e nada pra se preocupar. | abertura calma, antes de tudo dar errado | Eighteen Seconds, Clean Hands, The Fastest Hand, You Asked |
 | 3 | Happy hunting, detective. | Boa investigação, detetive. | despedida, no fim do filme | Eighteen Seconds, Case Closed, Who Bought First, The Name Game |
@@ -3876,6 +3876,13 @@ O dono: "Aprimore a boca dela e todo o resto e faça 3 vídeos com essa identida
 - **O resto:** sombra no pescoço, pescoço mais curto, gola sem linha clara, dobras no moletom, fios soltos, e o azul do moletom não estoura mais. Metade dos rostos é calculada entre dois vizinhos: o filme sai em metade do tempo.
 - **Os três** (inglês, em pé, voz dela, 0 crédito: só falas já gravadas): **YOU ASKED** (25 s, seis perguntas e seis respostas, com um corte para o MANDY FILES), **THE NAME GAME** (21 s: nove tokens se chamam Nexora; o endereço diz qual é o nosso) e **IN OR OUT** (20 s: cinco devs, uma carteira cada, vermelho ou verde).
 - **Regras que ficaram:** o papel cobre o pescoço e o peito; token mostrado leva a red flag dele no papel, com a data e "not advice"; token com o mesmo nome nunca é chamado de cópia nem de falso, só de "not ours" (alguns são mais velhos que o nosso); "locked" só com a trava lida na blockchain (contrato, quantidade, até quando).
+
+### O BOT DA MANDY NO TELEGRAM: a demonstração e o plano (30/12/2026; o bot ainda não existe)
+Pedido do dono: "eu e você vai trabalhar numa automação para a Mandy… site e Telegram bem conectados". **O plano inteiro, com o que ele pediu, o que já existe, as decisões que faltam e a ordem de trabalho, está em `BOT-TELEGRAM.md`** (na raiz, fora do site). O trabalho começa em outro chat.
+- **Vídeo:** `out/mandy-series/bot/pronto/NEXORA-Mandy-On-Telegram.mp4` (70 s, em pé, inglês, com a voz dela): o que acontece antes de um sinal (nove filtros, os recusados, a análise que não para, a espera), o sinal, o alerta e o token da comunidade. O `README.md` de lá diz como refazer.
+- **Regras dele para o bot:** a convicção em cada sinal (gambling, muito boa se tiver dev, alto risco se tiver red flag leve); o alerta na hora em que o dev vende é "o nosso diferencial"; quem acha um token leva o crédito; não dar sinal no topo; 250 mil $NEXORA no Telegram e no site.
+- **Regra dele para vídeo e bot:** transparência sobre o que é checado, nunca os números da régua.
+- **Medido em 30/12 nos 121 tokens com preço de entrada:** 14 dobraram, nenhum chegou a 5x, 29 estão acima da entrada e 23 saíram porque o dev ou uma carteira ligada a ele vendeu. Mandar todos do mesmo jeito não serve; o alerta rápido e o placar completo, sim.
 
 ### Fase N: idiomas (feito em 03/12/2026, pedido do dono)
 - [x] Seletor de idioma no topo (globo, entre RÁDIO e MÚSICA): English / Português. Troca **sem recarregar**: transição

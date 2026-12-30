@@ -9,7 +9,7 @@ def dec(p, ch=1, af='anull'): return np.frombuffer(subprocess.run(['ffmpeg', '-v
 def gate(P):                                                                      # 1 inside, 3 ms at the edges: a cut, without a click
     g = np.zeros(N); [g.__setitem__(slice(max(0, I_(a)), I_(z)), 1) for a, z in P]; k = int(.003 * SR); return np.convolve(np.pad(g, (k, k), 'edge'), np.ones(k) / k, 'same')[k:-k][:, None]
 LEVEL = .078                                                                      # what the house of the first films measured, at its gain there
-m = raw(f'{F}/{sound.MUSIC}.f32')[I_(.05):]; m = np.concatenate([m[:I_(22)]] * 2)[:N]; m = bq(m, 'high', 34); m *= LEVEL / rms(m[I_(4):I_(12)])                                    # its bars are two seconds long: at 22 it may begin again
+m = raw(f'{F}/{sound.MUSIC}.f32')[I_(.05):]; m = np.concatenate([m[:I_(22)]] * (int(DUR // 22) + 1))[:N]; m = bq(m, 'high', 34); m *= LEVEL / rms(m[I_(4):I_(12)])                                    # its bars are two seconds long: at 22 it may begin again
 for a, z, f, g in sound.UNDER: w = gate([(a, z)]); m = m * (1 - w) + bq(m, 'low', f) * w * g
 for a, z in sound.STOP: m *= 1 - gate([(a, z)])
 for a, z, p, at, g in sound.OTHER:

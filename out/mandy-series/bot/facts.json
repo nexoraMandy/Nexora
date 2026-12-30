@@ -1,0 +1,84 @@
+{
+ "read": "2026-12-30 09:06 to 09:20 UTC",
+ "$STAFFA": {
+  "network": "Base",
+  "token": "0xa27fcf47e2fbf82c342f10ce57de7dee3c6bcccc",
+  "dev": "0x0ebf183eb80944d32ff034e3a74856473050c2a7",
+  "launched": "2026-12-25T19:31:52Z",
+  "found": {
+   "at": "2026-12-25T22:58:32Z",
+   "value": 21009
+  },
+  "doubled": "2026-12-27, between 01:00 and 02:59 UTC (hourly prices)",
+  "top": {
+   "at": "2026-12-28T04:03:53Z",
+   "value": 103172
+  },
+  "dev before it was found": {
+   "bought at launch": "11.47%",
+   "burned": "4.99%",
+   "sold": 0,
+   "burn tx": "0x93cf042e8b6874aee9c3214acd346c2454c2f1aa3bb4210917e7272a7c692153"
+  },
+  "the dev passed tokens to": [
+   [
+    "2026-12-28T18:21:54Z",
+    "0xaf586df6a4999867248d9fb7f2a3890cc4a50f1d",
+    "1.30%",
+    "0xf665bd51fd0807a9741ea78ad26006f342ebccd5cef7938f40bc89033a00103e"
+   ]
+  ],
+  "that wallet sold": [
+   "2026-12-29T00:22:33Z",
+   "0.42%",
+   "0x258d094b340d56c33d8ab57bc37a5b0727495c62d489957894f31be5fb5315ad"
+  ],
+  "other wallets fed by the dev sold later": [
+   "0x9eb70992ace23a97d4b2bf6496a80593c3c5572311a5eb1c7f8cfe0d1b28b3d9",
+   "0xae6e32e73b8bcf8c53d99740a98d4abd4d7938894afbb941227eae7a5be014d0",
+   "0x841f89c48528d0991c2d536b769dcd593b231e881ff8d651430c8398c9fa562e"
+  ],
+  "taken out of the list": {
+   "at": "2026-12-29T00:25:46Z",
+   "value": 60882
+  },
+  "value on 2026-12-30 09:09 UTC": 8668
+ },
+ "$QYRON": {
+  "network": "Robinhood",
+  "token": "0x480400115cd265dea4f2e692537dcc3dc6378c27",
+  "top before": {
+   "at": "2026-12-22T20:00Z (hourly high)",
+   "value": 30133
+  },
+  "found": {
+   "at": "2026-12-26T19:46:31Z",
+   "value": 5402,
+   "fallen": "82%"
+  },
+  "best since": {
+   "value": 24864,
+   "gain": "+360%"
+  },
+  "red flag": "its own site says MetaMask marked it as malicious"
+ },
+ "$PRISM": {
+  "network": "Robinhood",
+  "token": "0x5fd0489393f1219c36d24df9452a1016b03919ed",
+  "found": {
+   "at": "2026-12-25T00:46Z",
+   "value": 23500
+  },
+  "best since": "+255%",
+  "value now": 57500,
+  "red flag": "the network runs on only 4 servers, says its site"
+ },
+ "tokens read": "the memory of the three robots: 400 candidates (Robinhood) + 180 (Base) + 126 (Ink) = 706; 60 on the list and 26 refused, as the site showed at 09:12 UTC",
+ "250,000 $NEXORA": "US$ 0.89 (DEX Screener, 2026-12-30 09:10 UTC)",
+ "examples, not real": [
+  "the token 0x7c1e…a41b and its scan",
+  "@you at $10K and Mandy at $15K",
+  "TOKEN A, B and C",
+  "the messages of the bot: it does not exist yet"
+ ]
+}
