@@ -991,7 +991,7 @@
   function openMap(j, btn) {
     var r = j && j.result;
     if (!r || !r.map || !r.dev) return;
-    nxDvOpenScan({ t: j.address, s: j.symbol || short(j.address), dv: r.dev.address, at: r.map.at, no: r.verdict === "REJECTED", ok: !!r.passed, lp: (r.reasons || []).indexOf("DEV_REMOVED_LIQUIDITY") >= 0, why: (r.reasons || []).map(reason), seen: j.doneAt }, btn);
+    nxDvOpenScan({ t: j.address, c: j.chain, s: j.symbol || short(j.address), dv: r.dev.address, at: r.map.at, no: r.verdict === "REJECTED", ok: !!r.passed, lp: (r.reasons || []).indexOf("DEV_REMOVED_LIQUIDITY") >= 0, why: (r.reasons || []).map(reason), seen: j.doneAt }, btn);
   }
   function detail(id) {
     var j = pick(id);

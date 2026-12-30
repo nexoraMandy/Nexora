@@ -458,7 +458,7 @@ function nxV3P2Board() {
 }
 document.addEventListener("click", ev => {
   const b = ev.target.closest && ev.target.closest("[data-p2map]"), x = b && nxV3P2List().find(o => o.token === b.dataset.p2map);
-  if (x) nxDvOpenScan({t: x.token, s: x.sym, dv: x.qdv, at: x.map, ok: true, why: []}, b);
+  if (x) nxDvOpenScan({t: x.token, c: x.chain, s: x.sym, dv: x.qdv, at: x.map, ok: true, why: []}, b);
 });
 function nxV3P2Draw() {
   document.querySelectorAll("[data-nx-v3-p2]").forEach(el => { const h = nxV3P2Board(); if (el._h !== h) { el.innerHTML = h; el._h = h; } });
