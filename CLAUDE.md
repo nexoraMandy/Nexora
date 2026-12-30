@@ -2798,6 +2798,11 @@ O caso: o $HOP estava na lista com a carteira que lançou segurando 70,1% do sup
 - `api/_held.json`: os dois reprovados saem da lista já na publicação e só voltam se o robô tiver lido aquele token (`hr`). Na 1ª rodada a lista sai antes da leitura: o $HOP voltou por alguns minutos.
 - Endereço não é pessoa: os textos dizem o que as carteiras fizeram. Testes: `python3 -m unittest scripts/radar/test_hands.py`, `risk-intelligence/scan-hands.test.cjs`.
 
+### Vídeo "Today's Climbers": os que mais subiram em 24 horas (30/12/2026)
+Pedido do dono: "mostrando eles de cara pra prender a atenção… o top 3 subindo… vários cards dos tokens passando na tela mostrando pnl… quantos foram analisados e quantos caíram… uma estética de motion bem musical com uma batida sincronizada". `out/climb-video/` (42 s, inglês; o `README.md` de lá
+diz como refazer em outro dia). A moeda pula nos preços reais e cada pouso é uma nota; imagem e som leem o mesmo relógio (`score.json`). Todo número é de uma leitura só, com a hora na tela.
+- **Regra:** quem subiu e foi reprovado aparece reprovado, com o motivo (naquele dia o que mais subiu de todos era um deles); o topo do PnL nunca sem o AGORA ao lado; o vídeo não recomenda nenhum token.
+
 ### Vídeo "O GitHub da NEXORA, pasta por pasta" e o que está errado no repositório (29/12/2026)
 Pedido do dono: "Eu não entendo como funciona o GitHub… faça um vídeo em português completo, me mostrando as pastas… faça um desenho também, intuitivo". `out/github-video/` (9 min 40 s; o `README.md` de lá diz como refazer).
 **Para explicar qualquer coisa a ele, usar a mesma imagem:** a NEXORA é um restaurante, ele é o dono, `scripts` é a cozinha, build é cozinhar, `index.html` é o prato pronto, a `api` é o garçom, os workflows são o turno da noite.
