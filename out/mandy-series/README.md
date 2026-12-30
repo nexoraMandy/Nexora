@@ -53,3 +53,11 @@ Em 30/12/2026 o X recusou o vídeo do bot em 1080×1920 a 60. Com `EVEN=1` no am
 2. `faces.py gen 0..3 4 2` (3 GB cada programa e mais ainda ao abrir: numa máquina de 16 GB, quatro sozinhos ou três com o resto do trabalho ao lado; passando disso o sistema mata um deles, e é só rodar de novo, porque ele continua de onde parou), `mend.py base`, `mend.py part 0..3 4`, `mend.py judge`.
 3. `film.py part 0..3 4`, `film.py track`.
 4. `common.py EPISÓDIO WORK still FOLHA.jpg 0.5 3 9`, `common.py EPISÓDIO WORK part 0..3 4`; `mix.py EPISÓDIO WORK MUSICAS`; `join.sh WORK pronto/NOME.mp4`; `python3 ../../scripts/pack_video.py pronto/NOME.mp4`.
+
+## Legendas dos três vídeos do bot (30/12/2026)
+Todas terminam com `$NEXORA` e o CA, nunca com o link do site.
+- **DID ANYBODY TELL YOU?** "Christmas night, 22:07 UTC. A wallet fed by the dev sells. / Did anybody tell you? / Mandy took $VERIQ off the list 4 min 41 s later. Five days after that, it was worth 75% less. / Soon she tells you herself, on Telegram."
+- **CLOSE THE TABS** "17 tabs open. One token. / Close them. / Send Mandy the address and she runs the checks right in the chat. Most tokens never make it. / If it's good, the signal goes out with your name on it. / Coming soon to Telegram."
+- **NOBODY CALLS BACK** "Everybody calls the top. Nobody calls back. / Mandy does. She says how sure she is, tells you when it doubles, and tells you when something breaks. / Coming soon to Telegram."
+
+O que é real: o $VERIQ inteiro (`told/facts.json`: hora, transação e preços). O que é exemplo, e está escrito na tela: `$TOKEN`, os endereços, "@you", o gráfico de quem dá call no topo.
