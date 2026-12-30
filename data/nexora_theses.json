@@ -5791,6 +5791,58 @@
      ]
     }
    ]
+  },
+  "0x0860084f83c182e3e4010f3faed3f75b25864c68": {
+   "sym": "$STREET",
+   "site": "https://stockstreet.ink",
+   "at": "2026-12-30",
+   "kind": [
+    "Game that buys stocks",
+    "Jogo que compra ações"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A small city where the buildings earn pieces of stock.",
+    "Uma cidadezinha em que os prédios ganham pedaços de ação."
+   ],
+   "is": [
+    "A game with 333 lots. Whoever burns tokens gets a lot with a house, and a part of the fee of each trade of the token buys tokenized stocks that are shared among the buildings.",
+    "Um jogo com 333 terrenos. Quem queima tokens ganha um terreno com uma casa, e uma parte da taxa de cada negociação do token compra ações em token, divididas entre os prédios."
+   ],
+   "why": [
+    "The token is what the game runs on: it is burned to enter and locked to build higher. The more people trade it, the more stock the buildings get.",
+    "O jogo roda em cima do token: ele é queimado para entrar e trancado para construir mais alto. Quanto mais gente negocia, mais ação os prédios recebem."
+   ],
+   "must": [
+    "People going on trading it. All the money of the game comes from the trades of the token; if they stop, the buildings earn little.",
+    "Gente continuar negociando. Todo o dinheiro do jogo vem das negociações do token; se elas param, os prédios ganham pouco."
+   ],
+   "pro": [
+    [
+     "Nobody can change or pause the contracts, say the documents.",
+     "Ninguém consegue mudar nem pausar os contratos, dizem os documentos."
+    ],
+    [
+     "The documents explain each fee and also what can go wrong.",
+     "Os documentos explicam cada taxa e também o que pode dar errado."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The contracts were not reviewed by anyone from outside.",
+      "Os contratos não foram revisados por ninguém de fora."
+     ],
+     "d": [
+      "The documents say it: if there is a mistake, what is inside can be lost, locked tokens included, and nobody could stop it.",
+      "Os próprios documentos dizem: se houver um erro, o que está lá dentro pode se perder, até os tokens trancados, e ninguém conseguiria parar."
+     ]
+    }
+   ]
   }
  }
 }
