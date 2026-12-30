@@ -597,7 +597,9 @@ def score():
                                        for t, x in sorted(W['win'].items(), key=lambda k: -k[1]['peak'] / max(k[1]['launch'], 1))], 'tokens': len(W['tokens']), 'candidates': len(cands)},
               'counts': dict(Counter(x['status'] for x in done)), 'reasons': dict(Counter(y.split(':')[0] for x in done for y in x['reasons'])),
               'wallets': done, 'crossChain': {}, 'market': {k: v for k, v in market.items() if k in names}, 'tokenMeta': {k: v for k, v in meta.items() if k in names}}
-    (ROOT / 'data/nexora_wallet_scores_ink.json').write_text(json.dumps(result, separators=(',', ':')) + '\n')
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    from wallets_v3 import light
+    (ROOT / 'data/nexora_wallet_scores_ink.json').write_text(json.dumps(light(result), separators=(',', ':')) + '\n')
     log('score', result['counts'], result['reasons'])
     return result
 
