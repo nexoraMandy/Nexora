@@ -153,6 +153,16 @@ def kept_wallets(scores, wide=False, renewed=True):
     return out[:MAX_WALLETS]
 
 
+def light(scores):
+    """The reading without the transaction ids of the wallets that are far from the map: nothing reads them, and they were half of the file in the repository."""
+    near = {w['address'] for args in ({'wide': True}, {'renewed': False}) for w in kept_wallets(scores, **args)}
+    for w in scores['wallets']:
+        if w['address'] not in near:
+            for p in w.get('positions') or []:
+                p.update({k: None for k in ('firstTx', 'lastTx') if k in p})
+    return scores
+
+
 def last_rotation(data_dir):
     """What the last full reading of the wallets changed on the map (scripts/radar/export_watchlist.py), for the page's rotation
     board. Always an object: the board also follows the live rotation (scripts/radar/wallet_rotation.py)."""
@@ -260,11 +270,14 @@ def graph(v3, ring_layout, short):
             radar_rows['base:' + r['token']] = r
         base_place = base_places(radar, base_passed, datetime.fromisoformat(base['radar']['observedAt']).timestamp())
         bw = kept_wallets(base['scores'])[:MAX_BASE_WALLETS]
+        here = {w['address'] for w in wallets}
         for w in bw:
             w['_chain'] = 'base'
+        both, bw = [w for w in bw if w['address'] in here], [w for w in bw if w['address'] not in here]      # one bubble for each address
         wallets = sorted(wallets + bw, key=lambda w: -w['score'])
         # Robinhood map wallets that also bought on Base: their real Base buys link them to approved Base tokens
         cross = {a: ps for a, ps in (base['scores'].get('crossChain') or {}).items() if ADDRESS.fullmatch(a)}
+        cross.update({w['address']: w['positions'] for w in both})
     # Ink: the same address on another network. Any wallet of the map that signed a trade there is linked, whatever its first network is
     ink, ink_passed, on_ink = v3.get('ink'), [], {}
     if ink:

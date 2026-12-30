@@ -689,7 +689,9 @@ def main(days=30, more=False):
         'market': {k: v for k, v in market.items() if k in used},
         'tokenMeta': {k: v for k, v in meta.items() if k in used},
     }
-    (ROOT / 'data/nexora_wallet_scores.json').write_text(json.dumps(result, separators=(',', ':')) + '\n')
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    from wallets_v3 import light
+    (ROOT / 'data/nexora_wallet_scores.json').write_text(json.dumps(light(result), separators=(',', ':')) + '\n')
     log('done', result['counts'], f'{time.time() - t_start:.0f}s')
 
 

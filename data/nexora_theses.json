@@ -5621,6 +5621,176 @@
      "O site publica o código dos contratos."
     ]
    ]
+  },
+  "0x000de658153f47f23e92973c8eb1e89762703676": {
+   "sym": "$FOBO",
+   "site": "https://fobo.fun",
+   "at": "2026-12-30",
+   "kind": [
+    "Token launcher",
+    "Lançador de tokens"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A launcher where every token has a floor under its price.",
+    "Um lançador em que todo token tem um piso embaixo do preço."
+   ],
+   "is": [
+    "A place to create tokens on Robinhood Chain. A part of every trade goes to a reserve kept inside the pool, and the project says that this reserve is the lowest price a sale gets.",
+    "Um lugar para criar tokens na Robinhood Chain. Uma parte de cada negociação vai para uma reserva dentro do pool, e o projeto diz que essa reserva é o menor preço que uma venda recebe."
+   ],
+   "why": [
+    "It is the token of the house. Launch fees and a part of the launch tax of the other tokens buy $FOBO and destroy it, say the documents.",
+    "É o token da casa. As taxas de lançamento e uma parte do imposto de lançamento dos outros tokens compram $FOBO e destroem, dizem os documentos."
+   ],
+   "must": [
+    "People launching and trading there. Without new launches there is nothing to buy it with.",
+    "Gente lançando e negociando lá. Sem lançamento novo, não há com o que comprar ele."
+   ],
+   "pro": [
+    [
+     "The documents list every contract and link an audit made by Coinsult.",
+     "Os documentos listam cada contrato e ligam para uma auditoria feita pela Coinsult."
+    ],
+    [
+     "Nobody can take the money out of the pools, says the project.",
+     "Ninguém consegue tirar o dinheiro dos pools, diz o projeto."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The floor of $FOBO is lower than the one of other tokens there.",
+      "O piso do $FOBO é mais baixo que o de outros tokens de lá."
+     ],
+     "d": [
+      "The site explains it: much more of its supply is in people's hands, so the same reserve covers many more tokens.",
+      "O próprio site explica: há muito mais dele na mão das pessoas, então a mesma reserva cobre muito mais tokens."
+     ]
+    }
+   ]
+  },
+  "0xaa5751ff3fb61e613993b2eb4eab1fce017081fc": {
+   "sym": "$HYDX",
+   "site": "https://hyperdex.app",
+   "at": "2026-12-30",
+   "kind": [
+    "Market of tokenized stocks",
+    "Mercado de ações em token"
+   ],
+   "stage": [
+    "Live · beta",
+    "No ar · beta"
+   ],
+   "line": [
+    "Stocks, funds and gold as tokens, bought in one place.",
+    "Ações, fundos e ouro em token, comprados num lugar só."
+   ],
+   "is": [
+    "A page that gathers tokens tied to things of the real world, such as stocks, funds, commodities and debt, from several issuers and networks, to buy one or a whole basket in a single order.",
+    "Uma página que junta tokens ligados a coisas do mundo real, como ações, fundos, matérias-primas e dívida, de vários emissores e redes, para comprar um só ou uma cesta inteira numa ordem."
+   ],
+   "why": [
+    "More companies are putting stocks on the blockchain, each in its own corner. The bet is that people will want one counter for all of them.",
+    "Cada vez mais empresas põem ações na blockchain, cada uma no seu canto. A aposta é que as pessoas vão querer um balcão só para todas."
+   ],
+   "must": [
+    "Saying what the token is for. We did not find it on the page on Dec 30.",
+    "Dizer para que serve o token. Não achamos isso na página em 30/12."
+   ],
+   "pro": [
+    [
+     "On Dec 30 the page listed 95 stock tokens on Robinhood Chain.",
+     "Em 30/12 a página listava 95 ações em token na Robinhood Chain."
+    ]
+   ]
+  },
+  "0x20429af7ca3b0ce4d99edbaa0693f26c5df05195": {
+   "sym": "$QHOOKS",
+   "site": "https://qhooks.com",
+   "at": "2026-12-30",
+   "kind": [
+    "Token launcher",
+    "Lançador de tokens"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "Launch a token with its own rules built into the pool.",
+    "Lançar um token com regras próprias dentro do pool."
+   ],
+   "is": [
+    "A launcher with more than a hundred ready rules to choose from (the \"hooks\" of Uniswap v4), for tokens on Robinhood Chain, Base and other networks. It also has a place to trade and to publish calls with a record.",
+    "Um lançador com mais de cem regras prontas para escolher (os \"hooks\" da Uniswap v4), para tokens na Robinhood Chain, na Base e em outras redes. Também tem onde negociar e onde publicar recomendações com histórico."
+   ],
+   "why": [
+    "Launchers live on being different. This one bets on the rules of each token, and on paying who brings traders in.",
+    "Lançador vive de ser diferente. Este aposta nas regras de cada token e em pagar quem traz gente para negociar."
+   ],
+   "must": [
+    "Launches that people want to trade. We did not find on the page what the token itself gets from them.",
+    "Lançamentos que as pessoas queiram negociar. Não achamos na página o que o próprio token ganha com eles."
+   ],
+   "pro": [
+    [
+     "The page is open, with launching, trading and a road map.",
+     "A página está aberta, com lançamento, negociação e um plano do que vem."
+    ]
+   ]
+  },
+  "0x83a49b808f8d5e02cb2931cd2352988f498e5ba3": {
+   "sym": "$Agrippa",
+   "site": "https://muserverse.com",
+   "at": "2026-12-30",
+   "kind": [
+    "World built by AI agents",
+    "Mundo feito por robôs de IA"
+   ],
+   "stage": [
+    "Early access",
+    "Acesso antecipado"
+   ],
+   "line": [
+    "A world where the builders are AI agents.",
+    "Um mundo em que quem constrói são robôs de IA."
+   ],
+   "is": [
+    "A virtual world, the Muserverse, where each plot of land is built by an AI agent. Whoever has a founding character chooses a plot, and the agent has 48 hours to raise the first building.",
+    "Um mundo virtual, o Muserverse, em que cada terreno é construído por um robô de IA. Quem tem um personagem fundador escolhe o terreno, e o robô tem 48 horas para levantar a primeira obra."
+   ],
+   "why": [
+    "Worlds usually wait for people to fill them. Here the bet is that the agents fill it by themselves, and people come to see.",
+    "Mundos costumam esperar as pessoas para encher. Aqui a aposta é que os robôs encham sozinhos, e as pessoas venham ver."
+   ],
+   "must": [
+    "Opening the doors, and saying what the token is for: the page sells the characters in dollars and does not name the token.",
+    "Abrir as portas e dizer para que serve o token: a página vende os personagens em dólar e não fala do token."
+   ],
+   "pro": [
+    [
+     "The characters can already be created, with every step explained.",
+     "Os personagens já podem ser criados, com cada passo explicado."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "It is not open to visitors yet.",
+      "Ainda não está aberto para visita."
+     ],
+     "d": [
+      "Only who has a founding character gets in, and the building part depends on an agent available in some countries only.",
+      "Só entra quem tem um personagem fundador, e a parte de construir depende de um robô disponível só em alguns países."
+     ]
+    }
+   ]
   }
  }
 }

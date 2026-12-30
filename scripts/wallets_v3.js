@@ -852,6 +852,7 @@ const nxV3RotWhy = {
   WALLET_FARM: ["it belongs to a farm of wallets", "faz parte de uma fazenda de carteiras"],
   SMART_CONTRACT: ["it is a contract, not a wallet", "é um contrato, não uma carteira"],
   BOT: ["it trades like a robot", "opera como robô"],
+  LAUNCH_SNIPER: ["it buys in the first seconds of the launches", "compra nos primeiros segundos dos lançamentos"],
   UNREAD: ["it could not be checked this time", "não deu para conferir desta vez"],
 };
 function nxV3RotChip(a, s, extra, chain) {
