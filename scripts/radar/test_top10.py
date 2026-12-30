@@ -293,6 +293,43 @@ class Phase2(unittest.TestCase):
         self.assertEqual(work['tokens'][tok(40)]['cm']['o'], 7.5)
         self.assertEqual(top10.place_of(tok(3), {tok(3): 3}, {'tokens': {tok(3): {'cm': {'o': 9.5}}}}), 3)      # never loses its place
 
+    def found(self, i, **kw):
+        return dict({'token': tok(i), 'sym': f'F{i}', 'at': NOW - 600 + i, 'links': []}, **kw)
+
+    def test_what_the_search_found_waits_its_turn_a_few_at_a_time(self):
+        """30/12/2026: "não deixe a lista parada". The search of the server finds tokens; this robot reads each one whole before it is on the list."""
+        work = {'tokens': dict(self.clean(12), **{tok(50): {'st': 'REJECTED', 'why': ['DEV_SOLD'], 'sc': 1}, tok(51): {'st': 'REJECTED', 'why': ['VOLUME_24H_LOW'], 'sc': NOW}}), 'events': []}
+        got = [self.found(i) for i in (3, 45, 41, 42, 43, 44, 50, 51)] + [self.found(46, at=NOW - top10.FOUND_KEEP_S), self.found(47, token='0xZZ'), 'x']
+        got[2]['links'] = [self.link(tok(900)), self.link(tok(5))]
+        top10.merge_found(work, got, self.SITE, NOW)
+        mine = [t for t, w in work['tokens'].items() if w.get('fd')]
+        self.assertEqual(mine, [tok(i) for i in (41, 42, 43, 44, 45)])       # never one on the list, out for good or just refused
+        self.assertEqual([x['a'] for x in work['tokens'][tok(41)]['lk']], [tok(900)])
+        top10.merge_found(work, got, self.SITE, NOW)
+        self.assertEqual([t for t, w in work['tokens'].items() if w.get('fd')], mine)
+        self.assertEqual((top10.accepted(work), work['events']), ([], []))    # nobody sent them: not on the FASE 2 board
+        for i, o in ((41, 25.5), (42, 26.5), (43, 2.5), (44, 27.5), (45, 28.5)):
+            work['tokens'][tok(i)]['fd']['o'] = o
+        everybody = [41, 42, 43, 44, 45]
+        self.assertEqual([x[1] for x in self.plan(work, everybody)[0][0]], [tok(i) for i in (43, 41, 42, 44)])         # one for the top 10, then FOUND_OPEN below it
+        self.assertEqual([x[1] for x in self.plan(work, [42, 43, 44, 45])[0][0]], [tok(i) for i in (43, 42, 44, 45)])   # one without a market takes the turn of nobody
+        work['tokens'][tok(41)].update(st='CLEAN', sc=NOW, rf=NOW)
+        work['tokens'][tok(42)].update(st='REJECTED', why=['TOO_FEW_SELLERS'], sc=NOW)
+        top10.merge_found(work, got, self.SITE, NOW)
+        todo, live = self.plan(work, everybody)[0]
+        self.assertEqual([x[1] for x in todo], [tok(i) for i in (43, 44, 45)])                                       # one is on the list, the other waits an hour
+        self.assertIn(tok(41), live)
+        top10.merge_found(work, None, self.SITE, NOW + top10.FOUND_KEEP_S + 60)
+        self.assertEqual([t for t, w in work['tokens'].items() if w.get('fd')], [])
+        self.assertEqual(top10.place_of(tok(41), {}, {'tokens': {tok(41): {'o': 25.5, 'st': 'CLEAN'}}}), 25.5)       # clean, it keeps its place without the mark
+
+    def test_a_token_of_the_search_gets_a_place_by_its_market(self):
+        radar = {'observedAt': '2026-12-20T00:00:00+00:00', 'tokens': [{'token': tok(i), 'buyers': [{'at': 1.8e9, 'score': 80}] * (10 - i), 'holders': []} for i in range(10)]}
+        work = {'tokens': {tok(40): {'fd': {'at': NOW}}, tok(41): {'st': 'CLEAN'}}}
+        top10.place_accepted(work, {tok(40): good(40), tok(41): good(41)}, radar, self.SITE, POLICY, NOW)
+        self.assertGreater(work['tokens'][tok(40)]['fd']['o'], 0)
+        self.assertNotIn('o', work['tokens'][tok(41)])
+
     def test_board_and_events(self):
         import tempfile
         work = {'tokens': dict(self.clean(12)), 'events': []}

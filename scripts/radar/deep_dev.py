@@ -69,7 +69,7 @@ ETH_HOPS = 2
 SERVICE_NONCE = 1000
 SERVICE_FANOUT = 10
 VIAS = ('eth', 'funder', 'sibling', 'weth', 'usdg', 'quote', 'token')      # how a wallet can be linked to the dev
-PIPES, PIPE_TXS, PIPE_DAYS = 3, 5, 4      # rule 7: how many in a row, what a pipe signed before it paid, how new it is
+PIPES, PIPE_TXS, PIPE_DAYS = 6, 5, 4      # rule 7: how many in a row, what a pipe signed before it paid, how new it is
 HANDED = .5                   # rule 8: % of the supply the dev passed to them; less is a test or a gift
 SEC = {'robinhood': .1, 'base': .2}
 DUST_WEI = 10 ** 13           # 0.00001 ETH: below this a transfer is gas dust, not funding
@@ -536,6 +536,9 @@ def check(token, entry, head, prev=None):
             except inside_pay.Unread as e:
                 log(f'  deep {token[:10]}: money inside contracts not read ({e})')
         near = (prev or {}).get('near')                        # None = rules 7 and 8 were not read yet: once is enough, the window is in the past
+        was = (prev or {}).get('pp', 3)                        # the reading stopped at the limit of then: it goes on from there, with the one of now
+        if was < PIPES and sum(1 for m in members.values() if m.get('up') and m['via'] == 'funder') >= was:
+            near = None
         if near is None and len(members) <= MAX_MEMBERS:
             try:
                 more, near = behind_payers(members, mint['signer'], mint['block'], *lo_hi, infra)
@@ -572,7 +575,7 @@ def check(token, entry, head, prev=None):
             'sold': sold[:10], 'linked': len(linked),
             'byVia': {k: sum(1 for m in linked.values() if m['via'] == k) for k in VIAS},
             'holdPct': round(100 * hold / total, 3) if total else None,
-            'fundTo': read_to, **({'quote': quote, 'quoteTo': quote_to} if quote else {}), 'in': read_in, 'near': near, 'checkedTo': head, 'checkedAt': int(time.time()), 'secs': round(time.time() - t0),
+            'fundTo': read_to, **({'quote': quote, 'quoteTo': quote_to} if quote else {}), 'in': read_in, 'near': near, 'pp': PIPES if near is not None else was, 'checkedTo': head, 'checkedAt': int(time.time()), 'secs': round(time.time() - t0),
         }
         return out
     except Incomplete as e:

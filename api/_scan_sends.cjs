@@ -161,7 +161,7 @@ async function funder(a, lo, hi) {
 // had bought the token and was selling it. A wallet made only to pass money on is a pipe: empty a few days before, and with next to nothing signed before it paid.
 // Whoever filled it (half of its money or more: a drop sent to a wallet proves nothing) counts as the one that paid the dev, with the same limits: never a contract
 // nor a service. Up to PIPES pipes in a row. payers = [[wallet, block where it paid]]; gives [{a, from, block, eth, rows}], rows = what `a` sent in the window.
-const FEW = 5, PIPES = 3;
+const FEW = 5, PIPES = 6;      // it was 3: the money of a pool that was emptied went through four new wallets before it launched $CORHEALTH (30/12/2026)
 async function filled(payers, lo, hi, { kinds, nonces, infra }) {
   const out = [], seen = new Set(payers.map(p => p[0])), todo = payers.map(([f, b]) => [f, b, 1]), dust = BigInt(D.DUST_WEI);
   while (todo.length) {

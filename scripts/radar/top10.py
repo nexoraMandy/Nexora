@@ -43,6 +43,8 @@ watch.py. The radar itself (token_radar.py) is still run by hand; this keeps its
      accepted (GET SITE/api/scan?passed=1, api/_scan_links.cjs) is a candidate here, wherever it stands: the same full scan and
      dev map as any other, its place on the same scale (the wallets of the site that traded it count), and it stays on the
      list below the top 10 while it passes. Nothing the queue said is taken as proof: only this scan makes a token clean.
+     30/12/2026, the owner ("não deixe a lista parada"): the same for the tokens the server finds by itself several times a day
+     (search.py, radar/search.json; `fd` in work), a few at a time. They are not on the FASE 2 board: nobody asked for them.
 
   8. RED FLAG (owner, 24/12/2026: "faca analises a cada 24 horas em todos os tokens, se o x ou site sumir rejeite o
      imediatamente"): the project's X account and website are read once a day (project_check.py); a token whose project
@@ -116,6 +118,8 @@ ACC_SHOW_S = 72 * 3600         # its line on the FASE 2 board of the page
 ACC_MAX = 30
 ACC_REFRESH_S = 50 * 60        # below the top 10 + reserve: the page asks for a full scan of the last 2 h
 ACC_PLACE_S = 6 * 3600         # its place is measured again after this (not on every step: the list would jump)
+FOUND_KEEP_S = 48 * 3600       # a token of the search is a candidate for this long; clean, it stays on the list like any other
+FOUND_OPEN = 3                 # of those, how many are read below the top 10 in one round: a new one takes minutes, and the list comes first
 EVENTS = 30
 REJ_MKT_S = 72 * 3600          # a token rejected for a weak market stays in TOKENS REJEITADOS this long
 REJ_PERM_S = 14 * 86400        # a token out for good stays there this long
@@ -332,6 +336,31 @@ def merge_accepted(work, got, site, now):
             w.pop('cm')
 
 
+def merge_found(work, got, site, now):
+    """The tokens the search of the server found (search.py): candidates like the accepted ones, read a few at a time (plan)."""
+    ts = work['tokens']
+    for w in ts.values():
+        if w.get('fd') and now - w['fd']['at'] > FOUND_KEEP_S:
+            w.pop('fd')
+    rows = [x for x in got or [] if isinstance(x, dict) and wallets_v3.ADDRESS.fullmatch(str(x.get('token') or '')) and _num(x.get('at'), 1e11)]
+    for x in sorted(rows, key=lambda x: x['at']):
+        w = ts.get(x['token']) or {}
+        if not now - FOUND_KEEP_S < x['at'] <= now + 600 or asked(w) or w.get('st') == 'CLEAN' \
+                or w.get('st') == 'REJECTED' and (rej_kind(w.get('why')) == 'perm' or (w.get('sc') or 0) >= x['at']):
+            continue
+        w = ts.setdefault(x['token'], w)
+        w.setdefault('sym', str(x.get('sym') or x['token'][:8])[:20])
+        w['fd'] = {'at': int(x['at'])}
+        links = clean_links(x.get('links'), site)
+        if links:
+            w['lk'] = links
+
+
+def asked(w):
+    """Is it a candidate wherever it stands? The mark of the scan queue (cm) or of the search (fd), with the place it was given."""
+    return w.get('cm') or w.get('fd')
+
+
 def accepted(work):
     return [t for t, w in work['tokens'].items() if w.get('cm')]
 
@@ -341,14 +370,14 @@ def place_accepted(work, market, radar, site, policy, now):
     wallets of the site that bought it in the last 72 h and those that hold it, then its own market."""
     scale = None
     cap = policy.get('market_cap') or {}
-    for t in accepted(work):
-        w, m = work['tokens'][t], market.get(t)
-        if not m:
+    for t, w in work['tokens'].items():
+        m, mark = market.get(t), asked(w)
+        if not m or not mark:
             continue
         value = m.get('fdv') or m.get('marketCap')
         if not m.get('band'):
             m['band'] = 'UNKNOWN' if not value else 'EARLY' if value <= cap['early_upper_usd'] else 'ALPHA' if value <= cap['alpha_upper_usd'] else 'ABOVE_ALPHA'
-        if w['cm'].get('oAt') and now - w['cm']['oAt'] < ACC_PLACE_S:
+        if mark.get('oAt') and now - mark['oAt'] < ACC_PLACE_S:
             continue
         if scale is None:
             at = datetime.fromisoformat(radar['observedAt']).timestamp()
@@ -356,16 +385,16 @@ def place_accepted(work, market, radar, site, policy, now):
         lk = w.get('lk') or []
         v = wallets_v3.relevance({**m, 'buyers': [{'at': x['at'], 'score': site.get(x['a'])} for x in lk], 'holders': [x for x in lk if x['h']],
                                   'categories': (m.get('categories') or []) + (['VOLUME'] if m.get('vl') == 2 else [])}, now)
-        w['cm']['o'] = round(sum(1 for x in scale if x > v) - 1 + 0.9 - min(v, 100) / 200, 4)
-        w['cm']['oAt'] = int(now)
+        mark['o'] = round(sum(1 for x in scale if x > v) - 1 + 0.9 - min(v, 100) / 200, 4)
+        mark['oAt'] = int(now)
 
 
 def place_of(tok, order, work):
-    """The place of a token on the list: the last radar's, or the one measured when the queue accepted it, the better one."""
+    """The place of a token on the list: the last radar's, or the one measured when the queue accepted it (or the search found it), the better one."""
     w = work['tokens'].get(tok) or {}
     if tok in (work.get('pin') or []):
         return work['pin'].index(tok) - len(work['pin'])                   # below zero: before the first of the radar
-    cm = (w.get('cm') or {}).get('o')
+    cm = (asked(w) or {}).get('o')
     if tok in order:
         return order[tok] if cm is None else min(order[tok], cm)
     return cm if cm is not None else w.get('o', 1e9)
@@ -433,22 +462,22 @@ def plan(rows, work, market, veto, policy, now):
     base_reasons = {r['token']: r.get('gateReasons') for r in rows}
     cands = [r['token'] for r in rows[:CANDIDATES]]
     seen = set(cands)
-    cands += [t for t, w in work['tokens'].items() if (w.get('st') == 'CLEAN' or w.get('cm')) and t not in seen]
+    cands += [t for t, w in work['tokens'].items() if (w.get('st') == 'CLEAN' or asked(w)) and t not in seen]
     cands.sort(key=lambda t: (tier(t, work, market), place_of(t, order, work)))
-    live, todo, top = [], [], []
+    live, todo, top, found = [], [], [], 0
     for tok in cands:
         w = work['tokens'].get(tok) or {}
         full = len(top) >= TOP + RESERVE
         if tok in veto or project_check.suspect(w) or hands.out(w):      # out(w): one group holds too much of it. Read again when they leave (check_hands)
             continue
-        if full and not (w.get('cm') or w.get('was')):                     # below the reserve: the accepted ones (FASE 2) and the
+        if full and not (asked(w) or w.get('was')):                        # below the reserve: the accepted ones (FASE 2), the found and the
             continue                                                       # ones already shown on the site, never a new one
         m = market.get(tok)
         if not m or token_gate.market_reasons(m, policy):
             continue
         if w.get('st') == 'REJECTED':
             why = set(w.get('why') or [])
-            if why & PERMANENT or now - (w.get('sc') or 0) < RETRY_S and not (w.get('cm') or {}).get('at', 0) > (w.get('sc') or 0):
+            if why & PERMANENT or now - (w.get('sc') or 0) < RETRY_S and not (asked(w) or {}).get('at', 0) > (w.get('sc') or 0):
                 continue
         elif not w.get('st') and not w.get('cm') and set(base_reasons.get(tok) or []) & PERMANENT:
             continue                                        # the last radar already rejected it for good
@@ -463,7 +492,9 @@ def plan(rows, work, market, veto, policy, now):
                 if now - (w.get('rf') or w.get('sc') or 0) >= ACC_REFRESH_S and now - (w.get('ff') or 0) >= FAIL_S:
                     todo.append(('refresh', tok, TOP + RESERVE))
             elif w.get('st') != 'ERROR' or w.get('go') or now - (w.get('sc') or 0) >= error_wait(w):
-                todo.append(('scan', tok, TOP))             # with the reserve: a visitor is waiting to see where it stands
+                found += bool(w.get('fd') and not w.get('cm'))
+                if w.get('cm') or not w.get('fd') or found <= FOUND_OPEN:
+                    todo.append(('scan', tok, TOP))         # with the reserve: a visitor is waiting to see where it stands
         elif w.get('st') == 'CLEAN':
             top.append(tok)
             if now - (w.get('rf') or w.get('sc') or 0) >= REFRESH_S and now - (w.get('ff') or 0) >= FAIL_S:
@@ -873,7 +904,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
     behind.right_all(work)
     order = {r['token']: i for i, r in enumerate(rows)}
     for tok, w in work['tokens'].items():
-        if tok in order or w.get('cm'):
+        if tok in order or asked(w):
             w['o'] = place_of(tok, order, work)
     clean = sorted((t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN'), key=lambda t: (tier(t, work, market), work['tokens'][t].get('o', 1e9)))
     for t in clean:
@@ -1028,7 +1059,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
         if w.get('st') == 'CLEAN' or (w.get('e') or {}).get('deep', {}).get('status') == 'CLEAN' or w.get('was'):
             slim['tokens'][t] = w                          # the rejected that were on the list keep their dev map
         else:
-            slim['tokens'][t] = {k: w[k] for k in ('sym', 'o', 'st', 'why', 'sc', 'tm', 'go', 'er', 'cm', 'lk', 'pj', 'hd') + (('e',) if hands.out(w) else ()) if k in w}
+            slim['tokens'][t] = {k: w[k] for k in ('sym', 'o', 'st', 'why', 'sc', 'tm', 'go', 'er', 'cm', 'fd', 'lk', 'pj', 'hd') + (('e',) if hands.out(w) else ()) if k in w}
     write_json(state / 'top10_work.json', slim)
     return out
 
@@ -1133,7 +1164,8 @@ def main(mode, state_dir, done_file=None):
     flag_tokens(work, {t: f['why'] for t, f in token_gate.FLAGGED.items()}, now, prev_top)
     site = site_wallets()
     merge_accepted(work, fetch_accepted(), site, now)
-    want = [r['token'] for r in rows[:CANDIDATES]] + [t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN' or w.get('was') or w.get('cm')]
+    merge_found(work, (load_json(Path(state_dir) / 'radar/search.json', None) or {}).get('tokens'), site, now)
+    want = [r['token'] for r in rows[:CANDIDATES]] + [t for t, w in work['tokens'].items() if w.get('st') == 'CLEAN' or w.get('was') or asked(w)]
     market = market_rows(list(dict.fromkeys(want)), base)
     mark_on(market, work)
     token_gate.use_standard(before.get('std'))

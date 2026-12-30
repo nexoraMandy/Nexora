@@ -679,7 +679,7 @@ function kin(rows, members, dev, mint) {
 // Whoever filled the wallets that paid the dev (api/_scan_sends.cjs, filled) joins them, with who else it paid in the window. True when it was read.
 async function payersOf(job, dp, infra) {
   const s = job.s, dev = s.dev.mint.signer, mem = dp.members;
-  const payers = Object.keys(mem).filter(a => mem[a].via === 'funder' && mem[a].block).map(a => [a, mem[a].block]);
+  const payers = Object.keys(mem).filter(a => mem[a].via === 'funder' && mem[a].block && !mem[a].up).map(a => [a, mem[a].block]);
   const more = payers.length ? await SENDS.filled(payers, dp.lo, dp.hi, { kinds, nonces, infra }) : [], sib = {};
   const near = new Set(dp.kin || []);
   for (const x of more) {

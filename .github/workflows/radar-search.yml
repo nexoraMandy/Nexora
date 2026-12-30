@@ -1,0 +1,50 @@
+# NEXORA radar: THE SEARCH OF ROBINHOOD (scripts/radar/search.py).
+# Owner, 30/12/2026, asked if a robot should look for new Robinhood tokens by itself: "Sim não deixe a lista parada".
+# One search per run (~25 min at most): where tokens trade now, the market part of the filter, then the analysis of the scan queue. Who passes goes to
+# radar/search.json (main -> nexora-radar-state, other branches -> nexora-radar-state-preview); only the keeper of the top 10 (radar-top10.yml), which reads
+# each one whole again, puts a token on the list. The other jobs never write this file.
+# It is not a chain: keepers.sh, called at the end of each run of the other robots, starts it when the last one is more than two hours old. To stop it:
+# cancel the last run in the Actions tab or commit a file .github/keeper-off.
+name: radar-search
+on:
+  schedule:
+    - cron: '20 */3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/radar/search.py, .github/workflows/radar-search.yml]
+permissions:
+  contents: write
+concurrency:
+  group: radar-search-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 8
+        with:
+          fetch-depth: 1
+          sparse-checkout: |      # only what the robots use (~60 MB): the whole project is 2.5 GB of videos. radar = the lists, on the state branch
+            .github
+            api
+            data
+            radar
+            risk-intelligence
+            scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: One search
+        timeout-minutes: 45
+        env:
+          BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}
+          SCAN_WORKERS: 2
+        run: |
+          rm -rf .find-in .find-out; mkdir -p .find-in/radar .find-out
+          git fetch -q --depth 1 origin "$BRANCH"
+          for f in top10.json top10_work.json activity.json search.json; do git show "FETCH_HEAD:radar/$f" > ".find-in/radar/$f" 2>/dev/null || rm -f ".find-in/radar/$f"; done
+          timeout 2400 python3 scripts/radar/search.py .find-in/radar .find-out
+          [ ! -f .find-out/search.json ] || scripts/radar/commit_state.sh "$BRANCH" "radar: search of new tokens" 'cp .find-out/search.json "$STATE/radar/"'

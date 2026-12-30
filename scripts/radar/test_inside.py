@@ -118,6 +118,16 @@ class HandBehindThePayer(unittest.TestCase):
         self.assertEqual((new[self.HAND]['block'], new[self.HAND]['eth'], new[self.HAND]['up']), (101_000, .091, 1))
         self.assertEqual(set(near), {self.PIPE, self.KID1, self.KID2, self.PAL})
 
+    def test_a_long_row_of_new_wallets_is_followed_to_its_end(self):
+        """$CORHEALTH (30/12/2026): a pool was opened and emptied, and its money went through four new wallets, one after the other, before it launched the token."""
+        row = ['0x' + f'{i + 40:02x}' * 20 for i in range(5)]             # row[0] took the money out; row[4] paid the dev
+        txs = [[101_000 + 100 * i, a, b, 75, {}, 0] for i, (a, b) in enumerate(zip(row, row[1:]))] + [[101_500, row[4], DEV, 74, {}, 0]]
+        mem = {DEV: {'via': 'seed', 'hop': 0}, row[4]: {'via': 'funder', 'from': DEV, 'hop': 1, 'block': 101_500}}
+        new, _ = self.read(txs, mem, row[1:])
+        self.assertEqual({a for a, m in new.items() if m['via'] == 'funder'}, set(row[:4]))
+        with mock.patch.object(deep_dev, 'PIPES', 3):
+            self.assertNotIn(row[0], self.read(txs, mem, row[1:])[0])     # where it stopped until then
+
     def test_a_payer_with_a_life_of_its_own(self):
         lived = [[101_010 + i, self.PIPE, OTHER, 0, {}, 0] for i in range(6)]
         self.assertNotIn(self.HAND, self.read(self.txs() + lived)[0])

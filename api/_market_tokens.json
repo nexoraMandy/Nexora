@@ -31,11 +31,6 @@
   },
   {
     "chain": "robinhood",
-    "address": "0xf9407b7e4eeee6478325a91648c2c16cdc028625",
-    "pool": "0xfe1e2f215a61a83a587af48b545538ee3e509350"
-  },
-  {
-    "chain": "robinhood",
     "address": "0x480400115cd265dea4f2e692537dcc3dc6378c27",
     "pool": "0xdf56bcab61b13f8401a5e4bf32271aaaaaa9730a8d6c4aec48918ef4b906b0a6"
   },
