@@ -11,7 +11,7 @@ Ink: $ROUTER, +25% in 24 hours
 
 We don't count the launch. One token was up 1,400% today and down 14% since we found it. It didn't make the video.
 
-Every signal carries its red flag. $KIT lists no website and no X. MetaMask marked $QYRON's site as malicious. $ROUTER has no outside audit.
+When a signal has a red flag, it is on the screen. $KIT lists no website and no X. MetaMask marked $QYRON's site as malicious. $ROUTER has no outside audit.
 
 And the part nobody posts: 52 signals on our list, 21 up, 30 down, 1 flat.
 
