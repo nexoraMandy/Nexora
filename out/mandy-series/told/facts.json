@@ -1,0 +1,49 @@
+{
+ "read": "2026-12-30, 13:00 to 13:30 UTC",
+ "$VERIQ": {
+  "network": "Robinhood",
+  "token": "0x66c090e327a147122b36a83f729c03e3418efeac",
+  "dev": "0xe4be29811065c3c8a92729454810367b4b8b49a4",
+  "found": {
+   "at": "2026-12-21T20:48:10Z",
+   "value": 31914
+  },
+  "the dev passed 0.43% to": [
+   "0x2ac834cb78917570b1ff87c5a5bd16eb670a6fd9",
+   "2026-12-12T09:57:29Z",
+   "0x9f8420e843d7c0921e4667868dbfc10e75b9c6db2ddd8f711e6984345210289c"
+  ],
+  "that wallet sold": [
+   "2026-12-25T22:07:51Z",
+   "0.58%",
+   "0x4ed0dd63da30fe80990c20f59f30e58f21e78fe977ccaf20e22c08d37f27a4cf (receipt read)"
+  ],
+  "taken out of the list": {
+   "at": "2026-12-25T22:12:32Z",
+   "after": "4 min 41 s",
+   "value": "18015 (last trade before it, 22:05, GeckoTerminal)"
+  },
+  "value on 2026-12-30 12:00 UTC": 4459
+ },
+ "every sale by a dev wallet of a token that was on the list, seconds until it was out (the live lists, 2026-12-30 13:00 UTC)": {
+  "$HOLLOW": 100,
+  "$STAFFA": 193,
+  "$HOP": 225,
+  "$VERIQ": 281,
+  "$SIGHT": 284,
+  "$BENI": 312,
+  "$AD": 440,
+  "$HUSH": 442,
+  "$CALLS": 445,
+  "$BEAM": 554
+ },
+ "three sales on Ink were seen late": {
+  "$INKAT": "16 h 50",
+  "$LOOP": "27 h",
+  "$DAWN": "31 h 50"
+ },
+ "not real": [
+  "the messages of the bot: it does not exist yet",
+  "the counter that starts at 2:58: an example"
+ ]
+}

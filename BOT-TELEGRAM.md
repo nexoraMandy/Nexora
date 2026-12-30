@@ -44,6 +44,9 @@ Um perfil da Mandy no Telegram que manda os sinais que o site acha, acompanha ca
 - **30 saíram de vez, 23 deles porque o dev, uma carteira ligada a ele ou o próprio launchpad vendeu.** São os alertas que o bot teria mandado.
 - **Conclusão:** mandar todos do mesmo jeito enche o grupo e a maioria cai. O valor está em (1) dizer a convicção, (2) avisar rápido quando algo quebra e (3) mostrar o placar inteiro, com os erros.
 - **O caso que prova o alerta, $STAFFA (Base):** achado em 25/12, 22:58 UTC, a US$ 21,0 mil; topo de US$ 103,2 mil em 28/12; uma carteira abastecida pelo dev vendeu em 29/12, 00:22:33 UTC; a NEXORA tirou o token às 00:25:46, a US$ 60,9 mil; um dia depois valia US$ 8,7 mil. Transações em `out/mandy-series/bot/facts.json`.
+- **Quanto demora o alerta (lido em 30/12, 13:00 UTC):** nos 10 tokens que estavam na lista quando uma carteira do dev vendeu, a NEXORA tirou o token entre 1 min 40 e 9 min 14 depois; o do meio, 5 min ($HOLLOW 100 s, $STAFFA 193, $HOP 225, $VERIQ 281, $SIGHT 284, $BENI 312, $AD 440, $HUSH 442, $CALLS 445, $BEAM 554).
+- **Três vendas na Ink só foram percebidas 17 a 32 horas depois** ($INKAT, $LOOP, $DAWN). O `watch.py` lê a Ink, então falta descobrir por quê (talvez a carteira só tenha sido ligada ao dev mais tarde). **Ver isso antes de prometer alerta "na hora": é o nosso diferencial.**
+- **O alerta não prevê o preço:** depois do alerta o $HOP ficou igual e o $BEAM subiu quatro vezes por uma hora antes de voltar. A mensagem diz o que aconteceu, nunca o que o preço vai fazer.
 - **Convicção pela regra do dono, nos 61 da lista de agora:** só **4 têm dev público** ($KOMP, $SIGIL, $KELD, $TYPTO); 38 têm alguma red flag escrita (2 delas graves). Ou seja: "muito boa" vai ser rara, e quase todo o resto se divide entre alto risco e gambling.
 
 ## As mensagens (rascunho; o desenho vem depois)

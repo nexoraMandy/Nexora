@@ -13,7 +13,7 @@ S, W, RIG, up = f18.S, f18.W, f18.RIG, f18.up
 class OV:
     """The same models in OpenVINO: with the AMX units of the processor (bf16) a frame takes a quarter of the time. NXV_OV = the folder where openvino was installed; without it, onnxruntime."""
     def __init__(s, n, t=None):
-        sys.path.append(os.environ['NXV_OV']); import openvino as ov; s.c = ov.Core().compile_model(f'{f18.M}/{n}.onnx', 'CPU', {'INFERENCE_PRECISION_HINT': 'bf16' if n in ('live_portrait_generator', 'gfpgan_1.4') else 'f32', 'INFERENCE_NUM_THREADS': t or int(os.environ.get('TH', 4)), 'ENABLE_CPU_PINNING': False}); s.r = s.c.create_infer_request(); s.i = [type('I', (), {'name': x.get_any_name(), 'shape': list(x.partial_shape)}) for x in s.c.inputs]
+        sys.path.append(os.environ['NXV_OV']); import openvino as ov; s.c = ov.Core().compile_model(f'{f18.M}/{n}.onnx', 'CPU', {'INFERENCE_PRECISION_HINT': 'bf16' if 'amx' in open('/proc/cpuinfo').read() and n in ('live_portrait_generator', 'gfpgan_1.4') else 'f32', 'INFERENCE_NUM_THREADS': t or int(os.environ.get('TH', 4)), 'ENABLE_CPU_PINNING': False}); s.r = s.c.create_infer_request(); s.i = [type('I', (), {'name': x.get_any_name(), 'shape': list(x.partial_shape)}) for x in s.c.inputs]
     def get_inputs(s): return s.i
     def run(s, _, d): r = s.r.infer(d); return [np.array(r[o]) for o in s.c.outputs]
 
