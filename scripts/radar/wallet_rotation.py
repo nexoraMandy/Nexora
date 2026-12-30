@@ -81,7 +81,7 @@ def old_state(calls, tries=8):
         for t in range(tries):
             try:
                 req = urllib.request.Request(STATE_URLS[t % len(STATE_URLS)], data=json.dumps(part).encode(), headers=rpc.UA)
-                got = json.load(urllib.request.urlopen(req, timeout=20))
+                got = rpc.many(json.load(urllib.request.urlopen(req, timeout=20)))
                 by = {r.get('id'): r.get('result') for r in got} if isinstance(got, list) else {}
                 if any(by.get(k) is None for k in range(len(part))):
                     raise Unread('hole in the answer')

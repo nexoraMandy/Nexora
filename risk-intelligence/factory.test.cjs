@@ -164,3 +164,14 @@ test('a stretch in which the wallets did not move is not asked for; an end that 
     });
   } finally { globalThis.fetch = real; }
 });
+
+test('a list of one question answered without the list is an answer (Pocket)', async () => {
+  const real = globalThis.fetch;
+  let n = 0;
+  globalThis.fetch = async (_u, o) => { n++; const q = JSON.parse(o.body); return { ok: true, status: 200, json: async () => (q.length === 1 ? { id: q[0].id, result: '0x5' } : q.map(x => ({ id: x.id, result: '0x5' }))) }; };
+  try {
+    assert.deepEqual(await L.batch([['eth_blockNumber', []]]), ['0x5']);
+    assert.deepEqual(await L.batch([['a', []], ['b', []]]), ['0x5', '0x5']);
+    assert.equal(n, 2);
+  } finally { globalThis.fetch = real; }
+});

@@ -225,6 +225,8 @@ async function call(method, params, { tries = 6, timeout = 30000, urls = urlsFor
 }
 
 // calls = [[method, params]] (never eth_getLogs); results in order, null where every endpoint failed.
+// A list of one question comes back from some nodes (Pocket) as the answer alone, not as a list: taken as a refusal, it was asked again for ever.
+const many = r => (r && !Array.isArray(r) && r.id != null ? [r] : r);
 async function batch(calls, { size = 50, workers = 4, tries = 6, timeout = 30000, urls = net().main } = {}) {
   if (net().old) tries *= 4;                               // the node with the old blocks is many: some of them answer "pruned", another one has it
   const out = new Array(calls.length).fill(null);
@@ -240,13 +242,13 @@ async function batch(calls, { size = 50, workers = 4, tries = 6, timeout = 30000
         // After a few refusals in a row every other try goes to the second endpoint.
         const url = urls[Math.min(Math.max(fails >> 1, limitedTries > 3 ? limitedTries % 2 : 0), urls.length - 1)];
         try {
-          const res = await post(url, todo.map(k => ({ jsonrpc: '2.0', id: k, method: calls[k][0], params: calls[k][1] })), timeout, todo.length);
+          const res = many(await post(url, todo.map(k => ({ jsonrpc: '2.0', id: k, method: calls[k][0], params: calls[k][1] })), timeout, todo.length));
           if (!Array.isArray(res)) throw new Error('batch: ' + JSON.stringify(res).slice(0, 120));
           const byId = new Map(res.map(o => [o.id, o]));
           for (const k of todo) { const o = byId.get(k); if (o && !o.error && o.result != null) out[k] = o.result; }
           const before = todo.length;
           todo = todo.filter(k => out[k] == null && !(net().old && byId.get(k) && (byId.get(k).error || {}).code === 3));      // code 3: the contract refused, and that is an answer
-          if (todo.length) { if (todo.length === before) fails++; await pause(300 + 300 * fails); }
+          if (todo.length) { if (todo.length === before) fails++; await pause(net().old ? 250 : 300 + 300 * fails); }
         } catch (e) {
           if (e.soft) throw e;
           checkTime('batch');
@@ -425,7 +427,7 @@ const unpack = s => (s ? JSON.parse(zlib.inflateRawSync(Buffer.from(s, 'base64')
 module.exports = {
   NETS, CHAINS, EXPLORERS, on, past, ARCHIVE, money, vaults, oldest, T, BURN, ADDRESS, UA,
   sleep, within, pad, unpad, hex, int, big, num, now, Deadline, Incomplete, fetchJson,
-  call, batch, head, logsHead, logs, empty, alike, copies, stats, Limited, codeKinds, blockTimes, decodeString, cleanSymbol,
+  call, batch, many, head, logsHead, logs, empty, alike, copies, stats, Limited, codeKinds, blockTimes, decodeString, cleanSymbol,
   RestStore, storeFromEnv, envValue, storeWhy, pack, unpack,
 };
 // What depends on the chain is read at the time of use, never copied when a module loads.
