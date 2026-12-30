@@ -484,7 +484,7 @@ def is_slow(w):
 
 def round_of(todo, work, now):
     """The work of one round, in order: one token from outside the top 10 that waited too long (first), tokens of the top 10
-    that are late, every quick token (no limit), then at most SLOW_MAX slow ones, then the follow-ups. The step saves after
+    and of the reserve that are late, every quick token (no limit), then at most SLOW_MAX slow ones, then the follow-ups. The step saves after
     STEP_S and the next one plans again.
     The first place: the top 10 alone fills the time of the robot, and who stood last in the line was never read ($ROOQ and
     $OFFROUTER left the page with nothing against them, 29/12/2026; the follow-ups waited days). When nobody of the list waited
@@ -496,13 +496,18 @@ def round_of(todo, work, now):
         return w(x).get('rf') or w(x).get('sc') or 0
     top = [x for x in todo if x[0] == 'refresh' and x[2] < TOP]
     out = sorted((x for x in todo if x[0] == 'refresh' and x[2] >= TOP), key=last)
+    # the reserve: who takes the place of a token that leaves, and the last ones of the top 10 of the page while a new token is read
+    spare = [x for x in out if x[2] < TOP + RESERVE]
     follow = sorted((x for x in todo if x[0] == 'follow'), key=lambda x: follow_due(w(x)))
-    late = sorted((x for x in top if now - last(x) >= LATE_S), key=last)
+    late = sorted((x for x in top + spare if now - last(x) >= LATE_S), key=last)
     # a reading that failed, or that is done in turns, never keeps the first place for itself
     first = [x for x in out if now - max(last(x), w(x).get('ff') or 0) >= OLD_S and not (late and w(x).get('go'))][:1]
     if not first and not late:
-        first = ([x for x in todo if x[0] == 'scan' and x[2] >= TOP] + follow)[:1]
-    rest = [x for x in todo if x not in late and x not in first and x not in out and x[0] != 'follow'] + [x for x in out if x not in first]
+        # a new token read in turns: each one takes minutes, so the others go in between
+        new = [x for x in todo if x[0] == 'scan' and x[2] >= TOP and not (w(x).get('go') and now - last(x) < LATE_S)]
+        first = (new + follow)[:1]
+    rest = [x for x in todo if x not in out and x[0] != 'follow'] + spare + [x for x in out if x not in spare]
+    rest = [x for x in rest if x not in late and x not in first]
     quick = sorted((x for x in rest if x in top and not is_slow(w(x))), key=last)
     quick += [x for x in rest if x not in top and not is_slow(w(x))]
     slow = sorted((x for x in rest if is_slow(w(x))), key=lambda x: (x not in top, last(x)))

@@ -141,6 +141,21 @@ class Round(unittest.TestCase):
         tokens[tok(0)]['rf'] = NOW - 1300                                          # the top 10 is late: it goes before them
         self.assertEqual(self.order(tokens, todo)[0], tok(0))
 
+    def test_the_reserve_keeps_its_turn(self):
+        # $TGRD (30/12/2026): 10th on the page and first of the reserve while a new token was read, 35 minutes without a reading
+        tokens = {tok(0): {'st': 'CLEAN', 'rf': NOW - 600}, tok(10): {'rf': NOW - 700}, tok(12): {'rf': NOW - 3500}, tok(13): {'rf': NOW - 3200}}
+        todo = [('refresh', tok(0), 0), ('refresh', tok(10), top10.TOP), ('refresh', tok(12), 12), ('refresh', tok(13), 12)]
+        self.assertEqual(self.order(tokens, todo), [tok(0), tok(10), tok(12), tok(13)])
+        tokens[tok(10)]['rf'] = NOW - 1300                                         # late, like one of the top 10
+        self.assertEqual(self.order(tokens, todo)[0], tok(10))
+
+    def test_a_new_token_read_in_turns_lets_the_others_in_between(self):
+        tokens = {tok(0): {'st': 'CLEAN', 'rf': NOW - 600}, tok(20): {'st': 'ERROR', 'go': 1, 'sc': NOW - 300}}
+        todo = [('refresh', tok(0), 0), ('scan', tok(20), top10.TOP)]
+        self.assertEqual(self.order(tokens, todo), [tok(0), tok(20)])
+        tokens[tok(20)]['sc'] = NOW - top10.LATE_S
+        self.assertEqual(self.order(tokens, todo), [tok(20), tok(0)])
+
     def test_nobody_is_left_behind_in_a_whole_day(self):
         # the reading times of 29/12/2026 on a slow day: the top 10 alone (one token of it takes minutes) fills the time of the robot.
         # The old order left one of them the whole day without a reading, and gave a look to 1 of the 18 that had left.
