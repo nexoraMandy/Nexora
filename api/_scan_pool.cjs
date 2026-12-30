@@ -243,12 +243,22 @@ async function ownTrades(token, quote, pool, mint, head, deadline) {
 const soldOwn = c => !!c && c.sell - c.buy >= HOUSE.NET;
 const house = c => c.n >= HOUSE.MIN && c.h >= HOUSE.SHARE * c.n && Math.min(c.hb, c.h - c.hb) >= HOUSE.SIDE * c.h;
 
-// {usd, out: [{tx, wallet, block}], holds: share of the pool the group can still take out}
-async function check(token, pool, priceUsd, mintBlock, head, group, deadline, keep, mint) {
-  const from = mintBlock - BEFORE, st = await removalsOf(pool, from, head, deadline, keep);
+// A pool whose liquidity the factory of the launch holds for good (_scan_factory.sealed): what the launch transaction put in it is still there, so its events do not have to be
+// read since the launch. Null = this is not the pool of the launch. Money added later by others is left out: the count can only be short.
+async function bornIn(pool, tx) {
+  if (pool.length !== 66) return null;
+  const rc = (await many([['eth_getTransactionReceipt', [tx]]], 'launch'))[0], mine = (rc.logs || []).filter(g => lc((g.topics || [])[1]) === pool);
+  const init = mine.filter(g => g.topics[0] === L.T.INIT_V4), ev = mine.filter(g => g.topics[0] === MODIFY).map(modify);
+  return init.length && ev.length ? { init, ev } : null;
+}
+
+// {usd, out: [{tx, wallet, block}], holds: share of the pool the group can still take out}. `locked`: see bornIn.
+async function check(token, pool, priceUsd, mintBlock, head, group, deadline, keep, mint, locked) {
+  const born = locked && mint && mint.tx ? await bornIn(pool, mint.tx) : null;
+  const from = mintBlock - BEFORE, st = born ? { ev: born.ev, list: [], pools: [] } : await removalsOf(pool, from, head, deadline, keep);
   let quote, raw, per, pos = [], c0, c1;
   if (pool.length === 66) {
-    const at = await home(pool), init = await logs(from, head, [L.T.INIT_V4, pool], at.pm, deadline);
+    const at = await home(pool), init = born ? born.init : await logs(from, head, [L.T.INIT_V4, pool], at.pm, deadline);
     if (!init.length) throw new Unread('pool older than the launch or not found');
     c0 = L.unpad(init[0].topics[2]); c1 = L.unpad(init[0].topics[3]);
     if (token !== c0 && token !== c1) throw new Unread('pool of another token');
@@ -283,13 +293,13 @@ async function check(token, pool, priceUsd, mintBlock, head, group, deadline, ke
 }
 
 // Liquidity taken out by a wallet linked to the dev (via 'lp'), or another pool one of them opened and emptied (via 'rug').
-async function linked(token, pool, members, mintBlock, head, deadline, keep) {
-  const st = await removalsOf(pool, mintBlock - BEFORE, head, deadline, keep);
+async function linked(token, pool, members, mintBlock, head, deadline, keep, locked) {
+  const st = locked ? { list: [], pools: [] } : await removalsOf(pool, mintBlock - BEFORE, head, deadline, keep);
   const out = await removed(token, st.list, st.pools, new Set(Object.keys(members)));
   if (out.length) return out.map(x => ({ wallet: x.wallet, via: 'lp', tx: x.tx, block: x.block }));
   const order = Object.keys(members).sort((a, b) => (VIA[members[a].via] ?? 9) - (VIA[members[b].via] ?? 9)).slice(0, MAX_WALLETS), found = new Map();
   // Base takes 50 000 blocks per query: all the wallets in one list, not one reading of the days for each
-  const back = Math.round(LOOKBACK / L.NET.sec);
+  const back = Math.round(LOOKBACK / (L.NET.old ? 2 : L.NET.sec));      // Base had a block every 2 s in the days of the launches that are read with the old node
   const posms = L.vaults().map(v => v[1]);
   for (const w of L.NET.lists ? [order] : order) {
     for (const lg of await logs(mintBlock - back, head, [L.T.TRANSFER, L.pad(L.A.NATIVE), Array.isArray(w) ? w.map(L.pad) : L.pad(w)], posms.length > 1 ? posms : posms[0], deadline, L.NET.lists ? keep : undefined)) {
@@ -323,4 +333,4 @@ function quoteUsd(p) {
 // The coin the pool is paired with, when it is not ETH, WETH or a dollar (they are read anyway): the dev is paid his fees in it too.
 const coin = q => (q && q !== L.A.NATIVE && !L.money().includes(q) && L.ADDRESS.test(q) ? q : null);
 
-module.exports = { coin, autoSales, crowd, house, ownTrades, soldOwn, HOUSE, check, linked, vaultOf, shareOf, quoteUsd, keccak, positions, amounts, modify, movedPool, Unread, MIN_SHARE, MODIFY };
+module.exports = { coin, autoSales, crowd, house, ownTrades, soldOwn, HOUSE, check, linked, bornIn, vaultOf, shareOf, quoteUsd, keccak, positions, amounts, modify, movedPool, Unread, MIN_SHARE, MODIFY };

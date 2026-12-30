@@ -4447,6 +4447,129 @@
      ]
     }
    ]
+  },
+  "0x8eae800ff67778057941792acdbab29904962ba3": {
+   "sym": "$FYP",
+   "site": "https://community-token.feelyourprotocol.org/",
+   "at": "2026-12-30",
+   "kind": [
+    "Ethereum tools",
+    "Ferramentas do Ethereum"
+   ],
+   "stage": [
+    "Live · open code",
+    "No ar · código aberto"
+   ],
+   "line": [
+    "A place to try the next changes of Ethereum before they happen.",
+    "Um lugar para testar as próximas mudanças do Ethereum antes de elas acontecerem."
+   ],
+   "is": [
+    "Feel Your Protocol turns the changes planned for Ethereum into pages where you can try them in the browser. In October it opened a service for AI agents to test them too.",
+    "O Feel Your Protocol transforma as mudanças planejadas do Ethereum em páginas onde dá para testar no navegador. Em outubro abriu um serviço para robôs de IA testarem também."
+   ],
+   "why": [
+    "The fees of the token pay for hours of work on an open project that already exists. The plan is for the token to give a discount on the paid use of the service.",
+    "As taxas do token pagam horas de trabalho num projeto aberto que já existe. O plano é o token dar desconto no uso pago do serviço."
+   ],
+   "must": [
+    "The discount. Today it is only a plan: the token still unlocks nothing.",
+    "O desconto. Hoje é só um plano: o token ainda não libera nada."
+   ],
+   "pro": [
+    [
+     "You can use the explorations and the agents' service today, for free.",
+     "Dá para usar as páginas de teste e o serviço para robôs hoje, de graça."
+    ],
+    [
+     "The fees taken, the hours worked and the expenses are published in the open.",
+     "As taxas sacadas, as horas trabalhadas e os gastos são publicados, abertos para todos."
+    ]
+   ],
+   "con": [
+    {
+     "src": "dev",
+     "t": [
+      "Whoever runs the project did not launch the token.",
+      "Quem toca o projeto não lançou o token."
+     ],
+     "d": [
+      "“I did not issue it, but I engage with it in good faith”, says the site. People from the community launched it on Bankr, and the fees go to the project.",
+      "“Não fui eu que emiti, mas lido com ele de boa-fé”, diz o site. Gente da comunidade lançou pela Bankr, e as taxas vão para o projeto."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "It gives no share of the project and promises no return.",
+      "Não dá parte no projeto nem promete retorno."
+     ],
+     "d": [
+      "The site says it in plain words, and that the hours of work do not follow the price of the token.",
+      "O site escreve com todas as letras, e diz que as horas de trabalho não seguem o preço do token."
+     ]
+    }
+   ],
+   "dev": {
+    "n": "Holger Drewes",
+    "real": 1,
+    "role": [
+     "Runs Feel Your Protocol",
+     "Toca o Feel Your Protocol"
+    ],
+    "bio": [
+     "Works on EthereumJS, the open library the project is built on. Did not launch the token: receives the trading fees and publishes how they are spent.",
+     "Trabalha no EthereumJS, a biblioteca aberta que sustenta o projeto. Não lançou o token: recebe as taxas das negociações e publica como gasta."
+    ],
+    "work": [
+     [
+      "Feel Your Protocol",
+      [
+       "Live · try the next changes of Ethereum",
+       "No ar · testar as próximas mudanças do Ethereum"
+      ]
+     ],
+     [
+      "MCP server",
+      [
+       "Live since October · the same tests, for AI agents",
+       "No ar desde outubro · os mesmos testes, para robôs de IA"
+      ]
+     ],
+     [
+      "EthereumJS",
+      [
+       "Open library · part of the hours the fees pay",
+       "Biblioteca aberta · parte das horas que as taxas pagam"
+      ]
+     ]
+    ],
+    "links": [
+     [
+      "X",
+      "https://x.com/HolgerD77"
+     ],
+     [
+      [
+       "X OF THE PROJECT",
+       "X DO PROJETO"
+      ],
+      "https://x.com/FeelEthereum"
+     ],
+     [
+      "GITHUB",
+      "https://github.com/feelyourprotocol/website"
+     ],
+     [
+      [
+       "THE ACCOUNTS",
+       "AS CONTAS"
+      ],
+      "https://github.com/feelyourprotocol/website/tree/main/treasury"
+     ]
+    ],
+    "src": "https://feelyourprotocol.org/llms.txt"
+   }
   }
  }
 }

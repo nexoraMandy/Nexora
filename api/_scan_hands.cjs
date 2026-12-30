@@ -251,7 +251,7 @@ async function read(token, birth, head, dev, deadline, memo, pool, value) {
   }
   if (left && (memo.payTry = (memo.payTry || 0) + 1) < 3) throw Object.assign(new L.Incomplete('hands: who paid the largest holders was not read'), {soft: true});
   // the trades of the pool, to see who made the price rise: only when there is time for them
-  if (pool && pool.length === 66 && !deadline.over(20000)) {
+  if (pool && pool.length === 66 && !L.NET.old && !deadline.over(20000)) {
     const spare = {left: () => deadline.left() - 12000, over: (m = 0) => deadline.over(m + 12000)};
     const S = await L.logs(birth, head, [L.T.SWAP_V4, pool], {address: L.A.POOL_MANAGER, span: SPAN[chain], deadline: spare, workers: 3, most: MOST, slim: x => [parseInt(x.blockNumber, 16), parseInt(x.logIndex, 16), x.transactionHash, signed(x.data.slice(2, 66)), signed(x.data.slice(66, 130)), BigInt('0x' + x.data.slice(130, 194))]}).catch(() => []);
     d.S = S.sort((a, b) => a[0] - b[0] || a[1] - b[1]);

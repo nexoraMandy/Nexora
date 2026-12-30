@@ -29,6 +29,7 @@ Uso: NEXORA_CACHE=PASTA python3 scripts/radar/base_tokens.py [0xTOKEN para diagn
 Saída: data/nexora_token_radar_base.json, data/nexora_token_gate_base.json (cache, não público) e
 data/nexora_deep_watch_base.json (carteiras ligadas ao dev que o watch.py vigia)
 """
+import base64
 import concurrent.futures as cf
 import hashlib
 import json
@@ -36,6 +37,7 @@ import math
 import sys
 import threading
 import time
+import zlib
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
@@ -52,6 +54,7 @@ import inside_pay  # noqa: E402
 import token_radar  # noqa: E402
 import price_path  # noqa: E402
 import base_wallets as bw  # noqa: E402
+import factory  # noqa: E402
 import wallets_v3  # noqa: E402
 
 ROOT = token_gate.ROOT
@@ -63,6 +66,7 @@ MAX_CANDIDATES = 400
 PARALLEL = 3
 FUNDER_DAYS = 4
 NOT_READ = 'NOT_READ_YET'
+BANKR_S = 1500                  # the longest a launch of Bankr is read at a time: an old one takes ~25 minutes the first time
 MAX_SENDS = 300                 # a seed that signed more than this in the window is a service, not a dev
 
 # ---------------------------------------------------------------- the Base constants for the shared engines
@@ -93,6 +97,13 @@ def base_logs(chain, start, end, topics, address=None, span=None, workers=4, pro
     """rpc.logs within what the public Base node serves: 50 000 blocks per query, the last ~28 days."""
     if chain == CHAIN:
         span = min(span or bw.SPAN, bw.SPAN)
+        before = old_rows(start, address, topics) if start < clock()['oldest'] and address else None
+        if before:
+            upto, rows = before
+            rows += _logs(chain, upto, end, topics, address=address, span=span, workers=workers, progress=progress, most=most) if upto <= end else []
+            if most and len(rows) > most:
+                raise rpc.TooMany(f'more than {most} results')
+            return [y for y in map(slim, rows) if y is not None] if slim else rows
         start = max(start, clock()['oldest'])
         if start > end:
             return []
@@ -106,9 +117,11 @@ def base_logs(chain, start, end, topics, address=None, span=None, workers=4, pro
 # dev, his side wallets, the pool and the map). On the GitHub runner the public node is so slow that one dev took up to
 # 13 minutes per reading (23/12/2026). Each query is kept on disk up to KEEP_BACK blocks from the head: only what came later
 # is read again. The answer is the same as reading everything.
+OLD_STEP = 250_000               # blocks in one piece of api/_scan_old.cjs
 KEEP_FROM = 200_000             # shorter queries are not kept
 KEEP_BACK = 600                 # ~2 minutes: the newest blocks could still change
 LOGS_DIR = bw.CACHE / 'logs'
+OLD_DIR = bw.CACHE / 'old'       # the logs of the launches of Bankr older than the public nodes keep, as api/_scan_old.cjs leaves them
 
 
 def kept_logs(start, end, topics, address, span, workers=4, most=None):
@@ -134,10 +147,32 @@ def kept_logs(start, end, topics, address, span, workers=4, most=None):
     return [x for x in rows if start <= int(x['blockNumber'], 16) <= end and not rpc.empty(x)]      # what was kept before 29/12/2026 still has them
 
 
+def old_rows(start, address, topics):
+    """Every transfer of a launch of Bankr since `start`, from what the analysis of the queue left on disk: (first block still to read, logs). None = this token is not there. A piece
+    missing in the middle, or one that no longer reaches what the public nodes keep, is not a reading: it stops here instead of counting half of the transfers."""
+    if topics != [rpc.TRANSFER] or not isinstance(address, str):
+        return None
+    name = hashlib.sha1(json.dumps([CHAIN, {'address': address, 'topics': topics}], separators=(',', ':')).encode()).hexdigest()[:24]
+    have = {int(f.name.rsplit('_', 1)[1]): f for f in OLD_DIR.glob(f'old_{name}_*') if f.name.rsplit('_', 1)[1].isdigit()} if OLD_DIR.exists() else {}
+    if not have:
+        return None
+    first, last = start - start % OLD_STEP, max(have)
+    if any(a not in have for a in range(first, last + 1, OLD_STEP)) or last + OLD_STEP < clock()['oldest']:
+        raise Incomplete('the old transfers of this launch were not read whole')
+    rows = []
+    for a in range(first, last + 1, OLD_STEP):
+        for b, i, h, c, t, d in json.loads(zlib.decompress(base64.b64decode(have[a].read_text()), -15)):
+            x = {'blockNumber': hex(b), 'logIndex': hex(i), 'transactionHash': h, 'address': c, 'topics': t, 'data': d}
+            if b >= start and not rpc.empty(x):
+                rows.append(x)
+    return last + OLD_STEP, rows
+
+
 def drop_old_logs(days=2):
-    for f in LOGS_DIR.glob('*') if LOGS_DIR.exists() else []:
-        if time.time() - f.stat().st_mtime > days * 86400:
-            f.unlink(missing_ok=True)
+    for folder, keep in ((LOGS_DIR, days), (OLD_DIR, 10)):
+        for f in folder.glob('*') if folder.exists() else []:
+            if time.time() - f.stat().st_mtime > keep * 86400:
+                f.unlink(missing_ok=True)
 
 
 rpc.logs = base_logs
@@ -388,6 +423,8 @@ def dev_first(rows, policy, now, head, deadline=None):
         tok, t0 = r['token'], time.time()
         if late():
             return [NOT_READ]
+        if cache['tokens'][tok].get('fac'):
+            return []                                              # below, by the analysis of the queue
         try:
             why, entry = token_gate.dev_check(tok, gps[tok], head, cache, deployers)
             if entry.get('mint') and not why:
@@ -408,6 +445,16 @@ def dev_first(rows, policy, now, head, deadline=None):
     for r, why in zip(live, devs):
         tok = r['token']
         entry, gp = cache['tokens'][tok], gps[tok]
+        if factory.ours(tok, entry, why) and NOT_READ not in why:      # a launch of Bankr: read by the analysis of the queue (factory.py)
+            got = None if late() else factory.scan(CHAIN, tok, r.get('on'), min(deadline or time.time() + BANKR_S, time.time() + BANKR_S), folder=OLD_DIR, log=deep_dev.log)
+            if got:
+                cache['tokens'][tok] = got['entry']
+                factory.put(r, got, token_gate.excused)
+                deep_dev.log(f"  bankr {r['symbol']:<12} {' '.join(r['gateReasons']) or 'PASS'}")
+                continue
+            if entry.get('fac') or tok.endswith(factory.SUFFIX) and late():
+                r['gateReasons'], r['gate'] = [NOT_READ], token_gate.summary(entry, None, None, set())      # its turn ended: what was read is kept for the next one
+                continue
         cluster, tr = set((entry.get('scan') or {}).get('cluster') or {}), None
         if NOT_READ in why:
             reasons = why
@@ -415,7 +462,7 @@ def dev_first(rows, policy, now, head, deadline=None):
             gp, bad = b20.check(tok, entry, clock()['oldest'], head)
             reasons = why + bad
         else:
-            reasons = why + token_gate.goplus_reasons(gp)
+            reasons = why + factory.reasons(CHAIN, tok, token_gate.goplus_reasons(gp), gp)
         if not reasons:                                            # 2. dev and contract fine: traders and price history
             tr = token_gate.trades(r['pool'], now)
             if tr is None:

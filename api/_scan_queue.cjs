@@ -17,6 +17,7 @@ const MOD = { token: TOKEN, wallet: WALLET };
 const MAX_WAITING = Number(process.env.SCAN_MAX_WAITING || 40);
 const PER_IP_HOUR = Number(process.env.SCAN_PER_IP_HOUR || 20);     // it was 6 until every pasted address was scanned again (28/12/2026)
 const JOB_MAX_MS = Number(process.env.SCAN_JOB_MAX_MS || 40 * 60 * 1000);   // owner, 22/12/2026 (it was 16)
+const maxOf = job => JOB_MAX_MS * (job.s && job.s.old ? 2 : 1);          // a launch of Bankr older than the public nodes keep: its months are read one by one (api/_scan_old.cjs)
 const IDLE_MS = 90 * 1000;                // no tick for this long = nobody was working on the job: not counted in its time
 const KEEP_MS = 2000;                    // a step's work is kept at most this often, in case the step is dropped
 const RESULT_TTL = 3 * 86400;
@@ -183,7 +184,7 @@ class Queue {
     // The progress of the long steps is not linear in time: never promise less than the usual length of a full analysis.
     const byProgress = job.progress > 0.15 ? elapsed * (1 - job.progress) / job.progress : 0;
     // Never promise more than the time limit allows: past it the job is closed.
-    return Math.max(job.progress > 0.15 ? 15000 : 30000, Math.min(Math.max(byProgress, total - elapsed), JOB_MAX_MS - elapsed));
+    return Math.max(job.progress > 0.15 ? 15000 : 30000, Math.min(Math.max(byProgress, total - elapsed), maxOf(job) - elapsed));
   }
 
   // The whole queue as the page shows it: the running analyses (one per slot / TV), the waiting list (with how long until
@@ -339,7 +340,7 @@ class Queue {
       const ctx = { deadline, store: this.store, k: (n, shared) => this.k(n, shared), log, save };
       // The time limit is checked before the work too, and a step that outlives its deadline is dropped with the last saved
       // state: a function killed by the platform saves nothing, and the same job would hold the queue forever (21/12/2026).
-      const expired = () => Date.now() - job.startedAt > JOB_MAX_MS;
+      const expired = () => Date.now() - job.startedAt > maxOf(job);
       const close = () => ({ done: true, late: true, result: at(job, () => (mod.abort ? mod.abort(job) : failed(job, 'SCAN_TIMEOUT'))) });
       let r, timer, beat, saving = null;
       try {

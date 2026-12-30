@@ -252,7 +252,11 @@ def dev(m):
         out['got'] = round(sum(e.get('pct') or 0 for e in E if e.get('k') in ('tok_buy', 'buy', 'tok_in') and e.get('tx') == tx), 3) or None
         if out['got']:
             out['buys'] -= sum(1 for e in E if e.get('k') in ('tok_buy', 'buy') and e.get('tx') == tx)
-    return {k: v for k, v in out.items() if v not in (None, 0) or k in ('now', 'sold')}
+    out = {k: v for k, v in out.items() if v not in (None, 0) or k in ('now', 'sold')}
+    f = m.get('fac') or {}
+    if f.get('bankr'):                                                           # a launch of Bankr: who asked for it and who gets the fees (api/_scan_factory.cjs)
+        out['fac'] = {k: f[k] for k in ('era', 'by', 'byX', 'fees', 'feesX', 'relay', 'seal', 'n', 'more') if f.get(k)}
+    return out
 
 
 # ------------------------------------------------------------------ who talks about it, and who pays to have it shown
