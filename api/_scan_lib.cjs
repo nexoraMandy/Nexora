@@ -226,6 +226,7 @@ async function call(method, params, { tries = 6, timeout = 30000, urls = urlsFor
 
 // calls = [[method, params]] (never eth_getLogs); results in order, null where every endpoint failed.
 async function batch(calls, { size = 50, workers = 4, tries = 6, timeout = 30000, urls = net().main } = {}) {
+  if (net().old) tries *= 4;                               // the node with the old blocks is many: some of them answer "pruned", another one has it
   const out = new Array(calls.length).fill(null);
   const starts = [];
   for (let i = 0; i < calls.length; i += size) starts.push(i);
@@ -244,7 +245,7 @@ async function batch(calls, { size = 50, workers = 4, tries = 6, timeout = 30000
           const byId = new Map(res.map(o => [o.id, o]));
           for (const k of todo) { const o = byId.get(k); if (o && !o.error && o.result != null) out[k] = o.result; }
           const before = todo.length;
-          todo = todo.filter(k => out[k] == null);
+          todo = todo.filter(k => out[k] == null && !(net().old && byId.get(k) && (byId.get(k).error || {}).code === 3));      // code 3: the contract refused, and that is an answer
           if (todo.length) { if (todo.length === before) fails++; await pause(300 + 300 * fails); }
         } catch (e) {
           if (e.soft) throw e;

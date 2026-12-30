@@ -211,6 +211,11 @@ async function factory(job, ctx) {
   const s = job.s;
   if (s.fac) return;
   const [seal, rec] = await Promise.all([FACTORY.sealed(job.address).catch(() => ({ no: 'unread' })), FACTORY.record(job.address).catch(() => ({ no: 'unread' }))]);
+  // a source that did not answer is asked again before anything is said about the token: without it, an old launch of Bankr looks like one nobody can read
+  if ([seal, rec].some(x => x && x.no === 'unread') && (s.facTry = (s.facTry || 0) + 1) < 5) {
+    await L.sleep(1500 * s.facTry);
+    throw Object.assign(new L.Incomplete('who launched it: not read yet'), { soft: true });
+  }
   s.fac = { ...(seal ? { seal } : {}), ...(rec ? { rec } : {}) };
   if (!rec || rec.no) return;
   const head = s.head || (s.head = await L.head());

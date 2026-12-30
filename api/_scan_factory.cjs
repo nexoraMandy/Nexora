@@ -67,7 +67,9 @@ async function record(token) {
   const x = d && (d.launch || d);
   if (!x || lc(x.tokenAddress) !== token || x.chain !== L.CHAIN || !TYPES.has(x.launchType) || !/^0x[0-9a-f]{64}$/i.test(x.txHash || '')) return null;
   const hash = lc(x.txHash);
-  const [tx, rc] = await L.batch([['eth_getTransactionByHash', [hash]], ['eth_getTransactionReceipt', [hash]]], { workers: 1 });
+  const read = () => L.batch([['eth_getTransactionByHash', [hash]], ['eth_getTransactionReceipt', [hash]]], { workers: 1 });
+  let [tx, rc] = await read().catch(() => []);
+  if ((!tx || !rc) && L.ARCHIVE[L.CHAIN]) [tx, rc] = await L.past(L.CHAIN, { token }, read).catch(() => []);        // months ago: some of the usual nodes let it go
   if (!tx || !rc) return { no: 'unread' };
   const zero = L.pad(L.A.NATIVE);
   const first = (rc.logs || []).find(g => lc(g.address) === token && (g.topics || []).length === 3 && g.topics[0] === L.T.TRANSFER && g.topics[1] === zero);

@@ -25,17 +25,17 @@ const slim = g => [L.int(g.blockNumber), L.int(g.logIndex), g.transactionHash, l
 const full = r => ({ blockNumber: L.hex(r[0]), logIndex: L.hex(r[1]), transactionHash: r[2], address: r[3], topics: r[4], data: r[5] });
 
 // One piece: PER windows in one request. What the node refused is asked again alone.
-async function piece(lo, hi, fam, deadline) {
-  const url = L.NET.old.logs, span = L.NET.old.span, wins = [], out = [];
+async function piece(lo, hi, fam, deadline, half = {}) {
+  const url = L.NET.old.logs, span = L.NET.old.span, wins = [], out = half.out || (half.out = []);
   for (let a = lo; a <= hi; a += span) wins.push([a, Math.min(hi, a + span - 1)]);
-  let todo = wins.map((_, i) => i);
+  let todo = half.todo || wins.map((_, i) => i);              // a piece cut by the end of the tick goes on from where it was
   for (let n = 0; todo.length; n++) {
     if (deadline && deadline.over(3500)) throw Object.assign(new L.Incomplete('old logs: out of time'), { soft: true });
     if (n > 40) throw new L.Incomplete('old logs: the node does not answer');
     const r = await fetch(url[n % url.length], { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': L.UA }, cache: 'no-store',
       signal: AbortSignal.timeout(Math.max(1500, Math.min(25000, deadline ? deadline.left() - 1000 : 25000))),
       body: JSON.stringify(todo.map(i => ({ jsonrpc: '2.0', id: i, method: 'eth_getLogs', params: [{ ...fam, fromBlock: L.hex(wins[i][0]), toBlock: L.hex(wins[i][1]) }] }))) }).then(x => (x.ok ? x.json() : null)).catch(() => null);
-    if (Array.isArray(r)) for (const x of r) if (x && Array.isArray(x.result) && todo.includes(x.id)) { out.push(...x.result.map(slim)); todo = todo.filter(i => i !== x.id); }
+    if (Array.isArray(r)) for (const x of r) if (x && Array.isArray(x.result) && todo.includes(x.id)) { out.push(...x.result.map(slim)); todo = half.todo = todo.filter(i => i !== x.id); }
     if (todo.length) await L.sleep(Math.min(4000, 700 + 300 * n));
   }
   return out;
@@ -74,6 +74,7 @@ async function still(who, coins, starts, size, deadline) {
   return starts.filter(a => seen.has(a - 1) && seen.get(a - 1) === seen.get(a + size - 1));        // an end that was not read proves nothing: the piece is asked as before
 }
 
+const SEEN = new WeakMap(), HALF = new WeakMap();
 const MEM = new Map();                                     // of this process, one token at a time: { token, fams: Map(key -> Map(start -> rows)) }
 async function family(fam, from, to, deadline, note, who) {
   const o = L.NET.old, id = createHash('sha1').update(JSON.stringify([L.CHAIN, fam])).digest('hex').slice(0, 24), size = step();
@@ -88,7 +89,16 @@ async function family(fam, from, to, deadline, note, who) {
     if (Array.isArray(kept)) kept.forEach((v, j) => { if (v) got.set(part[j], L.unpack(v)); });
   }
   const old = starts.filter(a => !got.has(a));
-  if (who && who.length <= 20 && old.length > 1) for (const a of await still(who, fam.address, old, size, deadline)) got.set(a, []);
+  if (who && who.length <= 20 && old.length > 1) {
+    // looked at once: a piece where somebody moved is not looked at again at every tick
+    const seen = SEEN.get(got) || (SEEN.set(got, new Set()), SEEN.get(got)), note1 = v => { v[0].forEach(a => got.has(a) || got.set(a, [])); v[1].forEach(a => seen.add(a)); };
+    if (!seen.size && o.store) { const v = await o.store.cmd('GET', key('q')).catch(() => null); if (v) note1(L.unpack(v)); }      // another server looked
+    const fresh = old.filter(a => !seen.has(a) && !got.has(a));
+    if (fresh.length) {
+      note1([await still(who, fam.address, fresh, size, deadline), deadline && deadline.over(6000) ? [] : fresh]);
+      if (o.store && seen.size) await o.store.cmd('SET', key('q'), L.pack([[...got.keys()].filter(a => !got.get(a).length), [...seen]]), 'EX', KEEP_S).catch(() => null);
+    }
+  }
   const todo = starts.filter(a => !got.has(a));
   let next = 0, failure = null;
   if (note) note(starts.length - todo.length, starts.length);
@@ -96,7 +106,9 @@ async function family(fam, from, to, deadline, note, who) {
     while (next < todo.length && !failure) {
       const a = todo[next++];
       try {
-        const rows = await piece(a, a + size - 1, fam, deadline);
+        const half = HALF.get(got) || (HALF.set(got, {}), HALF.get(got));
+        const rows = await piece(a, a + size - 1, fam, deadline, half[a] || (half[a] = {}));
+        delete half[a];
         got.set(a, rows);
         if (o.store) await o.store.cmd('SET', key(a), L.pack(rows), 'EX', KEEP_S).catch(() => null);
         if (note) note(starts.filter(x => got.has(x)).length, starts.length);
