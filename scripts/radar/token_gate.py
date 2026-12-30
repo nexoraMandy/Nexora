@@ -92,7 +92,19 @@ PIN_FALL = 0.30                # part of the price it had when it was picked
 
 # LEFT IN A RENEWAL OF THE LIST (30/12/2026, owner: "vamos renovar a lista de tokens"; "sai quem parou"): looked at one by one, with too little trading for days. They lose what a token of the site
 # has over a new one (a quiet day is forgiven, `excused`): each one goes on being read and comes back by itself on the day it passes the whole filter, as a new token does.
-LEFT = {}
+LEFT = {
+    '0x4b2979562ed0ee032b60bedc503550c7ab154728': '$VVET: 7 buys and US$ 350 in the day of 30/12',
+    '0x5f1637c4ad068f4ac79c20935f882f63bab9f85a': '$AUSPEX: 5 buys and US$ 780 in the day of 30/12',
+    '0xaa26a276d39465dbcfc4e8051be5829d4a12c6ad': '$NLV: 9 buys and US$ 980 in the day of 30/12',
+    '0x9cc546a4091f184898c4155c1b9f6290075ef8fb': '$STAX: 1 buy in 6 hours, US$ 18, on 30/12',
+    '0x016b77a95fceae9271e85c8e89501ec5001acccc': '$TYPTO: 2 buys in 6 hours, US$ 88, on 30/12',
+    '0xbf781264ecb994889fb8af25666d92d1a0b74188': '$JIGGY: 1 buy in the day of 30/12',
+    '0x3665e561c1a41ff92aafb3ad96897b7ef0eddaa8': '$IDEAD: 4 buys and US$ 73 in the day of 30/12',
+    '0x3b2b6457dd4e19e2e84c6e58ec8a61c50ae7acb8': '$SHEAF: 4 buys and US$ 410 in the day of 30/12',
+    '0x58825f8c1c3fe8872fbaac19bdeb23f9e6853af8': '$INKFAM: no buy in 6 hours, 9 in the day of 30/12',
+    '0x9fa192f485c2edbff420e068854b4d476d454fc7': '$IKA: 8 buys in the day of 30/12',
+    '0x334c5be51a4310dcc55436416edb7e643963f977': '$WSTRAT: 8 buys in the day of 30/12',
+}
 
 
 def released(tok, now, m=None, w=None):

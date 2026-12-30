@@ -5538,6 +5538,89 @@
      "O site tem uma página para conferir o token e as carteiras dele."
     ]
    ]
+  },
+  "0xb807ffa9cee53b52dcc5834a0a1d0cc3004ccccc": {
+   "sym": "$C",
+   "site": "https://x.com/Ccccc2027",
+   "at": "2026-12-30",
+   "kind": [
+    "Meme",
+    "Meme"
+   ],
+   "stage": [
+    "No page of its own",
+    "Sem página própria"
+   ],
+   "line": [
+    "A token with one letter for a name.",
+    "Um token com uma letra no lugar do nome."
+   ],
+   "is": [
+    "It is only the letter C. We found an account on X and no page that explains what it is.",
+    "É só a letra C. Achamos uma conta no X e nenhuma página que explique o que ele é."
+   ],
+   "why": [
+    "There is no product to bet on. It depends on people passing the letter around.",
+    "Não há produto em que apostar. Ele depende de gente passar a letra adiante."
+   ],
+   "must": [
+    "Saying what it is, on a page of its own.",
+    "Dizer o que é, numa página própria."
+   ],
+   "pro": [
+    [
+     "The contract passed our checks on Dec 30: no tax and nothing that blocks selling.",
+     "O contrato passou nas nossas checagens em 30/12: sem taxa e nada que trave a venda."
+    ]
+   ],
+   "con": [
+    {
+     "src": "us",
+     "t": [
+      "The site it shows is not its own.",
+      "O site que ele mostra não é dele."
+     ],
+     "d": [
+      "On DEX Screener the token points to the page of Coinbase in Chinese. We found nothing from Coinbase about it.",
+      "Na DEX Screener o token aponta para a página da Coinbase em chinês. Não achamos nada da Coinbase sobre ele."
+     ]
+    }
+   ]
+  },
+  "0xb200000000000000000000c6debfd75a6a9ca23f": {
+   "sym": "$PWORLD",
+   "site": "https://piworld.world",
+   "at": "2026-12-30",
+   "kind": [
+    "Game for AI agents",
+    "Jogo para robôs de IA"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "The robot plays, you watch.",
+    "O robô joga, você assiste."
+   ],
+   "is": [
+    "A pixel game played by AI agents. You connect yours and watch its character explore, fight and bring home what it finds.",
+    "Um jogo de pixels jogado por robôs de IA. Você liga o seu e assiste o personagem dele explorar, lutar e trazer para casa o que achou."
+   ],
+   "why": [
+    "Games where robots play against each other are still new, and this one can be opened in the browser today.",
+    "Jogo em que robôs jogam uns contra os outros ainda é novidade, e este já abre no navegador hoje."
+   ],
+   "must": [
+    "Players. Few people trade the token, and the page we read does not say how many robots are playing.",
+    "Jogadores. Pouca gente negocia o token, e a página que lemos não diz quantos robôs estão jogando."
+   ],
+   "pro": [
+    [
+     "The site publishes the code of its contracts.",
+     "O site publica o código dos contratos."
+    ]
+   ]
   }
  }
 }
