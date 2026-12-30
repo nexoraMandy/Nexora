@@ -34,7 +34,7 @@ def soft(st, key, make):
 
 def picture(st, t):
     k = shot(t); a = CUT[k]
-    C.Y0 = 1668 if k in ('aa', 'ag', 'aj') else 1486                                      # with the phone in front of her the words go under what the phone says
+    C.Y0 = 1668 if k in ('aa', 'ag', 'aj') else 1540 if k in ('ab', 'ah') else 1486                                      # with the phone in front of her the words go under what the phone says
     if k == 'end':
         L = [(67, 'Mandy', 470, '0e1a5e', 210, 'bc700'), (67.25, 'on Telegram', 640, '1230ff', 170, 'bc700'), (67.5, 'coming soon', 790, '5a668e', 80, 'bc600'), (68, '$NEXORA', 1010, '1230ff', 110, 'bc700')] + [(68.125 + .125 * i, CA[14 * i:14 * i + 14], 1130 + 104 * i, '0e1a5e', 108, 'bc700') for i in range(3)] + [(68.75, 'a demo of how it will work. not advice', 1470, '5a668e', 50, 'bc600')]
         return C.words(st, C.page(L, t), t, CUTS)
