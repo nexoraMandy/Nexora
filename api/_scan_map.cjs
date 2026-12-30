@@ -197,7 +197,8 @@ async function places(job, c) {
   const seen = new Set(c.events.map(e => e.a)), all = Object.entries(c.members).filter(([a]) => a !== dev), shy = all.filter(([a, m]) => quiet(m) && !seen.has(a)).map(([a]) => a);
   const has = shy.length ? await L.batch(shy.map(a => ['eth_call', [{ to: token, data: '0x70a08231' + a.slice(2).padStart(64, '0') }, 'latest']]), { workers: 3 }) : [];
   const none = new Set(shy.filter((a, i) => !has[i] || !L.big(has[i])));
-  const R = (s.lp || {}).own, side = all.filter(([a]) => !none.has(a)).map(([a, m]) => ({ a, via: m.via === 'seed' ? 'token' : m.via,
+  const R = (s.lp || {}).own, side = all.filter(([a]) => !none.has(a)).map(([a, m]) => ({ a, via: m.via === 'seed' ? (m.hop === 0 ? 'named' : 'token') : m.via,      // hop 0: the launch itself names it (who asked, who gets the fees); the dev passed it nothing
+   
     from: m.from || (m.hop === 1 ? dev : null), eth: m.eth ?? null, b: m.block ?? null, tx: m.tx || null }));
   // the robots that got the token in the launch itself (pool_lp, rule 7)
   if (R) for (const [a, r] of Object.entries(R.own)) {

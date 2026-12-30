@@ -346,7 +346,7 @@ def build(token, symbol, entry, head, window_rows=None, launches_known=None):
             continue
         via = m.get('via')
         if via == 'seed':                                  # reached by the token flow of token_gate (the dev passed it on)
-            via = 'token'
+            via = 'token' if m.get('hop') else 'named'         # hop 0: the launch itself names it (creator, owner, who gets the fees)
         pct = _pct(_balance(token, a), total)
         if deep_dev.quiet(m) and not pct and all(e['a'] != a for e in events):
             continue                                       # it got money from the same hand and never held the token: watched, not shown

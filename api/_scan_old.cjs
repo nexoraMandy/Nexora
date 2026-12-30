@@ -3,13 +3,14 @@
 // per question, so seven months are ~3 000 questions. They are asked once, in pieces that are kept (ctx.store): a tick that ends in the middle goes on from there, and so
 // does the next analysis of the same token. What is asked is wider than what one caller wants, so the next caller finds its answer already read:
 //   the token itself : every transfer of it, whoever asks;
-//   WETH, dollars, the coin of the pool : everything the wallets named sent, in all of them at once; and everything they received, with the pool positions made for them.
+//   WETH, dollars, the coin of the pool : everything the wallets named sent, in all of them at once; and everything they received;
+//   the pool positions made for them, apart from the money: they are rare, and a wallet that is paid every day would make every day be read.
 // Used only inside L.past() (api/_scan_lib.cjs). A piece that does not come is never taken for empty: the reading stops there and goes on at the next tick.
 const L = require('./_scan_lib.cjs');
 const { createHash } = require('node:crypto');
 
-const PER = 25, WORKERS = 3, KEEP_S = 8 * 86400;           // questions per request, requests at a time, how long a piece is kept
-const PUBLIC_DAYS = 24;                                    // newer than this is asked of the usual nodes, which keep ~28
+const PER = 25, WORKERS = 2, KEEP_S = 8 * 86400;           // questions per request, requests at a time, how long a piece is kept
+const PUBLIC_DAYS = 2;                                     // newer than this is asked of the usual nodes: the rest is cheaper here (25 windows in one question, and the quiet stretches skipped)
 const lc = a => String(a || '').toLowerCase();
 const step = () => PER * L.NET.old.span;
 
@@ -31,24 +32,24 @@ async function piece(lo, hi, fam, deadline, half = {}) {
   let todo = half.todo || wins.map((_, i) => i);              // a piece cut by the end of the tick goes on from where it was
   for (let n = 0; todo.length; n++) {
     if (deadline && deadline.over(3500)) throw Object.assign(new L.Incomplete('old logs: out of time'), { soft: true });
-    if (n > 40) throw new L.Incomplete('old logs: the node does not answer');
+    if (n > 60) throw new L.Incomplete('old logs: the node does not answer');
     const r = await fetch(url[n % url.length], { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': L.UA }, cache: 'no-store',
       signal: AbortSignal.timeout(Math.max(1500, Math.min(25000, deadline ? deadline.left() - 1000 : 25000))),
       body: JSON.stringify(todo.map(i => ({ jsonrpc: '2.0', id: i, method: 'eth_getLogs', params: [{ ...fam, fromBlock: L.hex(wins[i][0]), toBlock: L.hex(wins[i][1]) }] }))) }).then(x => (x.ok ? x.json() : null)).then(L.many).catch(() => null);
     if (Array.isArray(r)) for (const x of r) if (x && Array.isArray(x.result) && todo.includes(x.id)) { out.push(...x.result.map(slim)); todo = half.todo = todo.filter(i => i !== x.id); }
-    if (todo.length) await L.sleep(Math.min(4000, 700 + 300 * n));
+    if (todo.length) await L.sleep(900 + 900 * Math.random());      // it takes some 200 questions at once and then a dozen a second: waiting longer and longer only loses turns
   }
   return out;
 }
 
-// WHERE A WALLET DID NOTHING there is nothing to ask. At the two ends of a piece: its nonce, its ETH, what it holds of every coin asked and its turn at the ERC-4337 entry points. If not
+// WHERE A WALLET DID NOTHING there is nothing to ask. At the two ends of a piece: its nonce, what it holds of every coin asked and its turn at the ERC-4337 entry points. If not
 // one of them moved, for any of the wallets, the piece is empty: four questions in place of twenty-five slow ones. ($FYP: 162 pieces, a handful with something inside.)
 // What this cannot see: a transfer signed for somebody else to send, with the same amount back inside the same piece.
 const CALLS = '0xca11bde05977b3631167028862be2a173976ca11';
 const ENTRY = ['0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789', '0x0000000071727de22e5e9d8baf0edac6f37da032', '0x4337084d9e255ff0702461cf8895ce9e3b5ff108'];
 const word = n => BigInt(n).toString(16).padStart(64, '0');
 function look(who, coins) {                                // tryAggregate(false, …): the answer is only compared, never opened
-  const q = who.flatMap(a => { const w = L.pad(a).slice(2); return [...coins.map(c => [c, '70a08231' + w]), ...ENTRY.map(e => [e, '35567e1a' + w + word(0)]), [CALLS, '4d2301cc' + w]]; });
+  const q = who.flatMap(a => { const w = L.pad(a).slice(2); return [...coins.map(c => [c, '70a08231' + w]), ...ENTRY.map(e => [e, '35567e1a' + w + word(0)])]; });
   const parts = q.map(([to, data]) => word(to) + word(64) + word(data.length / 2) + data.padEnd(Math.ceil(data.length / 64) * 64, '0'));
   let at = q.length * 32;
   const heads = parts.map(x => { const h = word(at); at += x.length / 2; return h; });
@@ -125,18 +126,18 @@ const fits = (topics, want) => want.every((w, i) => !w || (topics[i] && w.includ
 async function logs(from, to, topics, { address, deadline, slim: cut, most } = {}) {
   const o = L.NET.old, at = [].concat(address || []).map(lc), want = topics.map(one);
   if (!at.length) throw new L.Incomplete('old logs: every contract at once is not kept anywhere');
-  const money = [...L.money(), ...(o.coin ? [o.coin] : [])], coins = [...money, ...L.vaults().map(v => v[1])];
+  const money = [...L.money(), ...(o.coin ? [o.coin] : [])], deeds = L.vaults().map(v => v[1]);
   const transfer = want[0] && want[0].length === 1 && want[0][0] === L.T.TRANSFER, fromNobody = want[1] && want[1].length === 1 && want[1][0] === L.pad(L.A.NATIVE);
-  const out1 = want[1] && !want[2] && at.every(a => money.includes(a)), in2 = want[2] && (!want[1] || fromNobody) && at.every(a => coins.includes(a));
+  const out1 = want[1] && !want[2] && at.every(a => money.includes(a)), coins = at.every(a => money.includes(a)) ? money : at.every(a => deeds.includes(a)) ? deeds : null, in2 = want[2] && (!want[1] || fromNobody) && coins;
   let rows;
   if (transfer && at.length === 1 && at[0] === o.token) rows = await family({ address: o.token, topics: [L.T.TRANSFER] }, from, to, deadline, o.note);
   else if (transfer && (out1 || in2)) {
     // who was already asked in this direction is not asked again: only the wallets that are new go in a question of their own
-    const side = out1 ? 1 : 2, asked = (o.asked || (o.asked = {})), done = asked[side] || (asked[side] = []);
-    const fresh = [...new Set(want[side])].filter(w => !done.some(g => g.includes(w))).sort();
+    const side = out1 ? 1 : coins === money ? 2 : 3, w = side === 1 ? 1 : 2, asked = (o.asked || (o.asked = {})), done = asked[side] || (asked[side] = []);
+    const fresh = [...new Set(want[w])].filter(x => !done.some(g => g.includes(x))).sort();
     if (fresh.length) done.push(fresh);
     rows = [];
-    for (const g of done.filter(g => g.some(w => want[side].includes(w)))) {
+    for (const g of done.filter(g => g.some(x => want[w].includes(x)))) {
       rows.push(...await family(side === 1 ? { address: money, topics: [L.T.TRANSFER, g] } : { address: coins, topics: [L.T.TRANSFER, null, g] }, from, to, deadline, o.note, g.map(L.unpad)));
     }
   } else rows = await family({ address: at.length > 1 ? at : at[0], topics }, from, to, deadline, o.note);
