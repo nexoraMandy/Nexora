@@ -111,6 +111,47 @@ def canvas():
     return {k: v.astype(f32) / 255 if v.dtype == np.uint8 else v for k, v in np.load(p).items()}
 
 
+# ---- the third round (the owner, 29/12/2026: "aprimore a boca dela e todo o resto"), with V3 = 1 in act.py: the shadow of her chin and hair on her neck, no light line where skin meets cloth, folds in the hoodie, a shorter neck, a few hairs out of place
+V3 = getattr(act, 'V3', 0); NECK = 30 * V3
+JAG = dict(b07=((1108, 1040), (17, 8), 30)).get(PIC)                                     # a scrap of skin over the collar, in the photo: it goes into the shade
+
+
+def seamless(c, a):
+    """where skin meets cloth the enlarged picture had a light line, like paper that was cut: there the darkest neighbour is taken, and the collar throws a soft shadow on her"""
+    r, g, b_ = c[..., 0], c[..., 1], c[..., 2]; sk = np.clip((r - b_ - .02) / .06, 0, 1) * np.clip((r - .16) / .08, 0, 1); cl = np.clip((b_ - np.maximum(r, g) - .03) / .06, 0, 1); cl = np.maximum(cl, np.clip((.10 - c.max(-1)) / .05, 0, 1)); K_ = lambda n: cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (n, n)); cl = cl * cv2.erode((a > .6).astype(f32), K_(7))
+    sk = cv2.morphologyEx(sk.astype(f32), cv2.MORPH_OPEN, K_(9)); cl = cv2.morphologyEx(cl.astype(f32), cv2.MORPH_OPEN, K_(9)); e = b(cv2.dilate(sk, K_(13)) * cv2.dilate(cl, K_(13)), 1.6); e = np.clip(e * 1.5, 0, 1)[..., None]; o = c * (1 - e) + b(cv2.erode(c, K_(7)), 1.) * e
+    n = b(sk, 9.)[..., None]; near = np.clip(b(cv2.dilate(cl, K_(27)), 2.) - b(cl, 1.) * 1.2, 0, 1)[..., None] * np.clip(n * 12 - .5, 0, 1); o = o * (1 - near) + np.minimum(o, b(c * sk[..., None], 9.) / (n + 1e-3) * 1.03) * near                       # and nothing there is paler than her skin
+    d = cv2.distanceTransform((cl < .5).astype(np.uint8), cv2.DIST_L2, 5); return o * (1 - (sk * (.34 * np.exp(-d / 16) + .16 * np.exp(-d / 55)))[..., None] * f32([.80, 1., 1.05]))
+
+
+def shade(c_, L):
+    if not (V3 and JAG): return
+    (x, y), (u, v), an = JAG; q = 60; r = slice((y - q) // L, (y + q) // L), slice((x - q) // L, (x + q) // L); Y, X = np.mgrid[r].astype(f32) * L; ca, sa = np.cos(np.radians(an)), np.sin(np.radians(an)); dx, dy = X - x, Y - y; g = np.exp(-(((dx * ca + dy * sa) / u) ** 2 + ((-dx * sa + dy * ca) / v) ** 2)); c_[r] *= 1 - .78 * g[..., None] * f32([1., 1., .82])
+
+
+def folds(rgb, a):
+    """cloth is never one blue: what light and shade the picture has in it is made deeper, and where the light falls it goes towards a paler blue"""
+    L = rgb.mean(-1); m = b(np.clip((rgb[..., 2] - np.maximum(rgb[..., 0], rgb[..., 1]) - .10) / .12, 0, 1), 3.); w = lambda s: cv2.resize(b(cv2.resize(L, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA), s / 4), (L.shape[1], L.shape[0]), interpolation=cv2.INTER_LINEAR); k = np.clip(w(10.) / (w(120.) + .01), .3, 2.); n = np.random.default_rng(9).standard_normal((CH // 40, CW // 40)).astype(f32)
+    n = cv2.resize(b(n, 2.2) * 4.4, (CW, CH), interpolation=cv2.INTER_CUBIC); q = np.clip(k ** .75 * (1 + .13 * n), .25, 1.55); o = rgb * q[..., None]; hi = np.clip(q - .85, 0, .7)[..., None]; g = o.max(-1, keepdims=True); o = o * .90 + g * f32([.16, .26, .84]) * .10 + hi * g * f32([.16, .24, .10]); return rgb * (1 - m[..., None]) + o * m[..., None]
+
+
+def stray(a):
+    """hairs that left the others: drawn once on the photo, they go where the head goes"""
+    m = (a > .5).astype(np.uint8); m[int(PS * .69):] = 0; c, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); c = max(c, key=len)[:, 0].astype(float); c = c[(c[:, 1] < PS * .66) & (c[:, 1] > 8)]; r = np.random.default_rng(12); o = np.zeros((PS * 2, PS * 2), np.uint8); mid = PS * .5
+    for i in range(74):
+        p = c[r.integers(len(c))].copy(); s_ = np.sign(p[0] - mid) or 1; h = p[1] / PS; p[0] -= s_ * r.uniform(2, 14); p[1] += r.uniform(0, 8) * (h < .2); up_ = h < .16; an = np.radians(r.uniform(-24, 24) + (90 - s_ * (58 if up_ else 4))); n = int(r.uniform(16, 44) * (1. if h > .3 else .75)); bend = np.radians(s_ * r.uniform(.6, 2.2) if up_ else s_ * r.uniform(-.9, 1.1)); P = [p.copy()]
+        for j in range(n): p += 3 * np.array([np.cos(an), np.sin(an)]); an += bend; P.append(p.copy())
+        P = np.array(P); q = np.round(P * 2 * 8).astype(np.int32); cv2.polylines(o, [q], False, int(r.uniform(110, 230)), 1 if r.random() < .75 else 2, cv2.LINE_AA, 3)
+    o = cv2.resize(b(o.astype(f32) / 255, .7), (PS, PS), interpolation=cv2.INTER_AREA); return o * (1 - np.clip(b(a, 1.) * 1.3, 0, 1))
+
+
+def under(o, a, pts, fm):
+    """what the lamp over her does not reach: her neck, under the chin and the hair. The shadow goes with the head"""
+    S = 256; k = S / PS; g = lambda q: cv2.resize(q, (S, S), interpolation=cv2.INTER_AREA); hull = np.zeros((S, S), f32); cv2.fillPoly(hull, [np.round(cv2.convexHull(pts[:203].astype(f32)) * k).astype(np.int32)], 1.); jaw = pts[108:145]; low = jaw[jaw[:, 1].argmax()]; O = g(o); hair = np.clip((.24 - b(O.mean(-1), 1.)) / .06, 0, 1) * (O[..., 2] - O[..., :2].max(-1) < .07) * (np.mgrid[0:S, 0:S][0] < (low[1] - 36) * k) * (g(a) > .5); occ = np.maximum(hull, hair).astype(f32)
+    M = lambda dx, dy: f32([[1, 0, dx], [0, 1, dy]]); sh = .62 * b(cv2.warpAffine(occ, M(1.5, 7), (S, S)), 3.0) + .55 * b(cv2.warpAffine(occ, M(3, 19), (S, S)), 8.); sh = np.clip(sh, 0, 1) * (1 - np.clip(b(cv2.erode(occ, np.ones((3, 3))), 1.1), 0, 1)); sh = cv2.resize(sh, (PS, PS), interpolation=cv2.INTER_CUBIC).clip(0, 1); r = o[..., 0] - o[..., 2]; sk = b(np.clip((r - .0) / .05, 0, 1), 2.) * sm(yy, low[1] - 90, low[1] - 40)
+    return o * (1 - .58 * (sh * sk)[..., None] * f32([.84, 1., 1.03]))
+
+
 def comb(c, a):
     """single hairs, drawn along the way the hair falls"""
     p = W + '/comb.npy'
@@ -132,6 +173,7 @@ def patch(k, f, late):
     o = np.clip((o - (1 - a[..., None]) * BG) / np.maximum(a[..., None], .25), 0, 1); o = skin(o, sm(yy, 640, 760)); core = (cv2.erode(a, np.ones((9, 9))) > .97).astype(f32); near_ = b(o * core[..., None], 5) / (b(core, 5)[..., None] + 1e-4); rim = (np.clip((b(core, 5) - .002) / .02, 0, 1) * (1 - b(core, 1.)))[..., None]; o = o * (1 - rim) + np.minimum(o, near_ * 1.06 + .01) * rim
     o = o * (1 - FIX[..., None]) + Ht * FIX[..., None]; a = a * (1 - FIX) + At * FIX; q = np.clip(a * 1.15 - .08, 0, 1)
     dark = np.clip((.30 - b(o.mean(-1), 3)) / .10, 0, 1) * (o[..., 2] - o[..., :2].max(-1) < .12) * sm(a, .3, .8); lo = sm(yy, 360, 760) * (1 - sm(yy, 800, 860)); m = np.maximum(b(dark.astype(f32), 16), b((1 - np.clip(cv2.dilate(a, np.ones((41, 41))), 0, 1)).astype(f32), 18)) * (1 - .75 * np.clip(b(fm, 14), 0, 1)); m = np.clip(m * 1.2, 0, 1) * lo * (1 - np.clip(fm * 1.4, 0, 1))
+    if V3: o = under(o, a, pts, fm); jy = float(pts[108:145, 1].max()); r = slice(int(jy) - 90, PS); g = sm(yy[r], jy - 40, jy + 25)[..., None]; o[r] = o[r] * (1 - g) + seamless(o[r], a[r]) * g; h = w(STRAY) * (1 - a * .9); q = np.maximum(q, h); o = o * (1 - np.clip(h * 1.6, 0, 1)[..., None]) + f32([.055, .055, .075]) * np.clip(h * 1.6, 0, 1)[..., None]
     sx = (xx - 1.9 * late * m).astype(f32); return cv2.remap(o, sx, yy, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), np.clip(cv2.remap(q, sx, yy, cv2.INTER_LINEAR), 0, 1)
 
 
@@ -139,6 +181,7 @@ def body(s, f, X, Y):
     """from a point of the picture to the point of the photo it comes from: the breath, the turn of the shoulders, the forearm"""
     br = float(s.S['br'][f]); ro = 1 - sm(Y, 1080, 2850); neck = (1 - sm(Y, 880, 1240)) * (1 - sm(np.abs(X - CX), 520, 800)); u = np.clip((X - CX) / 1050, -1, 1); Zd = 430 * np.sqrt(1 - u * u); Zd = Zd * (1 - neck) + 400 * neck; by, bz = np.radians(s.by[f]), np.radians(s.bz[f])
     U = X + by * Zd * ro * 1.2 + bz * np.maximum(0, 3000 - Y) * .62 - np.clip(X - CX, -760, 760) * .011 * br * np.exp(-((Y - 1560) / 430) ** 2); V = Y + 10 * br * (1 - sm(Y, 1150, 2500)) + bz * (X - CX) * .45 * ro
+    V = V + NECK * sm(Y, 912, 1140)                                                      # the shoulders come up: a shorter neck
     if ARM:
         ex, ey = ARM['elbow']; wx, wy = ARM['wrist']; L = np.hypot(wx - ex, wy - ey); al = ((U - ex) * (wx - ex) + (V - ey) * (wy - ey)) / L / L; w = sm(al, .05, .75) * (1 - sm(U, *ARM['free'])); a = -np.radians(s.fore[f]) * w; dx, dy = U - ex, V - ey; U, V = ex + dx * np.cos(a) - dy * np.sin(a), ey + dx * np.sin(a) + dy * np.cos(a)
     return U, V
@@ -147,7 +190,7 @@ def body(s, f, X, Y):
 def frame(s, f):
     t = s.T[f]; x0, y0, sc = cam(s.k, t); L = 2 if sc > 1.45 else 1; c_, a_, fo_ = LV[L]; o, a = patch(s.k, f, s.late[f]); w = np.where(yy < 560, TOP, EDGE)[..., None]; o = C0 * (1 - w) + o * w; a = A0 * (1 - w[..., 0]) + a * w[..., 0]
     if L == 2: o, a = [cv2.resize(q, (PS // 2, PS // 2), interpolation=cv2.INTER_AREA) for q in (o * np.maximum(a, 1e-3)[..., None], a)]; o /= np.maximum(a, 1e-3)[..., None]
-    r = (slice(PY // L, PY // L + PS // L), slice(PX // L, PX // L + PS // L)); c_[r] = o; a_[r] = a; Y, X = np.mgrid[0:OH, 0:OW].astype(f32); X = (X + .5) * sc + x0; Y = (Y + .5) * sc + y0; X, Y = lean(s, f, X, Y); U, V = body(s, f, X, Y); H = (U, V)
+    r = (slice(PY // L, PY // L + PS // L), slice(PX // L, PX // L + PS // L)); c_[r] = o; a_[r] = a; shade(c_, L); Y, X = np.mgrid[0:OH, 0:OW].astype(f32); X = (X + .5) * sc + x0; Y = (Y + .5) * sc + y0; X, Y = lean(s, f, X, Y); U, V = body(s, f, X, Y); H = (U, V)
     for ex, tx, ty in CORDS: q = np.clip((V - 1115) / (ty - 1115), 0, 1.4); line = ex + (tx - ex) * q; g_ = np.exp(-(np.maximum(0, np.abs(U - line) - 22) / 46) ** 2) * q * (1 - sm(V, ty + 10, ty + 150)); U = U - s.cord[f] * .85 * g_
     at = lambda q, U, V, m: cv2.remap(q, ((U + .5) / L - .5).astype(f32), ((V + .5) / L - .5).astype(f32), m, borderMode=cv2.BORDER_CONSTANT); al = at(a_, U, V, cv2.INTER_LINEAR); c = cv2.remap(c_, ((U + .5) / L - .5).astype(f32), ((V + .5) / L - .5).astype(f32), cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE); fo = at(fo_, U, V, cv2.INTER_LINEAR)
     gx = CX - 330 + 110 * (t % 11) - s.by[f] * 70; c = c * (1 + (.55 if SATIN else 1) * fo * (.30 * np.exp(-((U - gx + .25 * (V - 1650)) / 95) ** 2) + .10 * np.exp(-((U - gx - 420 + .25 * (V - 1650)) / 150) ** 2)))[..., None]; c = np.clip(c, 0, 1) * al[..., None]
@@ -181,10 +224,11 @@ if __name__ == '__main__':
             for f in range(act.count(k)): o[act.first(k) + f] = dict(face=where(s, f, (703 - OX, 560 - OY)), s=round(1 / cam(k, s.T[f])[2], 4), **(dict(palm=where(s, f, ARM['palm'])) if ARM else {}))
         json.dump(o, open(f'{OUT}/track.{PIC}.json', 'w')); sys.exit()
     Z = canvas(); C, A, FO = Z['rgb'], Z['a'], Z['foil']; Yc = np.arange(CH)[:, None]; C = skin(C, np.broadcast_to((Yc < 1330).astype(f32), (CH, CW))); C0 = C[PY:PY + PS, PX:PX + PS].copy(); A0 = A[PY:PY + PS, PX:PX + PS].copy()
+    if V3: C = folds(C, A); q = slice(880, 1500); g = sm(np.arange(620, dtype=f32), 30, 110)[:, None, None]; C[q] = C[q] * (1 - g) + seamless(C[q], A[q]) * g; C0 = C[PY:PY + PS, PX:PX + PS].copy(); STRAY = stray(A0)
     COMB = comb(C0, A0); C0 = np.clip(C0 * (1 + .105 * COMB[..., None]) + .0025 * COMB[..., None], 0, 1); half = lambda q: cv2.resize(q, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA); hp = lambda c, a: (lambda d: half(c * np.maximum(a, 1e-3)[..., None]) / np.maximum(half(np.maximum(a, 1e-3)), 1e-3)[..., None])(0)
     LV = {1: (C, A, FO), 2: (hp(C, A), half(A), half(FO))}
     if ARM: AT = Z['at']; HD = {1: (Z['hand'], Z['ha']), 2: (half(Z['hand']), half(Z['ha']))}
-    rd = lambda n: cv2.imread(f'{W}/raw/{n}.png')[..., ::-1].astype(f32) / 255; g8 = lambda a: (cv2.cvtColor(cv2.resize(a, (512, 512), interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2GRAY) * 255).astype(np.uint8); up = lambda a: cv2.resize(a, (PS, PS), interpolation=cv2.INTER_CUBIC)
+    rd = lambda n: cv2.imread(next(q for q in (f'{W}/fix/{n}.png', f'{W}/raw/{n}.png') if os.path.exists(q)))[..., ::-1].astype(f32) / 255; g8 = lambda a: (cv2.cvtColor(cv2.resize(a, (512, 512), interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2GRAY) * 255).astype(np.uint8); up = lambda a: cv2.resize(a, (PS, PS), interpolation=cv2.INTER_CUBIC)
     R0 = rd('rest'); G0 = g8(R0); dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); dis.setFinestScale(0); yy, xx = np.mgrid[0:PS, 0:PS].astype(f32); R0p = up(R0); e = np.minimum(np.minimum(xx, PS - 1 - xx) / 70, (PS - 1 - yy) / 130); EDGE = sm(e, .05, 1.); TOP = sm(yy, 2, 120) if A0[0].max() > .5 else np.ones_like(yy); FIX = (sm(np.abs(xx - 530), 205, 300) * sm(yy, 778, 822)).astype(f32)
     st = int(sys.argv[4]) if cmd == 'part' and len(sys.argv) > 4 else 1; os.makedirs(OUT + '/f', exist_ok=True)
     J = [(k, f) for k in ks for f in range(0, act.count(k), st)][int(sys.argv[2])::int(sys.argv[3])] if cmd == 'part' else [(k, int(round(float(t) * FPS)) - act.first(k)) for t in sys.argv[2:] for k in ks if 0 <= int(round(float(t) * FPS)) - act.first(k) < act.count(k)]; SH = {}
