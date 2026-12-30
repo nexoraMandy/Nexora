@@ -1,0 +1,7 @@
+img/*.webp
+img/hand.json
+audio/
+prev/
+seg*
+*.full.mp4
+__pycache__/

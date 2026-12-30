@@ -27,7 +27,7 @@ LOCK = ROOT / 'data/mandy_bordoes.json'
 TAG = {'en': 'bt1', 'pt': 'js3'}
 # os filmes com a voz dela, do mais antigo ao mais novo
 FILMES = ['Dev Wallet Map', 'Scan Queue', 'Eighteen Seconds', 'The Boss', 'The Music Box', 'The Suspect', 'Mandy Files', 'Clean Hands', 'The Repeat Offender', 'The Partner', 'Four Signatures', 'The Naughty List',
-          'The Coin in the Bread', 'Case Still Open', 'Case Closed', 'One Pocket', 'Half of the Answer', 'Strings Attached', 'Mandy Picks, You Check', 'Who Bought First', 'Who Holds It', 'The Fastest Hand', 'The Suitcase', 'The Last Show']
+          'The Coin in the Bread', 'Case Still Open', 'Case Closed', 'One Pocket', 'Half of the Answer', 'Strings Attached', 'Mandy Picks, You Check', 'Who Bought First', 'Who Holds It', 'The Fastest Hand', 'The Suitcase', 'The Last Show', 'One Went Up the Most']
 FOUND = dict(en="Here's what I found. The details are on the screen.", pt="Aqui está o que eu encontrei. Os detalhes estão na tela.")
 CENT = dict(en="The dev never sold. Not one cent.", pt="O dev nunca vendeu. Nem um centavo.")
 BACK = dict(en="Back already? Let's find something interesting.", pt="Voltou rápido! Bora achar alguma coisa interessante.")
@@ -41,7 +41,7 @@ BORDOES = [
     dict(k='found', prio=1, en="Here's what I found.", pt="Aqui está o que eu encontrei.", grava=FOUND, corte=dict(en=(0, 1.30), pt=(0, 1.65)), p=[[0, 4]],
          quando='abrir ou fechar a investigação; sem "the details are on the screen"', onde=['closed', 'still'], vezes=['The Repeat Offender', 'The Coin in the Bread', 'Case Still Open', 'One Pocket', 'Who Bought First', 'The Fastest Hand', 'The Last Show']),
     dict(k='sold', prio=1, en="The dev never sold.", pt="O dev nunca vendeu.", mais='Not one cent.', grava=CENT, corte=dict(en=(0, 1.15)), p=[[0, 7]],
-         quando='dev inocentado; "Not one cent." é opcional', onde=['cleared', 'mapa'], vezes=['Dev Wallet Map', 'Scan Queue', 'The Suspect', 'Mandy Picks, You Check', 'Who Holds It', 'The Suitcase']),
+         quando='dev inocentado; "Not one cent." é opcional', onde=['cleared', 'mapa'], vezes=['Dev Wallet Map', 'Scan Queue', 'The Suspect', 'Mandy Picks, You Check', 'Who Holds It', 'The Suitcase', 'One Went Up the Most']),
     # prioridade 2: já em dois vídeos
     dict(k='check', prio=2, en="Let me check this dev's wallet.", pt="Deixa eu ver a carteira desse dev.", p=[[0, 8]],
          quando='começar a olhar uma carteira', onde=['sus_look', 'mapa'], vezes=['Eighteen Seconds', 'The Suspect', 'Who Holds It']),
