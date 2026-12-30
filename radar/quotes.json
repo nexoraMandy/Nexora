@@ -3,112 +3,112 @@
  "latest": {
   "base:0x549008c39ffb3b1772211d9ddc55dc398bec1447:0xe50d98edc5727092c92cb31f47a77083ae3062b7": {
    "status": "no_quote",
-   "checkedAt": "2026-12-30T23:18:37.152Z"
+   "checkedAt": "2026-12-30T23:23:06.545Z"
   },
   "base:0x4d9980676f9aa891d897394fbbcf47c025c88172:0xef73e5124ffb467a4790450ca246447e96150bc2": {
    "status": "no_quote",
-   "checkedAt": "2026-12-30T23:18:37.152Z"
+   "checkedAt": "2026-12-30T23:23:06.545Z"
   },
   "base:0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9:0x4760b87bd7d5babeab498987b94541f00ce8f04d": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
-   "priceUsd": 0.02576,
-   "liquidityUsd": 175074.42,
-   "marketCap": 17345413,
-   "fdv": 15745547,
-   "volume24h": 16715296.2,
-   "volume1h": 465207.24,
-   "change1h": -4.24,
-   "change6h": -4.29,
-   "change24h": -15.75,
+   "priceUsd": 0.02585,
+   "liquidityUsd": 175553.96,
+   "marketCap": 17403400,
+   "fdv": 15798185,
+   "volume24h": 16698612.17,
+   "volume1h": 471279.74,
+   "change1h": -3.35,
+   "change6h": -3.53,
+   "change24h": -13.6,
    "pairCreatedAt": null,
    "poolAgeDays": null
   },
   "base:0x3ec2156d4c0a9cbdab4a016633b7bcf6a8d68ea2:0x5116773e18a9c7bb03ebb961b38678e45e238923": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0x5116773e18a9c7bb03ebb961b38678e45e238923",
-   "priceUsd": 0.00009143,
-   "liquidityUsd": 828266,
-   "marketCap": 9023583,
-   "fdv": 9023583,
-   "volume24h": 25504,
-   "volume1h": 0.16,
-   "change1h": 0.99,
-   "change6h": -0.81,
-   "change24h": 4.56,
+   "priceUsd": 0.00009137,
+   "liquidityUsd": 827723.91,
+   "marketCap": 9017700,
+   "fdv": 9017700,
+   "volume24h": 25505.56,
+   "volume1h": 1.72,
+   "change1h": 0.92,
+   "change6h": -0.6,
+   "change24h": 4.49,
    "pairCreatedAt": 1741341537000,
-   "poolAgeDays": 663.5553258333333
+   "poolAgeDays": 663.5584422222222
   },
   "base:0xb20000000000000000000078ee7ce2fe4908108c:0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
-   "priceUsd": 136.081,
-   "liquidityUsd": 4294898.93,
-   "marketCap": 15914689,
-   "fdv": 15914689,
-   "volume24h": 17028125.17,
-   "volume1h": 430879.65,
-   "change1h": -0.38,
-   "change6h": -0.83,
-   "change24h": -2.8,
+   "priceUsd": 135.95,
+   "liquidityUsd": 4297101.19,
+   "marketCap": 15900384,
+   "fdv": 15900384,
+   "volume24h": 16971210.08,
+   "volume1h": 464047.99,
+   "change1h": -0.45,
+   "change6h": -0.94,
+   "change24h": -3.01,
    "pairCreatedAt": null,
    "poolAgeDays": null
   },
   "base:0x311935cd80b76769bf2ecc9d8ab7635b2139cf82:0xc01c2800186207270ba5386532a8173c5b7dd194": {
    "status": "no_quote",
-   "checkedAt": "2026-12-30T23:18:37.152Z"
+   "checkedAt": "2026-12-30T23:23:06.545Z"
   },
   "base:0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf:0xdebaebe5b2729f7d62072b2ea40472d78d2c1626": {
    "status": "no_quote",
-   "checkedAt": "2026-12-30T23:18:37.152Z"
+   "checkedAt": "2026-12-30T23:23:06.545Z"
   },
   "base:0x07b3d902783c3c12b077508c3b5c00113d1291d0:0x2df380544b88adb3ad0a94100dcc45fd705aae2d": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
-   "priceUsd": 0.01186,
-   "liquidityUsd": 651154.4,
-   "marketCap": 11869226,
-   "fdv": 118692261,
-   "volume24h": 1784099.05,
-   "volume1h": 60743.44,
-   "change1h": -0.27,
-   "change6h": -0.04,
-   "change24h": 3.29,
+   "priceUsd": 0.01188,
+   "liquidityUsd": 651455.75,
+   "marketCap": 11883292,
+   "fdv": 118832918,
+   "volume24h": 1784047.67,
+   "volume1h": 60178.47,
+   "change1h": -0.42,
+   "change6h": 0.13,
+   "change24h": 3.45,
    "pairCreatedAt": 1790599925000,
-   "poolAgeDays": 93.43509435185184
+   "poolAgeDays": 93.43821074074074
   },
   "base:0xb2000000000000000000007b9fcbd005511acbd5:0x880db7dda4407d99508574e680d067d1164b3cfe": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0x880db7dda4407d99508574e680d067d1164b3cfe",
-   "priceUsd": 150.25,
-   "liquidityUsd": 1424717.23,
-   "marketCap": 5679670,
-   "fdv": 5679670,
-   "volume24h": 8520248.75,
-   "volume1h": 360453.67,
-   "change1h": -0.38,
-   "change6h": 0.18,
-   "change24h": -2.72,
+   "priceUsd": 150.26,
+   "liquidityUsd": 1448942.07,
+   "marketCap": 5680123,
+   "fdv": 5680123,
+   "volume24h": 8514429.55,
+   "volume1h": 352691.18,
+   "change1h": -0.36,
+   "change6h": 0.1,
+   "change24h": -2.74,
    "pairCreatedAt": null,
    "poolAgeDays": null
   },
   "base:0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee:0xc85d5cb72d1aad6f152a8decad228ae4a59ac9b3": {
    "status": "no_quote",
-   "checkedAt": "2026-12-30T23:18:37.152Z"
+   "checkedAt": "2026-12-30T23:23:06.545Z"
   },
   "base:0x22af33fe49fd1fa80c7149773dde5890d3c76f3b:0xaec085e5a5ce8d96a7bdd3eb3a62445d4f6ce703": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0xaec085e5a5ce8d96a7bdd3eb3a62445d4f6ce703",
    "priceUsd": 0.0001924,
@@ -121,11 +121,11 @@
    "change6h": -2.8,
    "change24h": -0.08,
    "pairCreatedAt": 1733201093000,
-   "poolAgeDays": 757.7734276851852
+   "poolAgeDays": 757.7765440740741
   },
   "base:0xc0634090f2fe6c6d75e61be2b949464abb498973:0xd9edc75a3a797ec92ca370f19051babebfb2edee": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0xd9edc75a3a797ec92ca370f19051babebfb2edee",
    "priceUsd": 0.02488,
@@ -135,31 +135,31 @@
    "volume24h": 177038.55,
    "volume1h": 978.38,
    "change1h": -0.24,
-   "change6h": -3.83,
+   "change6h": -3.8,
    "change24h": -8.76,
    "pairCreatedAt": 1741199553000,
-   "poolAgeDays": 665.1986591666666
+   "poolAgeDays": 665.2017755555555
   },
   "base:0x3e12b9d6a4d12cd9b4a6d613872d0eb32f68b380:0xafe30319a948f322585fafc1cab1671a47eb3786": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0xafe30319a948f322585fafc1cab1671a47eb3786",
    "priceUsd": 0.077,
    "liquidityUsd": 168474.41,
    "marketCap": 1650207,
    "fdv": 1650207,
-   "volume24h": 12702.19,
+   "volume24h": 12656.99,
    "volume1h": 307.36,
    "change1h": -0.39,
-   "change6h": -1.21,
-   "change24h": -2.27,
+   "change6h": -1.25,
+   "change24h": -2.37,
    "pairCreatedAt": 1746673785000,
-   "poolAgeDays": 601.8394925
+   "poolAgeDays": 601.8426088888889
   },
   "base:0x9b5e262cf9bb04869ab40b19af91d2dc85761722:0x85f1aa3a70fedd1c52705c15baed143e675cd626": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0x85f1aa3a70fedd1c52705c15baed143e675cd626",
    "priceUsd": 0.008013,
@@ -167,65 +167,65 @@
    "marketCap": 19432438,
    "fdv": 12800356,
    "volume24h": 156463.7,
-   "volume1h": 1163.5,
-   "change1h": 0.86,
+   "volume1h": 1154.92,
+   "change1h": 0.87,
    "change6h": 0.82,
    "change24h": -3.35,
    "pairCreatedAt": 1766440359000,
-   "poolAgeDays": 373.05970083333335
+   "poolAgeDays": 373.06281722222224
   },
   "base:0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083:0xa75f386c129f0478d61d1692ee7cc71beb468d92": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0xa75f386c129f0478d61d1692ee7cc71beb468d92",
-   "priceUsd": 0.3087,
-   "liquidityUsd": 1331501.98,
-   "marketCap": 328307955,
-   "fdv": 61173027,
-   "volume24h": 659104.36,
-   "volume1h": 52255.86,
-   "change1h": 0.68,
-   "change6h": 2.04,
-   "change24h": 0.01,
+   "priceUsd": 0.3089,
+   "liquidityUsd": 1331986.09,
+   "marketCap": 328541704,
+   "fdv": 61216581,
+   "volume24h": 660644.89,
+   "volume1h": 49056.96,
+   "change1h": 0.7,
+   "change6h": 2.15,
+   "change24h": 0.18,
    "pairCreatedAt": null,
    "poolAgeDays": null
   },
   "robinhood:0x4065bc57cc92e47380433e0e5055b94e578b8cbd:0x826d473341b675b7d21bdcd0147c42d171cc9c9a": {
    "status": "no_quote",
-   "checkedAt": "2026-12-30T23:18:37.152Z"
+   "checkedAt": "2026-12-30T23:23:06.545Z"
   },
   "robinhood:0xe80e1fc7e6ecb748c9bddec2b14cef2f64fc85a0:0xc00baefba6893f64c2f3114e8a34d6a87ad62932": {
    "status": "no_quote",
-   "checkedAt": "2026-12-30T23:18:37.152Z"
+   "checkedAt": "2026-12-30T23:23:06.545Z"
   },
   "robinhood:0xb2075e5ce1f2953613a4750f0464d69f14840e95:0xee430b7595708f7fa167a5f8efdb981db760d338": {
    "status": "no_quote",
-   "checkedAt": "2026-12-30T23:18:37.152Z"
+   "checkedAt": "2026-12-30T23:23:06.545Z"
   },
   "robinhood:0x809c19207b7c1c161b04abb64d70164214568515:0x608cd0537ebb6710511fc830188be4950bab4e67": {
    "status": "no_quote",
-   "checkedAt": "2026-12-30T23:18:37.152Z"
+   "checkedAt": "2026-12-30T23:23:06.545Z"
   },
   "robinhood:0x5c12e01e0701989acb241cd8ae31ed9ce2815607:0x1e96036bb0cbccd90027dfc7a9628e72c69b15ac": {
    "status": "no_quote",
-   "checkedAt": "2026-12-30T23:18:37.152Z"
+   "checkedAt": "2026-12-30T23:23:06.545Z"
   },
   "robinhood:0x8514d076def64dde58fd80a39bf4e46d0251c8ad:0x285b75a8520d1d7a8648722bb93a9a5abc5c184b": {
    "status": "no_quote",
-   "checkedAt": "2026-12-30T23:18:37.152Z"
+   "checkedAt": "2026-12-30T23:23:06.545Z"
   },
   "robinhood:0x020bfc650a365f8bb26819deaabf3e21291018b4:0xd42a491087a15e5afd51feb3606066cc152d2b09": {
    "status": "no_quote",
-   "checkedAt": "2026-12-30T23:18:37.152Z"
+   "checkedAt": "2026-12-30T23:23:06.545Z"
   },
   "robinhood:0x39dbed3a2bd333467115de45665cc57f813c4571:0x51b6ca77deae9f17c1d89edfb301ae50053c57a5": {
    "status": "no_quote",
-   "checkedAt": "2026-12-30T23:18:37.152Z"
+   "checkedAt": "2026-12-30T23:23:06.545Z"
   },
   "robinhood:0x0339f5459fc690ac85f1782e15782a151b4a9e1b:0x9501a20bedb8bea0798fe5d4c411f5e270965d49": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.151Z",
+   "quotedAt": "2026-12-30T23:23:06.545Z",
    "source": "dexscreener",
    "pool": "0x9501a20bedb8bea0798fe5d4c411f5e270965d49",
    "priceUsd": 0.026,
@@ -234,135 +234,135 @@
    "fdv": 24577618,
    "volume24h": 715833.78,
    "volume1h": 7254.32,
-   "change1h": -2.27,
-   "change6h": 0.33,
-   "change24h": -25.95,
+   "change1h": -3.35,
+   "change6h": 0.38,
+   "change24h": -25.86,
    "pairCreatedAt": 1783645324000,
-   "poolAgeDays": 173.9281614699074
+   "poolAgeDays": 173.93127945601853
   },
   "robinhood:0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373:0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.151Z",
+   "quotedAt": "2026-12-30T23:23:06.545Z",
    "source": "dexscreener",
    "pool": "0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a",
-   "priceUsd": 153.39,
-   "liquidityUsd": 855867.28,
-   "marketCap": 3341003,
-   "fdv": 3341003,
-   "volume24h": 4350063.71,
-   "volume1h": 36316.91,
-   "change1h": -0.7,
+   "priceUsd": 153.31,
+   "liquidityUsd": 855706.14,
+   "marketCap": 3339171,
+   "fdv": 3339171,
+   "volume24h": 4352759.18,
+   "volume1h": 37266.27,
+   "change1h": -0.68,
    "change6h": 0.44,
-   "change24h": 1.4,
+   "change24h": 1.19,
    "pairCreatedAt": 1794932034000,
-   "poolAgeDays": 43.294943877314815
+   "poolAgeDays": 43.29806186342593
   },
   "robinhood:0x9fae5c14252275bea63cb5bcaac9793cd87c1e18:0x49b920781c52eebf9c614a5f2f31eaa16db0765d": {
    "status": "no_quote",
-   "checkedAt": "2026-12-30T23:18:37.152Z"
+   "checkedAt": "2026-12-30T23:23:06.545Z"
   },
   "robinhood:0xebcf298afefe06d3966ecd3eba442cdb5ff49134:0x27f0308dce75f267188700465b8d2b81c50b9e31": {
    "status": "no_quote",
-   "checkedAt": "2026-12-30T23:18:37.152Z"
+   "checkedAt": "2026-12-30T23:23:06.545Z"
   },
   "robinhood:0x2cf388ae29a440a0974273c95a7a40a67c421ccd:0x0fbdb3e5ca5bf31c14b3602ada49514ce9554b09": {
    "status": "no_quote",
-   "checkedAt": "2026-12-30T23:18:37.152Z"
+   "checkedAt": "2026-12-30T23:23:06.545Z"
   },
   "robinhood:0x8d8f2c3f64fd900a63cb5622146885bbe79b7b99:0x26142a580bb40122756f5abfe3f74c35d5dcc043": {
    "status": "no_quote",
-   "checkedAt": "2026-12-30T23:18:37.152Z"
+   "checkedAt": "2026-12-30T23:23:06.545Z"
   }
  },
  "lastValid": {
   "base:0xdcdd3a0425770fea7f4d90fd8810e08fde6b2ca9:0x4760b87bd7d5babeab498987b94541f00ce8f04d": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0x4760b87bd7d5babeab498987b94541f00ce8f04d",
-   "priceUsd": 0.02576,
-   "liquidityUsd": 175074.42,
-   "marketCap": 17345413,
-   "fdv": 15745547,
-   "volume24h": 16715296.2,
-   "volume1h": 465207.24,
-   "change1h": -4.24,
-   "change6h": -4.29,
-   "change24h": -15.75,
+   "priceUsd": 0.02585,
+   "liquidityUsd": 175553.96,
+   "marketCap": 17403400,
+   "fdv": 15798185,
+   "volume24h": 16698612.17,
+   "volume1h": 471279.74,
+   "change1h": -3.35,
+   "change6h": -3.53,
+   "change24h": -13.6,
    "pairCreatedAt": null,
    "poolAgeDays": null
   },
   "base:0x3ec2156d4c0a9cbdab4a016633b7bcf6a8d68ea2:0x5116773e18a9c7bb03ebb961b38678e45e238923": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0x5116773e18a9c7bb03ebb961b38678e45e238923",
-   "priceUsd": 0.00009143,
-   "liquidityUsd": 828266,
-   "marketCap": 9023583,
-   "fdv": 9023583,
-   "volume24h": 25504,
-   "volume1h": 0.16,
-   "change1h": 0.99,
-   "change6h": -0.81,
-   "change24h": 4.56,
+   "priceUsd": 0.00009137,
+   "liquidityUsd": 827723.91,
+   "marketCap": 9017700,
+   "fdv": 9017700,
+   "volume24h": 25505.56,
+   "volume1h": 1.72,
+   "change1h": 0.92,
+   "change6h": -0.6,
+   "change24h": 4.49,
    "pairCreatedAt": 1741341537000,
-   "poolAgeDays": 663.5553258333333
+   "poolAgeDays": 663.5584422222222
   },
   "base:0xb20000000000000000000078ee7ce2fe4908108c:0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0xf668e21993f0acd7ab00bb1cfbaed0df28a3c8ec",
-   "priceUsd": 136.081,
-   "liquidityUsd": 4294898.93,
-   "marketCap": 15914689,
-   "fdv": 15914689,
-   "volume24h": 17028125.17,
-   "volume1h": 430879.65,
-   "change1h": -0.38,
-   "change6h": -0.83,
-   "change24h": -2.8,
+   "priceUsd": 135.95,
+   "liquidityUsd": 4297101.19,
+   "marketCap": 15900384,
+   "fdv": 15900384,
+   "volume24h": 16971210.08,
+   "volume1h": 464047.99,
+   "change1h": -0.45,
+   "change6h": -0.94,
+   "change24h": -3.01,
    "pairCreatedAt": null,
    "poolAgeDays": null
   },
   "base:0x07b3d902783c3c12b077508c3b5c00113d1291d0:0x2df380544b88adb3ad0a94100dcc45fd705aae2d": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0x2df380544b88adb3ad0a94100dcc45fd705aae2d",
-   "priceUsd": 0.01186,
-   "liquidityUsd": 651154.4,
-   "marketCap": 11869226,
-   "fdv": 118692261,
-   "volume24h": 1784099.05,
-   "volume1h": 60743.44,
-   "change1h": -0.27,
-   "change6h": -0.04,
-   "change24h": 3.29,
+   "priceUsd": 0.01188,
+   "liquidityUsd": 651455.75,
+   "marketCap": 11883292,
+   "fdv": 118832918,
+   "volume24h": 1784047.67,
+   "volume1h": 60178.47,
+   "change1h": -0.42,
+   "change6h": 0.13,
+   "change24h": 3.45,
    "pairCreatedAt": 1790599925000,
-   "poolAgeDays": 93.43509435185184
+   "poolAgeDays": 93.43821074074074
   },
   "base:0xb2000000000000000000007b9fcbd005511acbd5:0x880db7dda4407d99508574e680d067d1164b3cfe": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0x880db7dda4407d99508574e680d067d1164b3cfe",
-   "priceUsd": 150.25,
-   "liquidityUsd": 1424717.23,
-   "marketCap": 5679670,
-   "fdv": 5679670,
-   "volume24h": 8520248.75,
-   "volume1h": 360453.67,
-   "change1h": -0.38,
-   "change6h": 0.18,
-   "change24h": -2.72,
+   "priceUsd": 150.26,
+   "liquidityUsd": 1448942.07,
+   "marketCap": 5680123,
+   "fdv": 5680123,
+   "volume24h": 8514429.55,
+   "volume1h": 352691.18,
+   "change1h": -0.36,
+   "change6h": 0.1,
+   "change24h": -2.74,
    "pairCreatedAt": null,
    "poolAgeDays": null
   },
   "base:0x22af33fe49fd1fa80c7149773dde5890d3c76f3b:0xaec085e5a5ce8d96a7bdd3eb3a62445d4f6ce703": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0xaec085e5a5ce8d96a7bdd3eb3a62445d4f6ce703",
    "priceUsd": 0.0001924,
@@ -375,11 +375,11 @@
    "change6h": -2.8,
    "change24h": -0.08,
    "pairCreatedAt": 1733201093000,
-   "poolAgeDays": 757.7734276851852
+   "poolAgeDays": 757.7765440740741
   },
   "base:0xc0634090f2fe6c6d75e61be2b949464abb498973:0xd9edc75a3a797ec92ca370f19051babebfb2edee": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0xd9edc75a3a797ec92ca370f19051babebfb2edee",
    "priceUsd": 0.02488,
@@ -389,31 +389,31 @@
    "volume24h": 177038.55,
    "volume1h": 978.38,
    "change1h": -0.24,
-   "change6h": -3.83,
+   "change6h": -3.8,
    "change24h": -8.76,
    "pairCreatedAt": 1741199553000,
-   "poolAgeDays": 665.1986591666666
+   "poolAgeDays": 665.2017755555555
   },
   "base:0x3e12b9d6a4d12cd9b4a6d613872d0eb32f68b380:0xafe30319a948f322585fafc1cab1671a47eb3786": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0xafe30319a948f322585fafc1cab1671a47eb3786",
    "priceUsd": 0.077,
    "liquidityUsd": 168474.41,
    "marketCap": 1650207,
    "fdv": 1650207,
-   "volume24h": 12702.19,
+   "volume24h": 12656.99,
    "volume1h": 307.36,
    "change1h": -0.39,
-   "change6h": -1.21,
-   "change24h": -2.27,
+   "change6h": -1.25,
+   "change24h": -2.37,
    "pairCreatedAt": 1746673785000,
-   "poolAgeDays": 601.8394925
+   "poolAgeDays": 601.8426088888889
   },
   "base:0x9b5e262cf9bb04869ab40b19af91d2dc85761722:0x85f1aa3a70fedd1c52705c15baed143e675cd626": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0x85f1aa3a70fedd1c52705c15baed143e675cd626",
    "priceUsd": 0.008013,
@@ -421,33 +421,33 @@
    "marketCap": 19432438,
    "fdv": 12800356,
    "volume24h": 156463.7,
-   "volume1h": 1163.5,
-   "change1h": 0.86,
+   "volume1h": 1154.92,
+   "change1h": 0.87,
    "change6h": 0.82,
    "change24h": -3.35,
    "pairCreatedAt": 1766440359000,
-   "poolAgeDays": 373.05970083333335
+   "poolAgeDays": 373.06281722222224
   },
   "base:0x9d0e8f5b25384c7310cb8c6ae32c8fbeb645d083:0xa75f386c129f0478d61d1692ee7cc71beb468d92": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.152Z",
+   "quotedAt": "2026-12-30T23:23:06.408Z",
    "source": "dexscreener",
    "pool": "0xa75f386c129f0478d61d1692ee7cc71beb468d92",
-   "priceUsd": 0.3087,
-   "liquidityUsd": 1331501.98,
-   "marketCap": 328307955,
-   "fdv": 61173027,
-   "volume24h": 659104.36,
-   "volume1h": 52255.86,
-   "change1h": 0.68,
-   "change6h": 2.04,
-   "change24h": 0.01,
+   "priceUsd": 0.3089,
+   "liquidityUsd": 1331986.09,
+   "marketCap": 328541704,
+   "fdv": 61216581,
+   "volume24h": 660644.89,
+   "volume1h": 49056.96,
+   "change1h": 0.7,
+   "change6h": 2.15,
+   "change24h": 0.18,
    "pairCreatedAt": null,
    "poolAgeDays": null
   },
   "robinhood:0x0339f5459fc690ac85f1782e15782a151b4a9e1b:0x9501a20bedb8bea0798fe5d4c411f5e270965d49": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.151Z",
+   "quotedAt": "2026-12-30T23:23:06.545Z",
    "source": "dexscreener",
    "pool": "0x9501a20bedb8bea0798fe5d4c411f5e270965d49",
    "priceUsd": 0.026,
@@ -456,28 +456,28 @@
    "fdv": 24577618,
    "volume24h": 715833.78,
    "volume1h": 7254.32,
-   "change1h": -2.27,
-   "change6h": 0.33,
-   "change24h": -25.95,
+   "change1h": -3.35,
+   "change6h": 0.38,
+   "change24h": -25.86,
    "pairCreatedAt": 1783645324000,
-   "poolAgeDays": 173.9281614699074
+   "poolAgeDays": 173.93127945601853
   },
   "robinhood:0xbbb6c29bcc3a1028a2b54310df73f4f7a3bcb373:0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a": {
    "status": "available",
-   "quotedAt": "2026-12-30T23:18:37.151Z",
+   "quotedAt": "2026-12-30T23:23:06.545Z",
    "source": "dexscreener",
    "pool": "0x75ae79fd767a7cc410ab4eed13f8d3498e878d6a",
-   "priceUsd": 153.39,
-   "liquidityUsd": 855867.28,
-   "marketCap": 3341003,
-   "fdv": 3341003,
-   "volume24h": 4350063.71,
-   "volume1h": 36316.91,
-   "change1h": -0.7,
+   "priceUsd": 153.31,
+   "liquidityUsd": 855706.14,
+   "marketCap": 3339171,
+   "fdv": 3339171,
+   "volume24h": 4352759.18,
+   "volume1h": 37266.27,
+   "change1h": -0.68,
    "change6h": 0.44,
-   "change24h": 1.4,
+   "change24h": 1.19,
    "pairCreatedAt": 1794932034000,
-   "poolAgeDays": 43.294943877314815
+   "poolAgeDays": 43.29806186342593
   },
   "base:0xacfe6019ed1a7dc6f7b508c02d1b04ec88cc21bf:0xdebaebe5b2729f7d62072b2ea40472d78d2c1626": {
    "status": "available",
@@ -498,41 +498,6 @@
   }
  },
  "runs": [
-  {
-   "at": "2026-12-29T18:42:46.742Z",
-   "trigger": "push",
-   "available": 12,
-   "unavailable": 17,
-   "errors": 0
-  },
-  {
-   "at": "2026-12-29T18:43:46.967Z",
-   "trigger": "push",
-   "available": 12,
-   "unavailable": 17,
-   "errors": 0
-  },
-  {
-   "at": "2026-12-29T18:44:47.188Z",
-   "trigger": "push",
-   "available": 12,
-   "unavailable": 17,
-   "errors": 0
-  },
-  {
-   "at": "2026-12-29T18:54:23.040Z",
-   "trigger": "schedule",
-   "available": 12,
-   "unavailable": 17,
-   "errors": 0
-  },
-  {
-   "at": "2026-12-29T18:55:23.262Z",
-   "trigger": "schedule",
-   "available": 12,
-   "unavailable": 17,
-   "errors": 0
-  },
   {
    "at": "2026-12-29T18:56:23.450Z",
    "trigger": "schedule",
@@ -833,8 +798,43 @@
    "available": 12,
    "unavailable": 17,
    "errors": 0
+  },
+  {
+   "at": "2026-12-30T23:19:05.442Z",
+   "trigger": "push",
+   "available": 12,
+   "unavailable": 17,
+   "errors": 0
+  },
+  {
+   "at": "2026-12-30T23:20:05.673Z",
+   "trigger": "push",
+   "available": 12,
+   "unavailable": 17,
+   "errors": 0
+  },
+  {
+   "at": "2026-12-30T23:21:05.908Z",
+   "trigger": "push",
+   "available": 12,
+   "unavailable": 17,
+   "errors": 0
+  },
+  {
+   "at": "2026-12-30T23:22:06.198Z",
+   "trigger": "push",
+   "available": 12,
+   "unavailable": 17,
+   "errors": 0
+  },
+  {
+   "at": "2026-12-30T23:23:06.545Z",
+   "trigger": "push",
+   "available": 12,
+   "unavailable": 17,
+   "errors": 0
   }
  ],
- "collectedAt": "2026-12-30T23:18:37.152Z",
+ "collectedAt": "2026-12-30T23:23:06.545Z",
  "source": "dexscreener /tokens/v1 (exact pool)"
 }
