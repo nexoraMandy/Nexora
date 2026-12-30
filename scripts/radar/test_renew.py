@@ -39,6 +39,31 @@ class Choose(unittest.TestCase):
         self.assertEqual(R.choose(self.cands, {W(1): 'SIDE_WALLET'}, {W(3): {'f': W(1), 'svc': False}})[1][W(3)], 'BAD_MONEY')
 
 
+class Together(unittest.TestCase):
+    """The same second, again and again: who follows, who is followed, and who moves as one (measured on 30/12/2026: one wallet of the map was followed within a second in 19 of 20 tokens)."""
+
+    def pair(self, gaps, both=None):
+        T = [('robinhood', f't{i}') for i in range(both or len(gaps))]
+        e = {W(1): {t: 1000 * i for i, t in enumerate(T)}, W(2): {t: 1000 * i + (.1 * gaps[i] // 1 if i < len(gaps) else 500) for i, t in enumerate(T)}}
+        place = {(W(1), t): (10_000 * i, 5) for i, t in enumerate(T)} | {(W(2), t): (10_000 * i + (gaps[i] if i < len(gaps) else 5000), 6) for i, t in enumerate(T)}
+        pairs = R.together([W(1), W(2)], e)
+        return R.verdict(pairs, e, place)
+
+    def test_the_one_that_follows_leaves_and_the_one_that_is_followed_stays(self):
+        self.assertEqual(self.pair([3, 4, 5, 6, 3]), {W(2): 'COPIES_ANOTHER'})
+
+    def test_now_one_now_the_other_is_a_group(self):
+        T = [('ink', f't{i}') for i in range(4)]
+        e = {w: {t: 1000 * i for i, t in enumerate(T)} for w in (W(1), W(2))}
+        place = {(W(1), t): (100 * i + i % 2, 1) for i, t in enumerate(T)} | {(W(2), t): (100 * i + 1 - i % 2, 1) for i, t in enumerate(T)}
+        self.assertEqual(R.verdict(R.together([W(1)], e), e, place), {W(1): 'SYNCHRONIZED_ENTRIES'})
+        self.assertEqual(self.pair([0, 0, 0]), {W(1): 'SYNCHRONIZED_ENTRIES', W(2): 'SYNCHRONIZED_ENTRIES'}, 'the same block three times')
+
+    def test_a_few_among_many_is_chance(self):
+        self.assertEqual(self.pair([3, 4, 5], both=30), {})
+        self.assertEqual(self.pair([3, 4]), {})
+
+
 class Map(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()

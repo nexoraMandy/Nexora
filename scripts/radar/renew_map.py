@@ -9,10 +9,11 @@ The same address is the same hand everywhere: what is found about it on one netw
   SIDE_WALLET            a side wallet of who launches tokens (wallet_life.check_side), or one of the lists of data/nexora_side_wallets.json
   WALLET_FARM            one of the wallets of the farm of Ink
   COORDINATED_GROUP      another network, or a group read before, has it buying together with others or paid by the same money
-  SYNCHRONIZED_ENTRIES   bought three or more tokens in the same second as another one that was read
+  SYNCHRONIZED_ENTRIES   buys in the same second as another one that was read, now one first, now the other (together(), tells who follows who)
   BAD_MONEY              its first money came from a wallet of those lists
   SHARED_FUNDER          its first money came from the same wallet as another one of the map (the best of them stays); SAME_HAND: from one that is on the map
   SMART_CONTRACT, BOT    a contract, or a robot in the reading of another network
+  COPIES_ANOTHER         buys right after another one, again and again. The one that is followed stays: being copied says nothing against it, and the two count once
   EMPTY IDLE SHARED_BOX COPIES_ANOTHER       off the map now by its life (wallet_life.py)
   NO_ROOM                good, but there are WANT better ones
 
@@ -87,6 +88,46 @@ def candidates(scores):
     return sorted(got.values(), key=lambda x: -x[1])
 
 
+NEAR_MIN, NEAR_SHARE, LEAD = 3, .25, .8          # tokens bought within a second of each other, their part of the tokens both bought, and how often the same one is the first
+
+
+def together(names, entries):
+    """[(a, b, tokens)]: for each wallet of `names`, the ones that bought NEAR_MIN or more tokens within a second of it, and a good part of all the tokens both bought.
+    entries = {address: {token: second of the first purchase}} of everybody that was read, on every network."""
+    at = defaultdict(set)
+    for a, e in entries.items():
+        for t, s in e.items():
+            at[t, int(s)].add(a)
+    out = []
+    for a in names:
+        near = defaultdict(set)
+        for t, s in entries.get(a, {}).items():
+            for k in (-1, 0, 1):
+                for b in at.get((t, int(s) + k), ()):
+                    near[b].add(t)
+        for b, ts in near.items():
+            if b != a and len(ts) >= NEAR_MIN and len(ts) >= NEAR_SHARE * len(entries[a].keys() & entries[b].keys()):
+                out.append((a, b, sorted(ts)))
+    return out
+
+
+def verdict(pairs, entries, place):
+    """{address: code} of the pairs above. place = {(address, token): (block, index)}: who was first. A pair whose order was not read says nothing."""
+    out = {}
+    for a, b, ts in pairs:
+        got = [(place[a, t], place[b, t]) for t in ts if (a, t) in place and (b, t) in place]
+        if len(got) < NEAR_MIN:
+            continue
+        first, one_block = sum(1 for x, y in got if x < y), sum(1 for x, y in got if x[0] == y[0])
+        if one_block >= NEAR_MIN:
+            out[a] = 'SYNCHRONIZED_ENTRIES'
+        elif first <= (1 - LEAD) * len(got):
+            out.setdefault(a, 'COPIES_ANOTHER')
+        elif first < LEAD * len(got) and sum(1 for t in ts if int(entries[a][t]) == int(entries[b][t])) >= NEAR_MIN:
+            out[a] = 'SYNCHRONIZED_ENTRIES'
+    return out
+
+
 def choose(cands, why, funders, want=WANT, on=lambda a: True):
     """(who is on the map, {who is not: code}): the best ones first; two with the same first money count once. funders = {address: {'f', 'svc'}}."""
     stay, off, by = [], {}, {}
@@ -155,25 +196,20 @@ def main(argv):
     lists, found = bad_lists(), elsewhere(scores)
     why = {a: lists.get(a) or found.get(a) for a, _, _ in cands if lists.get(a) or found.get(a)}
     # the same second as another one that was read, on any network
-    entries = defaultdict(dict)
+    entries, tx = defaultdict(dict), {}
     for c, d in scores.items():
         for w in d['wallets']:
             for p in w.get('positions') or []:
-                if p.get('firstBuyAt'):
-                    entries[w['address']][c + p['token']] = p['firstBuyAt']
-    at = defaultdict(set)
-    for a, e in entries.items():
-        for t, s in e.items():
-            at[t, int(s)].add(a)
-    for a, _, _ in cands:
-        if a in why:
-            continue
-        n = defaultdict(int)
-        for t, s in entries[a].items():
-            for b in set().union(*(at.get((t, int(s) + k), ()) for k in (-1, 0, 1))) - {a}:
-                n[b] += 1
-        if any(k >= rota.SYNC_TOKENS for k in n.values()):
-            why[a] = 'SYNCHRONIZED_ENTRIES'
+                if p.get('firstBuyAt') and p.get('firstTx'):
+                    entries[w['address']][c, p['token']], tx[w['address'], (c, p['token'])] = p['firstBuyAt'], p['firstTx']
+    pairs = together([a for a, _, _ in cands if a not in why], entries)
+    place = {}
+    for c in scores:
+        ask = sorted({(w, t) for a, b, ts in pairs for t in ts if t[0] == c for w in (a, b)})
+        for k, r in zip(ask, rpc.batch(c, [('eth_getTransactionReceipt', [tx[k]]) for k in ask], size=40), strict=True):
+            if r:
+                place[k] = (int(r['blockNumber'], 16), int(r['transactionIndex'], 16))
+    why |= verdict(pairs, entries, place)
     # a contract is not a wallet
     for chain in scores:
         for (a, _, _), c in zip(cands, rpc.batch(chain, [('eth_getCode', [a, 'latest']) for a, _, _ in cands]), strict=True):
