@@ -43,7 +43,7 @@ const nxMiAgain = () => { if (!nxMi.on && !nxMi.dim && !nxMi.bye) { nxMi.seen = 
 // the sounds: they need the engine of the site, which starts with the first touch
 function nxMiGet(k) {
   const c = we.ctx, e = nxMi.H.d.s[k];
-  if (c && !nxMi.buf[k]) { const b = nxMi.buf[k] = {b: null}; fetch(e.u).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => c.decodeAudioData(a, ok, no))).then(a => { const x = a.getChannelData(0), n = a.sampleRate * .15 | 0; let v = 0, i = 0; for (let j = 0; j < n; j++) if (Math.abs(x[j]) > v) { v = Math.abs(x[j]); i = j; } b.at = i / a.sampleRate; b.b = a; }).catch(() => { nxMi.buf[k] = null; }); }
+  if (c && !nxMi.buf[k]) { const b = nxMi.buf[k] = {b: null}; fetch(e.u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((ok, no) => c.decodeAudioData(a, ok, no))).then(a => { const x = a.getChannelData(0), n = a.sampleRate * .15 | 0; let v = 0, i = 0; for (let j = 0; j < n; j++) if (Math.abs(x[j]) > v) { v = Math.abs(x[j]); i = j; } b.at = i / a.sampleRate; b.b = a; }).catch(() => { nxMi.buf[k] = null; }); }
   return nxMi.buf[k] || {};
 }
 // In the measure of the films they were lost on a telephone: its loudspeaker gives nothing of the low half of them, and they came 25 dB under the music (25/12/2026)
@@ -152,7 +152,7 @@ function nxMiFit() {
 // el: the office, under construction behind the film
 function nxMiBegin(el) {
   const m = nxMi, run = ++m.run, v = m.v;
-  m.el = el; m.on = 1; m.st = "wait"; m.seen = 1; m.snd = 0; m.hi = 0;
+  m.el = el; m.on = 1; m.st = "wait"; m.seen = 1; m.snd = 0; m.hi = 0; m.late = 0;
   m.H.took(m.n);
   el.classList.add("nxmi-on");
   nxMiHush();
@@ -171,23 +171,25 @@ function nxMiBegin(el) {
     if (run !== m.run || m.st !== "wait") return;
     if (document.hidden) { t0 = performance.now(); return void setTimeout(go, 150); }                    // opened in a tab behind: it waits to be looked at
     const t = performance.now() - t0;
-    if (v.error || t > 3500) return fail();
+    if (v.error && !v.nxw || t > (v.nxw || v.nxc && /^blob:/.test(v.src) ? 5000 : 3500)) return fail();
+    if (v.nxw) return void setTimeout(go, 40);                                 // refused, or lost on the way: it is being asked for again (30/12/2026)
     if (v.readyState < (t > 300 ? 3 : 4) && !(t > 120 && v.networkState === 1) && t < 2200) return void setTimeout(go, 40);       // (1 = idle: it will bring no more by itself)
     if (t < 2400 && nxMiCtx() && !nxMiEar()) return void setTimeout(go, 40);                // the film waits for its first note
     m.st = "film";
     v.currentTime && (v.currentTime = 0);
-    const p = v.play(), first = () => { if (run !== m.run || m.st !== "film") return; v.classList.add("on"); nxMiBare(); nxMiSound(); };
+    const p = v.play(), first = () => { if (run !== m.run || m.st !== "film" || v.classList.contains("on")) return; v.classList.add("on"); nxMiBare(); nxMiSound(); };
     v.requestVideoFrameCallback ? v.requestVideoFrameCallback(first) : v.addEventListener("playing", first, {once: true});
-    p && p.catch(() => { if (run === m.run && m.st === "film" && !v.classList.contains("on")) nxMiQuick(); });
+    p && p.catch(() => setTimeout(() => { if (run !== m.run || m.st !== "film" || v.classList.contains("on")) return; if (v.nxw) { m.st = "wait"; go(); } else nxMiQuick(); }));
     let last = -1, still = performance.now(), kick = 0; const tp = still;
     const tick = () => {
       if (run !== m.run || m.st !== "film") return;
       const t = v.currentTime;
       if (t !== last) { last = t; still = performance.now(); }
+      if (t > .3) first();                                                  // it is playing and the browser never said that a picture was there: the film ran to its end behind the door, unseen (30/12/2026, in Safari's engine)
       if (t < .05 && !kick && v.readyState > 2 && performance.now() - tp > 500) { kick = 1; v.pause(); v.play().catch(() => {}); }          // Safari sometimes says that it plays, and stays where it is
       if (t > m.e.s - 1.15) nxMiSit();
       if (v.ended || t >= m.e.s - .05) return nxMiLand();
-      if (t ? performance.now() - still > 1800 : performance.now() - t0 > 3500) return v.classList.contains("on") && t > .4 ? nxMiSkip() : nxMiQuick();       // it stopped coming, or never came
+      if (t ? performance.now() - still > 1800 : performance.now() - t0 > (v.nxw ? 5000 : 3500)) return v.classList.contains("on") && t > .4 ? nxMiSkip() : nxMiQuick();       // it stopped coming, or never came
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -253,7 +255,7 @@ const nxMiQuiet = (d = .06) => { const s = nxMi.src, c = we.ctx; nxMi.src = null
 function nxMiOver() {
   const m = nxMi, el = m.el, x = nxMiEl(".nxmi");
   m.run++; m.on = 0; m.st = ""; m.hold = 0;
-  if (m.v) { m.v.pause(); m.v.removeAttribute("src"); m.v.load(); m.v = null; }
+  if (m.v) { m.v.nxoff = 1; m.v.pause(); m.v.removeAttribute("src"); m.v.load(); m.v = null; }
   x && x.remove();
   el && el.classList.remove("nxmi-on", "nxmi-go");
   m.pics = m.pic = null; m.sat = 0; m.q && (m.q = null);
@@ -290,10 +292,13 @@ function nxMiSit() {
   m.el.classList.add("nxmi-go"); m.el.classList.remove("nxmi-on");
   [...m.el.querySelectorAll(".nxmf-body img")].slice(0, 3).forEach(i => i.decode && i.decode().catch(() => {}));
 }
+// the letters, a picture: there, or not there after ms. What the server refused is asked for again meanwhile (ask_again.js); one refusal used to take the whole opening away (30/12/2026)
+const nxMiFont = (f, ms) => self.NXAG ? NXAG.font("80px " + f, "Mandy Files", ms) : document.fonts && document.fonts.load ? Promise.race([document.fonts.load("80px " + f, "Mandy Files"), new Promise(ok => setTimeout(ok, ms))]).catch(() => {}) : Promise.resolve();
+const nxMiPic = (i, ms) => self.NXAG ? NXAG.pic(i, ms) : i.decode ? Promise.race([i.decode().then(() => true, () => false), new Promise(ok => setTimeout(ok, ms, false))]) : Promise.resolve(true);
 // ---- the quick one. el: the office, already under construction behind it
 function nxMiLamp(el) {
   const m = nxMi, x = el.querySelector(".nxmi"), run = ++m.run;
-  m.el = el; m.on = 1; m.st = "wait"; m.hi = 0;
+  m.el = el; m.on = 1; m.st = "wait"; m.hi = 0; m.late = 0;
   nxMiVoice(); nxMiHush(); nxMiGet("go"); nxMiGet("land");
   el.classList.add("nxmi-on");
   nxMiFit(); nxMiCover();
@@ -307,8 +312,8 @@ function nxMiLit(run) {
   const m = nxMi, x = nxMiEl(".nxmi"), t0 = performance.now(), here = () => run === m.run && m.on && nxMf.on && m.st === "lamp";
   m.st = "lamp";
   x.classList.add("fast");
-  const pics = nxMiEl("img", 1), font = document.fonts && document.fonts.load ? document.fonts.load("80px nxLime", "Mandy Files") : 0;
-  Promise.race([Promise.all([font, ...pics.map(i => i.decode ? i.decode() : 0)]).then(() => 1, () => 0), new Promise(ok => setTimeout(ok, 900, 0))]).then(ok => {
+  Promise.all([nxMiFont("nxLime", 1200), ...nxMiEl("img", 1).filter(i => !i.classList.contains("wt")).map(i => nxMiPic(i, 2600))]).then(L => {
+    const ok = L.slice(1).every(Boolean);
     if (!here()) return;
     if (!ok) return nxMiSkip();                                              // no pictures either: the page
     nxMiSet(); nxMiBare();
@@ -337,8 +342,8 @@ function nxMiLand() {
   const m = nxMi, run = m.run, x = nxMiEl(".nxmi"), S = nxMiEl(".nxmi-st"), v = m.v;
   if (!nxMiReady()) return void setTimeout(() => run === m.run && nxMiLand(), 60);                       // she waits with her name
   m.st = "land";
-  const still = nxMiEl("img", 1).some(i => !i.complete || !i.naturalWidth);
-  if (still) { m.st = "film"; return nxMiSkip(); }
+  const still = nxMiEl("img", 1).some(i => !i.classList.contains("wt") && (!i.complete || !i.naturalWidth));
+  if (still) { m.st = "film"; if ((m.late = (m.late || 0) + 1) < 40) return void setTimeout(() => run === m.run && nxMiLand(), 40); return nxMiSkip(); }      // (the last picture of the film holds for up to 1.6 s)
   const fast = x.classList.contains("fast"), F = fast ? .6 : 1;
   x.style.pointerEvents = "none";                                           // from here on the page answers
   const el = m.el, body = el.querySelector(".nxmf-body"), h2 = el.querySelector(".nxmf-desk h2"), mav = el.querySelector(".nxdv-mav"), D = 820, E = "cubic-bezier(.62,0,.30,1)";
@@ -394,7 +399,7 @@ const nxMiCover = () => {                                                     //
   if (m.cov) return;
   m.cov = m.H.can() ? [x.paper, x.ink].map(u => { const i = new Image(); i.src = u; return i; }) : [];
   const soon = () => (self.requestIdleCallback ? f => requestIdleCallback(f, {timeout: 900}) : f => setTimeout(f, 80))(() => { if (nxMf.on && !m.bye && !(m.on && m.st === "land")) nxMiPaint(); });
-  Promise.all([...m.cov.map(i => i.decode ? i.decode() : 0), ...["nxLime", "nxElite"].map(f => document.fonts && document.fonts.load("80px " + f, "Mandy Files"))]).then(soon, soon);
+  Promise.all([...m.cov.map(i => nxMiPic(i, 6e3)), ...["nxLime", "nxElite"].map(f => nxMiFont(f, 4e3))]).then(soon, soon);
 };
 addEventListener("resize", () => { clearTimeout(nxMi.rz); nxMi.rz = setTimeout(() => nxMf.on && nxMi.art && !nxMi.bye && nxMi.art.key !== nxMiKeyOf() && nxMiPaint(), 350); });
 // the cover, for this screen and this language: paper, the worn border, the fold of the spine, the label and the stamp

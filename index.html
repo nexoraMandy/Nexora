@@ -81,6 +81,98 @@ self.NXSG = (() => {
   };
   return S;
 })();
+</script><script id="nx-ag">
+// What the server refuses is asked for again (30/12/2026, the owner: "quando eu vou abrir a main de files, não aparece animação").
+// Measured on the site that day: Vercel's guard against robots answered about 1 in 7 requests of a normal visit with its own page (403, x-vercel-mitigated: challenge), any file, by chance;
+// the same file came the next time it was asked for. One of them was enough to lose an animation: the letters of the title → no quick opening; the film → no film; the first clip of Mandy → she
+// stood still for the whole visit; the words of the cases → no office.
+// Here, in the <head>, before everything: files of the site (/assets/) that are refused, or lost on the way, are asked for again, up to four times (.25, .7, 1.6 and 3.2 s later), whoever asked for them:
+//   fetch (clips, sounds, voices, words), <img> and new Image(), <video> and <audio> on the page, and the letters (@font-face, which no browser ever asks for twice).
+// The code of the page only hears of a failure when all of them failed. The live numbers (/api/, read only) get one more try. Tests: NXAG.dbg().
+self.NXAG = (() => {
+  const WAIT = [250, 700, 1600, 3200], S = { again: 0, saved: 0, lost: 0, last: "" }, seen = new WeakMap(), fixed = new Map();
+  const path = u => { try { const x = new URL(u, location.href); return x.origin === location.origin ? x.pathname : ""; } catch (e) { return ""; } };
+  const file = u => path(u).startsWith("/assets/"), sleep = ms => new Promise(ok => setTimeout(ok, ms)), bad = s => s === 403 || s === 429 || s >= 500;
+  const note = u => { S.again++; S.last = path(u).split("/").pop(); };
+
+  // ---- fetch
+  const f0 = self.fetch;
+  if (f0) self.fetch = function (a, b) {
+    const get = typeof a === "string" && (!b || !b.method || b.method === "GET"), max = !get ? 0 : file(a) ? WAIT.length : path(a).startsWith("/api/") ? 1 : 0, off = () => b && b.signal && b.signal.aborted;
+    if (!max) return f0.apply(self, arguments);
+    const api = max === 1, go = i => f0.call(self, a, b).then(r => {
+      // (the numbers: only when it was the guard that refused; what the page does with an error of theirs stays as it was)
+      if (r.ok || i >= max || off() || (api ? !(r.status === 403 && r.headers && r.headers.get("x-vercel-mitigated")) : !bad(r.status))) { if (i) r.ok ? S.saved++ : S.lost++; return r; }
+      note(a);
+      return sleep(api ? 1200 : WAIT[i]).then(() => go(i + 1));
+    }, e => {
+      if (api || i >= max || off() || (e && e.name === "AbortError")) { i && S.lost++; throw e; }
+      note(a);
+      return sleep(WAIT[i]).then(() => go(i + 1));
+    });
+    return go(0);
+  };
+
+  // ---- pictures, videos and sounds that are pieces of the page. (data-nxown: the code that made it takes care of it)
+  // A picture is fetched and handed over whole: Safari does not ask again for an address that has just failed. A film can be very long: its address is given again, a little different.
+  const src = t => t.currentSrc || t.src || "", whole = new Map();
+  const blob = u => { if (!whole.has(u)) whole.set(u, self.fetch(u).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => URL.createObjectURL(b)).catch(e => { whole.delete(u); throw e; })); return whole.get(u); };
+  function hurt(e) {
+    const t = e.target, img = t instanceof HTMLImageElement;
+    if (!img && !(t instanceof HTMLMediaElement) || t.hasAttribute("data-nxown") || !file(src(t))) return;
+    let q = seen.get(t);
+    if (!q || q.p !== path(src(t))) seen.set(t, q = { p: path(src(t)), n: 0, w: 0 });
+    if (q.w) return void e.stopImmediatePropagation();                    // (heard twice: by the picture and by the page)
+    if (q.n >= (img ? 1 : WAIT.length)) { S.lost++; return; }
+    e.stopImmediatePropagation();
+    q.w = 1; note(q.p);
+    const mine = () => { q.w = 0; q.n++; return path(src(t)) === q.p; };      // false: it shows something else by now
+    if (img) return void sleep(80).then(() => blob(q.p)).then(b => { if (mine()) { t.removeAttribute("srcset"); t.src = b; } }, () => { if (mine()) t.dispatchEvent(new Event("error")); });
+    const play = !t.paused;
+    setTimeout(() => { if (mine()) { t.src = q.p + "?again=" + q.n; t.load(); play && t.play().catch(() => {}); } }, WAIT[q.n]);
+  }
+  const came = e => { const q = seen.get(e.target); if (q && q.n && !q.k) { q.k = 1; S.saved++; } };
+  addEventListener("error", hurt, true);
+  addEventListener("load", came, true); addEventListener("loadeddata", came, true);
+  // a picture made by the code and not on the page yet: the page does not hear of it
+  const I0 = self.Image;
+  if (I0) { const I = self.Image = function (w, h) { const i = arguments.length ? new I0(w, h) : new I0(); i.addEventListener("error", hurt); i.addEventListener("load", came); return i; }; I.prototype = I0.prototype; }
+  // the picture is there → true; it is not, after ms (what is being asked for again is waited for) → false
+  const pic = (i, ms = 2500) => new Promise(ok => {
+    const t0 = performance.now(), w = () => {
+      if (i.complete && i.naturalWidth) return void (i.decode ? i.decode().then(() => ok(true), () => ok(!!i.naturalWidth)) : ok(true));
+      performance.now() - t0 > ms ? ok(false) : setTimeout(w, 30);
+    };
+    w();
+  });
+
+  // ---- letters: the file named by the @font-face that failed, put in its place by hand
+  const same = (a, b) => a.replace(/["'\s]/g, "").toLowerCase() === b.replace(/["'\s]/g, "").toLowerCase();
+  function rule(f) {
+    for (const s of document.styleSheets) {
+      let L = []; try { L = s.cssRules; } catch (e) {}
+      for (const r of L) {
+        if (r.type !== 5) continue;
+        const g = k => r.style.getPropertyValue(k), m = /url\(["']?([^"')]+)/.exec(g("src"));
+        if (m && same(g("font-family"), f.family) && same(g("font-weight") || "normal", f.weight || "normal") && same(g("font-style") || "normal", f.style || "normal") && same(g("unicode-range") || "U+0-10FFFF", f.unicodeRange || "U+0-10FFFF")) return m[1];
+      }
+    }
+    return "";
+  }
+  function letters(f) {
+    const u = rule(f), k = u + "|" + f.family;
+    if (!u || !file(u) || fixed.has(k)) return;
+    note(u);
+    fixed.set(k, sleep(120).then(() => self.fetch(u)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new FontFace(f.family, b, { weight: f.weight, style: f.style, unicodeRange: f.unicodeRange, display: "swap" }).load())
+      .then(n => { document.fonts.add(n); S.saved++; }).catch(() => { S.lost++; fixed.delete(k); }));
+  }
+  const fonts = document.fonts;
+  fonts && fonts.addEventListener && fonts.addEventListener("loadingerror", e => (e.fontfaces || []).forEach(letters));
+  // the letters of a family are there, or were asked for again and came, or ms went by. Never an error: words in other letters are better than no words
+  const font = (spec, text, ms = 1500) => !fonts || !fonts.load ? Promise.resolve() : Promise.race([sleep(ms), fonts.load(spec, text).catch(() => sleep(60).then(() => Promise.all(fixed.values())))]).catch(() => {});
+
+  return { pic, font, dbg: () => ({ ...S, letters: fixed.size }) };
+})();
 </script><script id="nx-start">
 // The start never gets lost (28/12/2026, the owner, on Safari's phone: "a página não aparece, não aparece o som. Tem que reiniciar o site inteiro").
 // START is on the screen before the code of the site has arrived. Until now a touch in that moment was lost, the page that was to open by itself after 7 s
@@ -158,12 +250,15 @@ self.NXST = (() => {
   // answer that question: it goes there, at most once every ten minutes, and never while something is being typed
   function refused() {
     const t = +get(KEY + "c") || 0, a = document.activeElement;
-    if (S.busy || Date.now() - t < 6e5 || (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value)) return;
+    if (S.busy || Date.now() - t < 6e5 || (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) || opening()) return;
     S.busy = 1;
     put(KEY + "c", Date.now());
     // only if the page itself is asked too: when it comes without a question, loading it again answers nothing (and takes the person back to the first screen)
-    f0.call(self, location.href.split("#")[0], { cache: "reload" }).then(r => { r.status === 403 ? location.reload() : S.busy = 0; }, () => { S.busy = 0; });
+    // three times in a row (30/12/2026): the guard refuses about 1 request in 7 by chance, and one of those took the visitor out of the film of MANDY FILES and back to its door
+    const ask = i => f0.call(self, location.href.split("#")[0], { cache: "reload" }).then(r => { if (r.status !== 403) S.busy = 0; else if (i < 2) setTimeout(() => ask(i + 1), 600); else opening() ? S.busy = 0 : location.reload(); }, () => { S.busy = 0; });
+    ask(0);
   }
+  const opening = () => H.classList.contains("nxmi-off") || !!(document.querySelector && document.querySelector("#nxmf.on .nxmi"));
   let f0 = self.fetch, quiet = 0, wait = 3e4;
   if (self.fetch) {
     // refused: the numbers of the site are not asked for again for a while (30 s, then 1, 2, 4 minutes). Asking every few seconds is what makes the server suspect the telephone more
@@ -3034,8 +3129,10 @@ bag:function(){try{return JSON.parse(L.getItem("nx_mib"))||{}}catch(e){return {}
 pick:function(){var q=/[?&]intro=(one|two|four)\b/.exec(location.search),s=H.bag(),b=(s.b||[]).filter(function(x){return H.d.o[x]});if(q)return q[1];
 if(!b.length){b=Object.keys(H.d.o);for(var i=b.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=b[i];b[i]=b[j];b[j]=t}if(b[0]===s.l)b.push(b.shift());try{L.setItem("nx_mib",JSON.stringify({b:b,l:s.l}))}catch(e){}}return b[0]},
 took:function(n){var s=H.bag();try{L.setItem("nx_mib",JSON.stringify({b:(s.b||[]).filter(function(x){return x!==n}),l:n}))}catch(e){}},
-film:function(n){var v=document.createElement("video"),e=H.d.o[n][H.up()?"t":"w"],a='video/mp4; codecs="av01.0.08M.10"',h='video/mp4; codecs="avc1.640028"',M=navigator.mediaCapabilities,go=function(c){v.src=e[c]},w=H.up()?[900,1800]:[1920,1080];
-v.muted=v.defaultMuted=true;v.playsInline=true;v.preload="auto";v.disablePictureInPicture=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("tabindex","-1");v.setAttribute("aria-hidden","true");
+film:function(n){var v=document.createElement("video"),e=H.d.o[n][H.up()?"t":"w"],left=["av1","avc"],a='video/mp4; codecs="av01.0.08M.10"',h='video/mp4; codecs="avc1.640028"',M=navigator.mediaCapabilities,go=function(c){left=left.filter(function(x){return x!==c});v.nxc=c;v.src=e[c]},w=H.up()?[900,1800]:[1920,1080];
+v.muted=v.defaultMuted=true;v.playsInline=true;v.preload="auto";v.disablePictureInPicture=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("tabindex","-1");v.setAttribute("aria-hidden","true");v.setAttribute("data-nxown","");
+v.addEventListener("error",function(){var c=v.nxc,whole=/^blob:/.test(v.currentSrc||v.src);if(!c||v.nxw||v.nxoff||!self.fetch)return;if(whole){c=left.shift();if(!c||!v.canPlayType(c==="av1"?a:h))return;v.nxc=c}
+v.nxw=1;fetch(e[c]).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){v.nxw=0;if(!v.nxoff)v.src=URL.createObjectURL(b)},function(){v.nxw=0})});
 if(!v.canPlayType(a))go("avc");else if(!v.canPlayType(h)||!M)go("av1");else{var f=function(c){return M.decodingInfo({type:"file",video:{contentType:c,width:w[0],height:w[1],bitrate:15e5,framerate:30}})};Promise.all([f(a),f(h)]).then(function(r){go(!r[0].supported||!r[0].smooth||!r[0].powerEfficient&&r[1].powerEfficient?"avc":"av1")}).catch(function(){go("avc")})}
 return v}};
 if(/^\/mandyfiles\/?$/i.test(location.pathname)&&!/^#(files|cabals)\/./.test(location.hash)&&H.can()){H.n=H.pick();
@@ -10170,7 +10267,7 @@ function nxMlLoad() {
   const im = nxMl.im = new Image();
   im.decoding = "async";
   im.src = L.u;
-  (im.decode ? im.decode() : new Promise((r, x) => { im.onload = r; im.onerror = x; })).then(() => { nxMl.ok = 1; }, () => { nxMl.im = null; });
+  nxMiPic(im, 15e3).then(ok => { if (ok) nxMl.ok = 1; else nxMl.im = null; });
 }
 const nxMlShape = c => { const n = c.charCodeAt(0); return n - (n > 92 ? 36 : 35); };
 // where the mouth is in clip n at second t: [a b x  c d y  red green blue  more light to the right, below] (steps of V.l.k pictures, in small whole numbers: lips.py write)
@@ -10433,8 +10530,13 @@ function nxMnMake() {
     v.addEventListener("ended", () => l === nxMn.L[nxMn.f] && nxMnNext());
     v.addEventListener("error", () => { if (l.src && nxMn.how === "gl" && nxMn.codec === "av1") { nxMn.codec = "avc"; nxMn.blob.clear(); nxMnNext(); } else if (l.src) nxMnOut(); });
     if (nxMn.how === "gl") {
-      if (v.requestVideoFrameCallback) { const f = (_, d) => { l.at = d.mediaTime; nxMnUp(l); v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); }
-      else { let t = -1; const f = () => { if (!v.paused && v.currentTime !== t) { t = l.at = v.currentTime; nxMnUp(l); } nxMf.on && requestAnimationFrame(f); }; l.loop = () => requestAnimationFrame(f); }
+      // looked at by hand, at every drawing of the screen (one watch for each video, however often it is woken)
+      const watch = () => { if (l.watch) return; l.watch = 1; let t = -1; const f = () => { if (!nxMf.on) { l.watch = 0; return; } if (!v.paused && v.currentTime !== t) { t = l.at = v.currentTime; nxMnUp(l); } requestAnimationFrame(f); }; requestAnimationFrame(f); };
+      if (v.requestVideoFrameCallback) {
+        const f = (_, d) => { l.told = 1; l.at = d.mediaTime; nxMnUp(l); v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f);
+        // a browser that plays and never tells of a picture: she stood still (30/12/2026)
+        l.loop = () => { if (l.blind) watch(); else if (!l.told) setTimeout(() => { if (!l.told && !v.paused && v.currentTime > .25) { l.blind = 1; watch(); } }, 700); };
+      } else l.loop = watch;
     } else { v.addEventListener("playing", () => l.want && nxMnIn(l)); v.addEventListener("timeupdate", () => l.i === nxMn.f && !l.want && nxMnBeat(l)); }
     nxMn.L.push(l);
     b.appendChild(v);
@@ -10529,7 +10631,7 @@ function nxMnPlay(n, cut, at = 0) {
     if (at || l.v.currentTime) l.v.currentTime = at;
     l.go = 1;
     nxMnWake(l);
-  }).catch(() => { if (run === m.run && nxMf.on && m.name) setTimeout(() => run === m.run && nxMnPlay("idle1", cut), 1500); });
+  }).catch(() => { if (run === m.run && nxMf.on) setTimeout(() => run === m.run && nxMnPlay("idle1", cut), m.name ? 1500 : 3000); });      // (30/12/2026: also when it was the first one of all: she stood still for the whole visit)
 }
 function nxMnWake(l) {
   if (!nxMn.on || !nxMn.seen || document.hidden || !nxMf.on || nxMn.how === "") return;
@@ -10682,7 +10784,7 @@ const nxMiAgain = () => { if (!nxMi.on && !nxMi.dim && !nxMi.bye) { nxMi.seen = 
 // the sounds: they need the engine of the site, which starts with the first touch
 function nxMiGet(k) {
   const c = we.ctx, e = nxMi.H.d.s[k];
-  if (c && !nxMi.buf[k]) { const b = nxMi.buf[k] = {b: null}; fetch(e.u).then(r => r.arrayBuffer()).then(a => new Promise((ok, no) => c.decodeAudioData(a, ok, no))).then(a => { const x = a.getChannelData(0), n = a.sampleRate * .15 | 0; let v = 0, i = 0; for (let j = 0; j < n; j++) if (Math.abs(x[j]) > v) { v = Math.abs(x[j]); i = j; } b.at = i / a.sampleRate; b.b = a; }).catch(() => { nxMi.buf[k] = null; }); }
+  if (c && !nxMi.buf[k]) { const b = nxMi.buf[k] = {b: null}; fetch(e.u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((ok, no) => c.decodeAudioData(a, ok, no))).then(a => { const x = a.getChannelData(0), n = a.sampleRate * .15 | 0; let v = 0, i = 0; for (let j = 0; j < n; j++) if (Math.abs(x[j]) > v) { v = Math.abs(x[j]); i = j; } b.at = i / a.sampleRate; b.b = a; }).catch(() => { nxMi.buf[k] = null; }); }
   return nxMi.buf[k] || {};
 }
 // In the measure of the films they were lost on a telephone: its loudspeaker gives nothing of the low half of them, and they came 25 dB under the music (25/12/2026)
@@ -10791,7 +10893,7 @@ function nxMiFit() {
 // el: the office, under construction behind the film
 function nxMiBegin(el) {
   const m = nxMi, run = ++m.run, v = m.v;
-  m.el = el; m.on = 1; m.st = "wait"; m.seen = 1; m.snd = 0; m.hi = 0;
+  m.el = el; m.on = 1; m.st = "wait"; m.seen = 1; m.snd = 0; m.hi = 0; m.late = 0;
   m.H.took(m.n);
   el.classList.add("nxmi-on");
   nxMiHush();
@@ -10810,23 +10912,25 @@ function nxMiBegin(el) {
     if (run !== m.run || m.st !== "wait") return;
     if (document.hidden) { t0 = performance.now(); return void setTimeout(go, 150); }                    // opened in a tab behind: it waits to be looked at
     const t = performance.now() - t0;
-    if (v.error || t > 3500) return fail();
+    if (v.error && !v.nxw || t > (v.nxw || v.nxc && /^blob:/.test(v.src) ? 5000 : 3500)) return fail();
+    if (v.nxw) return void setTimeout(go, 40);                                 // refused, or lost on the way: it is being asked for again (30/12/2026)
     if (v.readyState < (t > 300 ? 3 : 4) && !(t > 120 && v.networkState === 1) && t < 2200) return void setTimeout(go, 40);       // (1 = idle: it will bring no more by itself)
     if (t < 2400 && nxMiCtx() && !nxMiEar()) return void setTimeout(go, 40);                // the film waits for its first note
     m.st = "film";
     v.currentTime && (v.currentTime = 0);
-    const p = v.play(), first = () => { if (run !== m.run || m.st !== "film") return; v.classList.add("on"); nxMiBare(); nxMiSound(); };
+    const p = v.play(), first = () => { if (run !== m.run || m.st !== "film" || v.classList.contains("on")) return; v.classList.add("on"); nxMiBare(); nxMiSound(); };
     v.requestVideoFrameCallback ? v.requestVideoFrameCallback(first) : v.addEventListener("playing", first, {once: true});
-    p && p.catch(() => { if (run === m.run && m.st === "film" && !v.classList.contains("on")) nxMiQuick(); });
+    p && p.catch(() => setTimeout(() => { if (run !== m.run || m.st !== "film" || v.classList.contains("on")) return; if (v.nxw) { m.st = "wait"; go(); } else nxMiQuick(); }));
     let last = -1, still = performance.now(), kick = 0; const tp = still;
     const tick = () => {
       if (run !== m.run || m.st !== "film") return;
       const t = v.currentTime;
       if (t !== last) { last = t; still = performance.now(); }
+      if (t > .3) first();                                                  // it is playing and the browser never said that a picture was there: the film ran to its end behind the door, unseen (30/12/2026, in Safari's engine)
       if (t < .05 && !kick && v.readyState > 2 && performance.now() - tp > 500) { kick = 1; v.pause(); v.play().catch(() => {}); }          // Safari sometimes says that it plays, and stays where it is
       if (t > m.e.s - 1.15) nxMiSit();
       if (v.ended || t >= m.e.s - .05) return nxMiLand();
-      if (t ? performance.now() - still > 1800 : performance.now() - t0 > 3500) return v.classList.contains("on") && t > .4 ? nxMiSkip() : nxMiQuick();       // it stopped coming, or never came
+      if (t ? performance.now() - still > 1800 : performance.now() - t0 > (v.nxw ? 5000 : 3500)) return v.classList.contains("on") && t > .4 ? nxMiSkip() : nxMiQuick();       // it stopped coming, or never came
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -10892,7 +10996,7 @@ const nxMiQuiet = (d = .06) => { const s = nxMi.src, c = we.ctx; nxMi.src = null
 function nxMiOver() {
   const m = nxMi, el = m.el, x = nxMiEl(".nxmi");
   m.run++; m.on = 0; m.st = ""; m.hold = 0;
-  if (m.v) { m.v.pause(); m.v.removeAttribute("src"); m.v.load(); m.v = null; }
+  if (m.v) { m.v.nxoff = 1; m.v.pause(); m.v.removeAttribute("src"); m.v.load(); m.v = null; }
   x && x.remove();
   el && el.classList.remove("nxmi-on", "nxmi-go");
   m.pics = m.pic = null; m.sat = 0; m.q && (m.q = null);
@@ -10929,10 +11033,13 @@ function nxMiSit() {
   m.el.classList.add("nxmi-go"); m.el.classList.remove("nxmi-on");
   [...m.el.querySelectorAll(".nxmf-body img")].slice(0, 3).forEach(i => i.decode && i.decode().catch(() => {}));
 }
+// the letters, a picture: there, or not there after ms. What the server refused is asked for again meanwhile (ask_again.js); one refusal used to take the whole opening away (30/12/2026)
+const nxMiFont = (f, ms) => self.NXAG ? NXAG.font("80px " + f, "Mandy Files", ms) : document.fonts && document.fonts.load ? Promise.race([document.fonts.load("80px " + f, "Mandy Files"), new Promise(ok => setTimeout(ok, ms))]).catch(() => {}) : Promise.resolve();
+const nxMiPic = (i, ms) => self.NXAG ? NXAG.pic(i, ms) : i.decode ? Promise.race([i.decode().then(() => true, () => false), new Promise(ok => setTimeout(ok, ms, false))]) : Promise.resolve(true);
 // ---- the quick one. el: the office, already under construction behind it
 function nxMiLamp(el) {
   const m = nxMi, x = el.querySelector(".nxmi"), run = ++m.run;
-  m.el = el; m.on = 1; m.st = "wait"; m.hi = 0;
+  m.el = el; m.on = 1; m.st = "wait"; m.hi = 0; m.late = 0;
   nxMiVoice(); nxMiHush(); nxMiGet("go"); nxMiGet("land");
   el.classList.add("nxmi-on");
   nxMiFit(); nxMiCover();
@@ -10946,8 +11053,8 @@ function nxMiLit(run) {
   const m = nxMi, x = nxMiEl(".nxmi"), t0 = performance.now(), here = () => run === m.run && m.on && nxMf.on && m.st === "lamp";
   m.st = "lamp";
   x.classList.add("fast");
-  const pics = nxMiEl("img", 1), font = document.fonts && document.fonts.load ? document.fonts.load("80px nxLime", "Mandy Files") : 0;
-  Promise.race([Promise.all([font, ...pics.map(i => i.decode ? i.decode() : 0)]).then(() => 1, () => 0), new Promise(ok => setTimeout(ok, 900, 0))]).then(ok => {
+  Promise.all([nxMiFont("nxLime", 1200), ...nxMiEl("img", 1).filter(i => !i.classList.contains("wt")).map(i => nxMiPic(i, 2600))]).then(L => {
+    const ok = L.slice(1).every(Boolean);
     if (!here()) return;
     if (!ok) return nxMiSkip();                                              // no pictures either: the page
     nxMiSet(); nxMiBare();
@@ -10976,8 +11083,8 @@ function nxMiLand() {
   const m = nxMi, run = m.run, x = nxMiEl(".nxmi"), S = nxMiEl(".nxmi-st"), v = m.v;
   if (!nxMiReady()) return void setTimeout(() => run === m.run && nxMiLand(), 60);                       // she waits with her name
   m.st = "land";
-  const still = nxMiEl("img", 1).some(i => !i.complete || !i.naturalWidth);
-  if (still) { m.st = "film"; return nxMiSkip(); }
+  const still = nxMiEl("img", 1).some(i => !i.classList.contains("wt") && (!i.complete || !i.naturalWidth));
+  if (still) { m.st = "film"; if ((m.late = (m.late || 0) + 1) < 40) return void setTimeout(() => run === m.run && nxMiLand(), 40); return nxMiSkip(); }      // (the last picture of the film holds for up to 1.6 s)
   const fast = x.classList.contains("fast"), F = fast ? .6 : 1;
   x.style.pointerEvents = "none";                                           // from here on the page answers
   const el = m.el, body = el.querySelector(".nxmf-body"), h2 = el.querySelector(".nxmf-desk h2"), mav = el.querySelector(".nxdv-mav"), D = 820, E = "cubic-bezier(.62,0,.30,1)";
@@ -11033,7 +11140,7 @@ const nxMiCover = () => {                                                     //
   if (m.cov) return;
   m.cov = m.H.can() ? [x.paper, x.ink].map(u => { const i = new Image(); i.src = u; return i; }) : [];
   const soon = () => (self.requestIdleCallback ? f => requestIdleCallback(f, {timeout: 900}) : f => setTimeout(f, 80))(() => { if (nxMf.on && !m.bye && !(m.on && m.st === "land")) nxMiPaint(); });
-  Promise.all([...m.cov.map(i => i.decode ? i.decode() : 0), ...["nxLime", "nxElite"].map(f => document.fonts && document.fonts.load("80px " + f, "Mandy Files"))]).then(soon, soon);
+  Promise.all([...m.cov.map(i => nxMiPic(i, 6e3)), ...["nxLime", "nxElite"].map(f => nxMiFont(f, 4e3))]).then(soon, soon);
 };
 addEventListener("resize", () => { clearTimeout(nxMi.rz); nxMi.rz = setTimeout(() => nxMf.on && nxMi.art && !nxMi.bye && nxMi.art.key !== nxMiKeyOf() && nxMiPaint(), 350); });
 // the cover, for this screen and this language: paper, the worn border, the fold of the spine, the label and the stamp

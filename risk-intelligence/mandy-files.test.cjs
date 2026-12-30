@@ -168,7 +168,7 @@ test('the opening: its films are there, light, in both shapes, and the three tak
   // the script in the head of the page, with a browser made of nothing
   const js = fs.readFileSync(path.join(ROOT, 'scripts/mandy_files.py'), 'utf8').match(/OPEN = r"""<script>([\s\S]*?)<\/script>"""/)[1].replace('/*OPEN*/', JSON.stringify(D)), mem = {};
   const visit = (at = '/', search = '') => {
-    const self = {}, video = () => ({ canPlayType: () => 'probably', setAttribute() {}, style: {}, classList: { toggle() {} }, appendChild() {} });
+    const self = {}, video = () => ({ canPlayType: () => 'probably', setAttribute() {}, addEventListener() {}, style: {}, classList: { toggle() {} }, appendChild() {} });
     new Function('self', 'localStorage', 'location', 'navigator', 'matchMedia', 'document', 'innerWidth', 'innerHeight', 'Image', js)(self, { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; } }, { pathname: at, search, hash: '' }, {}, () => ({ matches: false }), { createElement: video, querySelector: () => null, documentElement: { appendChild() { self.early = 1; }, animate() {} } }, 1440, 900, class {});
     return self.nxMiH;
   };

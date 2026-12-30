@@ -156,8 +156,13 @@ function nxMnMake() {
     v.addEventListener("ended", () => l === nxMn.L[nxMn.f] && nxMnNext());
     v.addEventListener("error", () => { if (l.src && nxMn.how === "gl" && nxMn.codec === "av1") { nxMn.codec = "avc"; nxMn.blob.clear(); nxMnNext(); } else if (l.src) nxMnOut(); });
     if (nxMn.how === "gl") {
-      if (v.requestVideoFrameCallback) { const f = (_, d) => { l.at = d.mediaTime; nxMnUp(l); v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f); }
-      else { let t = -1; const f = () => { if (!v.paused && v.currentTime !== t) { t = l.at = v.currentTime; nxMnUp(l); } nxMf.on && requestAnimationFrame(f); }; l.loop = () => requestAnimationFrame(f); }
+      // looked at by hand, at every drawing of the screen (one watch for each video, however often it is woken)
+      const watch = () => { if (l.watch) return; l.watch = 1; let t = -1; const f = () => { if (!nxMf.on) { l.watch = 0; return; } if (!v.paused && v.currentTime !== t) { t = l.at = v.currentTime; nxMnUp(l); } requestAnimationFrame(f); }; requestAnimationFrame(f); };
+      if (v.requestVideoFrameCallback) {
+        const f = (_, d) => { l.told = 1; l.at = d.mediaTime; nxMnUp(l); v.requestVideoFrameCallback(f); }; v.requestVideoFrameCallback(f);
+        // a browser that plays and never tells of a picture: she stood still (30/12/2026)
+        l.loop = () => { if (l.blind) watch(); else if (!l.told) setTimeout(() => { if (!l.told && !v.paused && v.currentTime > .25) { l.blind = 1; watch(); } }, 700); };
+      } else l.loop = watch;
     } else { v.addEventListener("playing", () => l.want && nxMnIn(l)); v.addEventListener("timeupdate", () => l.i === nxMn.f && !l.want && nxMnBeat(l)); }
     nxMn.L.push(l);
     b.appendChild(v);
@@ -252,7 +257,7 @@ function nxMnPlay(n, cut, at = 0) {
     if (at || l.v.currentTime) l.v.currentTime = at;
     l.go = 1;
     nxMnWake(l);
-  }).catch(() => { if (run === m.run && nxMf.on && m.name) setTimeout(() => run === m.run && nxMnPlay("idle1", cut), 1500); });
+  }).catch(() => { if (run === m.run && nxMf.on) setTimeout(() => run === m.run && nxMnPlay("idle1", cut), m.name ? 1500 : 3000); });      // (30/12/2026: also when it was the first one of all: she stood still for the whole visit)
 }
 function nxMnWake(l) {
   if (!nxMn.on || !nxMn.seen || document.hidden || !nxMf.on || nxMn.how === "") return;

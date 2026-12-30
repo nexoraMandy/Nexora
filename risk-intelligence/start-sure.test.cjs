@@ -6,7 +6,7 @@ function page({ store = {}, net = true, status = 200 } = {}) {
   const cti = { click() { w.clicks++; } }, bag = { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
   class AC { constructor() { this.state = 'suspended'; w.ctx.push(this); } resume() { this.state = 'running'; return Promise.resolve(); } createBuffer() { return {}; } createBufferSource() { return { connect() {}, start() {} }; } }
   const g = { console, AudioContext: AC, performance: { now: () => w.now || 900 }, setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, clearTimeout() {}, sessionStorage: bag, localStorage: { getItem: () => null },
-    document: { documentElement: { classList: { contains: c => cls.has(c), add: c => cls.add(c), remove: c => cls.delete(c), toggle: (c, v) => (v ? cls.add(c) : cls.delete(c)) } }, querySelector: q => (q === '#cti' ? cti : label), getElementById: () => null },
+    document: { documentElement: { classList: { contains: c => cls.has(c), add: c => cls.add(c), remove: c => cls.delete(c), toggle: (c, v) => (v ? cls.add(c) : cls.delete(c)) } }, querySelector: q => (q === '#cti' ? cti : /#nxmf/.test(q) ? null : label), getElementById: () => null },
     getComputedStyle: () => ({ display: 'block' }), location: { href: 'https://x/#a', reload() { w.reloads++; } }, addEventListener: (k, f) => { (on[k] ||= []).push(f); },
     fetch: async (u, o) => { w.asked++; assert.equal(o.cache, 'reload'); if (w.answer) return w.answer(String(u)); if (!net) throw new Error('off'); return { ok: status === 200, status, headers: { get: () => w.head || null } }; } };
   g.self = g; vm.createContext(g); vm.runInContext(JS, g);
@@ -39,9 +39,16 @@ test('the server asks whether it is a robot: the page goes there to answer, it d
 });
 test('refused in the middle of the visit: the page goes to answer once, not again and again', async () => {
   const p = page({ status: 403 }); p.g.nxMain = 1; p.g.NXST.ready();
-  const hit = async h => { p.head = h; await p.g.fetch('/assets/vo/en/x.mp3', { cache: 'reload' }).catch(() => 0); await p.run(400); };
+  const hit = async h => { p.head = h; await p.g.fetch('/assets/vo/en/x.mp3', { cache: 'reload' }).catch(() => 0); await p.run(700); };
   await hit(null); assert.equal(p.reloads, 0, 'a common refusal is not the checkpoint');
   await hit('challenge'); await hit('challenge'); assert.equal(p.reloads, 1);
+});
+test('the page is loaded again only when it is refused three times in a row, and never over the opening of MANDY FILES (30/12/2026)', async () => {
+  const p = page({ status: 403 }); p.g.nxMain = 1; p.g.NXST.ready(); let n = 0; const no = { ok: false, status: 403, headers: { get: () => 'challenge' } };
+  p.answer = u => (u.includes('/assets/') || ++n < 3 ? no : { ok: true, status: 200, headers: { get: () => null } });
+  await p.g.fetch('/assets/a.mp3', { cache: 'reload' }); await p.run(700); assert.deepEqual([p.reloads, n], [0, 3]);
+  const q = page({ status: 403 }); q.head = 'challenge'; q.g.nxMain = 1; q.g.NXST.ready(); q.cls.add('nxmi-off');
+  await q.g.fetch('/assets/a.mp3', { cache: 'reload' }); await q.run(700); assert.equal(q.reloads, 0);
 });
 test('refused, but the page itself comes: loading it again answers nothing, so it stays, and the numbers wait before asking again', async () => {
   const p = page({ status: 403 }); p.g.nxMain = 1; p.g.NXST.ready(); let n = 0;

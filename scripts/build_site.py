@@ -403,6 +403,8 @@ import analytics
 if features.on('analytics'): s=analytics.apply(s)  # Vercel Web Analytics: visitas e pessoas diferentes (20/12/2026)
 import start_sure
 if features.on('intro_beta') and features.on('inicio_firme'): s=start_sure.apply(s)  # o toque no START nunca se perde, e o que não chegou é pedido de novo (28/12/2026)
+import ask_again
+if features.on('pede_de_novo'): s=ask_again.apply(s)  # arquivo recusado pela proteção da Vercel é pedido de novo (30/12/2026)
 import fresh
 if features.on('pagina_nova'): s=fresh.apply(s)  # a aba aberta antes de uma publicação percebe e se atualiza (24/12/2026)
 import diag

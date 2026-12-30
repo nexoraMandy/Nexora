@@ -106,6 +106,7 @@ FEATURES = {
     'analytics': True,        # 20/12/2026: Vercel Web Analytics (conta visitas e pessoas diferentes; precisa estar ativado no painel da Vercel)
     'abertura_files': True,   # 25/12/2026: a abertura do MANDY FILES (uma de três, por sorteio, na 1ª vez depois de carregar o site); desligada, só o carregamento rápido (scripts/mandy_files_open.js)
     'banda': True,            # 25/12/2026: a banda dos filmes (instrumentos gravados) na estação JAZZ LOUNGE e no MANDY FILES; desligada, volta a música gerada no navegador (scripts/band.py)
+    'pede_de_novo': True,     # 30/12/2026: arquivo recusado pela proteção da Vercel (ou perdido no caminho) é pedido de novo, até quatro vezes (scripts/ask_again.js)
     'inicio_firme': True,     # 28/12/2026: o toque no START dado antes de o site chegar é guardado, e o que falhou é pedido de novo (scripts/start_sure.js; precisa da intro_beta)
     'pagina_nova': True,      # 24/12/2026: a aba com o site antigo percebe a versão nova e se atualiza (scripts/fresh.js)
     # 26/12/2026, o dono: "Otimização do mapa de bolhas, eles tem que ter um esquema de só ser renderizado quando são vistos pois

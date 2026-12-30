@@ -10,7 +10,7 @@ function nxMlLoad() {
   const im = nxMl.im = new Image();
   im.decoding = "async";
   im.src = L.u;
-  (im.decode ? im.decode() : new Promise((r, x) => { im.onload = r; im.onerror = x; })).then(() => { nxMl.ok = 1; }, () => { nxMl.im = null; });
+  nxMiPic(im, 15e3).then(ok => { if (ok) nxMl.ok = 1; else nxMl.im = null; });
 }
 const nxMlShape = c => { const n = c.charCodeAt(0); return n - (n > 92 ? 36 : 35); };
 // where the mouth is in clip n at second t: [a b x  c d y  red green blue  more light to the right, below] (steps of V.l.k pictures, in small whole numbers: lips.py write)

@@ -74,12 +74,15 @@ self.NXST = (() => {
   // answer that question: it goes there, at most once every ten minutes, and never while something is being typed
   function refused() {
     const t = +get(KEY + "c") || 0, a = document.activeElement;
-    if (S.busy || Date.now() - t < 6e5 || (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value)) return;
+    if (S.busy || Date.now() - t < 6e5 || (a && /^(INPUT|TEXTAREA)$/.test(a.tagName) && a.value) || opening()) return;
     S.busy = 1;
     put(KEY + "c", Date.now());
     // only if the page itself is asked too: when it comes without a question, loading it again answers nothing (and takes the person back to the first screen)
-    f0.call(self, location.href.split("#")[0], { cache: "reload" }).then(r => { r.status === 403 ? location.reload() : S.busy = 0; }, () => { S.busy = 0; });
+    // three times in a row (30/12/2026): the guard refuses about 1 request in 7 by chance, and one of those took the visitor out of the film of MANDY FILES and back to its door
+    const ask = i => f0.call(self, location.href.split("#")[0], { cache: "reload" }).then(r => { if (r.status !== 403) S.busy = 0; else if (i < 2) setTimeout(() => ask(i + 1), 600); else opening() ? S.busy = 0 : location.reload(); }, () => { S.busy = 0; });
+    ask(0);
   }
+  const opening = () => H.classList.contains("nxmi-off") || !!(document.querySelector && document.querySelector("#nxmf.on .nxmi"));
   let f0 = self.fetch, quiet = 0, wait = 3e4;
   if (self.fetch) {
     // refused: the numbers of the site are not asked for again for a while (30 s, then 1, 2, 4 minutes). Asking every few seconds is what makes the server suspect the telephone more

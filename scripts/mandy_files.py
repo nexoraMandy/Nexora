@@ -154,8 +154,10 @@ bag:function(){try{return JSON.parse(L.getItem("nx_mib"))||{}}catch(e){return {}
 pick:function(){var q=/[?&]intro=(one|two|four)\b/.exec(location.search),s=H.bag(),b=(s.b||[]).filter(function(x){return H.d.o[x]});if(q)return q[1];
 if(!b.length){b=Object.keys(H.d.o);for(var i=b.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=b[i];b[i]=b[j];b[j]=t}if(b[0]===s.l)b.push(b.shift());try{L.setItem("nx_mib",JSON.stringify({b:b,l:s.l}))}catch(e){}}return b[0]},
 took:function(n){var s=H.bag();try{L.setItem("nx_mib",JSON.stringify({b:(s.b||[]).filter(function(x){return x!==n}),l:n}))}catch(e){}},
-film:function(n){var v=document.createElement("video"),e=H.d.o[n][H.up()?"t":"w"],a='video/mp4; codecs="av01.0.08M.10"',h='video/mp4; codecs="avc1.640028"',M=navigator.mediaCapabilities,go=function(c){v.src=e[c]},w=H.up()?[900,1800]:[1920,1080];
-v.muted=v.defaultMuted=true;v.playsInline=true;v.preload="auto";v.disablePictureInPicture=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("tabindex","-1");v.setAttribute("aria-hidden","true");
+film:function(n){var v=document.createElement("video"),e=H.d.o[n][H.up()?"t":"w"],left=["av1","avc"],a='video/mp4; codecs="av01.0.08M.10"',h='video/mp4; codecs="avc1.640028"',M=navigator.mediaCapabilities,go=function(c){left=left.filter(function(x){return x!==c});v.nxc=c;v.src=e[c]},w=H.up()?[900,1800]:[1920,1080];
+v.muted=v.defaultMuted=true;v.playsInline=true;v.preload="auto";v.disablePictureInPicture=true;v.setAttribute("muted","");v.setAttribute("playsinline","");v.setAttribute("tabindex","-1");v.setAttribute("aria-hidden","true");v.setAttribute("data-nxown","");
+v.addEventListener("error",function(){var c=v.nxc,whole=/^blob:/.test(v.currentSrc||v.src);if(!c||v.nxw||v.nxoff||!self.fetch)return;if(whole){c=left.shift();if(!c||!v.canPlayType(c==="av1"?a:h))return;v.nxc=c}
+v.nxw=1;fetch(e[c]).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){v.nxw=0;if(!v.nxoff)v.src=URL.createObjectURL(b)},function(){v.nxw=0})});
 if(!v.canPlayType(a))go("avc");else if(!v.canPlayType(h)||!M)go("av1");else{var f=function(c){return M.decodingInfo({type:"file",video:{contentType:c,width:w[0],height:w[1],bitrate:15e5,framerate:30}})};Promise.all([f(a),f(h)]).then(function(r){go(!r[0].supported||!r[0].smooth||!r[0].powerEfficient&&r[1].powerEfficient?"avc":"av1")}).catch(function(){go("avc")})}
 return v}};
 if(/^\/mandyfiles\/?$/i.test(location.pathname)&&!/^#(files|cabals)\/./.test(location.hash)&&H.can()){H.n=H.pick();
