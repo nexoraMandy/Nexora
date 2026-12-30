@@ -56,7 +56,8 @@ def room(st, t, z=1.12, dx=0., lamp=1., flood=0.):
 
 def studio(st, t, col, z=1., dx=0., was=None, at=0., word=None, a=0., e=99., size=None, gain=1.9, ring=1.):
     """the paper wall and the ring: col out of WALLS; from `was` the colour spreads at the second `at`; word: the name on the wall, from a to e"""
-    key, rg = st.view(st.key, dx, 0, z), st.view(st.ring, dx, 0, z); (w1, p1), (r1, q1) = WALLS[col]; wall, rc = hx(w1) * p1, hx(r1) * q1
+    if not ring and not hasattr(st, 'plain'): d = lambda q, w: cv2.resize(B(cv2.resize(q, None, fx=.125, fy=.125, interpolation=cv2.INTER_AREA), w / 8), (q.shape[1], q.shape[0]), interpolation=cv2.INTER_CUBIC); st.plain = d(st.key, 70), np.clip(d(st.ring, 190), 0, None) * .30      # no ring on the wall: only its light, where words stand
+    key, rg = [st.view(q, dx, 0, z) for q in ((st.key, st.ring) if ring else st.plain)]; ring = ring or 1.; (w1, p1), (r1, q1) = WALLS[col]; wall, rc = hx(w1) * p1, hx(r1) * q1
     if was:
         cx, cy = 540 - dx * z, H / 2 + (R.RC[1] - H / 2) * z; u = ss(t, at - .02, at + .36); f = np.clip((u * 1750 - np.hypot(st.x - cx, st.y - cy)) / 260 + .5, 0, 1); f = (f * f * (3 - 2 * f))[..., None]; (w0, p0), (r0, q0) = WALLS[was]; wall = hx(w0) * p0 * (1 - f) + wall * f; rc = lerp(hx(r0) * q0, rc, ss(t, at - .06, at + .08))
     s = key * wall + rg * rc * ring; return R.name(st, s, word, t, a, e, hx('ffffff') * gain) if word else s
