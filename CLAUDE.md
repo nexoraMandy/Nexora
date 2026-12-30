@@ -3127,7 +3127,9 @@ Pedido do dono: "tokens muito rapido podem entrar na lista sem o limite de 5, li
 - **O LUGAR DE ABERTURA (29/12/2026; o $ROOQ ficou 2 h sem leitura e o $OFFROUTER 4 h, e os dois saíram da página sem nada contra eles):** o Top 10 sozinho enche o tempo do
   robô, e quem ficava no fim da fila nunca era lido. Agora cada rodada começa por **um** token de fora do Top 10: o que espera há mais tempo, se já passou de `OLD_S` (a página tira
   da lista quem fica 2 h sem leitura completa); sem nenhum assim e com o Top 10 em dia, um token novo aceito na fila do scan ou o acompanhamento mais atrasado (havia rejeitados
-  esperando 5 dias pela releitura de 6 em 6 horas). Leitura que falha perde o lugar. Fora do Top 10, os mais antigos vêm antes. Nenhuma regra do filtro mudou.
+  esperando 5 dias pela releitura de 6 em 6 horas). Leitura que falha perde o lugar. Nenhuma regra do filtro mudou.
+  A **reserva** (os dois logo abaixo) vem depois do Top 10 e, atrasada, conta como ele: enquanto um token novo é lido, o último do Top 10 da página é reserva (o $TGRD ficou 35 min sem
+  leitura na primeira hora desta ordem). Depois dela, os mais antigos primeiro. Token novo lido em pedaços ganha um pedaço a cada `LATE_S`, para não parar os outros.
   Simulado com os tempos reais: o Top 10 segue no mesmo ritmo, e ninguém passa de 2 h nem com leituras duas vezes mais lentas (há teste de um dia inteiro).
 - **Token novo com a janela do lançamento para ler:** até 5 min por vez (`TURN_S`), os outros passam, e ele continua de onde parou (`go`).
 - **Falha:** releitura que falhou espera 2 min; token novo espera 5, 10, 20… até 60 min (`er`).
