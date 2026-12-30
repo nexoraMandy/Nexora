@@ -3338,7 +3338,7 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 | Prioridade | Bordão | Em português | Quando | Vídeos |
 |---|---|---|---|---|
 | 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, The Suitcase, The Name Game |
-| 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open, Half of the Answer, My Room, You Asked |
+| 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open, Half of the Answer, My Room, You Asked, Did Anybody Tell You |
 | 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Story of Every Token, Does Anybody Else Hear Jazz, The Last Show, Mandy on Telegram |
 | 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase, In or Out |
 | 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect, Who Holds It, The Story of Every Token |
@@ -3882,6 +3882,9 @@ Pedido do dono: "eu e você vai trabalhar numa automação para a Mandy… site 
 - **Vídeo:** `out/mandy-series/bot/pronto/NEXORA-Mandy-On-Telegram.mp4` (70 s, em pé, inglês, com a voz dela): o que acontece antes de um sinal (nove filtros, os recusados, a análise que não para, a espera), o sinal, o alerta e o token da comunidade. O `README.md` de lá diz como refazer.
 - **Regras dele para o bot:** a convicção em cada sinal (gambling, muito boa se tiver dev, alto risco se tiver red flag leve); o alerta na hora em que o dev vende é "o nosso diferencial"; quem acha um token leva o crédito; não dar sinal no topo; 250 mil $NEXORA no Telegram e no site.
 - **Regra dele para vídeo e bot:** transparência sobre o que é checado, nunca os números da régua.
+- **Mais três vídeos curtos (30/12; o dono: "faça mais 3 vídeos… veja quais problemas a mandy resolve"):** `out/mandy-series/told/` DID ANYBODY TELL YOU? (o dev vendeu na noite de Natal, caso real do $VERIQ), `tabs/` CLOSE THE TABS (dezessete abas ou uma mensagem) e `calls/` NOBODY CALLS BACK (todo mundo dá call no topo e some).
+- **O X RECUSOU o vídeo em pé de 1080×1920 a 60 quadros por segundo (30/12).** Todo vídeo em pé vai ao dono em **1008×1792, 30 quadros por segundo, H.264**: `join30.sh` na série, ou `python3 scripts/pack_video.py --post ARQUIVO` para um já pronto.
+- **O alerta ainda não é "na hora" em todas as redes:** nos 10 tokens medidos levou de 1 min 40 a 9 min; na Ink, três vendas só foram percebidas 17 a 32 horas depois. Resolver antes de prometer (`BOT-TELEGRAM.md`).
 - **Medido em 30/12 nos 121 tokens com preço de entrada:** 14 dobraram, nenhum chegou a 5x, 29 estão acima da entrada e 23 saíram porque o dev ou uma carteira ligada a ele vendeu. Mandar todos do mesmo jeito não serve; o alerta rápido e o placar completo, sim.
 
 ### Fase N: idiomas (feito em 03/12/2026, pedido do dono)

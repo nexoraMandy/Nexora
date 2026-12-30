@@ -8,16 +8,27 @@ O dono: "Aprimore a boca dela e todo o resto e faça 3 vídeos com essa identida
 | `names/` THE NAME GAME (21 s) | segurança | Nove tokens se chamam Nexora. De olhos fechados não dá para saber qual é o nosso; pelo endereço dá. Termina com o CA inteiro |
 | `inout/` IN OR OUT (20 s) | o filtro | Cinco devs, uma carteira cada: o que ela fez decide. Parede vermelha ou verde |
 | `bot/` MANDY ON TELEGRAM (70 s) | o bot | O que acontece antes, durante e depois de um sinal, com o celular e o site de verdade (`bot/README.md`) |
+| `told/` DID ANYBODY TELL YOU? (19 s) | o bot: o alerta | "The dev sold. Three minutes ago. Did anybody tell you?" O caso real do $VERIQ na noite de Natal: 22:07 a venda, 22:12 fora da lista, e o preço cinco dias depois |
+| `tabs/` CLOSE THE TABS (19 s) | o bot: o CA colado | Dezessete abas para olhar um token; elas caem, e uma mensagem responde. Quem achou leva o nome no sinal |
+| `calls/` NOBODY CALLS BACK (20 s) | o bot: o acompanhamento | Todo mundo dá call no topo e some; ela diz o quanto confia, avisa quando dobra e avisa quando quebra |
 
-Os vídeos daqui (`pronto/`) são as cópias leves; os inteiros foram mandados no chat e se refazem com `join.sh`. **Nenhuma fala foi gravada para os três primeiros:** todas já estavam no site (0 crédito); o do bot tem 16 novas.
+Os vídeos daqui (`pronto/`) são as cópias leves; os inteiros foram mandados no chat e se refazem com `join.sh`. **Nenhuma fala foi gravada para os três primeiros:** todas já estavam no site (0 crédito); o do bot tem 16 novas e os três do bot juntos, 7 (`told/lines.py`).
 
-Bordões: YOU ASKED leva "Low lights, slow bass, nothing to worry about." e "Red flag: the dev sold."; THE NAME GAME, "Names can be faked. Addresses can't." e "Happy hunting, detective."; IN OR OUT, "He burned everything he kept.", "The dev sold through a side wallet. Out." e "The dev never sold. Not one cent."
+Bordões: YOU ASKED leva "Low lights, slow bass, nothing to worry about." e "Red flag: the dev sold."; THE NAME GAME, "Names can be faked. Addresses can't." e "Happy hunting, detective."; IN OR OUT, "He burned everything he kept.", "The dev sold through a side wallet. Out." e "The dev never sold. Not one cent."; DID ANYBODY TELL YOU?, "Red flag: the dev sold." Os outros dois não levam nenhum: não há motivo na história.
 
 ## O que melhorou nela (vale para todo episódio novo: `V3 = 1` no `act.py`, que o `base.py` já põe)
 - **A boca segue os sons, não as letras** (`../mandy-presents/phones.py`): "welcome", "to" e "room" arredondam o lábio; M, B e P fecham; F e V encostam. Palavra nova: `phones.py learn DICIONARIO palavra …` (o CMU, `cmudict.dict`); se ela faltar, a cena não roda.
 - **Um jogo de dentes só**, o dela, preso ao crânio (`../mandy-presents/mend.py` e `teeth.png`): antes eles mudavam 17% de um quadro para o outro, agora 2 a 4%. O risco preto no canto da boca saiu.
 - **O resto:** sombra do queixo e do cabelo no pescoço, pescoço mais curto, sem a linha clara na gola, dobras no moletom, fios soltos, e o azul do moletom não estoura mais na luz (`her`, em `common.py`).
 - **Metade dos rostos, o mesmo filme:** `faces.py gen i 4 2` faz um sim, um não, e o `mend.py` calcula os do meio.
+
+## EM PÉ, PARA O X: 1008×1792, 30 QUADROS POR SEGUNDO
+Em 30/12/2026 o X recusou o vídeo do bot em 1080×1920 a 60. Com `EVEN=1` no ambiente, `mend.py`, `film.py`, `ui/rec.js` e `common.py` fazem só os quadros pares (metade do trabalho) e `join30.sh WORK NOME.mp4` monta o arquivo que o X aceita. Um filme já pronto: `python3 scripts/pack_video.py --post ARQUIVO`.
+
+## O celular, a conversa e os gráficos: `ui/` e `tele.py` (desde os três vídeos do bot)
+- `ui/kit.js` tem as peças (celular, conversa, etiquetas, gráfico); cada episódio desenha o seu no `EPISÓDIO/stage.js`. `node ui/rec.js EPISÓDIO WORK still PASTA 3 9` para olhar, `part 0..3 4` para gravar.
+- `tele.py`: a parede do estúdio com a palavra acesa, o vazio colorido, a camada do celular por cima e a página do fim ("Mandy on Telegram, coming soon", o CA).
+- **`REUSE` no `act.py`: a mesma fala, já filmada, num lugar novo.** O recorte dela do vídeo do bot entra com outra cor e outra parede, sem fazer nenhum rosto.
 
 ## O que é de todos
 - `common.py`: os lugares (`room`, `studio`, `files`, `card` preta, `page` branca), a luz nela (`her`), o filtro (`film`), as legendas (`words`), os papéis (`sticker`), o carimbo (`stamp`), a bolha com um nome (`bubble`, `burst`), o confete.

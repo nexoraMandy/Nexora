@@ -9,7 +9,8 @@ entram com a qualidade total").
     python3 scripts/pack_video.py --post out/x-video/NEXORA-X.mp4   a copy X and Telegram accept
 
 Packing keeps the name: the small file takes the place of the big one, and the big one stays beside
-it as NAME.full.mp4, which git ignores. Send THAT one to the owner: it is the one to post.
+it as NAME.full.mp4, which git ignores. Send THAT one to the owner: it is the one to post. A standing film (1080x1920)
+is refused by X: send the copy that --post makes, NAME-X.full.mp4.
 
 AV1, 10 bits (no steps in the dark scenes) and Opus: smaller AND closer to the original than H.265 in
 the three films compared on 29/12/2026. Above CRF 48 the face of the detective gets stains of colour,
@@ -116,12 +117,22 @@ def pack(path, crf=CRF):
 
 
 def post(path):
-    """AV1 is refused by X and by older phones: back to H.264, for when the full copy is gone."""
-    out = os.path.splitext(path)[0] + '.full.mp4'
+    """A copy X accepts. X refuses AV1, and on 30/12/2026 it refused a standing film of 1080x1920 at 60 pictures a second:
+    standing films go out at 1008x1792 and 30 (X takes 1900 of height at most). A lying one only goes back to H.264."""
+    base = os.path.splitext(path)[0].removesuffix('.full')
+    full = base + '.full.mp4'
+    src = full if os.path.exists(full) else path
+    size = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height',
+                           '-of', 'csv=p=0:s=x', src], check=True, capture_output=True, text=True).stdout.strip()
+    width, height = (int(n) for n in size.split('x')[:2])
+    tall = height > 1900 and height > width
+    out = base + '-X.full.mp4' if tall else full
     if os.path.exists(out):
         print(f'{rel(out)} is already there')
         return
-    subprocess.run(['ffmpeg', '-v', 'error', '-n', '-i', path, '-c:v', 'libx264', '-crf', '17', '-preset', 'medium',
+    fit = ['-vf', 'fps=30,scale=-2:1792:flags=lanczos,setsar=1', '-profile:v', 'high', '-level:v', '4.0',
+           '-maxrate', '12M', '-bufsize', '18M', '-g', '60', '-ar', '44100'] if tall else []
+    subprocess.run(['ffmpeg', '-v', 'error', '-n', '-i', src, *fit, '-c:v', 'libx264', '-crf', '17', '-preset', 'medium',
                     '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', out], check=True)
     print(f'{rel(out)}: {os.path.getsize(out) / 1e6:.1f} MB, ready to post')
 

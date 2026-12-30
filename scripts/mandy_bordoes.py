@@ -27,7 +27,7 @@ LOCK = ROOT / 'data/mandy_bordoes.json'
 TAG = {'en': 'bt1', 'pt': 'js3'}
 # os filmes com a voz dela, do mais antigo ao mais novo
 FILMES = ['Dev Wallet Map', 'Scan Queue', 'Eighteen Seconds', 'The Boss', 'The Music Box', 'The Suspect', 'Mandy Files', 'Clean Hands', 'The Repeat Offender', 'The Partner', 'Four Signatures', 'The Naughty List',
-          'The Coin in the Bread', 'Case Still Open', 'Case Closed', 'One Pocket', 'Half of the Answer', 'Strings Attached', 'Mandy Picks, You Check', 'Who Bought First', 'Who Holds It', 'The Fastest Hand', 'The Suitcase', 'The Story of Every Token', 'My Room', 'Does Anybody Else Hear Jazz', 'The Last Show', 'You Asked', 'The Name Game', 'In or Out', 'Mandy on Telegram']
+          'The Coin in the Bread', 'Case Still Open', 'Case Closed', 'One Pocket', 'Half of the Answer', 'Strings Attached', 'Mandy Picks, You Check', 'Who Bought First', 'Who Holds It', 'The Fastest Hand', 'The Suitcase', 'The Story of Every Token', 'My Room', 'Does Anybody Else Hear Jazz', 'The Last Show', 'You Asked', 'The Name Game', 'In or Out', 'Mandy on Telegram', 'Did Anybody Tell You', 'Close the Tabs', 'Nobody Calls Back']
 FOUND = dict(en="Here's what I found. The details are on the screen.", pt="Aqui está o que eu encontrei. Os detalhes estão na tela.")
 CENT = dict(en="The dev never sold. Not one cent.", pt="O dev nunca vendeu. Nem um centavo.")
 BACK = dict(en="Back already? Let's find something interesting.", pt="Voltou rápido! Bora achar alguma coisa interessante.")
@@ -37,7 +37,7 @@ BORDOES = [
     dict(k='names', prio=1, en="Names can be faked. Addresses can't.", pt="Nomes podem ser falsificados. Endereços, não.", p=[[0, 5]],
          quando='nome copiado, token clonado, qualquer prova de endereço', onde=['clo_all', 'names'], vezes=['Eighteen Seconds', 'The Music Box', 'Four Signatures', 'The Naughty List', 'Case Closed', 'Strings Attached', 'The Suitcase', 'The Name Game']),
     dict(k='flag', prio=1, en="Red flag: the dev sold.", pt="Alerta: o dev vendeu.", p=[[0, 16]],
-         quando='a prova da venda aparece', onde=['ser_mid', 'mapa'], vezes=['Dev Wallet Map', 'Eighteen Seconds', 'Mandy Files', 'Case Still Open', 'Half of the Answer', 'My Room', 'You Asked']),
+         quando='a prova da venda aparece', onde=['ser_mid', 'mapa'], vezes=['Dev Wallet Map', 'Eighteen Seconds', 'Mandy Files', 'Case Still Open', 'Half of the Answer', 'My Room', 'You Asked', 'Did Anybody Tell You']),
     dict(k='found', prio=1, en="Here's what I found.", pt="Aqui está o que eu encontrei.", grava=FOUND, corte=dict(en=(0, 1.30), pt=(0, 1.65)), p=[[0, 4]],
          quando='abrir ou fechar a investigação; sem "the details are on the screen"', onde=['closed', 'still'], vezes=['The Repeat Offender', 'The Coin in the Bread', 'Case Still Open', 'One Pocket', 'Who Bought First', 'The Fastest Hand', 'The Story of Every Token', 'Does Anybody Else Hear Jazz', 'The Last Show', 'Mandy on Telegram']),
     dict(k='sold', prio=1, en="The dev never sold.", pt="O dev nunca vendeu.", mais='Not one cent.', grava=CENT, corte=dict(en=(0, 1.15)), p=[[0, 7]],
@@ -67,7 +67,7 @@ BORDOES = [
 ]
 # other recordings heard in the films (out/*/acting.py): not catchphrases, but without them a film cannot be made again. Never deleted.
 FILMS = ('7b0b182b 9f4636ae 23c2ee24 42301682 eb57328c d54c0ecc 9ebc2089 3f2fd4d3 5aaeb96d cd605001 0708f80d 8a21f853 554c107e f7810d95 f0f3daf7 9e2bb91d da4a92af 8bdee6d6 3f4e8927 3cb1a1ae ae2de789 dd30e986 9af218b9 d0891e29 0506e3e5 8a9bd279 51ec4098 313e41af e7b9cb9d dec13456 '
-         '5c793f73 0015474a dcf7e5f4 5961943d 7dbf2cd4 5a1dc0f1 be5b3362 28005465 d27fdb2e').split()
+         '5c793f73 0015474a dcf7e5f4 5961943d 7dbf2cd4 5a1dc0f1 be5b3362 28005465 d27fdb2e 2e7c17e4').split()
 
 
 def full(b, lang):
