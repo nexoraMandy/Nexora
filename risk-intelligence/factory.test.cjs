@@ -137,6 +137,7 @@ test('a stretch in which the wallets did not move is not asked for; an end that 
   const nonce = b => (b >= 5e5 ? 8 : 7), holds = b => (b >= 9e5 ? '0xaa' : '0xbb');              // one signs in the piece of 500 000, the other is paid in the one of 900 000 (its nonce stays)
   let deaf = -1, asked = 0;
   globalThis.fetch = async (_u, o) => ({ ok: true, json: async () => JSON.parse(o.body).map(q => {
+    if (q.method === 'eth_getLogs') return { id: q.id, result: [] };
     asked++;
     const b = parseInt(q.params[1], 16);
     if (b === deaf) return { id: q.id, error: { code: -32000 } };
@@ -149,6 +150,17 @@ test('a stretch in which the wallets did not move is not asked for; an end that 
       assert.equal(asked, 3 * 9, 'one look at each end');
       deaf = 2e5 - 1;
       assert.deepEqual(await OLD.still(who, ['0x' + 'c'.repeat(40)], starts, 1e5, { over: () => false }), [7e5], 'asked the slow way, never taken for empty');
+      // what one server looked at is not looked at again by the next one
+      deaf = -1;
+      const kept = new Map(), store = { cmd: async (c, k, v) => (c === 'SET' ? (kept.set(k, v), 'OK') : c === 'MGET' ? [k, v].map(x => kept.get(x) ?? null) : kept.get(k) ?? null) };
+      Object.assign(L.NET.old, { store, k: x => x });
+      const all = { address: ['0x' + 'c'.repeat(40)], topics: [L.T.TRANSFER, who.map(L.pad)] }, size = OLD.PER * L.NET.old.span;
+      const calm = who.slice(1);
+      await OLD.family(all, 0, 3 * size - 1, null, null, calm);
+      const looks = asked;
+      OLD.MEM.clear();
+      await OLD.family(all, 0, 3 * size - 1, null, null, calm);
+      assert.equal(asked, looks);
     });
   } finally { globalThis.fetch = real; }
 });
