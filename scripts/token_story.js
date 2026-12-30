@@ -93,6 +93,7 @@ function nxTyThesis(t) {
 // ---- DEV: what the wallet that launched it did, in numbers read on the blockchain
 function nxTyDid(t) {
   const y = nxTyOf(t).dev || {}, g = t.gate || {}, T = (en, pt, a, b) => [nxV3T(en, pt), a ? nxV3T(a, b) : ""], n = (v, a, b) => v === 1 ? a : b.replace("#", v), out = [];
+  if (y.fac && self.nxBankr) nxBankr(y.fac, nxV3T(0, 1)).forEach(x => out.push([x, ""]));
   if (y.ts || t.born) out.push(T(`Launched it on ${nxTyDate(y.ts || t.born)}`, `Lançou em ${nxTyDate(y.ts || t.born)}`));
   if (y.got > 0) out.push(y.got >= 99.9 ? T("The whole supply was born in this wallet", "O supply inteiro nasceu nesta carteira") : T(`Got ${nxTyPc(y.got)} of the supply at the launch`, `Ficou com ${nxTyPc(y.got)} do supply no lançamento`));
   if (y.buys > 0) out.push(y.got > 0 ? T(n(y.buys, "Bought once more afterwards", "Bought # more times afterwards"), n(y.buys, "Comprou mais uma vez depois", "Comprou mais # vezes depois")) : T(n(y.buys, "Bought once", "Bought # times"), n(y.buys, "Comprou uma vez", "Comprou # vezes")));

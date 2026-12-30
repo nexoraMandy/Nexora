@@ -229,6 +229,10 @@ def prune(work, now):
 def update_maps(work, head):
     def one(item):
         tok, w = item
+        if (w.get('e') or {}).get('fac'):                       # a launch of Bankr: its map came with the reading (factory.py)
+            if w['e'].get('map'):
+                w['map'], w['mc'] = w['e'].pop('map'), w['e'].get('checkedAt')
+            return
         if not (w.get('e') or {}).get('mint') or time.time() > bt_start + TURN_S + 120:
             return
         try:

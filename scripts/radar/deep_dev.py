@@ -505,6 +505,8 @@ def supply(token):
 
 def check(token, entry, head, prev=None):
     """Deep check of one token. entry = its token_gate cache entry (mint and the token-flow cluster)."""
+    if entry.get('fac'):                               # a launch of Bankr: its whole reading came with the gate (factory.py)
+        return entry.get('deep') or {'v': VERSION, 'status': 'ERROR', 'why': 'not read', 'checkedAt': int(time.time())}
     prev = prev if prev and prev.get('v') == VERSION else None
     if prev and prev.get('status') == 'SOLD':
         return prev                                    # a dev that sold stays sold

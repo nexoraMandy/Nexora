@@ -44,6 +44,7 @@ import rpc  # noqa: E402
 import pool_lp  # noqa: E402
 import proof  # noqa: E402
 import price_path  # noqa: E402
+import factory  # noqa: E402
 from keccak import topic  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -548,6 +549,26 @@ def summary(entry, gp, tr, cluster):
     }
 
 
+FACTORY_S = 600                                            # the longest one launch of Bankr is read at a time
+
+
+def by_factory(r, cache, why):
+    """Reads the token with the analysis of the queue when it is a launch of Bankr (factory.py). True = the row has its answer."""
+    tok, entry = r['token'], cache['tokens'].get(r['token']) or {}
+    if not factory.ours(tok, entry, why):
+        return False
+    got = factory.scan(CHAIN, tok, r.get('on'), time.time() + FACTORY_S, log=log)
+    if got:
+        cache['tokens'][tok] = got['entry']
+        factory.put(r, got, excused)
+        log(f"  {r['symbol']}: launch of Bankr,", ' '.join(r['gateReasons']) or 'PASS')
+        return True
+    if not entry.get('fac'):
+        return False                                       # not one of them after all, or not read: what the robot found stands
+    r['gateReasons'], r['gate'] = ['DEV_CHECK_FAILED'], summary(entry, None, None, set())
+    return True
+
+
 def gate(rows, policy, now, progress=True):
     """Applies the four checks to radar rows (in place): r['gate'] = summary, r['gateReasons'] = failures."""
     cache = load_cache()
@@ -574,13 +595,17 @@ def gate(rows, policy, now, progress=True):
             deployers[e['mint']['signer']] = deployers.get(e['mint']['signer'], 0) + 1
     for i, r in enumerate(live):
         tok = r['token']
+        if by_factory(r, cache, []):                       # a launch of Bankr already known: read by the analysis of the queue
+            continue
         gp = goplus(tok)
-        reasons = goplus_reasons(gp)
+        reasons = factory.reasons(CHAIN, tok, goplus_reasons(gp), gp)
         try:
             dev_reasons, entry = dev_check(tok, gp, head, cache, deployers)
         except Exception as e:  # noqa: BLE001
             dev_reasons, entry = ['DEV_CHECK_FAILED'], {}
             log('  dev check failed', r['symbol'], str(e)[:120])
+        if by_factory(r, cache, dev_reasons):              # signed by a robot of Bankr: who asked for it can be read (factory.py)
+            continue
         reasons += dev_reasons
         if entry.get('mint') and not dev_reasons:          # the pool itself, read on chain (pool_lp.py)
             try:

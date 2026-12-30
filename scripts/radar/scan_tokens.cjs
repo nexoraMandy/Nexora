@@ -11,11 +11,15 @@ const API = path.join(__dirname, '../../api/');
 const L = require(API + '_scan_lib.cjs');
 const DATA = require(API + '_scan_data.json');
 const T = require(API + '_scan_token.cjs');
+// SCAN_STORE = a folder where the old logs of a launch are kept between two runs (api/_scan_old.cjs, 30/12/2026): they never change, and they take minutes to read.
+const KEEP = process.env.SCAN_STORE || '';
 const EACH_MS = Number(process.env.SCAN_EACH_MS || 5 * 60 * 1000), WORKERS = Number(process.env.SCAN_WORKERS || 3);
 
 const store = () => {
-  const mem = new Map();
-  return { mem, cmd: async (c, k, v) => (c === 'GET' ? mem.get(k) ?? null : c === 'SET' ? (mem.set(k, v), 'OK') : null), pipe: async a => a.map(() => null) };
+  const mem = new Map(), old = k => KEEP && String(k).startsWith('old:') ? path.join(KEEP, k.replace(/:/g, '_')) : null;
+  const get = k => { const f = old(k); if (!f) return mem.get(k) ?? null; try { const v = fs.readFileSync(f, 'utf8'); fs.utimesSync(f, new Date(), new Date()); return v; } catch { return null; } };
+  const set = (k, v) => { const f = old(k); if (f) { fs.mkdirSync(KEEP, { recursive: true }); fs.writeFileSync(f + '.part', v); fs.renameSync(f + '.part', f); } else mem.set(k, v); return 'OK'; };
+  return { mem, cmd: async (c, k, ...a) => (c === 'GET' ? get(k) : c === 'MGET' ? [k, ...a].map(get) : c === 'SET' ? set(k, a[0]) : null), pipe: async a => a.map(() => null) };
 };
 
 async function scan(chain, token, on) {

@@ -85,6 +85,7 @@ import behind  # noqa: E402
 import cross  # noqa: E402
 import rpc  # noqa: E402
 import token_gate  # noqa: E402
+import factory  # noqa: E402
 import token_radar  # noqa: E402
 import wallets_v3  # noqa: E402
 
@@ -529,6 +530,29 @@ def wide_again(work, market, policy):
         log(f"  {w.get('sym')}: the group of the dev is {len(d['members'])} wallets, clean: out of the ones rejected for good")
 
 
+def false_alarm(tok, w):
+    """Out for good only because the factory that made it is written as its owner, or because a robot of Bankr signed its launch (factory.py, 30/12/2026)? Pure."""
+    why = set(w.get('why') or []) & PERMANENT
+    return w.get('st') == 'REJECTED' and not w.get('fz') and bool(why) and why <= factory.FALSE_ALARMS | (factory.WHO if tok.endswith(factory.SUFFIX) else set())
+
+
+def alarm_again(work, market, policy):
+    """Those are read again, once: with the market fine they get the whole scan, like a new token."""
+    for t, w in work['tokens'].items():
+        if not false_alarm(t, w):
+            continue
+        only = set(w['why']) & PERMANENT <= factory.FALSE_ALARMS
+        if only and not factory.sealed(CHAIN, t):
+            w['fz'] = 1                                    # the alarm is true, or the factory is another one: it stays out
+            continue
+        w['fz'] = 1
+        why = token_gate.market_reasons(market[t], policy) if t in market else ['NO_QUOTE']
+        w.update(st='REJECTED' if why else 'ERROR', why=why, sc=0)
+        for k in ('er', 'go', 'case'):
+            w.pop(k, None)
+        log(f"  {w.get('sym')}: refused by a false alarm of the factory, read again")
+
+
 def follow_due(w):
     """When the next follow-up of a token that left is due: FOLLOW_S after its last look (scan or follow-up)."""
     if w.get('fe'):
@@ -547,8 +571,15 @@ def follow_token(tok, w, head, cache):
     if entry.get('devStatus') == 'SOLD' and (entry.get('scan') or {}).get('cluster'):
         entry['devStatus'] = None                          # go on reading: new sales belong in the case file (old ones stay)
     cache['tokens'][tok] = entry
+    if entry.get('fac'):                                   # a launch of Bankr (factory.py)
+        got = factory.scan(CHAIN, tok, 1, time.time() + token_gate.FACTORY_S, log=log)
+        if not got:
+            raise RuntimeError('not read')
+        w['map'] = got['entry'].pop('map', None) or w.get('map')
+        w['e'] = got['entry']
+        return [c for c in got['why'] if c in PERMANENT]
     gp = token_gate.goplus(tok)
-    reasons = [c for c in token_gate.goplus_reasons(gp) if c in PERMANENT]
+    reasons = [c for c in factory.reasons(CHAIN, tok, token_gate.goplus_reasons(gp), gp) if c in PERMANENT]
     dev, entry = token_gate.dev_check(tok, gp, head, cache, deployers)
     reasons += [c for c in dev if c in PERMANENT]
     d = deep_dev.check(tok, entry, head, entry.get('deep'))
@@ -1091,6 +1122,7 @@ def main(mode, state_dir, done_file=None):
     token_gate.use_standard(before.get('std'))
     token_gate.mark_market(market.values(), policy)
     wide_again(work, market, policy)
+    alarm_again(work, market, policy)
     place_accepted(work, market, radar, site, policy, now)
     if mode == 'step':
         check_projects(work, market, rows, now, prev_top)

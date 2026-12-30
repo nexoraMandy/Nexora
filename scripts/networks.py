@@ -13,6 +13,16 @@ NETS = {
 JS = r'''
 /*nx-net*/self.NXNETS=__NETS__;self.nxNet=c=>NXNETS[c]||NXNETS.robinhood;self.nxNetL=pt=>{const n=Object.values(NXNETS).map(x=>x.s);return n.slice(0,-1).join(", ")+(pt?" ou ":" or ")+n[n.length-1]};
 '''.strip()
+# Lançamento da Bankr (30/12/2026, o dono: "quem controla é o Deployer… você pode sim pôr essa informação, no caso do selo da Bankr, explicando a situação"): as mesmas frases na fila do
+# scan, no mapa do dev e na aba DEV. Só o que foi lido (api/_scan_factory.cjs): f = {era, by, byX, fees, feesX, relay, seal, n, more}. Devolve texto puro, uma frase por item.
+BANKR = r'''
+self.nxBankr=(f,pt)=>{if(!f||!f.era)return[];const T=(p,e)=>pt?p:e,a=x=>x.slice(0,6)+"…"+x.slice(-4),w=(x,h)=>a(x)+(h?T(" (@"+h+" no X, segundo a Bankr)"," (@"+h+" on X, says Bankr)"):""),o=[];
+o.push(f.relay?T("Lançado pela Bankr. Quem assina é o robô deles, que lança para todo mundo: ele não é o dev.","Launched through Bankr. Their robot signs it, as it does for everybody: it is not the dev."):T("Lançado pela Bankr.","Launched through Bankr."));
+if(f.by)o.push(T("Quem pediu este lançamento foi "+w(f.by,f.byX)+".","The one who asked for this launch was "+w(f.by,f.byX)+".")+(f.more?T(" Essa carteira pede um lançamento atrás do outro."," That wallet asks for launch after launch."):f.n>1?T(" Essa carteira já pediu "+f.n+" lançamentos lá."," That wallet has asked for "+f.n+" launches there."):""));
+const g=(f.fees||[]).filter(x=>x!==f.by);if(g.length)o.push(T("As taxas das negociações vão para ","The trading fees go to ")+g.slice(0,3).map((x,i)=>w(x,i?"":f.feesX)).join(", ")+".");
+if(f.seal)o.push(T("O dono que aparece no contrato é a fábrica que fez o token, não o dev. Testamos em nome dela: não dá para criar mais tokens, e a liquidez do lançamento fica presa lá.","The owner written in the contract is the factory that made the token, not the dev. We tested it in its name: no more tokens can be made, and the liquidity of the launch is locked there."));
+return o};
+'''.strip().replace('\n', '')
 
 
 def on():
@@ -23,4 +33,4 @@ def apply(s):
     if s.count('</head>') != 1:
         raise SystemExit('networks: </head> não encontrado ou repetido')
     js = JS.replace('__NETS__', json.dumps(on(), ensure_ascii=False, separators=(',', ':')))
-    return s.replace('</head>', f'<script id="nx-net">{js}</script></head>', 1)
+    return s.replace('</head>', f'<script id="nx-net">{js}{BANKR}</script></head>', 1)

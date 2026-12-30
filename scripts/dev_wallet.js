@@ -274,6 +274,7 @@ function nxDvStory(m, g) {
   // the 3 biggest (a wallet that launched tokens always shown first); the rest in one line
   const pre = preAll.slice().sort((a, b) => !!((m.nodes || {})[b.a] || {}).lc - !!((m.nodes || {})[a.a] || {}).lc || (b.eth || 0) - (a.eth || 0)).slice(0, 3);
   const node = a => g.nodes.find(n => n.a === a);
+  if (m.fac && self.nxBankr) nxBankr(m.fac, nxV3T(0, 1)).forEach(x => li.push(["in", _(x)]));      // a launch of Bankr: who asked for it, who gets the fees
   if (pre.length) {
     pre.forEach(e => {
       const n = node(e.a), what = e.eth ? nxDvEth(e.eth) : nxDvAmt(e), lc = n && n.info.lc;
