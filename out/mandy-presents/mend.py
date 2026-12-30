@@ -118,7 +118,7 @@ if __name__ == '__main__':
     if sys.argv[1] == 'base': [fill(k) for k in ks]; basis(); turn(); Lips(ks[0])                                              # what is worked out once, before the parts
     if sys.argv[1] == 'cut': cut()
     if sys.argv[1] == 'part':
-        i, n = int(sys.argv[2]), int(sys.argv[3]); st = int(sys.argv[4]) if len(sys.argv) > 4 else 1; J = [(k, f) for k in ks for f in range(0, act.count(k), st) if os.path.exists(f'{W}/raw/{k}/{f:04d}.npy')][i::n]; Z = {}
+        i, n = int(sys.argv[2]), int(sys.argv[3]); st = int(sys.argv[4]) if len(sys.argv) > 4 else 1; J = [(k, f) for k in ks for f in range(0, act.count(k), st) if os.path.exists(f'{W}/raw/{k}/{f:04d}.npy') and (not os.environ.get('EVEN') or (act.first(k) + f) % 2 == 0)][i::n]; Z = {}
         for k, f in J:
             p = f'{W}/fix/{k}/{f:04d}.png'
             if os.path.exists(p): continue

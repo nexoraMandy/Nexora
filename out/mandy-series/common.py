@@ -229,7 +229,7 @@ if __name__ == '__main__':
         w = int(os.environ.get('TW', 360)); c = min(len(I), int(os.environ.get('COLS', 6))); h = int(w * H / W); o = Image.new('RGB', (w * c, h * -(-len(I) // c))); [o.paste(Image.fromarray(i).resize((w, h), 3), (j % c * w, j // c * h)) for j, i in enumerate(I)]; o.save(sys.argv[3], quality=93)
     if cmd == 'part':
         os.makedirs(WK + '/v', exist_ok=True)
-        for n in range(int(sys.argv[3]), N, int(sys.argv[4])):
+        for n in range(0, N, 2 if os.environ.get('EVEN') else 1)[int(sys.argv[3])::int(sys.argv[4])]:                                                                                                                            # EVEN=1: thirty pictures a second, what X takes
             p = f'{WK}/v/{n:04d}.jpg'
             if os.path.exists(p) or (scene.shot(n / FPS) in scene.HER and not os.path.exists(f'{WK}/f/{n:04d}.png')): continue                     # not cut out yet: another round takes it
             Image.fromarray((scene.picture(st, n / FPS) * 255 + .5).astype(np.uint8)).save(p + '.tmp', 'JPEG', quality=96, subsampling=0); os.rename(p + '.tmp', p)

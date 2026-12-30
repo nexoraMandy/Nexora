@@ -231,7 +231,7 @@ if __name__ == '__main__':
     rd = lambda n: cv2.imread(next(q for q in (f'{W}/fix/{n}.png', f'{W}/raw/{n}.png') if os.path.exists(q)))[..., ::-1].astype(f32) / 255; g8 = lambda a: (cv2.cvtColor(cv2.resize(a, (512, 512), interpolation=cv2.INTER_AREA), cv2.COLOR_RGB2GRAY) * 255).astype(np.uint8); up = lambda a: cv2.resize(a, (PS, PS), interpolation=cv2.INTER_CUBIC)
     R0 = rd('rest'); G0 = g8(R0); dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM); dis.setFinestScale(0); yy, xx = np.mgrid[0:PS, 0:PS].astype(f32); R0p = up(R0); e = np.minimum(np.minimum(xx, PS - 1 - xx) / 70, (PS - 1 - yy) / 130); EDGE = sm(e, .05, 1.); TOP = sm(yy, 2, 120) if A0[0].max() > .5 else np.ones_like(yy); FIX = (sm(np.abs(xx - 530), 205, 300) * sm(yy, 778, 822)).astype(f32)
     st = int(sys.argv[4]) if cmd == 'part' and len(sys.argv) > 4 else 1; os.makedirs(OUT + '/f', exist_ok=True)
-    J = [(k, f) for k in ks for f in range(0, act.count(k), st)][int(sys.argv[2])::int(sys.argv[3])] if cmd == 'part' else [(k, int(round(float(t) * FPS)) - act.first(k)) for t in sys.argv[2:] for k in ks if 0 <= int(round(float(t) * FPS)) - act.first(k) < act.count(k)]; SH = {}
+    J = [(k, f) for k in ks for f in range(0, act.count(k), st) if not os.environ.get('EVEN') or (act.first(k) + f) % 2 == 0][int(sys.argv[2])::int(sys.argv[3])] if cmd == 'part' else [(k, int(round(float(t) * FPS)) - act.first(k)) for t in sys.argv[2:] for k in ks if 0 <= int(round(float(t) * FPS)) - act.first(k) < act.count(k)]; SH = {}
     for k, f in J:
         p = f'{OUT}/f/{act.first(k) + f:04d}.png'
         if cmd == 'part' and os.path.exists(p): continue
