@@ -11,5 +11,5 @@ SHOTS = dict(
 play, first, count = cast(SHOTS, VO)
 # her in the film before this one (../bot), with the same words, somewhere else: name: (from, to, from there, photo)
 REUSE = dict(ag=(4.75, 6., 46.70, 'b07'), ah=(12., 16., 56.50, 'b07'))
-CAM = dict(a=[(0., 1250, 540, 744), (2.999, 1190, 540, 746), (3., 1420, 540, 742), (4.75, 1320, 540, 744)])
+CAM = dict(a=[(0., 1250, 540, 744), (2.999, 1190, 540, 746), (3., 1090, 540, 752), (4.75, 1130, 540, 750)])
 if __name__ == '__main__': report(SHOTS, play, count, first)
