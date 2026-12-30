@@ -61,7 +61,7 @@ POSM = '0x7c5f5a4bbd8fd63184577525326123b519429bdc'              # Uniswap V4 po
 ETH_POOL = '0xd0b53d9277642d899df5c87a3966a349a798f224'          # WETH / USDC, Uniswap V3 (Base)
 MAJORS = {'WETH', 'ETH', 'USDC', 'USDT', 'USDBC', 'CBBTC', 'CBETH', 'WSTETH', 'DAI', 'EURC', 'AERO', 'VIRTUAL', 'WBTC',
           'RETH', 'EZETH', 'WEETH', 'LBTC', 'TBTC', 'USDE', 'SUSDE', 'USDS', 'GHO', 'USD+', 'USDZ', 'MORPHO', 'WELL', 'ZRO',
-          'SOL', 'XRP', 'DOGE', 'LINK', 'UNI', 'COMP', 'PYUSD', 'USDT0', 'FDUSD', 'CBXRP', 'CBDOGE', 'CBADA', 'CBLTC'}
+          'SOL', 'XRP', 'DOGE', 'LINK', 'UNI', 'COMP', 'PYUSD', 'USDT0', 'FDUSD', 'CBXRP', 'CBDOGE', 'CBADA', 'CBLTC', 'BRS', 'BRZ', 'BRLA', 'GNS'}      # the last ones: coins that follow the real, and a token that lives on other networks
 T_TRANSFER = rpc.TRANSFER
 T_SWAP_V4 = topic('Swap(bytes32,address,int128,int128,uint160,uint128,int24,uint24)')
 T_SWAP_V3 = topic('Swap(address,address,int256,int256,uint160,uint128,int24)')

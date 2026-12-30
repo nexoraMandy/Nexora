@@ -34,6 +34,7 @@ import concurrent.futures as cf
 import hashlib
 import json
 import math
+import os
 import sys
 import threading
 import time
@@ -66,6 +67,7 @@ MAX_CANDIDATES = 400
 PARALLEL = 3
 FUNDER_DAYS = 4
 NOT_READ = 'NOT_READ_YET'
+OLD_TURN = int(os.environ.get('NEXORA_OLD_TURN', 1))      # old launches of Bankr read for the first time in one search: one, the one that waits longest, so the new tokens never wait for them
 BANKR_S = 1500                  # the longest a launch of Bankr is read at a time: an old one takes ~25 minutes the first time
 MAX_SENDS = 300                 # a seed that signed more than this in the window is a service, not a dev
 
@@ -395,7 +397,7 @@ def each(fn, rows):
         return list(pool.map(fn, rows))
 
 
-def dev_first(rows, policy, now, head, deadline=None):
+def dev_first(rows, policy, now, head, deadline=None, must=()):
     """The hard gate and the deep dev check, starting from the dev: the rest is only read for a token whose dev is clean.
     Past `deadline` no other token is started: the ones left get NOT_READ_YET (base_live.py reads them next time)."""
     late = lambda: bool(deadline) and time.time() > deadline
@@ -442,13 +444,21 @@ def dev_first(rows, policy, now, head, deadline=None):
         return list(why)
     devs = each(dev, live)
     token_gate.save_cache(cache)
-    for r, why in zip(live, devs):
+    # The launches of Bankr come after everybody else. One older than the public nodes keep takes many minutes the first time: a search reads only OLD_TURN of those
+    # (the token asked for by name is always read); the others keep what the robot found (DEV_UNKNOWN) and wait for their turn.
+    bank = {r['token'] for r, why in zip(live, devs) if factory.ours(r['token'], cache['tokens'][r['token']], why) and NOT_READ not in why}
+    old = [t for t in bank if not cache['tokens'][t].get('fac') and BORN.get(t) and now - BORN[t] > 27 * 86400 and t not in must]
+    bank -= set(sorted(old, key=lambda t: cache['tokens'][t].get('oldTry') or 0)[OLD_TURN:])
+    for r, why in sorted(zip(live, devs), key=lambda x: (x[0]['token'] in bank, x[0]['token'] in old)):
         tok = r['token']
         entry, gp = cache['tokens'][tok], gps[tok]
-        if factory.ours(tok, entry, why) and NOT_READ not in why:      # a launch of Bankr: read by the analysis of the queue (factory.py)
+        if tok in bank:      # a launch of Bankr: read by the analysis of the queue (factory.py)
+            if tok in old:
+                entry['oldTry'] = int(time.time())
             got = None if late() else factory.scan(CHAIN, tok, r.get('on'), min(deadline or time.time() + BANKR_S, time.time() + BANKR_S), folder=OLD_DIR, log=deep_dev.log)
             if got:
                 cache['tokens'][tok] = got['entry']
+                token_gate.save_cache(cache)
                 factory.put(r, got, token_gate.excused)
                 deep_dev.log(f"  bankr {r['symbol']:<12} {' '.join(r['gateReasons']) or 'PASS'}")
                 continue
@@ -601,7 +611,7 @@ def main(only=None, also=(), skip=(), since=0, deadline=None, fresh=()):
         place = {t: k for k, t in enumerate(only)}
         rows.sort(key=lambda r: place[r['token']])
     head = clock()['head']
-    dev_first(rows, policy, now, head, deadline)
+    dev_first(rows, policy, now, head, deadline, must=set(only or ()) | set(also))
     age_from_mint(rows, now)
     for r in rows:
         if r['token'] in holds and 'HONEYPOT_HOLD_OPEN' not in r['gateReasons']:

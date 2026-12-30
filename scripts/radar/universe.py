@@ -9,6 +9,7 @@ Sources, each one recorded per wallet:
   gecko:SYM   senders of recent public trades >= US$ 50 in trending / new / high-volume pools
 
 Uso: python3 scripts/radar/universe.py [HORAS_INICIAIS=3] [POR_TOKEN=60]
+     python3 scripts/radar/universe.py cross PASTA [3]   (30/12/2026: who took 3 or more of the tokens of this month out of the pool in their first days)
      python3 scripts/radar/universe.py fresh PASTA   (24/12/2026: keeps the wallets already studied and adds new candidates:
        first buyers of the tokens that pass the filter now, recent public trades and the wallets the scan queue left in
        observation; PASTA has the state branch's top10.json and, when saved, scan.json = GET /api/scan of the site)
@@ -249,7 +250,42 @@ def fresh(folder, hours=3.0, per_token=40):
     print('universe', before, '->', len(wallets), 'contracts', out['counts']['contracts'])
 
 
-if __name__ == '__main__' and sys.argv[1:2] == ['fresh']:
+def cross(folder, days=3, least=3, busy=(40, 3000)):
+    """More people to read: who took the token out of the pool in the first days of `least` or more of the tokens NEXORA had on its list this month, and signed neither
+    too little nor like a robot. The first ones to buy (early_buyers) are mostly snipers and groups; these came a little later. It widens who is READ, never who passes."""
+    out = json.loads((ROOT / 'data/nexora_universe.json').read_text())
+    wallets = {w['address']: w for w in out['wallets']}
+    top, now = json.loads((Path(folder) / 'top10.json').read_text()), time.time()
+    seeds = {t['token'] for k in ('list', 'rejected') for t in top[k]} | {t for t, x in json.loads((ROOT / 'api/_found.json').read_text()).items() if t.startswith('0x')}
+    seeds |= {t['token'] for t in json.loads((ROOT / 'data/nexora_token_radar.json').read_text())['tokens'] if t['status'] == 'QUARANTINE'}
+    born, todo, head = {}, sorted(seeds), rpc.head(CHAIN)
+    for i in range(0, len(todo), 30):
+        for p in get(f"{DEX}/tokens/v1/{CHAIN}/" + ','.join(todo[i:i + 30])) or []:
+            a = p['baseToken']['address'].lower()
+            if p.get('pairCreatedAt'):
+                born[a] = min(born.get(a, 1 << 60), p['pairCreatedAt'])
+    took = {}
+    for t in [t for t in todo if t in born and born[t] / 1000 > now - 30 * 86400]:
+        lo = block_at(born[t] / 1000 - 60, head)
+        rows = rpc.logs(CHAIN, lo, min(head, lo + int(days * 86400 / rpc.BLOCK_S[CHAIN])), [rpc.TRANSFER, rpc.pad(POOL_MANAGER)], address=t, span=2_000_000)
+        for w in {rpc.unpad(x['topics'][2]) for x in rows if len(x['topics']) == 3}:
+            took.setdefault(w, set()).add(t)
+    some = sorted(w for w, v in took.items() if len(v) >= least and w not in wallets)
+    code = rpc.batch(CHAIN, [('eth_getCode', [a, 'latest']) for a in some], fast=True)
+    some = [a for a, c in zip(some, code) if c in ('0x', '0x0') or (c or '').startswith('0xef0100')]
+    n = rpc.batch(CHAIN, [('eth_getTransactionCount', [a, 'latest']) for a in some], fast=True)
+    some = [a for a, x in zip(some, n) if x and busy[0] <= int(x, 16) <= busy[1]]
+    for a in some:
+        wallets[a] = {'address': a, 'sources': [f'cross:{len(took[a])}']}
+    print('cross: tokens', len(born), 'took the token', len(took), 'new', len(some), flush=True)
+    out.update({'builtAt': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'wallets': sorted(wallets.values(), key=lambda w: w['address']),
+                'counts': {'wallets': len(wallets), 'contracts': sum(bool(w.get('contract')) for w in wallets.values())}})
+    (ROOT / 'data/nexora_universe.json').write_text(json.dumps(out, indent=1) + '\n')
+
+
+if __name__ == '__main__' and sys.argv[1:2] == ['cross']:
+    cross(sys.argv[2], least=int(sys.argv[3]) if len(sys.argv) > 3 else 3)
+elif __name__ == '__main__' and sys.argv[1:2] == ['fresh']:
     fresh(sys.argv[2])
 elif __name__ == '__main__':
     main(float(sys.argv[1]) if len(sys.argv) > 1 else 3.0, int(sys.argv[2]) if len(sys.argv) > 2 else 60)

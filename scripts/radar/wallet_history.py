@@ -77,8 +77,12 @@ def cached(name, build):
 # ---------------------------------------------------------------- collection
 
 def transfer_logs(wallets, start, end):
-    def build():
-        rows = []
+    """Every transfer of the wallets in the window. Kept in the cache with the wallets it is about: a second run with more of them reads only the new ones."""
+    f, g = CACHE / 'transfers.json', CACHE / 'transfers_who.json'
+    have = json.loads(f.read_text()) if f.exists() else []
+    read = set(json.loads(g.read_text())) if g.exists() else set(wallets) if have else set()
+
+    def build(wallets, rows):
         chunks = [wallets[i:i + 300] for i in range(0, len(wallets), 300)]
         for n, chunk in enumerate(chunks):
             padded = [rpc.pad(w) for w in chunk]
@@ -93,7 +97,12 @@ def transfer_logs(wallets, start, end):
                 log(f'logs {side} chunk {n + 1}/{len(chunks)}: {len(got)}')
         uniq = {(r[2], r[1]): r for r in rows}
         return sorted(uniq.values(), key=lambda r: (r[0], r[1]))
-    return cached('transfers.json', build)
+    new = [w for w in wallets if w not in read]
+    if new:
+        have = build(new, have)
+        f.write_text(json.dumps(have))
+    g.write_text(json.dumps(sorted(read | set(new))))
+    return have
 
 
 def receipts(hashes):
@@ -112,7 +121,10 @@ def receipts(hashes):
                 'gas': int(r['gasUsed'], 16) * int(r.get('effectiveGasPrice') or '0x0', 16), 'ok': r.get('status') == '0x1',
                 'logs': [[g['address'].lower(), g['topics'], g['data']] for g in r['logs'] if g['topics'] and g['topics'][0] in KEEP],
             }
-        f.write_text(json.dumps(have))
+        g = f.with_suffix('.new')                     # a run cut in the middle of the writing must not lose what is there
+        with g.open('w') as out:
+            json.dump(have, out)
+        g.replace(f)
         log(f'  receipts {min(i + 5000, len(todo))}/{len(todo)}')
     return have
 
@@ -453,13 +465,36 @@ def wallet_positions(evs, market, meta, now):
     return positions, st, gas_usd, last_trade, trades_24h, trades_7d
 
 
-def main(days=30):
+def met(old, new):
+    """{(a, b)}: a wallet read before and a new one that bought 3 or more tokens for the first time in the same second, and in the same block of the chain."""
+    at, pairs = defaultdict(list), defaultdict(list)
+    for w in old:
+        for p in w.get('positions') or []:
+            if p['buys'] and p.get('firstBuyAt'):
+                at[(p['token'], int(p['firstBuyAt']))].append((w['address'], p['firstTx']))
+    for w in new:
+        for p in w.get('positions') or []:
+            if p['buys'] and p.get('firstBuyAt'):
+                for a, h in at.get((p['token'], int(p['firstBuyAt'])), ()):
+                    pairs[(a, w['address'])].append((h, p['firstTx']))
+    pairs = {k: v for k, v in pairs.items() if len(v) >= 3}
+    hs = sorted({h for v in pairs.values() for x in v for h in x})
+    block = {h: (t or {}).get('blockNumber') for h, t in zip(hs, rpc.batch(CHAIN, [('eth_getTransactionByHash', [h]) for h in hs], fast=True))}
+    return {k for k, v in pairs.items() if sum(bool(block[a]) and block[a] == block[b] for a, b in v) >= 3}
+
+
+def main(days=30, more=False):
+    """more: only the wallets of the universe that the scores do not have yet, in the same window, added to the ones already scored (half a million receipts do not fit in memory twice)."""
     t_start = time.time()
     universe = json.loads((ROOT / 'data/nexora_universe.json').read_text())
     report = json.loads((ROOT / 'data/research/cubs-2026-12-18.json').read_text())
     policy = json.loads((ROOT / 'risk-intelligence/wallet-policy.json').read_text())
     contracts = {w['address'] for w in universe['wallets'] if w.get('contract')}
     wallets = sorted(w['address'] for w in universe['wallets'] if not w.get('contract'))
+    before = json.loads((ROOT / 'data/nexora_wallet_scores.json').read_text()) if more else None
+    if more:
+        known = {w['address'] for w in before['wallets']}
+        wallets, contracts = [w for w in wallets if w not in known], contracts - known
     sources = {w['address']: w['sources'] for w in universe['wallets']}
     import universe as uni  # noqa: E402  (block_at)
 
@@ -472,6 +507,8 @@ def main(days=30):
     rows = transfer_logs(wallets, start, end)
     log('transfer rows', len(rows))
     wset = set(wallets)
+    if more:
+        rows = [r for r in rows if r[4] in wset or r[5] in wset]
 
     tx_of = defaultdict(set)
     for b, li, h, tok, fr, to, data in rows:
@@ -584,7 +621,7 @@ def main(days=30):
             groups[m] = g['id']
 
     all_tokens = {e[3] for evs in events.values() for e in evs}
-    market = cached(f'dexscreener_{end}.json', lambda: dexscreener_tokens(sorted(all_tokens)))
+    market = cached(f'dexscreener_{end}{"_more" if more else ""}.json', lambda: dexscreener_tokens(sorted(all_tokens)))
     now = times[str(end)]                # the numbers are the ones of the last block read
 
     out_wallets = []
@@ -629,6 +666,17 @@ def main(days=30):
         })
     for w in contracts:
         out_wallets.append({'address': w, 'sources': sources.get(w, []), 'status': 'REJECTED', 'reasons': ['CONTRACT'], 'score': None})
+    if more:
+        both = met(before['wallets'], out_wallets)
+        out_wallets = before['wallets'] + out_wallets
+        by = {w['address']: w for w in out_wallets}
+        for a, b in both:
+            for x, y in ((a, b), (b, a)):
+                by[x]['syncWith'] = sorted({*(by[x].get('syncWith') or []), y})
+                if 'SYNCHRONIZED_ENTRIES' not in by[x]['reasons']:
+                    by[x]['reasons'].append('SYNCHRONIZED_ENTRIES')
+        log('with the ones read before: same block 3 times', len(both), 'pairs')
+        market, meta = {**before['market'], **market}, {**before['tokenMeta'], **meta}
     out_wallets.sort(key=lambda x: (x['status'] != 'WATCHLIST', -(x.get('score') or -1)))
     used = {p['token'] for x in out_wallets for p in x.get('positions', [])}
     result = {
@@ -646,4 +694,4 @@ def main(days=30):
 
 
 if __name__ == '__main__':
-    main(int(sys.argv[1]) if len(sys.argv) > 1 else 30)
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 30, 'more' in sys.argv[2:])
