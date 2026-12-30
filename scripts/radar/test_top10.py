@@ -950,7 +950,7 @@ class FoundAndFirst(unittest.TestCase):
         slow['on'] = 1
         self.assertEqual(G.market_reasons(slow, POLICY), [], 'on the site, and somebody bought it today: it stays')
         with mock.patch.object(G, 'LEFT', {tok(3): 'too little trading'}):
-            self.assertIn('LOW_VOLUME_24H', G.market_reasons(slow, POLICY))
+            self.assertIn('VOLUME_24H_LOW', G.market_reasons(slow, POLICY))
             busy = good(3)
             busy['on'] = 1
             self.assertEqual(G.market_reasons(busy, POLICY), [], 'it trades again: it passes like any other')
