@@ -172,16 +172,22 @@ def read_funders(cands, scores, state, cache):
     for a, _, _ in cands:
         if a in ask and ask[a] in svc and a not in known:
             known[a] = {'f': ask[a][1], 'svc': svc[ask[a]], 'on': ask[a][0]}
-    todo = [a for a, _, c in cands if c == 'robinhood' and a not in known]
-    head = rpc.head('robinhood')
+    # the rest is searched in the old state of its own network, one network after the other
+    home = rota.CHAIN, rota.STATE_URLS
+    for chain, urls in ((home[0], home[1]), ('base', ['https://base.api.pocket.network']), ('ink', ['https://rpc-qnd.inkonchain.com', 'https://ink-rpc.publicnode.com'])):
+        todo = [a for a, _, c in cands if c == chain and a not in known]
+        if not todo:
+            continue
+        head, rota.CHAIN, rota.STATE_URLS = rpc.head(chain), chain, urls
 
-    def one(a):
-        try:
-            known[a] = cache['funders'][a] = rota.first_funder(a, head, search)
-        except Exception as e:  # noqa: BLE001
-            log('funder unread', a, str(e)[:80])
-    with ThreadPoolExecutor(3) as ex:
-        list(ex.map(one, todo))
+        def one(a, head=head, chain=chain):
+            try:
+                known[a] = cache['funders'][a] = {**rota.first_funder(a, head, search), 'on': chain}
+            except Exception as e:  # noqa: BLE001
+                log('funder unread', a, str(e)[:80])
+        with ThreadPoolExecutor(3) as ex:
+            list(ex.map(one, todo))
+    rota.CHAIN, rota.STATE_URLS = home
     return known
 
 

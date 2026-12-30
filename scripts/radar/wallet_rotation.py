@@ -108,7 +108,10 @@ def first_funder(address, head, search):
         n = touched.index(True) if True in touched else len(cuts)
         lo, hi = (cuts[n - 1] if n else lo), (cuts[n] if n < len(cuts) else hi)
         search[address] = (lo, hi)
-    block = rpc.call(CHAIN, 'eth_getBlockByNumber', [hex(hi), True])
+    try:
+        block = rpc.call(CHAIN, 'eth_getBlockByNumber', [hex(hi), True], tries=2)
+    except Exception:  # noqa: BLE001     (older than what the usual nodes keep)
+        block = old_state([('eth_getBlockByNumber', [hex(hi), True])], tries=12)[0]
     tx = next((t for t in block['transactions'] if (t.get('to') or '').lower() == address and int(t['value'], 16) > 0), None)
     if not tx:
         return {'f': None, 'why': 'VIA_CONTRACT', 'at': int(block['timestamp'], 16)}      # a bridge or a contract delivered it
