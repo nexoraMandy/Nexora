@@ -90,7 +90,7 @@ self.NXSG = (() => {
 //   fetch (clips, sounds, voices, words), <img> and new Image(), <video> and <audio> on the page, and the letters (@font-face, which no browser ever asks for twice).
 // The code of the page only hears of a failure when all of them failed. The live numbers (/api/, read only) get one more try. Tests: NXAG.dbg().
 self.NXAG = (() => {
-  const WAIT = [250, 700, 1600, 3200], S = { again: 0, saved: 0, lost: 0, last: "" }, seen = new WeakMap(), fixed = new Map();
+  const WAIT = [250, 700, 1600, 3200], S = { again: 0, saved: 0, lost: 0, last: "" }, seen = new WeakMap(), fixed = new Map(), bytes = new Map();
   const path = u => { try { const x = new URL(u, location.href); return x.origin === location.origin ? x.pathname : ""; } catch (e) { return ""; } };
   const file = u => path(u).startsWith("/assets/"), sleep = ms => new Promise(ok => setTimeout(ok, ms)), bad = s => s === 403 || s === 429 || s >= 500;
   const note = u => { S.again++; S.last = path(u).split("/").pop(); };
@@ -160,11 +160,12 @@ self.NXAG = (() => {
     return "";
   }
   function letters(f) {
-    const u = rule(f), k = u + "|" + f.family;
+    const u = rule(f), k = [u, f.family, f.weight, f.style].join("|");      // one file can serve two weights: each of them failed, each of them comes back
     if (!u || !file(u) || fixed.has(k)) return;
     note(u);
-    fixed.set(k, sleep(120).then(() => self.fetch(u)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new FontFace(f.family, b, { weight: f.weight, style: f.style, unicodeRange: f.unicodeRange, display: "swap" }).load())
-      .then(n => { document.fonts.add(n); S.saved++; }).catch(() => { S.lost++; fixed.delete(k); }));
+    if (!bytes.has(u)) bytes.set(u, sleep(120).then(() => self.fetch(u)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }));
+    fixed.set(k, bytes.get(u).then(b => new FontFace(f.family, b, { weight: f.weight, style: f.style, unicodeRange: f.unicodeRange, display: "swap" }).load())
+      .then(n => { document.fonts.add(n); S.saved++; }).catch(() => { S.lost++; fixed.delete(k); bytes.delete(u); }));
   }
   const fonts = document.fonts;
   fonts && fonts.addEventListener && fonts.addEventListener("loadingerror", e => (e.fontfaces || []).forEach(letters));

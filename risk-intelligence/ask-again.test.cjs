@@ -1,13 +1,13 @@
 // What the server refuses is asked for again (scripts/ask_again.js, 30/12/2026)
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8'), JS = read('scripts/ask_again.js');
-function page(answer) {
+function page(answer, more = {}) {
   const on = {}, w = { asked: [], waits: [] };
   class El { constructor(src) { this.src = src; this.at = {}; this.on = {}; this.sent = []; } get currentSrc() { return this.src; } hasAttribute(k) { return k in this.at; } removeAttribute(k) { delete this.at[k]; } addEventListener(k, f) { (this.on[k] ||= []).push(f); } dispatchEvent(e) { this.sent.push(e.type); w.fire(this); } }
   class Img extends El {} class Media extends El { constructor(s) { super(s); this.paused = false; this.loads = 0; this.plays = 0; } load() { this.loads++; } play() { this.plays++; return Promise.resolve(); } }
   const g = { console, URL: Object.assign(function (u, b) { return new URL(u, b); }, { createObjectURL: () => 'blob:x' }), HTMLImageElement: Img, HTMLMediaElement: Media, Event: class { constructor(t) { this.type = t; } }, performance: { now: () => 0 },
     location: { href: 'https://s.app/mandyfiles', origin: 'https://s.app' }, setTimeout: (f, ms) => { w.waits.push(ms); setImmediate(f); }, addEventListener: (k, f) => { (on[k] ||= []).push(f); },
-    document: { styleSheets: [], fonts: null }, fetch: async (u, o) => { w.asked.push(u); return answer(w.asked.length, u, o); } };
+    document: { styleSheets: [], fonts: null }, fetch: async (u, o) => { w.asked.push(u); return answer(w.asked.length, u, o); }, ...more };
   g.self = g; vm.createContext(g); vm.runInContext(JS, g);
   // → true: the code of the page would have heard of the failure
   w.fire = t => { let stop = false; const e = { target: t, stopImmediatePropagation() { stop = true; } }; (on.error || []).forEach(f => f(e)); return !stop; };
@@ -52,4 +52,13 @@ test('the opening of MANDY FILES and Mandy at her desk do not give up at the fir
   assert.doesNotMatch(act, /nxMf\.on && m\.name\) setTimeout\(\(\) => run === m\.run && nxMnPlay\("idle1"/);      // also when it was the first clip of all
   assert.match(py, /v\.setAttribute\("data-nxown",""\)/);
   const page = read('index.html'); assert.ok(page.indexOf('id="nx-ag"') > 0 && page.indexOf('id="nx-ag"') < page.indexOf('id="nx-start"'));
+});
+test('the letters: one file that serves two weights was refused, and both weights come back with one more request', async () => {
+  const added = []; let failed;
+  const rule = w => ({ type: 5, style: { getPropertyValue: k => ({ 'font-family': '"Barlow Condensed"', 'font-weight': w, src: 'url("/assets/bc400.x.woff2")' })[k] || '' } });
+  const p = page(() => ({ ...yes, arrayBuffer: async () => 'letters' }), {
+    document: { styleSheets: [{ cssRules: [rule('400'), rule('500')] }], fonts: { addEventListener: (k, f) => { failed = f; }, add: f => added.push(f.weight) } },
+    FontFace: class { constructor(family, bytes, o) { Object.assign(this, o, { family, bytes }); } async load() { return this; } } });
+  failed({ fontfaces: ['400', '500'].map(weight => ({ family: '"Barlow Condensed"', weight, style: 'normal', unicodeRange: 'U+0-10FFFF' })) });
+  await p.rest(); assert.deepEqual([added.sort().join(), p.asked.length], ['400,500', 1]);
 });
