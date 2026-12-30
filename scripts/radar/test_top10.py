@@ -944,6 +944,17 @@ class FoundAndFirst(unittest.TestCase):
         market[tok(1)]['txns']['h6'] = {'buys': 0, 'sells': 4}
         self.assertEqual(top10.plan(rows, {'tokens': {}}, market, {}, POLICY, NOW)[1], [tok(2), tok(3), tok(1)])
 
+    def test_a_token_that_left_in_a_renewal_comes_back_only_as_a_new_one(self):
+        G = top10.token_gate
+        slow = good(3, volume={'h1': 0, 'h6': 50, 'h24': 400}, txns={'h1': {'buys': 0, 'sells': 0}, 'h6': {'buys': 1, 'sells': 0}, 'h24': {'buys': 6, 'sells': 5}})
+        slow['on'] = 1
+        self.assertEqual(G.market_reasons(slow, POLICY), [], 'on the site, and somebody bought it today: it stays')
+        with mock.patch.object(G, 'LEFT', {tok(3): 'too little trading'}):
+            self.assertIn('LOW_VOLUME_24H', G.market_reasons(slow, POLICY))
+            busy = good(3)
+            busy['on'] = 1
+            self.assertEqual(G.market_reasons(busy, POLICY), [], 'it trades again: it passes like any other')
+
     def test_nobody_is_held_there_today(self):
         for t, p in top10.token_gate.FIRST.items():
             self.assertTrue(isinstance(p.get('at'), (int, float)) and p.get('px'), 'a pick needs its hour and its price')

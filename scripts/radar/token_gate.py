@@ -90,6 +90,11 @@ PIN_S = 24 * 3600
 PIN_FALL = 0.30                # part of the price it had when it was picked
 
 
+# LEFT IN A RENEWAL OF THE LIST (30/12/2026, owner: "vamos renovar a lista de tokens"; "sai quem parou"): looked at one by one, with too little trading for days. They lose what a token of the site
+# has over a new one (a quiet day is forgiven, `excused`): each one goes on being read and comes back by itself on the day it passes the whole filter, as a new token does.
+LEFT = {}
+
+
 def released(tok, now, m=None, w=None):
     """Why the pick is over ('' = it still holds the first place). m = its row of the market now, w = what the robot knows of it."""
     p, m = FIRST.get(tok), m or {}
@@ -251,7 +256,7 @@ def few_people(w):
 def excused(r, reasons):
     if r.get('token') in KEEP:
         return [c for c in reasons if c not in KEEP_OK]
-    if r.get('on') and (((r.get('txns') or {}).get('h24') or {}).get('buys') or 0) >= MIN_BUYS_24H:
+    if r.get('on') and r.get('token') not in LEFT and (((r.get('txns') or {}).get('h24') or {}).get('buys') or 0) >= MIN_BUYS_24H:
         return [c for c in reasons if c not in QUIET]        # already on the site and somebody bought it today: it stays
     return list(reasons)
 
