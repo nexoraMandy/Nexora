@@ -34,7 +34,7 @@ async function piece(lo, hi, fam, deadline, half = {}) {
     if (n > 40) throw new L.Incomplete('old logs: the node does not answer');
     const r = await fetch(url[n % url.length], { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': L.UA }, cache: 'no-store',
       signal: AbortSignal.timeout(Math.max(1500, Math.min(25000, deadline ? deadline.left() - 1000 : 25000))),
-      body: JSON.stringify(todo.map(i => ({ jsonrpc: '2.0', id: i, method: 'eth_getLogs', params: [{ ...fam, fromBlock: L.hex(wins[i][0]), toBlock: L.hex(wins[i][1]) }] }))) }).then(x => (x.ok ? x.json() : null)).catch(() => null);
+      body: JSON.stringify(todo.map(i => ({ jsonrpc: '2.0', id: i, method: 'eth_getLogs', params: [{ ...fam, fromBlock: L.hex(wins[i][0]), toBlock: L.hex(wins[i][1]) }] }))) }).then(x => (x.ok ? x.json() : null)).then(L.many).catch(() => null);
     if (Array.isArray(r)) for (const x of r) if (x && Array.isArray(x.result) && todo.includes(x.id)) { out.push(...x.result.map(slim)); todo = half.todo = todo.filter(i => i !== x.id); }
     if (todo.length) await L.sleep(Math.min(4000, 700 + 300 * n));
   }
@@ -65,7 +65,7 @@ async function still(who, coins, starts, size, deadline) {
       for (let n = 0; n < 6 && Object.keys(got).length < q.length && !(deadline && deadline.over(6000)); n++) {
         if (n) await L.sleep(500 * n);
         const r = await fetch(url[n % url.length], { method: 'POST', headers: { 'content-type': 'application/json', 'user-agent': L.UA }, cache: 'no-store', signal: AbortSignal.timeout(12000),
-          body: JSON.stringify(q.map((x, i) => ({ jsonrpc: '2.0', id: i, method: x[0], params: x[1] })).filter(x => !(x.id in got))) }).then(x => (x.ok ? x.json() : null)).catch(() => null);
+          body: JSON.stringify(q.map((x, i) => ({ jsonrpc: '2.0', id: i, method: x[0], params: x[1] })).filter(x => !(x.id in got))) }).then(x => (x.ok ? x.json() : null)).then(L.many).catch(() => null);
         if (Array.isArray(r)) for (const x of r) if (x && typeof x.result === 'string' && x.result.length > 2) got[x.id] = x.result;
       }
       part.forEach((b, i) => { const at = i * (who.length + 1), all = Array.from({ length: who.length + 1 }, (_, j) => got[at + j]); if (all.every(Boolean)) seen.set(b, all.join()); });
