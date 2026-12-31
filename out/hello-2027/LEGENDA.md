@@ -28,9 +28,9 @@ Hello, 2027.
 Here's what 2026 left on our list: 18 tokens that went up 50% or more after NEXORA found them.
 
 The three highest:
-1. $KIT +1,390%, now +1,107%
-2. $QYRON +360%, now +147%
-3. $PRISM +255%, now +174%
+1. $KIT @KITdotPRO +1,390%, now +1,107%
+2. $QYRON @qyronpq +360%, now +147%
+3. $PRISM @prismprotocolhq +255%, now +174%
 
 All time highs since we found them. 7 of the 18 are now below where we found them, and the video shows that too. The ones whose dev sold are not on the list anymore.
 
