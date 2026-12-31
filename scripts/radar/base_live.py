@@ -10,6 +10,7 @@ One call = one short turn (.github/workflows/radar-base.yml calls it again and a
     everything): each turn stops after TURN_S, keeps what it read, and the next search goes on from there.
   * FASE 2 of Base (28/12/2026): every Base token the scan queue of the site accepted (GET SITE/api/scan?passed=1, `base`) is read
     here first, whole, with the rules for entering. Only this reading puts it on the list; one that fails is tried again later.
+    The tokens a new build of the page went out with come in the same way (published).
 A token of the list that fails goes to TOKENS REJEITADOS at once: for good when it is the
 dev, his side wallets, the pool or the contract; `mkt` when only the market failed (it comes back when it passes again);
 `obs` = under observation, only after a day without a single buy (owner, 24/12/2026), up to 48 h, then it is dropped. A
@@ -115,6 +116,29 @@ def merge_accepted(work, got, now):
         acc.pop(tok, None)
     out = [t for t, a in acc.items() if t not in work['tokens'] and not a.get('no') and now - a.get('try', 0) >= ACC_AGAIN_S]
     return sorted(out, key=lambda t: (acc[t].get('try', 0), -acc[t]['at']))
+
+
+def published(last):
+    """The tokens this build went out with, in the shape of the ones the queue accepted: the robot reads whole, first of all, the ones it does not know
+    (30/12/2026: $FYP was on the page and not on the list; the robot only took the tokens of a build on the first day of its life). Pure."""
+    try:
+        at = datetime.fromisoformat(last['observedAt']).timestamp()
+    except (KeyError, TypeError, ValueError):
+        return []
+    return [{'token': r['token'], 'at': at} for r in last.get('tokens') or [] if not r.get('gateReasons') and (r.get('deep') or {}).get('status') == 'CLEAN']
+
+
+def turn(now, work, fresh, mine):
+    """What this turn does: `list` = the new ones and the tokens of the list; `fresh` = only the new ones, when the list was read just now (an old launch of
+    Bankr needs the whole turn, several times); `search`. The new ones never stop the search for good: the two take turns. Pure."""
+    if not mine and not fresh:
+        return 'search'
+    if mine and now - (work.get('listAt') or 0) >= LIST_S:
+        return 'list'
+    search = now - (work.get('full') or 0) >= FULL_S
+    if fresh and not (search and work.get('last') == 'fresh'):
+        return 'fresh'
+    return 'search' if search else 'list'
 
 
 def tried_accepted(work, rows, now):
@@ -297,12 +321,12 @@ def write(work, out_dir, now, head, state):
 def main(state_dir, out_dir):
     state, now, deadline = Path(state_dir) / 'radar', time.time(), bt_start + TURN_S
     work = top10.load_json(state / 'base_work.json', None) or {'version': 1, 'tokens': {}, 'events': []}
+    last = json.loads(bt.OUT.read_text())                  # in the first turn of an execution, the reading the page was built with
     if GATE.exists():                                      # what the last rounds already read (GitHub cache)
         shutil.copy(GATE, bt.token_gate.CACHE_FILE)
     wide_again(work, bt.clock()['oldest'])
     cache = bt.token_gate.load_cache()
     if not work['tokens']:                                  # first time: the tokens of the last build are already on the site
-        last = json.loads(bt.OUT.read_text())
         absorb(work, [r for r in last['tokens'] if not r['gateReasons'] and (r.get('deep') or {}).get('status') == 'CLEAN'],
                cache['tokens'], {}, datetime.fromisoformat(last['observedAt']).timestamp())
         work['events'] = []
@@ -314,17 +338,20 @@ def main(state_dir, out_dir):
     veto(work, (top10.load_json(state / 'activity.json', None) or {}).get('veto') or [], now)
     bt.token_gate.use_standard(work.get('std'))            # the last search measured the market; the list turns use it
     mine = sorted((t for t, w in work['tokens'].items() if kind(w['why']) != 'perm'), key=lambda t: work['tokens'][t].get('try') or 0)
-    fresh = merge_accepted(work, (top10.fetch_accepted('base') or []), now)
-    search = not fresh and (not mine or (now - (work.get('listAt') or 0) < LIST_S and now - (work.get('full') or 0) >= FULL_S))
-    rows = []
+    fresh = merge_accepted(work, (top10.fetch_accepted('base') or []) + published(last), now)
+    does = turn(now, work, fresh, mine)
+    if does != 'list':
+        work['last'] = does                                # between two readings of the list, the new ones and the search take turns
+    search, rows = does == 'search', []
     if not search:
-        bt.main(only=fresh + mine, fresh=set(fresh), deadline=deadline)
+        bt.main(only=fresh + (mine if does == 'list' else []), fresh=set(fresh), deadline=deadline)
         rows = json.loads(bt.OUT.read_text())['tokens']
         tried_accepted(work, rows, time.time())
         for r in rows:
             if bt.NOT_READ not in r['gateReasons'] and r['token'] in work['tokens']:
                 work['tokens'][r['token']]['try'] = int(time.time())
-        work['listAt'] = int(time.time())
+        if does == 'list':
+            work['listAt'] = int(time.time())
     elif now - (bw.load('active.json') or {'at': 0})['at'] < ACTIVE_S or base_active.main(deadline):
         since = work.setdefault('since', int(now))          # when this search began
         bt.main(skip=set(mine), since=since, deadline=deadline)
@@ -351,7 +378,7 @@ def main(state_dir, out_dir):
     update_maps(work, head)
     write(work, out_dir, time.time(), head, state)
     bt.drop_old_logs()
-    log('base live:', 'search' if search else 'list', 'turn', round(time.time() - bt_start), 's |', ' '.join(
+    log('base live:', does, 'turn', round(time.time() - bt_start), 's |', ' '.join(
         f"{w['row']['symbol']}:{w['st'] if not w['why'] else w['why'][0]}" for w in work['tokens'].values()))
 
 

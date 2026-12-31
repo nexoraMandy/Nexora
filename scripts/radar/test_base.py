@@ -122,6 +122,29 @@ class Accepted(unittest.TestCase):
         self.assertEqual(base_live.merge_accepted(work, again, now + 3100), [self.T[2]])        # accepted again by the queue: its turn comes
         self.assertEqual(base_live.merge_accepted(work, None, now + 9 * 86400), [])
 
+    def test_what_the_page_went_out_with_is_read_first(self):
+        """30/12/2026: $FYP was on the page and the robot did not know it."""
+        now = 1_798_662_076 + 9000
+        good = {'gateReasons': [], 'deep': {'status': 'CLEAN'}}
+        last = {'observedAt': '2026-12-30T20:21:16+00:00', 'tokens': [{'token': self.T[0], **good}, {'token': self.T[1], **good}, {'token': self.T[2], **good, 'gateReasons': ['DEV_SOLD']}]}
+        work = {'tokens': {self.T[0]: {}}, 'events': []}
+        self.assertEqual(base_live.merge_accepted(work, base_live.published(last), now), [self.T[1]])      # one is on the list already, one was refused
+        base_live.tried_accepted(work, [row(['DEV_SOLD'], self.T[1])], now)
+        self.assertEqual(base_live.merge_accepted(work, base_live.published(last), now + 9000), [])        # refused for good: the same build does not bring it back
+        self.assertEqual(base_live.published({}), [])
+
+    def test_a_long_reading_stops_neither_the_list_nor_the_search(self):
+        """An old launch of Bankr takes many turns: the list is still read every few minutes, and the search has its turns."""
+        now, work, did = 1_000_000, {'full': 0, 'listAt': 0}, []
+        for _ in range(12):
+            does = base_live.turn(now, work, [A], [self.T[0]])
+            did.append(does)
+            now += {'list': 300, 'fresh': 480, 'search': 560}[does]
+            work['listAt' if does == 'list' else 'last'] = now if does == 'list' else does
+        self.assertEqual(did, ['list', 'fresh', 'list', 'search'] * 3)
+        self.assertEqual(base_live.turn(now, {'full': now, 'listAt': now - 20}, [], [self.T[0]]), 'list')
+        self.assertEqual(base_live.turn(now, {}, [], []), 'search')
+
     def test_not_read_keeps_its_turn(self):
         now, work = 1_000_000, {'tokens': {}, 'events': []}
         base_live.merge_accepted(work, [{'token': A, 'at': now}], now)

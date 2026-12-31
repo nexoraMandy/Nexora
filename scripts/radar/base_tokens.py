@@ -462,7 +462,7 @@ def dev_first(rows, policy, now, head, deadline=None, must=()):
                 factory.put(r, got, token_gate.excused)
                 deep_dev.log(f"  bankr {r['symbol']:<12} {' '.join(r['gateReasons']) or 'PASS'}")
                 continue
-            if entry.get('fac') or tok.endswith(factory.SUFFIX) and late():
+            if entry.get('fac') or tok.endswith(factory.SUFFIX) and deadline and time.time() > deadline - 60:      # factory.scan does not start with less than 45 s
                 r['gateReasons'], r['gate'] = [NOT_READ], token_gate.summary(entry, None, None, set())      # its turn ended: what was read is kept for the next one
                 continue
         cluster, tr = set((entry.get('scan') or {}).get('cluster') or {}), None
