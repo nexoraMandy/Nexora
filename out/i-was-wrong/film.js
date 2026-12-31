@@ -15,7 +15,7 @@ const RING = 34, WA = D.wallets.map((w, i) => { const n = D.wallets.length, a = 
 const STEP = 2.15, seat = i => { const a = i * 2.39996 + .5; return V(Math.cos(a) * 3.05, Math.sin(a) * 2.55, -i * STEP); };
 export const N = [{k: 'ooze', p: V(0, 0, 0), r: 1.5, tok: 1, sym: '$OOZE', set: 'map'}, ...D.wallets.map((w, i) => ({k: w.a, p: WA[i], r: .42 + (w.score - 65) / 21 * .26, w, net: w.net, i, set: 'map'})),
   ...D.twins.map((w, i) => ({k: 'tw' + i, p: seat(i).add(AT_.crowd), r: w.o ? .80 : .60, tw: 1, i, a: w.a, o: w.o, tok: w.o, sym: w.o ? '$OOZE' : '', set: 'crowd'})),
-  {k: 'dev', p: V(0, 1.75, 0).add(AT_.proof), r: .62, net: 'ink', set: 'proof'}, {k: 'pad', p: V(-2.0, -.85, .3).add(AT_.proof), r: .62, net: 'base', set: 'proof'}, {k: 'own', p: V(1.95, -.80, .3).add(AT_.proof), r: .82, tok: 1, sym: '$OOZE', set: 'proof'},
+  {k: 'dev', p: V(-2.08, 1.02, 0).add(AT_.proof), r: .56, net: 'ink', set: 'proof'}, {k: 'pad', p: V(0, 1.02, .2).add(AT_.proof), r: .56, net: 'base', set: 'proof'}, {k: 'own', p: V(2.0, 1.02, .2).add(AT_.proof), r: .66, tok: 1, sym: '$OOZE', set: 'proof'},
   {k: 'fall', p: AT_.curve.clone(), r: .27, tok: 1, sym: '$OOZE', set: 'curve'}];
 export const nd = k => N.find(n => n.k === k), O = nd('ooze'), TW = N.filter(n => n.tw), WAL = N.filter(n => n.w), OUR = TW.find(n => n.o);
 export const born = n => n.w ? 2.62 + n.i * .11 : n.tw ? 5.78 + n.i * .062 : n.k === 'dev' ? 16.4 : n.k === 'pad' ? 18.25 : n.k === 'own' ? 18.75 : -9;
@@ -23,7 +23,7 @@ export const setAt = t => t < 5.70 ? 'map' : t < 16.5 ? 'crowd' : t < 20.5 ? 'pr
 
 // ---------------------------------------------------------------- the connections
 const bend = (a, b, k) => { const m = a.clone().add(b).multiplyScalar(.5), d = b.clone().sub(a), s = V(-d.y, d.x, d.length() * .35).normalize().multiplyScalar(d.length() * k); return new T.QuadraticBezierCurve3(a, m.add(s), b); };
-const LK = [...WAL.map((n, i) => ({a: O, b: n, c: bend(O.p, n.p, i % 2 ? .13 : -.13), hold: n.w.have > 0, at: born(n) - .18, set: 'map'})), {a: nd('dev'), b: nd('pad'), c: bend(nd('dev').p, nd('pad').p, -.16), hold: 1, at: 18.0, set: 'proof', fat: 1}, {a: nd('pad'), b: nd('own'), c: bend(nd('pad').p, nd('own').p, -.14), hold: 1, at: 18.5, set: 'proof', fat: 1}, {a: nd('dev'), b: nd('own'), c: bend(nd('dev').p, nd('own').p, .16), hold: 1, at: 18.5, set: 'proof', fat: 1}];
+const LK = [...WAL.map((n, i) => ({a: O, b: n, c: bend(O.p, n.p, i % 2 ? .13 : -.13), hold: n.w.have > 0, at: born(n) - .18, set: 'map'})), {a: nd('dev'), b: nd('pad'), c: bend(nd('dev').p, nd('pad').p, -.12), hold: 1, at: 18.0, set: 'proof', fat: 1}, {a: nd('pad'), b: nd('own'), c: bend(nd('pad').p, nd('own').p, -.12), hold: 1, at: 18.5, set: 'proof', fat: 1}, {a: nd('dev'), b: nd('own'), c: bend(nd('dev').p, nd('own').p, .20), hold: 1, at: 18.5, set: 'proof', fat: 1}];
 // the price: every ten minutes; the first day takes more room than the others (the square root of the time), and hud.js writes the days
 const C0 = D.curve[0][0], C1 = D.curve[D.curve.length - 1][0], cx = s => -2.72 + 5.44 * Math.sqrt(cl((s - C0) / (C1 - C0))), cy = p => -1.60 + 1.95 * Math.pow(p, .5); export const CV = D.curve.map(([s, p]) => V(cx(s), cy(p), 0).add(AT_.curve)), FA = D.fall;
 class Poly extends T.Curve { constructor(p) { super(); this.p = p; } getPoint(u, o = V(0, 0, 0)) { const x = cl(u) * (this.p.length - 1), i = Math.min(this.p.length - 2, Math.floor(x)); return o.copy(this.p[i]).lerp(this.p[i + 1], x - i); } }
@@ -76,7 +76,7 @@ function raw(t) {
   if (t < 5.70) { const u = 1 - Math.pow(1 - cl((t - 2.5) / 1.3), 3), d = lerp(17, 28.5, u) - .3 * (t - 2.5); return [V(1.6 * Math.sin((t - 2.5) * .35 - .4), .4, d), V(0, 1.0 - up(.54, d, 40), 0), 40, O.p]; }
   if (t < 11) { const v = t - 5.7, d = 15.5 - 7.6 * (1 - Math.pow(1 - cl(v / 5.3), 2)), c = AT_.crowd; return [c.clone().add(V(.7 * Math.sin(v * .4 - .5), .2, d + .0)), c.clone().add(V(0, -up(.50, 40, 46) * 1.0 + .0, d - 40)), 46, c.clone().add(V(0, 0, -6))]; }
   if (t < 16.5) { const z = FL(t), c = AT_.crowd, k = sm(14.2, 15.75, t), o = OUR.p, e = V(200 + .5 * Math.sin((t - 11) * .9) * (1 - k) + k * (o.x - 200) * .55, .15 * Math.cos((t - 11) * .8) * (1 - k) + k * (o.y * .6), z), far = c.clone().add(V(0, -up(.50, 30, 52), z - 30)), g = V(o.x, o.y - up(.52, e.z - o.z, 52), o.z); return [e, far.lerp(g, k), 52, k > .5 ? o : V(200, 0, z - 8)]; }
-  if (t < 20.5) { const d = 16.6 - .22 * (t - 16.5), c = AT_.proof; return [c.clone().add(V(1.1 * Math.sin((t - 16.5) * .45 - .7), .5, d)), c.clone().add(V(0, .55 - up(.56, d, 40), 0)), 40, c]; }
+  if (t < 20.5) { const d = 16.6 - .22 * (t - 16.5), c = AT_.proof; return [c.clone().add(V(.7 * Math.sin((t - 16.5) * .45 - .7), .3, d)), c.clone().add(V(0, .55 - up(.56, d, 40), 0)), 40, c]; }
   if (t < 24.5) { const d = 14.9, v = t - 20.5, c = AT_.curve; return [c.clone().add(V(-1.0 + .5 * v, .5, d - .15 * v)), c.clone().add(V(-.12 + .06 * v, .75 - up(.56, d, 40), 0)), 40, c]; }
   if (t < 27.5) { const v = t - 24.5, c = AT_.crowd, d = 17 + v * .9; return [c.clone().add(V(.6 * Math.sin(v * .5), .2, d)), c.clone().add(V(0, -up(.50, 40, 46), d - 40)), 46, c.clone().add(V(0, 0, 9))]; }
   const v = t - 27.5, d = 24 + .22 * v; return [V(1.2 * Math.sin(v * .2), .3, d), V(0, -up(.46, d, 40), 0), 40, V(0, 0, 9)];
