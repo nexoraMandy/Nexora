@@ -3088,7 +3088,8 @@ O dono viu o $QI fechado em 16:32 com "a análise passou do tempo" e sem um moti
   (ou carteira com mais de 2.500 transações na janela), volta para a leitura de todos os blocos (`dp.slow` diz por quê). `SCAN_FULL_WINDOW=1` força a antiga.
 - **Defeito achado na comparação ($Mike) e corrigido na leitura antiga (plano B):** carteira descoberta só na 2ª passada ficava sem os envios feitos depois, e um
   serviço (223 destinos) entrava como carteira ligada ao dev.
-- O radar e o top 10 (Python, `deep_dev.py`) ainda leem todos os blocos.
+- **O radar e o Top 10 também (31/12/2026, `quick` no `deep_dev.py`):** ~5 s por token no lugar de ~20 min no GitHub, onde a busca achava tokens mais depressa do que o robô lia. Conferido com a leitura de todos os blocos em 16 tokens (igual em todos) e com 64 leituras guardadas (62 iguais, uma voltou sozinha para a antiga, e uma, de antes da regra do dinheiro por dentro de um contrato, agora acha três carteiras a mais).
+  O que não fecha (servidores que discordam, transação faltando, carteira que se mexe demais) volta sozinho para a leitura de todos os blocos.
 - Testes: `risk-intelligence/scan-sends.test.cjs`.
 
 ### Mapa TOP TOKENS com os tokens em observação (23/12/2026)

@@ -9,8 +9,8 @@ minutes later and sent the ETH to a bridge; the dev burned his own 1.34 % only a
 CLEAN, because it follows the token out of the dev wallet, not the ETH the dev sends to other wallets.
 
 What this adds, per token (fail closed: a check that could not finish never counts as clean):
- 1. Window: every block from PRE_HOURS before the first mint to POST_HOURS after it, with full transactions (official
-    Robinhood RPC, ~300 blocks/s). The value transfers are cached on disk in chunks ($NEXORA_CACHE/deep_blocks), so
+ 1. Window: from PRE_HOURS before the first mint to POST_HOURS after it. Only the blocks where the group moved are read (quick, 31/12/2026);
+    when that does not add up, every block, with full transactions (official Robinhood RPC, ~300 blocks/s). The value transfers are cached on disk in chunks ($NEXORA_CACHE/deep_blocks), so
     tokens launched close together, and later runs, read each block once.
  2. ETH graph: wallets (EOA or EIP-7702 account) that received ETH from the dev cluster inside the window join it, two
     hops deep (dev -> A -> B). Contracts are not followed (routers, pools, bridges, sniper-bot contracts).
@@ -282,6 +282,33 @@ def with_inside(seeds, dev, rows, infra, lo, hi, limit=40):
     return members, services, {x[4]: x[1] for x in extra if x[1] in members}
 
 
+def quick(seeds, dev, infra, lo, hi):
+    """The same as scan() + eth_cluster() + with_inside(), without reading the ~140 000 blocks of the window: only the blocks where the wallets of the group moved, found by
+    their nonce and balance in old state (inside_pay.blocks), wallet by wallet as they join the group. Seconds in place of the 20 minutes a new token took on GitHub
+    (31/12/2026: the search found tokens faster than they could be read). inside_pay.Unread = something does not add up: the caller reads every block."""
+    rows, known = [], set()
+    while True:
+        members, services = eth_cluster(seeds, dev, rows, infra)
+        todo = [a for a in members if a not in known]
+        if not todo:
+            return members, services, {x[4]: x[1] for x in rows if x[1] in members}
+        known.update(todo)
+        if len(known) > MAX_MEMBERS:
+            raise inside_pay.Unread('too many wallets')
+        direct, theirs, todev = inside_pay.blocks(CHAIN, todo, dev, lo, hi, whole=True)
+        have = {tuple(r) for r in rows}                    # a transfer from one wallet of the group to the dev is seen from both sides
+        rows += [r for r in direct + inside_pay.paid(CHAIN, theirs) + (inside_pay.paid(CHAIN, todev, {dev}) if todev else []) if tuple(r) not in have]
+
+
+def dev_rows(dev, lo, hi, head):
+    """The plain ETH transfers of the dev in the window, for his map (dev_map.py)."""
+    try:
+        return [r for r in inside_pay.blocks(CHAIN, [dev], dev, lo, hi, whole=True)[0] if dev in (r[1], r[2])]
+    except inside_pay.Unread as e:
+        log(f'  dev {dev[:10]}: the window is read whole ({e})')
+        return [r for r in scan(lo, hi, head, progress=False) if dev in (r[1], r[2])]
+
+
 def kin(rows, members, dev, mint_block):
     """Wallets tied to the dev by the money of the launch: they paid him before it, or were paid by whoever paid him. Says nothing by itself."""
     return {f for b, f, t, *_ in rows if t == dev and f != dev and b <= mint_block and f in members} | \
@@ -526,9 +553,15 @@ def check(token, entry, head, prev=None):
         else:
             lo, hi = window(mint['block'], head)
             log(f'  deep {token[:10]}: blocks {lo}-{hi} ({(hi - lo) / 1e3:.0f}k)')
-            rows = scan(lo, hi, head)
-            members, services = eth_cluster(seeds, mint['signer'], rows, infra)
-            lo_hi = [lo, hi]
+            lo_hi, rows = [lo, hi], []
+            try:
+                found = set(infra)
+                members, services, signed = quick(seeds, mint['signer'], found, lo, hi)
+                read_in, infra = 1, found                      # with the services it met on the way
+            except inside_pay.Unread as e:
+                log(f'  deep {token[:10]}: every block is read ({e})')
+                rows = scan(lo, hi, head)
+                members, services = eth_cluster(seeds, mint['signer'], rows, infra)
         if not read_in and len(members) <= MAX_MEMBERS:
             try:                                               # nodes that do not answer change nothing: it is read again at the next check
                 more, services, signed = with_inside(seeds, mint['signer'], rows, infra, *lo_hi)
