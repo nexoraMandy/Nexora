@@ -47,7 +47,7 @@ const NXRJW = {
   NO_TRADES_LAST_60_MIN: [8, "24 H, NO TRADES", "24 H PARADO", "Nobody bought or sold it for a whole day.", "Ninguém comprou nem vendeu durante um dia inteiro."],
   VOLUME_24H_LOW: [9, "NO VOLUME", "SEM VOLUME", "Too little money changed hands in a day.", "Pouco dinheiro trocou de mão em um dia."],
   LOW_ACTIVITY_6H: [9, "FEW TRADES", "POUCO NEGOCIADO", "Too few trades in a day.", "Poucas negociações em um dia."],
-  NAME_UNPROVEN: [9, "NAME NOT PROVEN", "NOME SEM PROVA", "Many tokens were opened with this name at the same time, and nobody proves this is the original.", "Muitos tokens abriram com esse nome ao mesmo tempo, e ninguém prova que este é o original."],
+  NAME_UNPROVEN: [9, "NAME NOT PROVEN", "NOME SEM PROVA", "Other tokens were opened with this name around the same time, and nobody proves this is the original.", "Outros tokens abriram com esse nome na mesma época, e ninguém prova que este é o original."],
   FEW_PEOPLE: [9, "FEW PEOPLE TRADE", "POUCA GENTE", "Few people traded it in the last days, so it may be hard to sell.", "Pouca gente negociou nos últimos dias, então pode ser difícil vender."],
   SUPPLY_WATCH: [9, "A LOT IN ONE HAND", "SUPPLY NUMA MÃO SÓ", "One hand holds a large part of the supply. If it sells, the price falls.", "Uma mão só segura uma parte grande do supply. Se vender, o preço cai."],
   FEW_TRADERS: [9, "FEW TRADERS", "POUCA GENTE", "Very few wallets trade it.", "Pouquíssimas carteiras negociam ele."],
