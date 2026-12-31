@@ -154,6 +154,17 @@ class Accepted(unittest.TestCase):
         self.assertEqual(base_live.long_ones(work, [A, self.T[0]], now), [])                               # read ten minutes ago
         self.assertLess(base_live.LONG_S + 3 * (base_live.TURN_S + 300), base_live.STALE_S)
 
+    def test_the_old_logs_of_the_project_never_replace_what_was_read(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            first = sorted(bt.tarfile.open(bt.SEED).getnames())
+            mine = Path(d) / first[0]
+            mine.write_text('read by the robot')
+            self.assertEqual(bt.seed_old_logs(folder=Path(d)), len(first) - 1)
+            self.assertEqual(mine.read_text(), 'read by the robot')
+            self.assertEqual(bt.seed_old_logs(folder=Path(d)), 0)
+            self.assertEqual(bt.seed_old_logs(seed=Path(d) / 'none', folder=Path(d)), 0)
+
     def test_not_read_keeps_its_turn(self):
         now, work = 1_000_000, {'tokens': {}, 'events': []}
         base_live.merge_accepted(work, [{'token': A, 'at': now}], now)
