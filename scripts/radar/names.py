@@ -90,8 +90,8 @@ def run(items, chain, now, budget=60, log=print, node=ask_node):
     for t, (w, row, group) in items.items():
         a = asks(w, row, now) if row and (row.get('symbol') or w.get('sym')) else ''
         if a:
-            due.append((bool((w.get('nm') or {}).get('v')), 'n' not in a, (w.get('nm') or {}).get('nx') or 0, t, a))
-    due.sort()
+            due.append((not suspect(w), bool((w.get('nm') or {}).get('v')), 'n' not in a, (w.get('nm') or {}).get('nx') or 0, t, a))
+    due.sort()                                              # whoever is hidden until this is read goes first
     if due:
         try:
             mine = [r[0] for r in json.loads((HERE.parents[1] / 'api/_share_wallets.json').read_text())['list']]

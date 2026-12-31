@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [scripts/radar/hands.py, scripts/radar/behind.py, scripts/radar/cross.py, scripts/radar/top10.py, scripts/radar/deep_dev.py, scripts/radar/proof.py, scripts/radar/rpc.py, scripts/radar/dev_map.py, scripts/radar/token_gate.py, scripts/radar/factory.py, scripts/radar/scan_tokens.cjs, api/_scan_factory.cjs, api/_scan_old.cjs, scripts/radar/pool_lp.py, scripts/radar/project_check.py, .github/workflows/radar-top10.yml]
+    paths: [scripts/radar/hands.py, scripts/radar/names.py, scripts/radar/names.cjs, scripts/radar/behind.py, scripts/radar/cross.py, scripts/radar/top10.py, scripts/radar/deep_dev.py, scripts/radar/proof.py, scripts/radar/rpc.py, scripts/radar/dev_map.py, scripts/radar/token_gate.py, scripts/radar/factory.py, scripts/radar/scan_tokens.cjs, api/_scan_factory.cjs, api/_scan_old.cjs, scripts/radar/pool_lp.py, scripts/radar/project_check.py, .github/workflows/radar-top10.yml]
 permissions:
   contents: write
   actions: write

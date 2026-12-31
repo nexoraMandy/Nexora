@@ -27,7 +27,7 @@ LOCK = ROOT / 'data/mandy_bordoes.json'
 TAG = {'en': 'bt1', 'pt': 'js3'}
 # os filmes com a voz dela, do mais antigo ao mais novo
 FILMES = ['Dev Wallet Map', 'Scan Queue', 'Eighteen Seconds', 'The Boss', 'The Music Box', 'The Suspect', 'Mandy Files', 'Clean Hands', 'The Repeat Offender', 'The Partner', 'Four Signatures', 'The Naughty List',
-          'The Coin in the Bread', 'Case Still Open', 'Case Closed', 'One Pocket', 'Half of the Answer', 'Strings Attached', 'Mandy Picks, You Check', 'Who Bought First', 'Who Holds It', 'The Fastest Hand', 'The Suitcase', 'The Last Show', 'The Double', 'Thirteen Wallets']
+          'The Coin in the Bread', 'Case Still Open', 'Case Closed', 'One Pocket', 'Half of the Answer', 'Strings Attached', 'Mandy Picks, You Check', 'Who Bought First', 'Who Holds It', 'The Fastest Hand', 'The Suitcase', 'The Last Show', 'The Double', 'Thirteen Wallets', 'I Was Wrong']
 FOUND = dict(en="Here's what I found. The details are on the screen.", pt="Aqui está o que eu encontrei. Os detalhes estão na tela.")
 CENT = dict(en="The dev never sold. Not one cent.", pt="O dev nunca vendeu. Nem um centavo.")
 BACK = dict(en="Back already? Let's find something interesting.", pt="Voltou rápido! Bora achar alguma coisa interessante.")
@@ -35,7 +35,7 @@ MONEY = dict(en="Open one and follow the money.", pt="Abra uma e siga o dinheiro
 BORDOES = [
     # prioridade 1: os mais usados
     dict(k='names', prio=1, en="Names can be faked. Addresses can't.", pt="Nomes podem ser falsificados. Endereços, não.", p=[[0, 5]],
-         quando='nome copiado, token clonado, qualquer prova de endereço', onde=['clo_all', 'names'], vezes=['Eighteen Seconds', 'The Music Box', 'Four Signatures', 'The Naughty List', 'Case Closed', 'Strings Attached', 'The Suitcase', 'The Double']),
+         quando='nome copiado, token clonado, qualquer prova de endereço', onde=['clo_all', 'names'], vezes=['Eighteen Seconds', 'The Music Box', 'Four Signatures', 'The Naughty List', 'Case Closed', 'Strings Attached', 'The Suitcase', 'The Double', 'I Was Wrong']),
     dict(k='flag', prio=1, en="Red flag: the dev sold.", pt="Alerta: o dev vendeu.", p=[[0, 16]],
          quando='a prova da venda aparece', onde=['ser_mid', 'mapa'], vezes=['Dev Wallet Map', 'Eighteen Seconds', 'Mandy Files', 'Case Still Open', 'Half of the Answer']),
     dict(k='found', prio=1, en="Here's what I found.", pt="Aqui está o que eu encontrei.", grava=FOUND, corte=dict(en=(0, 1.30), pt=(0, 1.65)), p=[[0, 4]],
@@ -44,7 +44,7 @@ BORDOES = [
          quando='dev inocentado; "Not one cent." é opcional', onde=['cleared', 'mapa'], vezes=['Dev Wallet Map', 'Scan Queue', 'The Suspect', 'Mandy Picks, You Check', 'Who Holds It', 'The Suitcase', 'Thirteen Wallets']),
     # prioridade 2: já em dois vídeos
     dict(k='check', prio=2, en="Let me check this dev's wallet.", pt="Deixa eu ver a carteira desse dev.", p=[[0, 8]],
-         quando='começar a olhar uma carteira', onde=['sus_look', 'mapa'], vezes=['Eighteen Seconds', 'The Suspect', 'Who Holds It']),
+         quando='começar a olhar uma carteira', onde=['sus_look', 'mapa'], vezes=['Eighteen Seconds', 'The Suspect', 'Who Holds It', 'I Was Wrong']),
     dict(k='side', prio=2, en="The dev sold through a side wallet. Out.", pt="O dev vendeu por uma carteira lateral. Tá fora.", p=[[0, 16]],
          quando='carteira abastecida pelo dev vendeu', onde=['mapa'], vezes=['Dev Wallet Map', 'Scan Queue']),
     dict(k='burned', prio=2, en="He burned everything he kept.", pt="Ele queimou tudo o que tinha.", p=[[0, 7]],
