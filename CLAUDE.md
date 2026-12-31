@@ -2806,6 +2806,7 @@ Pedido do dono: "tô aqui do top 1, tá há muito tempo no top 1, tá ficando es
 - **Não é uma corrente:** o `keepers.sh`, chamado no fim de cada execução dos outros robôs, começa a busca quando a última tem mais de duas horas. Doze horas sem nenhuma busca terminar = execução vermelha, e o GitHub avisa o dono. Para parar: `.github/keeper-off` ou cancelar a última.
 - **NA BASE, O QUE A PÁGINA PUBLICA É LIDO PRIMEIRO** (30/12, à noite): o robô da Base só conhecia os tokens de uma publicação na primeira vez da vida dele, e o $FYP e o $PWORLD ficaram na página sem entrar na lista. Agora `published` (`base_live.py`) põe os tokens novos da
   publicação na frente, com as regras de entrada, como os aceitos na fila. Um token antigo da Bankr precisa de vários turnos: a lista, os novos e a busca se revezam (`turn`), para nenhum parar o outro.
+  O único servidor público que guarda o passado (Pocket) quase não atende as máquinas do GitHub: o do $FYP, lido aqui duas vezes em separado e igual linha por linha, vai com o projeto (`data/nexora_old_logs_base.tar.xz`, `seed_old_logs`).
 - **O CASO DO $CORHEALTH:** o primeiro ensaio recusou um token que a rodada à mão tinha aprovado. Uma carteira abriu o pool de outro token ($AINN), tirou toda a liquidez seis minutos depois, e o dinheiro passou por quatro carteiras novas até pagar o lançamento dele. O robô seguia três. Agora os dois leitores seguem `PIPES` (`deep_dev.py` e `_scan_sends.cjs`,
   com teste que compara), e a análise guardada que tinha parado no limite antigo é continuada sozinha (`pp`). De todos os tokens das três listas, só ele tinha chegado no limite. Ficou na página por cerca de quinze minutos, sem entrar na lista ao vivo.
 - **Achado junto, defeito antigo:** um servidor que não devolvia o bloco mais novo derrubava o programa inteiro da análise (a busca, o robô da Ink e a fila), e não só aquele token (`stamp` no `_price_path.cjs`).
@@ -3087,7 +3088,8 @@ O dono viu o $QI fechado em 16:32 com "a análise passou do tempo" e sem um moti
   (ou carteira com mais de 2.500 transações na janela), volta para a leitura de todos os blocos (`dp.slow` diz por quê). `SCAN_FULL_WINDOW=1` força a antiga.
 - **Defeito achado na comparação ($Mike) e corrigido na leitura antiga (plano B):** carteira descoberta só na 2ª passada ficava sem os envios feitos depois, e um
   serviço (223 destinos) entrava como carteira ligada ao dev.
-- O radar e o top 10 (Python, `deep_dev.py`) ainda leem todos os blocos.
+- **O radar e o Top 10 também (31/12/2026, `quick` no `deep_dev.py`):** ~5 s por token no lugar de ~20 min no GitHub, onde a busca achava tokens mais depressa do que o robô lia. Conferido com a leitura de todos os blocos em 16 tokens (igual em todos) e com 64 leituras guardadas (62 iguais, uma voltou sozinha para a antiga, e uma, de antes da regra do dinheiro por dentro de um contrato, agora acha três carteiras a mais).
+  O que não fecha (servidores que discordam, transação faltando, carteira que se mexe demais) volta sozinho para a leitura de todos os blocos.
 - Testes: `risk-intelligence/scan-sends.test.cjs`.
 
 ### Mapa TOP TOKENS com os tokens em observação (23/12/2026)

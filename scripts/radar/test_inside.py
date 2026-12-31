@@ -27,7 +27,7 @@ class Chain:
     def __init__(self, txs, down=False, empty=()):
         self.txs, self.down, self.empty = txs, down, empty
 
-    def state(self, chain, asks):
+    def state(self, chain, asks, nodes=None):
         if self.down:
             raise ip.Unread('old state unread')
         out = []
@@ -45,7 +45,7 @@ class Chain:
         for m, p in calls:
             if m == 'eth_getBlockByNumber':
                 n = int(p[0], 16)
-                out.append({'transactions': [{'from': f, 'to': t, 'value': hex(v * E), 'hash': hex(k), 'blockNumber': hex(k), 'input': call(list(got)) if got else '0x'}
+                out.append({'number': p[0], 'transactions': [{'from': f, 'to': t, 'value': hex(v * E), 'hash': hex(k), 'blockNumber': hex(k), 'input': call(list(got)) if got else '0x'}
                                              for k, f, t, v, got, _ in self.txs if k == n]})
             elif m == 'eth_getTransactionReceipt':
                 out.append({'logs': [{'topics': [rpc.TRANSFER]}] if next(x[5] for x in self.txs if hex(x[0]) == p[0]) else []})
@@ -93,6 +93,47 @@ class Inside(unittest.TestCase):
              SIDE: {'via': 'weth', 'from': DEV, 'hop': 1}, BABY: {'via': 'usdg', 'from': SIDE, 'hop': 2}, BOT: {'via': 'token', 'from': SIDE, 'hop': 2}}
         with mock.patch.object(deep_dev, '_nonces', lambda a: {x: 5329 if x == SAFE else 3 for x in a}):
             self.assertEqual(set(deep_dev.pruned(m)), {DEV, SIDE, BOT})      # one hop of WETH / USDG, and no service
+
+
+class Quick(unittest.TestCase):
+    """31/12/2026: the launch window without reading every block of it (deep_dev.quick)."""
+    TXS = [(10, PAYER, DEV, 500, {}, 0), (12, PAYER, OTHER, 90, {}, 0), (20, DEV, SIDE, 100, {}, 0), (25, SIDE, KID, 50, {}, 0), (30, DEV, DROP, 70, {BABY: 60}, 0), (40, SEEN, BOT, 5, {}, 0)]
+
+    def whole(self, txs):
+        rows = [[k, f, t, hex(v * E), hex(k)] for k, f, t, v, _, _ in txs]
+        infra = {POOL}
+        members, services = deep_dev.eth_cluster({DEV: 0}, DEV, rows, infra)
+        more, services, signed = deep_dev.with_inside({DEV: 0}, DEV, rows, infra, 1, 100)
+        return {**more, **members}, services, signed
+
+    def test_the_same_as_reading_every_block(self):
+        busy = self.TXS + [(50 + i, SIDE, '0x' + f'{i + 1:02x}' * 20, 3, {}, 0) for i in range(deep_dev.SERVICE_FANOUT + 1)]      # one that pays many is a service, and nobody after it counts
+        for txs in (self.TXS, busy):
+            with Chain(txs):
+                got, want = deep_dev.quick({DEV: 0}, DEV, {POOL}, 1, 100), self.whole(txs)
+            self.assertEqual({a: (m['via'], m['hop']) for a, m in got[0].items()}, {a: (m['via'], m['hop']) for a, m in want[0].items()})
+            self.assertEqual((got[1], got[2]), (want[1], want[2]))
+        self.assertNotIn(SIDE, got[0])
+
+    def test_what_does_not_add_up_is_read_whole(self):
+        entry = {'mint': {'signer': DEV, 'block': 50, 'tx': '0x9'}, 'scan': {'cluster': {DEV: 0}}}
+        real = Chain.batch
+
+        def hole(chain, c, calls, **k):                    # a block that comes without one of its transactions
+            return [{**b, 'transactions': []} if m == 'eth_getBlockByNumber' and int(p[0], 16) == 20 else b for (m, p), b in zip(calls, real(chain, c, calls, **k))]
+        with mock.patch.object(Chain, 'batch', hole), Chain(self.TXS):
+            with self.assertRaises(ip.Unread):
+                deep_dev.quick({DEV: 0}, DEV, {POOL}, 1, 100)
+            with mock.patch.object(deep_dev, 'window', lambda *_: (1, 100)), mock.patch.object(deep_dev, 'scan', side_effect=deep_dev.Incomplete('every block')) as scan:
+                self.assertEqual(deep_dev.check('0x' + '9' * 40, entry, 200)['why'], 'every block')
+                self.assertEqual(scan.call_count, 1)
+
+    def test_two_nodes_that_do_not_agree(self):
+        with Chain(self.TXS) as _:
+            mine = ip.state
+            with mock.patch.object(ip, 'state', lambda c, asks, nodes=None: [(n + 1, b) for n, b in mine(c, asks)] if nodes == [ip.OLD[-1]] else mine(c, asks)):
+                with self.assertRaises(ip.Unread):
+                    ip.blocks('robinhood', [DEV], DEV, 1, 100, whole=True)
 
 
 class HandBehindThePayer(unittest.TestCase):

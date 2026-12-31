@@ -36,6 +36,7 @@ import json
 import math
 import os
 import sys
+import tarfile
 import threading
 import time
 import zlib
@@ -168,6 +169,25 @@ def old_rows(start, address, topics):
             if b >= start and not rpc.empty(x):
                 rows.append(x)
     return last + OLD_STEP, rows
+
+
+SEED = ROOT / 'data/nexora_old_logs_base.tar.xz'      # the past of $FYP, read twice on 30/12/2026, by two separate readings that agreed line by line
+
+
+def seed_old_logs(seed=SEED, folder=OLD_DIR):
+    """Puts in the cache the old logs that come with the project. They never change, and the only public node that keeps them hardly answers the machines of GitHub: in five turns
+    the robot did not get past the first step of $FYP. What the robot already has stays as it is. Returns how many were put."""
+    n = 0
+    if not seed.exists():
+        return n
+    folder.mkdir(parents=True, exist_ok=True)
+    with tarfile.open(seed) as t:
+        for m in t:
+            f = folder / Path(m.name).name
+            if m.isfile() and not f.exists():
+                f.write_bytes(t.extractfile(m).read())
+                n += 1
+    return n
 
 
 def drop_old_logs(days=2):

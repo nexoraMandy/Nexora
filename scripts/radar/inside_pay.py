@@ -19,6 +19,7 @@ import threading
 import time
 import queue
 import urllib.request
+from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -50,12 +51,12 @@ def named(data):
     return list(out)
 
 
-def state(chain, asks):
-    """[(nonce, balance)] of [(address, block, what)], as they were then. what: 'n' the nonce, 'b' the balance, 'nb' both (None = not asked)."""
+def state(chain, asks, nodes=None):
+    """[(nonce, balance)] of [(address, block, what)], as they were then. what: 'n' the nonce, 'b' the balance, 'nb' both (None = not asked). nodes: ask only these of OLD."""
     ask, calls = {'b': 'eth_getBalance', 'n': 'eth_getTransactionCount'}, []
     for a, b, w in asks:
         calls += [(ask[k], [a, hex(b)]) for k in w]
-    got = rpc.batch(chain, calls, size=50, workers=6) if chain == 'base' else _old(calls)
+    got = rpc.batch(chain, calls, size=50, workers=6) if chain == 'base' else _old(calls, nodes)
     if any(r is None for r in got):
         raise Unread('old state unread')
     out, got = [], iter(got)
@@ -65,7 +66,7 @@ def state(chain, asks):
     return out
 
 
-def _old(calls):
+def _old(calls, nodes=None):
     out, q, end = [None] * len(calls), queue.Queue(), time.time() + STATE_S
     for i in range(0, len(calls), 50):
         q.put(list(range(i, min(i + 50, len(calls)))))
@@ -96,7 +97,7 @@ def _old(calls):
                 q.put(miss[i:i + 50])
             pace = min(8, pace * 1.7) if miss else max(gap, pace * .9)
             time.sleep(max(0, min(end - time.time(), pace - (time.time() - t))))
-    ts = [threading.Thread(target=run, args=x, daemon=True) for x in OLD]
+    ts = [threading.Thread(target=run, args=x, daemon=True) for x in nodes or OLD]
     [t.start() for t in ts]
     [t.join() for t in ts]
     return out
@@ -133,11 +134,17 @@ def paid(chain, txs, only=None):
     return out
 
 
-def moved(chain, wallets, lo, hi, dev=None):
+def moved(chain, wallets, lo, hi, dev=None, sent=None):
     """{wallet: blocks of [lo, hi] where it signed something, and for the dev also where ETH came in}. Its count of transactions and its balance are equal at the two ends of a
-    stretch only when nothing happened in it, so the stretches that differ are cut until the block is found (as api/_scan_sends.cjs)."""
+    stretch only when nothing happened in it, so the stretches that differ are cut until the block is found (as api/_scan_sends.cjs).
+    sent = a dict to be told how many each one signed: the reading that stands for the whole window (deep_dev.quick), so here the two nodes must agree about the two ends."""
     wallets, out, what = sorted(set(wallets)), {}, lambda a: 'nb' if a == dev else 'n'
-    ends = state(chain, [(a, b, what(a)) for a in wallets for b in (max(0, lo - 1), hi)])
+    asks = [(a, b, what(a)) for a in wallets for b in (max(0, lo - 1), hi)]
+    ends = state(chain, asks)
+    if sent is not None:
+        if chain != 'base' and any(state(chain, asks, [x]) != ends for x in (OLD[0], OLD[-1])):
+            raise Unread('the two nodes do not agree')
+        sent.update({a: ends[2 * k + 1][0] - ends[2 * k][0] for k, a in enumerate(wallets)})
     todo = []
     for k, a in enumerate(wallets):
         s0, s1 = ends[2 * k], ends[2 * k + 1]
@@ -166,12 +173,27 @@ def moved(chain, wallets, lo, hi, dev=None):
 
 def rows(chain, wallets, dev, lo, hi):
     """Every row of the window that has to do with these wallets: the ETH they sent, by themselves or inside a contract, and what the dev got."""
-    at = moved(chain, wallets, lo, hi, dev)
+    direct, theirs, todev = blocks(chain, wallets, dev, lo, hi)
+    return direct + paid(chain, theirs) + (paid(chain, todev, {dev}) if todev else [])
+
+
+def blocks(chain, wallets, dev, lo, hi, whole=False):
+    """(rows of the plain transfers, the transactions these wallets signed with ETH in them, the ones of others that name the dev).
+    whole: nothing may be missing. Every transaction the nonce of a wallet counts has to be in the blocks found, or it is Unread."""
+    sent = {} if whole else None
+    at = moved(chain, wallets, lo, hi, dev, sent)
+    if whole and any(v is None for v in at.values()):
+        raise Unread('a wallet that moved too much')
     nums = sorted({b for v in at.values() for b in v or ()})
     got = rpc.batch(chain, [('eth_getBlockByNumber', [hex(b), True]) for b in nums], size=10, workers=4, fast=True)
     if any(b is None for b in got):
         raise Unread('blocks missing')
     mine, direct, theirs, todev = {a for a, v in at.items() if v is not None}, [], [], []
+    if whole:
+        signed, by = Counter(x['from'].lower() for k in got for x in k['transactions']), {int(k['number'], 16): k for k in got}
+        for a in at:                                       # an EIP-7702 authorization spends a nonce without being a transaction of the wallet
+            if signed[a] != sent[a] and not (signed[a] < sent[a] and any(x.get('type') == '0x4' for b in at[a] for x in by[b]['transactions'])):
+                raise Unread('transactions missing')
     for n, k in zip(nums, got):
         for x in k['transactions']:
             f, t, v = x['from'].lower(), (x.get('to') or '').lower(), int(x.get('value') or '0x0', 16)
@@ -183,7 +205,7 @@ def rows(chain, wallets, dev, lo, hi):
                 theirs.append(x)
             elif dev in mine and dev[2:] in (x.get('input') or '').lower():
                 todev.append(x)
-    return direct + paid(chain, theirs) + (paid(chain, todev, {dev}) if todev else [])
+    return direct, theirs, todev
 
 
 if __name__ == '__main__':                                    # inside_pay.py CHAIN WALLET LO HI: what is read of one wallet

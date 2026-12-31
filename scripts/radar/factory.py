@@ -95,6 +95,8 @@ def scan(chain, token, on, until, folder=None, log=print):
     left = until - time.time()
     if left < 45:
         return None
+    kept = lambda: sum(1 for _ in Path(folder).glob('old_*')) if folder and Path(folder).exists() else 0      # noqa: E731
+    had, t0 = kept(), time.time()
     env = {**os.environ, 'SCAN_EACH_MS': str(int(left * 1000)), **({'SCAN_STORE': str(folder)} if folder else {})}
     with tempfile.TemporaryDirectory() as d:
         jobs, out = Path(d) / 'jobs.json', Path(d) / 'out.json'
@@ -102,6 +104,7 @@ def scan(chain, token, on, until, folder=None, log=print):
         try:
             subprocess.run(['node', str(SCANNER), str(jobs), str(out)], timeout=left + 90, check=False, env=env)
             got = json.loads(out.read_text()).get(token) or {}
+            log(f'  factory: {token[:10]} {time.time() - t0:.0f}s, {kept() - had} old pieces read ({had} before)')
         except (subprocess.TimeoutExpired, OSError, ValueError) as e:
             log('  factory:', token[:10], type(e).__name__)
             return None

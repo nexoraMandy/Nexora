@@ -331,6 +331,9 @@ def main(state_dir, out_dir):
     last = json.loads(bt.OUT.read_text())                  # in the first turn of an execution, the reading the page was built with
     if GATE.exists():                                      # what the last rounds already read (GitHub cache)
         shutil.copy(GATE, bt.token_gate.CACHE_FILE)
+    put = bt.seed_old_logs()
+    if put:
+        log('old logs that came with the project:', put)
     wide_again(work, bt.clock()['oldest'])
     cache = bt.token_gate.load_cache()
     if not work['tokens']:                                  # first time: the tokens of the last build are already on the site
