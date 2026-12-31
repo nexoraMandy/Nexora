@@ -2871,6 +2871,11 @@ Pedido do dono: "Eu não entendo como funciona o GitHub… faça um vídeo em po
 Pedido do dono: "faz o vídeo bonitinho… usa a identidade do site. Coloca a musiquinha… bate sincronizado. Mostra esses dois tokens, mostra que tá segurando os devs lá". `out/devs-hold-video/NEXORA-Who-Holds-It.mp4` (29 s, inglês): $HOP e $FCC REWARD, os dois devs que nunca venderam e quanto cada um segura. O `README.md` de lá diz
 como refazer.
 
+### Vídeo "Thirteen Wallets": o $OOZE e a viagem pelas ligações (31/12/2026; fora do site)
+Pedido do dono: "Faça um vídeo desse token… mostrando que o mcap está baixo e tem muitas smart wallets segurando ele no site… quais tem mais acertos e pnl… uma animação em 3d viajando entre as conexões… no final coloque que Nexora tem rede ink com a identidade roxa e desejando feliz ano novo com a Mandy".
+`out/ooze-video/NEXORA-Thirteen-Wallets.mp4` (36 s, em pé, inglês, com a voz dela). O `README.md` de lá diz como refazer; o mapa em 3D (`film.js`) serve para outro token: trocar o `data.py`.
+- **Lido na blockchain antes de escrever:** treze carteiras do mapa negociaram o token, e só uma ainda segura. O vídeo diz isso. **Regra: "quem segura" vem do saldo de agora na rede, nunca de quantas carteiras estão ligadas ao token na ficha.**
+
 ### Vídeo "One Hand" (28/12/2026)
 Pedido do dono: "vai fazer um vídeo minimalista, Apple, explicando isso" (como a robô viu que um token era ruim). `out/one-hand-video/NEXORA-One-Hand.mp4` (25 s, 1920×1080, 60 quadros por segundo, inglês, sem voz): cada ponto é uma das 1.082 carteiras do $MIM; 1.064 foram pagas pela mesma. Ele queria o $SUMI
 de exemplo, mas o $SUMI tinha sido acusado por engano. O `README.md` de lá diz como refazer.
@@ -3403,11 +3408,11 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 |---|---|---|---|---|
 | 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, The Suitcase, The Double |
 | 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open |
-| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Last Show |
-| 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase |
+| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Last Show, Thirteen Wallets |
+| 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase, Thirteen Wallets |
 | 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect, Who Holds It |
 | 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue |
-| 2 | He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect |
+| 2 | He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect, Thirteen Wallets |
 | 2 | Low lights, slow bass, nothing to worry about. | Luz baixa, baixo lento e nada pra se preocupar. | abertura calma, antes de tudo dar errado | Eighteen Seconds, Clean Hands, The Fastest Hand |
 | 3 | Happy hunting, detective. | Boa investigação, detetive. | despedida, no fim do filme | Eighteen Seconds, Case Closed, Who Bought First |
 | 3 | Good to see you again, detective. | Que bom te ver de novo, detetive. | abertura, falando com quem assiste | Mandy Files, The Last Show |
@@ -4177,6 +4182,7 @@ out/fastest-hand/                         → o filme "The Fastest Hand" (caso 0
 out/the-suitcase/                         → o filme "The Suitcase" (caso 009 fechado) e as peças do teatro
 out/last-show/                            → o filme "The Last Show" (caso 013 fechado): os robôs caídos, a plateia, a valsa da caixinha de música
 out/the-double/                           → o filme "The Double" (caso 014): o baile, a sósia nos espelhos, a fábrica de endereços, o tango
+out/ooze-video/                           → o vídeo "Thirteen Wallets": o mapa de um token em 3D, com a câmera correndo pelas ligações, e o Ano-Novo da Mandy em roxo
 out/the-house/                            → o filme "The House" (em preparação): os dez segundos, o roteiro e a música nova
 out/mandy-3d/                              → a Mandy detetive em 3D: o modelo de referência, a bancada, as medidas, os clipes da página (site/) e as cenas da abertura (opening/)
 scripts/mandy_noir.py, mandy_files_act.js → a Mandy detetive na mesa do MANDY FILES: dos quadros de out/mandy-site aos clipes (assets/noir/) e o tocador

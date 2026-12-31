@@ -1,0 +1,349 @@
+{
+ "at": "2026-12-31 20:26 UTC",
+ "block": 65250380,
+ "token": {
+  "ca": "0x6e42898f2a7d948f53c284ccf8d7c29bb795002e",
+  "sym": "$OOZE",
+  "mcap": 10296,
+  "liq": 10480.38,
+  "vol24": 1000.21,
+  "below": 78.7,
+  "dev": "CLEAN"
+ },
+ "dev": {
+  "sold": 0,
+  "side": 0,
+  "pct": 0,
+  "burn": 30,
+  "got": 30
+ },
+ "map": 69,
+ "wallets": [
+  {
+   "a": "0x54c785079ec7346c9c3f4e96fc1db2a0c92f3b9f",
+   "score": 85.9,
+   "net": "ink",
+   "closed": 5,
+   "wins": 5,
+   "rate": 1.0,
+   "pnl": 662,
+   "have": 0,
+   "haveUsd": 0.0,
+   "u": 49.14,
+   "s": 317.88
+  },
+  {
+   "a": "0x0ee0897b9fbfe5930e751d815577f476a9fe48e8",
+   "score": 75.7,
+   "net": "ink",
+   "closed": 17,
+   "wins": 15,
+   "rate": 0.88,
+   "pnl": 10260,
+   "have": 12305381,
+   "haveUsd": 198.24,
+   "u": 582.59,
+   "s": 343.82
+  },
+  {
+   "a": "0xac5e65e0fe4bf85af99e7f02e061e4aed05bba0c",
+   "score": 75.2,
+   "net": "ink",
+   "closed": 72,
+   "wins": 51,
+   "rate": 0.71,
+   "pnl": 4062,
+   "have": 0,
+   "haveUsd": 0.0,
+   "u": 96.58,
+   "s": 1131.47
+  },
+  {
+   "a": "0x8731836e5e293204f0a046e869f1a8010a341a1a",
+   "score": 71.4,
+   "net": "ink",
+   "closed": 91,
+   "wins": 69,
+   "rate": 0.76,
+   "pnl": 8239,
+   "have": 0,
+   "haveUsd": 0.0,
+   "u": 71.28,
+   "s": 624.14
+  },
+  {
+   "a": "0x073d7c95a4e83c77f0aea49c4e0584d285a6108f",
+   "score": 69.0,
+   "net": "ink",
+   "closed": 5,
+   "wins": 2,
+   "rate": 0.4,
+   "pnl": 512,
+   "have": 0,
+   "haveUsd": 0.0,
+   "u": 98.28,
+   "s": 604.3
+  },
+  {
+   "a": "0xc7d9d41a57371d6222987d699ad634921e8c57dd",
+   "score": 68.9,
+   "net": "ink",
+   "closed": 26,
+   "wins": 13,
+   "rate": 0.5,
+   "pnl": 1387,
+   "have": 0,
+   "haveUsd": 0.0,
+   "u": 576,
+   "s": 392.1
+  },
+  {
+   "a": "0x05d3ba3784abc70604955b5fd671bfb8fea6ba53",
+   "score": 68.3,
+   "net": "ink",
+   "closed": 7,
+   "wins": 5,
+   "rate": 0.71,
+   "pnl": 113,
+   "have": 0,
+   "haveUsd": 0.0,
+   "u": null,
+   "s": null
+  },
+  {
+   "a": "0x1837e2cfc622a72368ed835c1a98fcfc5de42b0f",
+   "score": 68.0,
+   "net": "ink",
+   "closed": 87,
+   "wins": 45,
+   "rate": 0.52,
+   "pnl": 1151,
+   "have": 0,
+   "haveUsd": 0.0,
+   "u": 144.03,
+   "s": 124.92
+  },
+  {
+   "a": "0xd6ab7eabd534b28f761f6e097394dc2ca5e26527",
+   "score": 67.9,
+   "net": "ink",
+   "closed": 17,
+   "wins": 10,
+   "rate": 0.59,
+   "pnl": 3391,
+   "have": 0,
+   "haveUsd": 0.0,
+   "u": 712.78,
+   "s": 1155.93
+  },
+  {
+   "a": "0x28f29ea7c6cd76fbec5f80af25d40b05c1ef39a0",
+   "score": 67.3,
+   "net": "ink",
+   "closed": 82,
+   "wins": 47,
+   "rate": 0.57,
+   "pnl": 977,
+   "have": 0,
+   "haveUsd": 0.0,
+   "u": 114.05,
+   "s": 107.09
+  },
+  {
+   "a": "0x6ac13af33bedbfd53383caa6580331a02672f4c3",
+   "score": 66.1,
+   "net": "ink",
+   "closed": 36,
+   "wins": 21,
+   "rate": 0.58,
+   "pnl": 324,
+   "have": 0,
+   "haveUsd": 0.0,
+   "u": 57.02,
+   "s": 72.09
+  },
+  {
+   "a": "0x9a64382245081f5e2aae55c9862b6153be67e873",
+   "score": 66.0,
+   "net": "robinhood",
+   "closed": 73,
+   "wins": 33,
+   "rate": 0.45,
+   "pnl": 1601,
+   "have": 0,
+   "haveUsd": 0.0,
+   "u": 285.11,
+   "s": 131.49
+  },
+  {
+   "a": "0x371903abb32f5f69b536b77495e92adedfea25da",
+   "score": 65.9,
+   "net": "base",
+   "closed": 70,
+   "wins": 42,
+   "rate": 0.6,
+   "pnl": 2551,
+   "have": 0,
+   "haveUsd": 0.0,
+   "u": 1568.12,
+   "s": 1697.55
+  }
+ ],
+ "tokens": [
+  {
+   "t": "0x9e078e10494a8ac191b86f67d6b4994af0f93858",
+   "sym": "$WHORL",
+   "net": "ink",
+   "w": [
+    "0x0ee0897b9fbfe5930e751d815577f476a9fe48e8",
+    "0xac5e65e0fe4bf85af99e7f02e061e4aed05bba0c",
+    "0x8731836e5e293204f0a046e869f1a8010a341a1a",
+    "0x28f29ea7c6cd76fbec5f80af25d40b05c1ef39a0",
+    "0x9a64382245081f5e2aae55c9862b6153be67e873"
+   ],
+   "img": 1
+  },
+  {
+   "t": "0xabf65d74e31579fcfcc592a92997526cd9618538",
+   "sym": "$IOI",
+   "net": "ink",
+   "w": [
+    "0xc7d9d41a57371d6222987d699ad634921e8c57dd",
+    "0x8731836e5e293204f0a046e869f1a8010a341a1a",
+    "0x6ac13af33bedbfd53383caa6580331a02672f4c3"
+   ],
+   "img": 1
+  },
+  {
+   "t": "0x28347048afc46c93e7e1c00e786e899424636932",
+   "sym": "$MTCAT",
+   "net": "ink",
+   "w": [
+    "0x05d3ba3784abc70604955b5fd671bfb8fea6ba53"
+   ],
+   "img": 0
+  },
+  {
+   "t": "0x6d58db89409106f26bbcf5bf31ad21c9b9bfb888",
+   "sym": "$ARC",
+   "net": "ink",
+   "w": [
+    "0x0ee0897b9fbfe5930e751d815577f476a9fe48e8",
+    "0x8731836e5e293204f0a046e869f1a8010a341a1a"
+   ],
+   "img": 1
+  },
+  {
+   "t": "0x0337f759e33609bcc488aa0ebaec8c8409827ab8",
+   "sym": "$ROUTER",
+   "net": "ink",
+   "w": [
+    "0x8731836e5e293204f0a046e869f1a8010a341a1a"
+   ],
+   "img": 1
+  },
+  {
+   "t": "0x5541b3dc5fadee471c9726b967b2e2e0bf8f9888",
+   "sym": "$SUMI",
+   "net": "ink",
+   "w": [
+    "0x8731836e5e293204f0a046e869f1a8010a341a1a",
+    "0x1837e2cfc622a72368ed835c1a98fcfc5de42b0f",
+    "0x9a64382245081f5e2aae55c9862b6153be67e873"
+   ],
+   "img": 1
+  },
+  {
+   "t": "0xecfef29306bfc7b8d4ce714a289a54f251e06338",
+   "sym": "$SIPHON",
+   "net": "ink",
+   "w": [
+    "0x8731836e5e293204f0a046e869f1a8010a341a1a"
+   ],
+   "img": 1
+  },
+  {
+   "t": "0xf257a83124d3c874900b1d55f5a0a06b65986b68",
+   "sym": "$EQUI",
+   "net": "ink",
+   "w": [
+    "0x6ac13af33bedbfd53383caa6580331a02672f4c3"
+   ],
+   "img": 1
+  },
+  {
+   "t": "0x62c99fac20b33b5423fdf9226179e973a8353e36",
+   "sym": "$BERT",
+   "net": "ink",
+   "w": [
+    "0x1837e2cfc622a72368ed835c1a98fcfc5de42b0f",
+    "0x28f29ea7c6cd76fbec5f80af25d40b05c1ef39a0"
+   ],
+   "img": 1
+  },
+  {
+   "t": "0xb9ceadd23a811170223fe50e7b6a5e6376b54558",
+   "sym": "$QWO",
+   "net": "ink",
+   "w": [
+    "0x0ee0897b9fbfe5930e751d815577f476a9fe48e8"
+   ],
+   "img": 1
+  },
+  {
+   "t": "0xd59c0fb56633ca1d7b8ad7f2fe097aea126c6708",
+   "sym": "$INQ",
+   "net": "ink",
+   "w": [
+    "0xc7d9d41a57371d6222987d699ad634921e8c57dd"
+   ],
+   "img": 1
+  },
+  {
+   "t": "0x9b25ba0d6f1bf59e4b42c8a3253a074501cd1d88",
+   "sym": "$UNSEE",
+   "net": "ink",
+   "w": [
+    "0x6ac13af33bedbfd53383caa6580331a02672f4c3"
+   ],
+   "img": 1
+  },
+  {
+   "t": "0x7e21e220670419b98dfa9edbb56c9a2ee7961e18",
+   "sym": "$DECLAWDE",
+   "net": "robinhood",
+   "w": [
+    "0x8731836e5e293204f0a046e869f1a8010a341a1a"
+   ],
+   "img": 0
+  },
+  {
+   "t": "0xa1d07be84428d97fe4ba1b1827f6916368f340de",
+   "sym": "$PYTHIA",
+   "net": "robinhood",
+   "w": [
+    "0x05d3ba3784abc70604955b5fd671bfb8fea6ba53"
+   ],
+   "img": 1
+  },
+  {
+   "t": "0x100765a16f42636bd84ee1e86bc5107b84bcdba3",
+   "sym": "$CHOP",
+   "net": "robinhood",
+   "w": [
+    "0x9a64382245081f5e2aae55c9862b6153be67e873",
+    "0x8731836e5e293204f0a046e869f1a8010a341a1a"
+   ],
+   "img": 1
+  },
+  {
+   "t": "0x89b76dcdda801f2e456765742c64950eb2a0c93c",
+   "sym": "$BORRO",
+   "net": "robinhood",
+   "w": [
+    "0x371903abb32f5f69b536b77495e92adedfea25da"
+   ],
+   "img": 1
+  }
+ ]
+}
