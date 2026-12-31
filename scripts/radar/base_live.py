@@ -43,6 +43,7 @@ ACTIVE_S = 45 * 60
 LIST_S = 5 * 60                 # a list read less than this ago leaves the turn to the search
 TURN_S = 8 * 60                 # no new token (or map) is started after this
 STALE_S = 2 * 3600
+LONG_S = 40 * 60                # a launch of Bankr on the list is read by the analysis of the queue, minutes each time: past this it gets a turn of its own (the list turn may have no time left for it)
 MAX_LIST, MAX_REJ, EVENTS = 60, 20, 20      # 60 = what the page takes (api/activity.js). It was 25: on 28/12/2026 Ink had more clean tokens than that and the last ones stayed out
 ACC_KEEP_S, ACC_MAX, ACC_AGAIN_S = 7 * 86400, 40, 3600         # accepted by the queue: how long, how many, and when one that failed is read again
 TH = json.loads((Path(__file__).resolve().parents[2] / 'risk-intelligence/policy.json').read_text())['thresholds']
@@ -128,9 +129,15 @@ def published(last):
     return [{'token': r['token'], 'at': at} for r in last.get('tokens') or [] if not r.get('gateReasons') and (r.get('deep') or {}).get('status') == 'CLEAN']
 
 
+def long_ones(work, mine, now):
+    """The tokens of the list with a long reading (launches of Bankr) that wait for it: read before the page hides them (STALE_S). Pure."""
+    ts = work['tokens']
+    return [t for t in mine if (ts[t].get('e') or {}).get('fac') and now - max(ts[t].get('try') or 0, ts[t].get('ok') or 0) >= LONG_S]
+
+
 def turn(now, work, fresh, mine):
-    """What this turn does: `list` = the new ones and the tokens of the list; `fresh` = only the new ones, when the list was read just now (an old launch of
-    Bankr needs the whole turn, several times); `search`. The new ones never stop the search for good: the two take turns. Pure."""
+    """What this turn does: `list` = the new ones and the tokens of the list; `fresh` = only the new ones (and the long_ones), when the list was read just now
+    (an old launch of Bankr needs the whole turn, several times); `search`. These never stop the search for good: the two take turns. Pure."""
     if not mine and not fresh:
         return 'search'
     if mine and now - (work.get('listAt') or 0) >= LIST_S:
@@ -339,12 +346,13 @@ def main(state_dir, out_dir):
     bt.token_gate.use_standard(work.get('std'))            # the last search measured the market; the list turns use it
     mine = sorted((t for t, w in work['tokens'].items() if kind(w['why']) != 'perm'), key=lambda t: work['tokens'][t].get('try') or 0)
     fresh = merge_accepted(work, (top10.fetch_accepted('base') or []) + published(last), now)
-    does = turn(now, work, fresh, mine)
+    own = long_ones(work, mine, now)
+    does = turn(now, work, fresh + own, mine)
     if does != 'list':
         work['last'] = does                                # between two readings of the list, the new ones and the search take turns
     search, rows = does == 'search', []
     if not search:
-        bt.main(only=fresh + (mine if does == 'list' else []), fresh=set(fresh), deadline=deadline)
+        bt.main(only=fresh + (mine if does == 'list' else own), fresh=set(fresh), deadline=deadline)
         rows = json.loads(bt.OUT.read_text())['tokens']
         tried_accepted(work, rows, time.time())
         for r in rows:

@@ -145,6 +145,15 @@ class Accepted(unittest.TestCase):
         self.assertEqual(base_live.turn(now, {'full': now, 'listAt': now - 20}, [], [self.T[0]]), 'list')
         self.assertEqual(base_live.turn(now, {}, [], []), 'search')
 
+    def test_a_long_reading_gets_its_own_turn_before_the_page_hides_the_token(self):
+        now = 1_000_000
+        work = {'full': now, 'listAt': now - 30, 'tokens': {A: {'ok': now - 3000, 'e': {'fac': 1}}, self.T[0]: {'ok': now - 3000, 'e': {}}}}
+        own = base_live.long_ones(work, [A, self.T[0]], now)
+        self.assertEqual((own, base_live.turn(now, work, own, [A, self.T[0]])), ([A], 'fresh'))
+        work['tokens'][A]['try'] = now - 600
+        self.assertEqual(base_live.long_ones(work, [A, self.T[0]], now), [])                               # read ten minutes ago
+        self.assertLess(base_live.LONG_S + 3 * (base_live.TURN_S + 300), base_live.STALE_S)
+
     def test_not_read_keeps_its_turn(self):
         now, work = 1_000_000, {'tokens': {}, 'events': []}
         base_live.merge_accepted(work, [{'token': A, 'at': now}], now)
