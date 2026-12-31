@@ -23,7 +23,7 @@ import rpc
 import token_gate as tg
 from pool_lp import INIT, MODIFY, NATIVE, modify
 
-BASE, BASE_PM = 'base', '0x498581ff718922c3f8e6a244956af099b2652b2b'
+BASE, BASE_PM, BASE_USDC = 'base', '0x498581ff718922c3f8e6a244956af099b2652b2b', '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913'
 V4_SWAP = tg.topic('Swap(bytes32,address,int128,int128,uint160,uint128,int24,uint24)')
 
 
@@ -359,6 +359,34 @@ def strings(c, head, log=print):
     assert {W['opener'], W['creator'], *J['crowd'], *(W[k] for k in ('till1', 'till2', *payers, 'payer5'))} <= never and life[W['opener']]['k'] == 'side', 'case 013: a wallet of the case is not in nexora_side_wallets.json'
     out['box'] = sum((life.get(a) or {}).get('k') == 'box' for a in v['wallets'])
     log(f"  {len(rows)} tokens, {tot['b']} buys, till {out['flow']['out'][1]} -> {out['flow']['back'][1]} ETH, CHONK {p1['trades']} trades, {p1['out'][0]} from others")
+    return out
+
+
+def double(c, head, log=print):
+    """Case 014 (31/12/2026): everything comes from the reading in data/research/ (case_double.py, on Base, up to one block); here it is made small and checked again."""
+    J = json.loads((Path(__file__).resolve().parents[2] / 'data/research' / c['study']).read_text())
+    rows = []
+    for r in J['rows']:
+        w, side = r['was'], {r['a']: 'c', r['real']: 'r'}
+        assert min(r['letters']) >= 3 and r['a'] != r['real'] and w['ts'] < r['pay'][0][0] and r['a'][:5] == r['real'][:5] and r['a'][-3:] == r['real'][-3:], r['a']
+        rows.append({'a': r['a'], 'who': r['who'], 'real': r['real'], 'k': r['letters'], 'ts': r['pay'][0][0], 'tx': r['pay'][-1][2] if len(r['pay']) == 1 else max(r['pay'], key=lambda x: x[1])[2], 'usd': r['usd'], 'n': len(r['pay']),
+                     'was': [w['ts'], w['usd'] if w['token'] == BASE_USDC else None, w['eth']], 'htx': w['tx'], 'now': r['now'], 'af': r['after'], 'L': [[t, d, v, side[a]] for t, d, v, a, _h in r['lines']], 'sold': 0})
+    rows.sort(key=lambda r: r['ts'])
+    P, H, M, N = J['paper'], J['hydra'], J['machine'], J['crumbs']
+    line = [[w['a'], w['n'], w['first'], *w['last'], w['to'], w['tx'], [w['paid'][k] for k in ('by', 'eth', 'ts', 'tx')] if w.get('paid') else None] for w in J['line']]
+    out = {'chain': J['chain'], 'wallet': c['wallet'], 'at': J['at'], 'block': J['block'], 'rows': rows, 'n': N, 'line': line, 'total': sum(w[1] for w in line), 'paper': {k: P[k] for k in ('orders', 'sample', 'min', 'max', 'mid', 'est', 'low', 'high')},
+           'both': {'a': H['copy'], 'press': H['ftx'], 'crumb': J['both']}, 'press': {'n': len(J['press']), 'who': len({x[0] for x in J['press']}), 'secs': [min(x[4] for x in J['press']), max(x[4] for x in J['press'])]}, 'mc': {'to': M['to'], 'body': M['points'][0]}, 'hydra': {k: H[k] for k in ('who', 'real', 'copy', 'usd', 'ts', 'fts', 'tx', 'ftx', 'logs', 'fee')} | {'fake': H['lines'][0][0]},
+           'held': {k: J['held'][k] for k in ('copies', 'usd', 'mine')} | {'left': len(J['held']['left'])}, **({'some': {k: J['arrived'][k] for k in ('copies', 'n', 'usd', 'people')}} if J.get('arrived') else {})}
+    # what the page says
+    assert M['boss'] == M['to'] and M['owner'] == M['by'] == c['wallet'] == line[4][0] and M['code'] == '0xef0100' + M['points'][0][2:] and M['type'] == '0x4', 'the copies obey the contract of the crumbs, and the wallet of the case signs'
+    assert [w['paid']['by'] if w.get('paid') else None for w in J['line']] == [None, line[0][0], line[1][0], line[2][0], line[3][0], None, line[5][0]], 'the line of wallets'
+    assert all(w['last'][1] == J['line'][i + 1]['paid']['tx'] for i, w in enumerate(J['line'][:3])), 'the first three end with the payment to the next one'
+    assert {w['fn'] for i, w in enumerate(J['line']) if i != 4} == {P['fn']} and len({line[i][5] for i in (3, 5, 6)}) == 1, 'the same function, and the same contract in three of them'
+    assert all(x[1] and 0 < x[4] < 600 for x in J['press']) and len(J['press']) * 2 == H['logs'], 'every forged line of that order repeats a real payment of minutes before'
+    assert N['max'] < .0001 and H['lines'][0][1] == H['usd'] and H['lines'][1] == [BASE_USDC, 0] and 0 < H['fts'] - H['ts'] < 600, 'the crumbs and the copy of the payment of $HYDRA'
+    assert all(r['now'] >= .97 * sum(x['usd'] for x in rows if x['a'] == r['a']) for r in rows), 'the money is still there'
+    assert len([r for r in rows if len(r['L']) > 1]) >= 3, 'the scene needs three histories'
+    log(f"  {N['copies']} copies, {N['crumbs']} crumbs, {out['total']} orders, about {P['est']} forged lines; {len(rows)} payments to a copy, US$ {sum(r['usd'] for r in rows):.2f}")
     return out
 
 
