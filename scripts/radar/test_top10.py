@@ -101,11 +101,22 @@ class Round(unittest.TestCase):
         todo = [('refresh', tok(i), i) for i in range(10)] + [('scan', tok(20 + i), 5) for i in range(4)] + \
                [('scan', tok(30 + i), 6) for i in range(6)] + [('follow', tok(40), 12)]
         got = [t for k, t, s in top10.round_of(todo, work, NOW)]
-        self.assertEqual(got[0], tok(40))                                          # the top 10 is on time: one of the line outside opens
+        self.assertEqual(got[0], tok(30))                                          # the top 10 is on time: a new token opens
         got = got[1:]
         self.assertEqual(got[:7], [tok(i) for i in range(9, 2, -1)])               # quick refreshes, the oldest first
-        self.assertEqual(got[7:13], [tok(30 + i) for i in range(6)])               # every new token, more than 5
-        self.assertEqual(got[13:], [tok(2), tok(1), tok(0), tok(23), tok(22)])     # 5 slow: the list first, then the oldest
+        self.assertEqual(got[7:12], [tok(31 + i) for i in range(5)])               # every new token, more than 5 with the first
+        self.assertEqual(got[12:], [tok(2), tok(1), tok(0), tok(23), tok(22), tok(40)])      # 5 slow: the list first, then the oldest; and the follow-up
+
+    def test_a_new_token_whose_place_is_inside_the_top_10_has_its_turn(self):
+        # $DECLAWDE (31/12/2026): 4th by relevance, its first reading stopped half way, and five hours later nobody had looked at it again
+        tokens = {tok(i): {'st': 'CLEAN', 'rf': NOW - 700, 'tm': 20} for i in range(9)}
+        tokens[tok(20)] = {'st': 'ERROR', 'go': 1, 'sc': NOW - 5 * 3600}
+        todo = [('refresh', tok(i), i) for i in range(9)] + [('scan', tok(20), 3), ('scan', tok(21), top10.TOP)]
+        self.assertEqual(self.order(tokens, todo)[0], tok(20))
+        tokens[tok(20)]['sc'] = NOW - 60                                           # read a minute ago, in turns: the other new one
+        self.assertEqual(self.order(tokens, todo)[0], tok(21))
+        tokens[tok(20)]['sc'], tokens[tok(0)]['rf'] = NOW - 5 * 3600, NOW - top10.LATE_S
+        self.assertEqual(self.order(tokens, todo)[0], tok(0))                      # never before a token of the page that is late
 
     def test_a_late_token_of_the_list_goes_first_even_if_slow(self):
         work = {'tokens': {tok(0): {'st': 'CLEAN', 'rf': NOW - 1300, 'tm': 600}, tok(1): {'st': 'CLEAN', 'rf': NOW - 500, 'tm': 5}}}
