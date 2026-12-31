@@ -68,7 +68,7 @@ CASES = [
     # 27/12/2026, from the owner's dossier; study = the reading of the chain (case_strings.py). Published on main at his word: "Publicar o caso 013"
     {'id': '013', 'kind': 'strings', 'wallet': '0xe80825550fe0a1236c2bd243686819539c9d2e1c', 'study': 'strings-2026-12-26.json', 'day': '2026-12-27', 'up': '2026-12-27T05:44Z', 'shut': '2026-12-29T18:50Z', 'end': 'strings-close-2026-12-29.json'},
     # 31/12/2026, the owner: "gere um arquivo… dá uma investigada aí no que você viu… lance no site": the addresses that look like somebody else's, on Base. wallet = the one that still signs
-    {'id': '014', 'kind': 'double', 'chain': 'base', 'wallet': '0xdf97d92d6d9e5acef8f277e516bd92c79ca9b89d', 'study': 'double-2026-12-31.json', 'day': '2026-12-31', 'up': '2026-12-31T06:00Z', 'next': 1},
+    {'id': '014', 'kind': 'double', 'chain': 'base', 'wallet': '0xdf97d92d6d9e5acef8f277e516bd92c79ca9b89d', 'study': 'double-2026-12-31.json', 'day': '2026-12-31', 'up': '2026-12-31T04:32Z', 'next': 1},
 ]
 
 
