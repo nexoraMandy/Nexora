@@ -13,9 +13,9 @@ const nxMn = {box: null, L: [], f: 0, mix: 1, name: "", q: [], pre: null, on: fa
 const nxMnNo = "no wag sigh", nxMnYes = "yes snap wink caught";
 const nxMnKey = {hello: "brim hat groove", again: "brim hat", sus_look: "loupe scan", show: "point", mus: "groove", won: "clap laugh", badge: "clap brim", closed: "hat brim", peek: "hush whisper", hint: "point think brow", poke: "wow laugh wag brow", taste: "wink",  still: "think scan", arc: "read", seen: "sigh brow", cleared: "wink yes",
   wait: "scan brow", see_open: "scan", nofind: "brow", hi_fresh: "scan",
-  boss_open: "loupe photo", spr_open: "loupe", twin_open: "photo loupe scan", str_open: "loupe", ser_open: "read", sec_open: "read", cup_open: "think", sus_open: "tie", whl_open: "groove", ser_all: "sneer sigh no", bread_none: "sneer sigh no",
-  clk_early: nxMnYes, spr_found: nxMnYes, sec_match: nxMnYes, whl_ok: nxMnYes, cup_ok: nxMnYes, duel_win: nxMnYes, twin_found: nxMnYes, bread_left: nxMnYes, str_found: nxMnYes};
-for (const k of ["clk_late", "ser_mid", "spr_miss", "sec_wrong", "sus_no", "cup_miss", "duel_lose", "twin_miss", "bread_miss", "str_miss"]) nxMnKey[k] = nxMnNo;
+  boss_open: "loupe photo", spr_open: "loupe", twin_open: "photo loupe scan", str_open: "loupe", dbl_open: "loupe photo scan", dbl_luck: "brow wag sigh", ser_open: "read", sec_open: "read", cup_open: "think", sus_open: "tie", whl_open: "groove", ser_all: "sneer sigh no", bread_none: "sneer sigh no",
+  clk_early: nxMnYes, spr_found: nxMnYes, sec_match: nxMnYes, whl_ok: nxMnYes, cup_ok: nxMnYes, duel_win: nxMnYes, twin_found: nxMnYes, bread_left: nxMnYes, str_found: nxMnYes, dbl_ok: nxMnYes, dbl_found: nxMnYes};
+for (const k of ["clk_late", "ser_mid", "spr_miss", "sec_wrong", "sus_no", "cup_miss", "duel_lose", "twin_miss", "bread_miss", "str_miss", "dbl_miss"]) nxMnKey[k] = nxMnNo;
 const nxMnAfter = {clk_open: "watch", clk_run: "watch", bread_open: "coffee"};            // once the line is over
 // (chin: the hand is before her mouth for almost three seconds, so it is only for when she says nothing)
 // the small noises of her hands: [second of the clip, noise, how loud]

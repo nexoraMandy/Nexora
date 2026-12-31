@@ -16,7 +16,7 @@ import paths
 
 ROOT = Path(__file__).resolve().parents[1]
 HEX40, HEX64 = re.compile(r'0x[0-9a-f]{40}'), re.compile(r'0x[0-9a-f]{64}')
-KINDS = {'hub', 'clones', 'serial', 'spread', 'second', 'wheel', 'burn', 'suitcase', 'robot', 'twins', 'bread', 'strings'}
+KINDS = {'hub', 'clones', 'serial', 'spread', 'second', 'wheel', 'burn', 'suitcase', 'robot', 'twins', 'bread', 'strings', 'double'}
 
 
 def _check(c):
@@ -32,6 +32,7 @@ def _check(c):
         assert not sold or HEX64.fullmatch(r.get('stx') or ''), (c['id'], r)
         assert c['kind'] != 'hub' or sold, ('hub row without a sale', r)
         assert c['kind'] != 'strings' or HEX64.fullmatch(r['htx']) and r['b'][0] > 0 and r['hts'] < r['ts'], (c['id'], r)      # paid first, open after: it is what the page says
+        assert c['kind'] != 'double' or HEX40.fullmatch(r['real']) and HEX64.fullmatch(r['htx']) and HEX64.fullmatch(r['tx']) and r['was'][0] < r['ts'], (c['id'], r)      # somebody paid a copy only when the address they had paid before was found
         assert c['kind'] != 'robot' or HEX64.fullmatch(r.get('htx') or ''), (c['id'], r)
         assert c['kind'] != 'suitcase' or not r.get('hop') or HEX64.fullmatch(r['hop'][2]), (c['id'], r)
     if c['kind'] == 'suitcase':                                  # the text says that every amount goes through the same contract

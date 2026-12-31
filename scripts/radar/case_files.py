@@ -12,6 +12,7 @@ cases came out of red_flags.py (every Pons launch of 36 h). Everything here is r
   wheel   fake volume: a few wallets that buy and sell among themselves, always in the same order.
   burn    a dev that emptied the wallet in one move, and where the tokens went (the case that ends cleared).
   suitcase, robot, twins, bread: case_more.py (24/12/2026). strings: case_more.py, from the reading of case_strings.py (27/12/2026).
+  double: case_more.py, from the reading of case_double.py (31/12/2026, Base).
 
   NEXORA_CACHE=FOLDER python3 scripts/radar/case_files.py [hub|clones|serial|spread|second|wheel|burn]   (hub: ~5 min the first time)
 Output: data/nexora_mandy_files.json (not public); scripts/mandy_files.py puts it on the site (assets/mf.<hash>.json).
@@ -66,6 +67,8 @@ CASES = [
      # look = the study of the holders (data/research/); end = the reading that closed the case (case_close.py), 26/12/2026, the owner: "feche o caso"
     # 27/12/2026, from the owner's dossier; study = the reading of the chain (case_strings.py). Published on main at his word: "Publicar o caso 013"
     {'id': '013', 'kind': 'strings', 'wallet': '0xe80825550fe0a1236c2bd243686819539c9d2e1c', 'study': 'strings-2026-12-26.json', 'day': '2026-12-27', 'up': '2026-12-27T05:44Z', 'shut': '2026-12-29T18:50Z', 'end': 'strings-close-2026-12-29.json'},
+    # 31/12/2026, the owner: "gere um arquivo… dá uma investigada aí no que você viu… lance no site": the addresses that look like somebody else's, on Base. wallet = the one that still signs
+    {'id': '014', 'kind': 'double', 'chain': 'base', 'wallet': '0xdf97d92d6d9e5acef8f277e516bd92c79ca9b89d', 'study': 'double-2026-12-31.json', 'day': '2026-12-31', 'up': '2026-12-31T06:00Z', 'next': 1},
 ]
 
 
@@ -412,7 +415,7 @@ def run(only):
             c = {**c, 'farm': old[c['of']]['rows'], 'hub': old[c['of']]['wallet']}
         log('case', c['id'], c['kind'])
         head = rpc.head(C) - 20
-        old[c['id']] = {'log': (old.get(c['id']) or {}).get('log'), 'id': c['id'], 'kind': c['kind'], **{'hub': hub, 'clones': clones, 'serial': serial, 'spread': spread, 'second': second, 'wheel': wheel, 'burn': burn, 'suitcase': case_more.suitcase, 'robot': case_more.robot, 'twins': case_more.twins, 'bread': case_more.bread, 'strings': case_more.strings}[c['kind']](c, head)}
+        old[c['id']] = {'log': (old.get(c['id']) or {}).get('log'), 'id': c['id'], 'kind': c['kind'], **{'hub': hub, 'clones': clones, 'serial': serial, 'spread': spread, 'second': second, 'wheel': wheel, 'burn': burn, 'suitcase': case_more.suitcase, 'robot': case_more.robot, 'twins': case_more.twins, 'bread': case_more.bread, 'strings': case_more.strings, 'double': case_more.double}[c['kind']](c, head)}
         save()
     save()                                       # "none" as argument: only day / next / free / up / shut / filed / log
     for c in old.values():

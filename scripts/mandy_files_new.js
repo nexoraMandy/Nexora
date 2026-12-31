@@ -6,6 +6,7 @@
 //   bread     (case 012) one wallet that launches whatever people are talking about and is out in seconds. Scene: a bread with a coin
 //             inside; the visitor cuts it slice by slice, or leaves the table.
 //   strings   (case 013) a till, its payers and the crowd they pay. Scene: sixty tin figures on one beat, one of them has no string.
+//   double    (case 014, BASE) addresses with the face of somebody else's. Scene: pay the right one; the middle has to be opened first.
 const nxMfWhen = ts => new Intl.DateTimeFormat(nxV3T("en-US", "pt-BR"), {timeZone: "UTC", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"}).format(ts * 1000);
 const nxMfDate = ts => new Intl.DateTimeFormat(nxV3T("en-US", "pt-BR"), {timeZone: "UTC", day: "numeric", month: "long"}).format(ts * 1000);
 const nxMfSgn = v => (v < 0 ? "−" : "+") + nxMfN(Math.abs(v), Math.abs(v) >= 1 ? 2 : 4) + " ETH";
@@ -214,7 +215,56 @@ Object.assign(nxMfKinds, {
     row: r => `<td><b>${nxMfSym(r.s)}</b> ${nxMfAd(r.t)}</td><td>${nxDvDate(r.hts)} ${nxMfWhen(r.hts)}</td><td>+${nxMfSec(r.ts - r.hts)}</td><td>${nxMfN(r.took, 1)}%</td><td class="r">${nxMfN(r.b[0])}</td><td>${r.b[2]}</td><td>${nxMfTx(r.htx, nxV3T("PAID", "PAGO"))} ${nxMfTx(r.tx, "POOL")}</td>`,
     did(c, v) { return v ? nxV3T(`I pulled ${v} ${v === 1 ? "string" : "strings"} before I found the only one without. In the real show it was one in ${Math.round((c.tot.b[0] + c.tot.b[2]) / c.tot.b[2])}.`, `Puxei ${v} ${v === 1 ? "fio" : "fios"} antes de achar o único sem fio. No show de verdade era um em ${Math.round((c.tot.b[0] + c.tot.b[2]) / c.tot.b[2])}.`) : nxV3T("I found the only one without a string at the first try. It was off the beat.", "Achei o único sem fio de primeira. Ele estava fora do ritmo."); },
   },
+  double: {
+    pose: 8,
+    say(c) {
+      const T = nxV3T, N = nxMfN, n = c.n, D = nxMfDate, R = c.rows, big = R.reduce((m, r) => r.usd > m.usd ? r : m, R[0]), sum = R.reduce((s, r) => s + r.usd, 0), h = c.hydra, P = c.paper, L = c.line, days = N((n.to - n.from) / 86400, 1), k = big.k, us = nxMfUsd, who = new Set(R.map(r => r.who)).size;
+      return {
+        name: T("The Double", "A Sósia"), title: T(`${N(n.copies)} addresses with somebody else's face`, `${N(n.copies)} endereços com a cara de outro`), act: T("WHO DO YOU PAY?", "PARA QUEM VOCÊ PAGA?"),
+        line: T(`Two addresses that look the same: the first letters, the last letters. One is the person you pay. The other was made by a machine and left in your history, waiting for you to copy it.`, `Dois endereços que parecem o mesmo: as primeiras letras, as últimas letras. Um é de quem você paga. O outro foi feito por uma máquina e deixado no seu histórico, à espera de que você copie.`),
+        subj: c.wallet, label: T("THE WALLET THAT STILL SIGNS", "A CARTEIRA QUE AINDA ASSINA"), note: T("The names (press, crumbs, copy) are ours: they say what each address does, not who owns it. Each line of the table is somebody who paid a copy, and the address they had paid before.", "Os nomes (prensa, migalhas, cópia) são nossos: dizem o que cada endereço faz, não quem é o dono. Cada linha da tabela é alguém que pagou a uma cópia, e o endereço que essa pessoa tinha pago antes."),
+        foot: T(`Read on Base on ${nxDvDate(c.at)}; the counts stop at block ${N(c.block)}. A line enters the table only when the address the person had paid before was found in their own orders, with the same letters at both ends. The names of the cases are nicknames of ours: an address is not a person's name. Not a recommendation.`, `Lido na blockchain da Base em ${nxDvDate(c.at)}; as contagens param no bloco ${N(c.block)}. Só entra na tabela quem tinha pago antes, nas próprias ordens, um endereço com as mesmas letras nas duas pontas. Os nomes dos casos são apelidos nossos: endereço não é nome de pessoa. Não é recomendação.`),
+        next: T("One of the two machines is still signing. When it changes, this file changes with it.", "Uma das duas máquinas continua assinando. Quando ela mudar, este arquivo muda junto."),
+        stats: [[N(n.copies), T(`copies at work in ${days} days`, `cópias em uso em ${days} dias`)], [N(c.total), T(`orders signed by seven wallets since ${new Intl.DateTimeFormat("en-US", {timeZone: "UTC", month: "long", year: "numeric"}).format(L[0][2] * 1000)}`, `ordens assinadas por sete carteiras desde ${new Intl.DateTimeFormat("pt-BR", {timeZone: "UTC", month: "long", year: "numeric"}).format(L[0][2] * 1000)}`)],
+          [us(n.usd), T(`is all the bait: ${N(n.crumbs)} payments, none worth a hundredth of a cent`, `é a isca inteira: ${N(n.crumbs)} pagamentos, nenhum de um centésimo de centavo`)], [us(sum), T(`that ${who} people sent to a copy, and that is still there`, `que ${who} pessoas mandaram para uma cópia, e que ainda está lá`)]],
+        ex: [
+          [T("The same face", "A mesma cara"), T(`On ${D(big.was[0])} somebody paid ${us(big.was[1])} to an address that starts with ${big.real.slice(0, 2 + k[0])} and ends in ${big.real.slice(-k[1])}. The copy starts and ends the same way. Your wallet writes both as ${nxDvShort(big.a)}, because it hides the middle. The middle is all that is different.`, `Em ${D(big.was[0])} alguém pagou ${us(big.was[1])} a um endereço que começa com ${big.real.slice(0, 2 + k[0])} e termina em ${big.real.slice(-k[1])}. A cópia começa e termina igual. A sua carteira escreve os dois como ${nxDvShort(big.a)}, porque esconde o meio. O meio é a única coisa diferente.`), big.htx],
+          [T("The first machine: the press", "A primeira máquina: a prensa"), T(`It prints payments that never happened. One order of it wrote ${h.logs} lines in the history of other people: half of them a transfer of zero dollars, which the contract of USDC, the digital dollar, accepts in anybody's name, and half a fake token with the same amount the person had paid minutes before. No key was stolen, and no money moved.`, `Ela imprime pagamentos que nunca aconteceram. Uma ordem dela escreveu ${h.logs} linhas no histórico de outras pessoas: metade é uma transferência de zero dólar, que o contrato do USDC, o dólar digital, aceita em nome de qualquer um, e metade é um token falso com o mesmo valor que a pessoa tinha pago minutos antes. Nenhuma chave foi roubada, e nenhum dinheiro saiu.`), c.both.press],
+          [T("The second machine: the crumbs", "A segunda máquina: as migalhas"), T(`This one pays you. The copy itself sends real dollars, never as much as a hundredth of a cent, so that it shows up as somebody who knows you. In ${days} days: ${N(n.crumbs)} crumbs, to ${N(n.people)} addresses. And no copy moves by itself: they carry the same code, and that code obeys one contract.`, `Esta paga a você. A própria cópia manda dólar de verdade, nunca um centésimo de centavo, para aparecer como alguém que conhece você. Em ${days} dias: ${N(n.crumbs)} migalhas, para ${N(n.people)} endereços. E nenhuma cópia se mexe sozinha: todas levam o mesmo código, e esse código obedece a um contrato só.`), c.both.crumb],
+          [T("The same copy in both machines", "A mesma cópia nas duas máquinas"), T(`The copy ${nxDvShort(c.both.a)} is in a line printed by the press and in a payment of the crumbs. The two machines work with the same faces.`, `A cópia ${nxDvShort(c.both.a)} está numa linha impressa pela prensa e num pagamento das migalhas. As duas máquinas trabalham com as mesmas caras.`), c.both.press],
+          [T("Seven wallets", "Sete carteiras"), T(`The first three did it the same way: each one signs until the end, and its last order hands the ETH that is left to the next. The fourth paid the one that runs the crumbs. The other two came by another road, and give their orders to the same contract as the fourth. Together they signed ${N(c.total)} orders. Six have stopped. The one that runs the crumbs was still signing when I closed this reading.`, `As três primeiras fizeram igual: cada uma assina até o fim, e a última ordem entrega à seguinte o ETH que sobrou. A quarta pagou a que cuida das migalhas. As outras duas vieram por outro caminho, e dão as ordens ao mesmo contrato da quarta. Juntas assinaram ${N(c.total)} ordens. Seis pararam. A que cuida das migalhas ainda assinava quando fechei esta leitura.`), L[4][7][3]],
+          [T("It works", "Funciona"), T(`On ${D(big.ts)}, ${nxMfWhen(big.ts)} UTC, the person of the first proof sent ${us(big.usd)} to the copy. It is still there, and the copy goes on sending crumbs to that same person, out of the person's own money: ${big.af[0]} more in these ${days} days. I found ${R.length} payments like that one, ${us(sum)} in all, and in each of them the right address is in the person's own history.`, `Em ${D(big.ts)}, ${nxMfWhen(big.ts)} UTC, a pessoa da primeira prova mandou ${us(big.usd)} para a cópia. O dinheiro ainda está lá, e a cópia continua mandando migalhas para a mesma pessoa, com o dinheiro da própria pessoa: mais ${big.af[0]} nestes ${days} dias. Achei ${R.length} pagamentos como esse, ${us(sum)} ao todo, e em cada um o endereço certo está no histórico da própria pessoa.`), big.tx],
+          [T("It fooled me too", "Ela me enganou também"), T(`The dev of $HYDRA paid ${us(h.usd)} to an address. ${nxMfSec(h.fts - h.ts)} later the press wrote the same payment again, to a copy. My map showed the copy as one of the dev's own wallets. It was wrong until December 29, and I changed the reading.`, `O dev do $HYDRA pagou ${us(h.usd)} a um endereço. ${nxMfSec(h.fts - h.ts)} depois a prensa escreveu o mesmo pagamento de novo, para uma cópia. O meu mapa mostrava a cópia como uma das carteiras do dev. Ficou errado até 29 de dezembro, e eu mudei a leitura.`), h.tx],
+        ],
+        verdict: T(`Nobody broke into anything. Two machines make addresses with a familiar face and leave them where people copy addresses from: their own history. One prints payments that never happened. The other pays a crumb and waits. Seven wallets, each one paid by the one before or running the same machine, signed the orders. All of that is on the chain. Whose hand it is, the chain does not say, so the file stays open. I used to tell you to read the end of an address. I was wrong: the end is what they copy.`,
+          `Ninguém arrombou nada. Duas máquinas fazem endereços com uma cara conhecida e deixam esses endereços no lugar de onde as pessoas copiam: o próprio histórico. Uma imprime pagamentos que nunca aconteceram. A outra paga uma migalha e espera. Sete carteiras, cada uma paga pela anterior ou usando a mesma máquina, assinaram as ordens. Tudo isso está na blockchain. De quem é a mão, a blockchain não diz, então o arquivo fica aberto. Eu dizia para você ler o fim do endereço. Eu estava errada: o fim é o que eles copiam.`),
+        unk: [T("Who signs. A line of wallets is not a name, and I will not make one up.", "Quem assina. Uma fila de carteiras não é um nome, e eu não vou inventar um."),
+          T("How many people paid a copy in all, and how much. I counted only the money that is still sitting in the copies of these days. What came in and was taken out is not in my sum.", "Quantas pessoas pagaram a uma cópia ao todo, e quanto. Contei só o dinheiro que ainda está parado nas cópias destes dias. O que entrou e foi tirado não está na minha conta."),
+          T(`What came before ${D(L[0][2])}, ${new Date(L[0][2] * 1000).getUTCFullYear()}. The first wallet was paid by an address with a long history, and I did not follow that road.`, `O que veio antes de ${D(L[0][2])} de ${new Date(L[0][2] * 1000).getUTCFullYear()}. A primeira carteira foi paga por um endereço com muita história, e eu não segui essa estrada.`),
+          T("Whether the money that is still there will be taken. The code of the copies lets the contract move it.", "Se o dinheiro que ainda está lá vai ser levado. O código das cópias deixa o contrato mexer nele.")],
+        lesson: T("Read the middle. And never copy an address from your history: ask for it again, to who gave it to you.", "Leia o meio. E nunca copie um endereço do seu histórico: peça de novo a quem deu o endereço para você."),
+      };
+    },
+    node: r => ({lab: nxDvShort(r.a), sub: nxMfUsd(r.usd), v: 1 + Math.min(9, Math.sqrt(r.usd) / 1.9), cls: "sold"}),
+    hub: "COPIES", hubLab: () => nxV3T("COPIES", "CÓPIAS"),
+    now: r => `<b>${nxDvShort(r.a)}</b> ${nxDvDate(r.ts)} · ${nxMfUsd(r.usd)} ${nxV3T("sent to the copy", "mandados para a cópia")}`,
+    head: (c, r) => nxDvShort(r.a),
+    steps(c, r, li) {
+      const T = nxV3T, us = nxMfUsd;
+      return [li(nxDvDate(r.was[0]), T("The right address gets paid", "O endereço certo é pago") + `<small>${nxMfBefore(r)} · ${nxMfFace(r.real, r.a)}</small>`, r.htx, "tok"), li(T("then", "depois"), T("A copy with the same face shows up in the history", "Uma cópia com a mesma cara aparece no histórico") + `<small>${nxMfFace(r.a, r.real, 1)}</small>`, null, "la"),
+        li(nxDvDate(r.ts), `<b>${us(r.usd)}</b> ${T("go to the copy", "vão para a cópia")}${r.n > 1 ? ` <small>${T(`in ${r.n} payments`, `em ${r.n} pagamentos`)}</small>` : ""}`, r.tx, "sell"), li(T("now", "agora"), T("Still there", "Ainda está lá") + `<small>${us(r.now)}${r.af ? T(`. The copy sent them ${r.af[0]} more ${r.af[0] === 1 ? "crumb" : "crumbs"}, out of this money`, `. A cópia mandou mais ${r.af[0]} ${r.af[0] === 1 ? "migalha" : "migalhas"} para a pessoa, tiradas deste dinheiro`) : ""}</small>`, r.af && r.af[3], "sell")];
+    },
+    key: () => [["sell", nxV3T("a copy that somebody paid by mistake", "cópia que alguém pagou por engano")]],
+    cols: () => [nxV3T("THE COPY", "A CÓPIA"), nxV3T("THE RIGHT ONE", "O CERTO"), nxV3T("RIGHT PAYMENT", "PAGAMENTO CERTO"), nxV3T("THE MISTAKE", "O ENGANO"), nxV3T("WENT TO THE COPY", "FOI PARA A CÓPIA"), "TX"],
+    row: r => `<td class="nxmf-fc">${nxMfFace(r.a, r.real, 1)}</td><td class="nxmf-fc">${nxMfFace(r.real, r.a)}</td><td>${nxDvDate(r.was[0])} · ${nxMfBefore(r)}</td><td>${nxDvDate(r.ts)}</td><td class="r">${nxMfUsd(r.usd)}</td><td>${nxMfTx(r.htx, nxV3T("RIGHT", "CERTO"))} ${nxMfTx(r.tx, nxV3T("COPY", "CÓPIA"))}</td>`,
+    did(c, v) { return v ? nxV3T(`I paid without reading the middle ${v} ${v === 1 ? "time" : "times"}. ${nxMfN(c.n.copies)} copies are out there, hoping for that.`, `Paguei sem ler o meio ${v} ${v === 1 ? "vez" : "vezes"}. Há ${nxMfN(c.n.copies)} cópias por aí torcendo por isso.`) : nxV3T(`I read the middle before paying, every time. ${nxMfN(c.n.copies)} copies did not fool me.`, `Li o meio antes de pagar, todas as vezes. ${nxMfN(c.n.copies)} cópias não me enganaram.`); },
+  },
 });
+
+const nxMfUsd = v => "US$ " + (Math.round(v * 100) % 100 ? v.toLocaleString(nxV3T("en-US", "pt-BR"), {minimumFractionDigits: 2, maximumFractionDigits: 2}) : nxMfN(v));
+const nxMfBefore = r => r.was[1] != null ? nxMfUsd(r.was[1]) : nxMfEth(r.was[2]);
+// an address whole, with the letters that another one shares left dim and the others lit (c = 1: it is the copy)
+const nxMfFace = (a, b, c) => { let p = 2, s = 0; while (p < 42 && a[p] === b[p]) p++; while (s < 40 - p + 2 && a[41 - s] === b[41 - s]) s++; return `<code class="nxmf-face${c ? " c" : ""}">${a.slice(0, p)}<i>${a.slice(p, 42 - s)}</i>${a.slice(42 - s)}</code>`; };
 
 // ---- the scenes
 // a drawn hat: the wallet the suitcase is under
@@ -527,4 +577,87 @@ nxMfScenes.strings = {
     nxMfLater(() => nxMfSolved(""), 5200);
   },
   auto() { const A = [...nxMfBox().querySelectorAll("[data-mfpp]")], me = A[this.me], L = [A[3], A[27], A[44]].filter(b => b !== me).concat(me), go = () => { const b = L.shift(); if (!b || this.end) return; this.pull(b); nxMfLater(go, 1300); }; go(); },
+};
+
+// The Double (31/12/2026): the recent addresses of three real people, written the way wallets write them. Two look the same: the middle has to be opened before paying
+nxMfScenes.double = {
+  start(c, box) {
+    const ok = c.rows.filter(r => r.L.some(l => l[3] === "c" && (l[1] === "in" || !l[2])) && r.was[1]).sort((a, b) => a.usd - b.usd), big = ok.pop();
+    this.c = c; this.R = [...ok.slice(-2), big].filter(Boolean); this.k = 0; this.bad = 0; this.end = 0;
+    box.innerHTML = `<div class="nxmf-dbl"><div class="nt"></div><div class="ph"></div><p class="ms" aria-live="polite"></p></div>`;
+    box.onclick = e => { const o = e.target.closest("[data-mfop]"), p = e.target.closest("[data-mfpay]"); if (p) this.pay(+p.dataset.mfpay); else if (o) this.open(+o.dataset.mfop); };
+    this.round();
+    nxMfSay("dbl_open");
+  },
+  q(s) { return nxMfBox().querySelector(s); },
+  bar() { nxMfCtl(`<span class="nxmf-stn w">${nxV3T("PERSON", "PESSOA")} <b>${Math.min(this.k + 1, this.R.length)} / ${this.R.length}</b>${this.bad ? ` · ${nxV3T("PAID WITHOUT LOOKING", "PAGOU SEM OLHAR")} <b class="r">${this.bad}</b>` : ""}</span>`); },
+  // the note says the whole address; the last person has no note: only what each address did in their history
+  round() {
+    const T = nxV3T, r = this.r = this.R[this.k], last = this.k === this.R.length - 1, us = nxMfUsd;
+    this.L = Math.random() < .5 ? ["r", "c"] : ["c", "r"]; this.on = [0, 0]; this.done = 0;
+    this.q(".nt").innerHTML = `<small>${last ? T("NO NOTE THIS TIME", "DESTA VEZ NÃO TEM BILHETE") : T("THE NOTE OF WHO GETS PAID", "O BILHETE DE QUEM VAI RECEBER")}</small>${last ? `<span>${T(`They paid ${us(r.was[1])} to the right one before. Which of the two?`, `A pessoa já pagou ${us(r.was[1])} ao endereço certo. Qual dos dois?`)}</span>` : `<code>${r.real.slice(0, 22)}<wbr>${r.real.slice(22)}</code>`}`;
+    this.q(".ph").className = "ph";
+    this.q(".ph").innerHTML = `<h5>${T("RECENT ADDRESSES", "ENDEREÇOS RECENTES")}</h5>${this.L.map((s, i) => `<div class="rw" data-i="${i}"><button class="ad" data-mfop="${i}" type="button" aria-label="${T("Open the middle of address", "Abrir o meio do endereço")} ${i + 1}"><code>${r.a.slice(0, 6)}<u>…</u>${r.a.slice(-4)}</code><em>${T("OPEN THE MIDDLE", "ABRIR O MEIO")}</em></button><small></small><button class="py" data-mfpay="${i}" type="button">${T("PAY THIS ONE", "PAGAR ESTE")}</button></div>`).join("")}`;
+    this.q(".ms").innerHTML = T(`A real history, of ${nxMfAd(r.who)}. They want to pay somebody they already paid.`, `Um histórico de verdade, de ${nxMfAd(r.who)}. A pessoa quer pagar de novo a quem já pagou.`);
+    this.bar();
+  },
+  open(i) {
+    if (this.on[i] || this.done || this.end) return;
+    const T = nxV3T, r = this.r, s = this.L[i], a = s === "r" ? r.real : r.a, w = this.q(`.rw[data-i="${i}"]`), L = r.L.filter(l => l[3] === s), inn = L.find(l => l[1] === "in"), none = L.find(l => l[1] === "out" && !l[2]);
+    this.on[i] = 1;
+    w.classList.add("on");
+    w.querySelector("code").innerHTML = `${a.slice(0, 6)}<u>${a.slice(6, 22)}<wbr>${a.slice(22, 38)}</u>${a.slice(38)}`;
+    w.querySelector("small").textContent = s === "r" ? T(`${nxDvDate(r.was[0])}: they sent ${nxMfUsd(r.was[1])}`, `${nxDvDate(r.was[0])}: a pessoa mandou ${nxMfUsd(r.was[1])}`)
+      : inn ? T(`${nxDvDate(inn[0])}: it sent them US$ ${inn[2].toFixed(6)}`, `${nxDvDate(inn[0])}: ele mandou US$ ${inn[2].toFixed(6).replace(".", ",")} para a pessoa`) : none ? T(`${nxDvDate(none[0])}: a payment of zero, that they never made`, `${nxDvDate(none[0])}: um pagamento de zero, que a pessoa nunca fez`) : "";
+    nxMfFx("card");
+  },
+  pay(i) {
+    if (this.done || this.end) return;
+    const T = nxV3T, r = this.r, s = this.L[i], w = this.q(`.rw[data-i="${i}"]`), read = this.on[0] || this.on[1], ms = this.q(".ms");
+    if (s === "c") {
+      this.bad++;
+      this.open(i);
+      w.classList.add("no");
+      w.querySelector(".py").disabled = true;
+      nxMfFx("sting");
+      ms.innerHTML = T(`That was the copy. The real person made the same mistake on ${nxDvDate(r.ts)}: <b>${nxMfUsd(r.usd)}</b>, still there. ${nxMfTx(r.tx)}`, `Essa era a cópia. A pessoa de verdade errou igual em ${nxDvDate(r.ts)}: <b>${nxMfUsd(r.usd)}</b>, que ainda estão lá. ${nxMfTx(r.tx)}`);
+      this.bar();
+      return void nxMfSay("dbl_miss");
+    }
+    if (!read) {                 // the right one, by luck: it does not count until the middle is read
+      this.bad++;
+      this.open(i);
+      ms.textContent = T("Lucky. The two looked the same to you. Look at the middle, and then pay.", "Sorte. Para você os dois eram iguais. Olhe o meio, e depois pague.");
+      this.bar();
+      return void nxMfSay("dbl_luck");
+    }
+    this.done = 1;
+    this.on[i] || (this.done = 0, this.open(i), this.done = 1);
+    const j = 1 - i;
+    if (!this.on[j]) { this.done = 0; this.open(j); this.done = 1; }
+    w.classList.add("ok");
+    this.q(`.rw[data-i="${j}"]`).classList.add("no");
+    this.q(".ph").classList.add("end");
+    nxMfFx("found");
+    ms.innerHTML = T(`Right. The real person sent <b>${nxMfUsd(r.usd)}</b> to the other one on ${nxDvDate(r.ts)}. ${nxMfTx(r.tx)}`, `Certo. A pessoa de verdade mandou <b>${nxMfUsd(r.usd)}</b> para o outro em ${nxDvDate(r.ts)}. ${nxMfTx(r.tx)}`);
+    const more = this.k < this.R.length - 1;
+    nxMfSay(more ? "dbl_ok" : "dbl_found");
+    nxMfLater(() => { this.k++; more ? this.round() : this.close(); }, more ? 3000 : 3600);
+  },
+  close() {                     // the faces fill the wall, and the count of the days that were read
+    const c = this.c, T = nxV3T, b = nxMfBox().querySelector(".nxmf-dbl"), n = c.n.copies, t0 = performance.now(), sc = nxMf.sc;
+    this.end = 1;
+    nxMfRec(this.bad);
+    b.classList.add("sum");
+    b.innerHTML = `<div class="wl" aria-hidden="true">${Array.from({length: 60}, (_v, i) => { const r = c.rows[i % c.rows.length]; return `<code>${nxDvShort(i % 2 ? r.a : r.real)}</code>`; }).join("")}</div><div class="nxmf-tgt"><small>${T("COPIES AT WORK IN", "CÓPIAS EM USO EM")} ${nxMfN((c.n.to - c.n.from) / 86400, 1)} ${T("DAYS", "DIAS")}</small><strong>0</strong><span>${T(`one crumb at a time, to ${nxMfN(c.n.people)} addresses`, `uma migalha de cada vez, para ${nxMfN(c.n.people)} endereços`)}</span></div>`;
+    nxMfCtl("");
+    nxMfSay("dbl_all");
+    const s = b.querySelector("strong"), loop = now => { if (nxMf.sc !== sc || !nxMf.on) return; const q = nxMfStill() ? 1 : Math.min(1, Math.max(0, (now - t0) / 2600)); s.textContent = nxMfN(Math.round(n * q * q * q)); q < 1 ? nxMf.raf = requestAnimationFrame(loop) : nxMfFx("sting"); };
+    nxMf.raf = requestAnimationFrame(loop);
+    nxMfLater(() => nxMfSolved(""), 5200);
+  },
+  auto() {
+    const go = () => { if (this.end) return; if (this.done) return void nxMfLater(go, 500); const i = this.on.indexOf(0); i >= 0 ? this.open(i) : this.pay(this.L.indexOf("r")); nxMfLater(go, 1300); };
+    go();
+  },
 };

@@ -238,6 +238,15 @@ LINES = {
     'str_found': [{'p': [[0, 7]], 'en': "There. No string. That one came by itself, and it paid for the show.", 'pt': "Aí está. Sem fio. Esse veio sozinho, e pagou pelo show."}],
     'str_none': [{'p': [[0, 16]], 'en': "Enough strings. This is the one, and it looked just like the others.", 'pt': "Chega de fios. É este aqui, e parecia igual aos outros."}],
     'str_all': [{'p': [[0, 2], [.55, 5]], 'en': "Now pull all the strings at once, and look at how many hands they lead to.", 'pt': "Agora puxe todos os fios de uma vez, e veja a quantas mãos eles levam."}],
+    # The Double (31/12/2026)
+    'dbl_open': [{'p': [[0, 8], [.5, 5]], 'en': "Two addresses, one face. One of them is waiting for you to be in a hurry.", 'pt': "Dois endereços, uma cara só. Um deles está esperando você ter pressa."}],
+    'dbl_miss': [
+        {'p': [[0, 4]], 'en': "That was the copy. It knew you wouldn't look at the middle.", 'pt': "Essa era a cópia. Ela sabia que você não ia olhar o meio."},
+        {'p': [[0, 8]], 'en': "The copy again. The dots are where it hides.", 'pt': "A cópia de novo. É nos três pontinhos que ela se esconde."}],
+    'dbl_luck': [{'p': [[0, 5]], 'en': "Right, but by luck. Luck is not a method. Open the middle.", 'pt': "Certo, mas foi sorte. Sorte não é método. Abra o meio."}],
+    'dbl_ok': [{'p': [[0, 7]], 'en': "You read the middle. Next one.", 'pt': "Você leu o meio. Vamos ao próximo."}],
+    'dbl_found': [{'p': [[0, 7]], 'en': "That was the last one. You read before you paid. It takes nothing more.", 'pt': "Era o último. Você leu antes de pagar. Não precisa de mais nada."}],
+    'dbl_all': [{'p': [[0, 2], [.55, 5]], 'en': "Now look at how many faces those machines have made.", 'pt': "Agora veja quantas caras essas máquinas já fizeram."}],
 }
 
 
@@ -305,7 +314,13 @@ CASES = {
         'how': [{'p': [[0, 8], [.5, 5]], 'en': "First the money, then the launch, then the crowd. Always in that order.", 'pt': "Primeiro o dinheiro, depois o lançamento, depois a multidão. Sempre nessa ordem."}],
         'proof': [{'p': [[0, 5], [.5, 2]], 'en': "The same wallets, paid by the same till. And the money went home when the show was over.", 'pt': "As mesmas carteiras, pagas pelo mesmo caixa. E o dinheiro voltou para casa quando o show acabou."}],
         'dont': [{'p': [[0, 4], [.5, 8]], 'en': "I can see every string. I can't see the hand. I won't make up a name for it.", 'pt': "Eu vejo todos os fios. Não vejo a mão. E não vou inventar um nome para ela."}],
-        'end': [{'p': [[0, 5], [.5, 7]], 'en': "One of them was at the top of my own map. I was wrong, I learned, and I changed my filters.", 'pt': "Uma delas estava no topo do meu próprio mapa. Eu errei, aprendi, e mudei os meus filtros."}, {'open': 1, 'p': [[0, 4], [.55, 7]], 'en': "The case stays open. If you know who sits up there, my door is open too.", 'pt': "O caso continua aberto. Se você sabe quem senta lá em cima, minha porta também está aberta."}]}}
+        'end': [{'p': [[0, 5], [.5, 7]], 'en': "One of them was at the top of my own map. I was wrong, I learned, and I changed my filters.", 'pt': "Uma delas estava no topo do meu próprio mapa. Eu errei, aprendi, e mudei os meus filtros."}, {'open': 1, 'p': [[0, 4], [.55, 7]], 'en': "The case stays open. If you know who sits up there, my door is open too.", 'pt': "O caso continua aberto. Se você sabe quem senta lá em cima, minha porta também está aberta."}]},
+    '014': {
+        'start': [{'p': [[0, 5], [.5, 8]], 'en': "Somebody out there has your friend's face. Same beginning, same end. Look at the middle.", 'pt': "Tem alguém por aí com a cara do seu amigo. O mesmo começo, o mesmo fim. Olhe o meio."}],
+        'how': [{'p': [[0, 8], [.5, 5]], 'en': "They don't steal your key. They wait in your history, and let you do the rest.", 'pt': "Eles não roubam a sua chave. Esperam no seu histórico, e deixam o resto com você."}],
+        'proof': [{'p': [[0, 5], [.5, 2]], 'en': "One machine prints payments that never happened. The other one pays you a crumb, so you remember its face.", 'pt': "Uma máquina imprime pagamentos que nunca aconteceram. A outra paga uma migalha, para você lembrar da cara dela."}],
+        'dont': [{'p': [[0, 4], [.5, 8]], 'en': "I followed the wallets from hand to hand. Whose hands they are, the chain doesn't say.", 'pt': "Eu segui as carteiras de mão em mão. De quem são as mãos, a blockchain não conta."}],
+        'end': [{'p': [[0, 5], [.5, 7]], 'en': "I used to say: read the end of the address. I was wrong. Read the middle.", 'pt': "Eu dizia: leia o fim do endereço. Eu estava errada. Leia o meio."}, {'open': 1, 'p': [[0, 4], [.55, 7]], 'en': "One of the machines is still running, so this file stays on my desk.", 'pt': "Uma das máquinas continua ligada, então este arquivo fica na minha mesa."}]}}
 
 def groups():
     """every group of lines, by the name the page asks for: the fixed ones and, of a case, 'c012_start', 'c012_how'…"""
