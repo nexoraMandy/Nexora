@@ -1,0 +1,11 @@
+"""The fireworks round her in the film that begins with the new year, on the clock of her acting (second 5 = midnight). The picture (hello.js) and the light on her (../last-24-hours/her.py with SKY=this) read the same list.   python3 sky.py → data/sky2.json"""
+import json, pathlib, random
+D = pathlib.Path(__file__).resolve().parent; r = random.Random(20270101); G, B, I, C, P, W = '#31ce81', '#4f6dff', '#9a6bff', '#ffd9a0', '#ff7ab8', '#ffffff'
+s = lambda t, x, y, R, q, q2, kind='peony', n=150, life=2.2, **k: dict(t=round(t, 3), x=x, y=y, r=R, q=q, q2=q2, kind=kind, n=n, seed=r.randint(1, 900), life=life, **k)
+L = [s(1.9, 330, 220, 260, B, C, n=110), s(2.0, 1600, 200, 260, I, C, n=110), s(3.0, 1500, 330, 280, G, C, n=120), s(3.0, 420, 330, 280, P, C, n=120), s(4.0, 300, 180, 300, C, W, n=130), s(4.0, 1640, 180, 300, B, W, n=130)]      # one second, one pair
+L += [s(5.0, 960, 420, 980, C, W, 'willow', 300, 3.4), s(5.02, 960, 420, 760, B, C, n=300, life=2.8), s(5.0, 300, 260, 400, G, C, n=190), s(5.0, 1620, 260, 400, I, C, n=190)]
+for t, x, y, R, q, q2, kind in ((5.25, 560, 130, 280, W, C, 'peony'), (5.4, 1380, 130, 280, P, C, 'peony'), (5.6, 200, 420, 330, I, P, 'palm'), (5.8, 1730, 420, 330, G, C, 'palm'), (6.05, 420, 200, 330, C, W, 'peony'), (6.25, 1500, 190, 330, B, W, 'peony'), (6.5, 250, 250, 300, P, C, 'peony'), (6.7, 1680, 260, 310, C, P, 'peony'),
+        (7.3, 300, 240, 300, B, C, 'peony'), (7.8, 1640, 220, 300, G, C, 'peony'), (8.3, 420, 170, 280, I, C, 'peony'), (8.8, 1540, 300, 280, C, W, 'peony'), (9.3, 260, 280, 290, P, C, 'peony'),
+        (9.95, 960, 380, 760, C, W, 'willow'), (10.0, 300, 230, 380, G, C, 'peony'), (10.0, 1620, 230, 380, B, C, 'peony'), (10.5, 1700, 380, 270, P, C, 'peony'), (10.75, 220, 360, 270, I, C, 'peony'), (11.0, 480, 150, 300, C, W, 'peony'), (11.25, 1450, 150, 300, G, C, 'palm'), (11.75, 260, 240, 320, B, W, 'peony'), (12.0, 1650, 220, 320, I, P, 'peony'), (12.5, 420, 200, 290, P, C, 'peony'), (12.75, 1520, 200, 290, C, W, 'peony')):
+    L.append(s(t, x, y, R, q, q2, kind, 230 if kind == 'willow' else 150, 3.2 if kind == 'willow' else 2.3))
+(D / 'data/sky2.json').write_text(json.dumps(sorted(L, key=lambda s: s['t']))); print(len(L), 'shells')

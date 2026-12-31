@@ -1,7 +1,7 @@
 // The real site, recorded one frame at a time with a clock of our own (vclock.js). The page is the one of this repository; its answers are the ones of nexorapons.app, asked once and kept
 // in $NXV_WORK/api (GET only), so every take shows the same numbers. Nothing is drawn over the page.
 //   NXV_WORK=… node site.js look CLIP 0,1.5  → $NXV_WORK/look/CLIP_1.5.jpg      node site.js rec CLIP → $NXV_WORK/site/CLIP/0000.jpg … (30 a second)
-const {chromium} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), R = path.resolve(__dirname, '../..'), W = process.env.NXV_WORK || '/tmp/nexora-24h', [, , mode, name, A] = process.argv, C = require('./clips.js')[name], FPS = 30, K = W + '/api', LIVE = 'https://nexorapons.app';
+const {chromium} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), R = path.resolve(__dirname, '../..'), W = process.env.NXV_WORK || '/tmp/nexora-24h', [, , mode, name, A] = process.argv, C = require(process.env.CLIPS || './clips.js')[name], FPS = 30, K = W + '/api', LIVE = 'https://nexorapons.app';
 fs.mkdirSync(K, {recursive: true}); if (!fs.existsSync(K + '/t0')) fs.writeFileSync(K + '/t0', String(Date.now())); const T0 = +fs.readFileSync(K + '/t0');
 const MIME = {'.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.json': 'application/json', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.css': 'text/css'};
 const sleep = ms => new Promise(r => setTimeout(r, ms)); let line = Promise.resolve();

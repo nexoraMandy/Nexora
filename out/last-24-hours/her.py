@@ -3,7 +3,7 @@
 import json, math, os, pathlib, sys
 import cv2, numpy as np
 D = pathlib.Path(__file__).resolve().parent; S_ = os.environ['SERIES']; sys.path[:0] = [S_, S_ + '/../mandy-set']; import look as K, fast
-f32 = np.float32; cv2.setNumThreads(1); H, W, FPS = 1080, 1920, 60; K.H, K.W = H, W; OUT = os.environ['NXV_OUT']; SKY = json.loads((D / 'data/sky.json').read_text())
+f32 = np.float32; cv2.setNumThreads(1); H, W, FPS = 1080, 1920, 60; K.H, K.W = H, W; OUT = os.environ['NXV_OUT']; SKY = json.loads(pathlib.Path(os.environ.get('SKY', D / 'data/sky.json')).read_text())
 _q = np.arange(65536) / 65535; _l = np.where(_q <= .04045, _q / 12.92, ((_q + .055) / 1.055) ** 2.4).astype(f32); _s = np.where(_q <= .0031308, _q * 12.92, 1.055 * np.maximum(_q, 1e-9) ** (1 / 2.4) - .055).astype(f32); at = lambda t: lambda c: t.take((np.clip(c, 0, 1) * 65535 + .5).astype(np.uint16)); K.lin, K.srgb = at(_l), at(_s)
 hexv = lambda h: K.hx(h.lstrip('#')); tohex = lambda v: ''.join(f'{int(round(float(np.clip(x, 0, 1)) * 255)):02x}' for x in _s.take((np.clip(v, 0, 1) * 65535).astype(int))); PORES = K.B(np.random.default_rng(5).normal(0, 1, (H, W)).astype(f32), 1.1) * 2.6
 
@@ -40,10 +40,9 @@ def eyes(p, n, t):
     if not TR: TR.update(json.load(open(f'{OUT}/eyes.json')) if os.path.exists(f'{OUT}/eyes.json') else {'none': 1})
     q = TR.get(str(n))
     if not q: return p
-    for s in SKY:
-        u = t - s['t']
-        if not 0 < u < 1.5 or s['r'] < 250: continue
-        e = min(1., u / .05) * math.exp(-u * 2.2) * 1.5; c = hexv(s['q']) * .5 + .5
+    pw = lambda s, u: min(1., u / .05) * math.exp(-u * 2.2) * 1.5; on = [(s, t - s['t']) for s in SKY if 0 < t - s['t'] < 1.5 and s['r'] >= 250]; much = min(1., 1.25 / max(1e-6, sum(pw(s, u) for s, u in on)))      # many at once: small lights, never white eyes
+    for s, u in on:
+        e = pw(s, u) * much; c = hexv(s['q']) * .5 + .5
         for x, y, R, o in q:
             if o < .3: continue
             X, Y = x + (s['x'] - 960) / 960 * R * .42, y - R * .34 + (s['y'] - 230) / 300 * R * .2; r = R * (.10 + .16 * min(1., u * 2)); x0, x1, y0, y1 = int(X - R), int(X + R) + 1, int(Y - R), int(Y + R) + 1; yy, xx = np.mgrid[y0:y1, x0:x1].astype(f32); d = np.hypot(xx - X, yy - Y); an = np.arctan2(yy - Y, xx - X); g = np.exp(-(d / (r * .55)) ** 2) + .7 * np.exp(-((d - r) / (r * .35)) ** 2) * (.5 + .5 * np.cos(an * 9)) ** 2; p[y0:y1, x0:x1] += (g * e * o)[..., None].astype(f32) * c.astype(f32)
@@ -51,7 +50,7 @@ def eyes(p, n, t):
 
 
 if __name__ == '__main__':
-    O = pathlib.Path(os.environ['NXV_WORK']) / 'her'; O.mkdir(parents=True, exist_ok=True)
+    O = pathlib.Path(os.environ['NXV_WORK']) / os.environ.get('HER', 'her'); O.mkdir(parents=True, exist_ok=True)
     if sys.argv[1] == 'part':
         for n in range(810)[int(sys.argv[2])::int(sys.argv[3])]:
             f = O / f'{n:04d}.webp'

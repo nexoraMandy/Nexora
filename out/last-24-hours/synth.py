@@ -83,7 +83,7 @@ class Song:
         bed = s.BS.x * .46 + air(s.LD.x, 1.2) * 1.25 + air(dl, .8) * .8 + air(np.stack([flt(s.CH.x[:, c], 260, 'high') for c in (0, 1)], 1), 1.4) * 1.5 + wet * .55; mix = bed * duck[:, None] + s.K.x * .62 + air(s.DR.x, .4) * .85 + s.FX.x * .5
         mix *= .20 / np.sqrt(np.sort((mix ** 2).mean(1))[int(N * .3):].mean()); mix[-int(.6 * SR):] *= np.linspace(1, 0, int(.6 * SR))[:, None] ** 1.5; duc = np.ones(N)
         for y, sec, g in voice:                                                        # she speaks: everything else goes down
-            i, n = int(sec * SR), len(y); e = np.zeros(N); e[max(0, i - int(.10 * SR)):i + n + int(.12 * SR)] = 1; e = np.clip(np.convolve(e, np.hanning(int(.22 * SR)) / np.hanning(int(.22 * SR)).sum(), 'same'), 0, 1); duc = np.minimum(duc, 1 - .62 * e)
+            i, n = int(sec * SR), len(y); e = np.zeros(N); e[max(0, i - int(.10 * SR)):i + n + int(.12 * SR)] = 1; e = np.clip(fftconvolve(e, np.hanning(int(.22 * SR)) / np.hanning(int(.22 * SR)).sum(), 'same'), 0, 1); duc = np.minimum(duc, 1 - .62 * e)
         mix = np.tanh(mix * 1.15) / 1.15 * duc[:, None]
         for y, sec, g in voice: i = int(sec * SR); n = min(len(y), N - i); mix[i:i + n] += y[:n, None] * g
         A = D / 'audio'; A.mkdir(exist_ok=True); p = A / f'{name}.f32'; mix.astype(np.float32).tofile(p); gain = 0.

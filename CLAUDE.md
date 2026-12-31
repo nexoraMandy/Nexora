@@ -3403,9 +3403,9 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 |---|---|---|---|---|
 | 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, The Suitcase, The Double |
 | 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open |
-| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Last Show |
-| 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase |
-| 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect, Who Holds It |
+| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Last Show, Hello, 2027 |
+| 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase, Legendary Find |
+| 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect, Who Holds It, Legendary Find |
 | 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue |
 | 2 | He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect |
 | 2 | Low lights, slow bass, nothing to worry about. | Luz baixa, baixo lento e nada pra se preocupar. | abertura calma, antes de tudo dar errado | Eighteen Seconds, Clean Hands, The Fastest Hand |
@@ -3691,6 +3691,13 @@ Pedido do dono, antes de dormir: "gere um arquivo, né? Dá uma investigada aí 
   Bordões: "Let's find something interesting.", "Names can be faked. Addresses can't." (que ali vira do avesso: a sósia repete a frase, e a Mandy conta que errou ao mandar ler só o fim) e "Follow the money.".
 - **O que ele ensinou:** duas Mandys no mesmo quadro (a segunda é desenhada antes e guardada como luz, `doubles.js`); e o borrão de movimento que se mede sozinho (`often` no `film.js`: quadro parado usa 6 amostras, quadro rápido até 22), sem as cópias listradas dos filmes de antes.
 - **Para nós, sobre os servidores da Base:** estado antigo, cinco servidores revezados (`OLD`); eventos antigos, só dois aceitam 10 mil blocos (`LOGS`).
+
+### Três vídeos de fim de ano (31/12/2026; fora do site)
+Pedidos do dono: os que mais subiram nas últimas 24 horas, com o $KIT em destaque e a Mandy com fogos; "um vídeo so do token que fez os 1300%", com "o card dele flutuando em 3d, se revelando como se fosse uma carta lendária sendo achada"; e "um que começa com o feliz ano novo… mostrando os 3 tokens com o maior pnl de 2026".
+- `out/last-24-hours/` (54 s) e `out/hello-2027/` ("Legendary Find", 51 s, e "Hello, 2027", 41 s). O `README.md` e a `LEGENDA.md` de cada pasta dizem como refazer e o texto do post.
+- **"Os maiores de 2026" = os que continuam na lista** (o $BOHM e o $STAFFA subiram mais que o 2º lugar, e o lado do dev vendeu): a tela diz isso. O topo nunca aparece sem o valor de agora.
+- Peças que servem para outros vídeos: a carta do site em 3D com ouro e folha holográfica (`card3d.js`), os fogos (`fire.js`), a gravação do site de verdade (`site.js`, `clips.js`) e a luz dos fogos na Mandy (`her.py`).
+- [ ] **Defeito do site achado ali, ainda não corrigido (falta o OK do dono para publicar):** token que entrou na lista depois do último build nasce como REJEITADO e sem botão de compra até a lista seguinte. Correção: `kr: null, hd: null` ao lado de `kx: 1` no `nxV3Inject` (`scripts/wallets_v3.js`).
 
 ### Caso 009 fechado: a vida inteira da mala (29/12/2026; no `main` desde 29/12, a pedido do dono: "já solta no site")
 Pedido do dono: "apenas feche mais um caso". Foi o 009, A MALA, o mais antigo que continuava aberto.
