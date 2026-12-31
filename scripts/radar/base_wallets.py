@@ -1098,6 +1098,51 @@ def refresh():
     log('refresh done', new['counts'], new['reasons'])
 
 
+def merged(old, new, there, close, off):
+    """The rows of `new` (score() of some wallets) that the study does not have yet, put in it. What is known about a wallet elsewhere comes with it: there = other_chain(), close = same_block_as().
+    One that reaches the bar goes to `off` of the last renewal as UNREAD: only renew_map.py puts a wallet on the map. Pure. Returns the addresses added."""
+    have, put = {w['address'] for w in old['wallets']}, []
+    for w in new['wallets']:
+        a = w['address']
+        if a in have:
+            continue
+        pals, funded = there.get(a, (set(), set()))
+        w['syncWith'] = sorted(set(w['syncWith']) | close.get(a, set()) | pals)
+        w['reasons'] = w['reasons'] + sorted((({'SYNCHRONIZED_ENTRIES'} if w['syncWith'] else set()) | funded) - set(w['reasons']))
+        if funded:
+            w['status'] = 'REJECTED'
+        w['sources'], w['readAt'] = ['one_token'], new['observedAt']
+        old['wallets'].append(w)
+        put.append(a)
+    for w in kept_wallets(dict(old, observedAt=None)):
+        if w['address'] in put:
+            off[w['address']] = 'UNREAD'
+    old['wallets'].sort(key=lambda x: (x['status'] != 'WATCHLIST', -(x.get('score') or -1)))
+    old['counts'] = dict(Counter(x['status'] for x in old['wallets']))
+    old['reasons'] = dict(Counter(x.split(':')[0] for w in old['wallets'] for x in w['reasons']))
+    return put
+
+
+def study(names):
+    """Wallets asked by hand (31/12/2026, owner: "veja quem foi que comprou esse token e que fez ele subir… enquadre-os como smart wallet, se possível"): read like all the others, whole, and put
+    in the study with what was found; the next full reading reads them again. Run with a NEXORA_CACHE of its own: `python3 scripts/radar/base_wallets.py study 0x… 0x…`.
+    Only what a wallet signed is a trade here: an account that acts through a relay (ERC-4337) has almost nothing to read, and stays without a score."""
+    f, g = ROOT / 'data/nexora_wallet_scores_base.json', ROOT / 'data/nexora_map_renewal.json'
+    old, ren = json.loads(f.read_text()), json.loads(g.read_text())
+    save('candidates.json', {a.lower(): [] for a in names})
+    save('discover.json', {'tokens': []})
+    save('early.json', {})
+    history()
+    new, known = score(write=False), [w['address'] for w in old['wallets'] if w.get('syncWith')]
+    put = merged(old, new, other_chain(), same_block_as(kept_wallets(dict(new, observedAt=None)), known), ren['off'])
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    import wallets_v3
+    wallets_v3.light({'wallets': [w for w in old['wallets'] if w['address'] in set(put)]})
+    f.write_text(json.dumps(old, separators=(',', ':')) + '\n')
+    g.write_text(json.dumps(ren, separators=(',', ':')) + '\n')
+    log('study:', len(put), 'new of', len(names), '| reach the bar and wait for renew_map.py:', [a for a in put if a in ren['off']])
+
+
 def grow(state=None, tokens=90, need=3, most=260):
     """New wallets to study, when the winners of the week share no early buyer (30/12/2026: 11 winners, 82 early wallets, none in two of them): everyone that bought and sold three or more of
     the Base tokens that are moving now, and the early buyers of the winners. They only enter the file to be read (NO_DATA): then base_active.py (who moves together) and `refresh` (the score).
@@ -1139,6 +1184,9 @@ if __name__ == '__main__':
         sys.exit()
     if sys.argv[1:2] == ['grow']:
         grow(*sys.argv[2:3])
+        sys.exit()
+    if sys.argv[1:2] == ['study']:
+        study(sys.argv[2:])
         sys.exit()
     step = sys.argv[1] if len(sys.argv) > 1 else 'all'
     for name, fn in (('discover', discover), ('early', early), ('cross', cross), ('history', history), ('score', score)):

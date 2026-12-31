@@ -133,6 +133,17 @@ class Accepted(unittest.TestCase):
         self.assertEqual(base_live.merge_accepted(work, base_live.published(last), now + 9000), [])        # refused for good: the same build does not bring it back
         self.assertEqual(base_live.published({}), [])
 
+    def test_the_wallets_the_queue_found_stay_with_the_token(self):
+        """31/12/2026: the queue said which wallets of the map had traded a Base token, and the robot threw it away."""
+        now, W = 1798000000, ['0x' + c * 40 for c in '1234']
+        work = {'tokens': {self.T[0]: {'st': 'CLEAN'}}}
+        found = [{'a': W[0], 'u': 120.5, 's': 0, 'h': 130, 'at': now - 900}, {'a': W[1], 'u': 6, 's': 0, 'h': 0, 'at': now - 900}, {'a': W[2], 'u': 500, 's': 0, 'h': 0, 'at': now - 900}]
+        base_live.merge_accepted(work, [{'token': t, 'at': now - 50, 'links': found} for t in self.T[:2]], now, {W[0]: 70, W[1]: 80})
+        base_live.link(work)
+        self.assertEqual([x['a'] for x in work['tokens'][self.T[0]]['lk']], [W[0]])             # dust, and a wallet that is not on the map, never link
+        self.assertNotIn(self.T[1], work['tokens'])                                             # not on the list yet: a link does not put it there
+        self.assertEqual(work['acc'][self.T[1]]['lk'][0]['a'], W[0])
+
     def test_a_long_reading_stops_neither_the_list_nor_the_search(self):
         """An old launch of Bankr takes many turns: the list is still read every few minutes, and the search has its turns."""
         now, work, did = 1_000_000, {'full': 0, 'listAt': 0}, []
@@ -394,6 +405,27 @@ class WalletPrices(unittest.TestCase):
         state = {'hashes': {f'{w}{i}': w for w in 'ab' for i in range(94)}, 'gone': {'a': 6}, 'n': {'a': 100, 'b': 94, 'd': 900}, 'unread': ['c']}
         self.assertEqual(bw.holes(state, {h: 1 for h in state['hashes']}), ['a', 'c'])
         self.assertEqual(bw.holes(dict(state, gone={'d': 6}), {h: 1 for h in state['hashes'] if h != 'b1'}), ['c'])
+
+
+class AskedByHand(unittest.TestCase):
+    """base_wallets.study: who made one token rise (31/12/2026, $FYP). They enter the study with what was read, and the map does not change by itself."""
+    W = ['0x' + c * 40 for c in '56789']
+
+    def one(self, a, score=40.0, sync=(), **st):
+        return {'address': a, 'chain': 'base', 'sources': ['base_early'], 'status': 'WATCHLIST', 'reasons': ['SYNCHRONIZED_ENTRIES'] if sync else [], 'score': score, 'syncWith': list(sync), 'positions': [],
+                'stats': {'closed': 9, 'realized_pnl_usd': 900.0, 'without_best_usd': 300.0, **st}}
+
+    def test_only_the_renewal_puts_a_wallet_on_the_map(self):
+        a, b, c, d, e = self.W
+        old = {'chain': 'base', 'observedAt': '2026-12-30T00:00:00+00:00', 'wallets': [self.one(a, 71.0)]}
+        new = {'observedAt': '2026-12-31T00:00:00+00:00', 'wallets': [self.one(a, 20.0), self.one(b, 90.0), self.one(c), self.one(d, 95.0, sync=[c]), self.one(e, 92.0)]}
+        off = {}
+        self.assertEqual(bw.merged(old, new, {e: (set(), {'SHARED_FUNDING_GROUP:FUND-1'})}, {}, off), [b, c, d, e])
+        by = {w['address']: w for w in old['wallets']}
+        self.assertEqual((by[a]['score'], by[b]['readAt'], old['observedAt']), (71.0, new['observedAt'], '2026-12-30T00:00:00+00:00'))      # what was there stays as it was
+        self.assertEqual(off, {b: 'UNREAD'})                                                    # it reaches the bar: nobody checked it yet
+        self.assertEqual((by[e]['status'], by[d]['syncWith']), ('REJECTED', [c]))
+        self.assertEqual(bw.merged(old, new, {}, {}, off), [])
 
 
 class ProjectGone(unittest.TestCase):

@@ -104,8 +104,9 @@ def absorb(work, rows, entries, places, now):
         w.pop('rj', None)
 
 
-def merge_accepted(work, got, now):
-    """What the queue accepted goes into work['acc']; returns the ones to read now (not on the site, not tried in the last hour). Pure."""
+def merge_accepted(work, got, now, site=()):
+    """What the queue accepted goes into work['acc']; returns the ones to read now (not on the site, not tried in the last hour).
+    The wallets of the map the queue found in a token stay with it, like on the Robinhood Chain (31/12/2026: they were thrown away here, and no Base token of the live list showed any). Pure."""
     acc = work.setdefault('acc', {})
     for x in got if isinstance(got, list) else []:
         tok, at = (x.get('token'), x.get('at')) if isinstance(x, dict) else (None, None)
@@ -113,10 +114,20 @@ def merge_accepted(work, got, now):
             continue
         if at > (acc.get(tok) or {}).get('at', 0):
             acc[tok] = {'at': int(at)}                       # accepted again: its turn comes at once
+            links = top10.clean_links(x.get('links'), site)
+            if links:
+                acc[tok]['lk'] = links
     for tok in sorted(acc, key=lambda t: -acc[t]['at'])[ACC_MAX:] + [t for t in acc if now - acc[t]['at'] > ACC_KEEP_S]:
         acc.pop(tok, None)
     out = [t for t, a in acc.items() if t not in work['tokens'] and not a.get('no') and now - a.get('try', 0) >= ACC_AGAIN_S]
     return sorted(out, key=lambda t: (acc[t].get('try', 0), -acc[t]['at']))
+
+
+def link(work):
+    """The wallets the queue found go to the token once it is on the list. Pure."""
+    for tok, a in (work.get('acc') or {}).items():
+        if a.get('lk') and tok in work['tokens']:
+            work['tokens'][tok]['lk'] = a['lk']
 
 
 def published(last):
@@ -348,7 +359,7 @@ def main(state_dir, out_dir):
     veto(work, (top10.load_json(state / 'activity.json', None) or {}).get('veto') or [], now)
     bt.token_gate.use_standard(work.get('std'))            # the last search measured the market; the list turns use it
     mine = sorted((t for t, w in work['tokens'].items() if kind(w['why']) != 'perm'), key=lambda t: work['tokens'][t].get('try') or 0)
-    fresh = merge_accepted(work, (top10.fetch_accepted('base') or []) + published(last), now)
+    fresh = merge_accepted(work, (top10.fetch_accepted('base') or []) + published(last), now, top10.site_wallets())
     own = long_ones(work, mine, now)
     does = turn(now, work, fresh + own, mine)
     if does != 'list':
@@ -377,6 +388,7 @@ def main(state_dir, out_dir):
     radar = json.loads((bt.ROOT / 'data/nexora_token_radar.json').read_text())
     places = {t: round(p[0], 4) for t, p in wallets_v3.base_places(radar, [r for r in rows if not r['gateReasons']], now).items()}
     absorb(work, rows, bt.token_gate.load_cache()['tokens'], places, now)
+    link(work)
     check_projects(work, now)                              # before the list is written: a new token too
     check_hands(work, now)
     prune(work, now)
