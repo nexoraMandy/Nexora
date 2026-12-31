@@ -3175,6 +3175,7 @@ Pedido do dono: "tokens muito rapido podem entrar na lista sem o limite de 5, li
   esperando 5 dias pela releitura de 6 em 6 horas). Leitura que falha perde o lugar. Nenhuma regra do filtro mudou.
   A **reserva** (os dois logo abaixo) vem depois do Top 10 e, atrasada, conta como ele: enquanto um token novo é lido, o último do Top 10 da página é reserva (o $TGRD ficou 35 min sem
   leitura na primeira hora desta ordem). Depois dela, os mais antigos primeiro. Token novo lido em pedaços ganha um pedaço a cada `LATE_S`, para não parar os outros.
+  Desde 31/12/2026 o token novo com lugar **dentro** do Top 10 também abre a rodada: ele só podia vir depois de todas as releituras, e quem parava no meio da primeira leitura não voltava nunca ($DECLAWDE, 5 horas).
   Simulado com os tempos reais: o Top 10 segue no mesmo ritmo, e ninguém passa de 2 h nem com leituras duas vezes mais lentas (há teste de um dia inteiro).
 - **Token novo com a janela do lançamento para ler:** até 5 min por vez (`TURN_S`), os outros passam, e ele continua de onde parou (`go`).
 - **Falha:** releitura que falhou espera 2 min; token novo espera 5, 10, 20… até 60 min (`er`).

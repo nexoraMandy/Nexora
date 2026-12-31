@@ -551,8 +551,9 @@ def round_of(todo, work, now):
     # a reading that failed, or that is done in turns, never keeps the first place for itself
     first = [x for x in out if now - max(last(x), w(x).get('ff') or 0) >= OLD_S and not (late and w(x).get('go'))][:1]
     if not first and not late:
-        # a new token read in turns: each one takes minutes, so the others go in between
-        new = [x for x in todo if x[0] == 'scan' and x[2] >= TOP and not (w(x).get('go') and now - last(x) < LATE_S)]
+        # a new token read in turns: each one takes minutes, so the others go in between. Also the one whose place is inside the top 10: until 31/12/2026 it
+        # could only wait after every refresh, and one whose first reading stopped half way never had another ($DECLAWDE, five hours)
+        new = [x for x in todo if x[0] == 'scan' and not (w(x).get('go') and now - last(x) < LATE_S)]
         first = (new + follow)[:1]
     rest = [x for x in todo if x not in out and x[0] != 'follow'] + spare + [x for x in out if x not in spare]
     rest = [x for x in rest if x not in late and x not in first]
