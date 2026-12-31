@@ -3402,14 +3402,14 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 | Prioridade | Bordão | Em português | Quando | Vídeos |
 |---|---|---|---|---|
 | 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, The Suitcase, The Double |
-| 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open |
+| 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open, Fourteen Files |
 | 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Last Show |
 | 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase |
 | 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect, Who Holds It |
 | 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue |
-| 2 | He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect |
+| 2 | He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect, Fourteen Files |
 | 2 | Low lights, slow bass, nothing to worry about. | Luz baixa, baixo lento e nada pra se preocupar. | abertura calma, antes de tudo dar errado | Eighteen Seconds, Clean Hands, The Fastest Hand |
-| 3 | Happy hunting, detective. | Boa investigação, detetive. | despedida, no fim do filme | Eighteen Seconds, Case Closed, Who Bought First |
+| 3 | Happy hunting, detective. | Boa investigação, detetive. | despedida, no fim do filme | Eighteen Seconds, Case Closed, Who Bought First, Fourteen Files |
 | 3 | Good to see you again, detective. | Que bom te ver de novo, detetive. | abertura, falando com quem assiste | Mandy Files, The Last Show |
 | 3 | Open one and follow the money. | Abra uma e siga o dinheiro. | convite para abrir um caso | — |
 | 3 | Follow the money. | Siga o dinheiro. | o rastro do dinheiro começa | The Boss, The Suitcase, The Double |
@@ -3691,6 +3691,13 @@ Pedido do dono, antes de dormir: "gere um arquivo, né? Dá uma investigada aí 
   Bordões: "Let's find something interesting.", "Names can be faked. Addresses can't." (que ali vira do avesso: a sósia repete a frase, e a Mandy conta que errou ao mandar ler só o fim) e "Follow the money.".
 - **O que ele ensinou:** duas Mandys no mesmo quadro (a segunda é desenhada antes e guardada como luz, `doubles.js`); e o borrão de movimento que se mede sozinho (`often` no `film.js`: quadro parado usa 6 amostras, quadro rápido até 22), sem as cópias listradas dos filmes de antes.
 - **Para nós, sobre os servidores da Base:** estado antigo, cinco servidores revezados (`OLD`); eventos antigos, só dois aceitam 10 mil blocos (`LOGS`).
+
+### Vídeo de Ano-Novo "Fourteen Files" (31/12/2026)
+Pedido do dono: "um vídeo de ano novo, onde ela fala sobre o Mandy Files, faz uma retrospecto, vai passando pelos casos em uma telinha de computador. Enquanto vai passando pelos casos, eles vão acontecendo fora da tela". `out/fourteen-files/` (89,6 s, inglês;
+`ROTEIRO.md` = cada cena, `README.md` = como refazer): um computadorzinho de válvula na mesa da Mandy; a cada tecla um caso aparece no vidro, sai dele em miniatura e acontece na mesa, com ela olhando de trás; à meia-noite os catorze estão lá.
+- **Nenhum crédito gasto:** todas as falas já estavam gravadas. **As falas do caso 014 no site ficam só na legenda** (o dono, no mesmo dia: "Não precisa colocar as vozes no Living Labs… só com as legendas"): não gravar.
+- **Serve para outros filmes:** `desk.js` (o computador, o teclado, o calendário, o dominó, o pão, as mãos que saem do vidro) e a Mandy vista de trás da mesa (`watch.js`: desenhada uma vez, em laço, sem pesar em cada quadro).
+- **Música nova, AULD LANG SWING:** a melodia de *Auld Lang Syne* (domínio público) escondida num swing em menor até a meia-noite. Números que mudam com o tempo ("ainda negocia") não entram em filme de retrospectiva.
 
 ### Caso 009 fechado: a vida inteira da mala (29/12/2026; no `main` desde 29/12, a pedido do dono: "já solta no site")
 Pedido do dono: "apenas feche mais um caso". Foi o 009, A MALA, o mais antigo que continuava aberto.
@@ -4177,6 +4184,7 @@ out/fastest-hand/                         → o filme "The Fastest Hand" (caso 0
 out/the-suitcase/                         → o filme "The Suitcase" (caso 009 fechado) e as peças do teatro
 out/last-show/                            → o filme "The Last Show" (caso 013 fechado): os robôs caídos, a plateia, a valsa da caixinha de música
 out/the-double/                           → o filme "The Double" (caso 014): o baile, a sósia nos espelhos, a fábrica de endereços, o tango
+out/fourteen-files/                       → o vídeo de Ano-Novo "Fourteen Files": o computadorzinho, os catorze casos na mesa, o swing de Auld Lang Syne
 out/the-house/                            → o filme "The House" (em preparação): os dez segundos, o roteiro e a música nova
 out/mandy-3d/                              → a Mandy detetive em 3D: o modelo de referência, a bancada, as medidas, os clipes da página (site/) e as cenas da abertura (opening/)
 scripts/mandy_noir.py, mandy_files_act.js → a Mandy detetive na mesa do MANDY FILES: dos quadros de out/mandy-site aos clipes (assets/noir/) e o tocador
