@@ -16,7 +16,7 @@ NXV_WORK=<filme> OVER=<poses> PAGE=doubles.html node rec.js clip d3,d4,d5 0/1   
 NXV_WORK=<filme> python3 tinvoice.py && python3 lines.py && NXV_BAND=<band> python3 music.py && python3 mix.py
 NXV_WORK=<filme> OVER=<poses> ./sheet.sh folha.jpg 3.5,16.05,71.2        # quadros soltos; cena com ela: segundos (n + .5) / 30
 NXV_WORK=<filme> OVER=<poses> PAGE=lab.html Q=what=works node rec.js preview 0   # uma peça sozinha: hall, clock, card, works, boxes, purse, arch, fire
-NXV_WORK=<filme> OVER=<poses> ./render.sh 4
+NXV_WORK=<filme> OVER=<poses> ./render.sh 4                                # ~4 h em quatro núcleos, sem placa de vídeo: 31 a 40 s por quadro com ela, 4 a 14 s sem
 NXV_WORK=<filme> node rec.js join && python3 ../../scripts/pack_video.py NEXORA-The-Double-en.mp4
 ```
 
