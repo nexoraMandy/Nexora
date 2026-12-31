@@ -66,7 +66,7 @@ def spoken(h, text):
     """the letters of a line and when each one is heard, kept once they are found"""
     p = f'{W}/move/{h}.letters.json'
     if not os.path.exists(p): from align import align; json.dump([[float(a), float(b), c] for a, b, c in align(h, text)[0]], open(p, 'w'))
-    return json.load(open(p))
+    L = json.load(open(p)); return [l for i, l in enumerate(L) if not (l[2] in 'MBP' and i + 1 < len(L) and L[i + 1][2] == l[2])]          # happy: two letters, one sound, and it is the second (THE DOUBLE, 31/12/2026: the first P shut her mouth on the A)
 
 
 # letter: when, counted from the moment it is recognised, how long, and how much of the opening it takes away. M is recognised as it begins, B and P as they burst; S is said with the teeth together
@@ -74,9 +74,10 @@ SHUT = {'M': (.025, .038, .97), 'B': (-.025, .034, .97), 'P': (-.025, .034, .97)
 
 
 def mute(L, i):
-    """the E that is written and not said: names, faked (not be; not addresses)"""
+    """the E that is written and not said: names, faked, somebody (not be; not addresses)"""
     if L[i][2] != 'E': return False
     a = i - next((k for k in range(1, i + 1) if L[i - k][2] == '|'), i + 1) + 1; b = next((k for k in range(i, len(L)) if L[k][2] == '|'), len(L)); w = ''.join(l[2] for l in L[a:b]); k = i - a
+    if w[:4] == 'SOME' and k == 3: return True
     return w[k:] in ('E', 'ES', 'ED') and any(c in 'AEIOUY' for c in w[:k]) and not (w[k:] == 'ES' and w[k - 1:k] in tuple('SZX') or w[k:] == 'ED' and w[k - 1:k] in tuple('TD'))
 
 

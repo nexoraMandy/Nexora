@@ -281,3 +281,15 @@ O que ainda não tem áudio não está aqui.
 | Sixty of them, one beat. One is dancing because it wants to. Find it. | 5.3 s | `assets/vo/en/02969e94.bt1.mp3` |
 | Another string. Look for the one that is off the beat. | 3.0 s | `assets/vo/en/c2aa0397.bt1.mp3` |
 | Enough strings. This is the one, and it looked just like the others. | 4.2 s | `assets/vo/en/06f5ab45.bt1.mp3` |
+
+### Gravadas para o filme THE DOUBLE (caso 014)
+
+Não estão na página. Servem para outro filme em que continuem verdadeiras.
+
+| Frase | Dura | Arquivo |
+|---|---|---|
+| I told you to read the end of the address. So somebody copied the end. | 3.8 s | `out/the-double/vo/told1.mp3` |
+| Read the middle. | 0.8 s | `out/the-double/vo/middle1.mp3` |
+| Three hundred dollars, to a stranger with the same face. | 2.9 s | `out/the-double/vo/sent1.mp3` |
+| Same beginning. Same end. | 1.3 s | `out/the-double/vo/same1.mp3` |
+| And it is still in there. | 1.1 s | `out/the-double/vo/still1.mp3` |

@@ -21,7 +21,7 @@ def check(name, say=print):
         h, text, sh, (a, b) = VO[v]; L = [l for l in spoken(h, text) if a - .05 < l[0] < b + .05]; row = []
         for i, (p, q, c) in enumerate(L):
             t = (p + q) / 2 + sh
-            if c in 'AO': g = near(t, max); ok = g >= OPEN * (.75 if i + 1 < len(L) and L[i + 1][2] in 'MBP' and L[i + 1][0] - q < .10 else 1)                    # the weak a of "about", which has a tenth of a second before the lips shut
+            if c in 'AO': g = near(t, max); ok = g >= OPEN * (.75 if i + 1 < len(L) and L[i + 1][2] in 'MBPFV' and L[i + 1][0] - q < .10 else 1)                  # the weak a of "about", the o of "move": a tenth of a second before the lips meet
             elif c in 'EIU' and not mute(L, i): g = near(t, max); ok = g >= WEAK
             elif c in 'MBP': g = near(t, min); ok = g <= SHUT
             else: continue

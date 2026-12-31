@@ -3400,7 +3400,7 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 
 | Prioridade | Bordão | Em português | Quando | Vídeos |
 |---|---|---|---|---|
-| 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, The Suitcase |
+| 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, The Suitcase, The Double |
 | 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open |
 | 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Last Show |
 | 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase |
@@ -3411,9 +3411,9 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 | 3 | Happy hunting, detective. | Boa investigação, detetive. | despedida, no fim do filme | Eighteen Seconds, Case Closed, Who Bought First |
 | 3 | Good to see you again, detective. | Que bom te ver de novo, detetive. | abertura, falando com quem assiste | Mandy Files, The Last Show |
 | 3 | Open one and follow the money. | Abra uma e siga o dinheiro. | convite para abrir um caso | — |
-| 3 | Follow the money. | Siga o dinheiro. | o rastro do dinheiro começa | The Boss, The Suitcase |
+| 3 | Follow the money. | Siga o dinheiro. | o rastro do dinheiro começa | The Boss, The Suitcase, The Double |
 | 3 | Back already? | Já voltou? | alguém que volta: a pessoa, ou o culpado | The Repeat Offender |
-| 3 | Let's find something interesting. | Bora achar alguma coisa interessante. | antes de mexer nos arquivos | Mandy Files, Mandy Picks, You Check |
+| 3 | Let's find something interesting. | Bora achar alguma coisa interessante. | antes de mexer nos arquivos | Mandy Files, Mandy Picks, You Check, The Double |
 
 - A contagem veio do som dos próprios vídeos, comparado com cada gravação. As que o dono tirou da lista ("Only clean devs…", "Good news…", "He spread tokens…", "There you are.", "Scanning the dev's moves.") continuam no site como falas normais.
 - As outras gravações usadas nos filmes (`FILMS`, no mesmo arquivo) também nunca são apagadas.
@@ -3685,7 +3685,10 @@ Pedido do dono, antes de dormir: "gere um arquivo, né? Dá uma investigada aí 
 - **Coleta:** `scripts/radar/case_double.py` (contagens até o bloco 77.488.000; saldos lidos no fim) → `data/research/double-2026-12-31.json` → `case_more.double`, que para se algo que a página diz deixar de ser verdade. As linhas falsas ao todo (~125 milhões, entre 107 e 146) são **estimativa**, de 244 ordens abertas.
 - **Regras:** endereço não é pessoa; quem pagou a uma cópia não fez bobagem (a página diz isso); nada prova que as sete carteiras sejam de uma pessoa só. Quanto já foi levado das cópias não foi medido.
 - **Mandy se corrige:** no caso 011 ela dizia para ler o fim do endereço; aqui diz LEIA O MEIO. Por isso o bordão "Names can be faked. Addresses can't." não é dito nas provas deste caso (`nxMfParts`).
-- As falas dela estão escritas e **sem gravação** (não há crédito na ElevenLabs).
+- As falas dela na página estão escritas e **sem gravação** (não há crédito na ElevenLabs).
+- **Filme:** `out/the-double/` (102 s, inglês; `ROTEIRO.md` = cada cena, `README.md` = como refazer): um baile de máscaras nos últimos 72 segundos do ano, e nos espelhos alguém igual à Mandy, que fala meio tempo atrasada. Música nova, o tango TWO OF HER.
+  Bordões: "Let's find something interesting.", "Names can be faked. Addresses can't." (que ali vira do avesso: a sósia repete a frase, e a Mandy conta que errou ao mandar ler só o fim) e "Follow the money.".
+- **O que ele ensinou:** duas Mandys no mesmo quadro (a segunda é desenhada antes e guardada como luz, `doubles.js`); e o borrão de movimento que se mede sozinho (`often` no `film.js`: quadro parado usa 6 amostras, quadro rápido até 22), sem as cópias listradas dos filmes de antes.
 - **Para nós, sobre os servidores da Base:** estado antigo, cinco servidores revezados (`OLD`); eventos antigos, só dois aceitam 10 mil blocos (`LOGS`).
 
 ### Caso 009 fechado: a vida inteira da mala (29/12/2026; no `main` desde 29/12, a pedido do dono: "já solta no site")
@@ -4172,6 +4175,7 @@ scripts/radar/case_double.py              → a leitura do caso 014: as cópias,
 out/fastest-hand/                         → o filme "The Fastest Hand" (caso 010 fechado)
 out/the-suitcase/                         → o filme "The Suitcase" (caso 009 fechado) e as peças do teatro
 out/last-show/                            → o filme "The Last Show" (caso 013 fechado): os robôs caídos, a plateia, a valsa da caixinha de música
+out/the-double/                           → o filme "The Double" (caso 014): o baile, a sósia nos espelhos, a fábrica de endereços, o tango
 out/the-house/                            → o filme "The House" (em preparação): os dez segundos, o roteiro e a música nova
 out/mandy-3d/                              → a Mandy detetive em 3D: o modelo de referência, a bancada, as medidas, os clipes da página (site/) e as cenas da abertura (opening/)
 scripts/mandy_noir.py, mandy_files_act.js → a Mandy detetive na mesa do MANDY FILES: dos quadros de out/mandy-site aos clipes (assets/noir/) e o tocador
