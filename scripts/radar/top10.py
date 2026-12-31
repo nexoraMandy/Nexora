@@ -81,6 +81,7 @@ import deep_dev  # noqa: E402
 import dev_map  # noqa: E402
 import pool_lp  # noqa: E402
 import price_path  # noqa: E402
+import names  # noqa: E402
 import project_check  # noqa: E402
 import hands  # noqa: E402
 import behind  # noqa: E402
@@ -139,7 +140,7 @@ CONTRACT = {c for c in token_gate.GOPLUS_VETO.values() if c} | {'ISSUER_POWERS',
                                                                 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH'}
 FOUND = json.loads((ROOT / 'api/_found.json').read_text())
 GONE = set(project_check.CODES.values())      # the project vanished: read every day (project_check.py) or by hand (token_gate.FLAGGED)
-PERMANENT = SALE | CONTRACT | {'DEV_SAME_HAND', 'WALLET_FARM', 'DEV_SHARED_DEPLOYER', 'DEV_CLUSTER_TOO_WIDE', 'DEEP_TOO_WIDE', 'HONEYPOT_HOLD_OPEN'} | GONE
+PERMANENT = SALE | CONTRACT | {'DEV_SAME_HAND', 'WALLET_FARM', 'DEV_SHARED_DEPLOYER', 'DEV_CLUSTER_TOO_WIDE', 'DEEP_TOO_WIDE', 'HONEYPOT_HOLD_OPEN', 'IMITATION'} | GONE
 # The source did not answer: says nothing about the token. Alone, the last complete scan stands and the token is tried again.
 UNREAD = {'TRADES_UNAVAILABLE', 'DRAWDOWN_UNREAD', 'DEV_CHECK_FAILED', 'POOL_UNREAD'}
 STAGES = {'gate': 'filter', 'deep': 'deep', 'map': 'map'}
@@ -255,9 +256,9 @@ def market_rows(tokens, base):
 
 
 def watched(w):
-    """Why a token that passed the whole filter is under observation (owner, 29/12/2026): almost nobody trades it, or one hand holds a good part of it. It is off the list and has no
+    """Why a token that passed the whole filter is under observation (owner, 29/12/2026): almost nobody trades it, one hand holds a good part of it, or many have its name and nobody proves it is the original (names.py, 31/12/2026). It is off the list and has no
     buy, is read as often as the ones below the ten, and goes back by itself when that changes: no 48 hours for it."""
-    return ['SUPPLY_WATCH'] * hands.heavy(w) + ['FEW_PEOPLE'] * token_gate.few_people(w)
+    return ['NAME_UNPROVEN'] * names.unproven(w) + ['SUPPLY_WATCH'] * hands.heavy(w) + ['FEW_PEOPLE'] * token_gate.few_people(w)
 
 
 def mark_on(market, work):
@@ -468,7 +469,7 @@ def plan(rows, work, market, veto, policy, now):
     for tok in cands:
         w = work['tokens'].get(tok) or {}
         full = len(top) >= TOP + RESERVE
-        if tok in veto or project_check.suspect(w) or hands.out(w):      # out(w): one group holds too much of it. Read again when they leave (check_hands)
+        if tok in veto or project_check.suspect(w) or (w.get('nm') or {}).get('v') == 'copy' or hands.out(w):      # out(w): one group holds too much of it. Read again when they leave (check_hands)
             continue
         if full and not (asked(w) or w.get('was')):                        # below the reserve: the accepted ones (FASE 2), the found and the
             continue                                                       # ones already shown on the site, never a new one
@@ -731,6 +732,13 @@ def check_projects(work, market, rows, now, prev_top=()):
     flag_tokens(work, gone, now, prev_top)
 
 
+def check_names(work, market, now, budget=60, prev_top=()):
+    """Is it the original, and why it fell (names.py; owner, 31/12/2026): the ones on the list, the ones that just passed and the ones that were shown."""
+    items = {t: (w, market.get(t) or {}, set(((w.get('e') or {}).get('deep') or {}).get('members') or {})) for t, w in work['tokens'].items()
+             if (w.get('st') == 'CLEAN' or w.get('was')) and not (w.get('st') == 'REJECTED' and rej_kind(w.get('why')) == 'perm')}
+    flag_tokens(work, names.run(items, CHAIN, now, budget, log), now, prev_top)
+
+
 def check_hands(work, now, budget=60, market=None, pay_s=60):
     """Whose hands each token is in (hands.py; owner, 28/12/2026): one group, one sniper or the dev with most of it = out; when they leave, the whole scan again."""
     items = {}
@@ -878,6 +886,7 @@ def public_token(tok, w, m, launchpads):
     pj = w.get('pj') or {}
     if pj.get('at') and not pj.get('n'):                   # the X and the website were there at the last daily reading
         out['pj'] = {'at': pj['at'], 'x': 1 if pj.get('x') else 0, 'w': 1 if pj.get('web') else 0, **({'d': pj['d']} if pj.get('d') else {})}
+    out.update(names.public(w))                            # is it the original, and why it fell
     hd = w.get('hd') or {}
     if hd:
         out['hr'] = 1                                      # whose hands it is in was read (api/activity.js)
@@ -915,7 +924,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
     keep = []
     for t in clean:
         w = work['tokens'][t]
-        if t in market and not project_check.suspect(w) and not (hands.suspect(w, now) and not w.get('was')) and (t in live or now - (w.get('rf') or w.get('sc') or 0) < DROP_S):
+        if t in market and not project_check.suspect(w) and not names.suspect(w) and not (hands.suspect(w, now) and not w.get('was')) and (t in live or now - (w.get('rf') or w.get('sc') or 0) < DROP_S):
             keep.append(t)
     keep = keep[:MAX_LIST]
     top_now = [t for t in keep if t in live][:TOP]
@@ -992,6 +1001,8 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
                     why = (w.get('why') or [])[:3]
                 elif project_check.suspect(w):             # read again in minutes: gone for good, or back on the list
                     why = project_check.missing(w['pj'])
+                elif (w.get('nm') or {}).get('v') == 'copy':
+                    why = ['IMITATION']
                 elif t in market:
                     why = token_gate.market_reasons(market[t], policy)[:3] or watched(w) or ['BELOW_THE_TOP']   # a better token came in
                 else:
@@ -1060,7 +1071,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
         if w.get('st') == 'CLEAN' or (w.get('e') or {}).get('deep', {}).get('status') == 'CLEAN' or w.get('was'):
             slim['tokens'][t] = w                          # the rejected that were on the list keep their dev map
         else:
-            slim['tokens'][t] = {k: w[k] for k in ('sym', 'o', 'st', 'why', 'sc', 'tm', 'go', 'er', 'cm', 'fd', 'lk', 'pj', 'hd') + (('e',) if hands.out(w) else ()) if k in w}
+            slim['tokens'][t] = {k: w[k] for k in ('sym', 'o', 'st', 'why', 'sc', 'tm', 'go', 'er', 'cm', 'fd', 'lk', 'pj', 'hd', 'nm') + (('e',) if hands.out(w) else ()) if k in w}
     write_json(state / 'top10_work.json', slim)
     return out
 
@@ -1177,6 +1188,7 @@ def main(mode, state_dir, done_file=None):
     place_accepted(work, market, radar, site, policy, now)
     if mode == 'step':
         check_projects(work, market, rows, now, prev_top)
+        check_names(work, market, now, prev_top=prev_top)
         check_hands(work, now, market=market)
     head = rpc.head(CHAIN)
     todo, live = plan(rows, work, market, veto, policy, now)
@@ -1211,6 +1223,7 @@ def main(mode, state_dir, done_file=None):
     pins(work, market, time.time())
     place_accepted(work, market, radar, site, policy, now)
     check_projects(work, market, rows, now, prev_top)          # the tokens that just passed, before they are shown
+    check_names(work, market, now, 40, prev_top)
     check_hands(work, now, 40, market, 40)
     todo, live = plan(rows, work, market, veto, policy, now)
     nxt = next((x for x in todo if x[0] == 'scan'), None)

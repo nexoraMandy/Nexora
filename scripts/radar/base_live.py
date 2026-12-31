@@ -31,6 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import base_map  # noqa: E402  (first: it sets the Base constants of the shared engines)
 import base_active  # noqa: E402
+import names  # noqa: E402
 import project_check  # noqa: E402
 import hands  # noqa: E402
 import behind  # noqa: E402
@@ -52,7 +53,7 @@ WIDE = 'DEEP_CHECK_TOO_WIDE'     # the dev's group was too large to read: a coun
 PERMANENT = top10.PERMANENT | {WIDE}
 GATE = bw.CACHE / 'gate.json'
 ROW = ('token', 'symbol', 'pool', 'dex', 'url', 'priceUsd', 'fdv', 'marketCap', 'liquidity', 'volume', 'change', 'txns', 'createdAt',
-       'categories', 'band', 'info', 'dexPaid', 'vl', 'floor', 'drawdownPct', 'lifeDropPct')
+       'categories', 'band', 'info', 'dexPaid', 'vl', 'floor', 'drawdownPct', 'lifeDropPct', 'quote')
 log = bt.deep_dev.log
 
 
@@ -181,6 +182,13 @@ def check_projects(work, now):
         reject(work, tok, work['tokens'][tok], why, now)
 
 
+def check_names(work, now, chain='base', budget=60):
+    """Is it the original, and why it fell (names.py): a token is read before it is shown."""
+    items = {t: (w, w['row'], set(((w.get('e') or {}).get('deep') or {}).get('members') or {})) for t, w in work['tokens'].items() if w.get('row') and kind(w['why']) != 'perm'}
+    for tok, why in names.run(items, chain, now, budget, log).items():
+        reject(work, tok, work['tokens'][tok], why, now)
+
+
 def check_hands(work, now, chain='base', budget=60, pay_s=90):
     """Whose hands each token is in (hands.py): one group, one sniper or the dev with most of it = out; when they leave, the token is read again."""
     if not work.get('sh'):                                  # the first turn that marks what is on the list: what was there before is not hidden to be read
@@ -204,7 +212,7 @@ def observe(work, now):
     for t, w in work['tokens'].items():
         why = top10.watched(w) if w['st'] == 'CLEAN' else []
         if why and not w.get('ob'):
-            if project_check.suspect(w) or hands.suspect(w, now):
+            if project_check.suspect(w) or names.suspect(w) or hands.suspect(w, now):
                 continue                                    # new, and not read whole yet: it does not show anywhere
             w['ob'] = int(now)
             if w.get('sh'):
@@ -302,7 +310,7 @@ def write(work, out_dir, now, head, state):
     (out / 'dvb').mkdir(parents=True)
     behind.right_all(work)
     ts = work['tokens']
-    clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not w.get('ob') and not project_check.suspect(w) and not hands.suspect(w, now)),
+    clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not w.get('ob') and not project_check.suspect(w) and not names.suspect(w) and not hands.suspect(w, now)),
                    key=lambda t: (bt.token_gate.thin(ts[t]['row'], ts[t].get('g')), ts[t].get('o') if ts[t].get('o') is not None else 1e9))[:MAX_LIST]
     for t in clean:
         ts[t]['sh'] = 1                                     # on the list: never hidden again to be read (hands.suspect)
@@ -378,6 +386,7 @@ def main(state_dir, out_dir):
     places = {t: round(p[0], 4) for t, p in wallets_v3.base_places(radar, [r for r in rows if not r['gateReasons']], now).items()}
     absorb(work, rows, bt.token_gate.load_cache()['tokens'], places, now)
     check_projects(work, now)                              # before the list is written: a new token too
+    check_names(work, now)
     check_hands(work, now)
     prune(work, now)
     observe(work, now)

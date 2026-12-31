@@ -33,7 +33,7 @@ const GOPLUS_VETO = {
 const VETO = new Set([...Object.values(GOPLUS_VETO), 'BUY_TAX_HIGH', 'SELL_TAX_HIGH', 'TRANSFER_TAX_HIGH', 'MINTABLE_BY_OWNER',
   'DEV_SOLD', 'DEV_AUTO_SALE', 'HOUSE_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_SAME_HAND', 'DEV_CONTROLS_LIQUIDITY', 'DEV_REMOVED_LIQUIDITY', 'LINKED_TO_RUG', 'POOL_MONEY_LOW', 'PRICE_COLLAPSE', 'DRAWDOWN_ABOVE_MAX',
   'ISSUER_POWERS', 'LIQUIDITY_BELOW_MIN', 'LIQUIDITY_TO_VALUATION_LOW', 'VALUATION_BELOW_MIN', 'WASH_TRADING', 'HOUSE_BOTS', 'HONEYPOT_HOLD_OPEN', 'X_GONE', 'SITE_GONE',
-  'WALLETS_BLOCKED', 'SELL_GIVES_LITTLE', 'WALLET_FARM', 'ONE_PAYER_HOLDS_SUPPLY', 'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY', 'SNIPER_HOLDS_SUPPLY']);
+  'WALLETS_BLOCKED', 'SELL_GIVES_LITTLE', 'WALLET_FARM', 'ONE_PAYER_HOLDS_SUPPLY', 'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY', 'SNIPER_HOLDS_SUPPLY', 'IMITATION']);
 // Checks that could not be read (the source did not answer). They still keep the token from passing, but they are not a fault
 // of the token: a result with nothing else against it is shown as "could not check", not as outside the filter.
 const UNREAD = new Set(['TRADES_UNAVAILABLE', 'DRAWDOWN_UNREAD', 'GOPLUS_NO_DATA', 'DEV_CHECK_FAILED', 'DEEP_INCOMPLETE', 'SCAN_TIMEOUT', 'POOL_UNREAD', 'DEV_TOO_OLD', 'CONTRACT_UNREAD', 'SELL_TEST_UNREAD']);
@@ -73,6 +73,7 @@ function pairRow(p, created) {
     quote: lc((p.quoteToken || {}).address), volume: pick(vol, ['m5', 'h1', 'h6', 'h24'], L.num), change: pick(chg, ['m5', 'h1', 'h6', 'h24'], L.num),
     txns: pick(tx, ['m5', 'h1', 'h6', 'h24'], v => ({ buys: (v && v.buys) || 0, sells: (v && v.sells) || 0 })),
     createdAt: created ? Math.round(created / 1000) : null,
+    web: String((((p.info || {}).websites || [])[0] || {}).url || '').slice(0, 200) || null,
   };
 }
 
@@ -863,8 +864,25 @@ function deepWhy(dp) {
 
 const splitSales = list => ({ side: list.filter(x => x.via !== 'seed'), own: list.filter(x => x.via === 'seed') });
 
+// Is it the original, and why it fell (api/_scan_name.cjs, _scan_fell.cjs; 31/12/2026). Read for every token somebody sends, also one that already failed: they want to know. Not read after
+// two tries: nothing is said, and the robot of the list reads it before the token is shown.
+async function original(job, ctx) {
+  const s = job.s, m = s.market || {}, d = s.dev || {}, NAME = require('./_scan_name.cjs'), FELL = require('./_scan_fell.cjs');
+  if (s.nm !== undefined || (s.nmTry = (s.nmTry || 0) + 1) > 2 || !(s.meta && s.meta.symbol)) return;
+  if (ctx.deadline.over(20000)) { s.nmTry--; return 'more'; }
+  const born = d.mint ? { block: d.mint.block, at: m.createdAt } : m.createdAt ? { at: m.createdAt } : null, fell = Math.max(m.drawdownPct || 0, m.lifeDropPct || 0) >= 50;
+  const [nm, fw] = await Promise.all([
+    NAME.read({ token: job.address, sym: s.meta.symbol, born, web: m.web, mint: d.mint }, ctx.deadline),
+    fell && m.pool ? FELL.read({ token: job.address, pool: m.pool, quote: m.quote, priceUsd: m.priceUsd, born: m.createdAt, decimals: s.meta.decimals ?? s.decimals, group: Object.keys(d.cluster || {}) }, ctx.deadline).catch(() => null) : null]);
+  if (!nm) { if (s.nmTry < 2) return 'more'; return; }
+  s.nm = nm;
+  if (fw) s.fw = fw;
+  s.reasons.name = nm.v === 'copy' ? ['IMITATION'] : [];
+}
+
 async function deep(job, ctx) {
   const s = job.s;
+  if (!job.robot && !(job.auto && (s.skipDeep || Object.values(s.reasons).flat().length)) && await original(job, ctx).catch(e => { if (e && e.soft) throw e; return null; }) === 'more') return 'more';
   const known = KNOWN[job.address] && KNOWN[job.address].deep;
   if (known && known.status === 'SOLD' && !mapWanted(job) && !(s.deep && s.deep.status)) {
     // Side wallets that sold stay sold (radar cache): a fact already read, shown even when the token failed earlier checks.
@@ -1058,7 +1076,7 @@ function finish(job) {
   const m = s.market || {};
   const verdict = reasons.some(r => VETO.has(r)) ? 'REJECTED' : 'QUARANTINE';
   // it passes, and the robot of the list keeps it under observation until this changes (top10.watched)
-  const c = (s.lp || {}).crowd, watch = reasons.length ? [] : [...(s.hands && s.hands.obs ? ['SUPPLY_WATCH'] : []), ...(c && c.w && c.p < POOL.HOUSE.PEOPLE ? ['FEW_PEOPLE'] : [])];
+  const c = (s.lp || {}).crowd, watch = reasons.length ? [] : [...(s.nm && s.nm.v === 'open' ? ['NAME_UNPROVEN'] : []), ...(s.hands && s.hands.obs ? ['SUPPLY_WATCH'] : []), ...(c && c.w && c.p < POOL.HOUSE.PEOPLE ? ['FEW_PEOPLE'] : [])];
   return {
     kind: 'token', chain: L.CHAIN, address: job.address, symbol: (s.meta || {}).symbol || m.symbol || null, name: (s.meta || {}).name || null,
     verdict, passed: !reasons.length && dp.status === 'CLEAN', reasons,
@@ -1085,6 +1103,7 @@ function finish(job) {
     } : null,
     ...(FACTORY.info(s) ? { factory: FACTORY.info(s) } : {}),
     ...(watch.length ? { watch } : {}),
+    ...(s.nm ? { name_: s.nm } : {}), ...(s.fw ? { fell: s.fw } : {}),
     ...(s.hands && s.hands.lv ? { hands: { lv: s.hands.lv, it: s.hands.it } } : {}),
     map: s.map && s.map.at ? s.map : null, mapWhy: s.map && s.map.w ? s.map.w : null,
     ...(s.p2 ? { phase2: { links: s.lk && s.lk.links ? s.lk.links.slice(0, 20) : null, of: LINKS.SITE.size, place: s.place && s.place.st ? s.place : null } } : {}),

@@ -74,7 +74,7 @@ def row_of(tok, ps, now, policy, on):
     value, cap = fdv or mcap, policy['market_cap']
     return {
         'token': tok, 'symbol': sym[:20], 'name': (p['baseToken'].get('name') or '')[:40], 'pool': p['pairAddress'].lower(), 'dex': p.get('dexId'), 'url': p.get('url'),
-        'priceUsd': num(p.get('priceUsd')), 'fdv': fdv, 'marketCap': mcap, 'liquidity': num((p.get('liquidity') or {}).get('usd')) or 0, 'quoteUsd': pool_lp.quote_usd(p),
+        'priceUsd': num(p.get('priceUsd')), 'fdv': fdv, 'marketCap': mcap, 'liquidity': num((p.get('liquidity') or {}).get('usd')) or 0, 'quoteUsd': pool_lp.quote_usd(p), 'quote': ((p.get('quoteToken') or {}).get('address') or '').lower() or None,
         'volume': {k: num(vol.get(k)) for k in ('m5', 'h1', 'h6', 'h24')}, 'change': {k: num(chg.get(k)) for k in ('m5', 'h1', 'h6', 'h24')},
         'txns': {k: (txn.get(k) or {}) for k in ('m5', 'h1', 'h6', 'h24')}, 'createdAt': int(created), 'categories': ['NEW'] if now - created <= 48 * 3600 else [],
         'band': 'EARLY' if value and value <= cap['early_upper_usd'] else 'ALPHA' if value and value <= cap['alpha_upper_usd'] else 'ABOVE_ALPHA' if value else 'UNKNOWN',
@@ -173,7 +173,7 @@ def write(work, out_dir, now, head, state):
     (out / 'dvi').mkdir(parents=True)
     behind.right_all(work)
     ts = work['tokens']
-    clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not w.get('ob') and not project_check.suspect(w) and not B.hands.suspect(w, now)),
+    clean = sorted((t for t, w in ts.items() if w['st'] == 'CLEAN' and not w.get('ob') and not project_check.suspect(w) and not B.names.suspect(w) and not B.hands.suspect(w, now)),
                    key=lambda t: (token_gate.thin(ts[t]['row'], ts[t].get('g')), ts[t].get('o') if ts[t].get('o') is not None else 1e9))[:B.MAX_LIST]
     for t in clean:
         ts[t]['sh'] = 1                                     # on the list: never hidden again to be read (hands.suspect)
@@ -314,6 +314,7 @@ def main(state_dir, out_dir):
             if why:
                 B.reject(work, t, ts[t], why, now)
     B.check_projects(work, now)
+    B.check_names(work, now, CHAIN)
     B.check_hands(work, now, CHAIN)
     B.prune(work, now)
     B.observe(work, now)

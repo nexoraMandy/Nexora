@@ -45,6 +45,10 @@ function cleanTop(d) {
     const lk = linksOf(x.lk);
     if (lk.length) out.lk = lk;
     // whose hands it is in (scripts/radar/hands.py): only the strong suspicions come this far
+    // is it the original (scripts/radar/names.py), and why it fell
+    const nm = x.nm || {}, fw = x.fw || {};
+    if (['own', 'copy', 'open', 'first', 'name', 'only'].includes(nm.v) && num(nm.n)) out.nm = {v: nm.v, n: nm.n, b: num(nm.b) || 0, ...(num(nm.m) ? {m: nm.m} : {}), ...(['site', 'telegram', 'dev', 'launcher', 'gecko'].includes(nm.how) ? {how: nm.how} : {}), ...(typeof nm.of === 'string' && ADDR.test(nm.of) ? {of: nm.of} : {})};
+    if (num(fw.d) && num(fw.at)) out.fw = {at: fw.at, d: fw.d, ...Object.fromEntries(['to', 's', 'b', 'us', 'ub', 'top', 'my'].filter(k => num(fw[k]) !== null).map(k => [k, fw[k]])), ...(fw.dev === 0 || fw.dev === 1 ? {dev: fw.dev} : {}), ...(fw.slow ? {slow: 1} : {})};
     const hd = x.hd || {}, it = (Array.isArray(hd.it) ? hd.it : []).filter(h => h && HAND.has(h.k) && num(h.n) && num(h.now) !== null && (h.k !== 'PAYER' || num(h.of)) && (h.k !== 'RISE' || num(h.rise) && num(h.up))).slice(0, 4)
       .map(h => ({k: h.k, n: h.n, now: h.now, ...(num(h.peak) ? {peak: h.peak} : {}), ...(num(h.was) > h.now ? {was: h.was} : {}), ...(h.k === 'PAYER' ? {of: h.of} : {}), ...(h.k === 'RISE' ? {rise: h.rise, up: h.up} : {}), ...(h.dev ? {dev: 1} : {}), ...(Array.isArray(h.how) ? {how: h.how.filter(w => HOW.has(w))} : {})}));
     if (it.length && (hd.lv === 'alert' || hd.lv === 'refuse')) out.hd = {lv: hd.lv, ck: num(hd.ck), it};

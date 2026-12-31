@@ -683,7 +683,7 @@ test('dev map: launch, burn, sale and a side wallet sale, read from the chain re
 
 // ---------------------------------------------------------------- the trade list did not load (GeckoTerminal 429)
 const POOL = A(77);
-const quietJob = auto => { const j = failedJob(auto); Object.assign(j.s, { skipDeep: null, market: { pool: POOL, volume: {}, txns: { h1: {} }, change: {} } }); j.s.reasons.market = []; return j; };
+const quietJob = auto => { const j = failedJob(auto); Object.assign(j.s, { skipDeep: null, nm: null, market: { pool: POOL, volume: {}, txns: { h1: {} }, change: {} } }); j.s.reasons.market = []; return j; };
 const withFetch = async (answer, fn) => {
   const real = globalThis.fetch; let n = 0;
   globalThis.fetch = async url => { assert.ok(String(url).includes('/trades')); return answer(++n); };

@@ -136,7 +136,7 @@ FLAGGED = {'0x0f49c62d6b594323f7e61a8578c48d41b5e889e2': {'why': ['X_GONE', 'SIT
 MIN_SELLERS = 8                # distinct sellers outside the dev cluster in 24 h
 MIN_TRADERS = 15               # distinct wallets in the trades of the last 24 h
 MIN_PEOPLE = 25                # owner, 29/12/2026: fewer people than this trading in 3 days (pool_lp.crowd) = under observation, once the token is that old
-WATCH = {'FEW_PEOPLE', 'SUPPLY_WATCH'}      # why a token that passed everything is under observation (top10.watched): never a reason to refuse it
+WATCH = {'FEW_PEOPLE', 'SUPPLY_WATCH', 'NAME_UNPROVEN'}      # why a token that passed everything is under observation (top10.watched): never a reason to refuse it
 MAX_TAX = 0.10
 MAX_CLUSTER = 30
 MANY_RECIPS = 200              # more wallets than this got the token from one wallet of the group: see dev_scan

@@ -147,6 +147,7 @@
     LINKED_TO_RUG: ["ligado a quem já esvaziou outro pool", "linked to a wallet that emptied another pool"],
     POOL_MONEY_LOW: ["quase não há dinheiro de verdade no pool", "almost no real money in the pool"],
     POOL_UNREAD: ["a leitura do pool não terminou", "the pool could not be read"],
+    IMITATION: ["é imitação: o projeto mostra outro contrato", "it is an imitation: its project shows another contract"], NAME_UNPROVEN: ["muitos tokens têm o mesmo nome, e ninguém prova que ele é o original", "many tokens have its name, and nobody proves it is the original"],
     X_GONE: ["a conta do projeto no X sumiu", "the project's X account is gone"], SITE_GONE: ["o site do projeto saiu do ar", "the project's website is offline"],
     DEEP_TOO_WIDE: ["carteiras ligadas ao dev demais para liberar", "too many wallets linked to the dev to clear"],
     DEEP_INCOMPLETE: ["análise das carteiras do dev incompleta", "dev wallet check incomplete"],
@@ -939,6 +940,7 @@
     FELL_SINCE_FOUND: ["Caiu demais desde que a NEXORA achou ele, e pouca gente ainda negocia.", "It fell too much since NEXORA found it, and few people still trade it."],
     WASH_TRADING: ["O volume parece feito por robô, com muitas negociações minúsculas.", "The volume looks bot made, with many tiny trades."],
     HONEYPOT_HOLD_OPEN: ["Há uma suspeita de honeypot em revisão.", "A honeypot suspicion is under review."],
+    IMITATION: ["Usa o nome de outro token: o próprio projeto mostra outro contrato, e não este.", "It uses the name of another token: the project itself shows another contract, not this one."],
     X_GONE: ["A conta do projeto no X sumiu: o X responde que ela não existe.", "The project's X account is gone: X answers that it does not exist."],
     SITE_GONE: ["O site do projeto está fora do ar.", "The project's website is offline."],
     ISSUER_POWERS: ["Quem emitiu este token ainda tem poder sobre ele: pode pausar as transferências, bloquear carteiras ou criar mais tokens.", "Whoever issued this token still has power over it: they can pause transfers, block wallets or make more tokens."],
@@ -1025,7 +1027,7 @@
     var out = '<div class="nxsc-body">' + back + top + '<div class="nxsc-big ' + v[0] + '">' + esc(v[1]) + "<small>" + ago(j.doneAt) + "</small></div>";
     if (r.unchecked) out += '<p class="nxsc-note">' + T("Nada contra o token foi achado: uma das fontes não respondeu. Sem essa checagem ele não passa no filtro. Você pode mandar de novo para a fila.", "Nothing was found against the token: one of the sources did not answer. Without that check it does not pass the filter. You can send it to the queue again.") + "</p>";
     if (j.kind === "token" && nxNet(j.chain).own && r.passed) out += '<p class="nxsc-note">' + T("Passou em todas as checagens. Agora o robô da " + nxNet(j.chain).s + " faz a análise completa dele; se confirmar, o token entra no TOP TOKENS em alguns minutos.", "It passed every check. Now the " + nxNet(j.chain).s + " robot runs its own full analysis; if that confirms it, the token joins TOP TOKENS in a few minutes.") + "</p>";
-    if (j.kind === "token" && r.passed && (r.watch || []).length) out += '<div class="nxsc-why watch"><b>' + T("VAI FICAR EM OBSERVAÇÃO", "IT STAYS UNDER OBSERVATION") + "</b><ul>" + r.watch.map(function (c) { return "<li>" + esc(c === "FEW_PEOPLE"
+    if (j.kind === "token" && r.passed && (r.watch || []).length) out += '<div class="nxsc-why watch"><b>' + T("VAI FICAR EM OBSERVAÇÃO", "IT STAYS UNDER OBSERVATION") + "</b><ul>" + r.watch.map(function (c) { return "<li>" + esc(c === "NAME_UNPROVEN" ? T("Muitos tokens abriram com esse nome ao mesmo tempo, e ninguém prova que este é o original.", "Many tokens were opened with this name at the same time, and nobody proves this is the original.") : c === "FEW_PEOPLE"
       ? T("Pouca gente negociou ele nos últimos 3 dias: pode ser difícil vender.", "Few people traded it in the last 3 days: it may be hard to sell.")
       : T("Uma mão só segura uma parte grande do supply. Se vender, o preço cai.", "One hand holds a large part of the supply. If it sells, the price falls.")) + "</li>"; }).join("") + "</ul><p>" +
       T("O resto do filtro está limpo. Ele aparece no site sem botão de compra, e entra na lista quando isso mudar.", "The rest of the filter is clean. It shows on the site without a buy button, and joins the list when this changes.") + "</p></div>";
@@ -1038,11 +1040,13 @@
       out += '<ul class="nxsc-ck">' +
         checks(T("Mercado", "Market"), c.market, T("liquidez, volume, compras e preço dentro do filtro", "liquidity, volume, buys and price inside the filter")) +
         checks(T("Contrato", "Contract"), c.contract, r.contract && r.contract.b20 ? NOBODY() : T("sem honeypot, taxa alta ou poder do dono", "no honeypot, high tax or owner powers") + (r.contract && r.contract.evm && r.contract.evm.sale && r.contract.evm.sale.tried ? " · " + SOLD_OK([r.contract.evm.sale.sold, r.contract.evm.sale.tried]) : "")) +
+        (r.name_ && self.nxV3NameText && nxV3NameText(r.name_) ? (function (m) { return '<li class="' + (m.ok ? "ok" : "no") + '"><b>' + (m.ok ? "✓ " : "✕ ") + T("É o original?", "Is it the original?") + "</b><span>" + esc(m.t) + "</span></li>"; })(nxV3NameText(r.name_)) : "") +
         (r.checks && c.trades === null ? '<li class="skip"><b>– ' + T("Negociação", "Trading") + "</b><span>" + T("não precisou: o token já falhou antes", "not needed: the token already failed") + "</span></li>"
           : checks(T("Negociação", "Trading"), c.trades, T("vendedores de verdade e negociação nas últimas 24 horas", "real sellers and trades in the last 24 hours"))) +
         checks("Dev", c.dev, T("o dev nunca vendeu", "the dev never sold")) +
         (dp ? checks(T("Carteiras laterais do dev", "Dev side wallets"), c.deep, T((dp.linked || 0) + " carteiras ligadas ao dev, nenhuma vendeu", (dp.linked || 0) + " wallets linked to the dev, none sold"))
           : '<li class="skip"><b>– ' + T("Carteiras laterais do dev", "Dev side wallets") + "</b><span>" + (SKIP[c.deepSkipped] ? T(SKIP[c.deepSkipped][0], SKIP[c.deepSkipped][1]) : r.unchecked ? T("não checadas: faltou uma checagem antes", "not checked: an earlier check is missing") : T("não checadas: o token já falhou antes", "not checked: the token failed earlier")) + "</span></li>") +
+        (r.fell && self.nxV3FellText && nxV3FellText(r.fell) ? '<li class="skip"><b>↓ ' + T("A maior queda", "The largest fall") + "</b><span>" + esc(nxV3FellText(r.fell)) + "</span></li>" : "") +
         (r.hands && r.hands.lv === "alert" && self.nxV3HandText ? '<li class="no"><b>! ' + T("Alerta: quem segura", "Alert: who holds it") + "</b><span>" + esc(r.hands.it.map(self.nxV3HandText).join("; ")) + "</span></li>" : "") +
         "</ul>";
       out += '<div class="nxsc-grid">' + stat("FDV", usd(m.fdv)) + stat(T("Liquidez", "Liquidity"), usd(m.liquidity)) + (m.realUsd != null ? stat(T("Dinheiro real no pool", "Real money in the pool"), usd(m.realUsd)) : "") + stat(T("Volume 24h", "24h volume"), m.volumeLevel === 0 ? T("SEM VOLUME", "NO VOLUME") : usd(m.volume24h)) +
