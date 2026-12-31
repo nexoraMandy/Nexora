@@ -8,6 +8,7 @@ O filme de Ano-Novo do MANDY FILES (89,6 s, 1920×1080, 30 quadros por segundo, 
 - **`music.py`** é a música nova, AULD LANG SWING, com os instrumentos de `../last-show/band.py`: a melodia de *Auld Lang Syne* (domínio público) escondida num swing em ré menor até a meia-noite. **`tinvoice.py`** são os robôs que contam (sem custo); **`mix.py`**, os ruídos e a mixagem.
 - **`acting.py`** é a atuação (`g1` a `g6`). Nenhuma fala nova: todas já estavam gravadas, e o filme não gastou crédito.
 - **`patch.sh`** refaz só os primeiros quadros de alguns pedaços e põe no lugar.
+- **Regra do começo de cada caso:** primeiro o nome inteiro no vidro, sozinho; só quando o vidro ondula (0,23 s depois) a peça sai dele. Conferir o primeiro quadro dos catorze: no 004 as mãos nasciam já na frente do nome.
 - `rec.js` serve cada arquivo daqui e, o que não houver, de `../the-double` e das outras pastas.
 
 ```
