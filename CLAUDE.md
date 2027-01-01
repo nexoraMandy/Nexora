@@ -2792,6 +2792,7 @@ dois mundos; só o mundo muda, num corte seco, com cartões pretos e um segundo 
 - **Serve para outro filme com as duas:** a baleia (`whale.py`, os mesmos pontos para o Blender e para o three.js), a mesa da sala clara (`table.py`), o jazz em pedaços (`jazz.py`) e os sons da borracha (`rubber.py`).
 - **O que ensinou:** objeto com rosto que amassa perde a piada. A baleia murcha no chapéu foi refeita com a pele aberta como um molde, o rosto no meio (`drape.py`); tecido simulado virava um saco de lixo. E pré-estreia de quadro da detetive só no meio do quadro (n/30 + 1/60): a textura do rosto só existe ali.
 - Quatro falas novas, só em inglês (`vo/`), com o resto do crédito do mês.
+- **Mais três episódios escritos, ainda não filmados** (o dono pediu "mais vídeos do policial bom e policial mal" para quando a ElevenLabs estiver paga): a torradeira adiantada, o tapete e o papagaio. Diálogos e o que falta gravar: `out/good-cop/EPISODIOS.md`.
 
 ### Vídeo "Coffee First": o vlog em que a Mandy responde dúvidas (01/01/2027; fora do site)
 Pedido do dono: "Quero um vídeo da Mandy no estilo vlog respondendo dúvidas". `out/coffee-first/` (51 s, em pé, inglês): um dia inteiro com ela segurando o celular (quarto às 7:04, rua, terraço no fim da tarde, quarto à meia-noite), e em cada parada ela responde o que as pessoas perguntam. O `README.md` de lá diz como refazer e serve de base para outros vlogs.
