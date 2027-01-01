@@ -14,7 +14,7 @@ hit(20.94, (('bonest', 'D3'), ('honk', 'D3')), .8, .10); drum(20.94, KICK, .7); 
 # 26.5 · she looks down: a low string, and a drum roll that somebody else ends
 part('bass').note(26.5, N('G#1'), .9, .7); [drum(26.55 + i * .0625, SN, .05 + .34 * (i / 23) ** 1.4, .5) for i in range(23)]
 # 28.5 · nothing. Then the hat
-[drum(29.50 + i * .05, SN, .10 + .05 * i, .4) for i in range(7)]; drum(29.87, KICK, .8); drum(29.87, SP, .7, .8, d=.6, rel=.3); part('honk').note(30.2, N('D3'), .12, .6)
+[drum(29.63 + i * .05, SN, .10 + .05 * i, .4) for i in range(7)]; drum(30., KICK, .8); drum(30., SP, .7, .8, d=.5, rel=.3); part('honk').note(30.25, N('D3'), .12, .6)
 # 32 · this is called a rug pull
 good_night(32.); last(32.5); part('bass').note(33., N('A1'), .4, .6)
 # 33.5 · from the floor
