@@ -2796,7 +2796,7 @@ Pedido do dono: ver quem comprou o $FYP (Base) quando ele valia 30 mil, "enquadr
 juntas, no mesmo bloco, também em outros tokens. O token já estava na lista desde 31/12, 04:06 UTC. As 20 maiores entraram no estudo da Base (`base_wallets.py study 0x…`) e são relidas na próxima leitura completa. **Corrigido junto:** o robô da Base jogava fora as carteiras do mapa que a fila do scan achava num token.
 
 ### O anúncio no Paparazzi (01/01/2027; fora do site)
-`out/paparazzi-ad/`: a imagem quadrada, o banner 14:1 e os textos do formulário do paparazzi.fun, tudo em inglês, a pedido do dono. Frase da imagem: DID THE DEV SELL?; a do formulário: "See what the dev did before you buy.". O `README.md` de lá diz as regras e como refazer.
+`out/paparazzi-ad/`: três variações (imagem quadrada, banner 14:1 e headline) para o formulário do paparazzi.fun, tudo em inglês. O dono trocou a primeira frase, DID THE DEV SELL?, por "algo que remeta a caçador de alfa baseado em smart wallets": ALPHA HUNTER, SMART WALLETS LEAVE TRACKS. e HUNT THE ALPHA. (a detetive). No celular aquele site não mostra o banner, só a quadrada pequena e ~30 letras da headline. O `README.md` de lá diz as regras e como refazer.
 
 ### Vídeo "I Was Wrong" (31/12/2026; fora do site)
 Pedido do dono: "O vídeo vai ser só da Mandy falando… avisando que você cometeu um vacilo". `out/i-was-wrong/NEXORA-I-Was-Wrong.mp4` (34 s, em pé, inglês): ela admite que mostrou o $OOZE sem conferir o nome, e o mapa 3D atrás dela mostra as 13 carteiras, os 44 tokens com o mesmo nome, de quem é o original e por que ele caiu mesmo assim.

@@ -1,21 +1,26 @@
-# the two files of the form, under 1 MB, and how they look on the page (a check on the user's own screenshot)
-import os, sys
+# the files of the form (each under 1 MB), one sheet to choose from, the texts and the zip
+import os, zipfile
 from PIL import Image, ImageDraw, ImageFont
 H = os.path.dirname(os.path.abspath(__file__)) + '/'
-F = H + '../base-video/fonts/'
-for s, n in (('square', 'NEXORA-Square-1x1.jpg'), ('banner', 'NEXORA-Banner-14x1.jpg')):
-    im = Image.open(H + f'w/{s}.png').convert('RGB'); im.save(H + n, quality=95, subsampling=0, optimize=True)
-    k = os.path.getsize(H + n); print(n, im.size, im.width / im.height, k // 1024, 'KB'); assert k < 1_000_000
-if len(sys.argv) > 1:
-    p = Image.open(sys.argv[1]).convert('RGB'); d = ImageDraw.Draw(p); bg = p.getpixel((600, 300)); ink = (240, 234, 224)
-    tag = p.crop((1172, 187, 1265, 205))
-    d.rectangle((0, 152, 1280, 331), fill=bg); d.rectangle((628, 332, 890, 380), fill=bg); d.rectangle((886, 320, 1280, 857), fill=bg); d.line((885, 331, 885, 857), fill=(52, 50, 46))
-    for y in (177, 181, 273, 277): d.line((7, y, 1269, y), fill=ink, width=1)
-    p.paste(Image.open(H + 'NEXORA-Banner-14x1.jpg').resize((1262, 90), Image.LANCZOS), (7, 183)); p.paste(tag, (1172, 188))
-    d.rectangle((922, 331, 1269, 817), outline=(52, 50, 46)); p.paste(Image.open(H + 'NEXORA-Square-1x1.jpg').resize((347, 347), Image.LANCZOS), (922, 331)); p.paste(tag, (1171, 337))
-    f = lambda n, z: ImageFont.truetype(n, z); S = '/usr/share/fonts/truetype/dejavu/DejaVu'
-    d.text((941, 698), 'N E X O R A', font=f(S + 'Sans-Bold.ttf', 12), fill=ink)
-    d.text((941, 724), sys.argv[2], font=f(S + 'Serif.ttf', 15), fill=(165, 158, 148))
-    d.rectangle((941, 762, 1090, 797), fill=ink); d.text((955, 773), 'V I S I T  W E B S I T E', font=f(S + 'Sans.ttf', 11), fill=(20, 18, 16))
-    p.crop((0, 97, 1280, 857)).save(H + 'How-It-Looks.png')
-    b = Image.open(H + 'NEXORA-Banner-14x1.jpg'); c = b.crop((750, 0, 2050, 200)).resize((780, 120), Image.LANCZOS); c.save(H + 'w/phone.png')
+OPT = [('A', 'Alpha-Hunter', 'Hunt alpha with smart wallets.'), ('B', 'Leave-Tracks', 'See where smart wallets go.'), ('C', 'Detective', 'Your smart wallet detective.')]
+NAME, SITE, SEEN = 'NEXORA', 'https://nexorapons.app', 'Check if any Robinhood Chain to'   # SEEN = what the phone showed of another ad's headline
+serif = lambda z: ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSerif-Regular.ttf', z)
+sans = lambda z: ImageFont.truetype('/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf', z)
+files, form = [], [f'PAPARAZZI.FUN - AD FORM\n\nSame in every option\nProject name ({len(NAME)}/40): {NAME}\nWebsite: {SITE}\n']
+W = Image.new('RGB', (2460, 1500), (246, 244, 238)); d = ImageDraw.Draw(W)
+for i, (k, n, h) in enumerate(OPT):
+    assert len(h) <= 60 and serif(140).getlength(h) <= serif(140).getlength(SEEN), h
+    os.makedirs(H + f'Option-{k}', exist_ok=True); pair = []
+    for s, t in ((1, 'Square-1x1'), (2, 'Banner-14x1')):
+        f = f'Option-{k}/NEXORA-{k}-{n}-{t}.jpg'; im = Image.open(H + f'w/{k}{s}.png').convert('RGB'); im.save(H + f, quality=94, subsampling=0, optimize=True)
+        b = os.path.getsize(H + f); assert b < 1_000_000 and im.width / im.height == (1 if s == 1 else 14); print(f, im.size, b // 1024, 'KB'); files.append(f); pair.append(im)
+    form.append(f'OPTION {k}\nHeadline ({len(h)}/60): {h}\nSquare creative 1:1: NEXORA-{k}-{n}-Square-1x1.jpg\nWide banner 14:1: NEXORA-{k}-{n}-Banner-14x1.jpg\n')
+    x = 20 + i * 814; d.text((x, 20), f'OPTION {k}', font=sans(34), fill=(20, 18, 17)); W.paste(pair[0].resize((792, 792), Image.LANCZOS), (x, 70))
+    d.rectangle((x, 884, x + 791, 1020), outline=(20, 18, 17), width=3); W.paste(pair[0].resize((124, 124), Image.LANCZOS), (x + 6, 890))
+    d.text((x + 156, 908), 'N E X O R A', font=sans(24), fill=(20, 18, 17)); d.text((x + 156, 944), h, font=serif(34), fill=(90, 86, 80))
+    d.rectangle((x + 690, 926, x + 776, 976), outline=(20, 18, 17), width=3); d.text((x + 704, 940), 'VISIT', font=sans(22), fill=(20, 18, 17))
+    W.paste(pair[1].resize((2000, 143), Image.LANCZOS), (440, 1040 + i * 152)); d.text((20, 1092 + i * 152), f'{k} - computer banner', font=sans(30), fill=(20, 18, 17))
+W.save(H + 'PREVIEW.jpg', quality=90); open(H + 'FORM.txt', 'w').write('\n'.join(form))
+with zipfile.ZipFile(H + 'NEXORA-Paparazzi-Ad.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+    for f in files + ['PREVIEW.jpg', 'FORM.txt']: z.write(H + f, 'NEXORA-Paparazzi-Ad/' + f)
+print(os.path.getsize(H + 'NEXORA-Paparazzi-Ad.zip') // 1024, 'KB')

@@ -1,8 +1,14 @@
 # O anúncio no Paparazzi (01/01/2027)
 
-Pedido do dono: a pasta com tudo o que o formulário de anúncio do paparazzi.fun pede, tudo em inglês.
+Pedido do dono: tudo o que o formulário do paparazzi.fun pede, em inglês, num arquivo só e com variações. Da primeira frase (DID THE DEV SELL?): "Troque… por algo que remeta a caçador de alfa baseado em smart wallets".
 
-- `NEXORA-Square-1x1.jpg` (1200×1200, lateral e outdoors da cidade), `NEXORA-Banner-14x1.jpg` (2800×200, topo) e `FORM.txt` (os textos). `How-It-Looks.png` é só uma prévia montada por cima de um print do site.
-- **Regras do site:** até 1 MB por imagem; o selo SPONSORED cobre o canto de cima à direita; no banner, o que importa fica no centro.
-- **Regras nossas:** a frase da imagem é uma pergunta e a do formulário completa ela; nada de "free scan" (a fila do scan é PREMIUM) nem promessa de ganho.
-- **Refazer:** `python3 prep.py && NODE_PATH=$(npm root -g) node render.js && python3 finish.py` (~10 s).
+| Opção | Frase da imagem | Headline do formulário |
+|---|---|---|
+| A | ALPHA HUNTER, a Mandy original no claro | Hunt alpha with smart wallets. |
+| B | SMART WALLETS LEAVE TRACKS., no azul do site | See where smart wallets go. |
+| C | HUNT THE ALPHA., a detetive do pôster | Your smart wallet detective. |
+
+- **Como o site mostra (lido em 01/01/2027):** no computador, o banner 14:1 no topo e a quadrada na lateral. **No celular o banner não aparece:** vai a quadrada em 56 px, o nome e só os primeiros ~30 caracteres da headline. Por isso o rosto é grande e as headlines cabem ali (o `finish.py` confere).
+- O selo SPONSORED cobre o canto de cima à direita. O site tem tema claro e escuro, e segue o aparelho.
+- Até 1 MB por imagem. Nenhuma frase promete ganho: seguir as carteiras perdeu dinheiro na nossa medição.
+- **Refazer:** `python3 prep.py && NODE_PATH=$(npm root -g) node render.js && python3 finish.py` (~10 s). Sai também o `.zip`, que não entra no git.

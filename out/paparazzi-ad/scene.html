@@ -1,33 +1,71 @@
 <!doctype html><meta charset="utf-8"><style>
 @font-face{font-family:BC;font-weight:300;src:url(../base-video/fonts/bc300.woff2)}@font-face{font-family:BC;font-weight:400;src:url(../base-video/fonts/bc400.woff2)}@font-face{font-family:BC;font-weight:600;src:url(../base-video/fonts/bc600.woff2)}@font-face{font-family:BC;font-weight:800;src:url(../base-video/fonts/bc800.woff2)}
-*{box-sizing:border-box;margin:0}body{overflow:hidden;position:relative;font-family:BC;--blue:#1c12c4;--ink:#0a0a3a;--red:#ff3a54}
-body>*{position:absolute}.ball{filter:brightness(1.14) saturate(1.18) drop-shadow(0 .45em .5em rgba(20,24,140,.26))}
-.logo{font-weight:600;letter-spacing:.17em;line-height:1;color:var(--ink);white-space:nowrap}
-.h{font-weight:800;color:#fff;line-height:.8;white-space:nowrap;text-transform:uppercase}.h b{font-weight:800;color:#ffcf6a}
+*{box-sizing:border-box;margin:0}body{overflow:hidden;position:relative;font-family:BC;--blue:#1c12c4;--ink:#0a0a3a}
+body>*{position:absolute}.ball{filter:brightness(1.14) saturate(1.18) drop-shadow(0 .45em .5em rgba(10,14,90,.3))}
+.logo{font-weight:600;letter-spacing:.17em;line-height:1;white-space:nowrap}
+.h{font-weight:800;color:#fff;line-height:.8;white-space:nowrap;text-transform:uppercase}.h b{font-weight:800;color:var(--k,#ffcf6a)}
+.sub{font-weight:600;line-height:1;white-space:nowrap}
 .pill{background:#fff;color:var(--blue);font-weight:600;border-radius:99px;display:grid;place-items:center;white-space:nowrap}
+.al{font-family:'Liberation Serif';font-weight:700;font-style:italic;color:#3a1d00;display:grid;place-items:center;line-height:1}
 </style><body><script>
 const s=new URLSearchParams(location.search).get('s'),B=document.body,E=(t,c,css,h)=>{const e=document.createElement(t);if(c)e.className=c;e.style.cssText=css;if(h)e.innerHTML=h;B.appendChild(e);return e};
+const img=(f,css)=>{const e=E('img','',css);e.src='w/'+f+'.png';return e};
 const ball=(k,x,y,r,o='')=>{const e=E('img','ball',`left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;font-size:${r}px;${o}`);e.src=`w/${k}.png`};
-const lines=(w,h,L)=>{E('div','',`left:0;top:0;width:${w}px;height:${h}px`,`<svg width="${w}" height="${h}">${L.map(([a,b,c,d,e,f,col,sw])=>`<path d="M${a} ${b}Q${c} ${d} ${e} ${f}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`).join('')}</svg>`)};
-if(s=='square'){
- B.style.cssText+='width:1200px;height:1200px;background:radial-gradient(circle 760px at 600px 330px,#fff 0,#eaf0ff 45%,#bccaff 100%)';
- lines(1200,700,[[180,330,250,210,330,262,'#7d90ff',5],[180,330,120,430,92,520,'#36c98b',5],[330,262,330,360,292,470,'#7d90ff',5],[1010,250,1100,290,1100,410,'#ff6d82',5],[1010,250,930,330,930,420,'#36c98b',5]]);
- ball('y',180,330,66);ball('b',338,256,34);ball('g',92,530,40);ball('g',286,480,26);
- ball('g',1000,250,44);ball('r',1092,420,62);ball('b',926,440,24);
+const svg=(w,h,inner,css='')=>E('div','',`left:0;top:0;width:${w}px;height:${h}px;${css}`,`<svg width="${w}" height="${h}">${inner}</svg>`);
+const P=([a,b,c,d,e,f,col,sw])=>`<path d="M${a} ${b}Q${c} ${d} ${e} ${f}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`;
+// the alpha: a gold ball in the sight of the hunter
+const alpha=(x,y,r,col)=>{ball('y',x,y,r);E('div','al',`left:${x-r}px;top:${y-r*1.12}px;width:${2*r}px;height:${2*r}px;font-size:${r*1.5}px`,'α');
+ const R=r*1.52,k=r*.52,w=r*.11;svg(1400,1200,`<g fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"><circle cx="${x}" cy="${y}" r="${R}"/>${[[1,0],[-1,0],[0,1],[0,-1]].map(([i,j])=>`<path d="M${x+i*(R-k*.45)} ${y+j*(R-k*.45)}L${x+i*(R+k)} ${y+j*(R+k)}"/>`).join('')}</g>`)};
+const SQ='width:1200px;height:1200px;',BN='width:1400px;height:100px;',BL='#7d90ff',GR='#36c98b';
+({
+A1(){B.style.cssText+=SQ+'background:radial-gradient(circle 760px at 600px 330px,#fff 0,#e6edff 45%,#adbfff 100%)';
+ svg(1200,700,[[104,510,70,400,150,330,GR,6],[150,330,220,250,318,262,BL,6],[318,262,620,120,1010,330,'#f0a92e',7]].map(P).join(''));
+ ball('g',104,516,44);ball('b',150,330,58);ball('g',318,262,34);alpha(1040,344,70,'#1c12c4');
  E('div','','left:0;top:606px;width:1200px;height:594px;background:linear-gradient(180deg,#1f15cf,#150c9e)');
- const m=E('img','','left:150px;top:62px;width:900px;-webkit-mask:linear-gradient(180deg,#000 549px,transparent 600px)');m.src='w/mandy.png';
- E('div','logo','left:60px;top:58px;font-size:88px','NEXORA');
- E('div','h','left:0;width:1200px;text-align:center;top:630px;font-size:254px','Did the<br>dev <b>sell?</b>').id='h';
- E('div','pill','left:290px;top:1082px;width:620px;height:84px;font-size:60px;letter-spacing:.03em','nexorapons.app');
-}else{
- B.style.cssText+='width:1400px;height:100px;background:linear-gradient(90deg,#c3d0ff 0,#f3f6ff 24%,#fff 50%,#f3f6ff 76%,#c3d0ff 100%)';
- lines(1400,100,[[34,62,70,20,112,34,'#7d90ff',2.5],[112,34,130,70,160,78,'#36c98b',2.5],[1262,66,1300,90,1330,70,'#7d90ff',2.5]]);
- ball('y',36,60,20);ball('b',112,32,11);ball('g',158,80,9);ball('g',1264,68,9);ball('r',1336,68,17);
- E('div','logo','left:196px;top:29px;font-size:42px','NEXORA');
- const w=E('div','','left:350px;top:0;width:240px;height:100px;overflow:hidden;z-index:3');w.innerHTML='<img src="w/mandy.png" style="position:absolute;left:14px;top:5px;width:204px">';
- E('div','','left:384px;top:0;width:664px;height:100px;background:radial-gradient(ellipse 120px 78px at 82px 46px,#7f92ff 0,rgba(90,100,255,.55) 52%,transparent 100%),linear-gradient(90deg,#1c12c4,#2a1fe0);z-index:2;clip-path:polygon(26px 0,100% 0,calc(100% - 26px) 100%,0 100%)');
- E('div','h','left:544px;top:12px;font-size:66px;z-index:4;letter-spacing:.005em','Did the dev <b>sell?</b>').id='h';
- E('div','','left:546px;top:70px;font-size:23px;line-height:1;font-weight:600;color:#dfe5ff;z-index:4;white-space:nowrap;letter-spacing:.02em','Check it on NEXORA before you buy.');
- E('div','pill','left:1064px;top:31px;width:182px;height:38px;font-size:25px;background:#0a0a3a;color:#fff','nexorapons.app');
-}
+ img('b04','left:96px;top:56px;width:1000px;-webkit-mask:linear-gradient(180deg,#000 556px,transparent 606px)');
+ E('div','logo','left:52px;top:50px;font-size:82px;color:var(--ink)','NEXORA');
+ E('div','h','left:0;width:1200px;text-align:center;top:618px;font-size:240px;letter-spacing:.015em','<b>Alpha</b><br>hunter').id='h';
+ E('div','sub','left:0;width:1200px;text-align:center;top:1012px;font-size:64px;color:#e6ebff','She tracks smart wallets.');
+ E('div','pill','left:330px;top:1096px;width:540px;height:72px;font-size:50px','nexorapons.app')},
+B1(){B.style.cssText+=SQ+'background:radial-gradient(circle 640px at 500px 360px,#4a63ff 0,#2433d8 34%,#0d1470 68%,#060a3a 100%)';
+ svg(1200,760,[[1120,690,1180,600,1090,560,GR,6],[1090,560,960,520,960,430,BL,6],[960,430,960,330,1030,276,'#ffcf6a',7]].map(P).join(''));
+ ball('g',1118,694,30);ball('b',1090,560,42);ball('g',958,430,36);alpha(1046,252,62,'#fff');
+ img('b08','left:-40px;top:112px;width:1040px;-webkit-mask:linear-gradient(180deg,#000 590px,transparent 700px)');
+ E('div','','left:0;top:560px;width:1200px;height:640px;background:linear-gradient(180deg,rgba(6,10,58,0),#060a3a 36%)');
+ ball('b',1090,560,42);ball('g',1118,694,30);
+ E('div','logo','left:52px;top:34px;font-size:72px;color:#fff','NEXORA');
+ E('div','h','left:0;width:1200px;text-align:center;top:748px;font-size:174px;letter-spacing:.005em','Smart wallets<br>leave <b>tracks.</b>').id='h';
+ E('div','sub','left:66px;top:1076px;font-size:66px;color:#cfd8ff','Hunt the alpha.');
+ E('div','pill','left:594px;top:1070px;width:540px;height:74px;font-size:52px','nexorapons.app')},
+C1(){B.style.cssText+=SQ+'background:#0a0605;--k:#ff3527';
+ img('noir','left:0;top:-226px;width:1200px;filter:brightness(1.22) contrast(1.04)');
+ E('div','','left:0;top:560px;width:1200px;height:640px;background:linear-gradient(180deg,rgba(8,5,4,0) 8%,rgba(8,5,4,.9) 40%,#080504 70%)');
+ E('div','h','left:0;width:1200px;text-align:center;top:704px;font-size:204px;letter-spacing:.01em','Hunt the<br><b>alpha.</b>').id='h';
+ E('div','sub','left:0;width:1200px;text-align:center;top:1036px;font-size:60px;color:#f3e6d0','Track the smart wallets.');
+ E('div','logo','left:70px;top:1114px;font-size:62px;color:#f3e6d0','NEXORA');
+ E('div','pill','left:610px;top:1110px;width:520px;height:68px;font-size:48px;background:#f3e6d0;color:#1a0d08','nexorapons.app')},
+A2(){B.style.cssText+=BN+'background:linear-gradient(90deg,#b4c4ff 0,#eef3ff 24%,#fff 50%,#eef3ff 76%,#b4c4ff 100%)';
+ svg(1400,100,[[30,70,40,34,84,34,GR,2.5],[84,34,130,40,156,66,BL,2.5],[1268,70,1290,80,1320,68,'#f0a92e',3]].map(P).join(''));
+ ball('g',30,72,12);ball('b',84,34,17);ball('g',156,70,9);ball('b',1268,70,9);alpha(1344,64,15,'#1c12c4');
+ E('div','logo','left:190px;top:29px;font-size:42px;color:var(--ink)','NEXORA');
+ E('div','','left:384px;top:0;width:664px;height:100px;background:radial-gradient(ellipse 120px 78px at 92px 46px,#7f92ff 0,rgba(90,100,255,.55) 52%,transparent 100%),linear-gradient(90deg,#1c12c4,#2a1fe0);clip-path:polygon(26px 0,100% 0,calc(100% - 26px) 100%,0 100%)');
+ E('div','','left:360px;top:0;width:240px;height:100px;overflow:hidden').innerHTML='<img src="w/b04.png" style="position:absolute;left:14px;top:5px;width:204px">';
+ E('div','h','left:566px;top:12px;font-size:66px;letter-spacing:.02em','<b>Alpha</b> hunter').id='h';
+ E('div','sub','left:568px;top:69px;font-size:24px;color:#e6ebff;letter-spacing:.02em','She tracks smart wallets on-chain.');
+ E('div','pill','left:1066px;top:31px;width:182px;height:38px;font-size:25px;background:#0a0a3a;color:#fff','nexorapons.app')},
+B2(){B.style.cssText+=BN+'background:radial-gradient(ellipse 360px 130px at 330px 50px,#4a63ff 0,#2433d8 42%,rgba(13,20,112,0) 100%),linear-gradient(90deg,#060a3a,#0d1470 50%,#060a3a)';
+ svg(1400,100,[[1252,76,1296,88,1326,68,'#ffcf6a',3]].map(P).join(''));
+ ball('g',1250,75,9);alpha(1348,64,15,'#fff');
+ E('div','logo','left:44px;top:29px;font-size:42px;color:#fff','NEXORA');
+ E('div','','left:246px;top:0;width:190px;height:100px;overflow:hidden').innerHTML='<img src="w/b08.png" style="position:absolute;left:-2px;top:4px;width:204px">';
+ E('div','h','left:402px;top:14px;font-size:54px;letter-spacing:.005em','Smart wallets leave <b>tracks.</b>').id='h';
+ E('div','sub','left:404px;top:67px;font-size:24px;color:#d3dbff;letter-spacing:.02em','Hunt the alpha on Robinhood Chain, Base and Ink.');
+ E('div','pill','left:1070px;top:31px;width:166px;height:38px;font-size:23px','nexorapons.app')},
+C2(){B.style.cssText+=BN+'background:radial-gradient(ellipse 420px 130px at 560px 40px,#5a0f08 0,rgba(60,8,5,.5) 50%,transparent 100%),linear-gradient(90deg,#0a0605,#1a0c08 30%,#140605 70%,#0a0605);--k:#ff3527';
+ E('div','','left:366px;top:0;width:190px;height:100px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)').innerHTML='<img src="w/noir.png" style="position:absolute;left:4px;top:-41px;width:182px;filter:brightness(1.3)">';
+ E('div','logo','left:130px;top:29px;font-size:42px;color:#f3e6d0','NEXORA');
+ E('div','h','left:566px;top:12px;font-size:66px;letter-spacing:.01em','Hunt the <b>alpha.</b>').id='h';
+ E('div','sub','left:568px;top:69px;font-size:24px;color:#eadcc6;letter-spacing:.02em','Track the smart wallets on-chain.');
+ E('div','pill','left:1066px;top:31px;width:182px;height:38px;font-size:25px;background:#f3e6d0;color:#1a0d08','nexorapons.app');alpha(1330,64,15,'#ff3527')}
+})[s]();
 </script>
