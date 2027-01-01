@@ -33,7 +33,7 @@ O dono: "estão me pedindo aqui um vídeo para esclarecer como que funciona a po
 
 ## O que ensinou
 - **Três passadas separadas: lugar, ela, palavras.** Trocar uma legenda ou um número não pede gravar de novo nem o lugar nem ela.
-- **A luz dos lados pintava o maxilar dela de roxo e verde:** o vão entre o cabelo e o ombro contava como borda. `whole()` no `her.py` fecha o vão só para a luz. Vale copiar para todo filme com ela na frente de um lugar colorido.
+- **A luz dos lados pintava o maxilar dela de roxo e verde:** o vão entre o cabelo e o ombro contava como borda. `whole()` no `her.py` fecha o vão só para a luz. A forma fechada tem de ser um pouco menor que ela e passar por baixo: só preenchendo o vão sobrava uma emenda fina, e a mancha voltava em alguns quadros. Vale copiar para todo filme com ela na frente de um lugar colorido.
 - **A lista curta de rostos basta** (`keys.py 6`: 227 no lugar de 525): o resto o `mend.py` preenche, e a boca continua certa.
 - Ela aparece só em três momentos, sempre em close (uns 17 segundos); no resto, só a voz.
 - Bordões: "Let's find something interesting." e "Here's what I found.". As 24 falas novas são só em inglês.

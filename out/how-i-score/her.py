@@ -4,10 +4,11 @@ WORK: out/f/*.png and out/track.b07.json (../mandy-presents/film.py); PLACE: 000
 import json, os, sys, cv2, numpy as np
 D = os.path.dirname(os.path.abspath(__file__)); AV = sys.argv[1:]; WORK, BG = os.path.abspath(AV[0]), os.path.abspath(AV[1]); sys.argv = ['common.py', D, WORK]; sys.path.insert(0, os.environ['SERIES']); import common as C
 W, H, FPS, f32, B, BB, hx, ss, lerp = C.W, C.H, 30, np.float32, C.B, C.BB, C.hx, C.ss, C.lerp; C.WK = WORK + '/out'; C.R.WK = WORK
-_light = C.fast.light; _E = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (47, 47))
+_light = C.fast.light; _E = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (91, 91))
 def whole(a):
     """the hole between her hair and her shoulder is not an edge: a light from the side painted her jaw there, violet and green. For the light she has no such hole"""
-    s = cv2.resize(a, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA); p = cv2.copyMakeBorder(s, 40, 40, 40, 40, cv2.BORDER_REPLICATE); q = cv2.morphologyEx(p, cv2.MORPH_CLOSE, _E)[40:-40, 40:-40]; q = cv2.resize(q - s, (a.shape[1], a.shape[0]), interpolation=cv2.INTER_LINEAR); return np.ascontiguousarray(np.clip(a + cv2.GaussianBlur(q, (0, 0), 2.), 0, 1).astype(np.float32))
+    s = cv2.resize(a, None, fx=.25, fy=.25, interpolation=cv2.INTER_AREA); p = cv2.copyMakeBorder((s * 255 + .5).astype(np.uint8), 60, 60, 60, 60, cv2.BORDER_REPLICATE); q = cv2.erode(cv2.morphologyEx(p, cv2.MORPH_CLOSE, _E), np.ones((5, 5), np.uint8))[60:-60, 60:-60].astype(np.float32) / 255
+    return np.ascontiguousarray(np.maximum(a, cv2.resize(q, (a.shape[1], a.shape[0]), interpolation=cv2.INTER_LINEAR)).astype(np.float32))                     # the closed shape a little smaller than her, over her own: no seam where they meet
 C.fast.light = lambda K, c, a, S: _light(K, c, whole(a), S)
 SHOT = [(7.5, 14.95), (40., 44.5), (72., 77.5)]
 # the light on her is the light of the place: blue, the purple of the wallet, the gold of the box, green where somebody proved it
