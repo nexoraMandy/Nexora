@@ -98,6 +98,18 @@ async function people(rec) {
   return { dev: own.includes(rec.by) ? rec.by : own[0] || rec.by || all[0], all: own, ...(own.length ? {} : { robot: 1 }), ...(i >= 0 && much[i] ? much[i] : {}) };
 }
 
+// How many tokens the wallet that signed a launch asked the same factory for ($KIT, 01/01/2027: a person with 9,772 transactions and one single launch was taken for a launch robot). The
+// launch transaction names who asked and the token in the same event; the other events of that kind that name the same wallet are its other launches. Null = no event names it: a robot that
+// signs for somebody else is not named, and nothing is known.
+async function launchesBy(mint, token, head, deadline) {
+  const rc = await L.call('eth_getTransactionReceipt', [mint.tx]);
+  if (!rc) throw new L.Incomplete('launch receipt missing');
+  const me = L.pad(mint.signer), it = L.pad(lc(token)), own = (rc.logs || []).find(g => { const t = (g.topics || []).slice(1).map(lc); return lc(g.address) !== lc(token) && t.includes(me) && t.includes(it); });
+  if (!own) return null;
+  const at = own.topics.map(lc).indexOf(me, 1), all = await L.logs(L.NET.days ? 0 : Math.max(0, mint.block - 20000000), head, [lc(own.topics[0]), ...Array(at - 1).fill(null), me], { address: lc(own.address), deadline });
+  return new Set([...all.map(g => g.transactionHash), mint.tx]).size;
+}
+
 // The reasons of GoPlus without the two false alarms, when they were shown to be false; what was taken away is kept in the proof.
 const clear = (reasons, seal) => (seal && seal.ok ? reasons.filter(c => !FALSE_ALARMS.has(c) || !(seal.cleared || (seal.cleared = [])).push(c)) : reasons);
 
@@ -109,4 +121,4 @@ function info(s) {
     ...(r ? { bankr: 1, era: r.era, by: r.by, byX: r.byX, fees: r.fees, feesX: r.feesX, ...(r.by && r.mint.signer !== r.by ? { relay: r.mint.signer } : {}), ...(by.n != null ? { n: by.n, more: by.more } : {}) } : {}) };
 }
 
-module.exports = { clear, info, people, asked, judge, sealed, record, ask, AIRLOCK, FALSE_ALARMS, S, NOT_STARTED, WRONG_STATUS };
+module.exports = { clear, info, people, launchesBy, asked, judge, sealed, record, ask, AIRLOCK, FALSE_ALARMS, S, NOT_STARTED, WRONG_STATUS };

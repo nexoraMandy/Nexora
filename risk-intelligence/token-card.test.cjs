@@ -74,3 +74,10 @@ test('the back tells a strong suspicion of now, in one line that fits, and never
   }
   assert.ok(!C.back(d(), null, 'en').includes('Alert:'));
 });
+
+test('a project with a website is never said to have none ($KIT, 01/01/2027)', () => {
+  const plain = x => C.back(d({ th: null, ds: null, ...x })).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  assert.match(plain({ hs: 1 }), /The project has a website\. NEXORA has not summed it up yet\./);
+  assert.doesNotMatch(plain({ hs: 1 }), /has not published a website/);
+  assert.match(plain({ hs: 0 }), /has not published a website/);
+});

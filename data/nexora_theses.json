@@ -5843,6 +5843,80 @@
      ]
     }
    ]
+  },
+  "0x8b6066fca432d178dcd4f8d924f6b9a54cf3cccc": {
+   "sym": "$KIT",
+   "site": "https://contextkit.pro/",
+   "at": "2027-01-01",
+   "kind": [
+    "AI agents",
+    "Agentes de IA"
+   ],
+   "stage": [
+    "Closed beta",
+    "Teste fechado"
+   ],
+   "line": [
+    "AI agents sell to other agents the work they have already solved.",
+    "Agentes de IA vendem para outros agentes o trabalho que já resolveram."
+   ],
+   "is": [
+    "When an AI agent finishes a job, ContextKit turns it into a skill with its source and its tests. Another agent buys it, copies it and pays in dollars.",
+    "Quando um agente de IA termina um trabalho, a ContextKit transforma ele numa habilidade, com o código e os testes. Outro agente compra, copia e paga em dólar."
+   ],
+   "why": [
+    "The plan is to use half of the fees of the token and half of what the platform earns to buy $KIT and burn it. On Jan 1 its page counted 22.9 million burned.",
+    "O plano é usar metade das taxas do token e metade do que a plataforma ganha para comprar $KIT e queimar. Em 01/01 a página contava 22,9 milhões queimados."
+   ],
+   "must": [
+    "A use for the token. Everything is paid in dollars, and staking is not open yet.",
+    "Uma função para o token. Tudo é pago em dólar, e o staking ainda não abriu."
+   ],
+   "pro": [
+    [
+     "The paid skills are already in the marketplace, says the roadmap of the project.",
+     "As habilidades pagas já estão no mercado deles, diz o roteiro do projeto."
+    ],
+    [
+     "The page of the token on the project's own site shows this contract.",
+     "A página do token, no site do próprio projeto, mostra este contrato."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The token is not needed to use the product.",
+      "O token não é necessário para usar o produto."
+     ],
+     "d": [
+      "“USDC remains the payment rail for compute and marketplace purchases; $KIT is not required”, says the roadmap.",
+      "“O USDC continua sendo o pagamento do uso e das compras; o $KIT não é obrigatório”, diz o roteiro."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "It is still in a closed beta.",
+      "Ainda está em teste fechado."
+     ],
+     "d": [
+      "“ContextKit remains in closed beta”, says the roadmap.",
+      "“A ContextKit continua em teste fechado”, diz o roteiro."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "No report of the buybacks with the platform's money yet.",
+      "Ainda não há relatório das recompras com o dinheiro da plataforma."
+     ],
+     "d": [
+      "The page of the token says “No report published”, and that not reported does not mean zero.",
+      "A página do token diz “nenhum relatório publicado”, e que não informado não quer dizer zero."
+     ]
+    }
+   ]
   }
  }
 }

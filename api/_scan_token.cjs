@@ -45,6 +45,7 @@ const STAGES = [...PHASES, 'finish'];
 
 const lc = a => String(a || '').toLowerCase();
 const home = () => L.CHAIN === 'robinhood';           // FASE 2 and the list of the server's robot are of Robinhood Chain; Base and Ink have their own robots (base_live.py, ink_live.py)
+const busy = n => n == null || n >= DATA.gate.SHARED_DEPLOYER;                       // a wallet of many transactions is a launch robot only if it launched many tokens (or if nobody can say)
 const sharers = () => (home() ? DATA.sharedDeployers : (DATA[L.CHAIN] || {}).sharedDeployers) || [];
 const KNOWN = process.env.SCAN_NO_KNOWN ? {} : (DATA.knownTokens || {});
 
@@ -437,7 +438,7 @@ async function dev(job, ctx) {
     const signer = d.mint.signer;
     if (d.by && d.by.robot) { s.reasons.dev = ['DEV_SHARED_DEPLOYER']; d.dev = signer; d.devStatus = 'SHARED_DEPLOYER'; d.status = 'DONE'; s.skipDeep = 'shared deployer'; return; }
     const shared = sharers().includes(signer) ||
-      L.int(await L.call('eth_getTransactionCount', [signer, 'latest'])) >= D.SERVICE_NONCE ||
+      (L.int(await L.call('eth_getTransactionCount', [signer, 'latest'])) >= D.SERVICE_NONCE && busy(await FACTORY.launchesBy(d.mint, job.address, head, ctx.deadline))) ||
       (await MAP.launched(signer, head, ctx.deadline)).length >= DATA.gate.SHARED_DEPLOYER;      // a launch robot: nobody can say who the dev is
     if (shared) { s.reasons.dev = ['DEV_SHARED_DEPLOYER']; d.dev = signer; d.devStatus = 'SHARED_DEPLOYER'; d.status = 'DONE'; s.skipDeep = 'shared deployer'; return; }
     const extra = [...((d.by && d.by.all) || []), s.gp && s.gp.creator, s.gp && s.gp.owner, d.mint.to].filter(a => a && L.ADDRESS.test(a) && !L.BURN.has(a) && a !== signer && a !== d.mint.relay);      // the robot of Bankr signs for everybody: never of the group

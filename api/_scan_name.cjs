@@ -116,7 +116,7 @@ const closed = async host => {                               // the site asks ro
 };
 const found = s => new Set((s.match(ADDR) || []).map(lc));
 // {read, page: addresses in what people see, code: addresses in the code of the site, tg: addresses in its Telegram channel}
-async function project(web, token) {
+async function project(web, token, sym) {
   const out = { read: 0, page: new Set(), code: new Set(), tg: new Set() };
   let host; try { host = new URL(web).hostname; } catch { return out; }
   if (SOCIAL.test(host) || lc(web).includes(token)) return out;                    // a page somebody else keeps for every token (a launchpad, an explorer) proves nothing
@@ -125,7 +125,9 @@ async function project(web, token) {
   if (!home) return out;
   host = new URL(home.url).hostname;
   const near = (h, base) => { try { const u = new URL(h, base); return u.hostname === host || u.hostname === 'docs.' + host.replace(/^www\./, '') ? u : null; } catch { return null; } };
-  const inner = [...new Set([...home.body.matchAll(/href="([^"#]+)"/g)].map(m => near(m[1], home.url)).filter(u => u && (INNER.test(u.pathname) || u.hostname !== host)).map(u => u.origin + u.pathname))].slice(0, PAGES);
+  const mine = u => { const a = lc(u.pathname).split('/').filter(Boolean)[0] || ''; return !!sym && a.replace(/^\$|^%24/, '') === lc(sym).replace(/^\$/, ''); };      // the page with the name of the token ($KIT: /kit, 01/01/2027)
+  const links = [...home.body.matchAll(/href="([^"#]+)"/g)].map(m => near(m[1], home.url)).filter(u => u && (mine(u) || INNER.test(u.pathname) || u.hostname !== host));
+  const inner = [...new Set([...links.filter(mine), ...links].map(u => u.origin + u.pathname))].slice(0, PAGES);
   const pages = [home, ...(await Promise.all(inner.map(u => text(u)))).filter(Boolean)], js = new Set();
   for (const p of pages) {
     out.read++;
@@ -144,7 +146,7 @@ async function project(web, token) {
 const OWNER = '0x8da5cb5b';
 async function proof(token, sym, web, mint) {
   if (!web) return { no: 'site' };
-  const p = await project(web, token);
+  const p = await project(web, token, sym);
   if (p.closed) return { no: 'robots' };
   if (!p.read) return { no: 'unread' };
   const how = p.page.has(token) ? 'site' : p.tg.has(token) ? 'telegram' : p.code.has(token) ? 'site' : null;

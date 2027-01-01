@@ -92,3 +92,12 @@ test('every screen has a text for it, and the number that makes a crowd is not s
   assert.doesNotMatch(en.f({ ...w, us: 0, ub: 0, dev: undefined }), /US\$|dev/);      // a coin with no price, and a group that was not read
   assert.match(en.f({ slow: 1, d: 12 }), /slowly/);
 });
+
+test('the page with the name of the token is read, before the others ($KIT: /kit, 01/01/2027)', async t => {
+  const real = globalThis.fetch, asked = [], pages = { '/': Array.from({ length: 9 }, (_, i) => `<a href="/docs/${i}">d</a>`).join('') + '<a href="/kit">$KIT</a><a href="/kitchen">no</a>', '/kit': `<p>${A}</p>` };
+  t.after(() => { globalThis.fetch = real; });
+  globalThis.fetch = async u => { const p = new URL(String(u)).pathname; asked.push(p); const b = p === '/robots.txt' ? '' : pages[p] || '<p>nothing</p>'; return new Response(b, { status: 200, headers: { 'content-type': 'text/html' } }); };
+  const p = await N.project('https://example.com/', A, '$KIT');
+  assert.ok(p.page.has(A)); assert.ok(asked.includes('/kit')); assert.ok(!asked.includes('/kitchen'));
+  asked.length = 0; assert.ok(!(await N.project('https://example.com/', A)).page.has(A), 'without its name that page is not looked for'); assert.ok(!asked.includes('/kit'));
+});

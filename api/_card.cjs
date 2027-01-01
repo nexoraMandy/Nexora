@@ -146,7 +146,7 @@ function back(d, img, l) {
   const head = s => { out.push(tx(x, y, s, 'm', 25, N.c)); y += 50; }, body = (s, px, n) => { const L = wrap(s, 'l', px, W, n); out.push(para(x, y, L, 'l', px, '#eef1ff')); y += L.length * px * 1.16 + 26; };
   const t = d.th, is = t && (t.is || t.line)[i], say = is || thesis(d, i);
   head(w.t('WHAT IT IS', 'O QUE É'));
-  body(say || w.t('The project has not published a website that says what it is.', 'O projeto não publicou um site que diga o que ele é.'), 45, 4);
+  body(say || (d.hs ? w.t('The project has a website. NEXORA has not summed it up yet.', 'O projeto tem um site. A NEXORA ainda não resumiu ele.') : '') || w.t('The project has not published a website that says what it is.', 'O projeto não publicou um site que diga o que ele é.'), 45, 4);
   if (!t && d.ds) { y -= 12; out.push(tx(x, y, w.t('the words are from the project itself', 'as palavras são do próprio projeto'), 'm', 20, DIM)); y += 46; }
   if (t && t.why) { head(w.t('THE BET', 'A APOSTA')); body(t.why[i], 38, 4); }
   if (t && t.must) { head(w.t('WHAT IS MISSING', 'O QUE FALTA')); body(t.must[i], 38, 2); }

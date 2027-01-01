@@ -175,3 +175,17 @@ test('a list of one question answered without the list is an answer (Pocket)', a
     assert.equal(n, 2);
   } finally { globalThis.fetch = real; }
 });
+
+test('a busy wallet is a launch robot only when it launched many tokens ($KIT, 01/01/2027)', async t => {
+  const me = '0x' + '40'.repeat(20), token = '0x' + '8b'.repeat(20), factory = '0x' + '57'.repeat(20), ev = '0x' + '20'.repeat(32), tx = '0x' + 'a9'.repeat(32);
+  const log = (who, tk, hash) => ({ address: factory, topics: [ev, L.pad(tk), '0x' + '1'.repeat(64), L.pad(who)], data: '0x', blockNumber: '0x10', logIndex: '0x0', transactionHash: hash });
+  let receipt = { logs: [log(me, token, tx)] }, others = 0, asked = null;
+  net(t, (url, q) => q && (Array.isArray(q) ? q : [q]).map(x => ({ jsonrpc: '2.0', id: x.id, result: x.method === 'eth_getTransactionReceipt' ? receipt : x.method === 'eth_blockNumber' ? '0x20' : x.method === 'eth_getLogs' ? (asked = x.params[0], [log(me, token, tx), ...Array.from({ length: others }, (_, i) => log(me, '0x' + String(i + 10).repeat(20), '0x' + String(i + 10).repeat(32)))]) : null })).slice(0, Array.isArray(q) ? 999 : 1).reduce((a, x) => Array.isArray(q) ? [...a, x] : x, []));
+  const n = () => L.on('ink', () => F.launchesBy({ signer: me, tx, block: 16 }, token, 32, new L.Deadline(5000)));
+  assert.strictEqual(await n(), 1);
+  assert.deepStrictEqual([asked.address, asked.topics], [factory, [ev, null, null, L.pad(me)]], 'the same event, with the same wallet in the same place');
+  others = 5; assert.strictEqual(await n(), 6);
+  receipt = { logs: [log(RELAY, token, tx)] };
+  assert.strictEqual(await n(), null, 'the launch does not name who signed it: a robot may have signed it for somebody else');
+  assert.match(read('api/_scan_token.cjs'), /const busy = n => n == null \|\| n >= DATA\.gate\.SHARED_DEPLOYER;/);
+});
