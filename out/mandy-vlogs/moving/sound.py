@@ -1,0 +1,6 @@
+"""What is heard besides her: the station CITY POP of the radio of the site at 100 to the minute, the sounds of the site. Seconds of the film. The music stops where the room is dark, and where nobody calls back."""
+b = .6; MUSIC = 'city100'; LOW = ()
+STOP = [(5.92, 7.20), (14.40, 16.20)]; UNDER = [(2.4, 5.92, 2600, 1.0), (21.0, 22.8, 800, 1.0)]
+SFX = [(.06, 'wallet', .7), (2.18, 'swoosh', 2.6), (2.40, 'wallet', .85), (3.6, 'tick', 2.4), (4.22, 'swoosh', .9), (4.28, 'token', 1.0), (4.30, 'chime', .55), (5.78, 'swoosh', 2.6), (6.64, 'tick', 7.), (6.67, 'blip', 5.), (6.85, 'blip', 7.), (7.20, 'pulse', 1.1), (5.35, 'rise', .42), (7.80, 'chime', .45), (8.40, 'tick', 7.), (8.94, 'swoosh', .8),
+       (10.16, 'token', 1.1), (10.20, 'wallet', .9), (10.20, 'chime', .55), (11.34, 'swoosh', .8), *[(11.68 + .21 * i, 'token', .55 + .12 * i) for i in range(4)], (13.14, 'swoosh', .9), (12.88, 'rev', .8), (13.20, 'wallet', .7), (14.38, 'tick', 7.), (14.42, 'pulse', .6), (16.20, 'pulse', .9), (16.44, 'swoosh', .9), (16.50, 'wallet', 1.0), (16.50, 'rev', .8), (17.94, 'swoosh', 1.0), (18.0, 'wallet', .9), (20.58, 'chime', .8), (21.0, 'tick', 9.), (21.18, 'swoosh', .8)]
+ROOMS = dict(move=(13., .13, 5200), van=(26., .09, 3800), new=(10., .15, 5000)); WHERE = [(0, 'move'), (2.4, 'van'), (6., 'new')]

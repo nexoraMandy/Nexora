@@ -3430,8 +3430,8 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 | Prioridade | Bordão | Em português | Quando | Vídeos |
 |---|---|---|---|---|
 | 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, The Suitcase, The Double, I Was Wrong |
-| 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open, Fourteen Files |
-| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Last Show, Thirteen Wallets |
+| 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open, Fourteen Files, Moving Day |
+| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Last Show, Thirteen Wallets, Don't Miss It |
 | 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase, Thirteen Wallets |
 | 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect, Who Holds It, I Was Wrong |
 | 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue |
@@ -3441,8 +3441,8 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 | 3 | Good to see you again, detective. | Que bom te ver de novo, detetive. | abertura, falando com quem assiste | Mandy Files, The Last Show |
 | 3 | Open one and follow the money. | Abra uma e siga o dinheiro. | convite para abrir um caso | — |
 | 3 | Follow the money. | Siga o dinheiro. | o rastro do dinheiro começa | The Boss, The Suitcase, The Double |
-| 3 | Back already? | Já voltou? | alguém que volta: a pessoa, ou o culpado | The Repeat Offender |
-| 3 | Let's find something interesting. | Bora achar alguma coisa interessante. | antes de mexer nos arquivos | Mandy Files, Mandy Picks, You Check, The Double |
+| 3 | Back already? | Já voltou? | alguém que volta: a pessoa, ou o culpado | The Repeat Offender, Moving Day |
+| 3 | Let's find something interesting. | Bora achar alguma coisa interessante. | antes de mexer nos arquivos | Mandy Files, Mandy Picks, You Check, The Double, Don't Miss It |
 
 - A contagem veio do som dos próprios vídeos, comparado com cada gravação. As que o dono tirou da lista ("Only clean devs…", "Good news…", "He spread tokens…", "There you are.", "Scanning the dev's moves.") continuam no site como falas normais.
 - As outras gravações usadas nos filmes (`FILMS`, no mesmo arquivo) também nunca são apagadas.
@@ -3726,6 +3726,12 @@ Pedido do dono: "um vídeo de ano novo, onde ela fala sobre o Mandy Files, faz u
 - **Nenhum crédito gasto:** todas as falas já estavam gravadas. **As falas do caso 014 no site ficam só na legenda** (o dono, no mesmo dia: "Não precisa colocar as vozes no Living Labs… só com as legendas"): não gravar.
 - **Serve para outros filmes:** `desk.js` (o computador, o teclado, o calendário, o dominó, o pão, as mãos que saem do vidro) e a Mandy vista de trás da mesa (`watch.js`: desenhada uma vez, em laço, sem pesar em cada quadro).
 - **Música nova, AULD LANG SWING:** a melodia de *Auld Lang Syne* (domínio público) escondida num swing em menor até a meia-noite. Números que mudam com o tempo ("ainda negocia") não entram em filme de retrospectiva.
+
+### Os dois vlogs-convite: "Moving Day" (Altcoinist) e "Don't Miss It" (FOMO) (01/01/2027; fora do site)
+Pedido do dono: "Faz um vídeo da Mandy vlog chamando a galera pro altcoinist e um chamando a galera pro fomo". `out/mandy-vlogs/` (22,8 s e 24 s, em pé, inglês; o `README.md` de lá tem a ideia, cada cena, de onde vem cada frase na tela e como refazer). No formato do COFFEE FIRST: a Mandy do moletom azul, bem perto, com o celular na mão, e a hora na tela.
+- **Nenhum crédito gasto:** tudo é cortado de gravações que já existiam.
+- **Serve para outro vlog:** `vlog.py` (a mão, o celular jogado de lado, a lente, os papéis, a hora) e `places.py` (uma luz por imagem, para acender e apagar sem refazer o lugar).
+- Cartão de sinal é sempre um exemplo, e diz isso; nenhum token é citado. No vídeo do FOMO não vai link de indicação sem a autorização escrita deles (ver "Marca do FOMO").
 
 ### Caso 009 fechado: a vida inteira da mala (29/12/2026; no `main` desde 29/12, a pedido do dono: "já solta no site")
 Pedido do dono: "apenas feche mais um caso". Foi o 009, A MALA, o mais antigo que continuava aberto.
@@ -4215,6 +4221,7 @@ out/last-show/                            → o filme "The Last Show" (caso 013 
 out/the-double/                           → o filme "The Double" (caso 014): o baile, a sósia nos espelhos, a fábrica de endereços, o tango
 out/i-was-wrong/                          → o vídeo "I Was Wrong": a Mandy na frente do mapa 3D, os 44 tokens com o mesmo nome e o original
 out/ooze-video/                           → o vídeo "Thirteen Wallets": o mapa de um token em 3D, com a câmera correndo pelas ligações, e o Ano-Novo da Mandy em roxo
+out/mandy-vlogs/                          → os vlogs-convite da Mandy, Moving Day (Altcoinist) e Don't Miss It (FOMO), e as peças de todo vlog dela
 out/fourteen-files/                       → o vídeo de Ano-Novo "Fourteen Files": o computadorzinho, os catorze casos na mesa, o swing de Auld Lang Syne
 out/the-house/                            → o filme "The House" (em preparação): os dez segundos, o roteiro e a música nova
 out/mandy-3d/                              → a Mandy detetive em 3D: o modelo de referência, a bancada, as medidas, os clipes da página (site/) e as cenas da abertura (opening/)

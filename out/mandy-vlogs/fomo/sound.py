@@ -1,0 +1,6 @@
+"""What is heard besides her: the station DEEP HOUSE of the radio of the site at 120 to the minute, the sounds of the site. Seconds of the film. Where the first rocket is lost the music goes with it; before the second one opens everybody holds their breath."""
+b = .5; MUSIC = 'house120'; LOW = ('sleep',)
+STOP = [(3.42, 5.0), (18.70, 19.5)]; UNDER = [(2.0, 3.42, 420, 1.0), (12.0, 17.0, 620, 1.0)]
+SFX = [(.06, 'wallet', .7), (0., 'rise', .38), (1.30, 'swoosh', 1.0), (1.78, 'pulse', 1.5), (1.80, 'swoosh', 2.6), (2.36, 'wallet', .8), (3.30, 'swoosh', 2.0), (4.94, 'swoosh', .8), (5.0, 'wallet', .9), (7.5, 'tick', 2.4), (9.5, 'tick', 2.4), (9.70, 'chime', .6), (9.70, 'wallet', .7), (9.70, 'rev', .9), (10.04, 'wallet', .5), (10.64, 'swoosh', .8), (10.70, 'token', 1.0),
+       (11.78, 'swoosh', 2.6), *[(12.40 + .062 * i, 'tick', 3.4 - .07 * i) for i in range(21)], (13.5, 'tick', 2.0), (15.05, 'chime', .35), (16.14, 'wallet', .8), (16.14, 'chime', .4), (17.52, 'wallet', .9), (17.66, 'rise', .75), (18.56, 'swoosh', 1.4), (18.78, 'swoosh', 2.6), (19.10, 'swoosh', 1.6), (19.48, 'pulse', 2.2), (19.50, 'chime', .9), (19.56, 'swoosh', 2.2), (20.30, 'wallet', .9), (21.78, 'swoosh', 2.4), (22.45, 'pulse', .7), (22.94, 'chime', .8), (23.10, 'pulse', .6)]
+ROOMS = dict(roof=(30., .03, 7000), low=(22., .05, 5200)); WHERE = [(0, 'roof'), (12., 'low'), (17., 'roof')]
