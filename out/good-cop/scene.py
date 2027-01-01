@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw
 sys.path.append(os.path.dirname(os.path.abspath(__file__)) + '/../coffee-first'); import places_at as PA, OpenEXR
 DUR = act.DUR; HER = act.SHOTS; CARDS = dict(c1=(7.5, 9.), c2=(13.5, 15.5), x3=(22., 23.), end=(34., 35.5)); CUT = {k: s['a'] for k, s in HER.items()} | {k: a for k, (a, _) in CARDS.items()}; CUTS = sorted({*CUT.values(), *[s['b'] for s in HER.values()], DUR}); SPAN = {k: (s['a'], s['b']) for k, s in HER.items()} | CARDS
 shot = lambda t: next((k for k, (a, b) in SPAN.items() if a - 1e-6 <= t < b - 1e-6), 'noir')
-TAB = os.environ['TABLE']; AT = json.load(open(os.environ['STATES']))['at']; FP = H / 2 / math.tan(math.radians(25)); C.Y0 = 1700
+TAB = os.environ['TABLE']; AT = json.load(open(os.environ['STATES']))['at']; FP = H / 2 / math.tan(math.radians(25)); C.Y0 = 1732
 def _set(s): s.y, s.x = np.mgrid[0:H, 0:W].astype(f32); s.tr, s.spr, s.txt, s.words = {}, {}, {}, []; [s.tr.update(json.load(open(f'{C.WK}/{f}'))) for f in os.listdir(C.WK) if f.startswith('track.')]
 C.R.Set.__init__ = _set
 ROOM = dict(key=('fff3e0', 1.12, (-.60, -.52, .64)), l=('ffe6c0', 1.15), r=('8fb0ff', 1.15), amb=('b4c6ff', .46), ev=1.)
@@ -23,7 +23,7 @@ def room(yaw=0., pitch=0., zoom=1.12, r=10.): v = lambda n, q=r: warp(plate(n, q
 
 
 # ---- what table.py drew
-_t = {}
+_t, INK = {}, float(os.environ.get('INK', 1.18))
 def drawn(key):
     n = AT.get(key)
     if n is None: return None
@@ -31,7 +31,7 @@ def drawn(key):
         len(_t) > 12 and _t.pop(next(iter(_t))); c = OpenEXR.File(f'{TAB}/{n}.exr').channels(); a = (c['RGBA'].pixels if 'RGBA' in c else np.dstack([c[k].pixels for k in 'RGBA'])).astype(f32); a = np.clip(a, 0, 30)
         if a.shape[1] != W: a = cv2.resize(a, (W, round(a.shape[0] * W / a.shape[1])), interpolation=cv2.INTER_CUBIC).clip(0, 30)
         if a.shape[0] < H: a = np.vstack([np.zeros((H - a.shape[0], W, 4), f32), a])
-        a[..., 3] = a[..., 3].clip(0, 1); _t[n] = a[-H:]
+        o = a[..., 3:] = a[..., 3:].clip(0, 1); c = a[..., :3] / np.maximum(o, 1e-3); m = c.max(-1, keepdims=True); u = np.clip((m - .12) / .40, 0, 1); a[..., :3] = np.where(c < 1, c ** INK, c) * (.16 + .84 * u * u * (3 - 2 * u)) * o; _t[n] = a[-H:]                      # the film lifts the darks: the ink of the whale goes in deeper
     return _t[n]
 def zoomed(a, z, cx=540., cy=1180.): return a if abs(z - 1) < 1e-4 else cv2.warpAffine(a, f32([[z, 0, cx * (1 - z)], [0, z, cy * (1 - z)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 def over(s, a, g=1.): return a[..., :3] * g + s * (1 - a[..., 3:])
@@ -47,6 +47,7 @@ def flying(t):
 
 
 # ---- money: it falls from the other half
+GOLD = f32([.98, .70, .40])
 R_ = np.random.default_rng(21); COIN = [(27.0 + .5 * 0 + abs(R_.normal(0, .9)) + (i > 40) * R_.uniform(.2, 3.2), R_.uniform(40, 1040), R_.uniform(.55, 1.45), R_.integers(0, 20), R_.uniform(14, 34) * R_.choice([-1, 1]), R_.normal(0, 60)) for i in range(64)]
 def money(v_, t, front):
     """in linear light; each one a turn of the same coin"""
@@ -58,7 +59,7 @@ def money(v_, t, front):
         i = int(p + w * u) % 20; k = f'coin{i:02d}'
         if k not in _m: c = OpenEXR.File(f'{TAB}/{k}.exr').channels(); _m[k] = (c['RGBA'].pixels if 'RGBA' in c else np.dstack([c[q].pixels for q in 'RGBA'])).astype(f32).clip(0, 20)
         s = int(150 * z); c = cv2.resize(_m[k], (s, s), interpolation=cv2.INTER_AREA if s < 240 else cv2.INTER_LINEAR); L = int((260 * z + 3000 * z * u) / 60 * .9) | 1; c = cv2.copyMakeBorder(c, L, L, 12, 12, cv2.BORDER_CONSTANT); c = cv2.blur(c, (1, L)) if L > 3 else c; c = cv2.GaussianBlur(c, (0, 0), 2.6 if z > 1.0 and z > 1.3 else 1.6 if not front else .6); h, w_ = c.shape[:2]; x0, y0 = int(x + vx * u - w_ / 2), int(y - h / 2); xa, ya, xb, yb = max(0, x0), max(0, y0), min(W, x0 + w_), min(H, y0 + h)
-        if xa < xb and ya < yb: q = c[ya - y0:yb - y0, xa - x0:xb - x0]; v_[ya:yb, xa:xb] = q[..., :3] * 1.15 + v_[ya:yb, xa:xb] * (1 - q[..., 3:])
+        if xa < xb and ya < yb: q = c[ya - y0:yb - y0, xa - x0:xb - x0]; v_[ya:yb, xa:xb] = q[..., :3] * GOLD + v_[ya:yb, xa:xb] * (1 - q[..., 3:])
     return v_
 
 
@@ -72,17 +73,20 @@ def standby(t):
 
 def picture(st, t):
     k = shot(t); n = int(round(t * 30)); w_ = (244, 245, 250)
+    if k == 'noir': return np.zeros((H, W, 3), f32)                                # the other one's: join.py has it
     if k == 'c1': return C.card([(7.5, 'he says he was swimming.', 940, w_, 86)], t)
     if k == 'c2': return C.card([(13.5, 'hour three.', 880, w_, 86), (14.5, 'he wants his lawyer.', 990, w_, 86)], t)
     if k == 'end': return C.card([(34., "she's the good one.", 940, w_, 86)], t)
     if k == 'x3':
-        v = C.K.lin(standby(t)); a, _ = flying(t); v = over(v, a) if a is not None else v; v = C.K.srgb(np.clip(C.K.curve(v * 1.12, 1.14), 0, 1)) if a is not None else C.K.srgb(v); return np.clip(v + C.K.grain((H, W), n) * .008, 0, 1)
+        v = standby(t); a, _ = flying(t)
+        if a is not None: o = a[..., 3:]; v = v * (1 - o) + C.K.srgb(np.clip(C.K.curve(a[..., :3] / np.maximum(o, 1e-3) * 1.12, 1.14), 0, 1)) * o                # the black stays the same black
+        return np.clip(v + C.K.grain((H, W), n) * .008, 0, 1)
     a0, b0 = SPAN[k]; u = (t - a0) / (b0 - a0); z = 1 + .035 * u; cz = dict(r1=(0., -3.9), r2=(1.2, -3.9), r3=(-.8, -3.9), r4=(.6, -3.9), x2=(0., -3.6), s2=(0., 12.), r5=(-2.4, -3.2))[k]; s = room(cz[0], cz[1], 1.14 * z); q = st.tr[str(int(round(t * C.FPS)))]
     fl, front = flying(t)
     if fl is not None and not front: s = over(s, fl)
     if k == 's2': s = money(s, t, False)
     v = C.her(st, t, s, ROOM); a = drawn(f't{n}')
-    if a is not None: a = zoomed(a, z); edge = a[..., 3]; sh = BB(edge, 30)[..., None] * (1 - edge[..., None]); v = v * (1 - .22 * sh); v = over(v, a)
+    if a is not None: a = zoomed(a, z); edge = a[..., 3]; sh = BB(edge, 30)[..., None] * (1 - edge[..., None]); v = v * (1 - .22 * sh); v = over(v, a, .92)
     if fl is not None and front: v = over(v, fl)
     if k == 's2': v = money(v, t, True)
     if k == 'r4' and plan.POP <= t < plan.POP + .10: v = v * 1.06
