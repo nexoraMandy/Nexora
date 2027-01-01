@@ -97,6 +97,7 @@ def place(st, pl, t, yaw, pitch, roll, r=None, zoom=1.):
 
 # ---- where the focus is: 0 her, 1 the street behind her
 def focus(t): return ss(t, 21.98, 22.22) * (1 - ss(t, 23.20, 23.48))
+def pan(t): return 2.6 * ss(t, 21.92, 22.34) * (1 - ss(t, 23.14, 23.54))                    # and the phone turns a little to them, in degrees; she steps aside (CAM of b4, act.py)
 def blind(t):
     """a phone that has just been thrown somewhere else looks for her for a moment"""
     return sum(7. * max(0., 1 - (t - c - .10) / .32) * (t >= c) * abs(math.cos((t - c) * 11)) for c, *_ in WHIP if c <= t < c + .45)
@@ -144,7 +145,7 @@ def paper(st, v, t, ts, k, h, hook):
         pl = PLACE[k[0]]; u0 = HER[a]['a']; s = C.sticker(st, 'ASK MANDY', say, 800 if len(say) < 18 else 860, col, right=AM[pl], size=92, foot=dict(a4='premium opens with 250,000 $NEXORA in your wallet', c4='case 013, in the MANDY FILES').get(k, '') if not hook else ''); hold = ts - u0; u = pop(t, CUT[shot(t)] - .05 if hook else u0 - .05, 2.6, .52); near = k in NEAR
         y = 1266 + (s.shape[0] - 330) * .42 + 58 * near; C.Y0 = max(WORDS, int(y + s.shape[0] / 2 + 42)) if not hook and k != 'b4' else WORDS           # the words of her mouth are always under the paper, never on it
         x = W / 2 + 4 * math.sin(hold * 1.1) - h[0] * DEG * .10; y = y - 42 * (1 - min(u, 1.)) + 3 * math.sin(hold * 1.7) + h[1] * DEG * .10
-        if k == 'b4': y += 620 * ss(ts, 21.84, 22.02) * (1 - ss(ts, 23.40, 23.60))
+        if k == 'b4': y += 900 * ss(ts, 21.84, 22.02)
         if k == 'd4': s = burn(s, ts, *FIRE)
         if k == 'd4' and ts >= FIRE[1]: continue
         v = C.paste(v, s, x, y, s.shape[1] * (.82 + .18 * u), roll=r * u + .5 * math.sin(hold * .9), shadow=.36)
@@ -153,17 +154,16 @@ def paper(st, v, t, ts, k, h, hook):
     return v
 
 
-def tags(st, v, t, M):
+def tags(st, v, t, M, edge):
     """volume is not people: the same coat, the same hat, the same wallet"""
     if not 22.06 < t < 23.44: return v
-    order = [1, 3, 6, 8, 2, 9, 11]; f = C.font('bc600', 52)
-    for j, i in enumerate(order):
-        x, d = PA.MEN[i]; a = 22.22 + .075 * j; u = pop(t, a, 3.4, .55) * (1 - ss(t, 23.26, 23.40))
+    for j, i in enumerate(sorted(range(len(PA.MEN)), key=lambda i: PA.MEN[i][1])):
+        x, d = PA.MEN[i]; a = 22.24 + .055 * j; u = pop(t, a, 3.4, .55) * (1 - ss(t, 23.26, 23.40))
         if u <= .02: continue
-        z = d + .85; p = np.linalg.inv(M) @ np.array([PA.px(x / z, st.sh), PA.py(-(2.06 - 1.56) / z, st.sh), 1.]); X, Y = p[0] / p[2], p[1] / p[2]; k = ('tag',)
+        z = d + .85; p = np.linalg.inv(M) @ np.array([PA.px(x / z, st.sh), PA.py(-(1.95 - 1.56) / z, st.sh), 1.]); X, Y = p[0] / p[2], p[1] / p[2]; k = ('tag',)
         if k not in st.st: im = Image.new('RGBA', (400, 92)); dr = ImageDraw.Draw(im); dr.rounded_rectangle([0, 0, 399, 74], 37, fill=(255, 255, 255, 250)); dr.polygon([(184, 73), (216, 73), (200, 91)], fill=(255, 255, 255, 250)); dr.text((200, 38), 'same wallet', font=C.font('bc600', 58), fill=(229, 16, 42, 255), anchor='mm'); st.st[k] = np.asarray(im).astype(f32) / 255
-        w = float(np.clip(1180 / z, 118, 236)) * u
-        if -60 < X < W + 60: v = C.paste(v, st.st[k], X, Y - 46 * u, w, al=min(1., u * 1.5), shadow=.28, soft=9, drop=6)
+        w = float(np.clip(1750 / z, 150, 340)) * u
+        if edge < X < W + 60: v = C.paste(v, st.st[k], X, Y - 46 * u, w, al=min(1., u * 1.5), shadow=.28, soft=9, drop=6)
     return v
 
 
@@ -179,12 +179,12 @@ def clock(st, v, t):
 def picture(st, t):
     k, ts = src(t); hook = shot(t) in HOOK
     if shot(t) == 'end': return C.card([(T(75), 'then the files.', 940, (242, 244, 250), 96)], t)
-    pl = PLACE[k[0]]; n = int(round(ts * C.FPS)); q = st.tr[str(n)]; cx, cy = q['face']; h = hand(ts, pl, 0 if hook else SEED[k] * 7); wy, wp = (0., 0.) if hook else whip(t); fo = focus(ts) if k == 'b4' and not hook else 0.; path = f'{C.WK}/f/{n:04d}.png'
+    pl = PLACE[k[0]]; n = int(round(ts * C.FPS)); q = st.tr[str(n)]; cx, cy = q['face']; h = hand(ts, pl, 0 if hook else SEED[k] * 7); wy, wp = (0., 0.) if hook else whip(t); fo, pn = (focus(ts), pan(ts)) if k == 'b4' and not hook else (0., 0.); path = f'{C.WK}/f/{n:04d}.png'
     gone = 0.
     if pl == 'files':
         on = ss(t, T(69) + .10, T(69) + .20) * (1 - .55 * (t < T(69) + .29) * (t > T(69) + .23)); o = (T(75) - .17 <= t); gone = 1. if o else 0.; s = C.files(st, t, 1.02 + .02 * (t - 46) / 4) * max(on, .012); S = dict(C.FILES, key=(C.FILES['key'][0], C.FILES['key'][1] * max(on, .02), C.FILES['key'][2]), l=(C.FILES['l'][0], 1.5 * max(on, .25)), r=(C.FILES['r'][0], .8 * max(on, .1))); C.K.her = lambda p: her_at(p, 0, 0, 0, 1., 0, cx, cy)
     else:
-        z = 1.05 + .012 * math.sin(t * .5) + (.10 if k in NEAR else 0.); s = place(st, pl, ts, h[0] + wy, h[1] + wp, h[2], lerp(PL.BL[pl], .5, fo), z); S = S_[pl]; ev = 1.
+        z = 1.05 + .012 * math.sin(t * .5) + (.10 if k in NEAR else 0.); s = place(st, pl, ts, h[0] + wy + pn, h[1] + wp, h[2], lerp(PL.BL[pl], .5, fo), z); S = S_[pl]; ev = 1.
         if pl == 'street':                                                                     # the sun comes and goes through the trees; and outside everything is too bright for a moment
             g = .5 + .5 * math.tanh(2.2 * wave(ts, 71, .25, 1.4, 5)); S = dict(S, key=(S['key'][0], S['key'][1] * lerp(.84, 1.06, g), S['key'][2])); ev = 1 + (1.1 * math.exp(-(t - T(19)) / .16) if not hook and t >= T(19) else 0)
         if pl == 'roof' and not hook: ev = 1 + .7 * math.exp(-(t - T(36)) / .18)
@@ -194,7 +194,7 @@ def picture(st, t):
         hx_, hy_ = -h[0] * DEG * .30 - wy * DEG * .9, h[1] * DEG * .30 + wp * DEG * .9; C.K.her = lambda p: her_at(p, hx_, hy_, h[2] * .45, 1 + .006 * wave(ts, 51), b + 15 * fo, cx, cy)
     v = C.her(st, ts, s, S, gold=pl == 'files'); v = C.film(st, v, t, day=pl in ('room', 'street'))
     if pl == 'files': v = C.weave(v, t) * (1 - gone)
-    if pl == 'street' and fo > .02: st.sh = exr_shape(ts); v = tags(st, v, ts, warp(np.zeros((*st.sh, 1), f32), h[0], h[1], h[2], z, 'M'))
+    if pl == 'street' and fo > .02: st.sh = exr_shape(ts); v = tags(st, v, ts, warp(np.zeros((*st.sh, 1), f32), h[0] + pn, h[1], h[2], z, 'M'), cx + hx_ + 345)
     if (wy or wp) and not hook:                                                                # the speed of it
         (y1, p1), (y0, p0) = whip(t + .008), whip(t - .008); L = int(min(560, math.hypot(y1 - y0, p1 - p0) * DEG * .9)); near_cut = any(abs(t - c) < .02 for c, *_ in WHIP)
         if L > 3 or near_cut: L = max(L, 380 if near_cut else 3) | 1; v = cv2.blur(v, (L, 1) if abs(y1 - y0) >= abs(p1 - p0) else (1, L), borderType=cv2.BORDER_REPLICATE)
