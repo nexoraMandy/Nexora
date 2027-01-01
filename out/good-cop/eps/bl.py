@@ -133,6 +133,30 @@ def floors():
 
 
 
+_co = {}
+def bend(L, W):
+    """waves across a thing that lies on the floor: [where along it, how high, how wide]"""
+    for o in L:
+        if o.name not in _co and not W: continue
+        m = o.data; c = _co.get(o.name)
+        if c is None: c = np.zeros(len(m.vertices) * 3, np.float32); m.vertices.foreach_get('co', c); c = _co[o.name] = c.reshape(-1, 3)
+        q = c.copy(); q[:, 2] += sum(a * np.exp(-((c[:, 1] - y) / w) ** 2) for y, a, w in W) if W else 0; m.vertices.foreach_set('co', q.ravel()); m.update()
+
+
+def moving(S):
+    """what is fast is smeared by the camera itself: {thing: [where it was a picture ago, where it will be in a picture]}"""
+    r = sc.render; r.use_motion_blur = bool(S); r.motion_blur_shutter = .55; r.motion_blur_position = 'CENTER'
+    for k, (e, V) in THINGS.items():
+        if e.animation_data: now = e.matrix_world.copy(); e.animation_data_clear(); e.matrix_world = now
+        if k not in S: continue
+        now = e.matrix_world.copy(); e.rotation_mode = 'QUATERNION'; q0 = None
+        for f, m in ((0, S[k][0]), (1, None), (2, S[k][1])):
+            e.matrix_world = now if m is None else C3 @ Matrix([m[j * 4:j * 4 + 4] for j in range(4)]) @ C3.inverted(); q = e.rotation_quaternion.copy()
+            if q0 and q.dot(q0) < 0: q = -q; e.rotation_quaternion = q
+            q0 = q; [e.keyframe_insert(p, frame=f) for p in ('location', 'rotation_quaternion', 'scale')]
+    sc.frame_set(1)
+
+
 def draw(out, states, i, n):
     ST = (lambda j: j.get('states', j))(json.load(open(states))); SCALE = float(os.environ.get('SCALE', .8)); os.makedirs(out, exist_ok=True); tb = daylight(); day = [o for o in col.objects if o.type == 'LIGHT']; fl = floors() if any('floor' in s for s in ST.values()) else {}; cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam')); col.objects.link(cam); sc.camera = cam; cam.data.sensor_fit = 'VERTICAL'; cam.data.angle_y = math.radians(24); cam.data.clip_end = 400; r = sc.render; r.engine = 'CYCLES'; r.film_transparent = True; r.resolution_x, r.resolution_y = int(1080 * SCALE), int(1920 * SCALE); y = sc.cycles; y.samples = int(os.environ.get('SPP', 28)); y.use_denoising = True; y.denoiser = 'OPENIMAGEDENOISE'; y.max_bounces = 6; y.diffuse_bounces = 2; y.glossy_bounces = 3; y.transmission_bounces = 3; y.caustics_reflective = y.caustics_refractive = False
     r.image_settings.file_format = 'OPEN_EXR'; r.image_settings.color_mode = 'RGBA'; r.image_settings.color_depth = '16'; r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('TH', 4)); sc.view_settings.view_transform = 'Standard'
@@ -145,6 +169,8 @@ def draw(out, states, i, n):
             q = s['do'].get(k)
             for v, L in V.items(): [setattr(o, 'hide_render', q is None or v != q[0]) for o in L]
             if q: M = Matrix([q[1][j * 4:j * 4 + 4] for j in range(4)]); e.matrix_world = C3 @ M @ C3.inverted()
+            if q: bend(V[q[0]], (s.get('bend') or {}).get(k) or [])
+        moving(s.get('move') or {})
         yc = s.get('crop') or [0, 1]; r.use_border = True; r.use_crop_to_border = False; r.border_min_x, r.border_max_x, r.border_min_y, r.border_max_y = 0, 1, yc[0], yc[1]; r.filepath = p[:-4] + '.part.exr'; bpy.ops.render.render(write_still=True); os.rename(p[:-4] + '.part.exr', p); print('done', name, flush=True)
 
 
