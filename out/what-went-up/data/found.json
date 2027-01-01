@@ -1,0 +1,22 @@
+{
+ "commit": "522635af9a379cf9e1b4aa021b3f99ca1b202c13",
+ "at": 1798591114,
+ "status": "CLEAN",
+ "liq": 6759.83,
+ "volume": 6569.87,
+ "trades": 80,
+ "age": "3h 36m",
+ "poolEth": 1437.16,
+ "tax": 0,
+ "sellers": 21,
+ "traders": 50,
+ "holders": 25,
+ "devSold": 0,
+ "held": "0.88",
+ "side": 2,
+ "sideSold": 0,
+ "hands": null,
+ "handsReadAt": 1798591114,
+ "priceUsd": 7.291e-06,
+ "fdv": 7257.0
+}

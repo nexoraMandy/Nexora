@@ -2903,6 +2903,12 @@ Pedido do dono: "Eu não entendo como funciona o GitHub… faça um vídeo em po
 Pedido do dono: "faz o vídeo bonitinho… usa a identidade do site. Coloca a musiquinha… bate sincronizado. Mostra esses dois tokens, mostra que tá segurando os devs lá". `out/devs-hold-video/NEXORA-Who-Holds-It.mp4` (29 s, inglês): $HOP e $FCC REWARD, os dois devs que nunca venderam e quanto cada um segura. O `README.md` de lá diz
 como refazer.
 
+### Vídeo "What Went Up": os tokens que mais subiram no dia (01/01/2027; fora do site)
+Pedido do dono: os que mais subiram em 24 horas, "dando destaque para os principais logo no início", depois "vários cards de outros tokens", "com a identidade do site junto com a Mandy e Motion com widescreen", e quem subiu muito além das 24 horas com "aonde a Nexora achou e quais foram os critérios"; e, no meio: **"Respeite a estética do site"**.
+`out/what-went-up/NEXORA-What-Went-Up.mp4` (68 s, 1920×1080, inglês). O `README.md` de lá diz como refazer com os números de outro dia: o filme inteiro sai de uma leitura só do site no ar.
+- **Regra:** token achado há menos de 24 h conta desde a hora em que a NEXORA achou ele, nunca desde o lançamento (a coluna de 24 h do site mostra a subida do lançamento). O topo sempre com o valor de agora ao lado, e quantos caíram junto com quantos subiram.
+- **Os critérios mostrados** são as verificações públicas, com o que o robô leu no minuto em que achou o token (histórico do branch de estado). Nenhum corte nem peso.
+
 ### Vídeo "Thirteen Wallets": o $OOZE e a viagem pelas ligações (31/12/2026; fora do site)
 Pedido do dono: "Faça um vídeo desse token… mostrando que o mcap está baixo e tem muitas smart wallets segurando ele no site… quais tem mais acertos e pnl… uma animação em 3d viajando entre as conexões… no final coloque que Nexora tem rede ink com a identidade roxa e desejando feliz ano novo com a Mandy".
 `out/ooze-video/NEXORA-Thirteen-Wallets.mp4` (36 s, em pé, inglês, com a voz dela). O `README.md` de lá diz como refazer; o mapa em 3D (`film.js`) serve para outro token: trocar o `data.py`.
@@ -3440,8 +3446,8 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 |---|---|---|---|---|
 | 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, The Suitcase, The Double, I Was Wrong |
 | 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open, Fourteen Files |
-| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Last Show, Thirteen Wallets |
-| 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase, Thirteen Wallets |
+| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Last Show, Thirteen Wallets, What Went Up |
+| 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase, Thirteen Wallets, What Went Up |
 | 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect, Who Holds It, I Was Wrong |
 | 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue |
 | 2 | He burned everything he kept. | Ele queimou tudo o que tinha. | queima de tudo | Dev Wallet Map, The Suspect, Thirteen Wallets, Fourteen Files |
@@ -4223,6 +4229,7 @@ out/the-suitcase/                         → o filme "The Suitcase" (caso 009 f
 out/last-show/                            → o filme "The Last Show" (caso 013 fechado): os robôs caídos, a plateia, a valsa da caixinha de música
 out/the-double/                           → o filme "The Double" (caso 014): o baile, a sósia nos espelhos, a fábrica de endereços, o tango
 out/i-was-wrong/                          → o vídeo "I Was Wrong": a Mandy na frente do mapa 3D, os 44 tokens com o mesmo nome e o original
+out/what-went-up/                         → o vídeo "What Went Up": os que mais subiram no dia, as cartas do site, onde a NEXORA achou o token e as conferências
 out/ooze-video/                           → o vídeo "Thirteen Wallets": o mapa de um token em 3D, com a câmera correndo pelas ligações, e o Ano-Novo da Mandy em roxo
 out/fourteen-files/                       → o vídeo de Ano-Novo "Fourteen Files": o computadorzinho, os catorze casos na mesa, o swing de Auld Lang Syne
 out/the-house/                            → o filme "The House" (em preparação): os dez segundos, o roteiro e a música nova
