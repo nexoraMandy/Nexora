@@ -1,0 +1,19 @@
+"""The good cop in WHO PAID YOU?: Mandy in her blue hoodie (../too-early/act.py says how this is read). She has never met anybody so honest.
+Where things are, in degrees from the lens (to the right of the picture, up): the parrot WH, the cracker on its way CR."""
+import os, sys; sys.path.insert(0, os.environ.get('SERIES', os.path.dirname(os.path.abspath(__file__)) + '/../mandy-series')); from base import *
+DUR = 40.; WH, CR = (11, -9), (-6, -17); HI = "Hi, I'm Mandy. Click me and I'll take you to the terminal."
+VO = dict(hi=('9e2bb91d', HI, 1.40, (.0, .96)), same=('same1', 'Aww! Same name!', 3.45, (.0, 1.20)), tr=('try1', 'Let me try. Say: I did it!', 19.1, (.0, 2.72)), nice=('nice1', 'See? You just have to be nice.', 22.75, (.0, 2.05)), back=('back21', 'Oh no. He took it back.', 28.1, (.0, 1.40)), honest=('honest1', "He's so honest!", 32.0, (.0, 1.15)))
+B7 = lambda a, b, **k: dict(pic='b07', a=a, b=b, **k)
+SHOTS = dict(
+    # a bird with an opinion
+    v1=B7(0., 5., seed=111, still=.1, say=[('hi', HP, 1, 1.05), ('same', HP, 1, 1.1)], head=[(-1, 1, -2, 3), (.15, 1, -2, 3), (.42, -3, -2, 1), (.9, 0, -3, 4), (1.4, 1, -2, 2), (1.9, 2, -1, -2), (2.4, 0, -3, 1), (2.66, -2, -3, 3), (3.2, 1, -3, 6), (3.7, -2, 0, 4), (4.3, 2, -1, -3), (5., 1, 0, -5)], nod=[(1.98, 1.8), (4.18, 1.6), (4.46, 2.2)],
+          look=[(-1, 0, 0), (.16, 0, 0), (.24, *WH), (3.56, *WH), (3.66, 0, 0), (4.10, 0, 0), (4.18, *WH), (4.62, *WH), (4.72, 0, 0)], feel=[(-1, dict(smile=.60, brow=2.2), .1), (.30, dict(smile=.35, brow=6., open=.3), .07), (.95, dict(smile=.78, brow=4., open=0.), .25), (2.64, dict(smile=.40, brow=6.3, open=.4), .07), (3.2, dict(smile=.90, brow=4.6, open=.3), .2), (4.6, dict(smile=1., brow=3., open=.5), .2)], blink=[.20, 1.44, 2.62, 3.61, 4.67]),
+    # patience, and a good question
+    v2=B7(19., 25., seed=117, still=.1, say=[('tr', HP, 1, 1.05), ('nice', HP, 0, 1.05)], head=[(18, 0, 2, -2), (19.1, 0, 2, -2), (19.5, 2, 1, 0), (20.1, 1, -2, 3), (20.4, -1, -3, 4), (21.0, 1, -3, 5), (21.4, 2, -3, 3), (21.85, 0, -3, 5), (22.1, -3, -2, 2), (22.6, 1, -1, 3), (23.1, 1, 1, -1), (23.8, 2, 0, -3), (24.4, 1, 2, -5), (25., 1, 2, -6)], nod=[(19.30, 1.6), (20.44, 1.6), (21.24, 1.4), (21.50, 1.6), (21.78, 2.0), (22.94, 1.8), (23.96, 1.6), (24.60, 2.2)],
+          look=[(18, 0, 0), (19.84, 0, 0), (19.94, *WH), (22.72, *WH), (22.82, 0, 0), (24.06, 0, 0), (24.14, *WH), (24.44, *WH), (24.52, 0, 0)], feel=[(18, dict(smile=.62, brow=2.), .1), (20.3, dict(smile=.55, brow=4.2), .2), (21.9, dict(smile=.40, brow=5.6), .1), (22.06, dict(smile=.55, brow=6.2, open=.4), .07), (22.6, dict(smile=.95, brow=4., open=.3), .2), (24.5, dict(smile=1., brow=2.6, open=.5), .25)], blink=[19.14, 19.89, 21.05, 22.77, 24.10]),
+    # what one cracker does
+    v3=B7(28., 33.5, seed=123, still=.1, say=[('back', HP, 0, 1.05), ('honest', HP, 1, 1.1)], head=[(27, 1, -1, 2), (28.1, 1, -1, 2), (28.5, 3, 1, -3), (29.0, 2, -2, 2), (29.5, 1, 1, -1), (29.9, 2, -2, 3), (30.3, 0, -3, 4), (30.9, 1, -3, 5), (31.1, -3, -2, 2), (31.7, 0, 0, 5), (32.1, 1, 1, 2), (32.7, -2, -2, -2), (33.5, 1, 1, -6)], nod=[(28.34, 2.0), (29.20, 1.8), (32.26, 1.6), (32.74, 2.2)],
+          look=[(27, *WH), (28.56, *WH), (28.66, 0, 0), (29.44, 0, 0), (29.54, *CR), (29.72, 2, -12), (29.92, *WH), (31.98, *WH), (32.08, 0, 0), (32.46, 0, 0), (32.54, *WH), (32.92, *WH), (33.02, 0, 0)], feel=[(27, dict(smile=.30, brow=4.6), .1), (28.9, dict(smile=.22, brow=4.2), .2), (29.5, dict(smile=.70, brow=2.6), .2), (30.95, dict(smile=.45, brow=6.3, open=.4), .07), (31.5, dict(smile=.98, brow=4.6, open=.4), .2), (33.0, dict(smile=1., brow=3., open=.5), .2)], blink=[28.61, 29.49, 30.36, 32.03, 32.97]))
+play, first, count = cast(SHOTS, VO)
+CAM = dict(v1=[(0., 1100, 500, 620), (5., 1040, 500, 615)], v2=[(19., 1060, 498, 620), (25., 1000, 500, 615)], v3=[(28., 1040, 498, 620), (33.5, 985, 500, 612)])
+if __name__ == '__main__': report(SHOTS, play, count, first)

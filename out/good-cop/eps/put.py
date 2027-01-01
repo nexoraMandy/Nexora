@@ -17,7 +17,7 @@ def save_day(path, world, DAY, extra={}, crop=(0, 1), more=()):
     S, A, seen = {}, {}, {}
     def add(key, w): w['do'] = out(w['do']); k = json.dumps(w, sort_keys=True); seen.setdefault(k, f't{len(seen):03d}'); S[seen[k]] = w; A[str(key)] = seen[k]
     for a, b in DAY: [add(n, dict(do=world(n / 30), crop=list(crop))) for n in range(round(a * 30), round(b * 30))]
-    for a, b in more: [add(n, dict(do=world(n / 30), crop=list(crop), table=0)) for n in range(round(a * 30), round(b * 30))]
+    for a, b in more: [add(n, dict(do=world(n / 30), crop=[0, 1], table=0)) for n in range(round(a * 30), round(b * 30))]
     [add(k, dict(w)) for k, w in extra.items()]; json.dump(dict(states=S, at=A), open(path, 'w')); print(len(S), 'pictures to make,', len(A), 'shown')
 
 

@@ -19,9 +19,9 @@ shake = lambda t: ss(t, 20.5, 21.6) * (1 - ss(t, 23.9, 24.05)) * (.35 + .65 * ss
 def toast(t):
     """→ which word, how high, leaning; None when it is inside"""
     lo, up = .12, 2.28
-    if t >= 24.5 - 1e-6 and t < CROC - .05: return 'me', up, 0.
+    if t >= 24.5 - 1e-6 and t < CROC - .05: return 'me', up + .50, 0.
     if t >= CROC - .05: return 'bit', up, .03 * spring([(CROC - .05, 1.)], t)
-    if t >= RISE[0]: u = (t - RISE[0]) / (RISE[1] - RISE[0]); k = min(1, max(0, u)); k = .55 * k + .45 * ss(k, 0, 1); return 'me', mix(lo, up, k) + .018 * math.sin(t * 71) * (k < 1), .012 * math.sin(t * 57) * (k < 1)
+    if t >= RISE[0]: u = (t - RISE[0]) / (RISE[1] - RISE[0]); k = min(1, max(0, u)); k = .55 * k + .45 * ss(k, 0, 1); return 'me', mix(lo, up + .50, k) + .018 * math.sin(t * 71) * (k < 1), .012 * math.sin(t * 57) * (k < 1)
     p = [q for q in POP if t >= q[0] - 1e-6]
     if not p: return None
     a, w = p[-1]; u = t - a; s = [q for q in SINK if q > a]; s = s[0] if s else 99.
