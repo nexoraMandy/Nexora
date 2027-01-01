@@ -11,7 +11,7 @@ O dono: "Quero um vídeo da Mandy no estilo vlog respondendo dúvidas". **Fora d
 | 7,2–10,0 | quarto | **who are you, btw?** |
 | 10,0–12,7 | quarto | **is it free?** (no pé: o premium abre com 250.000 $NEXORA na carteira) |
 | 12,7–20,3 | rua, 1:20 PM | O celular é jogado para o lado e para na rua. **can I trust the numbers?** |
-| 20,3–24,0 | rua | **but look at that VOLUME:** ela sai do meio, o foco vai para trás, e a multidão é o mesmo homem doze vezes, com a etiqueta SAME WALLET |
+| 20,3–24,0 | rua | **but look at that VOLUME:** ela sai para o canto e fica espiando, o foco vai para trás, e a multidão é o mesmo homem doze vezes, com a etiqueta SAME WALLET |
 | 24,0–28,0 | terraço, 6:52 PM | **just tell me what to buy** |
 | 28,0–33,3 | terraço | **has a wallet ever fooled you?** (o caso 013 do MANDY FILES) |
 | 33,3–37,3 | quarto, 11:58 PM | Ela tem uma regra simples para dormir bem |
@@ -35,6 +35,8 @@ Bordões: "The dev never sold. Not one cent." e "Let's find something interestin
 - **A mão que segura o celular** (`hand`, `whip` no `scene.py`): a câmera treme, caminha e é jogada de um lugar para o outro; o lugar se mexe mais do que ela, porque está mais longe. O corte fica escondido no meio do borrão.
 - **Quatro lugares em 3D** (`places.py`): o quarto da série de manhã e de madrugada, uma rua ao meio-dia e um terraço no fim da tarde. Tudo é feito nítido; a lente abre depois, no `scene.py`, e por isso o foco pode ir dela para a rua e voltar.
 - **A luz dela é a do lugar** (`S_`), inclusive a do papel pegando fogo.
+- **A legenda fica sempre embaixo do papel,** nunca em cima (`C.Y0`, no `paper`).
+- **Objeto na mão sem mão:** a caneca entra pelo canto, com a alça e o fundo fora do quadro. No meio da tela ela parecia flutuar.
 - **Ela lê a pergunta antes de responder:** desce os olhos, pisca, volta e reage (`ask` no `act.py`).
 
 ## Refazer
@@ -43,3 +45,21 @@ As palavras novas: `phones.py learn cmudict.dict are as asleep beginning by chan
 1. **Os lugares** (Blender, `bpy`; `SETS`, `SCREEN` e `TH=1` no ambiente): `places.py NOME SAÍDA.exr .55 48` para `room-day room-sun room-sign room-neon room-night roof`, `places.py mug mug.png`, e a rua, um quadro por vez: `places.py street PASTA .3 8 i n 2 372 728` (de dois em dois, fora de foco) e `.5 12 i n 1 654 714` (o pedaço em foco). Uma hora ao todo.
 2. **Ela:** `EVEN=1`, `ACT=` esta pasta, `KIT3`, `NXV_WORK`, `PIC=b07` (e de novo com `b04`): `move.py`, `words.py`, `faces.py gen i 3`, `mend.py base | part | judge`, `film.py track | part`. ~870 rostos, ~20 min.
 3. **O filme:** `PLACES=` a pasta dos lugares; `common.py` esta pasta `WORK still FOLHA.jpg 0.3 3.4 5.2 …` para olhar, `part i 4` para gravar; `mix.py` (daqui) para o som; `join30.sh WORK NOME.mp4`; `python3 scripts/pack_video.py NOME.mp4`.
+Dois cuidados que custaram tempo: rodar `film.py one 47` sozinho antes dos `part` de cada foto (os programas juntos brigam pelo mesmo arquivo de apoio), e dar limite longo aos trabalhos em segundo plano (o ambiente corta em 30 minutos).
+
+## Legenda para postar
+```
+You keep asking me things, so I took you with me for a day.
+
+7:04 AM. Who am I? Is it free?
+1:20 PM. Can you trust the numbers? Volume is not people.
+6:52 PM. Just tell me what to buy. No.
+11:58 PM. And our own dev? One transfer out, ever. It was a fire.
+
+Coffee first. Then the files.
+
+Ask me something. The next one is yours.
+
+$NEXORA
+0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6
+```
