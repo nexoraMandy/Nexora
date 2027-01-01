@@ -27,7 +27,7 @@ LOCK = ROOT / 'data/mandy_bordoes.json'
 TAG = {'en': 'bt1', 'pt': 'js3'}
 # os filmes com a voz dela, do mais antigo ao mais novo
 FILMES = ['Dev Wallet Map', 'Scan Queue', 'Eighteen Seconds', 'The Boss', 'The Music Box', 'The Suspect', 'Mandy Files', 'Clean Hands', 'The Repeat Offender', 'The Partner', 'Four Signatures', 'The Naughty List',
-          'The Coin in the Bread', 'Case Still Open', 'Case Closed', 'One Pocket', 'Half of the Answer', 'Strings Attached', 'Mandy Picks, You Check', 'Who Bought First', 'Who Holds It', 'The Fastest Hand', 'The Suitcase', 'The Last Show', 'The Double', 'Thirteen Wallets', 'Fourteen Files', 'I Was Wrong']
+          'The Coin in the Bread', 'Case Still Open', 'Case Closed', 'One Pocket', 'Half of the Answer', 'Strings Attached', 'Mandy Picks, You Check', 'Who Bought First', 'Who Holds It', 'The Fastest Hand', 'The Suitcase', 'The Last Show', 'The Double', 'Thirteen Wallets', 'Fourteen Files', 'I Was Wrong', 'Coffee First']
 FOUND = dict(en="Here's what I found. The details are on the screen.", pt="Aqui está o que eu encontrei. Os detalhes estão na tela.")
 CENT = dict(en="The dev never sold. Not one cent.", pt="O dev nunca vendeu. Nem um centavo.")
 BACK = dict(en="Back already? Let's find something interesting.", pt="Voltou rápido! Bora achar alguma coisa interessante.")
@@ -41,7 +41,7 @@ BORDOES = [
     dict(k='found', prio=1, en="Here's what I found.", pt="Aqui está o que eu encontrei.", grava=FOUND, corte=dict(en=(0, 1.30), pt=(0, 1.65)), p=[[0, 4]],
          quando='abrir ou fechar a investigação; sem "the details are on the screen"', onde=['closed', 'still'], vezes=['The Repeat Offender', 'The Coin in the Bread', 'Case Still Open', 'One Pocket', 'Who Bought First', 'The Fastest Hand', 'The Last Show', 'Thirteen Wallets']),
     dict(k='sold', prio=1, en="The dev never sold.", pt="O dev nunca vendeu.", mais='Not one cent.', grava=CENT, corte=dict(en=(0, 1.15)), p=[[0, 7]],
-         quando='dev inocentado; "Not one cent." é opcional', onde=['cleared', 'mapa'], vezes=['Dev Wallet Map', 'Scan Queue', 'The Suspect', 'Mandy Picks, You Check', 'Who Holds It', 'The Suitcase', 'Thirteen Wallets']),
+         quando='dev inocentado; "Not one cent." é opcional', onde=['cleared', 'mapa'], vezes=['Dev Wallet Map', 'Scan Queue', 'The Suspect', 'Mandy Picks, You Check', 'Who Holds It', 'The Suitcase', 'Thirteen Wallets', 'Coffee First']),
     # prioridade 2: já em dois vídeos
     dict(k='check', prio=2, en="Let me check this dev's wallet.", pt="Deixa eu ver a carteira desse dev.", p=[[0, 8]],
          quando='começar a olhar uma carteira', onde=['sus_look', 'mapa'], vezes=['Eighteen Seconds', 'The Suspect', 'Who Holds It', 'I Was Wrong']),
@@ -63,11 +63,12 @@ BORDOES = [
     dict(k='back', prio=3, en="Back already?", pt="Já voltou?", grava=BACK, corte=dict(en=(0, .88)), p=[[0, 0]],
          quando='alguém que volta: a pessoa, ou o culpado', onde=[], vezes=['The Repeat Offender', 'Half of the Answer']),
     dict(k='find', prio=3, en="Let's find something interesting.", pt="Bora achar alguma coisa interessante.", grava=BACK, corte=dict(en=(.88, 2.60)), p=[[0, 7]],
-         quando='antes de mexer nos arquivos', onde=[], vezes=['Mandy Files', 'Mandy Picks, You Check', 'The Double']),
+         quando='antes de mexer nos arquivos', onde=[], vezes=['Mandy Files', 'Mandy Picks, You Check', 'The Double', 'Coffee First']),
 ]
 # other recordings heard in the films (out/*/acting.py): not catchphrases, but without them a film cannot be made again. Never deleted.
 FILMS = ('7b0b182b 9f4636ae 23c2ee24 42301682 eb57328c d54c0ecc 9ebc2089 3f2fd4d3 5aaeb96d cd605001 0708f80d 8a21f853 554c107e f7810d95 f0f3daf7 9e2bb91d da4a92af 8bdee6d6 3f4e8927 3cb1a1ae ae2de789 dd30e986 9af218b9 d0891e29 0506e3e5 8a9bd279 51ec4098 313e41af e7b9cb9d dec13456 '
-         '5c793f73 0015474a dcf7e5f4 5961943d 7dbf2cd4 5a1dc0f1 be5b3362 28005465 d27fdb2e 2e7c17e4 3c2b7846 499b14f1 0e37c441 43a7180f 0a54aee1 77150421 26a046cd 34e58a67 68026558 68fbb173 8b659791 8c809a83 930f3cda b1d81096 bd6ca25b c9add081 cd19d397 d05df718 e8120a0e fa3dc884').split()
+         '5c793f73 0015474a dcf7e5f4 5961943d 7dbf2cd4 5a1dc0f1 be5b3362 28005465 d27fdb2e 2e7c17e4 3c2b7846 499b14f1 0e37c441 43a7180f 0a54aee1 77150421 26a046cd 34e58a67 68026558 68fbb173 8b659791 8c809a83 930f3cda b1d81096 bd6ca25b c9add081 cd19d397 d05df718 e8120a0e fa3dc884 '
+         '8bf0c74b 557215b0 c0776d08 bba9f271 35fb4e2b 823dad71 6b3499f3 26835836 9b9db65d').split()
 
 
 def full(b, lang):

@@ -1,0 +1,29 @@
+--- ../film.orig.py	2027-01-01 14:02:14.465267213 +0000
++++ mandy-presents/film.py	2027-01-01 13:49:25.268840207 +0000
+@@ -4,7 +4,7 @@
+     PIC=b12 python3 film.py track                → track.<pic>.json: where the palm and the face are on the screen, for stage.js"""
+ import json, os, sys, numpy as np, cv2
+ W = os.environ['NXV_WORK']; OUT = os.environ['NXV_OUT']; PIC = os.environ['PIC']; cv2.setNumThreads(1); f32 = np.float32; sys.path.insert(0, os.environ.get('ACT', os.path.dirname(os.path.abspath(__file__)))); import act      # ACT = the folder of another film with these photos (../mandy-room)
+-FPS = 60; OW, OH = 1080, getattr(act, 'OH', 1350); OY = -20; CH = 3760
++FPS = 60; OW, OH, PAD = getattr(act, 'OW', 1080), getattr(act, 'OH', 1350), getattr(act, 'PAD', 0); OY = -20; CH = 3760
+ OX, CW = dict(b07=(-600, 2560), b12=(-1250, 3200), b05=(-600, 2560), b04=(-600, 2560))[PIC]; CX = 723 - OX; RG = (705, 600, 1060); PX, PY, PS = RG[0] - RG[2] // 2 - OX, RG[1] - RG[2] // 2 - OY, RG[2]
+ BG = np.array([.78, .80, .83], f32)
+ CORDS = dict(b07=((1187, 1232, 1822), (1450, 1455, 1802)), b12=((1826, 1842, 1750), (2088, 2036, 1750)), b05=((1216, 1262, 1690), (1466, 1486, 1680)), b04=((1203, 1238, 1585), (1438, 1432, 1575)))[PIC]      # the two cords: where they leave the hood, where they end
+@@ -31,7 +31,7 @@
+ 
+ def cam(k, t):
+     K = CAM[k]; i = max(j for j in range(len(K)) if K[j][0] <= t + 1e-6); p, q = K[i], K[min(i + 1, len(K) - 1)]
+-    u = 0. if q is p else np.clip((t - p[0]) / (q[0] - p[0]), 0, 1); u = (ss(u, 0, 1) if EASE(k, i) else u) if EASE else u if (k in 'acd' or (k == 'b' and i in (0, 2)) or (k == 'e' and i in (0, 2))) else ss(u, 0, 1); w, x, y = [p[j] + (q[j] - p[j]) * u for j in (1, 2, 3)]; s = w / OW; return 703 - OX - x * s, 480 - OY - y * s, s
++    u = 0. if q is p else np.clip((t - p[0]) / (q[0] - p[0]), 0, 1); u = (ss(u, 0, 1) if EASE(k, i) else u) if EASE else u if (k in 'acd' or (k == 'b' and i in (0, 2)) or (k == 'e' and i in (0, 2))) else ss(u, 0, 1); w, x, y = [p[j] + (q[j] - p[j]) * u for j in (1, 2, 3)]; s = w / (OW - 2 * PAD); return 703 - OX - (x + PAD) * s, 480 - OY - (y + PAD) * s, s
+ 
+ 
+ # ---- what the hands do: (second, degrees) at the wrist and at the elbow; + opens the hand upwards
+@@ -212,7 +212,7 @@
+     if ARM and p[0] < ARM['wrist'][0] + 40 and p[1] < ARM['wrist'][1] + 40: a = np.radians(s.hand[f]); d = q - ARM['wrist']; q = np.array(ARM['wrist']) + [d[0] * np.cos(a) - d[1] * np.sin(a), d[0] * np.sin(a) + d[1] * np.cos(a)]
+     z = q.copy()
+     for _ in range(4): u, v = body(s, f, np.float64(z[0]), np.float64(z[1])); z += q - [float(u), float(v)]
+-    z = lean(s, f, *z, back=True); return [round((z[0] - x0) / sc, 2), round((z[1] - y0) / sc, 2)]
++    z = lean(s, f, *z, back=True); return [round((z[0] - x0) / sc - PAD, 2), round((z[1] - y0) / sc - PAD, 2)]
+ 
+ 
+ if __name__ == '__main__':
