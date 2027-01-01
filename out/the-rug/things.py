@@ -60,6 +60,6 @@ for s in (1, -1):
     for y, w in ((-1.06, .44), (-.90, .58), (-.74, .68), (-.58, .70), (-.42, .70), (-.26, .68), (-.10, .62)): o = box(w, .055, .03, .01, (0, 0, 0)); o.matrix_world = M @ Matrix.Translation((0, y, .012)); put(o, 'boots', m='tread', wn=True)
     o = box(.60, .22, .62, .05, (0, .74, .10)); o.matrix_world = M @ Matrix.Translation((0, .74, .10)); put(o, 'boots', m='sole', wn=True); bm.matrix_world = M; put(bm, 'boots', m='boot'); [put(o, 'boots', m='brass') for o in [ring(.045, .016, (M @ Vector((x * .11, -.42 + k * .16, .74 + k * .10))), (1.1, 0, 0), 16) for k in range(4) for x in (1, -1)]]
     for k in range(3): a, b = (M @ Vector((x, -.42 + (k + j) * .16, .775 + (k + j) * .10)) for x, j in ((-.11, 0), (.11, 1))); put(tube([a, (a + b) / 2 + Vector((0, 0, .03)), b], .022, 8), 'boots', m='cloth')
-    q = lathe([(.46, 1.25), (.52, 1.3), (.56, 2.2), (.60, 4.), (.64, 7.)], 36); q.matrix_world = M @ Matrix.Translation((0, .58, 0)); put(q, 'boots', m='cloth')
+    q = lathe([(.46, 1.25), (.52, 1.3), (.56, 2.2), (.60, 4.), (.64, 7.), (.76, 11.), (.95, 16.), (1.05, 24.)], 36); q.matrix_world = M @ Matrix.Translation((0, .58, 0)); put(q, 'boots', m='cloth')
 bl.SKIP = ('flat',)
 if __name__ == '__main__': bl.main()
