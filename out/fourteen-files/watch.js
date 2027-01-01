@@ -1,0 +1,8 @@
+// Mandy as she is seen behind the desk while the cases go by: g6, lit by the lamp of the desk and by the little screen below her. Every picture is kept as numbers of light (../the-double/doubles.js): left half the light, right half how much of each point is hers
+//   NXV_WORK=… OVER=<poses> PAGE=watch.html Q=nm=4 SC=.5 node rec.js clip g6 [i n] → $NXV_WORK/dbl/g6/<number>.jpg
+import {T, W, H, scene, R, render, SUM, ov} from '/gfx.js';
+import {M, BG, N1, AR, herL, near, face, load, dress, post} from '/her.js';
+scene.add(M.g, BG);
+const qs = new T.Scene(), qc = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), qm = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({uniforms: {a: {value: SUM.texture}}, depthTest: false, depthWrite: false, blending: T.NoBlending, vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform sampler2D a;varying vec2 v;void main(){vec2 u=vec2(.25+fract(v.x*2.)*.5,v.y);vec4 q=texture2D(a,u);float k=clamp(q.a,0.,1.);vec3 c=max(q.rgb,0.)/max(k,.04);gl_FragColor=vec4(v.x<.5?pow(c/(c+.85),vec3(1./2.2))*step(.03,k):vec3(k),1.);}'})); qm.frustumCulled = false; qs.add(qm);
+window.__frame = async (t, n, k = 'g6') => { ov.clearRect(0, 0, W, H); dress(); post({t}); await load(k, t); AR.start(t); await render(t, () => { M.g.visible = true; face(t, k); herL(.78, {r: 1.25, g: 1.1, fl: [[0, -9.5, 13, 3.6, 2.4, 1.0]]}); return {...near(15, 0, -2.1, 0, -.02, {back: 0, vol: 0, ao: 1}), vol: 0}; }, n || N1, .5); R.setRenderTarget(null); R.render(qs, qc); R.getContext().finish(); return 1; };
+window.__takes = {g6: [100, 104.8]}; window.__ready = 1;
