@@ -1,4 +1,4 @@
-import { cpSync, copyFileSync, mkdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, copyFileSync, existsSync, mkdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -39,5 +39,8 @@ for(const c of JSON.parse(readFileSync(resolve(root,'wallet-rainbow/files.json')
 }
 copyFileSync(resolve(root,'og-mandyfiles.jpg'),resolve(dist,'og-mandyfiles.jpg'));
 copyFileSync(resolve(root,'og.jpg'),resolve(dist,'og.jpg'));
+// /ad: the owner's page with one button that saves the images of the ad (out/paparazzi-ad). Only on the test site, never on the official one
+const ad=resolve(root,'out/paparazzi-ad');
+if(process.env.VERCEL_ENV==='preview'&&existsSync(ad+'/page/index.html')){cpSync(ad+'/PNG',resolve(dist,'ad'),{recursive:true});copyFileSync(ad+'/page/index.html',resolve(dist,'ad/index.html'));}
 process.env.NEXORA_WALLET_OUT=resolve(dist,'wallet-ui');
 await import('./build.mjs');

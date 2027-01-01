@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anúncio NEXORA em PNG</title>
-<meta name="claude:search" content="Página para baixar o anúncio da NEXORA no Paparazzi: um botão amarelo baixa tudo em PNG num arquivo só, e cada imagem tem o seu botão. Mostra as três opções (Alpha Hunter, Leave Tracks e Detective), cada uma com a foto 1:1 e o banner 14:1, e os textos do formulário com botão de copiar.">
+<meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#090c26);--ink:light-dark(#0a0a3a,#eef1ff);--soft:light-dark(#4b4f7a,#aab3e6);--line:light-dark(#cdd6ff,#29306b);--blue:#1c12c4;--gold:#ffcf6a}
@@ -25,7 +25,7 @@ dl{margin:16px 0 0;display:grid;gap:12px}.row{display:grid;grid-template-columns
 dt{color:var(--soft);font-size:15px}dd{margin:0;font-weight:600;overflow-wrap:anywhere}.row button{grid-row:1/3;grid-column:2;background:var(--blue);color:#fff}
 @media(min-width:760px){.opt{grid-template-columns:320px minmax(0,1fr);gap:14px 26px}.opt>div:first-child{grid-row:1}}
 </style></head><body>
-<header><div class="in"><h1>Anúncio NEXORA em PNG</h1><p>As 3 fotos 1:1, os 3 banners e os textos do formulário, num arquivo só.</p>
+<header><div class="in"><h1>Anúncio NEXORA em PNG</h1><p>As 3 fotos 1:1 e os 3 banners, de uma vez, sem zip.</p>
 <button id="all" disabled>Preparando as imagens…</button><p id="say" role="status"></p></div></header>
 <main class="in"><section id="txt"><h2>Textos para copiar</h2><dl></dl></section><div id="opts"></div></main>
 <script>{
@@ -36,25 +36,19 @@ const copy=async(b,s)=>{try{await navigator.clipboard.writeText(s);b.textContent
 for(const[k,v]of T){const b=$('button',{type:'button',textContent:'Copiar'});b.onclick=()=>copy(b,v);b.setAttribute('aria-label','Copiar '+k);document.querySelector('dl').append($('div',{className:'row'},$('dt',{textContent:k}),$('dd',{textContent:v}),b))}
 const names=[],ones=[];
 for(const[k,n,t,w]of O){const g=$('div',{className:'opt'});for(const[s,l,W,H]of[['Square-1x1','Baixar a foto 1:1',w,w],['Banner-14x1','Baixar o banner',2800,200]]){const f=`NEXORA-${k}-${n}-${s}.png`,b=$('button',{type:'button',className:'one',textContent:l,disabled:true});names.push(f);ones.push([b,f]);
- const i=$('img',{src:f,width:W,height:H,alt:`${t}, ${s=='Square-1x1'?'foto 1:1':'banner 14:1'}`});i.style.marginBottom='10px';g.append($('div',{className:s[0]=='B'?'wide':''},i,b))}
+ const i=$('img',{src:'/ad/'+f,width:W,height:H,alt:`${t}, ${s=='Square-1x1'?'foto 1:1':'banner 14:1'}`});i.style.marginBottom='10px';g.append($('div',{className:s[0]=='B'?'wide':''},i,b))}
  document.getElementById('opts').append($('section',{},$('h2',{textContent:`Opção ${k}: ${t}`}),g))}
-// a plain zip: the PNG are already compressed, so they are only stored
-const C=Uint32Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=n&1?n>>>1^0xEDB88320:n>>>1;return n>>>0});
-const crc=u=>{let c=~0;for(const b of u)c=C[(c^b)&255]^c>>>8;return ~c>>>0};
-const zip=L=>{const P=[],D=[];let o=0,z=0;for(const[n,u]of L){const N=new TextEncoder().encode(n),h=new DataView(new ArrayBuffer(30)),d=new DataView(new ArrayBuffer(46)),c=crc(u);
- h.setUint32(0,0x04034b50,1);h.setUint16(4,20,1);d.setUint32(0,0x02014b50,1);d.setUint16(4,20,1);d.setUint16(6,20,1);
- for(const[v,p]of[[h,10],[d,12]]){v.setUint16(p+2,0x5E21,1);v.setUint32(p+4,c,1);v.setUint32(p+8,u.length,1);v.setUint32(p+12,u.length,1);v.setUint16(p+16,N.length,1)}
- d.setUint32(42,o,1);P.push(h,N,u);D.push(d,N);o+=30+N.length+u.length;z+=46+N.length}
- const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,1);e.setUint16(8,L.length,1);e.setUint16(10,L.length,1);e.setUint32(12,z,1);e.setUint32(16,o,1);return new Blob([...P,...D,e],{type:'application/zip'})};
-const txt=T.map(([k,v])=>k.replace(/ \(.*/,'').replace('Outra headline','Other headline')+': '+v).join('\n')+'\n';
-const plan=()=>{all.disabled=true;all.textContent='O botão não abre nesta tela';say.textContent='Segure o dedo em cada imagem e toque em Salvar, ou use o arquivo que mandei na conversa.';};
-(async()=>{try{
- const[dl]=await Promise.all([window.claude?.use?claude.use('downloads'):null,...names.map(async f=>{const r=await fetch(f);if(!r.ok)throw Error(f);data[f]=new Uint8Array(await r.arrayBuffer())})]);
- if(!dl)return plan();
- const whole=zip([...names.map(f=>[f,data[f]]),['TEXTS.txt',new TextEncoder().encode(txt)]]);
- const save=async(filename,d)=>{say.textContent='Confirme o download na tela.';try{await downloadsSave(filename,d);say.textContent='Pronto: '+filename}catch{say.textContent='O download não foi feito. Toque de novo, ou segure o dedo na imagem para salvar.'}};
- const downloadsSave=(filename,d)=>dl.save({filename,data:d});
- all.disabled=false;all.textContent='Baixar tudo em PNG (3 MB)';all.onclick=()=>save('NEXORA-Paparazzi-Ad-PNG.zip',whole);
- for(const[b,f]of ones){b.disabled=false;b.onclick=()=>save(f,new Blob([data[f]],{type:'image/png'}))}
-}catch{plan()}})();
+// iPhone: the share sheet offers "Save 6 images" for all of them at once. Elsewhere: one download after the other, from the same click
+const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const take=async f=>{for(let n=0;;n++){try{const r=await fetch('/ad/'+f);if(!r.ok)throw Error(r.status);return new File([await r.blob()],f,{type:'image/png'})}catch(e){if(n>4)throw e;await wait(500*2**n)}}};
+const save=async L=>{const one=L.length==1;
+ if(ios&&navigator.canShare?.({files:L})){say.textContent=one?'Toque em "Salvar Imagem".':`Toque em "Salvar ${L.length} Imagens".`;
+  try{await navigator.share({files:L});say.textContent=one?'Pronto: a imagem foi salva.':'Pronto: as imagens estão onde você escolheu.'}catch(e){say.textContent=e.name=='AbortError'?'Você fechou a janela antes de salvar. Toque no botão de novo.':'Não abriu aqui. Abra esta página no Safari e toque de novo.'}return}
+ for(const f of L){const u=URL.createObjectURL(f);const a=$('a',{href:u,download:f.name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);await wait(450)}
+ say.textContent=one?'Pronto: a imagem está na pasta Downloads.':'Pronto: as imagens estão na pasta Downloads. Se o navegador perguntar, permita vários downloads.'};
+(async()=>{try{const L=await Promise.all(names.map(take));
+ all.disabled=false;all.textContent='Baixar as 6 imagens';all.onclick=()=>save(L);
+ ones.forEach(([b],i)=>{b.disabled=false;b.onclick=()=>save([L[i]])});
+}catch{all.textContent='As imagens não carregaram';say.textContent='Recarregue a página para tentar de novo.'}})();
 }</script></body></html>

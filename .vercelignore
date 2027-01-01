@@ -2,6 +2,7 @@ CLAUDE.md
 data/
 scripts/
 .gitignore
-out/
+out/*
+!out/paparazzi-ad/
 AGENTS.md
 risk-intelligence/

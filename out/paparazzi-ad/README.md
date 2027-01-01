@@ -14,4 +14,4 @@ Pedido do dono: tudo o que o formulário do paparazzi.fun pede, em inglês, num 
 - O selo SPONSORED cobre o canto de cima à direita. O site tem tema claro e escuro, e segue o aparelho.
 - Até 1 MB por imagem. Nenhuma frase promete ganho: seguir as carteiras perdeu dinheiro na nossa medição.
 - **Refazer:** `python3 prep.py && NODE_PATH=$(npm root -g) node render.js && python3 finish.py && python3 png.py` (~10 s). Saem também os `.zip`, que não entram no git.
-- **PNG** (`PNG/`, `png.py`): todas abaixo de 1 MB; a quadrada da C vai a 1000×1000 por causa do grão. `page/` é a página privada do dono com o botão BAIXAR TUDO (artifact; as imagens dela são as do `PNG/`).
+- **PNG** (`PNG/`, `png.py`): todas abaixo de 1 MB; a quadrada da C vai a 1000×1000 por causa do grão. `page/index.html` é a página com um botão que salva as 6 de uma vez, sem zip (o dono: "Não me manda em zip quero baixar tudo com 1 clique"): `/ad` no site de testes deste ramo. O `wallet-rainbow/deploy.mjs` só a põe na prévia da Vercel, nunca no site oficial. Uma página do Claude (artifact) salva um arquivo por toque, por isso não serve para isso.
