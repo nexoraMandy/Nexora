@@ -2795,6 +2795,11 @@ O dono, do $OOZE (Ink), depois do vídeo que elogiava ele: "já adiciona um filt
 Pedido do dono: ver quem comprou o $FYP (Base) quando ele valia 30 mil, "enquadre-os como Smart Wallet, se possível". Lidas todas as trocas da subida de 27 mil para 64 mil (29 e 30/12): **nenhuma das carteiras alcança a régua do mapa** (a mais perto tem uma posição fechada a menos do que o mínimo), e três das maiores compram
 juntas, no mesmo bloco, também em outros tokens. O token já estava na lista desde 31/12, 04:06 UTC. As 20 maiores entraram no estudo da Base (`base_wallets.py study 0x…`) e são relidas na próxima leitura completa. **Corrigido junto:** o robô da Base jogava fora as carteiras do mapa que a fila do scan achava num token.
 
+### O vlog da Mandy no Paparazzi (01/01/2027; roteiro pronto, **esperando os créditos da ElevenLabs**)
+O anúncio foi aprovado no mesmo dia e o Paparazzi postou no X (`/Paparazzidotfun/status/2139071898835136773`, com SPONSORED). O dono: "faça um vídeo da Mandy mostrando isso no formato de vlog e mostrando o site deles também"; "espera eu adicionar mais créditos ao eleven labs"; "Faça algo com base no site deles, veja se não está confundindo".
+`out/paparazzi-vlog/`: `ROTEIRO.md`, `storyboard.jpg`, as 13 falas em `lines.py` (~190 créditos; **só gravar quando ele avisar**) e as telas do dia em `img/`. A cara é a do jornal deles; a cidade 3D (`paparazzi.fun/city`, onde o anúncio sai nos outdoors) é uma cena curta com o endereço na tela. É anúncio pago, e o vídeo diz isso.
+Abrir o site deles para testar: bloquear `/impressions`, que gasta as visualizações pagas.
+
 ### O anúncio no Paparazzi (01/01/2027; fora do site)
 `out/paparazzi-ad/`: três variações (imagem quadrada, banner 14:1 e headline) para o formulário do paparazzi.fun, tudo em inglês. O dono trocou a primeira frase, DID THE DEV SELL?, por "algo que remeta a caçador de alfa baseado em smart wallets": ALPHA HUNTER, SMART WALLETS LEAVE TRACKS. e HUNT THE ALPHA. (a detetive). No celular aquele site não mostra o banner, só a quadrada pequena e ~30 letras da headline. O `README.md` de lá diz as regras e como refazer.
 
