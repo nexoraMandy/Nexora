@@ -6,7 +6,7 @@ import say; L = {**say.SAID, 'here': say.SAID['here'].replace('-', ' ')}; OW, OH
 VO = {k: (k, L[k], sh, z) for k, sh, z in (('top', .40, (.03, 2.07)), ('more', 13.20, (.03, 1.80)), ('down', 21.15, (.03, 3.05)), ('back', 24.55, (.03, 1.43)), ('here', 27.00, (.03, 3.65)), ('why', 36.20, (.03, 1.66)), ('real', 39.70, (.03, 4.77)), ('side', 47.20, (.03, 2.11)), ('hold', 49.70, (.03, 1.90)), ('not', 52.30, (.03, 3.83)), ('end', 61.40, (.03, 3.83)))}
 VO['found'] = ('found', "Here's what I found. The details are on the screen.", 37.98, (.03, 1.05)); VO['sold'] = ('sold', 'The dev never sold. Not one cent.', 44.90, (.03, 2.10))
 if 'KIT3' in os.environ:
-    from base import *
+    from base import *; OW, OH = 1920, 1080                                  # base has the size of its own films
     B7 = lambda **k: dict(pic='b07', **k); S_ = lambda *n: [(k, HP, i % 3, 1.05) for i, k in enumerate(n)]
     SHOTS = dict(
         # the three of the day land beside her, on her right hand; she says it to you

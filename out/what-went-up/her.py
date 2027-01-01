@@ -29,7 +29,7 @@ def lights(t):
 
 def one(n):
     t = n / FPS; h = cv2.cvtColor(cv2.imread(f'{OUT}/f/{n:04d}.png', cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA).astype(f32) / 255; a, c = np.ascontiguousarray(h[..., 3]), np.ascontiguousarray(h[..., :3]); l, r, f = lights(t); w = whole(a); up = lambda v: (tohex(v / v.max()), float(v.max()))
-    fr = np.array([1., .945, .885]) * .93 + f; am = hx('2a45ff') * .30; S = dict(key=(tohex(fr / fr.max()), float(fr.max()), (-.30 if t > 36 and t < 57 else -.40, -.58, .70)), l=up(l * 1.75), r=up(r * 1.75), amb=up(am)); p, sk = fast.light(K, c, w, S); K.H = H; p = [p[i] * (1 + .030 * PORES * sk) for i in range(3)]
+    fr = np.array([1., .945, .885]) * .80 + f; am = hx('2a45ff') * .30; S = dict(key=(tohex(fr / fr.max()), float(fr.max()), (-.50, -.56, .66)), l=up(l * 1.75), r=up(r * 1.75), amb=up(am)); p, sk = fast.light(K, c, w, S); K.H = H; p = [p[i] * (1 + .030 * PORES * sk) for i in range(3)]
     q = cv2.split(c); cl = K.B(np.clip((q[2] - np.maximum(q[0], q[1]) - .08) / .14, 0, 1), 1.) * a; g = np.maximum(np.maximum(p[0], p[1]), p[2]); p = [p[i] * (1 - cl) + cl * (p[i] * .92 / (1 + .55 * g)) for i in range(3)]      # wool, not paint
     y = np.linspace(0, 1, H, dtype=f32)[:, None]; dn = 1 - .55 * np.clip((y - .64) / .36, 0, 1) ** 1.3; p = np.dstack([x * dn for x in p]).astype(f32); al = np.clip((K.B(a, .8) - .12) / .80, 0, 1)
     x = np.linspace(0, 1, W, dtype=f32)[None, :, None]; rim = (np.clip(1 - K.B(w, 7), 0, 1) * al)[..., None]; p += rim * ((1 - x) * l.astype(f32) + x * r.astype(f32)) * .22                                    # the page comes round her edge
