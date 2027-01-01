@@ -1,0 +1,44 @@
+{
+ "at": "2026-12-30T11:59:35Z",
+ "list": [
+  "KIT",
+  "QBOT",
+  "FOLIUM",
+  "C",
+  "ORMIC",
+  "YB",
+  "KELD",
+  "AIGO",
+  "TYPTO",
+  "CC0",
+  "BASEMONKE"
+ ],
+ "out": {
+  "sym": "QBOT",
+  "at": "2026-12-30T12:04:26Z",
+  "link": "2026-12-30T11:56:22Z",
+  "linkTx": "0xad42949c5c2244d25f4ab83941cece925dcf7fcb4e501ef794258c584ec455cd",
+  "sales": [
+   "0xb49756bc53c97138f89f78101db584b5b6831d79cf74ebf9c8ae0ef10cb060b6",
+   "0x6708f73813d137a9322e9c4b7828cf6e52f03c44691486e19ef5893cb8ee933b"
+  ],
+  "wallet": "0x1cb0a135bf6897ad99521d3f9357c367b5483690"
+ },
+ "after": [
+  "KIT",
+  "FOLIUM",
+  "C",
+  "ORMIC",
+  "YB",
+  "KELD",
+  "AIGO",
+  "TYPTO",
+  "CC0",
+  "BASEMONKE"
+ ],
+ "unproven": [
+  "FOLIUM",
+  "C"
+ ],
+ "unproven_why": "read by the site's robot on 2027-01-01: many tokens with the same name and no proof of which one is the original, so their coins carry no name"
+}
