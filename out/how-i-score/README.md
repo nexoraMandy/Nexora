@@ -11,7 +11,7 @@ O dono: "estão me pedindo aqui um vídeo para esclarecer como que funciona a po
 | 15 | I open one, and I look at every trade it closed. Here's what I found. It won. It lost. The losses stay on the record. | A câmera mergulha e abre a `0xF7B8…483A`: 44 posições fechadas, 27 no lucro e 17 no prejuízo |
 | 24 | Then, five questions. The same five for everybody. | DID IT CLOSE? · DID IT PAY? · DOES IT REPEAT? · WAS IT EARLY? · HOW DOES IT LOSE? |
 | 37,5 | The answers go in. A score comes out. How much does each one weigh? Oh, that part is mine. | A caixa fechada, a nota 77,1, e ela pisca |
-| 44,5 | Now, back to the ten. Great scores. All of them. But look at the second they buy. Same token. Same second. All ten. That's not ten signals. It's one. | O relógio anda até 08:16:32 UTC de 25/12 e as dez compram juntas |
+| 44,5 | Now, back to the ten. Great scores. All of them. But look at the second they buy. Same token. Same second. All ten. That's not ten signals. It's one. | As notas das dez (84,5 a 88,4; a nº 1 do mapa tem 85,9). O relógio anda até 08:16:32 UTC de 25/12 e as dez compram juntas |
 | 57 | Whoever is left, I check one by one. Sixty nine wallets. This is the map. | 6.996 › 135 › 69, e as 69 pousam no mapa de verdade do site, num telefone |
 | 65,5 | And nobody has a fixed chair. Go quiet, and you're out. Prove it, and you're in. | 54 ativas e 15 fora por enquanto; uma sai (estava em 4º, 3 dias parada), outra entra (30/12, hoje a nº 1) |
 | 72 | A score is a record. Not a promise. | A Mandy e o nome |
@@ -28,7 +28,7 @@ O dono: "estão me pedindo aqui um vídeo para esclarecer como que funciona a po
 2. O lugar: `node rec.js still FOLHA.jpg 1.2 5 …` para olhar; `SUB=8 node rec.js place i 3 PLACE` (três ao mesmo tempo, ~15 min). `film.js` = tudo o que se vê (`__frame`) e o que está escrito (`__hud`).
 3. Ela: o motor da série (`out/mandy-series`, `mandy-presents`, `mandy-room`, no branch `claude/brave-wozniak-lb3za0`), com `ACT` = esta pasta, `PIC=b07` e `EVEN=1`: `move.py` em cada gravação, `keys.py 6`, `faces.py gen`, `mend.py base` e `part`, `film.py track` e `part`. Depois `python3 her.py WORK PLACE part i n HER`.
 4. As palavras por cima: `node rec.js words i n FINAL PLACE HER` (as legendas acendem na hora em que cada palavra é ouvida, `heard.json`).
-5. O som: `python3 mix.py AUDIO` (a estação DEEP HOUSE do site a 120 batidas por minuto, os ruídos do site e a voz). Juntar: `../ooze-video/join.sh FINAL AUDIO/mix.wav NOME.mp4`.
+5. O som: `python3 mix.py AUDIO` (a estação DEEP HOUSE do site a 120 batidas por minuto, os ruídos do site e a voz). Juntar: `../ooze-video/join.sh FINAL AUDIO/mix.wav NOME.mp4` (com `-crf 20` no lugar de 16: 35 MB em vez de 104, sem diferença que se veja).
 6. O desenho das cenas que ele aprovou: `node rec.js board PASTA 1 2 3 4 5 6 7 8` → `node sheet.js PASTA FOLHA.jpg`.
 
 ## O que ensinou
