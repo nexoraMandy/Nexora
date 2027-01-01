@@ -37,7 +37,8 @@ out = {
     'same': {'tokens': len(same), 'at': same[0][1]},
     'one': {'a': one, 's': by[one][1]['score'], 'n': st['closed'], 'w': st['wins'], 'pnl': round(st['realized_pnl_usd']), 't': [[int(p['multiple'] > 1), round(p['realizedUsd'])] for p in ps]},
     'wallets': sorted(({'a': a, 'c': by[a][0], 's': x['s'] if 's' in x else by[a][1]['score'], 'k': x['k']} for a, x in life['w'].items() if a in by), key=lambda w: -w['s']),
+    'quietH': round((life['at'] - life['w']['0x75bb2e650570310212fa76c9905cf20b88d9c7ff']['la']) / 3600, 1),
     'swap': [{'at': s['at'], 'in': s['in']['a'], 'out': s['out']['a']} for s in rot['swaps']],
 }
-Path(__file__).with_name('data.json').write_text(json.dumps(out, separators=(',', ':')))
+if 'check' not in sys.argv: Path(__file__).with_name('data.json').write_text(json.dumps(out, separators=(',', ':')))      # check: only says what changed since the film; the film keeps the reading it was made with
 print({k: x for k, x in out.items() if k not in ('wallets', 'one')}, sum(x['pnl'] for x in out['ten']), len(out['wallets']))
