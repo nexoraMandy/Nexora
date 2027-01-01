@@ -2916,6 +2916,11 @@ de exemplo, mas o $SUMI tinha sido acusado por engano. O `README.md` de lá diz 
 Pedido do dono: "um vídeo bem rápido também, igual esse, mesma identidade, só que de um CA sendo colado e sendo analisado. Tanto carteira quanto token". `out/ink-scan-video/NEXORA-Got-a-CA.mp4` (12,5 s, inglês, sem voz): o CA do $MNTA é colado, seis checagens, PASSED; o endereço de uma carteira
 é colado, os tokens dela, quatro números e a NEXORA SCORE. Números lidos de verdade em 28/12; o token e a carteira do vídeo já estão no site. O `README.md` de lá diz como refazer.
 
+### As imagens do robô de compras do Telegram (01/01/2027; fora do site)
+Pedido do dono: "Eu tenho um buy bot no Telegram, que vai apitando sempre que entra uma compra. Mas a imagem está muito feia"; depois: "faz bastante variação para escolher uma… foca na imagem, esquece GIF". `out/buy-bot/`: oito ideias, cada uma quadrada e widescreen, em inglês, sem nenhum número escrito
+(quem diz o valor é o texto do robô). O `README.md` de lá diz o que é cada uma e como refazer. **A moeda do $NEXORA em 3D** (`coin` no `kit.py`) serve para outros vídeos e imagens.
+- [ ] Falta ele escolher uma.
+
 ### ACHADO AQUI: quando e com quanto o site achou cada token, e o PRIMEIRO LUGAR dado à mão (28/12/2026; no `main` desde 28/12, a pedido do dono)
 O dono, do $QYRON: "ele não aparece enquanto ele foi achado"; "marcar ali no 5.4 mil, às 16h46, falando que ele foi encontrado… onde você traça a linha, no padrão"; e "já coloca ele no top 1 que ele é bom".
 - **Causa:** o robô só gravava a entrada (`in`, `ip`) de quem passava pelos dez primeiros. Agora vale a primeira vez que o token aparece na lista, nos dez ou fora deles.
@@ -4225,6 +4230,7 @@ out/the-double/                           → o filme "The Double" (caso 014): o
 out/i-was-wrong/                          → o vídeo "I Was Wrong": a Mandy na frente do mapa 3D, os 44 tokens com o mesmo nome e o original
 out/ooze-video/                           → o vídeo "Thirteen Wallets": o mapa de um token em 3D, com a câmera correndo pelas ligações, e o Ano-Novo da Mandy em roxo
 out/fourteen-files/                       → o vídeo de Ano-Novo "Fourteen Files": o computadorzinho, os catorze casos na mesa, o swing de Auld Lang Syne
+out/buy-bot/                              → as imagens do robô de compras do Telegram, e a moeda do $NEXORA em 3D
 out/the-house/                            → o filme "The House" (em preparação): os dez segundos, o roteiro e a música nova
 out/mandy-3d/                              → a Mandy detetive em 3D: o modelo de referência, a bancada, as medidas, os clipes da página (site/) e as cenas da abertura (opening/)
 scripts/mandy_noir.py, mandy_files_act.js → a Mandy detetive na mesa do MANDY FILES: dos quadros de out/mandy-site aos clipes (assets/noir/) e o tocador
