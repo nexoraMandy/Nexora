@@ -6,6 +6,8 @@
 //     the token in its own pool, moves it and sells it; then the same sale is tried from the address of real buyers, with what they hold,
 //     which shows a list that blocks wallets. This is the on-chain sale simulation the other two chains still do not have.
 // What could not be read never passes: CONTRACT_UNREAD (the code) and SELL_TEST_UNREAD (the sale).
+// $PRIM and $GPU were refused by mistake (corrected 1/1/2027): freezing the art of a token is not blocking a wallet (ART), a "mint..." that only answers
+// makes no tokens (onlyReads), a number compared in a sum is not a function (scanCode), and a holder whose tokens are locked, but who can unlock them alone and sell, is not blocked (canFree).
 const L = require('./_scan_lib.cjs');
 const POOL = require('./_scan_pool.cjs');
 const B20 = require('./_scan_b20.cjs');
@@ -32,8 +34,12 @@ const PLAIN = ['name()', 'symbol()', 'decimals()', 'totalSupply()', 'balanceOf(a
 const NAMES = new Map(PLAIN.map(s => [sel(s), s]));
 // name of the function -> what it lets somebody do. The same powers the gate refuses when GoPlus reports them (_scan_token.cjs).
 const HARMLESS = /(exempt|exclude|receiver|recipient|wallet|collector|address|router|pair|swap|uri|metadata)/i;
+// What is frozen is the art or the text of the token, not somebody's balance: freezeRenderer(), metadataFrozen(). With an address in it, it can be a wallet.
+const ART = /^(the)?(renderer|metadata|(base|token|contract)?uri|art(work)?|images?|svg|traits?)$/i;
+const freezesArt = name => /freeze|frozen/i.test(name) && !/address/.test(name.slice(name.indexOf('('))) && ART.test(name.split('(')[0].replace(/^(is|are)(?=[A-Z_])/, '').replace(/(un)?(freeze|frozen)/i, '').replace(/_/g, ''));
 function powerOf(name) {
   const f = name.split('(')[0];
+  if (freezesArt(name)) return null;
   if (/^(un)?pause(d?)$|^(set|toggle)_?(paused?|trading(enabled|open|status|active)?|transfers?(enabled|allowed)?)$|^(disable|stop|close|halt)_?(trading|transfers?)$|^pause(transfers?|trading)/i.test(f) && !/^paused$/i.test(f)) return 'TRANSFER_PAUSABLE';
   if (/black_?list|deny_?list|block_?list|sniper|banned/i.test(f) || /(^|_)bots?($|[A-Z_])|[a-z]Bots?($|[A-Z_])|^(un)?ban($|[A-Z_])|^(un)?freeze|[a-z_](Un)?[Ff]reeze|^(is_?)?frozen|[a-z]Frozen/.test(f) || /^(un)?block(ed)?(account|address|wallet|user)s?$/i.test(f)) return 'BLACKLIST';
   if (/white_?list/i.test(f)) return 'WHITELIST';
@@ -48,7 +54,7 @@ function powerOf(name) {
 // The opcodes, without the data they push: selectors compared by the dispatcher, and delegatecall. (Selfdestruct is not looked for: since
 // the Cancun upgrade it no longer removes a contract that already exists.)
 function scanCode(code) {
-  const b = Buffer.from(code.slice(2), 'hex'), ops = [], out = { sels: new Set(), delegate: false };
+  const b = Buffer.from(code.slice(2), 'hex'), ops = [], out = { sels: new Set(), sums: new Set(), delegate: false }, goes = new Set();
   // the metadata the compiler leaves at the end is data, not code
   const tail = b.length > 2 ? b.readUInt16BE(b.length - 2) : 0, end = tail > 20 && tail < 120 && tail + 2 < b.length && (b[b.length - 2 - tail] & 0xf0) === 0xa0 ? b.length - 2 - tail : b.length;
   for (let i = 0; i < end;) { const o = b[i], n = o >= 0x60 && o <= 0x7f ? o - 0x5f : 0; ops.push([o, n && (n <= 4 || n === 20) ? b.subarray(i + 1, i + 1 + n).toString('hex') : null]); i += n + 1; }
@@ -58,8 +64,14 @@ function scanCode(code) {
     if (o === 0xf4 && !ops.slice(Math.max(0, i - 80), i).some(([p, a]) => p === 0x73 && a && !/^f{40}$/.test(a))) out.delegate = true;
     if (o < 0x60 || o > 0x63 || !d) return;
     const a = (ops[i + 1] || [])[0], c = (ops[i + 2] || [])[0];
-    if ((o === 0x63 || d.length >= 4) && (cmp(a) || (a >= 0x80 && a <= 0x8f && cmp(c)))) out.sels.add('0x' + d.padStart(8, '0'));
+    if (!((o === 0x63 || d.length >= 4) && (cmp(a) || (a >= 0x80 && a <= 0x8f && cmp(c))))) return;
+    const s = '0x' + d.padStart(8, '0'), n = i + (cmp(a) ? 2 : 3), m = n + ((ops[n] || [])[0] === 0x15 ? 1 : 0), to = (ops[m] || [])[0];
+    out.sels.add(s);
+    if (to >= 0x60 && to <= 0x62 && (ops[m + 1] || [])[0] === 0x57) goes.add(s);      // the comparison decides where to go: a function
   });
+  // A round number compared inside a sum (x * 1e9 / x == 1e9) and never to decide where to go: not a function.
+  for (const s of out.sels) if (!goes.has(s) && Number(s) % 1e6 === 0) out.sums.add(s);
+  for (const s of out.sums) out.sels.delete(s);
   return out;
 }
 // A clone that always runs the same other contract (EIP-1167 and its many forms): short, one fixed address inside, and no way to read
@@ -94,7 +106,17 @@ async function askNames(sels) {
   return sels.map(s => NAMES.get(s) || null);
 }
 
-// {owner: null (the code has none) | 'burned' | address, roles: n, powers: {reason: [function]}, unknown: n, bad: [reason]}
+// A "mint..." that only answers (mintTimeOf, mintPrice) makes no tokens: asked from the address of the owner and not allowed to write, it still gives a number.
+// Whoever makes tokens has to write. null = the node did not say.
+async function onlyReads(token, who, name) {
+  const args = name.slice(name.indexOf('(') + 1, -1).split(',').filter(Boolean);
+  if (args.some(a => a !== 'address' && !/^uint\d*$/.test(a))) return false;
+  const data = sel(name) + args.map(a => (a === 'address' ? word(who) : word(1))).join(''), n = (data.length - 2) / 2;
+  const r = await L.call('eth_call', [{ from: who, to: who, data: PROBE.reads + word(token) + word(64) + word(n) + data.slice(2).padEnd(Math.ceil(n / 32) * 64, '0'), gas: '0x1312d00' }, 'latest', { [who]: { code: PROBE.code } }], { tries: 3 }).catch(e => { if (e.soft) throw e; return null; });
+  return r && r.length >= 66 ? num(r, 0) >= 32n : null;
+}
+
+// {owner: null (the code has none) | 'burned' | address, roles: n, powers: {reason: [function]}, unknown: n, bad: [reason], undo: {what locks: what unlocks}}
 async function readCode(token, born) {
   let code = await L.call('eth_getCode', [token, 'latest']);
   if (!code || code === '0x') return null;
@@ -123,10 +145,20 @@ async function readCode(token, born) {
     roles = Object.values(B20.holders(rows)).reduce((n, set) => n + [...set].filter(a => !L.BURN.has(a)).length, 0);
   }
   // Nobody left to call them: the owner was burned and no role is held. With no owner() at all, who can call them is not known: they count.
-  const dead = owner === 'burned' && !roles, unknown = names.filter(n => !n).length;
+  const dead = owner === 'burned' && !roles;
+  let unknown = names.filter(n => !n).length;
+  if (!dead && powers.MINTABLE_BY_OWNER) {
+    const said = await Promise.all(powers.MINTABLE_BY_OWNER.map(n => onlyReads(token, owner || HOST, n)));
+    unknown += said.filter(x => x === null).length;
+    powers.MINTABLE_BY_OWNER = powers.MINTABLE_BY_OWNER.filter((n, i) => said[i] === false);
+    if (!powers.MINTABLE_BY_OWNER.length) delete powers.MINTABLE_BY_OWNER;
+    if (said.includes(null)) bad.push('CONTRACT_UNREAD');
+  }
   if (!dead) bad.push(...Object.keys(powers));
   if (!dead && (owner || roles) && unknown) bad.push('CONTRACT_UNREAD');
-  return { clone, owner, creator: creator && L.ADDRESS.test(creator) && !L.BURN.has(creator) ? creator : null, roles, powers, unknown, bad: [...new Set(bad)] };
+  const undo = {};
+  for (const n of names) if (n && names.includes('un' + n)) undo[sel(n)] = [sel('un' + n), n.slice(n.indexOf('(') + 1, -1)];      // lock(uint256[]) -> unlock(uint256[])
+  return { clone, owner, creator: creator && L.ADDRESS.test(creator) && !L.BURN.has(creator) ? creator : null, roles, powers, unknown, bad: [...new Set(bad)], undo };
 }
 
 // ---------------------------------------------------------------- 2. the sale
@@ -199,18 +231,45 @@ async function buyers(token, skip) {
   return who.map((a, i) => [a, L.big(bal[i])]).filter(x => x[1] > 0n);
 }
 
+// A holder who could not sell: can he free himself, alone and now? Some tokens let people lock what they hold (for a reward), and a locked one may even be sold to
+// somebody else ($PRIM, 1/1/2027). Each lock is undone from his own address with its pair (lock -> unlock) and the sale is tried again, in the same question.
+// Only when that sale works was he not blocked by the contract; a lock he cannot undo stays what it is. What to undo is read from two places: the locks he signed
+// himself to the token (the same arguments), and the numbers of the pieces he received with it (a token that is also an NFT). Null = he cannot.
+const MAX_LOCKS = 40, T_APPROVAL = '0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925';
+async function canFree(token, a, data, o) {
+  const undo = (o || {}).undo || {}, pairs = Object.values(undo);
+  if (!pairs.length || !(o.born > 0)) return null;
+  const head = await L.head(), his = L.pad(a), by = (x, y) => L.int(x.blockNumber) - L.int(y.blockNumber);
+  const [did, came] = await Promise.all([L.logs(o.born, head, [null, his], { address: token }), L.logs(o.born, head, [L.T.TRANSFER, null, his], { address: token })]);
+  const last = (rows, n) => [...new Set(rows.sort(by).map(lg => lg.transactionHash))].slice(-n), txs = last(did.filter(lg => lg.topics[0] !== L.T.TRANSFER && lg.topics[0] !== T_APPROVAL), MAX_LOCKS);
+  const got = txs.length ? await L.batch(txs.map(h => ['eth_getTransactionByHash', [h]]), { workers: 1 }) : [];
+  const calls = got.filter(t => t && lc(t.from) === a && lc(t.to) === token && undo[t.input.slice(0, 10)]).map(t => undo[t.input.slice(0, 10)][0] + t.input.slice(10));
+  // the contract of the pieces speaks in the same transaction that gave him the token
+  const byPiece = pairs.filter(([, args]) => args === 'uint256[]' || args === 'uint256'), in3 = byPiece.length ? last(came, 3) : [];
+  const rcs = in3.length ? await L.batch(in3.map(h => ['eth_getTransactionReceipt', [h]]), { workers: 1 }) : [];
+  const piece = rcs.flatMap(r => (r && r.logs) || []).find(lg => lg.topics.length === 4 && lg.topics[0] === L.T.TRANSFER && lc(lg.topics[2]) === his);
+  if (piece) for (const lg of (await L.logs(o.born, head, [L.T.TRANSFER, null, his], { address: lc(piece.address) })).sort(by).slice(-MAX_LOCKS)) for (const [s, args] of byPiece) calls.push(s + (args === 'uint256' ? '' : word(32) + word(1)) + lg.topics[3].slice(2));
+  const list = [...new Set(calls)].slice(-MAX_LOCKS);
+  if (!list.length) return null;
+  const bytes = h => word((h.length - 2) / 2) + h.slice(2).padEnd(Math.ceil((h.length - 2) / 64) * 64, '0'), parts = list.map(bytes), at0 = [];
+  parts.reduce((n, p) => { at0.push(word(n)); return n + p.length / 2; }, 32 * parts.length);
+  const body = word(parts.length) + at0.join('') + parts.join('');
+  const r = await run(a, PROBE.undo + word(token) + word(96) + word(96 + body.length / 2) + body + bytes(data), true);
+  return r && r.step === 4 && r.back > 0n ? r : null;
+}
+
 const ratio = (a, b) => (b > 0n ? Number(a * 1000000n / b) / 1e6 : null);
 const round = v => (v == null ? null : Math.max(0, Math.round(v * 1e4) / 1e4));
 
 // {st: 'ok' | 'no' | 'unread', tax: [buy, sell] of the token itself, cost: [buy, sell] with the pool's own fee, tried, sold, why}
 // The price can move between two questions: a bad answer is asked once more before it counts.
-async function sale(token, pool, priceUsd, createdAt) {
-  const r = await saleOnce(token, pool, priceUsd, createdAt);
+async function sale(token, pool, priceUsd, createdAt, code) {
+  const r = await saleOnce(token, pool, priceUsd, createdAt, code);
   if (r.st === 'ok' && !((r.cost || []).some(c => c >= MAX_COST))) return r;
-  const again = await saleOnce(token, pool, priceUsd, createdAt), worst = x => Math.max(0, ...(x.cost || []).map(c => c || 0));
+  const again = await saleOnce(token, pool, priceUsd, createdAt, code), worst = x => Math.max(0, ...(x.cost || []).map(c => c || 0));
   return again.st === 'ok' && (r.st !== 'ok' || worst(again) < worst(r)) ? again : r;
 }
-async function saleOnce(token, pool, priceUsd, createdAt) {
+async function saleOnce(token, pool, priceUsd, createdAt, code) {
   const v = await venue(token, pool, createdAt);
   if (!v || !(v.spot > 0) || !(priceUsd > 0)) return { st: 'unread', why: 'pool' };
   const dec = async a => (a === L.A.NATIVE ? 18 : Number(L.big(await read(a, '0x313ce567') || '0x12')));
@@ -222,14 +281,16 @@ async function saleOnce(token, pool, priceUsd, createdAt) {
   const host = v.free || v.quote === L.A.WETH ? HOST : L.A.POOL_MANAGER;
   const own = await run(host, v.call(Q, T * 2n), false), skip = new Set([pool, token, ...L.vaults().flat()]);
   const real = [];
+  let locked = 0;
   for (const [a, b] of await buyers(token, skip)) {
     if (b * 5n < T) continue;                                                                              // under a dollar says little
-    const r = await run(a, v.call(0, b < T ? b : T), true);
+    const data = v.call(0, b < T ? b : T), r = await run(a, data, true);
+    if (r && r.step !== 4 && await canFree(token, a, data, code)) { if (++locked >= HOLDERS) break; continue; }      // a lock he undoes alone says nothing against the contract: the next one is asked
     if (r) real.push([a, r]);
     if (real.length >= HOLDERS) break;
   }
   const sold = real.filter(x => x[1].step === 4 && x[1].back > 0n), best = own && own.step === 4 ? own : sold.length ? sold[0][1] : null;
-  const out = { venue: v.type, hooks: v.hooks && L.big(v.hooks) !== 0n ? 1 : 0, own: own ? own.step : null, tried: real.length, sold: sold.length };
+  const out = { venue: v.type, hooks: v.hooks && L.big(v.hooks) !== 0n ? 1 : 0, own: own ? own.step : null, tried: real.length, sold: sold.length, ...(locked ? { locked } : {}) };
   if (best) {
     const worth = Number(best.sold) * v.spot;
     out.tax = [own && own.step >= 1 ? round(1 - ratio(own.got, own.want)) : null, round(1 - ratio(best.paid, best.sold))];
@@ -249,7 +310,7 @@ async function saleOnce(token, pool, priceUsd, createdAt) {
 // What GoPlus would have said, in the shape of _scan_token.contract: {gp, reasons}, null = the code could not be read.
 async function check(token, pool, priceUsd, createdAt, born) {
   const code = await readCode(token, born);
-  const s = pool ? await sale(token, pool, priceUsd, createdAt) : { st: 'unread', why: 'no pool' };
+  const s = pool ? await sale(token, pool, priceUsd, createdAt, code && { undo: code.undo, born }) : { st: 'unread', why: 'no pool' };
   const reasons = code ? code.bad.slice() : ['CONTRACT_UNREAD'];
   if (s.st === 'no') reasons.push('HONEYPOT');
   else if (s.st === 'some') reasons.push('WALLETS_BLOCKED');
@@ -263,4 +324,4 @@ async function check(token, pool, priceUsd, createdAt, born) {
     evm: { owner: code ? code.owner || 'none' : null, roles: code ? code.roles : null, powers: code ? Object.keys(code.powers) : [], unknown: code ? code.unknown : null, clone: code && code.clone ? 1 : 0, sale: s } } };
 }
 
-module.exports = { check, readCode, sale, scanCode, cloneOf, powerOf, answer, sel, venue };
+module.exports = { check, readCode, sale, scanCode, cloneOf, powerOf, onlyReads, canFree, answer, sel, venue };

@@ -122,6 +122,18 @@ class Turn(unittest.TestCase):
         I.farm_again(work)
         self.assertEqual((set(work['seen']), set(work['tokens']), work['events']), ({'b', 'n'}, {'d', 'e'}, [{'token': 'd'}, {'token': 'e'}]))
 
+    def test_refused_only_by_the_old_contract_reader_is_read_again_once(self):
+        s = lambda why, k='veto', **x: {'at': NOW - 90000, 'k': k, 'why': why, 's': 'X', **x}  # noqa: E731
+        bad = ['BLACKLIST', 'MINTABLE_BY_OWNER', 'WALLETS_BLOCKED']
+        work = {'events': [{'token': 'r'}, {'token': 'q'}], 'seen': {'prim': s(bad), 'sold': s(['DEV_SOLD', 'MINTABLE_BY_OWNER']), 'new': s(bad, cv=1), 'pause': s(['TRANSFER_PAUSABLE'])},
+                'tokens': {'r': {'st': 'REJECTED', 'why': ['BLACKLIST'], 'row': {'symbol': 'R'}}, 'q': {'st': 'REJECTED', 'why': ['BLACKLIST', 'DEV_SOLD'], 'row': {'symbol': 'Q'}}}}
+        I.contract_again(work, NOW)
+        self.assertEqual({t for t in work['seen'] if I.due(work['seen'], t, NOW)}, {'prim', 'r'})
+        self.assertEqual((set(work['tokens']), work['events']), ({'q'}, [{'token': 'q'}]))
+        work['seen']['prim'].update(at=NOW, k='veto')                                            # refused again by the new reader: it stays out
+        I.contract_again(work, NOW + 60)
+        self.assertFalse(I.due(work['seen'], 'prim', NOW + 60))
+
     def test_one_refused_before_this_rule_falls_too(self):
         with tempfile.TemporaryDirectory() as d:
             page = Path(d) / 'page.json'

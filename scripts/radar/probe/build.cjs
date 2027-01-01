@@ -11,5 +11,5 @@ if (bad.length) { console.error(bad.map(e => e.formattedMessage).join('\n')); pr
 const c = out.contracts['Probe.sol'].Probe.evm, ids = c.methodIdentifiers;
 const pick = n => '0x' + ids[Object.keys(ids).find(k => k.startsWith(n + '('))];
 fs.writeFileSync(path.join(__dirname, '../../../api/_probe.json'), JSON.stringify({ note: 'scripts/radar/probe/Probe.sol, solc ' + solc.version(),
-  source: crypto.createHash('sha256').update(src).digest('hex').slice(0, 16), v4: pick('v4'), v3: pick('v3'), v2: pick('v2'), code: '0x' + c.deployedBytecode.object }) + '\n');
+  source: crypto.createHash('sha256').update(src).digest('hex').slice(0, 16), v4: pick('v4'), v3: pick('v3'), v2: pick('v2'), undo: pick('undo'), reads: pick('reads'), code: '0x' + c.deployedBytecode.object }) + '\n');
 console.log('probe', c.deployedBytecode.object.length / 2, 'bytes', ids);

@@ -2646,6 +2646,15 @@ Pedido do dono (ele dita por voz; "Ant" = Ink): "preciso que você me dê a poss
 - **$MRDN (`0xe7d9…37E6`), o token que o dono pediu primeiro: REPROVADO.** O dev vendeu duas vezes em 26/12 (14:18 e 14:20 UTC, 0,46 ETH ao todo) e uma carteira que recebeu tokens dele vendeu um minuto depois.
 - Testes: `risk-intelligence/ink.test.cjs`, `python3 -m unittest scripts/radar/test_ink.py` (sozinho, como o `test_base.py`: cada um põe os números da sua rede).
 
+### O LEITOR DE CONTRATOS DA INK, QUATRO ENGANOS CORRIGIDOS (01/01/2027; no `main` desde 01/01, a pedido do dono: "Sim")
+Casos do $PRIM e do $GPU, recusados de vez por coisas que não eram perigo. Tudo em `api/_scan_evm.cjs` e no `Probe.sol` (o contrato de teste, nunca publicado na rede).
+- **Congelar a arte** (`freezeRenderer`, `metadataFrozen`) não é bloquear carteira (`freezesArt`); com um endereço no meio, continua contando.
+- **"mint…" que só responde** (`mintTimeOf`) não cria tokens: a pergunta é feita em nome do dono e sem deixar escrever (`onlyReads`). O nome sozinho nunca basta.
+- **Número de uma conta** lido como função desconhecida (`sums` no `scanCode`).
+- **Dono que não consegue vender porque os tokens dele estão trancados:** o robô destranca em nome dele e tenta vender de novo, tudo simulado (`canFree`). Só se a venda sair ele não conta como bloqueado. No $PRIM, de 70 donos, 50 vendem direto, 20 destrancam sozinhos e vendem, nenhum está preso.
+- Comparado o leitor antigo com o novo nos 217 tokens da Ink que o robô conhece: só esses dois mudaram. Quem tinha caído só por isso é lido de novo uma vez (`contract_again` no `ink_live.py`).
+- [ ] **O $PRIM continua fora, por outra regra:** `WALLET_FARM` conta as últimas carteiras sem olhar quanto elas negociam, e pegou dez robôs de arbitragem (mais de 40 mil transações cada um, criados meses antes do token) que somam US$ 0,01 de US$ 9.868. Mudar essa regra espera o OK do dono.
+
 ### AS CARTEIRAS DA INK, A FAZENDA E QUEM RECOMENDA (28/12/2026; no `main` desde 28/12, a pedido do dono)
 Pedido do dono: "bota para trabalhar na potência máxima… pode escanear várias wallets aí, pode escanear vários tokens… pode procurar tese, pode procurar red flag, pode procurar quem está estimando".
 - **Carteiras (`scripts/radar/ink_wallets.py`):** quem comprou cedo os tokens que mais subiram na Ink, com todas as operações lidas na blockchain, a mesma nota e a mesma régua do mapa → `data/nexora_wallet_scores_ink.json`. 28/12: 381 lidas, 29 passaram na régua, 27 novas no mapa (`net: 'ink'`, roxas).

@@ -46,6 +46,51 @@ test('the code: a power counts while somebody can use it, and not after the owne
   assert.deepEqual((await read(['owner()', 'somethingNobodyKnows(uint256)'], A(9))).bad, ['CONTRACT_UNREAD']);     // never passes unread
 });
 
+// $PRIM and $GPU, refused by mistake (1/1/2027)
+test('the code: freezing the art of a token is not blocking a wallet', () => {
+  for (const f of ['freezeRenderer()', 'rendererFrozen()', 'freezeMetadata()', 'isMetadataFrozen()', 'metadata_frozen()', 'freezeBaseURI()', 'freezeTokenURI(uint256)', 'freezeArt()']) assert.equal(EVM.powerOf(f), null, f);
+  for (const f of ['freeze(address)', 'freeze()', 'frozen(address)', 'freezeAccount(address)', 'freezeRenderer(address)', 'freezeParty(address)', 'freezeTransfers()', 'accountFrozen(address)', 'isFrozen(address)']) assert.equal(EVM.powerOf(f), 'BLACKLIST', f);
+});
+
+test('the code: a number compared in a sum is not a function; whatever decides where to go is', () => {
+  const s = (code, k) => [...EVM.scanCode(code)[k]];
+  assert.deepEqual(s('0x8404633b9aca001490151715', 'sums'), ['0x3b9aca00']);                   // x * 1e9 / x == 1e9, of $GPU
+  assert.deepEqual(s('0x8404633b9aca001490151715', 'sels'), []);
+  assert.deepEqual(s('0x80633b9aca0014610100575b', 'sels'), ['0x3b9aca00']);                   // the same number in the list of functions
+  assert.deepEqual(s('0x8063a9059cbb1490', 'sels'), ['0xa9059cbb']);                           // not a round number: it counts as a function, as before
+});
+
+test('the code: a "mint..." that only answers makes no tokens, and one that writes still counts', async () => {
+  const MINE = ['owner()', 'mintTimeOf(uint256)', 'mint(address,uint256)'], word = n => '0x' + n.toString(16).padStart(64, '0');
+  const read = (names, said) => L.on('ink', () => swap({
+    call: async (m, p) => m === 'eth_getCode' ? code(...ERC20, ...names) : p[0].data === EVM.sel('owner()') ? L.pad(A(9)) : p[2] ? said(p[0].data, p[2]) : null,
+    batch: async c => c.map(() => word(0)), fetchJson: async () => ({ result: { function: Object.fromEntries(names.map(n => [EVM.sel(n), [{ name: n }]])) } }),
+  }, () => EVM.readCode(A(1), 0)));
+  const real = (d, over) => { assert.deepEqual(Object.keys(over), [A(9)]); return word(d.includes(EVM.sel('mintTimeOf(uint256)').slice(2)) ? 32 : 0); };      // asked from the address of the owner; who writes gives nothing back
+  assert.deepEqual((await read(MINE.slice(0, 2), real)).bad, []);
+  assert.deepEqual((await read(MINE, real)).powers, { MINTABLE_BY_OWNER: ['mint(address,uint256)'] });
+  assert.deepEqual((await read(MINE.slice(0, 2), () => word(0))).bad, ['MINTABLE_BY_OWNER']);   // the name alone proves nothing
+  assert.deepEqual((await read(MINE.slice(0, 2), () => null)).bad, ['CONTRACT_UNREAD']);        // the node did not say: not a fault, and it does not pass
+});
+
+test('the sale: a holder whose lock he can undo alone is not blocked; any other one is', async () => {
+  const PROBE = require('../api/_probe.json'), tok = A(1), me = A(5), nft = A(6), LOCK = EVM.sel('lock(uint256[])'), OPEN = EVM.sel('unlock(uint256[])'), w = n => BigInt(n).toString(16).padStart(64, '0');
+  const ids = n => w(32) + w(1) + w(n), undo = { [LOCK]: [OPEN, 'uint256[]'] }, out = step => '0x' + [32, 0, 0, 0, 0, 1, 1, step === 4 ? 7 : 0, step, 288, 0].map(w).join('');
+  const free = (o = {}) => { let asked = null; return L.on('ink', () => swap({
+    head: async () => 100,
+    logs: async (a, b, t, x) => x.address === nft ? [{ topics: [L.T.TRANSFER, L.pad(A(8)), L.pad(me), '0x' + w(1201)], blockNumber: '0x5', transactionHash: '0x1' }]
+      : t[0] ? (o.nft ? [{ topics: [L.T.TRANSFER, L.pad(A(8)), L.pad(me)], blockNumber: '0x5', transactionHash: '0x1' }] : []) : o.signed ? [{ topics: ['0x' + w(77), L.pad(me)], blockNumber: '0x6', transactionHash: '0x2' }] : [],
+    batch: async c => c.map(([m]) => m === 'eth_getTransactionByHash' ? { from: o.by || me, to: tok, input: LOCK + ids(33) } : { logs: [{ address: nft, topics: [L.T.TRANSFER, L.pad(A(8)), L.pad(me), '0x' + w(1201)] }] }),
+    call: async (m, p) => { asked = p[0]; return out(o.works === false ? 2 : 4); },
+  }, () => EVM.canFree(tok, me, '0x12345678', { undo: o.pair === false ? {} : undo, born: 1 }))).then(r => [!!r, asked && asked.from === me && asked.data.startsWith(PROBE.undo) ? [33, 1201].filter(n => asked.data.includes(OPEN.slice(2) + ids(n))) : null]); };
+  assert.deepEqual(await free({ signed: 1 }), [true, [33]]);                   // he locked it himself: undone with the same arguments
+  assert.deepEqual(await free({ nft: 1 }), [true, [1201]]);                    // he bought a piece that was already locked
+  assert.deepEqual(await free({ signed: 1, works: false }), [false, [33]]);    // unlocking does not free him: blocked
+  assert.deepEqual(await free({ signed: 1, by: A(9) }), [false, null]);        // somebody else locked him
+  assert.deepEqual(await free({}), [false, null]);                             // nothing of his is locked: blocked by the contract
+  assert.deepEqual(await free({ signed: 1, pair: false }), [false, null]);     // a contract with no way to undo it
+});
+
 test('the code: a clone that always runs the same contract is fine; code from an unknown address is not read as safe', () => {
   const to = 'ab'.repeat(20);
   assert.equal(EVM.cloneOf('0x363d3d373d3d3d363d73' + to + '5af43d82803e903d91602b57fd5bf3'), '0x' + to);

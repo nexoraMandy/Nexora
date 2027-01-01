@@ -125,6 +125,15 @@ contract Probe {
     x = x * (10000 - bps); return x * o / (i * 10000 + x);
   }
 
+  // ---- a wallet that locked its own tokens (1/1/2027, $PRIM): it undoes what it signed itself and then sells. The answer is the one of the sale
+  function undo(address token, bytes[] calldata calls, bytes calldata sale) external {
+    for (uint256 i = 0; i < calls.length; i++) { (bool done,) = token.call(calls[i]); done; }      // one already undone fails, and the sale says the rest
+    (bool ok, bytes memory w) = address(this).call(sale);
+    assembly { switch ok case 0 { revert(add(w, 32), mload(w)) } default { return(add(w, 32), mload(w)) } }
+  }
+  // ---- does this function only answer? Asked without being allowed to write: how many bytes came back, 0 = it did not answer
+  function reads(address token, bytes calldata d) external view returns (uint256) { (bool ok, bytes memory w) = token.staticcall(d); return ok ? w.length : 0; }
+
   // ---- shared
   function _move(address token, R memory r) private returns (bool) {
     r.sent = r.got / 10; uint256 b = IERC20(token).balanceOf(FRESH);
