@@ -5,7 +5,7 @@ import json, os, sys, cv2, numpy as np
 D = os.path.dirname(os.path.abspath(__file__)); AV = sys.argv[1:]; WORK, FR = os.path.abspath(AV[0]), os.path.abspath(AV[1]); sys.argv = ['common.py', D, WORK]; sys.path.insert(0, os.environ['SERIES']); import common as C
 W, H, f32, B, BB, hx, ss, out, lerp = C.W, C.H, np.float32, C.B, C.BB, C.hx, C.ss, C.out, C.lerp; FPS, N = 30, 1050; C.WK = WORK + '/out'; C.R.WK = WORK; cv2.setNumThreads(1)
 src = open(D + '/act.py').read(); ns = {}; exec(src[src.index('IN, PA'):src.index('B7 = ')], ns); VO = ns['VO']
-CUTS = [3., 13.4, 17., 23., 28.42, 31.5]; HER = [(0., 3.), (13.4, 17.1), (28.4, 35.)]; WORDY = [(0, 1030), (3., 1712), (13.4, 1030), (17., 1590), (28.4, 1268), (31.5, 1120)]
+CUTS = [3., 13.4, 17., 23., 28.42, 31.5]; HER = [(0., 3.), (13.4, 17.1), (28.4, 35.)]; WORDY = [(0, 1078), (3., 1712), (13.4, 1104), (17., 1590), (28.4, 1268), (31.5, 1120)]
 
 
 
