@@ -58,7 +58,7 @@ You keep asking me things, so I took you with me for a day.
 
 Coffee first. Then the files.
 
-Ask me something. The next one is yours.
+What would you ask me?
 
 $NEXORA
 0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6
