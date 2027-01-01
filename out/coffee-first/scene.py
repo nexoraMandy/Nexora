@@ -121,7 +121,7 @@ def mug(st, v, t, h):
     a, z = T(7) - .10, T(10) - .24
     if not a <= t < T(10): return v
     if 'mug' not in st.st: m = cv2.cvtColor(cv2.imread(f'{PA.DIR}/mug.png', cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA).astype(f32); m /= 65535. if m.max() > 300 else 255.; al = m[..., 3]; X, Y = np.where((al > .02).any(0))[0], np.where((al > .02).any(1))[0]; m = m[Y[0] - 4:Y[-1] + 5, X[0] - 4:X[-1] + 5]; m = cv2.copyMakeBorder(m, 30, 30, 30, 30, cv2.BORDER_CONSTANT); st.st['mug'] = np.dstack([m[..., :3], m[..., 3]])
-    m = st.st['mug']; u = pop(t, a, 1.5, .62) * (1 - ss(t, z, z + .24)); cheer = np.exp(-((t - 4.98) / .16) ** 2); x, y = 842 - h[0] * DEG * .55 + 10 * wave(t, 91), lerp(2350, 1668, u) - 34 * cheer + h[1] * DEG * .55; r = -7 - 7 * cheer + 1.5 * wave(t, 92); w = 560; s = m.shape[0] / m.shape[1]; q = cv2.GaussianBlur(np.dstack([m[..., :3] * m[..., 3:], m[..., 3]]), (0, 0), 3.2); q = np.dstack([q[..., :3] / np.maximum(q[..., 3:], 1e-3), q[..., 3]]); v = C.paste(v, q, x, y, w, roll=-r, shadow=.34, soft=30, drop=10); return steam(v, x - 46, y - w * s * .5 + 70, t) if u > .3 else v
+    m = st.st['mug']; u = pop(t, a, 1.5, .62) * (1 - ss(t, z, z + .24)); cheer = np.exp(-((t - 4.98) / .16) ** 2); x, y = 918 - h[0] * DEG * .55 + 10 * wave(t, 91), lerp(2400, 1778, u) - 34 * cheer + h[1] * DEG * .55; r = -7 - 7 * cheer + 1.5 * wave(t, 92); w = 560; s = m.shape[0] / m.shape[1]; q = cv2.GaussianBlur(np.dstack([m[..., :3] * m[..., 3:], m[..., 3]]), (0, 0), 3.2); q = np.dstack([q[..., :3] / np.maximum(q[..., 3:], 1e-3), q[..., 3]]); v = C.paste(v, q, x, y, w, roll=-r, shadow=.34, soft=30, drop=10); return steam(v, x - 46, y - w * s * .5 + 70, t) if u > .3 else v
 
 
 # ---- the questions: (from, to, head, what they ask, colours, turned)
