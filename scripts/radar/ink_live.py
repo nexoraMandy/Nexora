@@ -208,7 +208,7 @@ def fallen(work, shown, rows, now):
         s = work['seen'].get(t)
         if t in work['tokens'] or not s or s['k'] not in ('veto', 'no') or t not in rows:
             continue
-        w = work['tokens'][t] = {'st': 'CLEAN', 'why': [], 'row': {k: rows[t][k] for k in B.ROW if rows[t].get(k) is not None}, 'e': {}, 'try': s['at'], 'mc': int(now), **({'fv': 1} if s.get('fv') else {})}
+        w = work['tokens'][t] = {'st': 'CLEAN', 'why': [], 'row': {k: rows[t][k] for k in B.ROW if rows[t].get(k) is not None}, 'e': {}, 'try': s['at'], 'mc': int(now), **{k: 1 for k in ('fv', 'cv') if s.get(k)}}
         B.reject(work, t, w, s['why'], now)
         work['seen'].pop(t)
 
@@ -225,6 +225,24 @@ def farm_again(work):
         work['events'] = [e for e in work['events'] if e['token'] != t]
 
 
+READ_WRONG = {'BLACKLIST', 'MINTABLE_BY_OWNER', 'WALLETS_BLOCKED', 'CONTRACT_UNREAD'}
+
+
+def contract_again(work, now):
+    """Refused for good only by what the old reader of contracts took for a danger (corrected 1/1/2027, $PRIM and $GPU; api/_scan_evm.cjs): freezing the
+    art of the token, a "mint..." that only answers, a number of a sum, holders whose lock they can undo alone. Whoever has no other reason to be out
+    for good is read again, once: `cv` marks what was read with the new one. Refused again when the danger is real."""
+    alone = lambda x: set(x['why']) & READ_WRONG and not x.get('cv') and not (set(x['why']) - READ_WRONG) & B.PERMANENT  # noqa: E731
+    due_now = {'at': int(now) - AGAIN['no'] - 1, 'k': 'no', 'cv': 1}      # kept in the book, so it is looked for even when no list of the market shows it
+    for s in work['seen'].values():
+        if s['k'] == 'veto' and alone(s):
+            s.update(due_now)
+    for t in [t for t, w in work['tokens'].items() if w['st'] == 'REJECTED' and alone(w)]:
+        w = work['tokens'].pop(t)
+        work['seen'][t] = {'why': w['why'][:6], 's': (w.get('row') or {}).get('symbol') or '?', **due_now}
+        work['events'] = [e for e in work['events'] if e['token'] != t]
+
+
 def order(fresh, page, old, new, rows):
     """The reading order of a turn: accepted in the scan queue, on the page but never read here (they stay out of the live list until
     then), the list (oldest reading first), new ones. A turn reads ~17 tokens: whoever is behind the list waits for the next ones."""
@@ -237,6 +255,7 @@ def main(state_dir, out_dir):
     work = top10.load_json(state / 'ink_work.json', None) or {'version': 1, 'tokens': {}, 'events': []}
     ts, seen, signers = work['tokens'], work.setdefault('seen', {}), work.setdefault('signers', {})
     farm_again(work)
+    contract_again(work, now)
     B.veto(work, (top10.load_json(state / 'activity.json', None) or {}).get('veto') or [], now)
     token_gate.use_standard(work.get('std'))
     head = rpc.head(CHAIN) - 5
@@ -282,7 +301,7 @@ def main(state_dir, out_dir):
             if not r['createdAt']:
                 r['createdAt'] = int(now - (head - mint['block']) * rpc.BLOCK_S[CHAIN])
         if r['gateReasons'] and t not in ts:
-            seen[t] = {'at': int(now), 'k': outcome(r['gateReasons']), 'why': r['gateReasons'][:6], 's': r['symbol'], 'fv': 1}
+            seen[t] = {'at': int(now), 'k': outcome(r['gateReasons']), 'why': r['gateReasons'][:6], 's': r['symbol'], 'fv': 1, 'cv': 1}
         else:
             seen.pop(t, None)
         done.append(r)
@@ -298,7 +317,7 @@ def main(state_dir, out_dir):
         w, g = ts.get(r['token']), got[r['token']]
         if not w:
             continue
-        w['try'], w['mc'], w['fv'] = int(now), int(now), 1
+        w['try'], w['mc'], w['fv'], w['cv'] = int(now), int(now), 1, 1
         if r['links']:
             w['lk'] = [{k: x[k] for k in ('a', 'u', 's', 'h', 'b', 'n', 'q', 'at', 'last', 'tx') if x.get(k) is not None} for x in r['links']]
         if g.get('map'):
