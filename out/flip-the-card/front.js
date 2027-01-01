@@ -104,7 +104,7 @@ async function plan(t) {                                                        
 }
 function pose(t) {
   for (const k in L) L[k].visible = false; for (const m of FL) m.visible = false; for (const k of ['glow', 'ray', 'rip', 'flash']) C[k].visible = false; for (const k of ['g', 'p', 'b']) set(C[k], {on: false}); P.g.visible = P.s.visible = false;
-  const h = C.hero, bob = 9 * Math.sin(t * 2.1), [ua, ub] = h.u; ua.glow.value = ub.glow.value = 0; ua.sweep.value = ub.sweep.value = -2; ub.m.value = t < 17.05 ? TX.cover : TX.KIT;      // nobody sees it before its time
+  const h = C.hero, bob = 9 * Math.sin(t * 2.1), [ua, ub] = h.u; ua.glow.value = ub.glow.value = 0; ua.sweep.value = ub.sweep.value = -2; ub.m.value = t < 17.2 ? TX.cover : TX.KIT;      // nobody sees it before its time
   ua.m.value = t < 18 ? TX.cover : TX.back; for (const q of h.u) q.gain.value = 1;
   // ---- 0: the sealed card, under her chin; 2.75 it turns into the phone
   if (t < 2.95) { const u = io(k01(t, 2.45, 2.95)), a = back(k01(t, -.42, .42), 1.1); set(h, {x: 0, y: -548 + bob - 500 * (1 - a) + 280 * u, z: 140, s: .565 + .25 * u, ry: lerp(-150, 0, a) + 13 * Math.sin(t * 1.7 + .5) * (1 - u) + 90 * inn(k01(t, 2.45, 2.95)), rz: -3 + 2 * Math.sin(t * 1.1), rx: 4 * Math.sin(t * 1.3), shade: .5}); ua.sweep.value = lerp(-.8, .9, k01(t, 1.15, 1.95)); ua.glow.value = .10; } else set(h, {on: false});
