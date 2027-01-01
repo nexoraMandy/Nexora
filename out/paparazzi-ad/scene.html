@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:BC;font-weight:300;src:url(../base-video/fonts/bc300.woff2)}@font-face{font-family:BC;font-weight:400;src:url(../base-video/fonts/bc400.woff2)}@font-face{font-family:BC;font-weight:600;src:url(../base-video/fonts/bc600.woff2)}@font-face{font-family:BC;font-weight:800;src:url(../base-video/fonts/bc800.woff2)}
+*{box-sizing:border-box;margin:0}body{overflow:hidden;position:relative;font-family:BC;--blue:#1c12c4;--ink:#0a0a3a;--red:#ff3a54}
+body>*{position:absolute}.ball{filter:brightness(1.14) saturate(1.18) drop-shadow(0 .45em .5em rgba(20,24,140,.26))}
+.logo{font-weight:600;letter-spacing:.17em;line-height:1;color:var(--ink);white-space:nowrap}
+.h{font-weight:800;color:#fff;line-height:.8;white-space:nowrap;text-transform:uppercase}.h b{font-weight:800;color:#ffcf6a}
+.pill{background:#fff;color:var(--blue);font-weight:600;border-radius:99px;display:grid;place-items:center;white-space:nowrap}
+</style><body><script>
+const s=new URLSearchParams(location.search).get('s'),B=document.body,E=(t,c,css,h)=>{const e=document.createElement(t);if(c)e.className=c;e.style.cssText=css;if(h)e.innerHTML=h;B.appendChild(e);return e};
+const ball=(k,x,y,r,o='')=>{const e=E('img','ball',`left:${x-r}px;top:${y-r}px;width:${2*r}px;height:${2*r}px;font-size:${r}px;${o}`);e.src=`w/${k}.png`};
+const lines=(w,h,L)=>{E('div','',`left:0;top:0;width:${w}px;height:${h}px`,`<svg width="${w}" height="${h}">${L.map(([a,b,c,d,e,f,col,sw])=>`<path d="M${a} ${b}Q${c} ${d} ${e} ${f}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"/>`).join('')}</svg>`)};
+if(s=='square'){
+ B.style.cssText+='width:1200px;height:1200px;background:radial-gradient(circle 760px at 600px 330px,#fff 0,#eaf0ff 45%,#bccaff 100%)';
+ lines(1200,700,[[180,330,250,210,330,262,'#7d90ff',5],[180,330,120,430,92,520,'#36c98b',5],[330,262,330,360,292,470,'#7d90ff',5],[1010,250,1100,290,1100,410,'#ff6d82',5],[1010,250,930,330,930,420,'#36c98b',5]]);
+ ball('y',180,330,66);ball('b',338,256,34);ball('g',92,530,40);ball('g',286,480,26);
+ ball('g',1000,250,44);ball('r',1092,420,62);ball('b',926,440,24);
+ E('div','','left:0;top:606px;width:1200px;height:594px;background:linear-gradient(180deg,#1f15cf,#150c9e)');
+ const m=E('img','','left:150px;top:62px;width:900px;-webkit-mask:linear-gradient(180deg,#000 549px,transparent 600px)');m.src='w/mandy.png';
+ E('div','logo','left:60px;top:58px;font-size:88px','NEXORA');
+ E('div','h','left:0;width:1200px;text-align:center;top:630px;font-size:254px','Did the<br>dev <b>sell?</b>').id='h';
+ E('div','pill','left:290px;top:1082px;width:620px;height:84px;font-size:60px;letter-spacing:.03em','nexorapons.app');
+}else{
+ B.style.cssText+='width:1400px;height:100px;background:linear-gradient(90deg,#c3d0ff 0,#f3f6ff 24%,#fff 50%,#f3f6ff 76%,#c3d0ff 100%)';
+ lines(1400,100,[[34,62,70,20,112,34,'#7d90ff',2.5],[112,34,130,70,160,78,'#36c98b',2.5],[1262,66,1300,90,1330,70,'#7d90ff',2.5]]);
+ ball('y',36,60,20);ball('b',112,32,11);ball('g',158,80,9);ball('g',1264,68,9);ball('r',1336,68,17);
+ E('div','logo','left:196px;top:29px;font-size:42px','NEXORA');
+ const w=E('div','','left:350px;top:0;width:240px;height:100px;overflow:hidden;z-index:3');w.innerHTML='<img src="w/mandy.png" style="position:absolute;left:14px;top:5px;width:204px">';
+ E('div','','left:384px;top:0;width:664px;height:100px;background:radial-gradient(ellipse 120px 78px at 82px 46px,#7f92ff 0,rgba(90,100,255,.55) 52%,transparent 100%),linear-gradient(90deg,#1c12c4,#2a1fe0);z-index:2;clip-path:polygon(26px 0,100% 0,calc(100% - 26px) 100%,0 100%)');
+ E('div','h','left:544px;top:12px;font-size:66px;z-index:4;letter-spacing:.005em','Did the dev <b>sell?</b>').id='h';
+ E('div','','left:546px;top:70px;font-size:23px;line-height:1;font-weight:600;color:#dfe5ff;z-index:4;white-space:nowrap;letter-spacing:.02em','Check it on NEXORA before you buy.');
+ E('div','pill','left:1064px;top:31px;width:182px;height:38px;font-size:25px;background:#0a0a3a;color:#fff','nexorapons.app');
+}
+</script>
