@@ -38,7 +38,9 @@ Bordões: "Here's what I found." (prioridade 1, antes da cena 6) e "Let's find s
 ## Legenda (termina com o CA, sem o link do site)
 Caught by @Paparazzidotfun 📸
 
-They put me on the front page. Then on a billboard. Now people get missions to take my picture.
+Top of the page. Side of the page. Even on a billboard, and people get missions to take my picture.
+
+Yes, it says sponsored. Let me have this moment.
 
 $NEXORA
 0xe3dc40f3951b4a4079ec689e6e59e57be2707fd6
