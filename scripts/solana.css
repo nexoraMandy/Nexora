@@ -1,0 +1,30 @@
+/* EVM | SOLANA: the switch beside the title of the map; on a phone, a row of its own under it */
+#nxso { display: inline-flex; flex: none; gap: 3px; padding: 3px; margin: 0 auto 0 16px; border: 1px solid rgba(143, 163, 255, .24); border-radius: 12px; background: rgba(6, 10, 30, .66); }
+#nxso[hidden] { display: none; }
+#nxso button { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; padding: 0 13px; white-space: nowrap; border: 0; border-radius: 9px; background: none; color: #a9b6de; font: 600 14px/1 var(--fd, "Barlow Condensed"), sans-serif; letter-spacing: .14em; cursor: inherit; transition: background .18s, color .18s; }
+#nxso button i { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(135deg, #31ce81 0 34%, #4f6dff 34% 68%, #9a6bff 68%); opacity: .55; }
+#nxso button[data-so="sol"] i { background: linear-gradient(135deg, #19e3a8, #8b5cff); }
+#nxso button:hover { color: #eef2ff; }
+#nxso button[aria-selected="true"] { background: rgba(79, 109, 255, .26); color: #fff; box-shadow: inset 0 0 0 1px rgba(143, 163, 255, .5); }
+#nxso button[data-so="sol"][aria-selected="true"] { background: linear-gradient(100deg, rgba(25, 227, 168, .24), rgba(139, 92, 255, .34)); box-shadow: inset 0 0 0 1px rgba(25, 227, 168, .5); }
+#nxso button[aria-selected="true"] i { opacity: 1; }
+#nxso button:focus-visible { outline: 2px solid #8fa3ff; outline-offset: 2px; }
+.nx-history-tag[data-network="solana"] { color: #8ff3d6; border-color: rgba(25, 227, 168, .45); background: linear-gradient(100deg, rgba(25, 227, 168, .12), rgba(139, 92, 255, .18)); }
+#nxso-none { position: absolute; inset: auto 12% 46%; margin: 0; color: #b9c4e8; font-size: 15px; line-height: 1.55; text-align: center; pointer-events: none; } #nxso-none[hidden] { display: none; }
+/* how the list is made: three numbers and the reasons */
+.nxso-how ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 18px; padding: 0; list-style: none; }
+.nxso-how ol li { padding: 14px 16px; border: 1px solid rgba(143, 163, 255, .2); border-radius: 12px; }
+.nxso-how ol b { display: block; font: 600 30px/1.05 var(--fd, "Barlow Condensed"), sans-serif; color: #eef2ff; }
+.nxso-how ol span { display: block; margin-top: 5px; color: #a9b6de; font-size: 13px; line-height: 1.4; }
+.nxso-how ol .ok { border-color: rgba(25, 227, 168, .45); } .nxso-how ol .ok b { color: #5ff0c4; }
+.nxso-how h4 { margin: 0 0 10px; color: #c8d2f4; font-size: 13px; letter-spacing: .1em; }
+.nxso-how ul { margin: 0 0 12px; padding: 0; list-style: none; }
+.nxso-how ul li { display: grid; grid-template-columns: minmax(0, 46%) 1fr 48px; align-items: center; gap: 14px; padding: 6px 0; color: #b9c4e8; font-size: 14px; line-height: 1.35; }
+.nxso-how ul i { display: block; height: 6px; border-radius: 3px; background: rgba(143, 163, 255, .12); position: relative; overflow: hidden; } .nxso-how ul i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 3px; background: #7f6bff; }
+.nxso-how ul b { text-align: right; color: #eef2ff; font-weight: 600; }
+@media (max-width: 860px) {
+  html:not(.nxap-d) .tbar { flex-wrap: wrap; }
+  #nxso { order: 5; flex: 1 0 100%; margin: 0; } #nxso button { flex: 1; justify-content: center; min-height: 40px; font-size: 15px; }
+  .nxso-how ol { grid-template-columns: 1fr; gap: 8px; } .nxso-how ol li { display: flex; align-items: baseline; gap: 12px; padding: 11px 14px; } .nxso-how ol span { margin: 0; }
+  .nxso-how ul li { grid-template-columns: 1fr 44px; } .nxso-how ul i { grid-column: 1 / -1; grid-row: 2; }
+}

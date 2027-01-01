@@ -20,13 +20,23 @@ async function nxWcAsk(net, a) {
   }
   return null;
 }
+// a Solana wallet: its SOL, and the dollars (USDC and USDT) in its token accounts
+async function nxWcSol(a) {
+  const ask = (method, params) => fetch("https://solana-rpc.publicnode.com", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({jsonrpc: "2.0", id: 1, method, params}), signal: AbortSignal.timeout(8000)})
+    .then(r => r.json()).then(d => { if (!d || !d.result) throw Error("no answer"); return d.result.value; });
+  const usd = m => ask("getTokenAccountsByOwner", [a, {mint: m}, {encoding: "jsonParsed"}]).then(L => L.reduce((s, x) => s + (x.account.data.parsed.info.tokenAmount.uiAmount || 0), 0));
+  try { const [sol, c, t] = await Promise.all([ask("getBalance", [a]), usd("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"), usd("Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB")]); return {sol: sol / 1e9, usd: c + t}; } catch { return null; }
+}
 async function nxWcRead(w) {
   const l = NXWC.live[w.full];
   if (NXWC.busy[w.full] || l && Date.now() - l.at < 45e3) return;
   NXWC.busy[w.full] = 1;
   try {
+    if (w.net === "solana") { const s = await nxWcSol(w.full); if (s) NXWC.live[w.full] = {at: Date.now(), s}; }
+    else {
     const [r, b, k] = await Promise.all([nxWcAsk("robinhood", w.full), nxWcAsk("base", w.full), NXNETS.ink ? nxWcAsk("ink", w.full) : {eth: 0, usd: 0}]);
     if (r && b && k) NXWC.live[w.full] = {at: Date.now(), r, b, k};
+    }
   } finally { delete NXWC.busy[w.full]; }
   nxWcDraw();
 }
@@ -34,6 +44,12 @@ async function nxWcRead(w) {
 function nxWcMoney(w) {
   const x = typeof nxLvOf === "function" ? nxLvOf(w) : null, d = typeof nxLvData === "function" ? nxLvData() : null, l = NXWC.live[w.full], px = d && d.eth;
   const tokens = x && Number.isFinite(x.h) ? x.h : null;
+  if (l && l.s) {
+    const ps = (nxMarket.quotes["solana:so11111111111111111111111111111111111111112"] || {}).priceUsd;
+    if (!ps) return null;
+    const parts = [["SOL", l.s.sol * ps, "kn", l.s.sol, 3], [nxV3T("Dollars", "Dólar"), l.s.usd, "u", l.s.usd, 0]].filter(p => p[1] >= .5).map(([n, v, c, q, dg]) => ({n, v, c, q, dg}));
+    return {cash: parts.reduce((s, p) => s + p.v, 0), tokens, parts, at: l.at / 1e3, now: 1};
+  }
   if (l && px) {
     const parts = [["ETH", l.r.eth * px, "e", l.r.eth, 4], ["USDG", l.r.usd, "u", l.r.usd, 0], ["ETH · Base", l.b.eth * px, "b", l.b.eth, 4], ["USDC · Base", l.b.usd, "c", l.b.usd, 0], ["ETH · Ink", l.k.eth * px, "kn", l.k.eth, 4], [nxV3T("Dollars · Ink", "Dólar · Ink"), l.k.usd, "kn", l.k.usd, 0]].filter(p => p[1] >= .5).map(([n, v, c, q, dg]) => ({n, v, c, q, dg}));
     return {cash: parts.reduce((s, p) => s + p.v, 0), tokens, parts, at: l.at / 1e3, now: 1};

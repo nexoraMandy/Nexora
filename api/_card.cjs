@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
 const dir = path.join(__dirname, '_card'), fdir = path.join(__dirname, '_fonts');
 const FONT = {b: 'barlow-600', l: 'barlow-300', m: 'plexmono-400'};
 const FAM = {b: 'font-family="Barlow Condensed SemiBold" font-weight="600"', l: 'font-family="Barlow Condensed Light" font-weight="300"', m: 'font-family="IBM Plex Mono" font-weight="400"'};
-const NET = {robinhood: {n: 'ROBINHOOD CHAIN', c: '#56f0a0', mid: '#168c5c', deep: '#02140f'}, base: {n: 'BASE', c: '#8fa9ff', mid: '#2242e6', deep: '#040724'}, ink: {n: 'INK', c: '#c39bff', mid: '#7132f5', deep: '#0c0428'}};
+const NET = {robinhood: {n: 'ROBINHOOD CHAIN', c: '#56f0a0', mid: '#168c5c', deep: '#02140f'}, base: {n: 'BASE', c: '#8fa9ff', mid: '#2242e6', deep: '#040724'}, ink: {n: 'INK', c: '#c39bff', mid: '#7132f5', deep: '#0c0428'}, solana: {n: 'SOLANA', c: '#5ff0c4', mid: '#6b3df0', deep: '#05081f'}};
 const UP = '#6ff0ac', DOWN = '#ff8f99', DIM = '#a9b4dc', GOLD = '#ffd6a6';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const kept = new Map();

@@ -1,7 +1,7 @@
 // Display-only Dex Screener adapter. Never changes risk, wallet history or scores.
 const {logoId} = require('./_logo.cjs');
-const ADDRESS = /^0x[0-9a-f]{40}$/i;
-const CHAINS = new Set(['robinhood', 'base', 'ink']);
+const {ADDR, POOL, canon} = require('./_addr.cjs');
+const CHAINS = new Set(['robinhood', 'base', 'ink', 'solana']);
 const TTL = 10000;
 const finite = (v, positive = false) => {
   if (typeof v !== 'number' && (typeof v !== 'string' || !v.trim())) return null;
@@ -9,7 +9,7 @@ const finite = (v, positive = false) => {
   return Number.isFinite(n) && (!positive || n > 0) ? n : null;
 };
 const nonnegative = v => { const n = finite(v); return n !== null && n >= 0 ? n : null; };
-const keyOf = (chain, address) => chain + ':' + address.toLowerCase();
+const keyOf = (chain, address) => chain + ':' + address.toLowerCase();        // the page looks for it in small letters, whatever the network
 
 // The other side of the pool (ETH, USDG…): the liquidity without the token itself, what sellers can really be paid with.
 function poolMoney(p) {
@@ -20,13 +20,13 @@ function poolMoney(p) {
 function selectQuote(pairs, chain, address, queriedAt, preferredPool = null) {
   // priceUsd applies to baseToken, never mistakenly price a quoteToken or clone.
   const candidates = pairs.filter(p => p && p.chainId === chain &&
-    p.baseToken?.address?.toLowerCase() === address.toLowerCase() &&
-    (!preferredPool || p.pairAddress?.toLowerCase() === preferredPool.toLowerCase()) &&
+    canon(p.baseToken?.address) === canon(address) &&
+    (!preferredPool || canon(p.pairAddress) === canon(preferredPool)) &&
     finite(p.priceUsd, true) !== null && finite(p.liquidity?.usd, true) !== null)
     .sort((a,b) => Number(b.liquidity.usd) - Number(a.liquidity.usd));
   const p = candidates[0];
   if (!p) return null;
-  return { chain, address, source: 'dexscreener', queriedAt, pairAddress: typeof p.pairAddress === 'string' ? p.pairAddress.toLowerCase() : null,
+  return { chain, address, source: 'dexscreener', queriedAt, pairAddress: typeof p.pairAddress === 'string' ? canon(p.pairAddress) : null,
     priceUsd: finite(p.priceUsd,true), marketCap: nonnegative(p.marketCap),
     fdv: nonnegative(p.fdv), liquidityUsd: nonnegative(p.liquidity?.usd), poolMoneyUsd: poolMoney(p),
     volume24h: nonnegative(p.volume?.h24), change24h: finite(p.priceChange?.h24),
@@ -59,10 +59,10 @@ function volumeLevel(v24, rule) {
 function createMarketFeed(tokens, fetcher = (...args) => fetch(...args), now = Date.now) {
   const byChain = {}, preferred = new Map();
   for (const {chain,address,pool} of tokens) {
-    if (!CHAINS.has(chain) || !ADDRESS.test(address)) continue;
+    if (!CHAINS.has(chain) || !ADDR.test(canon(address))) continue;
     const group = byChain[chain] ||= new Set();
-    group.add(address.toLowerCase());
-    if (typeof pool === 'string' && /^0x(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(pool)) preferred.set(keyOf(chain,address),pool.toLowerCase());
+    group.add(canon(address));
+    if (typeof pool === 'string' && POOL.test(canon(pool))) preferred.set(keyOf(chain,address),canon(pool));
   }
   let cached, expires = 0, pending;
   async function read() {

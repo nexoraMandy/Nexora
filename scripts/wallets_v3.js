@@ -1427,7 +1427,7 @@ function nxV3LiveTag(el, on) {
   el.textContent = on ? "LIVE" : "SNAPSHOT DATA";
 }
 function nxV3Tags() {
-  const live = !!nxV3Top();
+  const live = !!(typeof nxSoIs === "function" && nxSoIs() ? nxV3Base("solana") : nxV3Top());
   nxV3LiveTag(document.querySelector(".tbar .demo"), live && ut.view === "tokens");
   document.querySelectorAll("[data-nx-v3-radar],[data-nx-v3-top],[data-nx-v3-p2],[data-nx-v3-rej]").forEach(el => {
     const sec = el.closest(".sec");

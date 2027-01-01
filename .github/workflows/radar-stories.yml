@@ -45,7 +45,7 @@ jobs:
             t0=$SECONDS
             rm -rf .st-in .st-out; mkdir -p .st-in .st-out
             if git fetch -q --depth 1 origin "$BRANCH"; then
-              for f in top10.json base.json ink.json stories.json stories_work.json dv dvb dvi; do git archive FETCH_HEAD "radar/$f" 2>/dev/null | tar -x -C .st-in 2>/dev/null || true; done
+              for f in top10.json base.json ink.json sol.json stories.json stories_work.json dv dvb dvi dvs; do git archive FETCH_HEAD "radar/$f" 2>/dev/null | tar -x -C .st-in 2>/dev/null || true; done
               timeout 420 python3 scripts/radar/stories.py .st-in/radar .st-out || echo "the turn did not finish"
               if [ -f .st-out/stories.json ] && [ -f .st-out/stories_work.json ]; then
                 scripts/radar/commit_state.sh "$BRANCH" "radar: stories" 'cp .st-out/stories.json .st-out/stories_work.json "$STATE/radar/"' || true

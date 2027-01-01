@@ -31,7 +31,7 @@ def check(d):
         if not re.fullmatch(r'https://[^\s"<>]+', u or ''):
             raise SystemExit(f'token_thesis: {a}: link inválido {u!r}')
     for a, t in d['tokens'].items():
-        if not re.fullmatch(r'0x[0-9a-f]{40}', a):
+        if not re.fullmatch(r'0x[0-9a-f]{40}|[1-9A-HJ-NP-Za-km-z]{32,44}', a):
             raise SystemExit(f'token_thesis: endereço inválido {a}')
         link(a, t['site'])
         for k in ('kind', 'stage', 'line', 'is', 'why', 'must'):

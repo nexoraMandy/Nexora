@@ -9,7 +9,7 @@ const branches = (file, env = process.env.VERCEL_ENV) => env !== 'preview' ? [ST
 const REPO = 'nexoraMandy/Nexora';
 const ROOT = 'https://raw.githubusercontent.com/' + REPO + '/';
 const BASE = ROOT + STATE_BRANCH + '/radar/';
-const FILE = /^[a-z0-9_]+\.json$|^dv[bi]?\/0x[0-9a-f]{40}\.json$/;
+const FILE = /^[a-z0-9_]+\.json$|^dv[bi]?\/0x[0-9a-f]{40}\.json$|^dvs\/[1-9A-HJ-NP-Za-km-z]{32,44}\.json$/;
 
 function createStateReader(ttl = 30000, fetcher = (...a) => fetch(...a), now = Date.now) {
   const cache = new Map();

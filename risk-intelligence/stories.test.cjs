@@ -22,7 +22,7 @@ test('the newest reading of each part answers, and an unknown token has an empty
 });
 
 const box = vm.createContext({Map, Math, Number, Date, encodeURIComponent});
-vm.runInContext(src + ';this.K = NXTYK; this.F = NXTYF; this.flags = nxTyFlags; this.con = nxTyCon; this.who = nxTyWho; this.did = nxTyDid; this.by = NXTY.by;', Object.assign(box, {nxThKey: t => t.full, nxV3T: a => a, nxThL: x => x[0], nxV3Num: (v, d) => String(+v.toFixed(d || 0)), nxThClean: t => !!t.ok, nxV3Rej: () => null}));
+vm.runInContext(src + ';this.K = NXTYK; this.F = NXTYF; this.flags = nxTyFlags; this.con = nxTyCon; this.who = nxTyWho; this.did = nxTyDid; this.by = NXTY.by;', Object.assign(box, {nxThKey: t => t.full, nxLow: a => (a || "").toLowerCase(), nxAddr: a => /^0x[0-9a-f]{40}$/.test(a || ""), nxV3T: a => a, nxThL: x => x[0], nxV3Num: (v, d) => String(+v.toFixed(d || 0)), nxThClean: t => !!t.ok, nxV3Rej: () => null}));
 
 test('every kind and every admission the robot knows has its words, in both languages, and none promises or gives a verdict', () => {
   const kinds = [...py.slice(py.indexOf('KINDS = {'), py.indexOf('WEIGHT =')).matchAll(/^ {4}'(\w+)': r/gm)].map(m => m[1]), codes = [...py.slice(py.indexOf('FLAGS = {'), py.indexOf('MAINNET =')).matchAll(/^ {4}'([A-Z]+)': re/gm)].map(m => m[1]);

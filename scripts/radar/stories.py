@@ -13,7 +13,7 @@ What people wrote is never copied (part of it is insults): only who, when, how m
 they are not read: the page has a button that opens the search of X. The texts written by us (data/nexora_theses.json) stay on top; this fills in the rest.
 
   python3 scripts/radar/stories.py STATE OUT       one turn: STATE = radar/ of the state branch, OUT gets stories.json and stories_work.json
-  python3 scripts/radar/stories.py --seed STATE    reads everything now (~1 min) and writes api/_stories_seed.json, what the site answers before the robot has written
+  python3 scripts/radar/stories.py --seed STATE [CHAIN]    reads everything now (~1 min), or the tokens of one network, and writes api/_stories_seed.json, what the site answers before the robot has written
 """
 import concurrent.futures as cf
 import html
@@ -37,10 +37,19 @@ SITE_S, CALLS_S, AGAIN_S = 6 * 3600, 1800, 1800
 TURN_SITES, TURN_CALLS = 12, 40                      # tokens read in one turn (a new one always comes first)
 KEEP_S = 3 * 86400                                   # a token that left the lists keeps its story this long
 PAGES = 5                                            # pages of a website besides the first one
-LISTS = {'top10': ('robinhood', 'dv'), 'base': ('base', 'dvb'), 'ink': ('ink', 'dvi')}
+LISTS = {'top10': ('robinhood', 'dv'), 'base': ('base', 'dvb'), 'ink': ('ink', 'dvi'), 'sol': ('solana', 'dvs')}
 DIRS = dict(LISTS.values())
 MAP = Path(__file__).resolve().parents[2] / 'data' / 'nexora_map_tokens.json'      # written by the build
 SEED = Path(__file__).resolve().parents[2] / 'api' / '_stories_seed.json'
+
+ADDR = re.compile(r'0x[0-9a-f]{40}|[1-9A-HJ-NP-Za-km-z]{32,44}')                   # of the EVM networks, in small letters, or of Solana, where a capital letter is another address
+
+
+def canon(a):
+    """an address in the one way it is written here"""
+    a = str(a or '')
+    return a.lower() if a[:2].lower() == '0x' else a
+
 
 # ------------------------------------------------------------------ the kind of project, by the words of its site. The texts of each kind are in token_thesis.js (NXTHK)
 KINDS = {
@@ -98,7 +107,7 @@ def sentences(t):
 def quote(s, m):
     """The sentence, cut around what matters when it is long. None = it carries a link or an address."""
     s = ''.join(c for c in s if c.isprintable() and c not in '<>"')
-    if re.search(r'(?i)https?:|www\.|0x[0-9a-f]{6}|@\w', s):
+    if re.search(r'(?i)https?:|www\.|0x[0-9a-f]{6}|@\w|\b[1-9A-HJ-NP-Za-km-z]{32,44}\b', s):
         return None
     if len(s) <= 190:
         return s
@@ -239,7 +248,7 @@ def keep_flags(new, old):
 # ------------------------------------------------------------------ the wallet that launched it, in numbers
 def dev(m):
     """From the map of the dev (scripts/radar/dev_map.py, base_map.py, scan_tokens.cjs)."""
-    if not m or not re.fullmatch(r'0x[0-9a-f]{40}', m.get('dev') or ''):
+    if not m or not ADDR.fullmatch(m.get('dev') or ''):
         return None
     E, now, deep = m.get('events') or [], m.get('now') or {}, m.get('deep') or {}
     pct = lambda *k: round(sum(e.get('pct') or 0 for e in E if e.get('k') in k), 3)      # noqa: E731
@@ -316,7 +325,7 @@ def profile(chain, tokens):
     out, pairs = {}, {}
     for i in range(0, len(tokens), 30):
         for q in _json(f'https://api.dexscreener.com/tokens/v1/{chain}/' + ','.join(tokens[i:i + 30])) or []:
-            pairs.setdefault(str((q.get('baseToken') or {}).get('address') or '').lower(), []).append(q)
+            pairs.setdefault(canon((q.get('baseToken') or {}).get('address')), []).append(q)
     for t in tokens:
         if pairs.get(t):
             x, web = pc.links(token_radar.project_links(pairs[t]))
@@ -327,7 +336,7 @@ def profile(chain, tokens):
 
 # ------------------------------------------------------------------ one turn
 def tokens(state):
-    """{token: {chain, dir, web, says}} of the three lists, the refused and the accepted ones included"""
+    """{token: {chain, dir, web, says}} of the four lists, the refused and the accepted ones included"""
     out = {}
     for f, (chain, d) in LISTS.items():
         try:
@@ -335,8 +344,8 @@ def tokens(state):
         except (OSError, ValueError):
             continue
         for i, x in enumerate((L.get('list') or []) + (L.get('phase2') or []) + (L.get('rejected') or [])):
-            t = str(x.get('token') or '').lower()
-            if re.fullmatch(r'0x[0-9a-f]{40}', t):
+            t = canon(x.get('token'))
+            if ADDR.fullmatch(t):
                 o = out.setdefault(t, {'chain': chain, 'dir': d, 'o': i, 'web': None, 'says': None, 'sym': str(x.get('sym') or '').lstrip('$')})
                 o['web'] = o['web'] or pc.links({'web': x.get('web')})[1]; o['says'] = o['says'] or (x.get('pj') or {}).get('d')
     try:                                                                        # and the ones the site was published with: they show around the wallets that traded them
@@ -418,12 +427,20 @@ def main(state, out):
         (out / name).write_text(json.dumps(d, ensure_ascii=False, separators=(',', ':'), sort_keys=True) + '\n', encoding='utf-8')
 
 
-def seed(state):
-    S, _ = turn(Path(state), time.time(), sites=500, most=500)
+def seed(state, chain=None):
+    """chain: only the tokens of one network are read, and the others keep what the seed had"""
+    global DIRS
+    if chain:
+        old = json.loads(SEED.read_text(encoding='utf-8'))
+        DIRS = {chain: DIRS[chain]}
+        S, _ = turn(Path(state), time.time(), sites=500, most=500)
+        S['tokens'] = {**{t: s for t, s in old['tokens'].items() if s.get('c') != chain}, **S['tokens']}
+    else:
+        S, _ = turn(Path(state), time.time(), sites=500, most=500)
     for s in S['tokens'].values():
         s.pop('seen', None)
     SEED.write_text(json.dumps(S, ensure_ascii=False, separators=(',', ':'), sort_keys=True) + '\n', encoding='utf-8')
 
 
 if __name__ == '__main__':
-    seed(sys.argv[2]) if sys.argv[1] == '--seed' else main(*sys.argv[1:3])
+    seed(*sys.argv[2:4]) if sys.argv[1] == '--seed' else main(*sys.argv[1:3])

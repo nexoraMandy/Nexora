@@ -1,12 +1,12 @@
 // GET /t/0x… and /w/0x… (vercel.json): what X, Telegram and the others read when somebody shares a token or a wallet of the site: its name, its picture
 // (api/card.js) and nothing else. A person is taken to the site at once, with that token or wallet open.
-const {info, usd, ADDR} = require('./_share.cjs');
+const {info, usd, ADDR, canon} = require('./_share.cjs');
 const SITE = 'https://nexorapons.app';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.setHeader('Allow', 'GET'); return res.status(405).json({error: 'method_not_allowed'}); }
-  const q = req.query || {}, k = String(q.k), a = String(q.a || '').toLowerCase(), good = /^[tw]$/.test(k) && ADDR.test(a);
+  const q = req.query || {}, k = String(q.k), a = canon(q.a || ''), good = /^[tw]$/.test(k) && ADDR.test(a);
   const d = good ? await info(k, a).catch(() => null) : null;
   const to = good ? '/#/' + k + '/' + a : '/', hour = new Date().toISOString().slice(0, 13).replace(/\D/g, '');
   const title = !d ? 'NEXORA — AI Wallet Intelligence' : k === 't' ? `${d.name} on NEXORA` : d.rank == null ? `Wallet ${d.name} · under observation on NEXORA` : `Wallet ${d.name} · No. ${d.rank} on NEXORA`;

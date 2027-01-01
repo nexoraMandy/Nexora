@@ -4,7 +4,7 @@
 // answer, the live Base list (scripts/radar/base_live.py, .github/workflows/radar-base.yml): `base`, and ?dv=0x… gives the dev wallet map of a token of that list (radar/dv/<token>.json, radar/dvb/ for Base, radar/dvi/ for Ink); `ink` = the live list of Ink (ink_live.py, radar-ink.yml). ?st=0x… gives the story of a token (stories.py, radar-stories.yml).
 const {createStateReader, BASE} = require('./_state.cjs');
 const URL = BASE + 'activity.json';
-const ADDR = /^0x[0-9a-f]{40}$/, TX = /^0x[0-9a-f]{64}$/, POOL = /^0x(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+const {ADDR, TX, POOL, canon, isSol} = require('./_addr.cjs');
 let cached = null, expires = 0, pending = null;
 const num = v => typeof v === 'number' && Number.isFinite(v) ? v : null;
 const readState = createStateReader(30000);
@@ -217,10 +217,10 @@ module.exports = async (req, res) => {
   const q = req.query || {};
   if (Object.keys(q).some(k => k !== '_vercel_share' && k !== 'dv' && k !== 'x' && k !== 'st')) return res.status(400).json({error: 'unexpected_query'});
   if ('dv' in q) {
-    const token = String(q.dv || '').toLowerCase();
+    const token = canon(q.dv || '');
     if (!ADDR.test(token)) return res.status(400).json({error: 'bad_token'});
     try {
-      const map = cleanMap(await readState('dv/' + token + '.json'), token) || cleanMap(await readState('dvb/' + token + '.json'), token) || cleanMap(await readState('dvi/' + token + '.json'), token);
+      const map = isSol(token) ? cleanMap(await readState('dvs/' + token + '.json'), token) : cleanMap(await readState('dv/' + token + '.json'), token) || cleanMap(await readState('dvb/' + token + '.json'), token) || cleanMap(await readState('dvi/' + token + '.json'), token);
       if (!map) { res.setHeader('Cache-Control', 'no-store'); return res.status(404).json({error: 'no_map'}); }
       res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
       res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=60, stale-while-revalidate=60');
@@ -232,7 +232,7 @@ module.exports = async (req, res) => {
   }
   // ?st=0x…: the story of one token (its site, its dev, who recommends it), asked for when somebody opens it
   if ('st' in q) {
-    const token = String(q.st || '').toLowerCase();
+    const token = canon(q.st || '');
     if (!ADDR.test(token)) return res.status(400).json({error: 'bad_token'});
     const live = await readState('stories.json').catch(() => null);
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
@@ -254,11 +254,12 @@ module.exports = async (req, res) => {
     }
   }
   try {
-    const [data, top, base, ink, wallets, life] = await Promise.all([read(), readState('top10.json').then(cleanTop).catch(() => null), readState('base.json').then(cleanTop).catch(() => null), readState('ink.json').then(cleanTop).catch(() => null),
+    const [data, solana, top, base, ink, wallets, life] = await Promise.all([read(), readState('sol.json').then(cleanTop).catch(() => null), readState('top10.json').then(cleanTop).catch(() => null), readState('base.json').then(cleanTop).catch(() => null), readState('ink.json').then(cleanTop).catch(() => null),
       readState('wallets.json').then(cleanWallets).catch(() => null), readState('life.json').then(cleanLife).catch(() => null)]);
     if (top) data.top = top; else delete data.top;
     if (base) data.base = base; else delete data.base;
     if (ink) data.ink = ink; else delete data.ink;
+    if (solana) data.solana = solana; else delete data.solana;
     if (wallets) data.wallets = wallets; else delete data.wallets;
     if (life) data.life = life; else delete data.life;
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');

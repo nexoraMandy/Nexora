@@ -7,8 +7,8 @@ const {selectQuote} = require('./_market_data.cjs');
 const {chainOf} = require('./logo.js');
 const tokens = require('./_market_tokens.json');
 const PATH = require('./_price_path.cjs');
-const ADDR = /^0x[0-9a-f]{40}$/, POOL = /^0x(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
-const pools = new Map(tokens.map(t => [String(t.address).toLowerCase(), typeof t.pool === 'string' ? t.pool.toLowerCase() : null]));
+const {ADDR, POOL, canon} = require('./_addr.cjs');
+const pools = new Map(tokens.map(t => [canon(t.address), typeof t.pool === 'string' ? canon(t.pool) : null]));
 const kept = new Map(), pending = new Map();
 const short = v => +Number(v).toPrecision(6);
 
@@ -37,13 +37,14 @@ async function load(token, chain, r) {
   const pairs = await json('https://api.dexscreener.com/tokens/v1/' + chain + '/' + token, 5000);
   const list = Array.isArray(pairs) ? pairs : [], q = selectQuote(list, chain, token, new Date().toISOString(), pools.get(token)) || selectQuote(list, chain, token, new Date().toISOString());
   if (!q || !POOL.test(q.pairAddress || '')) return null;
-  const pair = list.find(p => String(p.pairAddress).toLowerCase() === q.pairAddress) || {}, now = Date.now() / 1000, age = q.pairCreatedAt ? (Date.now() - q.pairCreatedAt) / 3600e3 : 200, [span, step, kind] = range(r, age);
+  const pair = list.find(p => canon(p.pairAddress) === q.pairAddress) || {}, now = Date.now() / 1000, age = q.pairCreatedAt ? (Date.now() - q.pairCreatedAt) / 3600e3 : 200, [span, step, kind] = range(r, age);
   const chg = {h1: q.change1h, h6: q.change6h, h24: q.change24h}, done = (o, src) => ({token, chain, pool: q.pairAddress, r: r || '', step, o, src, at: new Date().toISOString()});
   const gecko = async () => rows(await json(`https://api.geckoterminal.com/api/v2/networks/${chain}/pools/${q.pairAddress}/ohlcv/${kind}&currency=usd&token=${token}`, 6000)).filter(c => !span || c[0] >= now - span - step);
   const good = o => o.length > 1 && PATH.agrees(o, q.priceUsd, chg, now);
   let o = await gecko().catch(() => []), wrong = o.length > 1 && !good(o);
   if (o.length > 1 && !wrong) return done(o, 'gecko');
-  try {
+  // the reading trade by trade knows the EVM pools only: for Solana the candles are asked again
+  if (chain !== 'solana') try {
     const S = await PATH.swaps({chain, pool: q.pairAddress, token, quote: String((pair.quoteToken || {}).address || '').toLowerCase(), price: q.priceUsd}, Math.max(span ? now - span : 0, q.pairCreatedAt ? q.pairCreatedAt / 1000 - 3600 : 0), 15000), c = PATH.candles(S, step);
     if (c.length > 1) return done(c, 'chain');
   } catch (e) { console.warn('[chart] chain', token.slice(0, 8), e && e.message); }
@@ -68,7 +69,7 @@ async function chart(token, chain, r) {
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return res.status(405).json({error: 'method_not_allowed'}); }
-  const q = req.query || {}, token = String(q.t || '').toLowerCase(), r = String(q.r || '');
+  const q = req.query || {}, token = canon(q.t || ''), r = String(q.r || '');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   if (!ADDR.test(token) || Object.keys(q).some(k => !['t', 'r', '_vercel_share'].includes(k)) || r && !['d', 'w', 'm', 'a'].includes(r)) return res.status(400).json({error: 'bad_request'});
   try {

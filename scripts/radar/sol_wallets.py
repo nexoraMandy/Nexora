@@ -1,0 +1,302 @@
+"""The wallets of Solana, with the same Score V3 and the same bar as the other networks (METHODOLOGY_V3.md, section 1) -> data/nexora_wallet_scores_sol.json.
+
+    NEXORA_CACHE=PASTA python3 scripts/radar/sol_wallets.py seek     who to look at: who bought the risen tokens early, and who holds several tokens that people trade now
+    NEXORA_CACHE=PASTA python3 scripts/radar/sol_wallets.py read [minutes]     their last 30 days, every transaction. A first look at the newest ones drops who is losing
+    NEXORA_CACHE=PASTA python3 scripts/radar/sol_wallets.py score    the score, and who is left out and why
+
+Each step keeps what it read and goes on from there: run `read` again and it takes the next ones. The owner (01/01/2027): "adicionar poucas carteiras, poucos tokens e aumentando aos poucos".
+Nothing is lowered to have more wallets. Two things are read better here than on the EVM networks: who holds a token is a list of its own, and the past of a wallet is another."""
+import collections
+import json
+import math
+import pickle
+import random
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import sol_rpc as S  # noqa: E402
+import sol_tokens as T  # noqa: E402
+import wallet_history as wh  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / 'data/nexora_wallet_scores_sol.json'
+CHAIN, DAYS, DAY = 'solana', 30, 86400
+RISEN = 100_000                         # a winner: worth this much now or more, from a launch at a few thousand dollars, born in the window
+EARLY_SHARE, MIN_BUY = 4, 20            # early = paid a quarter of what it is worth now, or less; US$ 20 or more
+LOOK, TAKE = 15 * 60, 900               # the first minutes of each winner, and how many of its transactions are read
+SNIPE_S = 2
+MAX_TXS = 3000                          # transactions in 30 days: more than this is a robot (wallet_history.BOT_TXS)
+MIN_TXS = 15
+FIRST_LOOK = 160                        # the newest transactions read before deciding whether the whole month is worth reading
+SYNC_MIN, SYNC_SHARE = 3, .25
+log = S.log
+
+
+def save(name, x):
+    S.DIR.mkdir(parents=True, exist_ok=True)
+    (S.DIR / name).write_bytes(pickle.dumps(x))
+
+
+def load(name, default=None):
+    f = S.DIR / name
+    return pickle.loads(f.read_bytes()) if f.exists() else default
+
+
+def coordinated():
+    """wallets already known for launching or for moving together on Solana: never on the map"""
+    f = ROOT / 'data/nexora_side_wallets.json'
+    d = json.loads(f.read_text()) if f.exists() else {}
+    return set(d.get('solana') or {})
+
+
+# ---------------------------------------------------------------- who to look at
+def seek(most=14):
+    """cand.pkl: {wallet: {early: {mint: how much it rose since}, holds: {mint: US$}}}"""
+    found = load('found.pkl') or {}
+    if time.time() - found.get('at', 0) > 6 * 3600:
+        jup = T.find()
+        found = {'at': time.time(), 'jup': jup, 'rows': T.quotes(list(jup))}
+        save('found.pkl', found)
+    jup, rows, now, px = found['jup'], found['rows'], time.time(), S.sol_price()
+    iso = lambda s: datetime.fromisoformat(s.replace('Z', '+00:00')).timestamp() if s else None      # noqa: E731
+    born = {a: iso(t.get('createdAt') or (t.get('firstPool') or {}).get('createdAt')) for a, t in jup.items()}
+    win = [a for a, r in rows.items() if (r.get('fdv') or 0) >= RISEN and born.get(a) and 2 * 3600 < now - born[a] < DAYS * DAY and (r.get('liquidity') or 0) >= 10_000 and ((r.get('txns') or {}).get('h24') or {}).get('buys', 0) >= 50]
+    win.sort(key=lambda a: -((rows[a].get('volume') or {}).get('h24') or 0))
+    cand = load('cand.pkl', {})
+    seen = load('seen.pkl', {'win': {}, 'hold': set()})
+    for a in win[:most]:
+        if a in seen['win']:
+            continue
+        L, w = [], LOOK
+        while w >= 30:                                   # a hot one makes a thousand transactions a second: the window gets shorter until it can be read
+            L = S.sigs(a, before=S.sig_at(born[a] + w), most=12_001)
+            if len(L) <= 12_000:
+                break
+            w //= 3
+        ok = [x for x in L if not x[3]]
+        random.Random(7).shuffle(ok)
+        R = S.read([x[0] for x in ok[:TAKE]], strict=False)
+        n = 0
+        for h, r in R.items():
+            for o in r['g']:
+                for tok, q, k, usd in S.trades(r, o, px(r['t'])):
+                    if tok == a and k == 'buy' and usd >= MIN_BUY and q and r['t'] - born[a] > SNIPE_S:
+                        x = rows[a]['priceUsd'] / (usd / q)
+                        if x >= EARLY_SHARE:
+                            c = cand.setdefault(o, {'early': {}, 'holds': {}})
+                            c['early'][a] = max(c['early'].get(a, 0), round(x, 1))
+                            n += 1
+        seen['win'][a] = {'sym': rows[a]['symbol'], 'fdv': rows[a]['fdv'], 'born': born[a], 'w': w, 'n': len(L), 'early': n}
+        log(f"${rows[a]['symbol'][:12]} worth {rows[a]['fdv'] / 1e3:.0f}k: {len(L)} transactions in {w}s, {len(R)} read, {n} early buys")
+        save('cand.pkl', cand)
+        save('seen.pkl', seen)
+    # who holds several of the tokens that trade now: the lists of holders are read whole
+    live = [a for a, r in rows.items() if 50_000 <= (r.get('fdv') or 0) <= 30e6 and (r.get('liquidity') or 0) >= 10_000 and born.get(a) and now - born[a] < DAYS * DAY and a not in seen['hold']]
+
+    def who(a):
+        try:
+            bad, c = T.contract(a)
+            H = T.holders(a, c['program']) if c else {}
+        except (RuntimeError, ValueError):
+            return a, {}
+        u = (rows[a]['priceUsd'] or 0) / 10 ** (c or {'decimals': 6})['decimals']
+        return a, {o: v * u for o, v in H.items() if 100 <= v * u <= .02 * rows[a]['fdv']}
+    for a, H in S.many(who, live[:90], 3):
+        seen['hold'].add(a)
+        for o, u in H.items():
+            cand.setdefault(o, {'early': {}, 'holds': {}})['holds'][a] = round(u)
+    few = {o: c for o, c in cand.items() if c['early'] or len(c['holds']) >= 3}
+    save('cand.pkl', few)
+    save('seen.pkl', seen)
+    log(len(win), 'winners ·', len(few), 'wallets ·', sum(len(c['early']) >= 2 for c in few.values()), 'early in two or more ·', sum(len(c['holds']) >= 3 for c in few.values()), 'holding three or more')
+
+
+# ---------------------------------------------------------------- their last 30 days
+def order(cand):
+    """the ones that were early in more risen tokens first, then the ones that hold more of them"""
+    return sorted(cand, key=lambda o: (-len(cand[o]['early']), -min(len(cand[o]['holds']), 8), -sum(math.log(x) for x in cand[o]['early'].values()), o))
+
+
+def events(w, R, px):
+    out = []
+    for h, r in R.items():
+        fee = r['f'] / 1e9 * px(r['t']) if r['g'] and r['g'][0] == w else 0
+        for tok, q, k, usd in S.trades(r, w, px(r['t'])):
+            out.append((r['t'], r['b'], h, tok, q, k, usd if k in ('buy', 'sell') else None, fee if k in ('buy', 'sell') else 0))
+    return out
+
+
+def quick(evs):
+    """money that came back minus money that went, of the tokens it both bought and sold in what was read: is there anything here?"""
+    b, s = collections.Counter(), collections.Counter()
+    for _, _, _, tok, _, k, usd, _ in evs:
+        if k == 'buy':
+            b[tok] += usd
+        elif k == 'sell':
+            s[tok] += usd
+    both = [t for t in b if b[t] >= MIN_BUY and s[t]]
+    return len(both), sum(s[t] - b[t] for t in both)
+
+
+def read(minutes=25):
+    cand, got, px, end = load('cand.pkl', {}), load('got.pkl', {}), S.sol_price(), time.time() + 60 * float(minutes)
+    todo = [w for w in order(cand) if w not in got and T.on_curve(T.raw(w))]
+    log(len(todo), 'to read ·', len(got), 'read before')
+    since = int(time.time()) - DAYS * DAY
+
+    def one(w):
+        if time.time() > end:
+            return w, None
+        try:
+            L = S.sigs(w, since=since, most=MAX_TXS + 1, end=end)
+            if len(L) > MAX_TXS:
+                return w, {'why': 'BOT_HIGH_FREQUENCY', 'n': len(L)}
+            if len(L) < MIN_TXS:
+                return w, {'why': 'FEW', 'n': len(L)}
+            ok = [x[0] for x in L if not x[3]]
+            R = S.read(ok[:FIRST_LOOK], end=end, strict=False)
+            n, made = quick(events(w, R, px))
+            if len(ok) > FIRST_LOOK:
+                if n >= 2 and made <= 0 or n < 2 and len(ok) > 900:
+                    return w, {'why': 'LOOKED', 'n': len(L), 'made': round(made), 'tokens': n}
+                R = S.read(ok, end=end, strict=False)
+            hole = len(ok) - len(R)
+            return w, {'n': len(L), 'hole': hole, 'ev': events(w, R, px), 'from': L[-1][2]} if hole <= max(3, .02 * len(ok)) else None
+        except (S.Late, RuntimeError, ValueError) as e:
+            log('  ', w[:6], type(e).__name__, str(e)[:80])
+            return w, None
+    for i in range(0, len(todo), 12):
+        if time.time() > end:
+            break
+        for w, x in S.many(one, todo[i:i + 12], 4):
+            if x:
+                got[w] = x
+        save('got.pkl', got)
+        k = collections.Counter(x.get('why') or 'READ' for x in got.values())
+        log(len(got), dict(k), S.stat)
+
+
+# ---------------------------------------------------------------- the score
+def prices(mints):
+    """{mint: what wallet_positions needs}: the price, the pool, and when the token was born (Jupiter knows it better than the page of the pool)"""
+    kept = load('market.pkl', {'at': 0, 'rows': {}})
+    if time.time() - kept['at'] > 3600 or not set(mints) <= set(kept['rows']):
+        rows, out = T.quotes(sorted(mints)), {}
+        born = {}
+        L = sorted(mints)
+        for part in S.many(lambda p: S.get('https://lite-api.jup.ag/tokens/v2/search?query=' + ','.join(p), gap=1.1) or [], [L[i:i + 100] for i in range(0, len(L), 100)], 2):
+            for t in part:
+                at = t.get('createdAt') or (t.get('firstPool') or {}).get('createdAt')
+                born[t['id']] = (datetime.fromisoformat(at.replace('Z', '+00:00')).timestamp() if at else None, t.get('symbol'), t.get('usdPrice'), t.get('liquidity'))
+        for a in L:
+            r, b = rows.get(a) or {}, born.get(a) or (None, None, None, None)
+            at = min([x for x in (b[0], r.get('createdAt')) if x], default=None)
+            out[a] = {'sym': r.get('symbol') or b[1] or '?', 'price': r.get('priceUsd') or b[2] or 0, 'liq': r.get('liquidity') or b[3] or 0, 'fdv': r.get('fdv'), 'mcap': r.get('marketCap'), 'pool': r.get('pool'), 'dex': r.get('dex'), 'created': at * 1000 if at else None}
+        kept = {'at': time.time(), 'rows': out}
+        save('market.pkl', kept)
+    return kept['rows']
+
+
+def score():
+    cand, got, seen, now = load('cand.pkl', {}), load('got.pkl', {}), load('seen.pkl', {'win': {}}), time.time()
+    whole = {w: x for w, x in got.items() if 'ev' in x}
+    market = prices({e[3] for x in whole.values() for e in x['ev']})
+    meta = {a: {'sym': m['sym']} for a, m in market.items()}
+    policy = json.loads((ROOT / 'risk-intelligence/wallet-policy.json').read_text())
+    first, per = {}, collections.Counter()
+    for w, x in whole.items():
+        f = first.setdefault(w, {})
+        for t, b, _, tok, _, k, _, _ in sorted(x['ev']):
+            per[w, tok] += k in ('buy', 'sell')
+            if k == 'buy':
+                f.setdefault(tok, (b, t))
+    robots = {w for (w, _), n in per.items() if n > wh.BOT_SWAPS_ONE_TOKEN}
+    # who enters together: the same slot (0.4 s), again and again
+    at, pair, sync = collections.defaultdict(set), collections.Counter(), collections.defaultdict(set)
+    for w, f in first.items():
+        for tok, (b, _) in f.items():
+            for k in (b, b + 1):
+                at[tok, k].add(w)
+    for v in at.values():
+        v = sorted(v)
+        if 2 <= len(v) <= 12:
+            pair.update({(v[i], v[j]) for i in range(len(v)) for j in range(i + 1, len(v))})
+    for (a, b), n in pair.items():
+        if n >= SYNC_MIN and n >= SYNC_SHARE * len(set(first[a]) & set(first[b])):
+            sync[a].add(b)
+            sync[b].add(a)
+    out = []
+    for w, x in whole.items():
+        ps, st, gas, last, t24, t7 = wh.wallet_positions(x['ev'], market, meta, now)
+        sc, parts = wh.wallet_score(st)
+        why = []
+        if w in robots:
+            why.append('BOT_HIGH_FREQUENCY')
+        if sum(1 for tok, (_, t) in first[w].items() if (market[tok].get('created') or 0) and 0 <= t - market[tok]['created'] / 1000 <= SNIPE_S) >= 2:
+            why.append('LAUNCH_SNIPER')
+        if sync.get(w):
+            why.append('SYNCHRONIZED_ENTRIES')
+        if st['closed'] >= 5 and st['realized_pnl_usd'] < 0 and (st['win_rate'] or 0) < .4:
+            why.append('NET_LOSS_LOW_WIN_RATE')
+        if st['positions_paid'] >= 5 and st['heavy_losses'] / st['positions_paid'] >= .6:
+            why.append('HEAVY_LOSSES')
+        out.append({'w': w, 'ps': ps, 'st': st, 'gas': gas, 'last': last, 't24': t24, 't7': t7, 'sc': sc, 'parts': parts, 'why': why})
+    hope = [r['w'] for r in out if r['sc'] is not None and not r['why'] and r['st']['realized_pnl_usd'] > 0 and r['st']['closed'] >= 3]
+    fund = load('fund.pkl', {})
+    for w, f in zip([w for w in hope if w not in fund], S.many(lambda w: payer(w), [w for w in hope if w not in fund], 4)):
+        fund[w] = f
+    save('fund.pkl', fund)
+    same = collections.defaultdict(list)
+    for w in hope:
+        if fund.get(w):
+            same[fund[w]].append(w)
+    group = {w: 'FUND-' + f[:4].upper() for f, v in same.items() for w in v if len(v) >= 2 or f in whole}
+    group.update({f: 'FUND-' + f[:4].upper() for f in same if f in whole})
+    others, done = coordinated(), []
+    for r in out:
+        w, st = r['w'], r['st']
+        if w in others:
+            r['why'].append('COORDINATED_ELSEWHERE')
+        if w in group:
+            r['why'].append('SHARED_FUNDING_GROUP:' + group[w])
+        crit = {'distinct_tokens': st['positions_paid'] >= policy['min_distinct_tokens'], 'closed_positions': st['closed'] >= policy['min_verified_closed_positions'], 'realized_2x': len(set(st['tokens_2x'])) >= policy['min_realized_2x_tokens'],
+                'win_rate': (st['win_rate'] or 0) >= policy['min_closed_win_rate'], 'net_pnl_positive': st['realized_pnl_usd'] > policy['min_net_realized_pnl_usd_exclusive'], 'history_days': DAYS >= policy['min_history_days'], 'independence_verified': False}
+        hard = ('COORDINATED_ELSEWHERE', 'BOT_HIGH_FREQUENCY', 'LAUNCH_SNIPER', 'SHARED_FUNDING_GROUP', 'NET_LOSS_LOW_WIN_RATE', 'HEAVY_LOSSES')
+        status = 'REJECTED' if any(y.split(':')[0] in hard for y in r['why']) else 'NO_DATA' if r['sc'] is None else 'WATCHLIST'
+        r['ps'].sort(key=lambda p: (-(p['buyUsd'] + (p['openUsd'] or 0)), -(p['lastAt'] or 0)))
+        done.append({'address': w, 'chain': CHAIN, 'sources': ['sol_early' if cand.get(w, {}).get('early') else 'sol_holder'], 'status': status, 'reasons': r['why'], 'score': r['sc'], 'parts': r['parts'],
+                     'meetsNumericCriteria': all(v for k, v in crit.items() if k != 'independence_verified'), 'criteria': crit, 'stats': {k: round(v, 2) if isinstance(v, float) else v for k, v in st.items() if k != 'delays'},
+                     'gasUsd': round(r['gas'], 2), 'lastTradeAt': r['last'], 'trades24h': r['t24'], 'trades7d': r['t7'], 'syncWith': sorted(sync.get(w, []))[:20],
+                     'earlyIn': [{'token': t, 'sym': seen['win'][t]['sym'], 'room': x} for t, x in sorted((cand.get(w) or {'early': {}})['early'].items(), key=lambda y: -y[1]) if t in seen['win']],
+                     'funder': fund.get(w) or None, 'positions': r['ps'][:60], 'positionsTotal': len(r['ps'])})
+    done += [{'address': w, 'chain': CHAIN, 'sources': ['sol'], 'status': 'REJECTED', 'reasons': ['BOT_HIGH_FREQUENCY' if x['why'] == 'BOT_HIGH_FREQUENCY' else 'NO_PROFIT_IN_THE_FIRST_LOOK'], 'score': None, 'stats': {}, 'positions': []}
+             for w, x in got.items() if x.get('why') in ('BOT_HIGH_FREQUENCY', 'LOOKED')]
+    done.sort(key=lambda x: (x['status'] != 'WATCHLIST', -(x['score'] or -1)))
+    done = [x if x['status'] == 'WATCHLIST' else {**x, 'positions': []} for x in done]
+    names = {p['token'] for x in done for p in x['positions']}
+    res = {'version': 1, 'chain': CHAIN, 'observedAt': datetime.now(timezone.utc).isoformat(timespec='seconds'), 'window': {'days': DAYS}, 'policy': {'wallet': policy['version'], 'status': policy['status']},
+           'method': 'Solana: early buyers of the tokens that rose and holders of several tokens that trade now; every transaction of 30 days, what the wallet gave and got in each one; Score V3 experimental (METHODOLOGY_V3.md section 1); '
+                     'independence not verifiable from public data.',
+           'universe': {'winners': [{'token': t, 'sym': x['sym'], 'fdv': round(x['fdv']), 'early': x['early']} for t, x in seen['win'].items()], 'candidates': len(cand), 'read': len(got)},
+           'counts': dict(collections.Counter(x['status'] for x in done)), 'reasons': dict(collections.Counter(y.split(':')[0] for x in done for y in x['reasons'])), 'wallets': done,
+           'market': {k: v for k, v in market.items() if k in names}, 'tokenMeta': {k: v for k, v in meta.items() if k in names}}
+    OUT.write_text(json.dumps(res, ensure_ascii=False, separators=(',', ':')).replace('{"address":', '\n{"address":') + '\n')
+    import wallets_v3
+    kept = [x for x in done if x['status'] == 'WATCHLIST' and wallets_v3.fits(x['score'], x['stats']['closed'], x['stats']['without_best_usd']) and not x['syncWith'] and x['stats']['realized_pnl_usd'] > 0]
+    log('score', res['counts'], res['reasons'], '· reach the bar of the map:', len(kept))
+    for x in kept:
+        s = x['stats']
+        log(f"  {x['address'][:6]}…{x['address'][-4:]} {x['score']:>5} closed {s['closed']:>3} won {s['wins']:>3} 2x {s['x2']:>2} made {s['realized_pnl_usd']:>9,.0f} without best {s['without_best_usd']:>9,.0f} holds {s['hold_min']} min · open {s['open_value_usd']:,.0f} · 7d {x['trades7d']}")
+
+
+def payer(w):
+    f = T.first_money(w)[0]
+    return f if f and T.kinds([f])[f] == 'wallet' and not T.service(f) else ''
+
+
+if __name__ == '__main__':
+    {'seek': seek, 'read': read, 'score': score}[sys.argv[1]](*sys.argv[2:])
