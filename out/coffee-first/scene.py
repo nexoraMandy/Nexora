@@ -126,8 +126,8 @@ def mug(st, v, t, h):
 
 # ---- the questions: (from, to, head, what they ask, colours, turned)
 BLUE, ROSE, LIME, NAVY, GOLD = ('1230ff', '4f86ff'), ('ff2f7d', 'ff8a5c'), ('0b8f5a', '39d98a'), ('0e1a5e', '1230ff'), ('ff8a1f', 'ffc24a')
-ASK = [('a3', 'a3', 'who are you, btw?', BLUE, -3.), ('a4', 'a4', 'is it free?', LIME, 2.6), ('b1', 'b3', 'can I trust the numbers?', BLUE, -2.4), ('b4', 'b4', 'but look at that VOLUME', ROSE, 2.6), ('c1', 'c2', 'just tell me what to buy', GOLD, -2.6), ('c3', 'c4', 'has a wallet ever fooled you?', ROSE, 2.4), ('d3', 'd4', 'and YOUR dev? sold yet?', NAVY, -2.6)]
-NEAR = ('a2', 'b2', 'c2', 'c4', 'd2', 'd4'); FIRE = (42.62, 43.56)
+ASK = [('a3', 'a3', 'who are you, btw?', BLUE, -3.), ('a4', 'a4', 'is it free?', LIME, 2.6), ('b1', 'b3', 'can I trust the numbers?', BLUE, -2.4), ('b4', 'b4', 'but look at that VOLUME', ROSE, 2.6), ('c1', 'c2', 'just tell me what to buy', GOLD, -2.6), ('c3', 'c4', 'has a wallet ever fooled you?', ROSE, 2.4), ('d3', 'd4', 'and\u00a0YOUR\u00a0dev? sold yet?', NAVY, -2.6)]
+NEAR = ('a2', 'b2', 'c2', 'c4', 'd2', 'd4'); FIRE = (42.62, 43.56); WORDS = C.Y0
 
 
 def burn(s, t, a, z):
@@ -138,11 +138,13 @@ def burn(s, t, a, z):
 
 
 def paper(st, v, t, ts, k, h, hook):
+    C.Y0 = WORDS
     for a, b, say, col, r in ASK:
         if not (HER[a]['a'] <= ts < HER[b]['b'] - 1e-6) or (hook and a != k): continue
-        pl = PLACE[k[0]]; u0 = HER[a]['a']; s = C.sticker(st, 'ASK MANDY', say, 800 if len(say) < 18 else 860, col, right=AM[pl], size=92, foot=dict(a4='premium opens with 250,000 $NEXORA in your wallet', c4='case 013, Strings Attached: it is in the MANDY FILES').get(k, '') if not hook else ''); hold = ts - u0; u = pop(t, CUT[shot(t)] - .05 if hook else u0 - .05, 2.6, .52); near = k in NEAR
-        x = W / 2 + 4 * math.sin(hold * 1.1) - h[0] * DEG * .10; y = 1266 + (s.shape[0] - 330) * .42 + 58 * near - 42 * (1 - min(u, 1.)) + 3 * math.sin(hold * 1.7) + h[1] * DEG * .10
-        if k == 'b4': x -= 0; fo = focus(ts); y += 620 * ss(ts, 21.84, 22.02) * (1 - ss(ts, 23.40, 23.60)); fo
+        pl = PLACE[k[0]]; u0 = HER[a]['a']; s = C.sticker(st, 'ASK MANDY', say, 800 if len(say) < 18 else 860, col, right=AM[pl], size=92, foot=dict(a4='premium opens with 250,000 $NEXORA in your wallet', c4='case 013, in the MANDY FILES').get(k, '') if not hook else ''); hold = ts - u0; u = pop(t, CUT[shot(t)] - .05 if hook else u0 - .05, 2.6, .52); near = k in NEAR
+        y = 1266 + (s.shape[0] - 330) * .42 + 58 * near; C.Y0 = max(WORDS, int(y + s.shape[0] / 2 + 42)) if not hook and k != 'b4' else WORDS           # the words of her mouth are always under the paper, never on it
+        x = W / 2 + 4 * math.sin(hold * 1.1) - h[0] * DEG * .10; y = y - 42 * (1 - min(u, 1.)) + 3 * math.sin(hold * 1.7) + h[1] * DEG * .10
+        if k == 'b4': y += 620 * ss(ts, 21.84, 22.02) * (1 - ss(ts, 23.40, 23.60))
         if k == 'd4': s = burn(s, ts, *FIRE)
         if k == 'd4' and ts >= FIRE[1]: continue
         v = C.paste(v, s, x, y, s.shape[1] * (.82 + .18 * u), roll=r * u + .5 * math.sin(hold * .9), shadow=.36)
