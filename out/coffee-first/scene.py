@@ -157,12 +157,13 @@ def paper(st, v, t, ts, k, h, hook):
 def tags(st, v, t, M, edge):
     """volume is not people: the same coat, the same hat, the same wallet"""
     if not 22.06 < t < 23.44: return v
-    for j, i in enumerate(sorted(range(len(PA.MEN)), key=lambda i: PA.MEN[i][1])):
-        x, d = PA.MEN[i]; a = 22.24 + .055 * j; u = pop(t, a, 3.4, .55) * (1 - ss(t, 23.26, 23.40))
+    near = [i for i in sorted(range(len(PA.MEN)), key=lambda i: PA.MEN[i][1]) if PA.MEN[i][1] < 9 and PA.MEN[i][0] > 0]                     # the near ones on her free side, one after the other; the nearest is painted last
+    for j, i in reversed(list(enumerate(near))):
+        x, d = PA.MEN[i]; a = 22.26 + .11 * j; u = pop(t, a, 3.4, .55) * (1 - ss(t, 23.26, 23.40))
         if u <= .02: continue
         z = d + .85; p = np.linalg.inv(M) @ np.array([PA.px(x / z, st.sh), PA.py(-(1.95 - 1.56) / z, st.sh), 1.]); X, Y = p[0] / p[2], p[1] / p[2]; k = ('tag',)
         if k not in st.st: im = Image.new('RGBA', (400, 92)); dr = ImageDraw.Draw(im); dr.rounded_rectangle([0, 0, 399, 74], 37, fill=(255, 255, 255, 250)); dr.polygon([(184, 73), (216, 73), (200, 91)], fill=(255, 255, 255, 250)); dr.text((200, 38), 'same wallet', font=C.font('bc600', 58), fill=(229, 16, 42, 255), anchor='mm'); st.st[k] = np.asarray(im).astype(f32) / 255
-        w = float(np.clip(1750 / z, 150, 340)) * u
+        w = float(np.clip(1620 / z, 150, 320)) * u
         if edge < X < W + 60: v = C.paste(v, st.st[k], X, Y - 46 * u, w, al=min(1., u * 1.5), shadow=.28, soft=9, drop=6)
     return v
 
