@@ -20,7 +20,8 @@ export function stand(t, hide = []) {
   const n = Math.floor(t * 60 + 1e-4), k = t * 60 - n, A = NIGHT[n] || {}, Z = NIGHT[n + 1] || A; for (const [name, o] of Object.entries(TH)) { const a = A[name]; o.g.visible = !!a && !hide.includes(name); if (!a) continue; const z = Z[name] && Z[name][0] === a[0] ? Z[name][1] : a[1]; for (const v in o.vs) o.vs[v].visible = v === a[0]; const m = a[1].map((x, i) => x + (z[i] - x) * k); o.g.matrix.set(...m); o.g.matrixWorldNeedsUpdate = true; }
 }
 // ---- her lamp, wider: the table is in it too
-export const lamp_ = (k = 1, o = {}) => herL(k, {...o, key: {to: [.5, -3.2, 2.2], cone: 33, soft: 12, ...(o.key || {})}});
+// The light from below comes from a new point of itself in every picture; what it lights and where it shines stays still, only its shadow moves: on a flat enamel the shine jumped about like a fly
+export const lamp_ = (k = 1, o = {}) => { herL(k, {...o, key: {to: [.5, -3.2, 2.2], cone: 33, soft: 12, ...(o.key || {})}}); if (L.pS.value) L.pP.value.set(3, -6, 9); };
 export const see = (h, x, y, dx = 0, dy = 0, o = {}) => { const V = near(h, x, y, dx, dy, {bz: 1.04, vol: .022, ...o}), f = v3(...V.to).sub(v3(...V.p)).normalize(), d = 46, hh = d * Math.tan((V.fov || 24) * PI / 360); BG.position.copy(v3(...V.p).addScaledVector(f, d)); BG.lookAt(...V.p); BG.scale.setScalar(hh * 2 * 1.06 / 36); BG.visible = true; return {...V, foc: h * 2.352 - (o.fz ?? 3.4), ap: o.ap ?? .05, mir: TY}; };
 export const face_ = (t, k) => NOHER || face(t, k), show = (her = 1, table = 1) => { M.g.visible = !!her && !NOHER; Tb.visible = !!table; GLASS.on = 0; };
 // ---- words: a typewriter, a word at a time as she says it
