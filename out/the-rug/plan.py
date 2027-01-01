@@ -57,7 +57,7 @@ def world(t):
     if t < 23 and not 6.5 <= t < 9: o['rug'] = [look(t), rug(t)]
     b = falls(t, BUT, BUT1, (.75, TY + 1.7, RZ + .2), (-.10, TY, 10.6), (7., 2.), (0., 0, 0)); s = falls(t, SOCK, SOCK1, (.75, TY + 1.6, RZ + .3), (-1.35, TY, 9.4), (1.2, -5.5), (-.25, 0, 0))
     if b is not None: o['button'] = ['', b]
-    if s is not None: o['sock'] = ['', s if t < 19 else M(-.35, TY, 10.9, -.5) if t < 23 or t > 26 else M(-1.35, TY, 9.4, -.25)]
+    if s is not None: o['sock'] = ['', s if t < 19 else M(-1.35, TY, 9.4, -.25) if 23 <= t < 26 or 30.5 <= t < 32 else M(-.35, TY, 10.9, -.5)]
     if 19 <= t < 23 or 26.5 <= t < 30.5 or t >= 33.5: o['mat'] = mat(t); o['case'] = ['', M(-3.05, TY, 9.1, .45, s=.72)]
     return o
 def fall(t): return 0. if t < FALL else 30 * (t - FALL) ** 2
