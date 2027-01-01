@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anúncio NEXORA em PNG</title>
+<meta name="claude:search" content="Página para baixar o anúncio da NEXORA no Paparazzi: um botão amarelo baixa tudo em PNG num arquivo só, e cada imagem tem o seu botão. Mostra as três opções (Alpha Hunter, Leave Tracks e Detective), cada uma com a foto 1:1 e o banner 14:1, e os textos do formulário com botão de copiar.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#090c26);--ink:light-dark(#0a0a3a,#eef1ff);--soft:light-dark(#4b4f7a,#aab3e6);--line:light-dark(#cdd6ff,#29306b);--blue:#1c12c4;--gold:#ffcf6a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:'Barlow Condensed',Impact,sans-serif;font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,9vw,52px)}h2{font-size:32px}
+.in{max-width:1080px;margin:auto;padding:0 18px}
+header{background:var(--blue);color:#fff;padding:30px 0 32px}
+header p{margin:8px 0 20px;color:#dfe5ff;max-width:56ch}
+button{font:600 17px/1.2 Barlow,system-ui,sans-serif;min-height:48px;border-radius:12px;border:0;padding:12px 18px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}button:disabled{opacity:.6;cursor:default}
+#all{background:var(--gold);color:#1a1200;font-size:22px;min-height:68px;width:100%;max-width:460px;border-radius:16px}
+#say{min-height:1.5em;margin:12px 0 0;color:#fff}
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+.opt{display:grid;gap:14px;margin-top:14px}.opt img{display:block;width:100%;border-radius:10px;height:auto}
+.one{background:light-dark(#e9edff,#1b2260);color:light-dark(#1c12c4,#dfe5ff);width:100%}
+.wide{align-self:end}
+dl{margin:16px 0 0;display:grid;gap:12px}.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+dt{color:var(--soft);font-size:15px}dd{margin:0;font-weight:600;overflow-wrap:anywhere}.row button{grid-row:1/3;grid-column:2;background:var(--blue);color:#fff}
+@media(min-width:760px){.opt{grid-template-columns:320px minmax(0,1fr);gap:14px 26px}.opt>div:first-child{grid-row:1}}
+</style></head><body>
+<header><div class="in"><h1>Anúncio NEXORA em PNG</h1><p>As 3 fotos 1:1, os 3 banners e os textos do formulário, num arquivo só.</p>
+<button id="all" disabled>Preparando as imagens…</button><p id="say" role="status"></p></div></header>
+<main class="in"><section id="txt"><h2>Textos para copiar</h2><dl></dl></section><div id="opts"></div></main>
+<script>{
+const T=[['Project name','NEXORA'],['Headline (60 de 60)','Hunt alpha with smart wallets. Check the dev before you buy.'],['Website','https://nexorapons.app'],['Outra headline (60 de 60)','Hunt alpha with smart wallets on Robinhood Chain, Base & Ink']];
+const O=[['A','Alpha-Hunter','Alpha Hunter',1200],['B','Leave-Tracks','Smart wallets leave tracks',1200],['C','Detective','A detetive',1000]];
+const $=(t,a={},...k)=>{const e=document.createElement(t);Object.assign(e,a);e.append(...k);return e},say=document.getElementById('say'),all=document.getElementById('all'),data={};
+const copy=async(b,s)=>{try{await navigator.clipboard.writeText(s);b.textContent='Copiado';}catch{b.textContent='Segure o texto';}setTimeout(()=>b.textContent='Copiar',1800)};
+for(const[k,v]of T){const b=$('button',{type:'button',textContent:'Copiar'});b.onclick=()=>copy(b,v);b.setAttribute('aria-label','Copiar '+k);document.querySelector('dl').append($('div',{className:'row'},$('dt',{textContent:k}),$('dd',{textContent:v}),b))}
+const names=[],ones=[];
+for(const[k,n,t,w]of O){const g=$('div',{className:'opt'});for(const[s,l,W,H]of[['Square-1x1','Baixar a foto 1:1',w,w],['Banner-14x1','Baixar o banner',2800,200]]){const f=`NEXORA-${k}-${n}-${s}.png`,b=$('button',{type:'button',className:'one',textContent:l,disabled:true});names.push(f);ones.push([b,f]);
+ const i=$('img',{src:f,width:W,height:H,alt:`${t}, ${s=='Square-1x1'?'foto 1:1':'banner 14:1'}`});i.style.marginBottom='10px';g.append($('div',{className:s[0]=='B'?'wide':''},i,b))}
+ document.getElementById('opts').append($('section',{},$('h2',{textContent:`Opção ${k}: ${t}`}),g))}
+// a plain zip: the PNG are already compressed, so they are only stored
+const C=Uint32Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=n&1?n>>>1^0xEDB88320:n>>>1;return n>>>0});
+const crc=u=>{let c=~0;for(const b of u)c=C[(c^b)&255]^c>>>8;return ~c>>>0};
+const zip=L=>{const P=[],D=[];let o=0,z=0;for(const[n,u]of L){const N=new TextEncoder().encode(n),h=new DataView(new ArrayBuffer(30)),d=new DataView(new ArrayBuffer(46)),c=crc(u);
+ h.setUint32(0,0x04034b50,1);h.setUint16(4,20,1);d.setUint32(0,0x02014b50,1);d.setUint16(4,20,1);d.setUint16(6,20,1);
+ for(const[v,p]of[[h,10],[d,12]]){v.setUint16(p+2,0x5E21,1);v.setUint32(p+4,c,1);v.setUint32(p+8,u.length,1);v.setUint32(p+12,u.length,1);v.setUint16(p+16,N.length,1)}
+ d.setUint32(42,o,1);P.push(h,N,u);D.push(d,N);o+=30+N.length+u.length;z+=46+N.length}
+ const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,1);e.setUint16(8,L.length,1);e.setUint16(10,L.length,1);e.setUint32(12,z,1);e.setUint32(16,o,1);return new Blob([...P,...D,e],{type:'application/zip'})};
+const txt=T.map(([k,v])=>k.replace(/ \(.*/,'').replace('Outra headline','Other headline')+': '+v).join('\n')+'\n';
+const plan=()=>{all.disabled=true;all.textContent='O botão não abre nesta tela';say.textContent='Segure o dedo em cada imagem e toque em Salvar, ou use o arquivo que mandei na conversa.';};
+(async()=>{try{
+ const[dl]=await Promise.all([window.claude?.use?claude.use('downloads'):null,...names.map(async f=>{const r=await fetch(f);if(!r.ok)throw Error(f);data[f]=new Uint8Array(await r.arrayBuffer())})]);
+ if(!dl)return plan();
+ const whole=zip([...names.map(f=>[f,data[f]]),['TEXTS.txt',new TextEncoder().encode(txt)]]);
+ const save=async(filename,d)=>{say.textContent='Confirme o download na tela.';try{await downloadsSave(filename,d);say.textContent='Pronto: '+filename}catch{say.textContent='O download não foi feito. Toque de novo, ou segure o dedo na imagem para salvar.'}};
+ const downloadsSave=(filename,d)=>dl.save({filename,data:d});
+ all.disabled=false;all.textContent='Baixar tudo em PNG (3 MB)';all.onclick=()=>save('NEXORA-Paparazzi-Ad-PNG.zip',whole);
+ for(const[b,f]of ones){b.disabled=false;b.onclick=()=>save(f,new Blob([data[f]],{type:'image/png'}))}
+}catch{plan()}})();
+}</script></body></html>

@@ -2,19 +2,23 @@ PAPARAZZI.FUN - AD FORM
 
 Same in every option
 Project name (6/40): NEXORA
+Headline (60/60): Hunt alpha with smart wallets. Check the dev before you buy.
 Website: https://nexorapons.app
 
 OPTION A
-Headline (30/60): Hunt alpha with smart wallets.
 Square creative 1:1: NEXORA-A-Alpha-Hunter-Square-1x1.jpg
 Wide banner 14:1: NEXORA-A-Alpha-Hunter-Banner-14x1.jpg
 
 OPTION B
-Headline (27/60): See where smart wallets go.
 Square creative 1:1: NEXORA-B-Leave-Tracks-Square-1x1.jpg
 Wide banner 14:1: NEXORA-B-Leave-Tracks-Banner-14x1.jpg
 
 OPTION C
-Headline (28/60): Your smart wallet detective.
 Square creative 1:1: NEXORA-C-Detective-Square-1x1.jpg
 Wide banner 14:1: NEXORA-C-Detective-Banner-14x1.jpg
+
+Other headlines that fit
+(60/60) Hunt alpha with smart wallets on Robinhood Chain, Base & Ink
+(30/60) Hunt alpha with smart wallets.
+(27/60) See where smart wallets go.
+(28/60) Your smart wallet detective.
