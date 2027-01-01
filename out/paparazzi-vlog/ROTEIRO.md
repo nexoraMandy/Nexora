@@ -1,9 +1,9 @@
-# MANDY'S VLOG: CAUGHT BY PAPARAZZI (roteiro, 01/01/2027; esperando os créditos da ElevenLabs)
+# MANDY'S VLOG: CAUGHT BY PAPARAZZI (roteiro, 01/01/2027)
 
 O dono: "O site divulgou a gente, faça um vídeo da Mandy mostrando isso no formato de vlog e mostrando o site deles também"; depois, com o link do post: "espera eu adicionar mais créditos ao eleven labs para fazer um vídeo completo no formato do vlog com falas da Mandy".
-**Não gravar nenhuma fala antes de ele dizer que pôs os créditos.** `python3 lines.py` diz quanto falta (não gasta nada); `python3 lines.py record` grava.
+As 13 falas foram gravadas no mesmo dia, depois que ele pôs os créditos (~185); estão em `vo/`.
 
-Em pé (1008×1792, 30 quadros por segundo, o que o X aceita), ~55 s, inglês, com a voz dela e legendas. A Mandy original (moletom azul), no quarto branco e azul, sempre em close, como se ela mesma segurasse o celular: câmera na mão, cortes secos, a tela do site com ela num círculo no canto. Música: uma estação calma do rádio do site. Fora do site.
+Em pé (1008×1792, 30 quadros por segundo, o que o X aceita), 64 s, inglês, com a voz dela e legendas. A Mandy original (moletom azul), no quarto branco e azul, sempre em close, como se ela mesma segurasse o celular: câmera na mão, cortes secos, a tela do site com ela numa fotografia de jornal. Música: CITY POP e, na cidade, SYNTHWAVE, do rádio do site. Fora do site.
 
 **A cara é a do site deles** (o dono, 01/01/2027: "Faça algo com base no site deles, veja se não está confundindo"; ele tinha perguntado "O que são essas ruas?" ao ver a cidade): papel creme `#f6f4ee`, tinta `#141414`, vermelho `#bb1b25`, filetes duplos, manchete em Playfair Display, etiquetas em Libre Franklin. A cidade é uma cena curta, sempre com o endereço dela na tela, para ninguém achar que é outra coisa. Os quadros: `storyboard.jpg` (`storyboard/`: `node sb.js` refaz).
 **O nome do jornal dela é MANDY'S VLOG:** nunca imitar uma notícia do Paparazzi, só mostrar as de verdade.

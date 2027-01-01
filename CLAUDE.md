@@ -2795,9 +2795,9 @@ O dono, do $OOZE (Ink), depois do vídeo que elogiava ele: "já adiciona um filt
 Pedido do dono: ver quem comprou o $FYP (Base) quando ele valia 30 mil, "enquadre-os como Smart Wallet, se possível". Lidas todas as trocas da subida de 27 mil para 64 mil (29 e 30/12): **nenhuma das carteiras alcança a régua do mapa** (a mais perto tem uma posição fechada a menos do que o mínimo), e três das maiores compram
 juntas, no mesmo bloco, também em outros tokens. O token já estava na lista desde 31/12, 04:06 UTC. As 20 maiores entraram no estudo da Base (`base_wallets.py study 0x…`) e são relidas na próxima leitura completa. **Corrigido junto:** o robô da Base jogava fora as carteiras do mapa que a fila do scan achava num token.
 
-### O vlog da Mandy no Paparazzi (01/01/2027; roteiro pronto, **esperando os créditos da ElevenLabs**)
+### O vlog da Mandy no Paparazzi (01/01/2027; **em montagem**)
 O anúncio foi aprovado no mesmo dia e o Paparazzi postou no X (`/Paparazzidotfun/status/2139071898835136773`, com SPONSORED). O dono: "faça um vídeo da Mandy mostrando isso no formato de vlog e mostrando o site deles também"; "espera eu adicionar mais créditos ao eleven labs"; "Faça algo com base no site deles, veja se não está confundindo".
-`out/paparazzi-vlog/`: `ROTEIRO.md`, `storyboard.jpg`, as 13 falas em `lines.py` (~190 créditos; **só gravar quando ele avisar**) e as telas do dia em `img/`. A cara é a do jornal deles; a cidade 3D (`paparazzi.fun/city`, onde o anúncio sai nos outdoors) é uma cena curta com o endereço na tela. É anúncio pago, e o vídeo diz isso.
+`out/paparazzi-vlog/`: `ROTEIRO.md`, `storyboard.jpg`, as 13 falas gravadas em `vo/` (~185 créditos), as telas do dia em `img/` e como refazer no `README.md`. A cara é a do jornal deles; a cidade 3D (`paparazzi.fun/city`, onde o anúncio sai nos outdoors) é uma cena curta com o endereço na tela. É anúncio pago, e o vídeo diz isso.
 Abrir o site deles para testar: bloquear `/impressions`, que gasta as visualizações pagas.
 
 ### O anúncio no Paparazzi (01/01/2027; fora do site)
@@ -3448,7 +3448,7 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 |---|---|---|---|---|
 | 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, The Suitcase, The Double, I Was Wrong |
 | 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open, Fourteen Files |
-| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Last Show, Thirteen Wallets |
+| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Last Show, Thirteen Wallets, Mandy's Vlog |
 | 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase, Thirteen Wallets |
 | 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect, Who Holds It, I Was Wrong |
 | 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue |
@@ -3459,7 +3459,7 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 | 3 | Open one and follow the money. | Abra uma e siga o dinheiro. | convite para abrir um caso | — |
 | 3 | Follow the money. | Siga o dinheiro. | o rastro do dinheiro começa | The Boss, The Suitcase, The Double |
 | 3 | Back already? | Já voltou? | alguém que volta: a pessoa, ou o culpado | The Repeat Offender |
-| 3 | Let's find something interesting. | Bora achar alguma coisa interessante. | antes de mexer nos arquivos | Mandy Files, Mandy Picks, You Check, The Double |
+| 3 | Let's find something interesting. | Bora achar alguma coisa interessante. | antes de mexer nos arquivos | Mandy Files, Mandy Picks, You Check, The Double, Mandy's Vlog |
 
 - A contagem veio do som dos próprios vídeos, comparado com cada gravação. As que o dono tirou da lista ("Only clean devs…", "Good news…", "He spread tokens…", "There you are.", "Scanning the dev's moves.") continuam no site como falas normais.
 - As outras gravações usadas nos filmes (`FILMS`, no mesmo arquivo) também nunca são apagadas.
