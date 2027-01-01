@@ -183,7 +183,7 @@ def picture(st, t):
     pl = PLACE[k[0]]; n = int(round(ts * C.FPS)); q = st.tr[str(n)]; cx, cy = q['face']; h = hand(ts, pl, 0 if hook else SEED[k] * 7); wy, wp = (0., 0.) if hook else whip(t); fo, pn = (focus(ts), pan(ts)) if k == 'b4' and not hook else (0., 0.); path = f'{C.WK}/f/{n:04d}.png'
     gone = 0.
     if pl == 'files':
-        on = ss(t, T(69) + .10, T(69) + .20) * (1 - .55 * (t < T(69) + .29) * (t > T(69) + .23)); o = (T(75) - .17 <= t); gone = 1. if o else 0.; s = C.files(st, t, 1.02 + .02 * (t - 46) / 4) * max(on, .012); S = dict(C.FILES, key=(C.FILES['key'][0], C.FILES['key'][1] * max(on, .02), C.FILES['key'][2]), l=(C.FILES['l'][0], 1.5 * max(on, .25)), r=(C.FILES['r'][0], .8 * max(on, .1))); C.K.her = lambda p: her_at(p, 0, 0, 0, 1., 0, cx, cy)
+        on = ss(t, T(69) + .10, T(69) + .20) * (1 - .55 * (t < T(69) + .29) * (t > T(69) + .23)); o = (T(75) - .17 <= t); gone = 1. if o else 0.; s = C.files(st, t, 1.24 + .05 * (t - 46) / 4) * max(on, .012); S = dict(C.FILES, key=(C.FILES['key'][0], C.FILES['key'][1] * max(on, .02), C.FILES['key'][2]), l=(C.FILES['l'][0], 1.5 * max(on, .25)), r=(C.FILES['r'][0], .8 * max(on, .1))); C.K.her = lambda p: her_at(p, 0, 0, 0, 1., 0, cx, cy)
     else:
         z = 1.05 + .012 * math.sin(t * .5) + (.10 if k in NEAR else 0.); s = place(st, pl, ts, h[0] + wy + pn, h[1] + wp, h[2], lerp(PL.BL[pl], .5, fo), z); S = S_[pl]; ev = 1.
         if pl == 'street':                                                                     # the sun comes and goes through the trees; and outside everything is too bright for a moment
