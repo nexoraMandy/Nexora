@@ -21,6 +21,8 @@ import collections
 import concurrent.futures as cf
 import hashlib
 import json
+import math
+import os
 import re
 import statistics
 import struct
@@ -816,6 +818,11 @@ def dev_map(r):
             'events': ev[-200:], 'side': side[:40], 'nodes': nodes, 'devLaunches': {'n': dev.get('made') or 0, 'sym': []}}
 
 
+def buys_more(r):
+    h1 = (r.get('txns') or {}).get('h1') or {}
+    return (h1.get('buys') or 0) - (h1.get('sells') or 0)
+
+
 def main():
     policy = json.loads((ROOT / 'risk-intelligence/policy.json').read_text())
     asked = [a for a in sys.argv[1:] if S.valid(a)]
@@ -832,9 +839,12 @@ def main():
     live = {a: gate.market_reasons(r, policy) for a, r in rows.items()}
     ok = [rows[a] for a, w in live.items() if not w]
     log(len(jup), 'found ·', len(rows), 'quoted ·', len(ok), 'inside the market rules ·', std, collections.Counter(x for w in live.values() for x in w).most_common(8))
-    # the cheapest filter first: Jupiter already says who made many tokens, and what the mint allows
-    ok.sort(key=lambda r: ((jup[r['token']].get('audit') or {}).get('devMints') or 0) >= gate.SHARED_DEPLOYER)
-    out = run(ok, jup, policy)
+    # the ones with more to say for themselves first (who trades them now, how young they are); the ones Jupiter says came from a serial launcher last. Each one takes minutes: with
+    # NEXORA_SOL_MIN=30 no other is started after half an hour, and the next run goes on from there
+    now = time.time()
+    hot = lambda r: 2 * (1 if (r.get('fdv') or 0) < 25000 else .7 if r['fdv'] < 150000 else .2) + math.log10(1 + ((r.get('volume') or {}).get('h24') or 0)) + .05 * max(-20, min(20, buys_more(r)))      # noqa: E731
+    ok.sort(key=lambda r: (((jup[r['token']].get('audit') or {}).get('devMints') or 0) >= gate.SHARED_DEPLOYER, -hot(r)))
+    out = run(ok, jup, policy, end=now + 60 * float(os.environ.get('NEXORA_SOL_MIN') or 600))
     write(out, len(rows), std)
 
 

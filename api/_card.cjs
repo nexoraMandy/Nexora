@@ -166,7 +166,7 @@ function back(d, img, l) {
   const ck = C.length * 50 + 44, room = bottom - y - ck;
   if (room > 130) { out.push(tx(x, y, w.t('PRICE SINCE THE LAUNCH', 'PREÇO DESDE O LANÇAMENTO'), 'm', 25, N.c)); const s = line(d, x, y + 58, W, Math.min(330, room - 118), N, w); if (s) out.push(s); else out.pop(); }
   let q = bottom - C.length * 50 + 34;
-  out.push(tx(x, q - 48, d.no ? w.t('WHY IT IS OUT', 'POR QUE SAIU') : w.t('WHAT NEXORA CHECKED', 'O QUE A NEXORA CONFERIU'), 'm', 25, N.c));
+  if (C.length) out.push(tx(x, q - 48, d.no ? w.t('WHY IT IS OUT', 'POR QUE SAIU') : w.t('WHAT NEXORA CHECKED', 'O QUE A NEXORA CONFERIU'), 'm', 25, N.c));
   for (const [ok, s] of C) {
     const c = ok === 1 ? UP : ok === 2 ? N.c : DOWN;
     out.push(`<circle cx="${x + 15}" cy="${q - 11}" r="15" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="2"/>` + (ok === 1 ? `<path d="M${x + 8},${q - 11}l5,6l9,-11" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>` : ok === 2 ? `<circle cx="${x + 15}" cy="${q - 11}" r="5" fill="${c}"/>` : `<path d="M${x + 9},${q - 17}l12,12m0,-12l-12,12" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`) + tx(x + 48, q, s, 'l', fit(s, 'l', W - 50, 37), '#ffffff'));

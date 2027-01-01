@@ -118,7 +118,9 @@ function nxSoTabs() {
   // no wallet reached the bar yet: the map says so instead of staying empty without a word
   let none = X("#nxso-none"); const fig = X(".fig");
   if (!none && fig) { none = document.createElement("p"); none.id = "nxso-none"; fig.appendChild(none); }
-  if (none) { none.hidden = !(nxSoIs() && ut.view === "wallets" && !ee.length); none.hidden || (none.textContent = nxSoRead()); }
+  const empty = nxSoIs() && ut.view === "wallets" && !ee.length;
+  if (none) { none.hidden = !empty; empty && (none.textContent = nxSoRead()); }
+  document.documentElement.classList.toggle("nxso-zero", empty);
   NXSO.el.setAttribute("aria-label", nxV3T("Network of the map", "Rede do mapa"));
   NXSO.el.querySelectorAll("[data-so]").forEach(b => { const a = b.dataset.so === NXSO.w; b.setAttribute("aria-selected", a); b.tabIndex = a ? 0 : -1; });
 }
@@ -147,7 +149,8 @@ function nxSoSide(radar) {
 // the boards of the robots that only read the EVM networks leave the page, and the reading of Solana says what it did
 function nxSoSections() {
   if (!dt(ut.view)) return;
-  const box = X("#secs"), m = NXSOD.m;
+  const box = X("#secs"), m = NXSOD.m, none = X("#nxso-none");
+  if (none && !none.hidden) none.textContent = nxSoRead();      // the language may have changed
   for (const q of ["[data-nx-v3-feed]", "[data-nx-v3-p2]", "[data-nx-v3-rej]", "[data-nx-v3-rot]", "[data-nx-lv]"]) { const e = box.querySelector(q), s = e && e.closest(".sec"); s && s.remove(); }
   const note = box.querySelector(".sec .note"), big = Math.max(1, ...m.why.map(w => w[1]));
   if (ut.view === "wallets" && note && /wallets checked|carteiras analisadas/.test(note.textContent)) note.textContent = nxSoRead();
@@ -161,6 +164,7 @@ function nxSoSections() {
 function nxSoRead() {
   const m = NXSOD.m;
   return ee.length ? nxV3T(`${ee.length} of ${nxV3Num(m.read)} Solana wallets read over 30 days. Bots, coordinated groups, snipers and losing wallets were taken out.`, `${ee.length} de ${nxV3Num(m.read)} carteiras da Solana lidas em 30 dias. Robôs, grupos coordenados, snipers e carteiras no prejuízo ficaram de fora.`)
+    : !m.read ? nxV3T("The Solana wallets are being read now, one by one, over 30 days. Each one enters here when it reaches the bar: the same as on the EVM map.", "As carteiras da Solana estão sendo lidas agora, uma a uma, em 30 dias. Cada uma entra aqui quando alcança a régua: a mesma do mapa EVM.")
     : nxV3T(`${nxV3Num(m.read)} Solana wallets were read and none reached the bar yet. The bar is the same as on the EVM map, and it does not go down to fill the map.`, `${nxV3Num(m.read)} carteiras da Solana foram lidas e nenhuma alcançou a régua ainda. A régua é a mesma do mapa EVM, e não desce para encher o mapa.`);
 }
 self.nxSoDbg = () => ({w: NXSO.w, now: [ee.length, te.length, ne.length], evm: NXSO.box.evm && [NXSO.box.evm.w.length, NXSO.box.evm.t.length], sol: [NXSOD.w.length, NXSOD.t.length, NXSOD.n.length], list: nxV3RadarList(50).map(t => t.sym), map: nxV3MapList().length});

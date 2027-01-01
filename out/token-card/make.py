@@ -10,7 +10,8 @@ from PIL import Image, ImageDraw, ImageFilter
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../..')
 OUT = os.path.join(ROOT, 'api/_card')
 # bright, mid, deep: the light of each network
-NET = {'robinhood': ((86, 240, 160), (22, 140, 92), (2, 20, 18)), 'base': ((110, 146, 255), (34, 66, 230), (4, 7, 36)), 'ink': ((184, 138, 255), (113, 50, 245), (12, 4, 40))}
+NET = {'robinhood': ((86, 240, 160), (22, 140, 92), (2, 20, 18)), 'base': ((110, 146, 255), (34, 66, 230), (4, 7, 36)), 'ink': ((184, 138, 255), (113, 50, 245), (12, 4, 40)),
+       'solana': ((95, 240, 196), (107, 61, 240), (5, 8, 31))}
 rng = np.random.default_rng(7)
 
 
