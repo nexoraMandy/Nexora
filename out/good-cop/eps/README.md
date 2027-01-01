@@ -22,7 +22,7 @@ O que é comum está aqui: `bl.py` (modelar e desenhar a mesa clara, e o chão d
 ## Refazer
 Precisa do mesmo que o primeiro filme (`../README.md`, parte "Refazer"). `EPD` = a pasta do episódio, `TEXD` = onde `paint.py` escreveu, `OUTD` = a pasta de trabalho dele.
 1. `paint.py TEXD`; `things.py export PASTA`; `plan.py day day.json`; `plan.py night PASTA/night.json`; `SCALE=.7 SPP=14 things.py draw TABELA day.json i n`. No papagaio, antes: `bird.py words`.
-2. **A má:** `acting.py takes`, `gen x i 2`, `tex x i 2`, `poses`, `sync`; `lines.py PASTA/lines.json`; `OVER=<poses>:<PASTA> Q=nm=5 node rec.js part i n`. Nas poses vão também os arquivos do sobretudo (`wardrobe.bin` e `.json`).
+2. **A má:** `acting.py takes`, `gen x i 2`, `tex x i 2`, `poses`, `sync`; `lines.py PASTA/lines.json`; `OVER=<poses>:<PASTA> Q=nm=4&sc=.72 node rec.js part i n`. Nas poses vão também os arquivos do sobretudo (`wardrobe.bin` e `.json`).
 3. **A boa:** `words.py` (com o `act.py` do episódio), `keys.py 3`, `faces.py gen`, `mend.py base | part | judge`, `film.py one 1 | track | part`, e `EVEN=1 common.py EPD WORK part i n`.
 4. `jazz.py PASTA`, `mix.py WORK PASTA`, `EPD=… join.py WORK OUTD NOME.mp4` (com um número no fim, faz a folha de conferência) e `python3 scripts/pack_video.py`.
 
