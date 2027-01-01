@@ -2653,7 +2653,10 @@ Casos do $PRIM e do $GPU, recusados de vez por coisas que não eram perigo. Tudo
 - **Número de uma conta** lido como função desconhecida (`sums` no `scanCode`).
 - **Dono que não consegue vender porque os tokens dele estão trancados:** o robô destranca em nome dele e tenta vender de novo, tudo simulado (`canFree`). Só se a venda sair ele não conta como bloqueado. No $PRIM, de 70 donos, 50 vendem direto, 20 destrancam sozinhos e vendem, nenhum está preso.
 - Comparado o leitor antigo com o novo nos 217 tokens da Ink que o robô conhece: só esses dois mudaram. Quem tinha caído só por isso é lido de novo uma vez (`contract_again` no `ink_live.py`).
-- [ ] **O $PRIM continua fora, por outra regra:** `WALLET_FARM` conta as últimas carteiras sem olhar quanto elas negociam, e pegou dez robôs de arbitragem (mais de 40 mil transações cada um, criados meses antes do token) que somam US$ 0,01 de US$ 9.868. Mudar essa regra espera o OK do dono.
+- [ ] **O $PRIM continua fora por duas outras regras, que também leem errado** (medido em 01/01/2027; mudar espera o OK do dono):
+  1. `WALLET_FARM` (`oneHand`) conta as últimas carteiras sem olhar quanto negociam: pegou dez robôs de arbitragem (mais de 40 mil transações cada um, criados meses antes do token) que somam US$ 0,01 de US$ 9.868. Contando só quem negociou US$ 1 ou mais, o $PRIM vai de 10 para 0 em 24,
+     as fazendas de verdade que ainda negociam ($RUBBO, $OFCH) seguem em 24 de 24, e nenhum dos 19 tokens bons da lista muda de resultado.
+  2. `GROUP_HOLDS_SUPPLY` (`hands.py` e `_scan_hands.cjs`): venda paga em loja de NFT (evento `0x9d9af8e3…`, Seaport) conta como "passou o token". No $PRIM, 173 vendas dessas juntaram 86 carteiras e o dev; sem elas não há grupo nenhum.
 
 ### AS CARTEIRAS DA INK, A FAZENDA E QUEM RECOMENDA (28/12/2026; no `main` desde 28/12, a pedido do dono)
 Pedido do dono: "bota para trabalhar na potência máxima… pode escanear várias wallets aí, pode escanear vários tokens… pode procurar tese, pode procurar red flag, pode procurar quem está estimando".
