@@ -216,7 +216,7 @@ function nxCvNets(n) {
 function nxCvInfo(n) {
   const g = n.g, cl = g.classList, b = g.querySelector(".body"), gl = g.querySelector(".glow"), id = v => { const m = /#([\w-]+)/.exec(v || ""); return m ? m[1] : "" }, tx = q => { const e = g.querySelector(q); return e ? e.textContent.replace(/\s+/g, " ").trim() : "" };
   const o = n.cv = {fill: id(b && b.getAttribute("fill")) || (n.k === "w" ? "gW" : "gT"), gf: id(gl && gl.getAttribute("fill")) || (n.k === "w" ? "gG" : "gGt"), ga: gl ? +gl.getAttribute("opacity") || 0 : 0, st: NXCVK.tok, t1: "", t2: "", t3: "", q: 1};
-  if (n.k === "w") { o.t1 = tx(".addr"); o.t2 = tx(".sc"); o.t3 = tx(".nxd"); o.wi = n.wi && NXCVW[n.wi] ? n.wi : ""; o.left = cl.contains("nx-left") ? 1 : 0; o.net = nxCvNets(n); }
+  if (n.k === "w") { o.t1 = tx(".addr"); o.t2 = tx(".sc"); o.t3 = tx(".nxd"); o.wi = n.wi && NXCVW[n.wi] ? n.wi : ""; o.left = cl.contains("nx-left") ? 1 : 0; o.few = n.d && n.d.off === "few" ? 1 : 0; o.net = nxCvNets(n); }
   else {
     const st = cl.contains("nx-acc") ? NXCVK.acc : cl.contains("nx-calm") ? cl.contains("nx-obs") ? NXCVK.calmo : NXCVK.calm : cl.contains("nx-novol") ? NXCVK.novol : cl.contains("nx-obs") ? NXCVK.obs : cl.contains("nx-rej") ? NXCVK.rej : null;
     if (st) { o.st = st; if (st.fill) { o.fill = st.fill; o.gf = st.gf; o.ga = st.ga; } }
@@ -886,6 +886,8 @@ function nxCvDraw(t) {
         if (n.lf !== tl) { n.lf += (tl - n.lf) * qf; Math.abs(tl - n.lf) > .01 ? busy = 1 : n.lf = tl; }
         c.globalAlpha = al * (1 - .87 * n.lf); c.drawImage(sp.cv, x - sz, y - sz, 2 * sz, 2 * sz);
         if (n.lf > .02) { c.globalAlpha = al * n.lf; c.lineWidth = Math.max(.8, sk); c.strokeStyle = "rgba(190,206,250,.5)"; c.setLineDash([3 * sk, 3 * sk]); c.beginPath(); c.arc(x, y, Rd, 0, 6.2832); c.stroke(); c.setLineDash([]); }
+        // a wallet of Solana under observation: a paler sphere with a dashed ring, as a token under observation
+        if (w && o.few && !tl) { c.globalAlpha = al * .5; c.fillStyle = "#070b1e"; c.beginPath(); c.arc(x, y, Rd, 0, 6.2832); c.fill(); c.globalAlpha = al; c.lineWidth = 1.3; c.strokeStyle = "rgba(214,224,255,.75)"; c.setLineDash([4, 3]); c.beginPath(); c.arc(x, y, Rd + 1.5, 0, 6.2832); c.stroke(); c.setLineDash([]); }
         if (w) {
           // highlighted: a white rim over the soft one of the picture
           if (n.ch > 1.002) { c.globalAlpha = al * Math.min(1, (n.ch - 1) / (NXCVR.hl - 1)); c.lineWidth = Math.max(.8, 1.3 * sk); c.strokeStyle = "rgba(255,255,255,.85)"; c.beginPath(); c.arc(x, y, Rd, 0, 6.2832); c.stroke(); }

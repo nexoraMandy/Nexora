@@ -145,6 +145,20 @@ class Noise(unittest.TestCase):
         self.assertIsNone(W.other_hand(w, ev, {'a': gift('M', [w, other]), 'b': gift('N', [w, other])}), 'thrown at many: advertising')
         self.assertIsNone(W.other_hand(w, [ev[0], ev[2]], {'a': gift('M', [w]), 'b': gift('N', [w])}), 'kept, not sold')
 
+    def test_many_wallets_of_one_hand(self):
+        h, buy = 3600, lambda t, b, usd, tok='M': (t, b, 'h', tok, 1.0, 'buy', usd, 0)      # noqa: E731
+        sell = lambda t, tok='M': (t, t, 's', tok, -1.0, 'sell', 50.0, 0)      # noqa: E731
+        born = {'a': {'made': 1000, 'ev': [buy(9000, 1, 40)]}, 'b': {'made': 1060, 'ev': [buy(9900, 7, 90)]}, 'c': {'made': 5000, 'ev': [buy(9500, 4, 70)]}}
+        self.assertEqual(W.one_hand(born), {'a': {'b'}, 'b': {'a'}}, 'made in the same minute')
+        out = {w: {'made': i * 9999, 'ev': [buy(100 + 90 * i, 10 + 90 * i, 30 + 40 * i), sell(73 * h + 200 * i)]} for i, w in enumerate('abc')}
+        self.assertEqual(set(W.one_hand(out)), {'a', 'b', 'c'}, 'in together, out together, three days later')
+        fast = {w: {'made': i * 9999, 'ev': [buy(100 + 90 * i, 10 + 90 * i, 30 + 40 * i), sell(400 + 90 * i)]} for i, w in enumerate('abc')}
+        self.assertEqual(W.one_hand(fast), {}, 'who buys and sells a launch in minutes meets everybody there')
+        slot = {w: {'made': i * 9999, 'ev': [buy(100, 5, u)]} for i, (w, u) in enumerate((('a', 63), ('b', 70), ('c', 68), ('d', 300)))}
+        self.assertEqual(set(W.one_hand(slot)), {'a', 'b', 'c'}, 'the same instant for the same money')
+        book = lambda toks, i: {'made': None, 'ev': [buy(5000 * k + 77 * i, 5000 * k + 77 * i, 30 + 9 * i, t) for k, t in enumerate(toks)]}      # noqa: E731
+        self.assertEqual(set(W.one_hand({'a': book('ABCDEF', 1), 'b': book('ABCDEFG', 2), 'c': book('AXYZWV', 3)})), {'a', 'b'}, 'the same list of tokens')
+
     def test_who_never_stops_is_a_machine(self):
         h = 3600
         self.assertEqual(W.awake([]), 0)

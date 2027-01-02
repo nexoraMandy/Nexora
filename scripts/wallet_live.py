@@ -36,7 +36,7 @@ def apply(html):
 
     once('function q(){return nxResearchSidebar()}', js_source('wallet_live.js') + 'function q(){return nxResearchSidebar()}')
     html = html.replace('</style>', (HERE / 'wallet_live.css').read_text(encoding='utf-8') + '</style>', 1)
-    # who is off the map has no place on it, in no style
-    once('  const f = nxWiF();\n  if (!f) return _e[w.id];', '  if (w.off) return null;\n  const f = nxWiF();\n  if (!f) return _e[w.id];')
+    # who is off the map has no place on it, in no style (the wallets under observation of Solana have one in the overview, after all the others)
+    once('  const f = nxWiF();\n  if (!f) return _e[w.id];', '  if (w.off && w.off !== "few") return null;\n  const f = nxWiF();\n  if (!f) return _e[w.id];')
     once('function nxWiList(k) { return ee.filter(w => nxWiStyle(w) === k); }', 'function nxWiList(k) { return ee.filter(w => !w.off && nxWiStyle(w) === k); }')
     return html

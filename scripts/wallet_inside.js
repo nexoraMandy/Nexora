@@ -137,7 +137,7 @@ function nxWiPick(k) {
 // the second line of the names around a wallet or a token (in the language of now: the free place for a name is measured with it)
 function nxWiLab(e) {
   if (!e.wi) return null;
-  if (ut.view === "token") return (e.wi.in ? nxV3T("IN", "DENTRO") : nxV3T("LEFT", "SAIU")) + " · " + ae[e.w].s.toFixed(1);
+  if (ut.view === "token") return (e.wi.in ? nxV3T("IN", "DENTRO") : nxV3T("LEFT", "SAIU")) + " · " + nxV3S(ae[e.w]);
   return e.wi.in ? nxV3T("IN", "DENTRO") + (Number.isFinite(e.wi.usd) ? " · $" + Math.round(e.wi.usd) : "") : null;
 }
 function nxWiPaint() {

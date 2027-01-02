@@ -118,7 +118,7 @@ function nxSoTabs() {
   // no wallet reached the bar yet: the map says so instead of staying empty without a word
   let none = X("#nxso-none"); const fig = X(".fig");
   if (!none && fig) { none = document.createElement("p"); none.id = "nxso-none"; fig.appendChild(none); }
-  const empty = nxSoIs() && ut.view === "wallets" && !ee.length;
+  const empty = nxSoIs() && ut.view === "wallets" && !nxV3In().length;
   if (none) { none.hidden = !empty; empty && (none.textContent = nxSoRead()); }
   document.documentElement.classList.toggle("nxso-zero", empty);
   NXSO.el.setAttribute("aria-label", nxV3T("Network of the map", "Rede do mapa"));
@@ -136,6 +136,7 @@ function nxSoSide(radar) {
   const m = NXSOD.m, day = t => `<i class="nx-dt" style="font-style:normal">${nxResearchTime(Date.parse(t) / 1000)}</i>`;
   return `<h3>${nxV3T("SOLANA RADAR", "RADAR DA SOLANA")}</h3>
     ${st(nxV3T("WALLETS ON THE MAP", "CARTEIRAS NO MAPA"), nxV3In().length, 1)}
+    ${m.near ? st(nxV3T("UNDER OBSERVATION", "EM OBSERVAÇÃO"), nxV3Num(m.near)) : ""}
     ${st(nxV3T("WALLETS READ", "CARTEIRAS LIDAS"), nxV3Num(m.read))}
     ${st(nxV3T("TOKENS ON THE MAP", "TOKENS NO MAPA"), radar)}
     ${st(nxV3T("TOKENS LOOKED AT", "TOKENS OLHADOS"), nxV3Num(m.checked))}
@@ -155,15 +156,27 @@ function nxSoSections() {
   const note = box.querySelector(".sec .note"), big = Math.max(1, ...m.why.map(w => w[1]));
   if (ut.view === "wallets" && note && /wallets checked|carteiras analisadas/.test(note.textContent)) note.textContent = nxSoRead();
   const old = [...box.querySelectorAll(".sec .note")].find(n => /wallets checked|carteiras analisadas/.test(n.textContent)); if (old) old.textContent = nxSoRead();
-  if (!ee.length && ut.view === "wallets") { const t = [...box.querySelectorAll(".sec")].find(s => s.querySelector("table") && !s.querySelector("[data-nx-v3-radar]")); t && (t.querySelector(".scroll") || {remove() {}}).remove(); }
+  if (!nxV3In().length && ut.view === "wallets") { const t = [...box.querySelectorAll(".sec")].find(s => s.querySelector("table") && !s.querySelector("[data-nx-v3-radar]")); t && (t.querySelector(".scroll") || {remove() {}}).remove(); }
   const why = m.why.map(([c, n]) => `<li><span>${_(nxV3WhyText([c]))}</span><i style="--w:${Math.max(3, Math.round(100 * n / big))}%"></i><b>${nxV3Num(n)}</b></li>`).join("");
+  if (ut.view === "wallets") {
+    box.insertAdjacentHTML("beforeend", nxSoObs());
+    const b = box.querySelector("[data-nxso-more]"); b && b.addEventListener("click", () => { box.querySelectorAll(".nxso-ob[hidden]").forEach(e => { e.hidden = false; }); b.remove(); });
+  }
   box.insertAdjacentHTML("beforeend", it(nxV3T("HOW THE SOLANA LIST IS MADE", "COMO A LISTA DA SOLANA É FEITA"),
     `<div class="nxso-how"><ol><li><b>${nxV3Num(m.checked)}</b><span>${nxV3T("tokens looked at", "tokens olhados")}</span></li><li><b>${nxV3Num(m.deep)}</b><span>${nxV3T("read one by one: contract, dev, side wallets, holders, pool, name", "lidos um a um: contrato, dev, carteiras laterais, donos, pool, nome")}</span></li><li class="ok"><b>${nxV3Num(m.passed)}</b><span>${nxV3T("passed everything", "passaram em tudo")}</span></li></ol>
     ${why ? `<h4>${nxV3T("WHY THE OTHERS STAYED OUT", "POR QUE OS OUTROS FICARAM DE FORA")}</h4><ul>${why}</ul><p class="note">${nxV3T("A token can stay out for more than one reason.", "Um token pode ficar de fora por mais de um motivo.")}</p>` : ""}</div>`));
 }
+// the wallets under observation: who traded the tokens of the map and is not on it. From the one with most of them down; what it did, and no score
+function nxSoObs() {
+  const L = ee.filter(w => w.off === "few" && (w.e || []).length), on = e => e.wi ? e.wi.in : e[3] === 1;
+  if (!L.length) return "";
+  const more = L.length > 12, row = (w, i) => `<div class="nxso-ob"${i >= 12 ? " hidden" : ""}><button type="button" data-open="w:${w.id}" data-nav><b>${w.a}</b></button><span class="${w.rpnl > 0 ? "up" : ""}">${nxV3Pnl(w.rpnl)}</span><small>${nxV3Num(w.closed)} ${nxV3T("closed", "fechadas")}</small><p>${w.e.map(e => { const t = se[e.t]; return t ? `<button type="button" data-open="t:${t.id}" data-nav>${_(t.sym)}</button>` : ""; }).join("")}</p></div>`;
+  return it(nxV3T("WALLETS UNDER OBSERVATION", "CARTEIRAS EM OBSERVAÇÃO"), `<p class="note">${nxV3T(`${L.length} wallets traded tokens that passed the filter and are not on the map yet. Each one moves alone (no bot, no group) and is in profit, but its record does not reach the bar. On the map of a token they show up as OBS. It is no signal to buy.`,
+    `${L.length} carteiras negociaram tokens que passaram no filtro e ainda não estão no mapa. Cada uma se mexe sozinha (sem robô, sem grupo) e está no lucro, mas o histórico não alcança a régua. No mapa de um token elas aparecem como OBS. Não é sinal de compra.`)}</p><div class="nxso-obs">${L.map(row).join("")}</div>${more ? `<button type="button" class="nxso-more" data-nxso-more>${nxV3T("SHOW ALL", "MOSTRAR TODAS")} · ${L.length}</button>` : ""}`);
+}
 function nxSoRead() {
-  const m = NXSOD.m;
-  return ee.length ? nxV3T(`${ee.length} of ${nxV3Num(m.read)} Solana wallets read over 30 days. Bots, coordinated groups, snipers and losing wallets were taken out.`, `${ee.length} de ${nxV3Num(m.read)} carteiras da Solana lidas em 30 dias. Robôs, grupos coordenados, snipers e carteiras no prejuízo ficaram de fora.`)
+  const m = NXSOD.m, on = nxV3In().length;
+  return on ? nxV3T(`${on} of ${nxV3Num(m.read)} Solana wallets read over 30 days. Bots, coordinated groups, snipers and losing wallets were taken out.`, `${on} de ${nxV3Num(m.read)} carteiras da Solana lidas em 30 dias. Robôs, grupos coordenados, snipers e carteiras no prejuízo ficaram de fora.`)
     : !m.read ? nxV3T("The Solana wallets are being read now, one by one, over 30 days. Each one enters here when it reaches the bar: the same as on the EVM map.", "As carteiras da Solana estão sendo lidas agora, uma a uma, em 30 dias. Cada uma entra aqui quando alcança a régua: a mesma do mapa EVM.")
     : nxV3T(`${nxV3Num(m.read)} Solana wallets were read and none reached the bar yet. The bar is the same as on the EVM map, and it does not go down to fill the map.`, `${nxV3Num(m.read)} carteiras da Solana foram lidas e nenhuma alcançou a régua ainda. A régua é a mesma do mapa EVM, e não desce para encher o mapa.`);
 }

@@ -12,7 +12,7 @@ function nxLkOn(v) { return NXCV.on ? v === "wallets" ? NXLK.pd : v === "tokens"
 // how big a bubble is by its place, in px of a frame of 631 × 500
 function nxLkSize(v, i, n, obs) {
   if (v === "tokens") return i === 0 ? 37 : i < 3 ? 32 : i < 6 ? 28 : i < 10 ? 25 : obs ? 15 : 17.5;
-  return i === 0 ? 31 : i < 3 ? 27 : i < 10 ? 21.5 : i < 30 ? 14.5 : 11;
+  return obs ? n > 60 ? 9.5 : 11.5 : i === 0 ? 31 : i < 3 ? 27 : i < 10 ? 21.5 : i < 30 ? 14.5 : 11;
 }
 function nxLkList(v) {
   if (v === "tokens") return nxV3MapList().map(t => je[t.id]).filter(n => n && n.to > 0);
@@ -59,11 +59,12 @@ function nxLkPlace(snap) {
   NXPH.dg = NXPH.cand = null; NXPH.L = N; NXPH.on = 0;
   for (const id in je) { const e = je[id]; e.px = e.py = e.vx = e.vy = 0; e.pk = 0; e.nm = 0; e.fm = 1; e.far = 0; }
   if (!n) return;
-  const top = v === "tokens" ? nxV3RadarList(100).length : n, all = v === "tokens" || n <= 24, sig = v + W.toFixed(0) + "x" + H.toFixed(0) + top + N.map(e => e.id).join();
+  // (wallets: the ones under observation of Solana come after the last with a place, small, with no number and no name until the mouse or the zoom asks)
+  const top = v === "tokens" ? nxV3RadarList(100).length : N.filter(e => !e.d.off).length, all = v === "tokens" || n <= 24, sig = v + W.toFixed(0) + "x" + H.toFixed(0) + top + N.map(e => e.id).join();
   let P = L.keep.get(sig);
   if (!P) {
     const s0 = Math.max(slim ? .74 : .8, Math.min(1.45, Math.sqrt(W * H / 315500))), A = N.map((e, i) => {
-      const obs = v === "tokens" && i >= top, r = nxLkSize(v, i, n, obs) * s0, nm = all || i < 10, f = (slim ? 9.5 : 11) * (i < 10 ? 1.27 : 1);
+      const obs = i >= top, r = nxLkSize(v, i, n, obs) * s0, nm = v === "tokens" || (all || i < 10) && !obs, f = (slim ? 9.5 : 11) * (i < 10 ? 1.27 : 1);
       return {i, r, nm, lh: nm ? v === "tokens" ? 1.25 * f + 3 : 2.3 * f + 3 : 0, lw: nm ? v === "tokens" ? Math.min(9, String(e.d.sym).length) * .5 * f + 6 : 5.7 * f : 0, x: 0, y: 0};
     });
     // too many for the frame: all of them a little smaller
@@ -97,7 +98,7 @@ function nxLkPlace(snap) {
   N.forEach((e, i) => {
     const [x, y, r] = P[i];
     e.tx = 500 + (x - W / 2) / k; e.ty = 280 + (y - H / 2) / k; e.ts = r / (k * e.r * (e.k === "w" ? 1 : .8));
-    e.pk = i < 10 && i < top ? i + 1 : 0; e.nm = all || e.pk ? 1 : 0; e.fm = e.pk ? v === "tokens" ? 1.27 : 1.16 : 1; e.fa = v === "wallets" && i >= 30 ? .82 : 1;
+    e.pk = i < 10 && i < top ? i + 1 : 0; e.nm = (v === "tokens" || i < top) && (all || e.pk) ? 1 : 0; e.fm = e.pk ? v === "tokens" ? 1.27 : 1.16 : 1; e.fa = v === "wallets" && i >= 30 ? .82 : 1;
     if (snap) { e.x = e.tx; e.y = e.ty; e.s = e.ts; e.wx = null; }
   });
   L.sig = sig; S.lbQ = 1;
@@ -253,7 +254,7 @@ function nxLkOver10(c, n, x, y, R, al, v, k, rest, lg) {
   if (NXLK.gx && n.id === ut.id && !dt(v) && al > .02) {
     // the one in the middle: a wallet with its place inside, a token with its picture; the name under it, bigger than the others
     const f = nxLkF() * 1.3, yy = y + R + (w ? R * .16 : R * .42) + f * .78, o = n.cv, hc = "rgba(3,5,16,.88)";
-    if (w) { nxCvSay(c, n.d.off ? "OBS" : String(n.d.rank), 1, 500, R * (n.d.off ? .56 : .92), 0, "#fff", "rgba(3,5,16,.55)", R * .1, x, y + R * .05, .5, al, rest); nxCvSay(c, n.d.s.toFixed(1), 2, 400, f * .78, .06, "#ffd6a6", hc, 3, x, yy + f * 1.04, .5, al, rest); }
+    if (w) { nxCvSay(c, n.d.off ? "OBS" : String(n.d.rank), 1, 500, R * (n.d.off ? .56 : .92), 0, "#fff", "rgba(3,5,16,.55)", R * .1, x, y + R * .05, .5, al, rest); nxCvSay(c, nxV3S(n.d), 2, 400, f * .78, .06, "#ffd6a6", hc, 3, x, yy + f * 1.04, .5, al, rest); }
     nxCvSay(c, o.t1, 1, 500, f, .05, !w && o.st !== NXCVK.tok ? o.st.tx : "#fff", hc, 3.4, x, yy, .5, al, rest);
   }
   if (!w && NXLK.lg && !lg && R > 7) nxCvSay(c, nxLgIni(n.d), 1, 500, R * .82, .02, "#cfe0ff", "", 0, x, y + R * .04, .5, al * .95 * (1 - (n.ct || 0)), rest);

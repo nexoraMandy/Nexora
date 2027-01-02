@@ -81,7 +81,7 @@ function nxWcSide(w) {
   nxWcRead(w);
   const note = typeof nxLvNote === "function" ? nxLvNote(w) : "", last = typeof nxLvLast === "function" ? nxLvLast(w) : w.lastAt;
   return `<h3>${nxV3T("WALLET UNDER WATCH", "CARTEIRA VIGIADA")}</h3>${note}<div data-nx-wc="${w.id}">${nxWcVault(w)}</div>${nxWcProfit(w)}
-    ${st("NEXORA SCORE", w.s.toFixed(1) + (w.off ? "" : " · #" + w.rank))}
+    ${st(w.off === "few" ? nxV3T("UNDER OBSERVATION", "EM OBSERVAÇÃO") : "NEXORA SCORE", nxV3S(w) + (w.off ? "" : " · #" + w.rank))}
     ${st(nxV3T("NETWORKS", "REDES"), `<span class="nx-wc-net">${nxResearchNets(w)}</span>`)}
     ${w.ein && w.ein.length ? `<div class="kv nx-v3-mom"><b>${nxV3T(`EARLY IN (${nxNet(w.net).s.toUpperCase()} TOKENS THAT ROSE THE MOST)`, `ENTROU CEDO (TOKENS DA ${nxNet(w.net).s.toUpperCase()} QUE MAIS SUBIRAM)`)}</b><span>${w.ein.map(x => `<span class="nx-v3-ein">${_(x)}</span>`).join(" ")}</span></div>` : ""}
     ${typeof nxWiTag === "function" && nxWiStyle(w) ? st(nxV3T("STAYS", "FICA"), nxWiTag(w, 1)) : ""}

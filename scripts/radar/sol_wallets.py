@@ -213,6 +213,41 @@ def other_hand(w, ev, R):
     return max((o for o in by if len(by[o]) >= 2), key=lambda o: len(by[o]), default=None)
 
 
+def one_hand(whole):
+    """{wallet: the others that move with it}, from one shared token on. Two people never do any of these by chance: make their wallets in the same two minutes and buy the same token;
+    buy it in the same minutes, keep it for half a day or more and sell it in the same quarter of an hour; or, three or more of them, buy it in the same instant for the same money.
+    $DEWAR, 02/01/2027: 23 wallets that looked like 23 people with one good trade each. Eleven were made in four moments and sold within eleven minutes three days later, and four bought in one slot."""
+    by, out = collections.defaultdict(dict), collections.defaultdict(set)
+    for w, x in whole.items():
+        for t, b, _, tok, _, k, usd, _ in sorted(x['ev']):
+            if k == 'buy' and usd >= MIN_BUY and tok not in by[w]:
+                by[w][tok] = [t, b, usd, None]
+            elif k == 'sell' and tok in by[w] and by[w][tok][3] is None:
+                by[w][tok][3] = t
+    toks = collections.defaultdict(list)
+    for w, v in by.items():
+        for tok, (t, b, usd, sold) in v.items():
+            toks[tok].append((w, t, b, usd, sold, whole[w].get('made')))
+    for L in toks.values():
+        for i, (a, t, b, u, sold, made) in enumerate(L):
+            same = [c[0] for c in L if c[2] == b and abs(c[3] - u) <= .25 * max(c[3], u)]
+            if len(same) >= 3:
+                out[a] |= set(same) - {a}
+            for c, t2, _, _, sold2, made2 in L[i + 1:]:
+                if made and made2 and abs(made - made2) <= 120 or sold and sold2 and abs(t - t2) <= 600 and abs(sold - sold2) <= 900 and min(sold - t, sold2 - t2) >= 12 * 3600:
+                    out[a].add(c)
+                    out[c].add(a)
+    # and the same list of tokens, whatever the hour: among hundreds of new ones a day nobody picks the same three by chance (DWurjb: its six were the six of two others, and five of another two)
+    L = sorted(by)
+    for i, a in enumerate(L):
+        for c in L[i + 1:]:
+            n = len(by[a].keys() & by[c].keys())
+            if n >= 3 and n >= .6 * min(len(by[a]), len(by[c])):
+                out[a].add(c)
+                out[c].add(a)
+    return out
+
+
 def awake(times):
     """the longest time a wallet went on trading without a pause of REST seconds"""
     L, best = sorted(set(times)), 0
@@ -350,6 +385,15 @@ def score():
         if n >= SYNC_MIN and n >= SYNC_SHARE * len(set(first[a]) & set(first[b])):
             sync[a].add(b)
             sync[b].add(a)
+    lists = load('lists.pkl', {})
+    for w, x in whole.items():
+        if 'made' not in x:                                # when it was made: its oldest transaction found it empty. The first thing in the list may be only an advertisement sent to thousands of wallets at once
+            r = (S.read([lists[w][1][-1]], strict=False) if lists.get(w) and lists[w][1] else {}).get(lists[w][1][-1] if lists.get(w) and lists[w][1] else None)
+            k = (r or {'k': {}})['k'].get(w)
+            x['made'] = r['t'] if k and k[0] == 0 and k[1] > 0 else None
+    save('got.pkl', got)
+    for w, L in one_hand(whole).items():
+        sync[w] |= L
     out = []
     for w, x in whole.items():
         ps, st, gas, last, t24, t7 = wh.wallet_positions(x['ev'], market, meta, now)

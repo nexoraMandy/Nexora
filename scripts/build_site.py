@@ -209,7 +209,7 @@ if os.path.abspath(OUT) == os.path.join(project_root, 'index.html'):
     if v3_meta:        # o que o cartão de compartilhar diz de cada carteira do mapa (api/_share.cjs, 26/12/2026)
         with open(os.path.join(project_root, 'api', '_share_wallets.json'), 'w') as share_file:
             json.dump({'scoresAt': v3_meta['scoresAt'], 'styles': list(v3_meta['styles']),
-                       'list': [[w['full'], w['s'], w['net'], w.get('hd'), w['closed'], w['wr'], w['rpnl']] for w in ee + (sol['w'] if sol else [])]}, share_file, separators=(',', ':'))
+                       'list': [[w['full'], w['s'], w['net'], w.get('hd'), w['closed'], w['wr'], w['rpnl']] for w in ee + ([w for w in sol['w'] if not w.get('off')] if sol else [])]}, share_file, separators=(',', ':'))
             share_file.write('\n')
         # a tese curta de cada token e quantas carteiras do mapa negociaram ele, para a carta (api/_card.cjs, 28/12/2026)
         root_data = os.path.join(project_root, 'data')

@@ -30,7 +30,7 @@ function nxTMwalletRadius(wallet, base, scale) {
 }
 
 function nxTMwalletSubtitle(wallet) {
-  if (wallet.v3) return "#" + wallet.rank + " · " + wallet.s.toFixed(1);
+  if (wallet.v3) return (wallet.off ? "OBS" : "#" + wallet.rank) + " · " + (typeof nxV3S === "function" ? nxV3S(wallet) : wallet.s.toFixed(1));
   if (!wallet.evidence) return wallet.s.toFixed(1);
   const n = wallet.evidence.length;
   return nxNet(wallet.net).s + " · " + n + " " +

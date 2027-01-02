@@ -22,6 +22,17 @@
 .nxso-how ul li { display: grid; grid-template-columns: minmax(0, 46%) 1fr 48px; align-items: center; gap: 14px; padding: 6px 0; color: #b9c4e8; font-size: 14px; line-height: 1.35; }
 .nxso-how ul i { display: block; height: 6px; border-radius: 3px; background: rgba(143, 163, 255, .12); position: relative; overflow: hidden; } .nxso-how ul i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 3px; background: #7f6bff; }
 .nxso-how ul b { text-align: right; color: #eef2ff; font-weight: 600; }
+/* the wallets under observation: who, what it made, how many positions, and the tokens of the map it traded */
+.nxso-obs { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.nxso-ob { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; align-items: baseline; padding: 12px 14px; border: 1px dashed rgba(143, 163, 255, .28); border-radius: 12px; } .nxso-ob[hidden] { display: none; }
+.nxso-ob button, .nxso-more { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: inherit; text-align: left; }
+.nxso-ob > button b { font: 500 15px/1.2 var(--f2); color: #eef2ff; } .nxso-ob > button:hover b, .nxso-ob > button:focus-visible b { color: #ffd6a6; }
+.nxso-ob > span { font: 600 17px/1.1 var(--f1); color: #c8d2f4; } .nxso-ob > span.up { color: #5ff0a8; }
+.nxso-ob small { grid-column: 1 / -1; font: 400 11.5px/1.3 var(--f2); color: #9fb0dd; }
+.nxso-ob p { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 5px 0 0; }
+.nxso-ob p button { padding: 4px 9px; border: 1px solid rgba(25, 227, 168, .32); border-radius: 999px; font: 500 12.5px/1.2 var(--f1); letter-spacing: .03em; color: #a9f5dc; } .nxso-ob p button:hover, .nxso-ob p button:focus-visible { background: rgba(25, 227, 168, .16); color: #fff; }
+.nxso-more { margin-top: 12px; padding: 11px 16px; border: 1px solid rgba(143, 163, 255, .35); border-radius: 10px; font: 500 13px/1 var(--f1); letter-spacing: .1em; color: #cfd9f8; } .nxso-more:hover, .nxso-more:focus-visible { background: rgba(79, 109, 255, .2); color: #fff; }
+.nx-lv-off.few { border-color: rgba(25, 227, 168, .35); background: rgba(25, 227, 168, .07); }
 @media (max-width: 860px) {
   html:not(.nxap-d) .tbar { flex-wrap: wrap; }
   #nxso { order: 5; flex: 1 0 100%; margin: 0; } #nxso button { flex: 1; justify-content: center; min-height: 40px; font-size: 15px; }

@@ -41,14 +41,32 @@ def short(a):
     return a[:4] + '...' + a[-4:]
 
 
-def room(now, start=(12, 2), most=60):
-    """how many fit on the map now: it starts small and grows a few places a day (the owner, 01/01/2027: "poucas carteiras, poucos tokens, e aumentando aos poucos")"""
+def room(now, start=(24, 2), most=60):
+    """how many fit on the map now: it starts small and grows a few places a day (the owner, 01/01/2027: "poucas carteiras, poucos tokens, e aumentando aos poucos"; 02/01: "Adiciona mais", and the first day went from 12 to 24)"""
     return int(min(most, start[0] + start[1] * max(0, (now - DAY0) // 86400)))
 
 
 def passed(radar):
     """passed everything, and no single hand holds so much of it that the token would be under observation (hands.heavy, the owner's rule of 29/12/2026)"""
     return [r for r in radar['tokens'] if not hands.heavy(r) and r['status'] == 'QUARANTINE' and r.get('gate') and r.get('gateReasons') == [] and (r.get('deep') or {}).get('status') == 'CLEAN' and ADDR.fullmatch(r['token'])]
+
+
+NEAR_CLOSED, MAX_NEAR = 3, 90           # a wallet under observation: at least this many positions closed, and how many of them the page takes
+
+
+def near(scores, on, here, min_usd):
+    """OBS, as on the EVM side: wallets that are not on the map and have no place in it, shown only around the tokens they traded (the owner, 02/01/2027: "tente fazer ligações entre tokens e wallets"). Each one is
+    clean (no machine, no group, no sniper), in profit, with a few positions closed, and bought a token of the map. The bar of the map does not move: these have no number and no score on the page."""
+    out, there = [], {w['address'] for w in on}
+    for w in scores['wallets']:
+        st = w.get('stats') or {}
+        if w['address'] in there or w['status'] != 'WATCHLIST' or w.get('reasons') or w.get('syncWith') or not ADDR.fullmatch(w['address']) or (st.get('closed') or 0) < NEAR_CLOSED or (st.get('realized_pnl_usd') or 0) <= 0:
+            continue
+        mine = [p for p in w['positions'] if p['token'] in here and p['buyUsd'] >= min_usd]
+        if mine:
+            out.append((len(mine) + sum((p.get('openUsd') or 0) >= min_usd for p in mine), st['realized_pnl_usd'], w))
+    out.sort(key=lambda x: (-x[0], -x[1], x[2]['address']))
+    return [w for _, _, w in out[:MAX_NEAR]]
 
 
 def graph(d, ring_layout):
@@ -69,6 +87,11 @@ def graph(d, ring_layout):
         r['holders'] = [w['address'] for w, p in had.get(r['token'], []) if (p.get('openUsd') or 0) >= V.MIN_POSITION_USD]
     ok.sort(key=lambda r: -V.relevance(r, now))
     del ok[room(now):]
+    obs = near(scores, wallets, {r['token'] for r in ok}, V.MIN_POSITION_USD)
+    for w in obs:
+        for p in w['positions']:
+            if p['token'] in here and p['buyUsd'] >= V.MIN_POSITION_USD:
+                had.setdefault(p['token'], []).append((w, p))
     high = V.volume_tags({CHAIN: radar['tokens']}) if len(radar['tokens']) >= 30 else set()
     num, tokens, ids, seen = V.num, [], {}, {}
     for i, r in enumerate(ok):
@@ -106,7 +129,7 @@ def graph(d, ring_layout):
         if seen[t['sym']] > 1:
             t['sym'] += '·' + t['full'][:4]
     ee, ne, detail = [], [], {}
-    for i, w in enumerate(wallets):
+    for i, w in enumerate(wallets + obs):
         wid, st = f'sw{i + 1}', w['stats']
         ps = sorted((p for p in w['positions'] if p['buyUsd'] >= V.MIN_POSITION_USD or (p.get('openUsd') or 0) >= V.MIN_POSITION_USD), key=lambda p: -V.position_weight(p, now))
         whole, evidence, n = sum(p.get('openUsd') or 0 for p in ps if (p.get('openUsd') or 0) >= V.MIN_POSITION_USD), [], 0
@@ -134,16 +157,18 @@ def graph(d, ring_layout):
         ee.append(dict(id=wid, a=short(w['address']), full=w['address'], s=round(w['score'], 1), c=0, win=round(best, 1), pnl=round(st.get('realized_pnl_usd') or 0), ae=0, risk='UNREVIEWED', early=n, age=f"{w.get('trades7d') or 0} TRADES 7D",
                        cat='Solana', net=CHAIN, status='WATCHLIST', v3=1, rank=i + 1, evidence=evidence, performanceScore=round(w['score']), pairedTrades=st.get('closed') or 0, closed=st.get('closed') or 0, wr=st.get('win_rate'), x2=st.get('x2') or 0,
                        rpnl=round(st.get('realized_pnl_usd') or 0), openUsd=round(whole), paid=st.get('positions_paid') or 0, delay=st.get('entry_delay_min'), hd=V.hold_minutes(w), lastAt=w.get('lastTradeAt'), t24=w.get('trades24h') or 0,
-                       t7=w.get('trades7d') or 0, sync=0, meets=0, src=['solana'], npos=w.get('positionsTotal') or len(ps), explorer=f"{SCAN}/address/{w['address']}", ua=[x for x in w.get('usdAccounts') or [] if ADDR.fullmatch(x)], **({'ein': [V.symbol(x.get('sym')) for x in w['earlyIn'][:6]]} if w.get('earlyIn') else {})))
+                       t7=w.get('trades7d') or 0, sync=0, meets=0, src=['solana'], npos=w.get('positionsTotal') or len(ps), explorer=f"{SCAN}/address/{w['address']}", ua=[x for x in w.get('usdAccounts') or [] if ADDR.fullmatch(x)], **({'off': 'few'} if i >= len(wallets) else {}), **({'ein': [V.symbol(x.get('sym')) for x in w['earlyIn'][:6]]} if w.get('earlyIn') else {})))
     for t, (x, y) in zip(tokens, ring_layout(len(tokens)) if tokens else []):
         t.update(x=x, y=y)
-    if ee:
-        V.wallet_layout(ee, ring_layout)
+    for w in ee:
+        w.update(x=500, y=280)
+    if wallets:
+        V.wallet_layout([w for w in ee if not w.get('off')], ring_layout)
     why = {}
     for r in radar['tokens']:
         for c in r.get('gateReasons') or []:
             why[c] = why.get(c, 0) + 1
-    meta = {'at': radar['observedAt'], 'scoresAt': scores.get('observedAt'), 'checked': radar.get('checked') or len(radar['tokens']), 'deep': len(radar['tokens']), 'passed': len(tokens), 'read': len(scores['wallets']), 'kept': len(ee),
+    meta = {'at': radar['observedAt'], 'scoresAt': scores.get('observedAt'), 'checked': radar.get('checked') or len(radar['tokens']), 'deep': len(radar['tokens']), 'passed': len(tokens), 'read': len(scores['wallets']), 'kept': len(wallets), 'near': len(obs),
             'why': sorted(why.items(), key=lambda x: -x[1])[:8]}
     return {'w': ee, 't': tokens, 'n': ne, 'detail': detail, 'meta': meta}
 
@@ -205,6 +230,10 @@ def apply(html, g):
     # the two dots of the legend have the colours of the net too
     once(''',elite:\'<svg''', ''',sol:\'<svg viewBox="0 0 22 14"><circle cx="7" cy="7" r="4.6" fill="#14f195"/><circle cx="16" cy="7" r="3.4" fill="#9945ff"/></svg>\',elite:\'<svg''')
     html = html.replace('["elite",nxResearchNetworkLegend(nxV3)]', '[nxSoIs()?"sol":"elite",nxResearchNetworkLegend(nxV3)]')
+    once('["arc","SPINNING ARCS = LAST SELECTED"]]:"tokens"===e', 'nxSoIs()&&NXSOD.m.near?["obsw","DASHED = UNDER OBSERVATION"]:["arc","SPINNING ARCS = LAST SELECTED"]]:"tokens"===e')
+    once(',sol:\'<svg', ',obsw:\'<svg viewBox="0 0 22 14"><circle cx="11" cy="7" r="5" fill="#1c2450" stroke="#d6e0ff" stroke-width="1.2" stroke-dasharray="2.6 2"/></svg>\',sol:\'<svg')
+    # around a token, a wallet under observation says what it is instead of a score
+    once('"SCORE "+ae[e.w].s.toFixed(1),sz:Math.max(13,14+.9*(ae[e.w].s-60))', '(ae[e.w].off==="few"?(NXCV.gw||631)<520?"OBS":"OBS · "+nxV3S(ae[e.w]):"SCORE "+ae[e.w].s.toFixed(1)),sz:ae[e.w].off==="few"?14:Math.max(13,14+.9*(ae[e.w].s-60))')
     once('function nxV3P2List() {\n', 'function nxV3P2List() {\n  if (nxSoIs()) return [];\n')
     # the server's list of the EVM side says nothing about a Solana token
     once('const top = nxV3Top();\n  const list = top ? te.filter', 'const top = nxSoIs() ? null : nxV3Top();\n  const list = top ? te.filter')

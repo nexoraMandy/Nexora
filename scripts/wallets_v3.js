@@ -915,8 +915,10 @@ function nxV3RotBoard() {
   return out;
 }
 
+// a wallet of Solana that is not on the map yet (off: "few") shows how many positions it closed, never a score: with few of them a score says nothing
+function nxV3S(w) { return w.off === "few" ? nxV3T(`${w.closed} closed`, `${w.closed} fechadas`) : w.s.toFixed(1); }
 function nxV3WalletLabel(wallet) {
-  return (wallet.off ? nxV3T("OBS", "OBS") : "#" + wallet.rank) + " · " + wallet.s.toFixed(1);
+  return (wallet.off ? nxV3T("OBS", "OBS") : "#" + wallet.rank) + " · " + nxV3S(wallet);
 }
 
 function nxV3WalletSummary(wallet) {
@@ -933,7 +935,7 @@ function nxV3Tooltip(node) {
   const item = node.d;
   if (node.k === "w") {
     return `<h5>${_(item.a)}</h5><div>${nxResearchWalletTag(item)}</div>
-      <div>NEXORA SCORE<span>${item.s.toFixed(1)}</span></div>
+      <div>${item.off === "few" ? nxV3T("UNDER OBSERVATION", "EM OBSERVAÇÃO") : "NEXORA SCORE"}<span>${nxV3S(item)}</span></div>
       <div>${nxV3T("CLOSED POSITIONS · 30D", "POSIÇÕES FECHADAS · 30D")}<span>${item.closed}</span></div>
       <div>${nxV3T("IN PROFIT", "NO LUCRO")}<span>${nxV3Pct(item.wr)}</span></div>
       <div>${nxV3T("REALIZED RESULT", "RESULTADO REALIZADO")}<span>${nxV3Pnl(item.rpnl)}</span></div>
@@ -969,7 +971,7 @@ function nxV3Sidebar() {
     if (typeof nxWcSide === "function") return nxWcSide(w);
     return `<h3>${nxV3T("WALLET UNDER WATCH", "CARTEIRA VIGIADA")}</h3>
       ${typeof nxLvNote === "function" ? nxLvNote(w) : ""}
-      ${st("NEXORA SCORE", w.s.toFixed(1) + (w.off ? "" : " · #" + w.rank), 1)}
+      ${st(w.off === "few" ? nxV3T("UNDER OBSERVATION", "EM OBSERVAÇÃO") : "NEXORA SCORE", nxV3S(w) + (w.off ? "" : " · #" + w.rank), 1)}
       ${st(nxV3T("NETWORKS", "REDES"), nxResearchNets(w))}
       ${w.ein && w.ein.length ? `<div class="kv nx-v3-mom"><b>${nxV3T(`EARLY IN (${nxNet(w.net).s.toUpperCase()} TOKENS THAT ROSE THE MOST)`, `ENTROU CEDO (TOKENS DA ${nxNet(w.net).s.toUpperCase()} QUE MAIS SUBIRAM)`)}</b><span>${w.ein.map(x => `<span class="nx-v3-ein">${_(x)}</span>`).join(" ")}</span></div>` : ""}
       ${st(nxV3T("TOKENS TRADED · 30D", "TOKENS NEGOCIADOS · 30D"), w.npos)}
