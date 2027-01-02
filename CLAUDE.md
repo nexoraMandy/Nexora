@@ -3832,7 +3832,9 @@ O dono mandou o conceito "Nexora full redesign concept · by Paparazzi" (18 pág
     **CEDO** em quem tem menos de 20 operações fechadas (anel dourado tracejado no mapa). A faixa do MANDY FILES continua na página.
   - **TOP TOKENS:** a lista primeiro, uma linha por token e um botão só (ABRIR), filtros (rede, menos de 3 dias, nas carteiras do mapa, volume alto), Na lista | Rejeitados e as mudanças ao vivo numa linha ("Ver todas as mudanças").
   - **Menu de compra:** o link que leva o nosso código de indicação diz PARTNER LINK, com a frase do conceito embaixo.
+  - **Resultado do scan:** embaixo de cada resultado, "O que essas palavras querem dizer?", em palavras simples: EM OBSERVAÇÃO, REPROVADA e SEM DADOS (carteira); PASSOU · QUARENTENA, FORA DO FILTRO, REPROVADO e NÃO DEU PARA CHECAR (token). Código: `nxUiWords`.
   - **Celular:** o nome da página, a idade dos dados e a busca em cima; embaixo, cinco lugares, o último é MAIS (abre a folha com o resto).
+- **Site de testes deste branch** (refeito a cada push): `https://nexora-git-claude-fervent-pa-fc4a4f-fernandogoulart07s-projects.vercel.app`. O dono vê o antes, o conceito e o depois na página privada "Desenho novo da Nexora".
 - **`?ui=old` no endereço** abre a mesma página com o desenho de antes (para comparar). Desligada a chave, a página sai idêntica à do `main` (conferido byte a byte).
 - **O painel da carteira não conta como a nota é feita** (Fase V): mostra só fatos públicos (lucro, acertos, operações, "age sozinha: não verificado") e diz que o método é interno. O conceito pede "why this score" e uma página que explica as partes da nota: **só com a decisão do dono.**
 - **Decisões que ficaram com o dono:** o som desligado no começo (ele pediu em 27/12 que a música tocasse o tempo todo); o nome SIGNALS (o site sempre disse "não é sinal de compra"; os avisos continuam); as TVs laterais viraram uma gaveta, aberta pelo botão dos dados (ficam sempre à vista só em tela muito larga);

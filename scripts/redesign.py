@@ -91,6 +91,8 @@ def apply(html: str) -> str:
     # o menu de compra: o link que leva o nosso código de indicação diz isso, e a frase embaixo explica
     once('<em>${b.app?"APP · COPIES THE CA":"TELEGRAM · COPIES THE CA"}</em>', '<em>${b.app?"APP · COPIES THE CA":"TELEGRAM · COPIES THE CA"}${nxUiPartner(b)}</em>')
     once('DYOR, not financial advice.</p>`;p.innerHTML=h;', 'DYOR, not financial advice.</p>`+nxUiPartnerNote();p.innerHTML=h;')
+    # o scan: o que cada palavra do resultado quer dizer
+    once('(r.phase2 ? phase2Box(j, r) : mapBtn(j, r));', '(r.phase2 ? phase2Box(j, r) : mapBtn(j, r));\n    out += self.nxUiWords ? nxUiWords(j.kind) : "";')
     # o código novo entra por último: os remendos de cima não podem casar com ele
     at = 'function R(){const e=ut.view,t=ut.id,n=500,a=280;'
     once(at, cfg + js_source('redesign.js') + '\n' + at)

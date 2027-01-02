@@ -410,6 +410,19 @@ function nxUiPhone() {
 // the buy menu: a link that carries our referral code says so (the concept: "Label your referral links")
 function nxUiPartner(b) { return NXUI.on && /[?&](start|startapp|ref)=/.test(b.u || "") ? ` · <i class="nxui-pl" data-noi18n>${nxUiT("PARTNER LINK", "LINK DE PARCEIRO")}</i>` : ""; }
 function nxUiPartnerNote() { return NXUI.on ? `<p class="ft nxui-pn" data-noi18n>${nxUiT("Partner links carry our referral code. We may earn a fee. It does not change any check or score.", "Links de parceiro levam o nosso código de indicação. Podemos ganhar uma taxa. Isso não muda nenhuma checagem nem nota.")}</p>` : ""; }
+// the scan: what each result word means, in plain words (the concept: "explain Watch, Outside, Quarantine, Rejected")
+self.nxUiWords = function (kind) {
+  if (!NXUI.on) return "";
+  const T = nxUiT, row = (c, a, b) => `<div><dt class="${c}">${a}</dt><dd>${b}</dd></div>`;
+  return `<details class="nxui-words" data-noi18n><summary>${T("What do these words mean?", "O que essas palavras querem dizer?")}</summary><dl>` + (kind === "wallet"
+    ? row("ok", T("WATCHLIST", "EM OBSERVAÇÃO"), T("The wallet has a record that can be read and no sign of a robot or a group. Watched, not approved.", "A carteira tem um histórico que dá para ler e nenhum sinal de robô ou de grupo. Em observação, não aprovada."))
+      + row("no", T("REJECTED", "REPROVADA"), T("A robot, a contract, a coordinated group or a losing record.", "Robô, contrato, grupo coordenado ou histórico no prejuízo."))
+      + row("q", T("NOT ENOUGH DATA", "SEM DADOS SUFICIENTES"), T("Too few closed trades in 30 days to say anything.", "Poucas operações fechadas em 30 dias para dizer qualquer coisa."))
+    : row("ok", T("PASSED · QUARANTINE", "PASSOU · QUARENTENA"), T("It passed every check of the filter. Quarantine means watched, not approved: nothing here is a buy signal.", "Passou em todas as checagens do filtro. Quarentena quer dizer em observação, não aprovado: nada aqui é sinal de compra."))
+      + row("watch", T("OUTSIDE THE FILTER", "FORA DO FILTRO"), T("It failed something that can change, like volume or liquidity. It can pass later.", "Falhou em algo que pode mudar, como volume ou liquidez. Pode passar depois."))
+      + row("no", T("REJECTED", "REPROVADO"), T("It failed something that does not change: the dev or a wallet tied to him sold, or the contract has a trap. Out for good.", "Falhou em algo que não muda: o dev ou uma carteira ligada a ele vendeu, ou o contrato tem uma armadilha. Fora de vez."))
+      + row("q", T("COULD NOT CHECK", "NÃO DEU PARA CHECAR"), T("A source did not answer. It is not a defect of the token: send it again in a minute.", "Uma fonte não respondeu. Não é defeito do token: mande de novo em um minuto."))) + `</dl></details>`;
+};
 // the short records on the map: a dashed gold ring (under 20 closed trades: "treat as early")
 function nxUiDash(c, n, R) { NXUI.on && n.k === "w" && nxUiShort(n.d) && c.setLineDash([Math.max(3, R * .34), Math.max(2.4, R * .26)]); }
 function nxUiRing(c, n, x, y, R, al, v) {
