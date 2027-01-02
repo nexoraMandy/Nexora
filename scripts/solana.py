@@ -202,6 +202,9 @@ def apply(html, g):
     once('function nxV3Inject(x, chain = "robinhood") {\n', 'function nxV3Inject(x, chain = "robinhood") {\n  if ((chain === "solana") !== nxSoIs()) return null;      // a token of the other world never enters this list\n')
     once('function nxRjSent() {\n', 'function nxRjSent() {\nif (nxSoIs()) return [];\n')
     once('function nxResearchNetworkLegend(dots) {\n', 'function nxResearchNetworkLegend(dots) {\n  if (nxSoIs()) return nxResearchText("GREEN AND VIOLET = SOLANA", "VERDE E VIOLETA = SOLANA");\n')
+    # the two dots of the legend have the colours of the net too
+    once(''',elite:\'<svg''', ''',sol:\'<svg viewBox="0 0 22 14"><circle cx="7" cy="7" r="4.6" fill="#14f195"/><circle cx="16" cy="7" r="3.4" fill="#9945ff"/></svg>\',elite:\'<svg''')
+    html = html.replace('["elite",nxResearchNetworkLegend(nxV3)]', '[nxSoIs()?"sol":"elite",nxResearchNetworkLegend(nxV3)]')
     once('function nxV3P2List() {\n', 'function nxV3P2List() {\n  if (nxSoIs()) return [];\n')
     # the server's list of the EVM side says nothing about a Solana token
     once('const top = nxV3Top();\n  const list = top ? te.filter', 'const top = nxSoIs() ? null : nxV3Top();\n  const list = top ? te.filter')
