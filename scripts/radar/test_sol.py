@@ -159,6 +159,10 @@ class Noise(unittest.TestCase):
         book = lambda toks, i: {'made': None, 'ev': [buy(5000 * k + 77 * i, 5000 * k + 77 * i, 30 + 9 * i, t) for k, t in enumerate(toks)]}      # noqa: E731
         self.assertEqual(set(W.one_hand({'a': book('ABCDEF', 1), 'b': book('ABCDEFG', 2), 'c': book('AXYZWV', 3)})), {'a', 'b'}, 'the same list of tokens')
 
+    def test_who_touched_the_tokens_of_the_map_is_opened_first(self):
+        C = {'a': {'early': {}, 'holds': {}}, 'b': {'early': {}, 'holds': {}, 'near': {'x': 'trades'}}, 'c': {'early': {}, 'holds': {}, 'near': {'x': 'early'}}, 'd': {'early': {}, 'holds': {}, 'near': {'x': 'holds', 'y': 'holds', 'z': 'holds'}}}
+        self.assertEqual(W.order(C), ['d', 'c', 'b', 'a'])
+
     def test_who_never_stops_is_a_machine(self):
         h = 3600
         self.assertEqual(W.awake([]), 0)
@@ -221,6 +225,15 @@ class List(unittest.TestCase):
         p = L.write(w, d, now, L.Path(d) / 'nothing')
         self.assertEqual([(x['token'], x['dv']) for x in p['list']], [(A(21), DEV)])
         self.assertTrue((L.Path(d) / 'dvs' / f'{A(21)}.json').exists())
+
+    def test_who_appears_under_observation(self):
+        """OBS: clean, in profit, a few positions closed, and it bought a token of the map. Nobody of a group, no robot, nobody losing, and nobody tied to a token by what others sent to it"""
+        def w(n, **k):
+            x = {'address': A(n), 'status': 'WATCHLIST', 'reasons': [], 'syncWith': [], 'stats': {'closed': 4, 'realized_pnl_usd': 50}, 'positions': [{'token': A(40), 'buyUsd': 90, 'openUsd': 0}]}
+            return {**x, **k}
+        W = [w(1), w(2, syncWith=[A(3)]), w(3, status='REJECTED', reasons=['BOT_HIGH_FREQUENCY']), w(4, stats={'closed': 4, 'realized_pnl_usd': -5}), w(5, stats={'closed': 1, 'realized_pnl_usd': 50}),
+             w(6, positions=[{'token': A(41), 'buyUsd': 90}]), w(7, positions=[{'token': A(40), 'buyUsd': 0, 'openUsd': 500}]), w(8), w(9, positions=[{'token': A(40), 'buyUsd': 90, 'openUsd': 80}])]
+        self.assertEqual([x['address'] for x in L.solana.near({'wallets': W}, [W[7]], {A(40)}, 20)], [A(9), A(1)])
 
     def test_the_list_grows_little_by_little(self):
         day = 86400

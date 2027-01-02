@@ -161,13 +161,85 @@ def traders(most=240):
     save('by.pkl', {w: x for w, x in by.items() if good(x)})
 
 
+def linked(launch=240):
+    """who touched the tokens of the map (02/01/2027, the owner: "tente fazer ligações entre tokens e wallets"): who bought in the first minutes, who holds now and who is in the last trades. near.pkl gets {wallet: {mint: how}}, and
+    `read MINUTES HOW_MANY near` opens these first. They pass through the same reading and the same bar as everybody: this only says where to look."""
+    import solana
+    rows = {r['token']: r for r in solana.passed(json.loads(T.OUT.read_text(encoding='utf-8')))}
+    near, cand, seen, px = load('near.pkl', {}), load('cand.pkl', {}), load('seen.pkl', {'win': {}, 'hold': set()}), S.sol_price()
+    done = load('near_done.pkl', {})
+    put = lambda w, a, how: near.setdefault(w, {}).setdefault(a, how)      # noqa: E731
+    for w, c in cand.items():
+        for a in rows:
+            if a in c['early']:
+                put(w, a, 'early')
+
+    def trades(a):
+        d = S.get(f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{rows[a]['pool']}/trades?trade_volume_in_usd_greater_than={MIN_BUY}", gap=2.4)
+        return None if d is None else {x['attributes']['tx_from_address'] for x in d.get('data') or []}
+
+    def who(a):
+        try:
+            bad, c = T.contract(a)
+            u = rows[a]['priceUsd'] / 10 ** c['decimals']
+            return a, {o: v * u for o, v in T.holders(a, c['program']).items() if MIN_BUY <= v * u <= .02 * rows[a]['fdv']}
+        except (RuntimeError, ValueError, TypeError) as e:
+            log('  ', rows[a]['symbol'], type(e).__name__, str(e)[:80])
+            return a, None
+
+    def first(a):
+        """the quietest stretch right after the launch that can be read: a token whose launch was a fight of robots is read from the first hour on"""
+        t0 = rows[a].get('born')
+        try:
+            for start, w in ((SNIPE_S, LOOK), (SNIPE_S, LOOK // 3), (3600, LOOK), (6 * 3600, LOOK)):
+                L = S.sigs(a, since=int(t0 + start), before=S.sig_at(t0 + start + w), most=6_001)
+                if 20 <= len(L) <= 6_000:
+                    return [x[0] for x in L if not x[3]]
+        except (S.Late, RuntimeError, ValueError, TypeError) as e:
+            log('  ', rows[a]['symbol'], type(e).__name__, str(e)[:80])
+        return []
+    for a, H in S.many(who, [a for a in rows if time.time() - done.get((a, 'holds'), 0) > DAY / 2], 3):
+        for o in H or {}:
+            put(o, a, 'holds')
+        if H is not None:
+            done[a, 'holds'] = time.time()
+    for a in [a for a in rows if time.time() - done.get((a, 'trades'), 0) > DAY / 2]:
+        W = trades(a)
+        for o in W or ():
+            put(o, a, 'trades')
+        if W is not None:
+            done[a, 'trades'] = time.time()
+    save('near.pkl', near)
+    save('near_done.pkl', done)
+    new = [a for a in rows if a not in seen['win'] and (a, 'early') not in done]
+    for a, ok in zip(new, S.many(first, new, 4)):
+        random.Random(7).shuffle(ok)
+        R, n = S.read(ok[:int(launch)], strict=False), 0
+        for r in R.values():
+            for o in r['g']:
+                if any(tok == a and k == 'buy' and usd >= MIN_BUY for tok, q, k, usd in S.trades(r, o, px(r['t']))):
+                    near.setdefault(o, {})[a] = 'early'
+                    n += 1
+        done[a, 'early'] = time.time()
+        log(f"${rows[a]['symbol'][:12]}: {len(ok)} transactions after the launch, {len(R)} read, {n} buys")
+        save('near.pkl', near)
+        save('near_done.pkl', done)
+    got = load('got.pkl', {})
+    log(len(rows), 'tokens ·', len(near), 'wallets ·', dict(collections.Counter(h for w, x in near.items() for h in x.values())), '·', sum(len(x) >= 2 for x in near.values()), 'in two or more ·', sum(w not in got for w in near), 'not read yet')
+
+
 # ---------------------------------------------------------------- their last 30 days
 def promise(c):
     """who was in several of the risen tokens in their first minutes comes first: of the first 77 wallets read whole (02/01/2027), chosen for what they hold and trade now, none reached the bar,
     and all of them had come in days after the launch. Then who sold for more than it paid in what could be seen, and who shows up in more of these tokens"""
     T_ = c.get('trades') or {}
     won, lost = sum(b >= 50 and v >= 1.2 * b for b, v in T_.values()), sum(b >= 50 and 0 < v < .8 * b for b, v in T_.values())
-    return 4 * len(c['early']) + 1.5 * won - lost + .5 * min(len(c['holds']), 6) + .3 * min(len(T_), 5)
+    N = collections.Counter((c.get('near') or {}).values())
+    return 4 * len(c['early']) + 1.5 * won - lost + .5 * min(len(c['holds']), 6) + .3 * min(len(T_), 5) + 3 * N['early'] + 1.5 * N['holds'] + N['trades']
+
+
+def w_ok(c):
+    return c['early'] or len(c['holds']) >= 3 or c.get('trades')
 
 
 def order(cand):
@@ -270,14 +342,17 @@ def quick(evs):
     return len(both), sum(s[t] - b[t] for t in both)
 
 
-def read(minutes=25, most=400):
+def read(minutes=25, most=400, only=''):
     """First how many transactions each one has in the month, which is quick and drops the robots; then what is inside them, the shortest months first: what is older than a day comes at a few
     transactions a second, and one wallet with three thousand of them would hold all the others."""
     cand, got, px, end = load('cand.pkl', {}), load('got.pkl', {}), S.sol_price(), time.time() + 60 * float(minutes)
     for w, t in load('by.pkl', {}).items():
         cand.setdefault(w, {'early': {}, 'holds': {}})['trades'] = t      # in the last trades of a dozen tokens at the same time: a machine
     cand = {o: c for o, c in cand.items() if len(c.get('trades') or {}) <= EVERYWHERE}
-    todo = [w for w in order({o: c for o, c in cand.items() if c['early'] or len(c['holds']) >= 3 or c.get('trades')}) if w not in got and T.on_curve(T.raw(w))][:int(most)]
+    near = load('near.pkl', {}) if only == 'near' else {}
+    for w, x in near.items():
+        cand.setdefault(w, {'early': {}, 'holds': {}})['near'] = x
+    todo = [w for w in order({o: c for o, c in cand.items() if (w_ok(c) if not near else c.get('near') and len(c['near']) <= EVERYWHERE)}) if w not in got and T.on_curve(T.raw(w))][:int(most)]
     log(len(todo), 'to read ·', len(got), 'read before')
     since, lists, lock = int(time.time()) - DAYS * DAY, load('lists.pkl', {}), threading.Lock()
 
@@ -468,4 +543,4 @@ def payer(w):
 
 
 if __name__ == '__main__':
-    {'seek': seek, 'traders': traders, 'read': read, 'score': score}[sys.argv[1]](*sys.argv[2:])
+    {'seek': seek, 'traders': traders, 'linked': linked, 'read': read, 'score': score}[sys.argv[1]](*sys.argv[2:])
