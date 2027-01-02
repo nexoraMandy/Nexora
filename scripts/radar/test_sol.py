@@ -10,6 +10,7 @@ os.environ['NEXORA_CACHE'] = tempfile.mkdtemp(prefix='nx-sol-')
 import sol_live as L  # noqa: E402
 import sol_rpc as S  # noqa: E402
 import sol_tokens as T  # noqa: E402
+import sol_wallets as W  # noqa: E402
 
 A = lambda n: S.b58(bytes([n]) * 32)      # noqa: E731
 DEV, MINT, OTHER, POOL = A(7), A(9), A(11), A(13)
@@ -119,6 +120,21 @@ def row(tok, sym='AAA', why=(), **k):
             'liquidity': 20_000, 'volume': {'h24': 30_000}, 'change': {}, 'txns': {'h24': {'buys': 50, 'sells': 40}, 'h1': {'buys': 5, 'sells': 3}}, 'createdAt': now - 86400, 'categories': [], 'info': {}, 'vl': 1,
             'gateReasons': list(why), 'gate': {'devStatus': 'CLEAN', 'sellers24h': 20, 'traders24h': 40, 'lastTradeAt': now}, 'deep': {'status': 'CLEAN', 'linked': 0, 'holdPct': 1}, 'hd': {'lv': None, 'at': now},
             'nm': {'v': 'only', 'n': 1, 'b': 0, 'at': now}, 'entry': {'mint': {'block': 5, 'tx': 't', 'signer': DEV}, 'dev': DEV, 'deep': {'status': 'CLEAN', 'members': {DEV: {'via': 'dev'}}, 'sold': []}}, 'devmap': None, **k}
+
+
+class Noise(unittest.TestCase):
+    """The transactions of 4UdT8G (29/12/2026): 76 sales of a thousand tokens in two minutes, each one worth less than a cent. They are trades, not presents, and nobody does that by hand."""
+    def tx(self, who, pool, q, got, signer=None):
+        return {'t': 1, 'b': 1, 'f': 5000, 'e': 0, 'g': [signer or who], 'k': {who: [10 ** 9, 10 ** 9 - 5000], pool: [10 ** 9, 10 ** 9 + got]}, 'a': {}, 'd': {who: {'M': q}, pool: {'M': -q}}, 'x': [], 'p': [], 'q': []}
+
+    def test_a_sale_of_nothing_to_a_pool_is_counted(self):
+        w, pool = A(31), A(32)
+        R = {str(i): self.tx(w, pool, -1050.0, -91000) for i in range(3)} | {'b': self.tx(w, pool, 300.0, 34000)}
+        self.assertEqual(W.crumbs(w, R), {'M': 4})
+
+    def test_a_present_and_a_trade_of_another_are_not(self):
+        w, friend = A(31), A(33)
+        self.assertEqual(W.crumbs(w, {'a': self.tx(w, friend, -1050.0, 0), 'b': self.tx(w, friend, 1050.0, 34000, signer=friend)}), {})
 
 
 class List(unittest.TestCase):

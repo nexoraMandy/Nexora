@@ -33,6 +33,7 @@ SNIPE_S = 2
 MAX_TXS = 3000                          # transactions in 30 days: more than this is a robot (wallet_history.BOT_TXS)
 MIN_TXS = 15
 RUSH_S, EVERYWHERE = 5 * DAY, 12
+CRUMBS = 40                # trades of less than a few cents in one token: who does that is a machine making noise. Of 165 wallets read, one had 81 and the next one 11
 DOLLARS = ('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB')      # USDC, USDT
 FIRST_LOOK = 160                        # the newest transactions read before deciding whether the whole month is worth reading
 SYNC_MIN, SYNC_SHARE = 3, .25
@@ -180,6 +181,19 @@ def events(w, R, px):
     return out
 
 
+def crumbs(w, R):
+    """{token: how many trades of less than a few cents it signed with a pool}. S.trades calls them transfers, because no money worth the name moved; a person never does them, a machine does dozens in a row, so that a token
+    looks busy: eight in one second, all its own (4UdT8G, 02/01/2027, which passed for a person with 157 of them)"""
+    out = collections.Counter()
+    for r in R.values():
+        if r['e'] or w not in r['g']:
+            continue
+        for tok, q, k, _ in S.trades(r, w, 1):
+            if k in ('tin', 'tout') and any(o != w and y.get(tok, 0) * q < 0 and (y.get(S.SOL, 0) + sum(y.get(d, 0) for d in S.USD) + (r['k'].get(o) or [0, 0])[1] - (r['k'].get(o) or [0, 0])[0]) * q > 0 for o, y in r['d'].items()):
+                out[tok] += 1
+    return dict(out)
+
+
 def quick(evs):
     """money that came back minus money that went, of the tokens it both bought and sold in what was read: is there anything here?"""
     b, s = collections.Counter(), collections.Counter()
@@ -237,7 +251,7 @@ def read(minutes=25, most=400):
                 R = S.read(ok, end=end, strict=False)
             hole = len(ok) - len(R)
             if hole <= max(3, .02 * len(ok)):
-                keep(w, {'n': n, 'hole': hole, 'ev': events(w, R, px), 'from': at})
+                keep(w, {'n': n, 'hole': hole, 'ev': events(w, R, px), 'from': at, 'mini': crumbs(w, R)})
                 log(f'   {w[:6]} {n} transactions, {k} tokens bought and sold, {made:+,.0f} in the first look')
         except (S.Late, RuntimeError, ValueError) as e:
             log('  ', w[:6], type(e).__name__, str(e)[:80])
@@ -283,7 +297,12 @@ def score():
             per[w, tok] += k in ('buy', 'sell')
             if k == 'buy':
                 f.setdefault(tok, (b, t))
-    robots = {w for (w, _), n in per.items() if n > wh.BOT_SWAPS_ONE_TOKEN}
+        if 'mini' not in x:                                # read before this was counted: its transactions are kept on this machine
+            x['mini'] = crumbs(w, S.read(list(dict.fromkeys(e[2] for e in x['ev'] if e[5] in ('tin', 'tout'))), strict=False))
+            save('got.pkl', got)
+        for tok, n in x['mini'].items():
+            per[w, tok] += n
+    robots = {w for (w, _), n in per.items() if n > wh.BOT_SWAPS_ONE_TOKEN} | {w for w, x in whole.items() if max(x['mini'].values(), default=0) >= CRUMBS}
     # who enters together: the same slot (0.4 s), again and again
     at, pair, sync = collections.defaultdict(set), collections.Counter(), collections.defaultdict(set)
     for w, f in first.items():
