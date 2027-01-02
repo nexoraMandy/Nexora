@@ -215,7 +215,7 @@ async function read() {
 module.exports = async (req, res) => {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return res.status(405).json({error: 'method_not_allowed'}); }
   const q = req.query || {};
-  if (Object.keys(q).some(k => k !== '_vercel_share' && k !== 'dv' && k !== 'x' && k !== 'st')) return res.status(400).json({error: 'unexpected_query'});
+  if (Object.keys(q).some(k => k !== '_vercel_share' && k !== 'dv' && k !== 'x' && k !== 'st' && k !== 'sg')) return res.status(400).json({error: 'unexpected_query'});
   if ('dv' in q) {
     const token = String(q.dv || '').toLowerCase();
     if (!ADDR.test(token)) return res.status(400).json({error: 'bad_token'});
@@ -238,6 +238,19 @@ module.exports = async (req, res) => {
     res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
     res.setHeader('Vercel-CDN-Cache-Control', live ? 'public, s-maxage=120, stale-while-revalidate=300' : 'public, s-maxage=20');
     return res.status(200).json(require('./_stories.cjs').story(token, live));
+  }
+  // ?sg=1: the record of every token that entered the list, with the price of now (the page SIGNALS: api/_record.cjs)
+  if ('sg' in q) {
+    try {
+      const recs = await Promise.all(['top10', 'base', 'ink'].map(f => readState('record_' + f + '.json').catch(() => null)));
+      const out = await require('./_record.cjs').signals(require('./_record_seed.json'), recs);
+      res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=120, stale-while-revalidate=600');
+      return res.status(200).json(out);
+    } catch (e) {
+      res.setHeader('Cache-Control', 'no-store');
+      return res.status(503).json({error: 'record_unavailable'});
+    }
   }
   // ?x=1: the wallets that two or more refused tokens have in common (asked for only when the refused ones are on the map)
   if ('x' in q) {

@@ -324,6 +324,9 @@ function nxV3Inject(x, chain = "robinhood") {
   Object.assign(t, {id: "tk" + x.token.slice(2), sym, full: x.token, chain, pool: x.pool || null, v3: 1, s: base.s, c: base.c,
     status: "QUARANTINE", sig: "WATCHLIST", risk: "UNREVIEWED", x: 500, y: 280, comp: [0, 0, 0, 0, 0], e: [], elite: 0, qual: 0, rel: null,
     nw: 0, net: 0, reasons: ["HONEYPOT_SIMULATION_MISSING", "INDEPENDENCE_NOT_VERIFIED"], gate: {}, fl: null, pj: null, kx: 1,
+    // what the mould token carries about ITSELF must not come along: when the mould was a refused token, its `kr` came as {} and every token that
+    // entered after the build was shown as REJECTED, with no buy button, until the lists changed (02/01/2027: $NEXORA and the number 2 of the list)
+    kr: null, hd: null, nm: null, fw: null,
     dex: x.url || "https://dexscreener.com/" + chain + "/" + (x.pool || x.token)});
   te.push(t);
   se[t.id] = t;

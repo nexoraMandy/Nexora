@@ -86,7 +86,7 @@ def apply(html: str) -> str:
 
     import features
     cfg = 'const NXUIC = ' + json.dumps({'art': art(), 'mag': MAG, 'spk': SPK, 'bad': features.on('mandy_files') and bad_case() or None}) + ';\n'
-    once('</head>', HEAD + '<style id="nxui-css">' + css_source('redesign.css') + css_source('redesign_pages.css') + css_source('redesign_game.css') + '</style></head>')
+    once('</head>', HEAD + '<style id="nxui-css">' + css_source('redesign.css') + css_source('redesign_pages.css') + css_source('redesign_game.css') + css_source('redesign_more.css') + '</style></head>')
     # a página: a barra de cima e a primeira visita
     once('<div id="topr">', '<div id="topr">' + TOP)
     once('<header id="hud">', '<div id="nxuih" data-noi18n></div><header id="hud">')
@@ -214,5 +214,5 @@ def apply(html: str) -> str:
     once('<span>NEXORA · BETA 1.1</span>', '<span id="nxuiph" data-noi18n>NEXORA · BETA 1.1</span>')
     # o código novo entra por último: os remendos de cima não podem casar com ele
     at = 'function R(){const e=ut.view,t=ut.id,n=500,a=280;'
-    once(at, cfg + js_source('redesign.js') + '\n' + js_source('redesign_pages.js') + '\n' + js_source('redesign_game.js') + '\n' + at)
+    once(at, cfg + js_source('redesign.js') + '\n' + js_source('redesign_pages.js') + '\n' + js_source('redesign_game.js') + '\n' + js_source('redesign_more.js') + '\n' + at)
     return html

@@ -86,6 +86,7 @@ import project_check  # noqa: E402
 import hands  # noqa: E402
 import behind  # noqa: E402
 import cross  # noqa: E402
+import record  # noqa: E402
 import rpc  # noqa: E402
 import token_gate  # noqa: E402
 import factory  # noqa: E402
@@ -1053,6 +1054,7 @@ def write_outputs(state_dir, radar, rows, work, market, live, todo, now, head, s
     write_json(state / 'behind_top10.json', {'version': 1, 'at': int(now), 'tokens': behind.add('top10', state, out['rejected'], work)})
     write_json(state / 'cross_top10.json', cross.run('top10', 'robinhood', state, out['rejected'], work, now))      # who bought each one in its first minute
     write_json(state / 'top10.json', out)
+    record.keep(state, 'top10', 'robinhood', out, now, log=log)      # every token that entered the list stays on the record (the page SIGNALS)
     # Dev maps of the list (one small file per token), the others are removed.
     dv = state / 'dv'
     dv.mkdir(parents=True, exist_ok=True)

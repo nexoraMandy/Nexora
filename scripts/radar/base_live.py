@@ -36,6 +36,7 @@ import project_check  # noqa: E402
 import hands  # noqa: E402
 import behind  # noqa: E402
 import cross  # noqa: E402
+import record  # noqa: E402
 import top10  # noqa: E402
 
 bt, bw, wallets_v3 = base_map.bt, base_map.bw, base_map.bt.wallets_v3
@@ -335,6 +336,7 @@ def write(work, out_dir, now, head, state):
     top10.write_json(out / 'behind_base.json', {'version': 1, 'at': int(now), 'tokens': behind.add('base', state, page['rejected'], work)})
     top10.write_json(out / 'cross_base.json', cross.run('base', 'base', state, page['rejected'], work, now))      # who bought each one in its first minute
     top10.write_json(out / 'base.json', page)
+    record.keep(out, 'base', 'base', page, now, log=log)           # every token that entered the list stays on the record (the page SIGNALS)
     for t, w in ts.items():
         if w.get('map'):
             top10.write_json(out / 'dvb' / f'{t}.json', w['map'])

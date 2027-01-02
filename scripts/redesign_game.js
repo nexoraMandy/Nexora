@@ -151,7 +151,7 @@ function nxUiTSide() {
   </div>`;
 }
 // the filters of the tokens act on the map too (it is the first thing on the page now)
-function nxUiTMap(L) { return NXUI.on && nxUiTAny() && !(typeof nxRjOn === "function" && nxRjOn()) ? L.filter(nxUiTOk) : L; }
+function nxUiTMap(L) { return NXUI.on && nxUiTAny() && !(typeof nxRjOn === "function" && nxRjOn()) ? nxUiNewSort(L.filter(nxUiTOk)) : L; }
 // with a filter on, the number on a bubble is still its real place on the list, and the big sizes are for the ones that are really on it
 function nxUiTPk(e, i, top) { return NXUI.on && ut.view === "tokens" && nxUiTAny() ? (r => r && r <= 10 ? r : 0)(nxV3Rank(e.d)) : i < 10 && i < top ? i + 1 : 0; }
 function nxUiTTop(N, n) { return NXUI.on && nxUiTAny() ? N.filter(e => nxV3Rank(e.d) > 0).length : n; }
@@ -263,6 +263,7 @@ function nxUiOptRows() {
     + row("mus", T("MUSIC", "MÚSICA"), NXUIS.mus ? on : off, NXUIS.mus)
     + row("voz", T("MANDY'S VOICE", "VOZ DA MANDY"), NXUIS.voz ? on : off, NXUIS.voz)
     + row("lang", T("LANGUAGE", "IDIOMA"), NXI.lang === "pt" ? "PORTUGUÊS" : "ENGLISH", 1, "k")
+    + `<button type="button" class="o k al${NXUI.watch.length ? " on" : ""}" data-ui="alerts" data-nav><span>${T("ALERTS", "ALERTAS")}</span><b><em>${NXUI.watch.length ? T(`${NXUI.watch.length} WATCHED`, `${NXUI.watch.length} VIGIADOS`) : T("NONE YET", "NENHUM AINDA")}</em><i aria-hidden="true">▸</i></b></button>`
     + row("wal", T("WALLET", "CARTEIRA"), wa ? (document.querySelector("[data-nx-rainbow][data-premium]") ? "PREMIUM · " : "") + wa.slice(0, 6) + "…" + wa.slice(-4) : T("CONNECT", "CONECTAR"), !!wa, "k wl")
     + row("gfx", T("GRAPHICS", "GRÁFICOS"), gfx, 1, "k")
     + row("tv", T("LIVE SCREENS", "TELAS AO VIVO"), tv ? on : off, tv, "tv");

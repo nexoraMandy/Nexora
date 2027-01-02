@@ -30,6 +30,7 @@ import base_live as B  # noqa: E402  (its list rules; importing it sets the Base
 import behind  # noqa: E402
 import cross  # noqa: E402
 import pool_lp  # noqa: E402
+import record  # noqa: E402
 import rpc  # noqa: E402
 
 top10, bt, token_gate, wallets_v3, project_check = B.top10, B.bt, B.bt.token_gate, B.wallets_v3, B.project_check
@@ -187,6 +188,7 @@ def write(work, out_dir, now, head, state):
     top10.write_json(out / 'behind_ink.json', {'version': 1, 'at': int(now), 'tokens': behind.add('ink', state, page['rejected'], work)})
     top10.write_json(out / 'cross_ink.json', cross.run('ink', CHAIN, state, page['rejected'], work, now))      # who bought each one in its first minute
     top10.write_json(out / 'ink.json', page)
+    record.keep(out, 'ink', CHAIN, page, now, log=B.log)            # every token that entered the list stays on the record (the page SIGNALS)
     for t, w in ts.items():
         if w.get('map'):
             top10.write_json(out / 'dvi' / f'{t}.json', w['map'])

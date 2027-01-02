@@ -5,8 +5,8 @@
 // filters, the wallet that was picked and the short records marked, TOP TOKENS, and the phone with five places at the bottom. Since stage 3 the
 // bubble map is the first thing on both pages (redesign_game.js); the list is one tap away.
 // Nothing here changes a number, a rule of the filter or what the robots do. The way the score is made stays internal (Fase V): only public facts.
-const NXUI = {on: document.documentElement.classList.contains("nxui"), mode: {wallets: "map", tokens: "map"}, f: {net: "", e20: 0, tnet: "", t3: 0, hold: 0, vol: 0}, sel: null, all: 0,
-  watch: [], pop: null, liveOpen: 0, fo: 0, short: 20};
+const NXUI = {on: document.documentElement.classList.contains("nxui"), mode: {wallets: "map", tokens: "map"}, f: {net: "", e20: 0, tnet: "", t3: 0, hold: 0, vol: 0, fresh: 0}, sel: null, all: 0,
+  watch: [], pop: null, liveOpen: 0, fo: 0, short: 20, fresh: 48 * 3600};
 const nxUiT = (en, pt) => nxV3T(en, pt);
 function nxUiLS(k, v) { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} return null; }
 const nxUiHtml = document.documentElement;
@@ -224,14 +224,16 @@ function nxUiTOk(t) {
   const f = NXUI.f;
   if (f.tnet && t.chain !== f.tnet) return false;
   if (f.t3 && !(t.born && Date.now() / 1e3 - t.born < 3 * 86400)) return false;
+  if (f.fresh && !(Date.now() / 1e3 - ((t.kr || {}).in || t.kin || 0) < NXUI.fresh)) return false;
   if (f.vol && nxV3VolLevel(t) !== 2) return false;
   if (f.hold) { const c = typeof nxWiToken === "function" ? nxWiToken(t) : null; if (!(c && c.live ? c.i > 0 : t.e.some(e => e.rc > .5))) return false; }
   return true;
 }
-function nxUiTAny() { const f = NXUI.f; return !!(f.tnet || f.t3 || f.vol || f.hold); }
+function nxUiTAny() { const f = NXUI.f; return !!(f.tnet || f.t3 || f.vol || f.hold || f.fresh); }
 function nxUiTokens(list, cut) {
   const T = nxUiT, L = list.filter(nxUiTOk), acc = new Set(nxV3P2List().map(x => x.token)), any = nxUiTAny();
   nxUiFresh();
+  if (nxUiNewOn()) return nxUiNewHtml();                 // RECENTLY ADDED: the order of the signals in the place of the table
   if (!L.length) return `<p class="nxui-empty">${any ? T("No token of the list passes these filters right now.", "Nenhum token da lista passa nesses filtros agora.") : T("No token on the list right now.", "Nenhum token na lista agora.")}</p>`;
   return `<div class="nxrd"><div class="nxrd-w"><table class="nxrd-t"><thead><tr><th>#</th><th>TOKEN</th><th class="cv">${T("24 HOURS", "24 HORAS")}</th><th class="n">${T("CHANGE", "VARIAÇÃO")}</th><th class="n">${T("VALUE", "VALOR")}<small class="vo"><i class="ph">24h · </i>volume</small></th><th class="n l">${T("LIQUIDITY", "LIQUIDEZ")}</th><th class="n v">${T("VOLUME", "VOLUME")}</th><th class="n w">${T("TOP WALLETS", "CARTEIRAS")}</th><th class="a"><span class="sr">${T("OPEN", "ABRIR")}</span></th></tr></thead><tbody>${L.map(t => {
     const i = nxV3Rank(t) || 0;
@@ -272,8 +274,9 @@ function nxUiBar() {
       + `<span class="g">${p(f.e20, 'data-ui="f" data-k="e20" data-v="1"', `<i class="ck">✓</i>${T(`Hide wallets under ${NXUI.short} trades`, `Esconder carteiras com menos de ${NXUI.short} operações`)}`)}</span>`;
   } else {
     const rj = typeof nxRjList === "function" ? nxRjList().length : nxV3.rejOn ? nxV3RejList().length : 0, on = !(typeof NXRJ === "object" && NXRJ.on);
-    count = (f.tnet ? 1 : 0) + (f.t3 ? 1 : 0) + (f.hold ? 1 : 0) + (f.vol ? 1 : 0);
+    count = (f.tnet ? 1 : 0) + (f.t3 ? 1 : 0) + (f.hold ? 1 : 0) + (f.vol ? 1 : 0) + (f.fresh ? 1 : 0);
     rest = `<span class="g">${nets("tnet")}</span><span class="g">${p(!f.t3, 'data-ui="f" data-k="t3" data-v=""', T("Any age", "Qualquer idade"))}${p(f.t3, 'data-ui="f" data-k="t3" data-v="1"', T("Under 3 days", "Menos de 3 dias"))}</span>`
+      + `<span class="g">${p(f.fresh, 'data-ui="f" data-k="fresh" data-v="1" title="' + T("Entered the list in the last 48 hours, in the order of the signals", "Entraram na lista nas últimas 48 horas, na ordem dos sinais") + '"', T("Recently added", "Recém-adicionados"))}</span>`
       + `<span class="g">${p(f.hold, 'data-ui="f" data-k="hold" data-v="1"', T("Held by top wallets", "Nas carteiras do mapa"))}${p(f.vol, 'data-ui="f" data-k="vol" data-v="1"', T("High volume", "Volume alto"))}</span>`;
     right = `<span class="r">${p(on, 'data-ui="rj" data-v=""', T("On the list", "Na lista") + " <b>" + nxV3RadarList(100).length + "</b>")}${rj ? p(!on, 'data-ui="rj" data-v="1"', T("Rejected", "Rejeitados") + " <b>" + rj + "</b>", "rj") : ""}</span>`;
   }
@@ -291,6 +294,7 @@ function nxUiLegend() {
 }
 function nxUiHead() {
   if (!NXUI.on) return;
+  nxUiPgSee();
   const v = ut.view, n = nxV3In().length, all = nxV3.universe + (nxV3.base ? nxV3.base.checked : 0) + ((nxV3.ink || {}).wallets || 0), sub = X("#tsub"), rj = typeof nxRjOn === "function" && nxRjOn();
   // what was open lightly on a map closes when the person leaves it
   if (NXUI.pk && (!dt(v) || rj || je[NXUI.pk.id] && je[NXUI.pk.id].k !== (v === "wallets" ? "w" : "t"))) { NXUI.pk = null; NXPH.pk = null; }
@@ -301,6 +305,7 @@ function nxUiHead() {
   const nm = X("#nxat .nm");
   nm && !nxUiHtml.classList.contains("nxui-new") && (nm.textContent = v === "wallets" ? nxUiT("TOP WALLETS", "CARTEIRAS") : v === "tokens" ? rj ? nxUiT("REJECTED", "REJEITADOS") : nxUiT("TOP TOKENS", "TOKENS") : v === "wallet" ? nxUiT("WALLET", "CARTEIRA") : "TOKEN");
   typeof nxUiPages === "function" && nxUiPages();
+  NXUI.pg.on && nxUiPgMenu();
 }
 function nxUiSetMode(m) {
   const v = ut.view;
@@ -358,6 +363,7 @@ function nxUiClick(e) {
   if (k === "mode") return void nxUiSetMode(v);
   if (typeof nxUiPageClick === "function" && nxUiPageClick(k, v, b, e)) return;
   if (nxUiGameClick(k, v, b, e)) return;
+  if (nxUiMoreClick(k, v, b, e)) return;
   if (k === "fo") { NXUI.fo = NXUI.fo ? 0 : 1; return void nxUiBar(); }
   if (k === "live") { NXUI.liveOpen = NXUI.liveOpen ? 0 : 1; const el = X("[data-nx-v3-top]"); el && typeof nxRdPut === "function" && nxRdPut(el, nxV3TopTable()); return; }
   if (k === "tv") { nxUiHtml.classList.toggle("nxui-tv"); NXUI.pop = null; return void nxUiPop("age", X("#nxuil")); }
@@ -373,7 +379,7 @@ function nxUiClick(e) {
   }
 }
 function nxUiLang() {
-  nxUiHero(); nxUiSndPaint(); nxUiAgePaint(); nxUiMenu(); nxUiMenu2(); nxUiHead(); nxUiPhone(); nxUiLegend();
+  nxUiHero(); nxUiSndPaint(); nxUiAgePaint(); nxUiMenu(); nxUiMenu2(); nxUiHead(); nxUiPhone(); nxUiLegend(); NXUI.pg.rows = null; nxUiPgPaint(); nxUiPgMenu();
   const inp = X("#nxuiq"); inp && (inp.placeholder = nxUiT("Search any token or wallet, or paste an address", "Busque um token ou carteira, ou cole um endereço"));
   const a = X("#nxuia span"); a && (a.textContent = nxUiT("Alerts", "Alertas"));
   ut.view === "wallets" && X("#side") && X("#side").firstChild && (X("#side").innerHTML = q());
@@ -431,6 +437,7 @@ function nxUiBoot() {
   typeof nxUiPagesBoot === "function" && nxUiPagesBoot();
   nxUiGameBoot();
   nxUiSndBoot();
+  nxUiMoreBoot();
   document.addEventListener("click", nxUiClick);
   document.addEventListener("submit", e => { const f = e.target.closest("#nxuis,[data-ui=find]"); if (!f) return; e.preventDefault(); const q = f.querySelector("input"); nxUiFind(q.value, f) && (q.value = "", q.blur()); });
   document.addEventListener("input", e => { e.target.closest("#nxuis") && nxUiDrop(e.target); });

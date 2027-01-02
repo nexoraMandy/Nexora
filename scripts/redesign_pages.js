@@ -308,7 +308,7 @@ self.nxUiTour = k => { if (typeof nxrtShow !== "function") return null; try { nx
 
 // ---- the pages together: what the title, the clicks and the start of the page call
 // where the person is, for the menu and for the bar of the phone: a token belongs to TOP TOKENS and a wallet to TOP WALLETS, wherever they came from
-function nxUiAt() { return !NXUI.on ? ut.list : ut.view === "token" ? "tokens" : ut.view === "wallet" ? "wallets" : ut.list; }
+function nxUiAt() { return !NXUI.on ? ut.list : NXUI.pg && NXUI.pg.on ? NXUI.pg.on === "signals" ? "fomo" : "" : ut.view === "token" ? "tokens" : ut.view === "wallet" ? "wallets" : ut.list; }
 function nxUiPages() {
   if (!NXUI.on || !X("#nxuitk")) return;
   const tok = nxUiTokOn(), wal = nxUiWalOn();
