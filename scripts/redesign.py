@@ -86,7 +86,7 @@ def apply(html: str) -> str:
 
     import features
     cfg = 'const NXUIC = ' + json.dumps({'art': art(), 'mag': MAG, 'spk': SPK, 'bad': features.on('mandy_files') and bad_case() or None}) + ';\n'
-    once('</head>', HEAD + '<style id="nxui-css">' + css_source('redesign.css') + css_source('redesign_pages.css') + '</style></head>')
+    once('</head>', HEAD + '<style id="nxui-css">' + css_source('redesign.css') + css_source('redesign_pages.css') + css_source('redesign_game.css') + '</style></head>')
     # a página: a barra de cima e a primeira visita
     once('<div id="topr">', '<div id="topr">' + TOP)
     once('<header id="hud">', '<div id="nxuih" data-noi18n></div><header id="hud">')
@@ -95,7 +95,8 @@ def apply(html: str) -> str:
     once('function Y(){if(bt)return;', 'function Y(){if(NXUI.on)return void nxUiOpen();if(bt)return;')
     once('nxApSync()}const ct={size:', 'nxApSync(),nxUiHead()}const ct={size:')
     # TOP WALLETS: a carteira escolhida ao lado, a lista nova embaixo, o toque na bolha escolhe
-    once('const radar = nxV3RadarList(100).length;', 'if (NXUI.on && ut.view === "wallets") return nxUiSide();\n  const radar = nxV3RadarList(100).length;')
+    once('const radar = nxV3RadarList(100).length;',
+         'if (NXUI.on && ut.view === "wallets") return nxUiSide();\nif (NXUI.on && ut.view === "tokens") return nxUiTSide();\n  const radar = nxV3RadarList(100).length;')
     once("sections.innerHTML = radar.replace('class=\"sec in half r\"', 'class=\"sec in\"') + feed + rot + sections.innerHTML + lv;",
          "sections.innerHTML = NXUI.on ? nxUiWalletSecs(feed, rot, lv) : radar.replace('class=\"sec in half r\"', 'class=\"sec in\"') + feed + rot + sections.innerHTML + lv;")
     once('e.addEventListener("click",()=>{F(null),P(je[t].k,t)})', 'e.addEventListener("click",()=>{F(null),nxUiTap(t)||P(je[t].k,t)})')
@@ -145,6 +146,9 @@ def apply(html: str) -> str:
         once('el.querySelector(".nxdv-body").innerHTML = `<div class="nxdv-lead">${nxDvMRow()}', 'el.querySelector(".nxdv-body").innerHTML = `${nxUiDevSay(m)}<div class="nxdv-lead">${nxDvMRow()}')
         once('<ol class="nxdv-tl">${more}${rows}</ol>`;', '<ol class="nxdv-tl">${more}${rows}</ol>${nxUiDevMore(ev.length)}`;')
         once('</div>${nxDvTimeline(m, g)}', '</div>${nxDvTimeline(m, g)}${nxUiDevBad(m)}')
+        # defeito antigo (existe no main): o mouse numa LINHA do mapa do dev dava erro de página, porque a linha não tem esfera; agora a dica aparece na carteira em que a linha chega
+        once('r = g.querySelector(".sph").getBoundingClientRect();',
+             'r = (g.querySelector(".sph") || el.querySelector(`.nxdv-map [data-dvn="${CSS.escape(a)}"] .sph`) || g).getBoundingClientRect();')
     if features.on('trade'):
         once('aria-label="Close">✕</button></div><button class="ca" type="button" data-copy', 'aria-label="Close">✕</button></div>${nxUiBefore(t)}<button class="ca" type="button" data-copy')
     if features.on('premium'):
@@ -176,7 +180,39 @@ def apply(html: str) -> str:
              'const b = NXUI.on && nxrtQ("#nxuitr .nx-v3-shop[data-tr], #nxuita .nx-v3-shop[data-tr]")[0] || document.querySelector("#nxgal .nxtrb[data-tr]") || document.querySelector("button.nxtrp[data-tr]");')
         once('if (A.run) { try { A.run() } catch (e) {} }', 'nxUiTourPre(a);\n  if (A.run) { try { A.run() } catch (e) {} }')
         once('NXRT.mode = ""; self.nxRtCon = false; nxrtBlock(0); nxrtSave();', 'NXRT.mode = ""; self.nxRtCon = false; nxrtBlock(0); nxrtSave(); nxUiTourEnd();')
+    # ---- etapa 3: o mapa de bolhas primeiro, abrindo em dois tempos (toque = abre de leve; ABRIR = revela o resto)
+    # o token que entra na lista com a página aberta também passa pelo toque em dois tempos
+    once('g.addEventListener("click", () => { F(null); P("t", t.id); });', 'g.addEventListener("click", () => { F(null); nxUiTap(t.id) || P("t", t.id); });')
+    # o destaque do mapa fica na bolha aberta de leve
+    once('function nxCvHl(id) {', 'function nxCvHl(id) {\nid = nxUiPkHl(id);')
+    once('S.hid = id; S.hl = new Set([id]); S.hlE = new Set();', 'S.hid = id; S.hl = new Set(nxUiPkBoth(id)); S.hlE = new Set();')
+    # logo depois do toque o mapa anda por baixo do mouse parado: nenhuma outra bolha acende nem mostra a dica até o mouse se mexer
+    once('e.addEventListener("mouseenter",e=>{C(t),F(t,e),i("tick")})', 'e.addEventListener("mouseenter",e=>{nxUiQuiet()||(C(t),F(t,e),i("tick"))})')
+    once('g.addEventListener("mouseenter", ev => { C(t.id); F(t.id, ev); i("tick"); });', 'g.addEventListener("mouseenter", ev => { nxUiQuiet() || (C(t.id), F(t.id, ev), i("tick")); });')
+    # o que sai da bolha aberta é pintado por cima das bolhas
+    a = 'nxWbNames(c, k, ox, oy, hl, still, qf) && (busy = 1);\nif (Qe.length) {'
+    if a not in html:
+        a = 'c.globalAlpha = 1;\nif (Qe.length) {'
+    once(a, 'nxUiPkDraw(c, t, k, ox, oy, d) && (busy = 1);\n' + a)
+    # as vizinhas abrem espaço para ela (a física do mapa), e o espaço fica aberto enquanto ela estiver aberta
+    once('ra=a.r*a.ts*(a===hv?1.25:1)', 'ra=a.r*a.ts*nxUiPkK(a,hv)')
+    once('m=ra+b.r*b.ts*(b===hv?1.25:1)+G', 'm=ra+b.r*b.ts*nxUiPkK(b,hv)+G')
+    once('fa=a===dg||a===hv||a===c?0:1', 'fa=a===dg||a===hv||a===c||a===NXPH.pk?0:1')
+    once('fb=b===dg||b===hv||b===c?0:1', 'fb=b===dg||b===hv||b===c||b===NXPH.pk?0:1')
+    once('if(!hv)for(const e of L)e.px=e.py=e.vx=e.vy=0;NXPH.on=0', 'if(!hv&&!NXPH.pk)for(const e of L)e.px=e.py=e.vx=e.vy=0;NXPH.on=0')
+    # com uma bolha aberta de leve, o resto do mapa recua mais; e nenhum nome do mapa fica embaixo da chave MAPA | LUCRO da ficha
+    once('const dimN = 1 - (1 - (ov ? NXCVR.dimO : NXCVR.dim)) * S.fo', 'const dimN = 1 - (1 - (ov ? nxUiPk() ? .34 : NXCVR.dimO : NXCVR.dim)) * S.fo')
+    once('X("#nxnav .pad"), X("#nxhint.on")]', 'X("#nxnav .pad"), X("#nxhint.on"), nxUiOver()]')
+    # os filtros dos tokens valem também no mapa (agora ele é o primeiro); o número da bolha continua sendo o lugar de verdade na lista
+    once('return nxV3Map.list = top.concat(acc, obs);', 'return nxV3Map.list = nxUiTMap(top.concat(acc, obs));')
+    once('nxV3RadarList(100).length : n, all = v === "tokens"', 'nxUiTTop(N, nxV3RadarList(100).length) : n, all = v === "tokens"')
+    once('e.pk = i < 10 && i < top ? i + 1 : 0;', 'e.pk = nxUiTPk(e, i, top);')
+    # ---- etapa 3: o som em três chaves (efeitos ligados de fábrica; música e voz da Mandy desligadas até a pessoa ligar) e FASE 1 no lugar de BETA
+    once('function i(e){if(we.ctx&&we.on)try{', 'function i(e){if(we.ctx&&we.on&&nxUiSfx())try{')
+    once('if("m"===e.key||"M"===e.key)return n(),o(!we.on),void(we.on&&i("metal"));', 'if("m"===e.key||"M"===e.key)return NXUI.on?void nxUiMute():(n(),o(!we.on),void(we.on&&i("metal")));')
+    once('function y(e,t){Oe.voice=e&&!0;', 'function y(e,t){Oe.voice=e&&!0;nxUiVozSeen();')
+    once('<span>NEXORA · BETA 1.1</span>', '<span id="nxuiph" data-noi18n>NEXORA · BETA 1.1</span>')
     # o código novo entra por último: os remendos de cima não podem casar com ele
     at = 'function R(){const e=ut.view,t=ut.id,n=500,a=280;'
-    once(at, cfg + js_source('redesign.js') + '\n' + js_source('redesign_pages.js') + '\n' + at)
+    once(at, cfg + js_source('redesign.js') + '\n' + js_source('redesign_pages.js') + '\n' + js_source('redesign_game.js') + '\n' + at)
     return html

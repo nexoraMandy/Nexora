@@ -7,8 +7,8 @@
 // the red flags never only in a tab, the checks in five groups with what was not checked, and one step to the story of the dev.
 const NXUIG = [["market", "Market", "Mercado"], ["dev", "Dev", "Dev"], ["contract", "Contract", "Contrato"], ["project", "Project", "Projeto"], ["fresh", "Freshness", "Leitura"]];
 function nxUiTokOn() { return NXUI.on && ut.view === "token" && !!se[ut.id]; }
-// first thing of W(): every token opens on its overview, not on the tab of the last one. A rejected token opens on its reasons (rejected_map), and the
-// guided tour keeps the map it points at
+// first thing of W(): every token opens on its bubble map (the owner, stage 3: "o mapa de bolhas sendo o primeiro a abrir"), not on the tab of the
+// last one. A rejected token opens on its reasons (rejected_map), and the guided tour keeps the map it points at
 function nxUiTokPre() {
   if (!NXUI.on) return;
   if (ut.view !== "token" || !se[ut.id]) { NXUI.tid = null; return; }
@@ -17,10 +17,10 @@ function nxUiTokPre() {
   if (typeof NXPX !== "object" || typeof NXRT === "object" && NXRT.mode) return;
   const rj = typeof nxRjOf === "function" && nxRjOf(se[ut.id]);
   typeof NXTH === "object" && !rj && (NXTH.on = "", NXTH.pg = 0);
-  NXPX.on = rj ? 0 : 1;
+  NXPX.on = 0;
 }
 function nxUiTabs(on) {
-  return `<button type="button" data-px="1" aria-pressed="${!!on}">${nxUiT("OVERVIEW", "RESUMO")}</button><button type="button" data-px="0" aria-pressed="${!on}">${nxUiT("WALLETS", "CARTEIRAS")}</button>`;
+  return `<button type="button" data-px="0" aria-pressed="${!on}">${nxUiT("MAP", "MAPA")}</button><button type="button" data-px="1" aria-pressed="${!!on}">${nxUiT("PRICE", "PREÇO")}</button>`;
 }
 // the rows of the filter (nxV3Checks writes them; here they are only put in groups). A row nobody knows goes to the market
 function nxUiGroupOf(r) {
@@ -74,7 +74,7 @@ function nxUiTokLine(t) {
   const T = nxUiT, w = nxUiTokWhat(t), a = t.full || "";
   return `${_(nxNet(t.chain).n)} · ${nxV3Age(t.born)} ${T("old", "de vida")}${a ? ` · <button type="button" class="ca" data-ui="copy" data-v="${_(a)}" title="${T("Copy the contract address", "Copiar o endereço do contrato")}">${a.slice(0, 6)}…${a.slice(-4)} ⧉</button>` : ""}${w && w.line ? ` · <span class="wt">${w.line}</span>` : ""}`;
 }
-function nxUiTokChips(t) {
+function nxUiTokChipsL(t) {
   const T = nxUiT, C = nxUiChecks(t), rj = nxV3Rej(t), R = nxUiReds(t), H = nxUiHolders(t), n = t.e.length, kn = H.in.length + H.out.length;
   const a = rj ? [rj.k === "obs" ? "care" : "no", rj.k === "obs" ? T("UNDER OBSERVATION", "EM OBSERVAÇÃO") : T("REJECTED", "REJEITADO")]
     : nxV3LiveFail(t) ? ["no", T("OUT OF THE FILTER[ NOW]", "FORA DO FILTRO[ AGORA]")]
@@ -85,8 +85,11 @@ function nxUiTokChips(t) {
   const c = !n ? ["", T("NO[ TOP] WALLET[ TRADED IT]", "[NENHUMA CARTEIRA DO MAPA NEGOCIOU]{SEM CARTEIRAS}")]
     : H.live && kn ? ["bl", T(`${H.in.length} OF ${kn}[ TOP WALLETS${kn < n ? " READ" : ""} STILL] HOLD`, `${H.in.length} DE ${kn}[ CARTEIRAS DO MAPA${kn < n ? " LIDAS" : ""} AINDA] SEGURAM`)]
     : ["bl", T(`${n}[ TOP] ${n === 1 ? "WALLET" : "WALLETS"}[ TRADED IT]`, `${n} ${n === 1 ? "CARTEIRA[ DO MAPA NEGOCIOU]" : "CARTEIRAS[ DO MAPA NEGOCIARAM]"}`)];
-  // on the phone the three must fit in one row: the words in [brackets] are left out there, and the ones in {braces} only show there
-  return [[a, "checks"], [b, "flags"], [c, "hold"]].map(([x, v]) => `<button type="button" class="c ${x[0]}" data-ui="tgo" data-v="${v}">${x[1].replace(/\[([^\]]*)\]/g, "<i>$1</i>").replace(/\{([^}]*)\}/g, "<u>$1</u>")}</button>`).join("");
+  return [[a, "checks"], [b, "flags"], [c, "hold"]];
+}
+// on the phone the three must fit in one row: the words in [brackets] are left out there, and the ones in {braces} only show there
+function nxUiTokChips(t) {
+  return nxUiTokChipsL(t).map(([x, v]) => `<button type="button" class="c ${x[0]}" data-ui="tgo" data-v="${v}">${x[1].replace(/\[([^\]]*)\]/g, "<i>$1</i>").replace(/\{([^}]*)\}/g, "<u>$1</u>")}</button>`).join("");
 }
 function nxUiTokActs(t) {
   const T = nxUiT, on = nxUiWatchOn(t), buy = nxV3BuyButton(t), can = /data-tr=/.test(buy);
@@ -160,7 +163,7 @@ function nxUiTokGo(v) {
 // ---- THE WALLET PROFILE (screen 03): one sentence first, the profit and the tokens in sight, WATCH as the main action, and what cannot be verified said
 // out loud. The score is shown with the public facts of the record beside it, never its parts: how it is made stays internal.
 function nxUiWalOn() { return NXUI.on && ut.view === "wallet" && !!ae[ut.id]; }
-function nxUiWalMode() { return NXUI.wm === "map" ? "map" : "profit"; }
+function nxUiWalMode() { return NXUI.wm === "profit" ? "profit" : "map"; }
 // one sentence, from public facts only: how fast it trades, whether it is winning, how long its record is
 function nxUiWalSay(w) {
   const T = nxUiT, k = typeof nxWiStyle === "function" ? nxWiStyle(w) : "", sh = nxUiShort(w), up = (w.rpnl || 0) > 0, n = w.closed || 0, wins = Number.isFinite(w.wr) && n ? Math.round(w.wr * n) : null;
@@ -180,7 +183,7 @@ function nxUiWalActs(w) {
 }
 function nxUiWalSeg(mode) {
   const T = nxUiT;
-  return `<div class="nxui-seg" role="group" aria-label="${T("What to show", "O que mostrar")}"><button type="button" data-ui="wm" data-v="profit" aria-pressed="${mode !== "map"}">${T("PROFIT", "LUCRO")}</button><button type="button" data-ui="wm" data-v="map" aria-pressed="${mode === "map"}">${T("MAP OF LINKS", "MAPA DE LIGAÇÕES")}</button></div>`;
+  return `<div class="nxui-seg" role="group" aria-label="${T("What to show", "O que mostrar")}"><button type="button" data-ui="wm" data-v="map" aria-pressed="${mode === "map"}">${T("MAP OF LINKS", "MAPA DE LIGAÇÕES")}</button><button type="button" data-ui="wm" data-v="profit" aria-pressed="${mode !== "map"}">${T("PROFIT", "LUCRO")}</button></div>`;
 }
 // the profit of the 30 days, sale by sale (the curve of the wallet card), or only the switch when the map is on
 function nxUiWalProfit(w, mode) {
@@ -202,6 +205,7 @@ function nxUiWalSide(w) {
     <div class="top">${nxUiRingH(w)}<div class="id">${nxUiTag(w)}<small>${sh ? T(`A short record. Read it as early until it has ${NXUI.short} closed trades.`, `Histórico curto. Leia como cedo até ela ter ${NXUI.short} operações fechadas.`) : T("A record long enough to read.", "Histórico longo o bastante para ler.")}</small></div></div>
     <div class="hd">${T("ITS RECORD · 30 DAYS", "O HISTÓRICO DELA · 30 DIAS")}</div>
     ${nxUiBarsH(w)}${note}
+    ${nxUiFive(1)}
     ${typeof nxWcVault === "function" ? `<div data-nx-wc="${w.id}">${nxWcVault(w)}</div>` : ""}
     <div class="cv"><b>${T("WHAT WE CANNOT VERIFY", "O QUE NÃO DÁ PARA VERIFICAR")}</b><p>${T("Whether this wallet acts alone. Public data does not show who is behind it.", "Se esta carteira age sozinha. Dado público não mostra quem está por trás dela.")}</p></div>
     <div class="dt">${st(T("NETWORKS", "REDES"), `<span class="nx-wc-net">${nxResearchNets(w)}</span>`)}
@@ -210,7 +214,7 @@ function nxUiWalSide(w) {
       ${st(T("LAST SIGN OF LIFE", "ÚLTIMO SINAL DE VIDA"), nxV3Ago(last))}
       ${w.swapAt ? st(T("ENTERED THE MAP", "ENTROU NO MAPA"), nxV3Mins(w.swapAt)) : w.seenAt ? st(T("READ AGAIN", "LIDA DE NOVO"), nxV3Mins(w.seenAt)) : ""}</div>
     ${(w.e || []).length ? "" : `<p class="nt">${T("None of its tokens passes the NEXORA filter right now, so the map shows no token.", "Nenhum token dela passa no filtro da NEXORA agora, então o mapa não mostra token.")}</p>`}
-    <p class="nt">${T("Watchlist, not approved. Profit after fees and gas. How the score is made stays internal.", "Em observação, não aprovada. Lucro depois de taxas e gás. Como a nota é feita fica interno.")}</p></div>`;
+    <p class="nt">${T("Watchlist, not approved. Profit after fees and gas.", "Em observação, não aprovada. Lucro depois de taxas e gás.")}</p></div>`;
 }
 function nxUiWal() {
   if (!nxUiWalOn() || !X("#nxuitk")) return;
@@ -233,7 +237,8 @@ function nxUiDevSay(m) {
   const side = (m.side || []).filter(x => x.via !== "bot" && x.via !== "named").length;
   const head = ok ? T("This dev has never sold.", "Este dev nunca vendeu.") : nxV3Up(String(v[2] || "").replace(/^[^A-Za-zÀ-ú]+/, "").toLowerCase()) + ".";
   const d = [f.burnall ? T("Burned all the tokens it kept.", "Queimou todos os tokens que tinha.") : f.burn ? T("Burned part of the tokens.", "Queimou parte dos tokens.") : "",
-    now.pct ? T(`Holds ${nxDvPct(now.pct)} of the supply now.`, `Segura ${nxDvPct(now.pct)} da oferta agora.`) : T("Holds no token now.", "Não tem o token agora."),
+    // dust left after burning everything is not said as "holds": the burn line already told it
+    now.pct >= .01 || now.pct && !f.burnall ? T(`Holds ${nxDvPct(now.pct)} of the supply now.`, `Segura ${nxDvPct(now.pct)} da oferta agora.`) : f.burnall ? "" : T("Holds no token now.", "Não tem o token agora."),
     side ? f.side ? T(`${side} side ${side === 1 ? "wallet" : "wallets"}, and a sale came from there.`, `${side} ${side === 1 ? "carteira lateral" : "carteiras laterais"}, e uma venda saiu de lá.`) : T(side === 1 ? "One side wallet, which never sold." : `${side} side wallets, none sold.`, side === 1 ? "Uma carteira lateral, que nunca vendeu." : `${side} carteiras laterais, nenhuma vendeu.`) : "",
     f.serial ? T("The money came from a wallet that launched other tokens.", "O dinheiro veio de uma carteira que já lançou outros tokens.") : "",
     f.lock && ok ? T("Sent tokens to a contract, which is not a sale.", "Mandou tokens para um contrato, o que não é venda.") : ""].filter(Boolean).slice(0, 3).join(" ");
@@ -289,7 +294,7 @@ function nxUiTourPre(k) {
   const v = ut.view, wake = () => { dispatchEvent(new Event("resize")); typeof nxCvWake === "function" && nxCvWake(600); };
   NXUI.tour = NXUI.tour || {mode: {...NXUI.mode}, wm: NXUI.wm};
   if (dt(v) && /^(map|tokens|tokens_map|sphere|map_controls)$/.test(k) && NXUI.mode[v] !== "map") { NXUI.mode[v] = "map"; NXUI.all = 0; nxUiBar(); nxV3Sections(); wake(); }
-  if (v === "wallet" && NXUI.wm !== "map") { NXUI.wm = "map"; nxUiPages(); wake(); }
+  if (v === "wallet" && nxUiWalMode() !== "map") { NXUI.wm = "map"; nxUiPages(); wake(); }
   if (v === "token") { const b = X('#nxpxs [data-px="0"]'); b && b.getAttribute("aria-pressed") !== "true" && b.click(); }
 }
 function nxUiTourEnd() {
@@ -343,7 +348,7 @@ function nxUiPageClick(k, v, b, e) {
   if (k === "ck") { NXUI.ck = NXUI.ck || {}; NXUI.ck[v] = b.dataset.o === "1" ? 0 : 1; X("#side").innerHTML = q(); return true; }
   if (k === "twatch") { t && (nxUiWatch(t), nxUiTok()); return true; }
   if (k === "wwatch") { w && (nxUiWatch(w), nxUiWal()); return true; }
-  if (k === "wm") { if (NXUI.wm !== v) { NXUI.wm = v; i("metal"); nxUiPages(); v === "map" && (dispatchEvent(new Event("resize")), typeof nxCvWake === "function" && nxCvWake(600)); } return true; }
+  if (k === "wm") { if (nxUiWalMode() !== v) { NXUI.wm = v; i("metal"); nxUiPages(); v === "map" && (dispatchEvent(new Event("resize")), typeof nxCvWake === "function" && nxCvWake(600)); } return true; }
   if (k === "ttab") { if (typeof nxThShow === "function") { nxThShow(v); nxPxSync(); X("#g").parentElement.scrollIntoView({block: "start", behavior: "instant"}); } return true; }
   if (k === "copy") { navigator.clipboard && navigator.clipboard.writeText(v).then(() => typeof nxToast === "function" && nxToast(nxUiT("ADDRESS COPIED", "ENDEREÇO COPIADO")), () => {}); return true; }
   return false;
