@@ -3,8 +3,8 @@
 const tokens = require('./_market_tokens.json');
 const {createStateReader} = require('./_state.cjs');
 const {logoId, logoUrl, ID} = require('./_logo.cjs');
-const ADDR = /^0x[0-9a-f]{40}$/, MAX = 200 * 1024;
-const known = new Map(tokens.map(t => [String(t.address).toLowerCase(), t.chain]));
+const {ADDR, canon} = require('./_addr.cjs'), MAX = 200 * 1024;
+const known = new Map(tokens.map(t => [canon(t.address), t.chain]));
 const readState = createStateReader(60000);
 const ids = new Map();                         // token → {id, at}
 // the tokens that just passed the scan queue: they are on the map before the robot of the TOP 10 writes them in its list (26/12/2026, the owner: "os tokens entram primeiro e logo você já coloca a foto")
@@ -21,7 +21,7 @@ async function accepted(token) {
 // the network of a token of the site, or null (never a token from outside: this is not an open door to anybody's pictures)
 async function chainOf(token) {
   if (known.has(token)) return known.get(token);
-  for (const [file, chain] of [['top10.json', 'robinhood'], ['base.json', 'base'], ['ink.json', 'ink']]) {
+  for (const [file, chain] of [['top10.json', 'robinhood'], ['base.json', 'base'], ['ink.json', 'ink'], ['sol.json', 'solana']]) {
     const d = await readState(file).catch(() => null);
     for (const k of ['list', 'phase2', 'rejected']) if (d && Array.isArray(d[k]) && d[k].some(x => x && x.token === token)) return chain;
   }
@@ -33,7 +33,7 @@ async function idOf(token, chain, want) {
   if (hit && Date.now() - hit.at < (!hit.id || want && want !== hit.id ? 15000 : 600000)) return hit.id;
   const r = await fetch('https://api.dexscreener.com/tokens/v1/' + chain + '/' + token, {headers: {Accept: 'application/json'}, redirect: 'error', signal: AbortSignal.timeout(5000)});
   if (!r.ok) throw Error('HTTP ' + r.status);
-  const pairs = await r.json(), p = (Array.isArray(pairs) ? pairs : []).find(p => p && p.info && String(p.baseToken && p.baseToken.address).toLowerCase() === token && logoId(p.info.imageUrl, token));
+  const pairs = await r.json(), p = (Array.isArray(pairs) ? pairs : []).find(p => p && p.info && canon(p.baseToken && p.baseToken.address) === token && logoId(p.info.imageUrl, token));
   const id = p ? logoId(p.info.imageUrl, token) : null;
   ids.size > 400 && ids.clear();
   ids.set(token, {id, at: Date.now()});
@@ -53,7 +53,7 @@ async function picture(token, px, type, want) {
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET') { res.setHeader('Allow', 'GET'); return res.status(405).json({error: 'method_not_allowed'}); }
-  const q = req.query || {}, token = String(q.t || '').toLowerCase();
+  const q = req.query || {}, token = canon(q.t || '');
   if (!ADDR.test(token) || Object.keys(q).some(k => !['t', 'v', '_vercel_share'].includes(k)) || q.v && !ID.test(String(q.v))) return res.status(400).json({error: 'bad_request'});
   try {
     const p = await picture(token, 256, 'webp', q.v && String(q.v));

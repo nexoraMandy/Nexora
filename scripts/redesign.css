@@ -177,6 +177,7 @@ html.nxui.nxui-noside #side { display: none; }
 .nxui-ring { position: relative; width: 74px; height: 74px; flex: none; }
 .nxui-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); } .nxui-ring circle { fill: none; stroke-width: 4; } .nxui-ring .t { stroke: rgba(139, 156, 255, .18); } .nxui-ring .v { stroke: var(--ui-blue); stroke-linecap: round; transition: stroke-dashoffset .5s cubic-bezier(.2, .7, .2, 1); }
 .nxui-ring b { position: absolute; inset: 0; display: grid; place-items: center; font: 500 22px/1 var(--f1); letter-spacing: .02em; color: #fff; }
+.nxui-ring.obs .t { stroke: rgba(214, 224, 255, .5); stroke-width: 2.4; } .nxui-ring.obs b { font-size: 15px; letter-spacing: .14em; color: #d6e0ff; }
 .nxui-sel .id { min-width: 0; } .nxui-sel .id strong { display: block; font: 500 14px/1.2 var(--f2); color: #fff; } .nxui-sel .id small { display: block; margin: 4px 0 7px; font: 400 11.5px/1.3 var(--f2); color: var(--ui-dim); }
 .nxui-bars { display: grid; gap: 11px; margin-top: 2px; }
 .nxui-bars div { display: grid; grid-template-columns: 1fr auto; gap: 5px 10px; font: 400 12px/1.2 var(--f2); }

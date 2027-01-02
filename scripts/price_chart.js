@@ -73,7 +73,7 @@ function nxPxAsk(t, id, r) {
   if (L.wait.has(K) || Date.now() - (b.ms || 0) < Math.min(60, 12 * (b.n || 0)) * 1000 || k && Date.now() - k.ms < 600000) return;
   L.wait.add(K);
   const here = () => nxPxOn() && L.id === id;
-  fetch("/api/chart?t=" + t.full.toLowerCase() + (NXPXR ? "&r=" + r : ""), {headers: {Accept: "application/json"}}).then(r => r.ok ? r.json() : Promise.reject(Error(r.status)))
+  fetch("/api/chart?t=" + nxLow(t.full) + (NXPXR ? "&r=" + r : ""), {headers: {Accept: "application/json"}}).then(r => r.ok ? r.json() : Promise.reject(Error(r.status)))
     .then(d => { if (!Array.isArray(d.o) || d.o.length < 2) throw Error("empty"); L.bad.delete(K); L.got.set(K, {o: d.o, step: d.step || 3600, ms: Date.now(), src: d.src}); r === "a" && here() && nxPxLoad(); })
     .catch(() => { if (k) return; const n = (b.n || 0) + 1; L.bad.set(K, {n, ms: Date.now()}); setTimeout(() => here() && nxPxLoad(), Math.min(60, 12 * n) * 1000 + 200); }).finally(() => { L.wait.delete(K); here() && nxPxLater(); });
 }

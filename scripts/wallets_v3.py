@@ -32,6 +32,7 @@ import features
 
 ROOT = Path(__file__).resolve().parent.parent
 ADDRESS = re.compile(r'0x[0-9a-f]{40}')
+ANY = re.compile(r'0x[0-9a-f]{40}|[1-9A-HJ-NP-Za-km-z]{32,44}')        # an address of any network: the ones of Solana are base58, and their capital letters count
 TX = re.compile(r'0x[0-9a-f]{64}')
 POOL = re.compile(r'0x(?:[0-9a-f]{40}|[0-9a-f]{64})')     # v2/v3 pair address or v4 pool id
 EXPLORER = 'https://robinhoodchain.blockscout.com'
@@ -141,7 +142,7 @@ def kept_wallets(scores, wide=False, renewed=True):
     out, new = [], renewal() if renewed and not wide else {}
     gone = new.get('off') or {} if (new.get('scoresAt') or {}).get(scores.get('chain')) == scores.get('observedAt') else {}
     for w in scores['wallets']:
-        if w['status'] != 'WATCHLIST' or not ADDRESS.fullmatch(w['address']) or w['address'] in gone:
+        if w['status'] != 'WATCHLIST' or not ANY.fullmatch(w['address']) or w['address'] in gone:
             continue
         if any(r.startswith('SHARED_FUNDING_GROUP') for r in w.get('reasons', [])) or w.get('syncWith'):
             continue      # cabal rule: coordinated wallets never go on the main map
@@ -562,14 +563,14 @@ def write_devmaps(tokens, data_dir, enabled=True):
     out = ROOT / 'assets'
     src = Path(data_dir) / 'nexora_dev_maps.json'
     maps = json.loads(src.read_text()).get('tokens', {}) if enabled and src.exists() else {}
-    for net in ('base', 'ink'):                              # scripts/radar/base_live.py, ink_live.py
+    for net in ('base', 'ink', 'sol'):                       # scripts/radar/base_live.py, ink_live.py, sol_tokens.py
         nsrc = Path(data_dir) / f'nexora_dev_maps_{net}.json'
         if maps and nsrc.exists():
             maps.update(json.loads(nsrc.read_text()).get('tokens', {}))
     files, cases = {}, []
     for t in tokens:
         m = maps.get(t['full'])
-        if not (t.get('dp') or t.get('dpb')) or not m or not ADDRESS.fullmatch(m.get('dev') or ''):
+        if not (t.get('dp') or t.get('dpb')) or not m or not ANY.fullmatch(m.get('dev') or ''):
             continue
         t['dv'] = m['dev']
         files[t['full']] = json.dumps(m, ensure_ascii=False, separators=(',', ':')).encode()

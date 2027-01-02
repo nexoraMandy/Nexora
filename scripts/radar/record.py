@@ -6,7 +6,7 @@ and what it is worth now: the ones that went up and the ones that did not. The p
 leaves (top10.py keeps a refused one 72 hours or 14 days, and 30 of them at most; base_live.py and ink_live.py delete it from
 their work files), so a page made from the lists alone would lose exactly the ones that went badly. This keeps them.
 
-  fold(rec, chain, doc, at)                 one version of a public list (radar/top10.json, base.json, ink.json) into the record
+  fold(rec, chain, doc, at)                 one version of a public list (radar/top10.json, base.json, ink.json, sol.json) into the record
   keep(state, name, chain, doc, now)        what each robot calls right after it writes its list: radar/record_<name>.json
   python3 scripts/radar/record.py --seed [REPO]
       the record read from the history of the state branch (one version of each list per hour) → api/_record_seed.json.
@@ -30,10 +30,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SEED = ROOT / 'api/_record_seed.json'
-ADDR = re.compile(r'^0x[0-9a-f]{40}$')
-POOL = re.compile(r'^0x(?:[0-9a-f]{40}|[0-9a-f]{64})$')
+B58 = '[1-9A-HJ-NP-Za-km-z]'                                           # an address of Solana: its letters are never lowered (api/_addr.cjs)
+ADDR = re.compile(r'^(?:0x[0-9a-f]{40}|' + B58 + r'{32,44})$')
+POOL = re.compile(r'^(?:0x(?:[0-9a-f]{40}|[0-9a-f]{64})|' + B58 + r'{32,44})$')
 CODE = re.compile(r'^[A-Z0-9_]{2,40}$')
-LISTS = (('top10', 'robinhood'), ('base', 'base'), ('ink', 'ink'))      # the file of each robot and its chain
+LISTS = (('top10', 'robinhood'), ('base', 'base'), ('ink', 'ink'), ('sol', 'solana'))      # the file of each robot and its chain
 KEEP_S = 180 * 86400                                                   # a token that left stays on the record this long
 MOST = 4000                                                            # and a record never holds more rows than this
 LATE = 2 * 3600                                                        # a robot's `in` later than the first time the token was seen by more than this is a second life

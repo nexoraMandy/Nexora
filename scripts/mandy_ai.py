@@ -32,6 +32,9 @@ def money(v):
 V3_ABOUT = ('The site reads three networks: Robinhood Chain, Base and Ink (Kraken\'s network). A wallet address is the same on all of them. The main map shows scored wallets (NEXORA Score from their last 30 days of on-chain trades, '
             'all on the watchlist, none approved) and a low-cap token radar (tokens under observation, never a buy signal). '
             'Mandy Files (menu 03) is a detective page with real cases read on Robinhood Chain, each one with a scene to play and the transactions.')
+# Solana on the same map (02/01/2027): said only while the lists have something of it
+SOL_ABOUT = (' It also reads Solana, on the same map and the same lists (a Solana address is not a 0x one): few wallets and few tokens for now, through the same filter. '
+             'Pasting a Solana address does not start a scan yet: the scan queue reads the EVM networks only.')
 V3_ACTIONS = ('Site actions with this data: for the bubble map choose open_map (target "radar", "wallets", a token ID or a '
               'wallet number); for the token radar or the best tokens choose show_radar; for what the watched wallets are '
               'buying or doing now choose live_activity (the site writes the live numbers, so keep say short and generic); '
@@ -44,7 +47,7 @@ def _date(ts):
     return datetime.datetime.fromtimestamp(ts, datetime.timezone.utc).strftime('%Y-%m-%d') if ts else '?'
 
 
-NET_NAME = {'robinhood': 'Robinhood Chain', 'base': 'Base', 'ink': 'Ink'}
+NET_NAME = {'robinhood': 'Robinhood Chain', 'base': 'Base', 'ink': 'Ink', 'solana': 'Solana'}
 
 
 def _nets(w):
@@ -63,7 +66,7 @@ def export_v3(ee, te, ne, top_tokens=60):
     rows = [V3_ACTIONS,
             'Most of these wallets leave a token fast. That a watched wallet bought a token does not mean it is still in: the live balances are on the page of the token.',
             'SCORED WALLETS (# = position on the site; WATCHLIST, not approved):']
-    for w in sorted(ee, key=lambda x: x.get('rank') or 999):
+    for w in sorted((w for w in ee if not w.get('off')), key=lambda x: x.get('rank') or 999):      # the wallets under observation (of Solana) have no place and no score on the site
         wr = f"{round(100 * w['wr'])}% in profit" if isinstance(w.get('wr'), (int, float)) else 'win rate unknown'
         rows.append(f"[{w['id']}] #{w.get('rank')} {w['a']} on {_nets(w)}, NEXORA Score {w['s']}, {w.get('closed', 0)} closed positions, {wr}, "
                     f"realized {money(w.get('rpnl'))}, holding {money(w.get('openUsd'))}, {_stays(w.get('hd'))}last trade {_date(w.get('lastAt'))}")
@@ -92,7 +95,7 @@ def export_v3(ee, te, ne, top_tokens=60):
             rows.append(f"RED FLAG, OUT FOR GOOD: {t['sym']} on Robinhood Chain. The project vanished: {' and '.join({'X_GONE': 'its X account no longer exists', 'SITE_GONE': 'its website is offline'}[c] for c in t['fl']['why'])} "
                         f"(checked {_date(t['fl']['at'])}). No sale by the dev was found on the chain. Never call it good, never send the user to buy it.")
     with open(OUT, 'w') as f:
-        json.dump({'about': V3_ABOUT, 'text': '\n'.join(rows)}, f, ensure_ascii=False)
+        json.dump({'about': V3_ABOUT + (SOL_ABOUT if any(t.get('chain') == 'solana' for t in te) else ''), 'text': '\n'.join(rows)}, f, ensure_ascii=False)
         f.write('\n')
 
 

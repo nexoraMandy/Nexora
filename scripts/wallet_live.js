@@ -26,6 +26,7 @@ function nxLvSet() {
   const d = nxLvData(), ev = (nxV3Act.data || {}).events || [];
   let n = 0;
   for (const w of ee) {
+    if (w.off === "few") continue;                  // of Solana: the reading of its month decides, not this robot
     const x = d && d.w[w.full];
     let off = x && x.k !== "on" && NXLVK[x.k] ? x.k : null;
     if ((off === "idle" || off === "zero") && ev.some(e => e.wallet === w.full && e.at > d.at)) off = null;      // it just traded: the robot's next round will say the same
@@ -106,6 +107,8 @@ function nxLvBoard() {
 function nxLvSection() { return nxLvData() ? it(nxV3T("WALLETS UNDER OBSERVATION", "CARTEIRAS EM OBSERVAÇÃO"), `<div data-nx-lv>${nxLvBoard()}</div>`, "lv") : ""; }
 // the strip of the wallet's own page when it is off the map
 function nxLvNote(w) {
+  if (w.off === "few") return `<div class="nx-lv-off few"><b>${nxV3T("NOT ON THE MAP YET", "AINDA FORA DO MAPA")} · OBS</b><p>${nxV3T("It moves alone and is in profit, but its record does not reach the bar of the map. It is here because it traded tokens that passed the filter. It is no signal to buy.",
+    "Ela se mexe sozinha e está no lucro, mas o histórico não alcança a régua do mapa. Está aqui porque negociou tokens que passaram no filtro. Não é sinal de compra.")}</p></div>`;
   const x = w.off && nxLvOf(w);
   if (!x) return "";
   const o = x.cp && nxV3WalletOf(x.cp);

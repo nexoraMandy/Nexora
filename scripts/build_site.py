@@ -4,6 +4,7 @@ import features
 import research_snapshot
 import wallets_v3
 import mandy_files
+import solana
 DATA=os.environ.get('NEXORA_DATA',os.path.join(os.path.dirname(__file__),'..','data'))
 SRC=sys.argv[1]; OUT=sys.argv[2]
 main=json.load(open(DATA+'/nexora_wallets.json'))['wallets']
@@ -167,7 +168,7 @@ ge.insert(0,["SCAN","SCORE",f"{ee[0]['a']} ranks #1 with a Nexora Score of {ee[0
 ge.insert(1,["SCAN","FILTER",f"{N_CABAL:,} wallets in coordinated groups were kept off this ranking",f"t:{te[0]['id']}"])
 ge=ge[:8]
 research = research_snapshot.load(DATA) if features.on('wallets_retrospectiva') else None
-v3_meta = None
+v3_meta = sol = None
 if research:
     ee, te, ne = research_snapshot.graph(research, ring_layout, short)
     ge = []
@@ -175,6 +176,9 @@ if research:
     v3 = wallets_v3.load(DATA) if features.on('carteiras_v3') else None
     if v3:   # carteiras pontuadas da Robinhood + radar de tokens (no lugar da retrospectiva)
         ee, te, ne, v3_detail, v3_meta = wallets_v3.graph(v3, ring_layout, short)
+        sol = solana.build(DATA, ring_layout, v3['radar']) if features.on('solana') else None
+        if sol:          # a Solana no mesmo mapa: as carteiras e os tokens dela entram nas listas que a página lê (02/01/2027, o dono: "não precisa deixar Solana separado já que tem filtros")
+            ee, te, ne, v3_detail = solana.join(ee, te, ne, v3_detail, v3_meta, sol, ring_layout)
         v3_meta['detail'], v3_size = wallets_v3.write_detail(v3_detail)
         v3_meta['devmap'], dv_n, v3_meta['dvc'] = wallets_v3.write_devmaps(te, DATA, features.on('mapa_dev'))
         if dv_n:
@@ -200,14 +204,14 @@ if research:
 project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if os.path.abspath(OUT) == os.path.join(project_root, 'index.html'):
     with open(os.path.join(project_root, 'api', '_market_tokens.json'), 'w') as market_file:
-        json.dump(wallets_v3.market_tokens(te) if v3_meta else
+        json.dump(wallets_v3.market_tokens(te) + ([solana.SOL] if sol else []) if v3_meta else
                   [{'chain': token['chain'], 'address': token['full'], **({'pool': token['pool']} if token.get('pool') else {})} for token in te
                    if research and token['chain'] in ('robinhood','base')], market_file, indent=2)
         market_file.write('\n')
     if v3_meta:        # o que o cartão de compartilhar diz de cada carteira do mapa (api/_share.cjs, 26/12/2026)
         with open(os.path.join(project_root, 'api', '_share_wallets.json'), 'w') as share_file:
             json.dump({'scoresAt': v3_meta['scoresAt'], 'styles': list(v3_meta['styles']),
-                       'list': [[w['full'], w['s'], w['net'], w.get('hd'), w['closed'], w['wr'], w['rpnl']] for w in ee]}, share_file, separators=(',', ':'))
+                       'list': [[w['full'], w['s'], w['net'], w.get('hd'), w['closed'], w['wr'], w['rpnl']] for w in ee if not w.get('off')]}, share_file, separators=(',', ':'))
             share_file.write('\n')
         # a tese curta de cada token e quantas carteiras do mapa negociaram ele, para a carta (api/_card.cjs, 28/12/2026)
         root_data = os.path.join(project_root, 'data')
@@ -218,7 +222,7 @@ if os.path.abspath(OUT) == os.path.join(project_root, 'index.html'):
             share_file.write('\n')
         # os tokens com que a página sai publicada, para o robô da história de cada token (scripts/radar/stories.py, 29/12/2026)
         with open(os.path.join(root_data, 'nexora_map_tokens.json'), 'w') as map_file:
-            json.dump({t['full'].lower(): [t['chain'], t['sym'].lstrip('$').split('·')[0], t.get('web')] for t in te}, map_file, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+            json.dump({t['full'] if t['chain'] == 'solana' else t['full'].lower(): [t['chain'], t['sym'].lstrip('$').split('·')[0], t.get('web')] for t in te}, map_file, ensure_ascii=False, separators=(',', ':'), sort_keys=True)
             map_file.write('\n')
 J=lambda o:json.dumps(o,ensure_ascii=False,separators=(',',':'))
 def jsobj(d): return '{'+','.join(f'{k}:{J(v)}' for k,v in d.items())+'}'
@@ -396,6 +400,7 @@ if v3_meta and features.on('celular_app') and features.on('visual_novo'): s=app_
 if v3_meta and features.on('entrada_secoes'): s=enter.apply(s)  # as partes da página entram em sequência, uma vez (26/12/2026)
 if v3_meta and features.on('link_cartao'): s=share_link.apply(s)  # compartilhar um token ou uma carteira, com a imagem dele (26/12/2026)
 if v3_meta and features.on('carta_token'): s=token_card.apply(s)  # a carta de cada token, frente e verso (28/12/2026)
+if sol: s=solana.apply(s, sol)  # a Solana no mesmo mapa: a cor da rede, as carteiras em observação, as palavras e a Mandy (02/01/2027)
 import redesign
 if v3_meta and features.on('redesenho'): s=redesign.apply(s)  # o desenho novo, etapa 1: busca no topo, primeira visita, Mapa | Lista, filtros (02/01/2027)
 import perf_pc

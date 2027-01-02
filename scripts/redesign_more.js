@@ -65,10 +65,10 @@ function nxUiSgLoad(force) {
 function nxUiSgRows() {
   const S = NXUI.pg, now = Date.now() / 1e3;
   if (S.rows && Date.now() - S.rowsAt < 4000) return S.rows;
-  const by = new Map(), live = {robinhood: !!nxV3Top(), base: !!nxV3Base("base"), ink: !!nxV3Base("ink")};
+  const by = new Map(), live = {robinhood: !!nxV3Top(), base: !!nxV3Base("base"), ink: !!nxV3Base("ink"), solana: !!nxV3Base("solana")};
   for (const r of S.sg ? S.sg.tokens : []) by.set(r.t, {...r});
   for (const t of te) {
-    const k = t.kr || {in: t.kin, ip: t.kip, mp: t.kmp, ma: t.kma}, a = String(t.full).toLowerCase();
+    const k = t.kr || {in: t.kin, ip: t.kip, mp: t.kmp, ma: t.kma}, a = nxLow(String(t.full));
     let r = by.get(a);
     if (!r) {
       if (!(k.in && k.ip > 0)) continue;
@@ -320,7 +320,7 @@ function nxUiGdHow() {
 // the roadmap: three stops on a road. Phase 1 is where we are; phase 2 is what the owner said; after that, nothing is announced
 function nxUiGdRoad() {
   const T = nxUiT, live = [
-    [T("Top Wallets on Robinhood Chain, Base and Ink", "Top Carteiras na Robinhood Chain, na Base e na Ink"), 1], [T("Top Tokens, live, with the filter and the reason of every exit", "Top Tokens ao vivo, com o filtro e o motivo de cada saída"), 1],
+    [T(`Top Wallets on ${nxUiNetsSay("")}`, `Top Carteiras ${nxUiNetsSay("na ")}`), 1], [T("Top Tokens, live, with the filter and the reason of every exit", "Top Tokens ao vivo, com o filtro e o motivo de cada saída"), 1],
     [T("The dev's wallet map", "O mapa da carteira do dev"), typeof nxDvOpen === "function"], [T("Scan of any token or wallet, in a queue", "Scan de qualquer token ou carteira, em fila"), typeof NXSC === "object"],
     [T("Mandy Files: real cases, step by step", "Mandy Files: casos reais, passo a passo"), !!X("#menu [data-mf]")], [T("Neurons and the live screens", "Neurônios e as telas ao vivo"), typeof nxNuOpen === "function"],
     [T("Signals with the results, and alerts on the site", "Sinais com os resultados, e alertas no site"), 1], [T("Premium with 250 thousand $NEXORA", "Premium com 250 mil $NEXORA"), typeof nxPrShow === "function"]].filter(x => x[1]);

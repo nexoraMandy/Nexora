@@ -3,7 +3,7 @@ COMPARTILHAR; no X e no Telegram o link mostra a imagem daquele token (api/share
 from token_logo import js_source, css_source
 
 MARK = '/*nx-sh*/'
-AT = '/^#\\/[tw]\\/0x[0-9a-f]{40}$/i.test(location.hash)||/^\\/[tw]\\/0x/i.test(location.pathname)'
+AT = '/^#\\/[tw]\\/\\w{32,44}$/.test(location.hash)||/^\\/[tw]\\/\\w{32,44}\\/?$/.test(location.pathname)'
 
 
 def apply(html: str) -> str:

@@ -8,15 +8,23 @@ import re
 from collections import Counter
 from pathlib import Path
 
-ADDRESS = re.compile(r'0x[0-9a-f]{40}')
+ADDRESS = re.compile(r'0x[0-9a-f]{40}|[1-9A-HJ-NP-Za-km-z]{32,44}')      # of the EVM networks or of Solana
 SENT = 24                                          # wallets of a token that go to the page (the map draws 22 and says how many are left)
 KEPT = 40                                          # of each token in the book
 BOOK = 600                                         # tokens in each book
-BOOKS = ('top10', 'base', 'ink')
+BOOKS = ('top10', 'base', 'ink', 'sol')
 # a refusal that is about what wallets did. Lack of volume, a fall or a website that is gone says nothing about the wallets, and they do not go to the book
 ABOUT = {'DEV_SOLD', 'DEV_AUTO_SALE', 'HOUSE_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_SAME_HAND', 'LINKED_TO_RUG', 'DEV_REMOVED_LIQUIDITY', 'WALLET_FARM', 'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY',
          'ONE_PAYER_HOLDS_SUPPLY', 'SNIPER_HOLDS_SUPPLY', 'HONEYPOT', 'CANNOT_SELL_ALL', 'WALLETS_BLOCKED'}
 HELD = {'DEV_HOLDS_SUPPLY', 'GROUP_HOLDS_SUPPLY', 'ONE_PAYER_HOLDS_SUPPLY', 'SNIPER_HOLDS_SUPPLY'}      # true while they hold it: a token refused for this alone may come back
+
+
+def low(a):
+    """an address in the one way it is written here: small letters on the EVM networks; on Solana a capital letter is another address"""
+    a = str(a or '')
+    return a.lower() if a[:2].lower() == '0x' else a
+
+
 RANK = {'p': 0, 'd': 1, 'g': 3, 's': 4, 'f': 5}
 
 
@@ -26,8 +34,8 @@ def wallets(w, pay=None):
     m, deep, hd, L = w.get('map') or {}, ((w.get('e') or {}).get('deep') or {}), w.get('hd') or {}, {}
 
     def put(a, role, pct=None, sold=0):
-        a = str(a or '').lower()
-        if not ADDRESS.fullmatch(a) or int(a, 16) < 0x10000:
+        a = low(a)
+        if not ADDRESS.fullmatch(a) or a[:2] == '0x' and int(a, 16) < 0x10000:
             return
         x = L.setdefault(a, [a, role, None, 0])
         if RANK[role] < RANK[x[1]]:
@@ -44,7 +52,7 @@ def wallets(w, pay=None):
     for s in m.get('side') or []:
         put(s.get('a'), 'f' if s.get('via') == 'funder' else 's', s.get('pct'))
     for a in [e.get('a') for e in ev if e.get('k') == 'side_sell'] + [s.get('wallet') for s in deep.get('sold') or [] if isinstance(s, dict) and s.get('via') != 'hand']:
-        put(a, L[str(a).lower()][1] if str(a).lower() in L else 's', None, 1)
+        put(a, L[low(a)][1] if low(a) in L else 's', None, 1)
     if hd.get('lv') in ('alert', 'refuse'):                # a common suspicion never leaves the robot (hands.py)
         W, fed = hd.get('w') or [], Counter()
         for x in hd.get('it') or []:
@@ -59,7 +67,7 @@ def wallets(w, pay=None):
 
 
 def dev_of(w):
-    return str((w.get('map') or {}).get('dev') or (w.get('g') or {}).get('dev') or (w.get('e') or {}).get('dev') or w.get('dev') or '').lower()
+    return low((w.get('map') or {}).get('dev') or (w.get('g') or {}).get('dev') or (w.get('e') or {}).get('dev') or w.get('dev') or '')
 
 
 def right(w):
@@ -69,8 +77,8 @@ def right(w):
     if 'DEV_SIDE_WALLET_SOLD' not in why or not dev:
         return False
     ev = (w.get('map') or {}).get('events') or []
-    who = {str(s.get('wallet') or '').lower() for s in ((w.get('e') or {}).get('deep') or {}).get('sold') or [] if isinstance(s, dict) and s.get('via') not in ('lp', 'rug', 'hand')}
-    who |= {str(e.get('a') or '').lower() for e in ev if e.get('k') == 'side_sell'} | ({dev} if any(e.get('k') == 'sell' for e in ev) else set())
+    who = {low(s.get('wallet')) for s in ((w.get('e') or {}).get('deep') or {}).get('sold') or [] if isinstance(s, dict) and s.get('via') not in ('lp', 'rug', 'hand')}
+    who |= {low(e.get('a')) for e in ev if e.get('k') == 'side_sell'} | ({dev} if any(e.get('k') == 'sell' for e in ev) else set())
     if who - {''} != {dev}:
         return False
     w['why'] = list(dict.fromkeys('DEV_SOLD' if c == 'DEV_SIDE_WALLET_SOLD' else c for c in why))
@@ -90,11 +98,11 @@ def right_all(work):
 def sale(v, w):
     """the reason of a sale that the live watch saw"""
     code = v.get('reason') or 'DEV_SIDE_WALLET_SOLD'
-    return 'DEV_SOLD' if code == 'DEV_SIDE_WALLET_SOLD' and v.get('wallet') and str(v['wallet']).lower() == dev_of(w) else code
+    return 'DEV_SOLD' if code == 'DEV_SIDE_WALLET_SOLD' and v.get('wallet') and low(v['wallet']) == dev_of(w) else code
 
 
 def read(state):
-    """every book, of the three robots: {robot: {token: {...}}}"""
+    """every book, of the robots: {robot: {token: {...}}}"""
     out = {}
     for b in BOOKS:
         try:

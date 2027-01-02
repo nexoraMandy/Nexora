@@ -251,7 +251,7 @@ def apply(html: str) -> str:
     once('X("#nxnav .pad"), X("#nxhint.on")]', 'X("#nxnav .pad"), X("#nxhint.on"), nxUiOver()]')
     # os filtros dos tokens valem também no mapa (agora ele é o primeiro); o número da bolha continua sendo o lugar de verdade na lista
     once('return nxV3Map.list = top.concat(acc, obs);', 'return nxV3Map.list = nxUiTMap(top.concat(acc, obs));')
-    once('nxV3RadarList(100).length : n, all = v === "tokens"', 'nxUiTTop(N, nxV3RadarList(100).length) : n, all = v === "tokens"')
+    once('nxV3RadarList(100).length : N.filter(e => !e.d.off).length, all = v === "tokens"', 'nxUiTTop(N, nxV3RadarList(100).length) : N.filter(e => !e.d.off).length, all = v === "tokens"')
     once('e.pk = i < 10 && i < top ? i + 1 : 0;', 'e.pk = nxUiTPk(e, i, top);')
     # ---- etapa 3: o som em três chaves (efeitos ligados de fábrica; música e voz da Mandy desligadas até a pessoa ligar) e FASE 1 no lugar de BETA
     once('function i(e){if(we.ctx&&we.on)try{', 'function i(e){if(we.ctx&&we.on&&nxUiSfx())try{')

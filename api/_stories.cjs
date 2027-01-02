@@ -1,7 +1,7 @@
 // The story of one token (scripts/radar/stories.py, radar/stories.json on the state branch): what its own site says, what the wallet that launched it did, who
 // recommended it with the wallet signed and what was paid to have it shown. The sentences come from sites written by strangers: only well-formed fields go to the page.
 // _stories_seed.json is the last reading of the build: it answers until the robot has written its first file, and for a token the robot has not read yet.
-const ADDR = /^0x[0-9a-f]{40}$/;
+const {ADDR} = require('./_addr.cjs');
 const num = v => typeof v === 'number' && Number.isFinite(v) ? v : null;
 const KINDS = new Set(['gpu', 'stocks', 'privacy', 'launchpad', 'game', 'nft', 'lend', 'trade', 'wallet', 'security', 'agents', 'ai', 'data', 'meme']);
 const CODES = new Set(['AUDIT', 'TESTNET', 'PAPER', 'NOTLIVE', 'ONEHAND', 'NORIGHT', 'TAX']);

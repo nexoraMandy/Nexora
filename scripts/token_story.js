@@ -108,7 +108,7 @@ function nxTyDid(t) {
   if (y.made > 0) out.push(T(n(y.made, "Had already launched another token", "Had already launched # other tokens"), n(y.made, "Já tinha lançado outro token", "Já tinha lançado outros # tokens")));
   return out;
 }
-const nxTyDvA = t => { const a = (nxTyOf(t).dev || {}).a || t.dv || (t.kr || {}).dv; return /^0x[0-9a-f]{40}$/.test(a || "") ? a : ""; };
+const nxTyDvA = t => { const a = (nxTyOf(t).dev || {}).a || t.dv || (t.kr || {}).dv; return nxAddr(a) ? a : ""; };
 const nxTyDidH = t => nxTyDid(t).map(d => `<li>${_(d[0])}${d[1] ? `<small>${_(d[1])}</small>` : ""}</li>`).join("");
 const nxTyRead = t => { const a = nxTyDvA(t), y = nxTyOf(t).dev || {}; return `<p class="src">${nxV3T("Read on the blockchain", "Lido na blockchain")}${y.at ? " " + nxV3Mins(y.at) : ""}${a ? ": " + nxThA(nxNet(t.chain).x + "/address/" + a, a.slice(0, 6) + "…" + a.slice(-4)) : ""}. ${nxV3T("An address does not say who the person is.", "Endereço não diz quem é a pessoa.")}</p>`; };
 function nxTyDev(t) {
@@ -124,10 +124,10 @@ function nxTyDev(t) {
 // ---- CALLS: who is talking about it. What the chain says of the wallets that signed (it changes: the robot looks again every half hour)
 function nxTyWho(t, k) {
   const c = nxTyOf(t).calls, by = new Map((c && c.l || []).map(x => [x[0], x])), W = (k && k.calls || []).map(o => {
-    const r = o.w && by.get(o.w.toLowerCase());
+    const r = o.w && by.get(nxLow(o.w));
     // the balance of now is worth more than what we wrote that day about the same wallet
     return !r || r[4] === "u" || r[4] === "n" ? o : {...o, sold: r[4] === "s" ? 1 : 0, part: r[4] === "p", holds: r[4] === "h", rd: c.at, more: o.more && /\bs(?:old|ell)/i.test(o.more[0]) ? null : o.more};
-  }), said = new Set(W.map(o => (o.w || "").toLowerCase())), dev = nxTyDvA(t);
+  }), said = new Set(W.map(o => nxLow(o.w))), dev = nxTyDvA(t);
   const N = (c && c.l || []).filter(x => !said.has(x[0])).sort((a, b) => (b[0] === dev) - (a[0] === dev) || b[1] - a[1]);
   return {W, N: N.slice(0, 6), more: Math.max(0, N.length - 6), at: c && c.at, dev};
 }

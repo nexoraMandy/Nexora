@@ -316,7 +316,7 @@ UI = {
     "WALLET DETAIL": "DETALHE DA CARTEIRA", "TOKEN DETAIL": "DETALHE DO TOKEN", "WALLET WEIGHT": "PESO DA CARTEIRA", "WEIGHTED": "PONDERADO",
     "Who leads it?": "Quem lidera?", "Elite wallets": "Carteiras de elite", "Token CA": "CA de token", "Wallet": "Carteira", "Token": "Token",
     "ALLOCATION": "ALOCAÇÃO", "FX · HIGH": "EFEITOS · ALTO", "FX · LITE": "EFEITOS · LEVE", "FX · AUTO · HIGH": "EFEITOS · AUTO · ALTO", "FX · AUTO · LITE": "EFEITOS · AUTO · LEVE", "EXPLORER ↗": "EXPLORADOR ↗",
-    "FULL PORTFOLIO · DEBANK ↗": "CARTEIRA COMPLETA · DEBANK ↗", "guest@nexora": "visitante@nexora",
+    "FULL PORTFOLIO · DEBANK ↗": "CARTEIRA COMPLETA · DEBANK ↗", "FULL PORTFOLIO · SOLSCAN ↗": "CARTEIRA COMPLETA · SOLSCAN ↗", "guest@nexora": "visitante@nexora",
     "Click a token ring to open the wallets behind it. Rankings below are clickable. Real EVM (Elysium) wallets · metrics are estimates from a static snapshot.":
         "Clique no anel de um token pra abrir as carteiras por trás dele. Os rankings abaixo são clicáveis. Carteiras EVM reais (Elysium) · métricas estimadas a partir de uma foto fixa dos dados.",
     # linhas de "log" do terminal
@@ -356,6 +356,10 @@ UI = {
         "Clique numa esfera pra abrir os tokens dessa carteira. Os rankings abaixo são clicáveis. Carteiras EVM reais (Elysium) · métricas estimadas a partir de uma foto fixa dos dados.",
     "SIZE = NEXORA SCORE": "TAMANHO = NEXORA SCORE", "BLUE = ELITE (≥90) · SILVER = TOP 50": "AZUL = ELITE (≥90) · PRATA = TOP 50", "SPINNING ARCS = LAST SELECTED": "ARCOS GIRANDO = ÚLTIMA ESCOLHIDA", "GOLD LINE = HOLDING ≥ $20": "DOURADA = SEGURA ≥ $20", "DASHED = TRADED": "TRACEJADA = NEGOCIOU", "RINGED SPHERE = TOKEN": "ESFERA COM ARO = TOKEN", "OUTER RING = OTHER TOKENS OF THESE WALLETS": "ANEL DE FORA = OUTROS TOKENS DESSAS CARTEIRAS", "OUTER RING = OTHER WALLETS IN THESE TOKENS": "ANEL DE FORA = OUTRAS CARTEIRAS NESSES TOKENS", "GLOW = CONFIDENCE": "BRILHO = CONFIANÇA", "DOUBLE OUTLINE = LAST SELECTED": "CONTORNO DUPLO = ÚLTIMA ESCOLHIDA",
     "BLUE = BASE · GREEN = ROBINHOOD": "AZUL = BASE · VERDE = ROBINHOOD",
+    "BLUE = BASE · GREEN = ROBINHOOD · GREEN AND VIOLET = SOLANA": "AZUL = BASE · VERDE = ROBINHOOD · VERDE E VIOLETA = SOLANA",
+    "BLUE = BASE · GREEN = ROBINHOOD · PURPLE = INK · GREEN AND VIOLET = SOLANA": "AZUL = BASE · VERDE = ROBINHOOD · ROXO = INK · VERDE E VIOLETA = SOLANA",
+    "BLUE = BASE · GREEN = ROBINHOOD · GREEN AND VIOLET = SOLANA · SMALL DOT = ALSO ON THAT NETWORK": "AZUL = BASE · VERDE = ROBINHOOD · VERDE E VIOLETA = SOLANA · PONTINHO = TAMBÉM NESSA REDE",
+    "BLUE = BASE · GREEN = ROBINHOOD · PURPLE = INK · GREEN AND VIOLET = SOLANA · SMALL DOT = ALSO ON THAT NETWORK": "AZUL = BASE · VERDE = ROBINHOOD · ROXO = INK · VERDE E VIOLETA = SOLANA · PONTINHO = TAMBÉM NESSA REDE",
     "BLUE = BASE · GREEN = ROBINHOOD · PURPLE = INK": "AZUL = BASE · VERDE = ROBINHOOD · ROXO = INK",
     "BLUE = BASE · GREEN = ROBINHOOD · SMALL DOT = ALSO ON THAT NETWORK": "AZUL = BASE · VERDE = ROBINHOOD · PONTINHO = TAMBÉM NESSA REDE",
     "BLUE = BASE · GREEN = ROBINHOOD · PURPLE = INK · SMALL DOT = ALSO ON THAT NETWORK": "AZUL = BASE · VERDE = ROBINHOOD · ROXO = INK · PONTINHO = TAMBÉM NESSA REDE",

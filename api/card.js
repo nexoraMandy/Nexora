@@ -3,7 +3,7 @@
 // because X and Telegram keep a picture for days. d only makes the address change with the hour.
 const fs = require('fs'), path = require('path');
 const resvg = () => require('@resvg/resvg-wasm');          // (asked only when a picture is drawn: the tests of the drawing run without the package)
-const {info, usd, STYLE, ADDR} = require('./_share.cjs');
+const {info, usd, STYLE, ADDR, canon} = require('./_share.cjs');
 const CARD = require('./_card.cjs');
 const {picture} = require('./logo.js');
 const fonts = ['barlow-300', 'barlow-600', 'plexmono-400'].map(f => fs.readFileSync(path.join(__dirname, '_fonts', f + '.ttf')));
@@ -27,7 +27,7 @@ function line(d) {
 const stat = (x, t, v, c = '#ffffff') => `<text x="${x}" y="398" ${M} font-size="21" fill="#93a4d2">${t}</text><text x="${x}" y="455" ${B} font-size="56" fill="${c}">${esc(v)}</text>`;
 function svg(d, pic) {
   const tok = d.k === 't', [tc, tb, tr] = TONE[tok ? d.tone : 'nd'], n = d.name, fs1 = Math.min(128, Math.round(1270 / Math.max(6, n.length * (tok ? 1 : .86)))), when = new Date().toLocaleString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC'}).replace(',', ' ·') + ' UTC';
-  const pct = v => v == null ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(Math.abs(v) >= 100 ? 0 : 1) + '%', green = d.chain !== 'base', net = d.chain === 'base' ? 'BASE' : 'ROBINHOOD CHAIN';
+  const pct = v => v == null ? '—' : (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(Math.abs(v) >= 100 ? 0 : 1) + '%', green = d.chain !== 'base', net = {base: 'BASE', ink: 'INK', solana: 'SOLANA'}[d.chain] || 'ROBINHOOD CHAIN';
   let seed = parseInt(d.a.slice(2, 10), 16) || 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const dots = Array.from({length: 40}, () => { const x = rnd() * 1200, y = rnd() * 630, r = 5 + rnd() * 13; return x > 430 && y > 130 || x > 640 && y > 50 && y < 110 || x < 420 && y > 560 ? '' : `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(1)}" fill="url(#${rnd() < .3 ? 'b' : 'g'})" opacity="${(.1 + rnd() * .16).toFixed(2)}"/>`; }).join('');
   const pill = (x, y, t, c, bg, st) => `<rect x="${x}" y="${y}" width="${(t.length * 13.3 + 40).toFixed(0)}" height="46" rx="23" fill="${bg}" stroke="${st}" stroke-width="1.6"/><text x="${x + 20}" y="${y + 31}" ${M} font-size="22" fill="${c}">${esc(t)}</text>`;
@@ -65,7 +65,7 @@ async function render(d, side, lang) {
 
 module.exports = async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.setHeader('Allow', 'GET'); return res.status(405).json({error: 'method_not_allowed'}); }
-  const q = req.query || {}, a = String(q.a || '').toLowerCase();
+  const q = req.query || {}, a = canon(q.a || '');
   if (!/^[tw]$/.test(String(q.k)) || !ADDR.test(a) || q.d && !/^\d{8,10}$/.test(String(q.d)) || q.s && !(q.k === 't' && /^(front|back|info)$/.test(String(q.s))) || q.l && !/^(en|pt)$/.test(String(q.l)) || Object.keys(q).some(k => !['k', 'a', 'd', 's', 'l', '_vercel_share'].includes(k))) return res.status(400).json({error: 'bad_request'});
   const plain = code => { res.setHeader('Location', '/og.jpg'); res.setHeader('Cache-Control', 'public, max-age=300'); return res.status(code).send(''); };
   try {

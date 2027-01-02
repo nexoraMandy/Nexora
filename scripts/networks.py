@@ -8,10 +8,13 @@ import features
 NETS = {
     'robinhood': {'n': 'Robinhood Chain', 's': 'Robinhood', 'x': 'https://robinhoodchain.blockscout.com', 'e': 'Blockscout', 'usd': 'USDG', 'c': '#31ce81'},
     'base': {'n': 'Base', 's': 'Base', 'x': 'https://basescan.org', 'e': 'Basescan', 'usd': 'USDC', 'c': '#4f6dff', 'own': 1},
+    # Solana (01/01/2027): outro mundo, com os seus próprios endereços (base58) e a sua aba no mapa. w = o mundo; a fila do scan ainda não lê ela (fica fora do nxNetL)
+    'solana': {'n': 'Solana', 's': 'Solana', 'x': 'https://explorer.solana.com', 'e': 'Solana Explorer', 'usd': 'USDC', 'c': '#19e3a8', 'own': 1, 'w': 'sol'},
     'ink': {'n': 'Ink', 's': 'Ink', 'x': 'https://explorer.inkonchain.com', 'e': 'Ink Explorer', 'usd': 'USDC', 'c': '#9a6bff', 'own': 1},
 }
 JS = r'''
-/*nx-net*/self.NXNETS=__NETS__;self.nxNet=c=>NXNETS[c]||NXNETS.robinhood;self.nxNetL=pt=>{const n=Object.values(NXNETS).map(x=>x.s);return n.slice(0,-1).join(", ")+(pt?" ou ":" or ")+n[n.length-1]};
+/*nx-net*/self.NXNETS=__NETS__;self.nxNet=c=>NXNETS[c]||NXNETS.robinhood;self.nxNetL=pt=>{const n=Object.values(NXNETS).filter(x=>!x.w).map(x=>x.s);return n.slice(0,-1).join(", ")+(pt?" ou ":" or ")+n[n.length-1]};
+self.nxAddr=a=>/^(?:0x[0-9a-f]{40}|[1-9A-HJ-NP-Za-km-z]{32,44})$/.test(a||"");self.nxLow=a=>/^0x/i.test(a||"")?a.toLowerCase():a||"";self.nxFolio=a=>/^0x/i.test(a||"")?{u:"https://debank.com/profile/"+a,n:"DEBANK"}:{u:"https://solscan.io/account/"+a,n:"SOLSCAN"};
 '''.strip()
 # Lançamento da Bankr (30/12/2026, o dono: "quem controla é o Deployer… você pode sim pôr essa informação, no caso do selo da Bankr, explicando a situação"): as mesmas frases na fila do
 # scan, no mapa do dev e na aba DEV. Só o que foi lido (api/_scan_factory.cjs): f = {era, by, byX, fees, feesX, relay, seal, n, more}. Devolve texto puro, uma frase por item.
@@ -26,7 +29,8 @@ return o};
 
 
 def on():
-    return {k: v for k, v in NETS.items() if k != 'ink' or features.on('rede_ink')}
+    key = {'ink': 'rede_ink', 'solana': 'solana'}
+    return {k: v for k, v in NETS.items() if k not in key or features.on(key[k])}
 
 
 def apply(s):

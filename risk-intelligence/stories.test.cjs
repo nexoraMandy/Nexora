@@ -18,11 +18,11 @@ test('the newest reading of each part answers, and an unknown token has an empty
   const o = story(tok, {at: 9e9, tokens: {[tok]: {pay: {at: 9e9, o: []}, site: {...s.site, at: 1}}}});
   assert.equal(o.pay.at, 9e9); assert.equal(o.site.at, s.site.at); assert.equal(o.token, tok);
   assert.deepEqual(Object.keys(story(A(1), null)).sort(), ['at', 'token']); assert.deepEqual(Object.keys(story('constructor', {tokens: {}})).sort(), ['at', 'token']);
-  for (const [t, x] of Object.entries(seed.tokens)) assert.ok(/^0x[0-9a-f]{40}$/.test(t) && (!x.site || clean({site: x.site}).site.f.length === x.site.f.length), t + ': a sentence of the seed would not be shown');
+  for (const [t, x] of Object.entries(seed.tokens)) assert.ok((x.c === 'solana' ? /^[1-9A-HJ-NP-Za-km-z]{32,44}$/ : /^0x[0-9a-f]{40}$/).test(t) && (!x.site || clean({site: x.site}).site.f.length === x.site.f.length), t + ': a sentence of the seed would not be shown');
 });
 
 const box = vm.createContext({Map, Math, Number, Date, encodeURIComponent});
-vm.runInContext(src + ';this.K = NXTYK; this.F = NXTYF; this.flags = nxTyFlags; this.con = nxTyCon; this.who = nxTyWho; this.did = nxTyDid; this.by = NXTY.by;', Object.assign(box, {nxThKey: t => t.full, nxV3T: a => a, nxThL: x => x[0], nxV3Num: (v, d) => String(+v.toFixed(d || 0)), nxThClean: t => !!t.ok, nxV3Rej: () => null}));
+vm.runInContext(src + ';this.K = NXTYK; this.F = NXTYF; this.flags = nxTyFlags; this.con = nxTyCon; this.who = nxTyWho; this.did = nxTyDid; this.by = NXTY.by;', Object.assign(box, {nxThKey: t => t.full, nxLow: a => (a || "").toLowerCase(), nxAddr: a => /^0x[0-9a-f]{40}$/.test(a || ""), nxV3T: a => a, nxThL: x => x[0], nxV3Num: (v, d) => String(+v.toFixed(d || 0)), nxThClean: t => !!t.ok, nxV3Rej: () => null}));
 
 test('every kind and every admission the robot knows has its words, in both languages, and none promises or gives a verdict', () => {
   const kinds = [...py.slice(py.indexOf('KINDS = {'), py.indexOf('WEIGHT =')).matchAll(/^ {4}'(\w+)': r/gm)].map(m => m[1]), codes = [...py.slice(py.indexOf('FLAGS = {'), py.indexOf('MAINNET =')).matchAll(/^ {4}'([A-Z]+)': re/gm)].map(m => m[1]);

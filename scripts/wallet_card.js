@@ -20,13 +20,25 @@ async function nxWcAsk(net, a) {
   }
   return null;
 }
+// a Solana wallet: its SOL, and the dollars (USDC and USDT) in its two usual accounts, which the build works out (ua). No public server tells a page everything a wallet holds
+async function nxWcSol(w) {
+  for (const u of ["https://solana-rpc.publicnode.com", "https://solana.api.pocket.network"]) try {
+    const d = await (await fetch(u, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({jsonrpc: "2.0", id: 1, method: "getMultipleAccounts", params: [[w.full, ...w.ua || []], {encoding: "jsonParsed"}]}), signal: AbortSignal.timeout(8000)})).json();
+    const [me, ...usd] = d.result.value;
+    return {sol: (me ? me.lamports : 0) / 1e9, usd: usd.reduce((s, x) => s + (x ? x.data.parsed.info.tokenAmount.uiAmount || 0 : 0), 0)};
+  } catch {}
+  return null;
+}
 async function nxWcRead(w) {
   const l = NXWC.live[w.full];
   if (NXWC.busy[w.full] || l && Date.now() - l.at < 45e3) return;
   NXWC.busy[w.full] = 1;
   try {
+    if (w.net === "solana") { const s = await nxWcSol(w); if (s) NXWC.live[w.full] = {at: Date.now(), s}; }
+    else {
     const [r, b, k] = await Promise.all([nxWcAsk("robinhood", w.full), nxWcAsk("base", w.full), NXNETS.ink ? nxWcAsk("ink", w.full) : {eth: 0, usd: 0}]);
     if (r && b && k) NXWC.live[w.full] = {at: Date.now(), r, b, k};
+    }
   } finally { delete NXWC.busy[w.full]; }
   nxWcDraw();
 }
@@ -34,6 +46,12 @@ async function nxWcRead(w) {
 function nxWcMoney(w) {
   const x = typeof nxLvOf === "function" ? nxLvOf(w) : null, d = typeof nxLvData === "function" ? nxLvData() : null, l = NXWC.live[w.full], px = d && d.eth;
   const tokens = x && Number.isFinite(x.h) ? x.h : null;
+  if (l && l.s) {
+    const ps = (nxMarket.quotes["solana:so11111111111111111111111111111111111111112"] || {}).priceUsd;
+    if (!ps) return null;
+    const parts = [["SOL", l.s.sol * ps, "kn", l.s.sol, 3], [nxV3T("Dollars", "Dólar"), l.s.usd, "u", l.s.usd, 0]].filter(p => p[1] >= .5).map(([n, v, c, q, dg]) => ({n, v, c, q, dg}));
+    return {cash: parts.reduce((s, p) => s + p.v, 0), tokens, parts, at: l.at / 1e3, now: 1};
+  }
   if (l && px) {
     const parts = [["ETH", l.r.eth * px, "e", l.r.eth, 4], ["USDG", l.r.usd, "u", l.r.usd, 0], ["ETH · Base", l.b.eth * px, "b", l.b.eth, 4], ["USDC · Base", l.b.usd, "c", l.b.usd, 0], ["ETH · Ink", l.k.eth * px, "kn", l.k.eth, 4], [nxV3T("Dollars · Ink", "Dólar · Ink"), l.k.usd, "kn", l.k.usd, 0]].filter(p => p[1] >= .5).map(([n, v, c, q, dg]) => ({n, v, c, q, dg}));
     return {cash: parts.reduce((s, p) => s + p.v, 0), tokens, parts, at: l.at / 1e3, now: 1};
@@ -63,7 +81,7 @@ function nxWcSide(w) {
   nxWcRead(w);
   const note = typeof nxLvNote === "function" ? nxLvNote(w) : "", last = typeof nxLvLast === "function" ? nxLvLast(w) : w.lastAt;
   return `<h3>${nxV3T("WALLET UNDER WATCH", "CARTEIRA VIGIADA")}</h3>${note}<div data-nx-wc="${w.id}">${nxWcVault(w)}</div>${nxWcProfit(w)}
-    ${st("NEXORA SCORE", w.s.toFixed(1) + (w.off ? "" : " · #" + w.rank))}
+    ${st(w.off === "few" ? nxV3T("UNDER OBSERVATION", "EM OBSERVAÇÃO") : "NEXORA SCORE", nxV3S(w) + (w.off ? "" : " · #" + w.rank))}
     ${st(nxV3T("NETWORKS", "REDES"), `<span class="nx-wc-net">${nxResearchNets(w)}</span>`)}
     ${w.ein && w.ein.length ? `<div class="kv nx-v3-mom"><b>${nxV3T(`EARLY IN (${nxNet(w.net).s.toUpperCase()} TOKENS THAT ROSE THE MOST)`, `ENTROU CEDO (TOKENS DA ${nxNet(w.net).s.toUpperCase()} QUE MAIS SUBIRAM)`)}</b><span>${w.ein.map(x => `<span class="nx-v3-ein">${_(x)}</span>`).join(" ")}</span></div>` : ""}
     ${typeof nxWiTag === "function" && nxWiStyle(w) ? st(nxV3T("STAYS", "FICA"), nxWiTag(w, 1)) : ""}

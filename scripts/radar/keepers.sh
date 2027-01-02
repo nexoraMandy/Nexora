@@ -4,7 +4,7 @@
 # again. radar-search is not a chain: it is one search, asked for here when the last one is more than two hours old (30/12/2026). A run cancelled by hand in the Actions tab stays stopped, and .github/keeper-off stops them all (the caller asks for it first).
 #   scripts/radar/keepers.sh NAME_OF_THE_CALLER          (DRY=1 only says what it would start)
 set -uo pipefail
-for robot in radar-top10 radar-base radar-ink radar-wallets radar-stories radar-search; do
+for robot in radar-top10 radar-base radar-ink radar-solana radar-wallets radar-stories radar-search; do
   [ "$robot" = radar-search ] && rest=7200 || rest=600
   [ "$robot" != "${1:-}" ] || continue
   last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$robot.yml/runs?branch=main&per_page=1" --jq '.workflow_runs[0] | [.status, (.conclusion // "-"), .updated_at] | join(" ")') || { echo "$robot: not read"; continue; }

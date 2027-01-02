@@ -7,7 +7,7 @@
 // Style A of the prototypes (the owner, 27/12/2026: "Quero a opção A coloque no pc e telefone"): one idea to a card, one card at a time, passed sideways.
 // On a wide frame (three fit side by side) all of them are on the table.
 const NXTH = {on: "", el: null, d: null, wait: 0, bad: 0, key: "", html: "", pg: 0, hd: null, gt: 0};
-const nxThKey = t => t ? t.full.toLowerCase() : "";
+const nxThKey = t => t ? nxLow(t.full) : "";
 const nxThL = x => Array.isArray(x) ? nxV3T(x[0], x[1]) : x;
 // what the site itself measured against it: it left the list, and why (a weak market is not a red flag)
 function nxThLive(t) { const r = nxV3Rej(t), h = nxV3Hands(t); return h.length ? h.map(x => ({src: "site", live: 1, t: nxV3Up(x), d: nxV3Held(r) ? nxV3T("Too much in one hand: the token is off the list until this changes.", "Supply demais numa mão só: o token fica fora da lista até isso mudar.") : r && (r.why || []).includes("SUPPLY_WATCH") ? nxV3T("The token is under observation, without a buy button, until this goes down. An address does not say who the person is.", "O token está em observação, sem botão de compra, até isso diminuir. Endereço não diz quem é a pessoa.") : nxV3T("A sale of it brings the price down. An address does not say who the person is: this is only what the wallets did.", "Uma venda disso derruba o preço. Endereço não diz quem é a pessoa: isto é só o que as carteiras fizeram.")})) : r && r.k === "perm" ? [{src: "site", live: 1, t: nxV3WhyText(r.why, t), d: nxV3T("The token left the TOP TOKENS for good.", "O token saiu do TOP TOKENS de vez.")}]

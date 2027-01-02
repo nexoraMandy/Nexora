@@ -89,6 +89,16 @@ class Fold(unittest.TestCase):
         record.fold(rec, 'ink', {'list': []}, 200)
         self.assertEqual((rec[A]['on'], rec[B]['on']), (1, 0))
 
+    def test_a_token_of_solana_keeps_the_letters_of_its_address(self):
+        """02/01/2027, Solana on the same map: its addresses are base58, where A and a are two letters"""
+        S, pool = '7yV9JzdVQoE5NA6A9fpU82kHoZhYJ5YV7ejuND6Kpump', 'Fm1zoHFhzSnvXxGzWq5dQRDWvbN1Jp1vNf4yp6G8pump'
+        rec = record.fold({}, 'solana', {'list': [{'token': S, 'sym': '$PIXEL', 'px': 2e-5, 'fdv': 20000, 'pool': pool, 'in': 900, 'ip': 1e-5}]}, 1000)
+        self.assertEqual(list(rec), [S])
+        self.assertEqual((rec[S]['c'], rec[S]['u'], rec[S]['ip'], rec[S]['on']), ('solana', pool, 1e-5, 1))
+        record.fold(rec, 'solana', {'list': [], 'rejected': [{'token': S, 'px': 1e-6, 'in': 900, 'rj': 1500, 'why': ['DEV_SOLD'], 'rk': 'perm'}]}, 2000)
+        self.assertEqual((rec[S]['on'], rec[S]['o'], rec[S]['w']), (0, 1500, ['DEV_SOLD']))
+        self.assertIn(('sol', 'solana'), record.LISTS)
+
     def test_bad_rows_do_not_break_it(self):
         rec = {}
         record.fold(rec, 'base', {'list': [None, {'token': 'x'}, {'token': A, 'px': 'nan', 'sym': None}, row(B, float('nan'))], 'rejected': [7], 'events': ['x']}, 100)

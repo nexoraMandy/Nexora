@@ -4,7 +4,7 @@
 const NXSH = {ask: null, t: 0};
 const nxShObj = () => ut.view === "token" ? se[ut.id] : ut.view === "wallet" ? ae[ut.id] : null;
 const nxShPath = o => "/" + (ut.view === "token" ? "t" : "w") + "/" + o.full;
-const nxShAt = () => (location.hash.match(/^#\/([tw])\/(0x[0-9a-f]{40})$/i) || location.pathname.match(/^\/([tw])\/(0x[0-9a-f]{40})\/?$/i) || []).slice(1).map(s => s.toLowerCase());
+const nxShAt = () => { const m = location.hash.match(/^#\/([tw])\/(\w{32,44})$/) || location.pathname.match(/^\/([tw])\/(\w{32,44})\/?$/), a = m && nxLow(m[2]); return m && nxAddr(a) ? [m[1], a] : []; };
 const NXSHI = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.6M7.6 7.6 12 3.2l4.4 4.4"/><path d="M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg>';
 function nxShSync() {
   const o = nxShObj(), bar = X(".tbar .r"); let b = X("#nxshr");
@@ -16,7 +16,7 @@ function nxShSync() {
 }
 // the address of what is on the screen (the site writes it at every change of view, in V)
 function nxShTo() {
-  const o = nxShObj(), q = /[?&]diag\b/.test(location.search) ? location.search : "", home = /^\/[tw]\/0x/i.test(location.pathname) ? "/" : location.pathname;
+  const o = nxShObj(), q = /[?&]diag\b/.test(location.search) ? location.search : "", home = /^\/[tw]\/\w{32,44}\/?$/.test(location.pathname) ? "/" : location.pathname;
   if (NXSH.ask) return location.pathname + location.search + location.hash;                       // the link that was asked for still waits
   return o && o.full && /^http/.test(location.protocol) ? nxShPath(o) + q : home + q + (ut.view === "tokens" ? "#top-tokens" : "");
 }

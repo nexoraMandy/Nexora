@@ -351,7 +351,7 @@ function nxUiNtSeed(data) {
   const d = data || nxV3Act.data;
   NXUIN.seen = NXUIN.seen || new Set(); NXUIN.st = NXUIN.st || {};
   d && (d.events || []).forEach(e => NXUIN.seen.add(nxUiNtKey(e)));
-  for (const a of NXUI.watch) { const t = te.find(t => String(t.full).toLowerCase() === a); t && NXUIN.st[a] === undefined && (NXUIN.st[a] = nxUiNtTokState(t)); }
+  for (const a of NXUI.watch) { const t = te.find(t => nxLow(String(t.full)) === a); t && NXUIN.st[a] === undefined && (NXUIN.st[a] = nxUiNtTokState(t)); }
 }
 function nxUiNtShow(title, body, k, id) {
   const vis = !document.hidden && document.hasFocus();
@@ -366,7 +366,7 @@ function nxUiNtShow(title, body, k, id) {
 function nxUiNtCheck(data) {
   if (!NXUI.watch.length) return;
   if (!NXUIN.seen) return void nxUiNtSeed(data);
-  const T = nxUiT, d = data || nxV3Act.data, W = NXUI.watch, by = Object.fromEntries(ee.map(w => [String(w.full).toLowerCase(), w])), tk = Object.fromEntries(te.map(t => [String(t.full).toLowerCase(), t]));
+  const T = nxUiT, d = data || nxV3Act.data, W = NXUI.watch, by = Object.fromEntries(ee.map(w => [nxLow(String(w.full)), w])), tk = Object.fromEntries(te.map(t => [nxLow(String(t.full)), t]));
   let sent = 0;
   for (const e of d ? d.events || [] : []) {
     const key = nxUiNtKey(e);

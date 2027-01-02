@@ -1,0 +1,80 @@
+# NEXORA radar: SOLANA AO VIVO (scripts/radar/sol_live.py).
+# Owner, 01/01/2027: "A gente vai criar um sistema de Solana. Mesma coisa da EVM, só que com Solana… adicionar poucas carteiras, poucos tokens e aumentando aos poucos".
+# One short turn after another for ~48 min: the tokens of the list are read again whole (dev, side wallets, pool, contract, sale test, holders, name) and every ~15 min what
+# is trading on Solana goes through the same reading; a new one enters only while there is room (solana.room: it starts small and grows a few places a day). The turn works outside
+# the state branch and only then copies its files there (radar/sol.json, sol_work.json, behind_sol.json, record_sol.json and dvs/; main -> nexora-radar-state, other branches, started by hand ->
+# nexora-radar-state-preview, one short pass). The other jobs never write these files.
+# On main each run starts the next one when it ends, like radar-base.yml. To stop the chain: cancel the running run in the Actions tab or commit a file .github/keeper-off.
+name: radar-solana
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/radar/sol_live.py, scripts/radar/sol_tokens.py, scripts/radar/sol_rpc.py, scripts/solana.py, scripts/radar/base_live.py, scripts/radar/hands.py, scripts/radar/token_gate.py, scripts/radar/project_check.py, .github/workflows/radar-solana.yml]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: radar-solana-${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 95      # more than all the steps together: a job that reaches it counts as cancelled and does not start the next run
+    env:
+      NEXORA_CACHE: ${{ github.workspace }}/.nexora-cache
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 8      # normally 40 s; on 28/12/2026 it took 63 min and the chain of radar-ink stopped there: better a new machine
+        with:
+          fetch-depth: 1
+          sparse-checkout: |      # only what the robots use (~60 MB): the whole project is 2.5 GB of videos. radar = the lists, on the state branch
+            .github
+            api
+            data
+            radar
+            risk-intelligence
+            scripts
+      # the transactions already read: a transaction never changes, so it is never asked twice
+      - uses: actions/cache/restore@v4
+        with:
+          path: .nexora-cache/sol
+          key: sol-live-${{ github.run_id }}
+          restore-keys: sol-live-
+      - name: Rounds
+        timeout-minutes: 75
+        env:
+          BRANCH: ${{ github.ref_name == 'main' && 'nexora-radar-state' || 'nexora-radar-state-preview' }}
+        run: |
+          end=$((SECONDS + 48 * 60))
+          while :; do
+            t0=$SECONDS
+            rm -rf .sol-in .sol-out; mkdir -p .sol-in/radar .sol-out
+            if git fetch -q --depth 1 origin "$BRANCH"; then
+              for f in sol_work.json behind_top10.json behind_base.json behind_ink.json behind_sol.json record_sol.json; do git show "FETCH_HEAD:radar/$f" > ".sol-in/radar/$f" 2>/dev/null || rm -f ".sol-in/radar/$f"; done
+              timeout 1500 python3 scripts/radar/sol_live.py .sol-in .sol-out || echo "the turn did not finish"
+              if [ -f .sol-out/sol.json ] && [ -f .sol-out/sol_work.json ]; then   
+                scripts/radar/commit_state.sh "$BRANCH" "radar: solana live" 'rm -rf "$STATE/radar/dvs" && cp -r .sol-out/. "$STATE/radar/"' || true
+              fi
+            fi
+            [ "$GITHUB_REF_NAME" = main ] || break
+            [ $((end - SECONDS)) -gt 240 ] || break
+            wait=$((240 - (SECONDS - t0))); [ $wait -gt 20 ] || wait=20      # a turn starts at most every 4 min
+            sleep $wait
+          done
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: .nexora-cache/sol
+          key: sol-live-${{ github.run_id }}
+      - name: Start the next run (GitHub drops most scheduled runs)
+        if: ${{ !cancelled() && github.ref_name == 'main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # keeper-off is asked of GitHub: the download of the project may be what failed
+          gh api "repos/$GITHUB_REPOSITORY/contents/.github/keeper-off?ref=main" >/dev/null 2>&1 && { echo "keeper-off: the chain stops here"; exit 0; }
+          for i in 1 2 3; do gh workflow run radar-solana.yml --repo "$GITHUB_REPOSITORY" --ref main && break; echo "could not start the next run ($i)"; sleep 20; done
+          [ ! -f scripts/radar/keepers.sh ] || bash scripts/radar/keepers.sh radar-solana

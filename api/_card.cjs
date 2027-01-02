@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
 const dir = path.join(__dirname, '_card'), fdir = path.join(__dirname, '_fonts');
 const FONT = {b: 'barlow-600', l: 'barlow-300', m: 'plexmono-400'};
 const FAM = {b: 'font-family="Barlow Condensed SemiBold" font-weight="600"', l: 'font-family="Barlow Condensed Light" font-weight="300"', m: 'font-family="IBM Plex Mono" font-weight="400"'};
-const NET = {robinhood: {n: 'ROBINHOOD CHAIN', c: '#56f0a0', mid: '#168c5c', deep: '#02140f'}, base: {n: 'BASE', c: '#8fa9ff', mid: '#2242e6', deep: '#040724'}, ink: {n: 'INK', c: '#c39bff', mid: '#7132f5', deep: '#0c0428'}};
+const NET = {robinhood: {n: 'ROBINHOOD CHAIN', c: '#56f0a0', mid: '#168c5c', deep: '#02140f'}, base: {n: 'BASE', c: '#8fa9ff', mid: '#2242e6', deep: '#040724'}, ink: {n: 'INK', c: '#c39bff', mid: '#7132f5', deep: '#0c0428'}, solana: {n: 'SOLANA', c: '#5ff0c4', mid: '#6b3df0', deep: '#05081f'}};
 const UP = '#6ff0ac', DOWN = '#ff8f99', DIM = '#a9b4dc', GOLD = '#ffd6a6';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 const kept = new Map();
@@ -166,7 +166,7 @@ function back(d, img, l) {
   const ck = C.length * 50 + 44, room = bottom - y - ck;
   if (room > 130) { out.push(tx(x, y, w.t('PRICE SINCE THE LAUNCH', 'PREÇO DESDE O LANÇAMENTO'), 'm', 25, N.c)); const s = line(d, x, y + 58, W, Math.min(330, room - 118), N, w); if (s) out.push(s); else out.pop(); }
   let q = bottom - C.length * 50 + 34;
-  out.push(tx(x, q - 48, d.no ? w.t('WHY IT IS OUT', 'POR QUE SAIU') : w.t('WHAT NEXORA CHECKED', 'O QUE A NEXORA CONFERIU'), 'm', 25, N.c));
+  if (C.length) out.push(tx(x, q - 48, d.no ? w.t('WHY IT IS OUT', 'POR QUE SAIU') : w.t('WHAT NEXORA CHECKED', 'O QUE A NEXORA CONFERIU'), 'm', 25, N.c));
   for (const [ok, s] of C) {
     const c = ok === 1 ? UP : ok === 2 ? N.c : DOWN;
     out.push(`<circle cx="${x + 15}" cy="${q - 11}" r="15" fill="${c}" fill-opacity=".18" stroke="${c}" stroke-width="2"/>` + (ok === 1 ? `<path d="M${x + 8},${q - 11}l5,6l9,-11" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>` : ok === 2 ? `<circle cx="${x + 15}" cy="${q - 11}" r="5" fill="${c}"/>` : `<path d="M${x + 9},${q - 17}l12,12m0,-12l-12,12" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`) + tx(x + 48, q, s, 'l', fit(s, 'l', W - 50, 37), '#ffffff'));

@@ -1,0 +1,32 @@
+/* SOLANA ON THE SAME MAP (02/01/2027): the colour of the network where the page names one, the wallets under observation and how its list is made */
+.nx-history-tag[data-network="solana"] { color: #8ff3d6; border-color: rgba(25, 227, 168, .45); background: linear-gradient(100deg, rgba(25, 227, 168, .12), rgba(139, 92, 255, .18)); }
+.nxui-p i.d[data-n="solana"], .nxui-t .a i.d[data-n="solana"], i.d[data-n="solana"] { background: linear-gradient(135deg, #19e3a8, #8b5cff); box-shadow: 0 0 8px rgba(25, 227, 168, .7); }
+/* an address of Solana is written with its own capital and small letters, wherever the page shouts the others in capitals */
+[data-nxso-cs], .nxso-ob > button b { text-transform: none !important; }
+/* how the list is made: three numbers and the reasons */
+.nxso-how ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0 0 18px; padding: 0; list-style: none; }
+.nxso-how ol li { padding: 14px 16px; border: 1px solid rgba(143, 163, 255, .2); border-radius: 12px; }
+.nxso-how ol b { display: block; font: 600 30px/1.05 var(--fd, "Barlow Condensed"), sans-serif; color: #eef2ff; }
+.nxso-how ol span { display: block; margin-top: 5px; color: #a9b6de; font-size: 13px; line-height: 1.4; }
+.nxso-how ol .ok { border-color: rgba(25, 227, 168, .45); } .nxso-how ol .ok b { color: #5ff0c4; }
+.nxso-how h4 { margin: 0 0 10px; color: #c8d2f4; font-size: 13px; letter-spacing: .1em; }
+.nxso-how ul { margin: 0 0 12px; padding: 0; list-style: none; }
+.nxso-how ul li { display: grid; grid-template-columns: minmax(0, 46%) 1fr 48px; align-items: center; gap: 14px; padding: 6px 0; color: #b9c4e8; font-size: 14px; line-height: 1.35; }
+.nxso-how ul i { display: block; height: 6px; border-radius: 3px; background: rgba(143, 163, 255, .12); position: relative; overflow: hidden; } .nxso-how ul i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); border-radius: 3px; background: #7f6bff; }
+.nxso-how ul b { text-align: right; color: #eef2ff; font-weight: 600; }
+/* the wallets under observation: who, what it made, how many positions, and the tokens of the map it traded */
+.nxso-obs { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+.nxso-ob { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px; align-items: baseline; padding: 12px 14px; border: 1px dashed rgba(143, 163, 255, .28); border-radius: 12px; } .nxso-ob[hidden] { display: none; }
+.nxso-ob button, .nxso-more { background: none; border: 0; padding: 0; color: inherit; font: inherit; cursor: inherit; text-align: left; }
+.nxso-ob > button b { font: 500 15px/1.2 var(--f2); color: #eef2ff; } .nxso-ob > button:hover b, .nxso-ob > button:focus-visible b { color: #ffd6a6; }
+.nxso-ob > span { font: 600 17px/1.1 var(--f1); color: #c8d2f4; } .nxso-ob > span.up { color: #5ff0a8; }
+.nxso-ob small { grid-column: 1 / -1; font: 400 11.5px/1.3 var(--f2); color: #9fb0dd; }
+.nxso-ob p { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin: 5px 0 0; }
+.nxso-ob p button { padding: 4px 9px; border: 1px solid rgba(25, 227, 168, .32); border-radius: 999px; font: 500 12.5px/1.2 var(--f1); letter-spacing: .03em; color: #a9f5dc; } .nxso-ob p button:hover, .nxso-ob p button:focus-visible { background: rgba(25, 227, 168, .16); color: #fff; }
+.nxso-more { margin-top: 12px; padding: 11px 16px; border: 1px solid rgba(143, 163, 255, .35); border-radius: 10px; font: 500 13px/1 var(--f1); letter-spacing: .1em; color: #cfd9f8; } .nxso-more:hover, .nxso-more:focus-visible { background: rgba(79, 109, 255, .2); color: #fff; }
+.nxso-ob p button.in { border-color: rgba(232, 168, 92, .6); color: #ffd9a8; }
+.nx-lv-off.few { border-color: rgba(25, 227, 168, .35); background: rgba(25, 227, 168, .07); }
+@media (max-width: 860px) {
+  .nxso-how ol { grid-template-columns: 1fr; gap: 8px; } .nxso-how ol li { display: flex; align-items: baseline; gap: 12px; padding: 11px 14px; } .nxso-how ol span { margin: 0; }
+  .nxso-how ul li { grid-template-columns: 1fr 44px; } .nxso-how ul i { grid-column: 1 / -1; grid-row: 2; }
+}

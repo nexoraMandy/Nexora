@@ -9,10 +9,10 @@ const said = require('./_share_tokens.json');
 const FOUND = require('./_found.json');          // when and at what price the site found the tokens shown before the robot kept it (as in api/activity.js)
 const {chart} = require('./chart.js');
 const tokens = require('./_market_tokens.json');
-const pools = new Map(tokens.map(t => [String(t.address).toLowerCase(), typeof t.pool === 'string' ? t.pool.toLowerCase() : null]));
-const ADDR = /^0x[0-9a-f]{40}$/;
+const {ADDR, canon, isSol} = require('./_addr.cjs');
+const pools = new Map(tokens.map(t => [canon(t.address), typeof t.pool === 'string' ? canon(t.pool) : null]));
 const readState = createStateReader(60000);
-const short = a => '0x' + a.slice(2, 6).toUpperCase() + '…' + a.slice(-4).toUpperCase();
+const short = a => isSol(a) ? a.slice(0, 4) + '…' + a.slice(-4) : '0x' + a.slice(2, 6).toUpperCase() + '…' + a.slice(-4).toUpperCase();
 const num = v => typeof v === 'number' && Number.isFinite(v) ? v : null;
 const name = (s, a) => /^\$?[\x21-\x7e]{1,16}$/.test(String(s || '')) ? '$' + String(s).replace(/^\$/, '') : short(a);
 
@@ -40,10 +40,10 @@ const life = (a, chain) => Promise.race([chart(a, chain, 'a'), new Promise(ok =>
 async function token(a, full) {
   const chain = await chainOf(a);
   if (!chain) return null;
-  const [state, r, line] = await Promise.all([readState({base: 'base.json', ink: 'ink.json'}[chain] || 'top10.json').catch(() => null),
+  const [state, r, line] = await Promise.all([readState({base: 'base.json', ink: 'ink.json', solana: 'sol.json'}[chain] || 'top10.json').catch(() => null),
     fetch('https://api.dexscreener.com/tokens/v1/' + chain + '/' + a, {headers: {Accept: 'application/json'}, redirect: 'error', signal: AbortSignal.timeout(5000)}).then(r => r.ok ? r.json() : []).catch(() => []), full ? life(a, chain) : null]);
   const at = k => state && Array.isArray(state[k]) ? state[k].find(x => x && x.token === a) : null, on = at('list'), out = at('rejected');
-  const list = Array.isArray(r) ? r : [], now = new Date().toISOString(), q = selectQuote(list, chain, a, now, pools.get(a)) || selectQuote(list, chain, a, now) || {}, p = list.find(p => p && p.baseToken && String(p.baseToken.address).toLowerCase() === a), row = on || out || {};
+  const list = Array.isArray(r) ? r : [], now = new Date().toISOString(), q = selectQuote(list, chain, a, now, pools.get(a)) || selectQuote(list, chain, a, now) || {}, p = list.find(p => p && p.baseToken && canon(p.baseToken.address) === a), row = on || out || {};
   // a token that left the list says so, before anything else
   const st = out ? {perm: ['REJECTED', 'no'], obs: ['UNDER OBSERVATION', 'wt'], mkt: ['OUT: WEAK MARKET', 'no']}[out.rk] || ['REJECTED', 'no'] : on ? ['PASSED THE FILTER · WATCH', 'ok'] : ['ON THE NEXORA MAP', 'nd'];
   const f = !row.ip && FOUND[a], seen = f && (row.in == null || row.in === f[0]) ? {...row, in: f[0], ip: f[1], mp: f[2] || f[1], ma: f[3] || f[0]} : row;
@@ -67,6 +67,7 @@ function mapNow(built, rot, life) {
   return L.map(w => Object.assign(w, {off: off(w)})).sort((p, q) => p.off - q.off);
 }
 async function wallet(a) {
+  // one map, one order: the wallets of Solana have their places among the others (02/01/2027)
   const rot = cleanWallets(await readState('wallets.json').catch(() => null)), L = mapNow(wallets, rot, cleanLife(await readState('life.json').catch(() => null))), i = L.findIndex(w => w.a === a), w = L[i];
   if (!w) return null;
   const [f, q] = wallets.styles;
@@ -74,4 +75,4 @@ async function wallet(a) {
 }
 async function info(k, a, full) { return ADDR.test(a) ? k === 't' ? token(a, full) : k === 'w' ? wallet(a) : null : null; }
 const STYLE = {f: ['FLASH', 'up to 5 min in a token'], q: ['FAST', 'up to 60 min in a token'], p: ['PATIENT', 'more than an hour in a token']};
-module.exports = {since, info, usd, short, mapNow, STYLE, ADDR};
+module.exports = {since, info, usd, short, mapNow, STYLE, ADDR, canon};

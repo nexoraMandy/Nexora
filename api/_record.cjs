@@ -5,14 +5,15 @@
 // told, and answers until they have written theirs).
 // Only what happened goes out, cleaned field by field, with the reason codes the lists already show. Nothing here is a rule of the filter.
 const {createMarketFeed} = require('./_market_data.cjs');
-const ADDR = /^0x[0-9a-f]{40}$/, POOL = /^0x(?:[0-9a-f]{40}|[0-9a-f]{64})$/, CODE = /^[A-Z0-9_]{2,40}$/;
-const CHAINS = new Set(['robinhood', 'base', 'ink']), KINDS = new Set(['perm', 'mkt', 'obs']);
+const {ADDR, POOL, isSol} = require('./_addr.cjs');      // an address of Solana keeps its capital and small letters
+const CODE = /^[A-Z0-9_]{2,40}$/;
+const CHAINS = new Set(['robinhood', 'base', 'ink', 'solana']), KINDS = new Set(['perm', 'mkt', 'obs']);
 const num = v => typeof v === 'number' && Number.isFinite(v) ? v : null;
 const pos = v => num(v) !== null && v > 0 ? v : null;
 
 // One row of the record, as the page gets it. null = not a row worth showing (no entry, no price at the entry).
 function clean(token, r) {
-  if (!ADDR.test(token) || !r || !CHAINS.has(r.c) || !pos(r.i) || !pos(r.ip)) return null;
+  if (!ADDR.test(token) || !r || !CHAINS.has(r.c) || isSol(token) !== (r.c === 'solana') || !pos(r.i) || !pos(r.ip)) return null;
   const out = {t: token, c: r.c, s: typeof r.s === 'string' && r.s ? r.s.replace(/[^\w .#-]/g, '').slice(0, 20) : 'TOKEN', i: Math.round(r.i), ip: r.ip,
     mp: Math.max(pos(r.mp) || 0, r.ip), on: r.on === 1 ? 1 : 0, n: pos(r.n) || 1};
   if (pos(r.ma)) out.ma = Math.round(r.ma);
@@ -52,7 +53,7 @@ async function price(rows, make = createMarketFeed, now = Date.now) {
   }
   const at = Math.round((quoted.queriedAt || now()) / 1000);
   return rows.map(r => {
-    const k = r.c + ':' + r.t, q = quoted.quotes[k], st = quoted.status[k];
+    const k = r.c + ':' + r.t.toLowerCase(), q = quoted.quotes[k], st = quoted.status[k];      // the key of the feed is in small letters, whatever the network (_market_data.cjs); the address itself is never changed
     if (q && pos(q.priceUsd)) return {...r, p: q.priceUsd, pa: at, q: 1, ...(pos(q.fdv) || pos(q.marketCap) ? {v: pos(q.fdv) || q.marketCap} : {}), ...(num(q.liquidityUsd) !== null ? {l: q.liquidityUsd} : {})};
     return st === 'unavailable' ? {...r, x: 1} : r;
   });

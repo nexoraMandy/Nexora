@@ -170,9 +170,19 @@
     "pool": "0x5a661efc73dfbc636c99de0ea83a8a9df2ab4d77c3d3e1544b7702ef0dcec2a5"
   },
   {
+    "chain": "solana",
+    "address": "7tbuLDPa5RFZcZDPRrJG3PaaDw2g5LEpiawkHhPDtech",
+    "pool": "EfSvdJs2PRnGc3sCwZz7QFxzGHB6EcwAT4Bw8rik7KuE"
+  },
+  {
     "chain": "ink",
     "address": "0x6d58db89409106f26bbcf5bf31ad21c9b9bfb888",
     "pool": "0xd0fb4476b13a63b3898d0c044e5cdc0e554276ede6487939616278da61611693"
+  },
+  {
+    "chain": "solana",
+    "address": "GuVRiNCjVGodq94dnxREcbgYwYxY4fFgM91Cqz2V11WT",
+    "pool": "493j4xzLLwVWVuPUgqZEoJCLoShwDXbsWDqZuoWxHB2C"
   },
   {
     "chain": "ink",
@@ -200,6 +210,11 @@
     "pool": "0x95a348faee9c9b3ecebf426e48121b5fca71489f6909834aeb67bce3c7041b8c"
   },
   {
+    "chain": "solana",
+    "address": "BJL6UgRceGFc5JVtX7EPrVQdCbertqNtyVdAFWyHETCH",
+    "pool": "GjTpwasQpHWQGCaCqG5V4WHfUWXxsWLD47giJ5qQVEHR"
+  },
+  {
     "chain": "ink",
     "address": "0x28347048afc46c93e7e1c00e786e899424636932",
     "pool": "0xb92bf38f3a1966e67c7a5cb690aa04fa4358d6cbd122bea2a90e99a9d09297c1"
@@ -218,6 +233,26 @@
     "chain": "ink",
     "address": "0x62c99fac20b33b5423fdf9226179e973a8353e36",
     "pool": "0xbe5f0cdf57fc2f9186a3187e59dedb1b7a02476b"
+  },
+  {
+    "chain": "solana",
+    "address": "6tnF34oy1V414TLG5ESR7k1JpfVVgtUe2BgCVFh2rKgR",
+    "pool": "CMsaLDspUGLJnVS8fCe3b5dYAv66xodSNhJFWR9n2UKa"
+  },
+  {
+    "chain": "solana",
+    "address": "2QdssqtHorHBGmAwa65TjJ6k8K5ub6omZAYNnfdWpump",
+    "pool": "J81fjAHABpapDEUAGqxj1PhwZY3vKzR4pR9Ba2svwRBA"
+  },
+  {
+    "chain": "solana",
+    "address": "F6DxCAvktqoKKjQaHgs8AWzo8VRyemGq58TqKnZGzNgh",
+    "pool": "2iKFoMiWLqEqTHQYa9aX68ReTWRkFwtgDneq4saH8oGQ"
+  },
+  {
+    "chain": "solana",
+    "address": "5UPrufCVfQRnBzpsUxzBmG9iCWLRmhM9VU1UHKJdhdqC",
+    "pool": "7FZSueLX1r2T6vx8jzHyGfG4QH27JfYhrU7LehjVEbHS"
   },
   {
     "chain": "ink",
@@ -255,6 +290,31 @@
     "pool": "0x7d417ae8c007fb398312215fc0bf901af585748b7011addec81fb0630907d9b9"
   },
   {
+    "chain": "solana",
+    "address": "kYviW4zcJdkZ4ChbCurxr1aZPKCtSgWwLgqceqjpump",
+    "pool": "8hQmHW8rAgQ9DfkQGJVr7qTr9WgAUG5MazYw3963phL8"
+  },
+  {
+    "chain": "solana",
+    "address": "8fFuArcnhVPFcqF5tZkh3rMvfZwMbwQsj54xRFA1pump",
+    "pool": "71GvfE8hk84paYq1syyxs9rkQcQ1FtZCk8jLw7hZcYiw"
+  },
+  {
+    "chain": "solana",
+    "address": "2u6j2HGmT6GvkLYNXnahSakb224FPLjThZyQfXUbznfc",
+    "pool": "GDdEWL6MM9kYNXapknuwTat79E5JnaRap3PT7pEYjU1o"
+  },
+  {
+    "chain": "solana",
+    "address": "4MPGEXpxmi51CC1y57uP6rJ3SKUPvtca8m3tzLgQcBLV",
+    "pool": "BSfF4BCFh8ZngBUyuLM5JEXuBqGcsdK49xEmPnr5EFSM"
+  },
+  {
+    "chain": "solana",
+    "address": "3umHFkiMHyphCkLxtbf8Aabie8r5hxn86QeBAovTpump",
+    "pool": "FfnWWs4z2rrf3vxCWMTbzC1AjYWoUTpSC7X4M68Ecfcx"
+  },
+  {
     "chain": "base",
     "address": "0xbc1dc156865167912cf9ea322e7e093928456ae5",
     "pool": "0x787d6253a4ca35d56198593e1e6ad556e9041335"
@@ -290,6 +350,26 @@
     "pool": "0xeaf44035d23c2c41366af307f6f69158a2ff32a4bd191463719c3d4343c7d3c1"
   },
   {
+    "chain": "solana",
+    "address": "7yV9JzdVQoE5NA6A9fpU82kHoZhYJ5YV7ejuND6Kpump",
+    "pool": "HEfCgvrxoHKZziu2kZL98oqQudbNBkFSHsUMyWMEW1xT"
+  },
+  {
+    "chain": "solana",
+    "address": "2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc",
+    "pool": "53croVXNrGUCW9JpnMPHnrREHr5eCsduJShM7U7m7FZv"
+  },
+  {
+    "chain": "solana",
+    "address": "FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump",
+    "pool": "Ek2LqUWXzBt3rLu7W8qZo5GBq8Piz2KKPv8qhrLesTKX"
+  },
+  {
+    "chain": "solana",
+    "address": "9pxxZhzPLxn8ANm5oYd5zeMMBnW6K6uLWqHTTwGCpump",
+    "pool": "EpqFnqfWKbn2d3knHJAHSCi5do8t2pcYHXTHtjRXWGfw"
+  },
+  {
     "chain": "base",
     "address": "0x8b6066fca432d178dcd4f8d924f6b9a54cf3cccc",
     "pool": "0xfd33a23e775f46699156519b7dab46b9b44dce6932ffe00bbb14606a2dac2281"
@@ -313,5 +393,45 @@
     "chain": "ink",
     "address": "0x9fa192f485c2edbff420e068854b4d476d454fc7",
     "pool": "0x05432e228494db7191ccf373ec42c20dee39be5c155bc769d3195351a4b3dff2"
+  },
+  {
+    "chain": "solana",
+    "address": "E3VtA56AVuYc24SXGbaAMHaGx8WWoScAzf3VWCC8swrm",
+    "pool": "2m9TyMPUp6HdiE7KgpEK2SFL5uFVsXiPtF6rxFnZgQPb"
+  },
+  {
+    "chain": "solana",
+    "address": "7xbEjhSgKS1gv1CAhYFBsQ91Q7cpqTnj43gB8CmHpump",
+    "pool": "F94bkk7hwXxHLpkCSjjPWwKJmAnieXFqyEcxWTregYyz"
+  },
+  {
+    "chain": "solana",
+    "address": "F4qNi7GcPvzkccyYkCajqdE94A82npNhqequtqsQpump",
+    "pool": "24LJH88qRX49iQvkFn8jFHXqQuumXB9Zr4kMW3U23Und"
+  },
+  {
+    "chain": "solana",
+    "address": "BVLW7v4iiorazpemtb16q2HyH5QcV7pLFpGACMy5pump",
+    "pool": "5YsKTWHSmY5LkgpPk6wF4KJzJUXjDsezHCB5bhAJEvoQ"
+  },
+  {
+    "chain": "solana",
+    "address": "SNKYX2Lf3g146FMDXri48Cqi9cWi3SStbno74Ndpump",
+    "pool": "7xH9W2u7EJdvoDxmheTrCL46TMByQAVMNXrAEUy77Bbi"
+  },
+  {
+    "chain": "solana",
+    "address": "DNhQZ1CE9qZ2FNrVhsCXwQJ2vZG8ufZkcYakTS5Jpump",
+    "pool": "5XbRDoL7YpKYwUKSfBZBFiJaipUtVXrFVtyVXoVSeKsQ"
+  },
+  {
+    "chain": "solana",
+    "address": "2czA996zn3KGDrdfjvFnm7WzSv212gGSp8M5ptsRTxFH",
+    "pool": "FwREH7h9YepBjvTQaH2o9J7vK3D8uuKbp8Ucim6u11dw"
+  },
+  {
+    "chain": "solana",
+    "address": "So11111111111111111111111111111111111111112",
+    "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE"
   }
 ]

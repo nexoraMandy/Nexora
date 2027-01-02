@@ -10,6 +10,11 @@ test('a row goes out field by field, and nothing else', () => {
   assert.deepStrictEqual(r, {t: A, c: 'base', s: 'TKNscript', i: 100, ip: 1e-5, mp: 3e-5, on: 0, n: 2, ma: 150, sp: 1e9, p: 2e-5, pa: 190, u: '0x' + '1'.repeat(64), e: 1, ri: 170, o: 180, w: ['DEV_SOLD'], k: 'perm'});
   assert.strictEqual(R.clean('0xzz', {c: 'base', i: 1, ip: 1}), null);
   assert.strictEqual(R.clean(A, {c: 'solana', i: 1, ip: 1}), null);
+  // Solana (02/01/2027): its address goes out with its own capital and small letters, and never under the name of another network
+  const S = '7yV9JzdVQoE5NA6A9fpU82kHoZhYJ5YV7ejuND6Kpump';
+  assert.deepStrictEqual(R.clean(S, {c: 'solana', s: 'PIXEL', i: 10, ip: 2e-5, on: 1, n: 1, u: 'Fm1zoHFhzSnvXxGzWq5dQRDWvbN1Jp1vNf4yp6G8pump'}), {t: S, c: 'solana', s: 'PIXEL', i: 10, ip: 2e-5, mp: 2e-5, on: 1, n: 1, u: 'Fm1zoHFhzSnvXxGzWq5dQRDWvbN1Jp1vNf4yp6G8pump'});
+  assert.strictEqual(R.clean(S, {c: 'base', i: 1, ip: 1}), null);
+  assert.strictEqual(R.clean(S.toLowerCase().replace(/l/g, 'L') + '0', {c: 'solana', i: 1, ip: 1}), null);      // 0 is not a letter of base58
   assert.strictEqual(R.clean(A, {c: 'base', i: 1}), null);                 // without the price at the entry there is nothing to tell
   assert.strictEqual(R.clean(A, {c: 'base', i: 1, ip: 2, mp: 1}).mp, 2);   // the highest is never below the entry
 });
@@ -32,6 +37,13 @@ test('the price of now: a quote, no market left, or the last price the robot saw
   assert.deepStrictEqual([by[C].x, by[C].p, by[C].pa], [undefined, 7e-6, 95]);    // the provider did not answer: nothing is claimed
   assert.strictEqual(d.version, 1);
   assert.match(d.note, /Not a buy signal/);
+});
+
+test('a token of Solana gets the price of now too: the feed names it in small letters, the row keeps its own', async () => {
+  const S = '7yV9JzdVQoE5NA6A9fpU82kHoZhYJ5YV7ejuND6Kpump';
+  const d = await R.signals({at: 1, tokens: {}}, [{version: 1, tokens: {[S]: {c: 'solana', s: 'PIXEL', i: 100, ip: 1e-5, p: 1e-5, pa: 100, on: 1, n: 1}}}],
+    {make: rows => { assert.deepStrictEqual(rows, [{chain: 'solana', address: S}]); return async () => ({queriedAt: 1700000000000, quotes: {['solana:' + S.toLowerCase()]: {priceUsd: 3e-5, fdv: 30000}}, status: {}}); }, now: () => 1700000100000});
+  assert.deepStrictEqual([d.tokens[0].t, d.tokens[0].p, d.tokens[0].q, d.tokens[0].v], [S, 3e-5, 1, 30000]);
 });
 
 test('the seed of the project: every token with its entry, and the ones that left are there', () => {

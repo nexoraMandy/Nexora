@@ -1,5 +1,6 @@
 """The story of each token (stories.py): what a site admits, what the dev did, who recommended it, and one turn of the robot."""
 import json
+import re
 import tempfile
 import unittest
 from pathlib import Path
@@ -129,8 +130,15 @@ class Turn(unittest.TestCase):
         S = self.go(1000 + stories.KEEP_S + 1); self.assertEqual(set(S), {T2, T3})
 
     def test_the_tokens_the_site_was_published_with(self):
-        stories.MAP.write_text(json.dumps({T3: ['base', 'OLD', 'https://old.xyz/'], A(9): ['solana', 'NO', None]}))
+        stories.MAP.write_text(json.dumps({T3: ['base', 'OLD', 'https://old.xyz/'], A(9): ['nowhere', 'NO', None]}))
         S = self.go(1000); self.assertEqual((S[T3]['c'], A(9) in S), ('base', False))
+
+    def test_a_token_of_solana_keeps_its_capital_letters(self):
+        sol, other = 'So11111111111111111111111111111111111111112', 'so11111111111111111111111111111111111111112'
+        (stories.MAP).write_text(json.dumps({sol: ['solana', 'SOLT', 'https://sol.xyz/']}))
+        S = self.go(1000); self.assertEqual((S[sol]['c'], other in S), ('solana', False))
+        self.assertEqual(stories.dev({'dev': sol, 'events': [], 'now': {'pct': 1}})['a'], sol)
+        self.assertIsNone(stories.quote('send it to ' + sol + ' now please', re.search('send', 'send')))
 
 
 if __name__ == '__main__':

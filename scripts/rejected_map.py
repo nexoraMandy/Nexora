@@ -28,11 +28,11 @@ def apply(html: str) -> str:
     once('function nxLkPush(A, W, H, cx, cy, gap, tp, bx, by) {\n', 'function nxLkPush(A, W, H, cx, cy, gap, tp, bx, by) {\nconst tl = NXLK.tl;\n')
     once('a.y = Math.min(H - a.r - a.lh - 6, Math.max(a.r + 8, a.y));\n', 'a.y = Math.min(H - a.r - a.lh - 6, Math.max(a.r + (tl && a.x - a.r < tl[0] && (W < 520 || a.y < tl[1]) ? W < 520 ? tl[1] + 6 : 8 : 8), a.y));\n'
          'if (tl) { const nx = Math.min(a.x, tl[0]), ny = Math.min(a.y, tl[1]), d = Math.hypot(a.x - nx, a.y - ny); if (d < a.r + 4) { a.x > tl[0] ? a.x += (a.r + 4 - d) * .6 : a.y += (a.r + 4 - d) * .6; hit = 1; } }\n')
-    once('const top = v === "tokens" ? nxV3RadarList(100).length : n, all = v === "tokens" || n <= 24, sig = v + ',
-         'const rj = v === "tokens" && nxRjOn(), tl = L.tl = v === "tokens" ? nxRjRoom(W) : null, top = v === "tokens" ? rj ? 0 : nxV3RadarList(100).length : n, all = v === "tokens" || n <= 24, '
+    once('const top = v === "tokens" ? nxV3RadarList(100).length : N.filter(e => !e.d.off).length, all = v === "tokens" || n <= 24, sig = v + ',
+         'const rj = v === "tokens" && nxRjOn(), tl = L.tl = v === "tokens" ? nxRjRoom(W) : null, top = v === "tokens" ? rj ? 0 : nxV3RadarList(100).length : N.filter(e => !e.d.off).length, all = v === "tokens" || n <= 24, '
          'sig = v + (tl ? tl.join() : "") + (rj ? NXRW.v + N.map(e => nxRjSay(e.d)).join() : "") + ')
-    once('r = nxLkSize(v, i, n, obs) * s0, nm = all || i < 10, f = (slim ? 9.5 : 11) * (i < 10 ? 1.27 : 1);',
-         'r = (rj ? nxRjSize(e.d, i, n) : nxLkSize(v, i, n, obs)) * s0, nm = all || i < 10, f = (slim ? 9.5 : 11) * (rj ? slim ? NXRJK.fs : NXRJK.fp : i < 10 ? 1.27 : 1);')
+    once('r = nxLkSize(v, i, n, obs) * s0, nm = v === "tokens" || (all || i < 10) && !obs, f = (slim ? 9.5 : 11) * (i < 10 ? 1.27 : 1);',
+         'r = (rj ? nxRjSize(e.d, i, n) : nxLkSize(v, i, n, obs)) * s0, nm = v === "tokens" || (all || i < 10) && !obs, f = (slim ? 9.5 : 11) * (rj ? slim ? NXRJK.fs : NXRJK.fp : i < 10 ? 1.27 : 1);')
     once('lh: nm ? v === "tokens" ? 1.25 * f + 3 : 2.3 * f + 3 : 0, lw: nm ? v === "tokens" ?', 'lh: nm ? v === "tokens" && !rj ? 1.25 * f + 3 : 2.3 * f + 3 : 0, lw: nm ? rj ? nxRjLw(e.d, f) : v === "tokens" ?')
     once('if (v === "tokens") {\nconst m1 = ', 'if (rj) nxRjPut(A, W, H, N); else if (v === "tokens") {\nconst m1 = ')
     once('nxLkPush(A, W, H, cx, cy, gap, 10,', 'rj || nxLkPush(A, W, H, cx, cy, gap, 10,')
@@ -49,7 +49,7 @@ def apply(html: str) -> str:
     once('tp = y + (s === "b" ? R + gp :', 'tp = y + (s === "b" ? R + gp + (NXRJ.pv && n.rg || 0) :')
     # o nome sempre embaixo: o lugar dele já foi guardado, e em volta ficam as carteiras
     once('let bb = null; best = 1e9;', 'const rjb = nxRjOn(); if (rjb) K.splice(0, K.length, K.find(q => q[0] === "b"));\nlet bb = null; best = 1e9;')
-    once('best > 0 && i2 > (nxLkOn(v) ? 9 : 2) || (put(GN,', 'rjb && (best = 0);\nbest > 0 && i2 > (nxLkOn(v) ? 9 : 2) || (put(GN,')
+    once('best > 0 && (i2 > (nxLkOn(v) ? 9 : 2) || n.d.off) || (put(GN,', 'rjb && (best = 0);\nbest > 0 && (i2 > (nxLkOn(v) ? 9 : 2) || n.d.off) || (put(GN,')
     # as carteiras em volta de cada um, embaixo das bolhas
     once('const top = [];\nfor (let pass = 0; pass < 2; pass++) {', 'if (nxRjDraw(c, k, ox, oy, T, dimN)) busy = 1;\nconst top = [];\nfor (let pass = 0; pass < 2; pass++) {')
     # quem foi mandado no scan e recusado: o que a página diz dele e o que o toque abre

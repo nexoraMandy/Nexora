@@ -39,7 +39,7 @@ function nxUiChecks(t) {
 }
 const nxUiCut = s => s.replace(/\s*\([^)]*\)\s*$/, "").replace(/^((?:Full scan|Scan completo)[^:]*):.*$/, "$1").replace(/ · .*$/, "");
 function nxUiNotChecked(t) {
-  const T = nxUiT, ink = t.chain === "ink", sim = ink && (t.gate || {}).ts;
+  const T = nxUiT, ink = t.chain === "ink" || t.chain === "solana", sim = ink && (t.gate || {}).ts;      // (ink = a network whose contracts we read ourselves, with the sale tested)
   return (sim ? "" : T("we did not simulate a sale on the chain", "não simulamos uma venda na blockchain") + (ink ? "" : T(" (the reading of the contract is from GoPlus)", " (a leitura do contrato é da GoPlus)")) + T(", and ", ", e ")) + T("public data cannot prove the buyers are independent people.", "dado público não prova que os compradores são pessoas independentes.");
 }
 function nxUiReds(t) { return typeof nxThReds === "function" ? nxThReds(t, nxThK(t)) : []; }
@@ -201,11 +201,11 @@ function nxUiWalSide(w) {
   const T = nxUiT, sh = nxUiShort(w), last = typeof nxLvLast === "function" ? nxLvLast(w) : w.lastAt, note = typeof nxLvNote === "function" ? nxLvNote(w) : "";
   typeof nxWcRead === "function" && nxWcRead(w);
   return `<div class="nxui-sel nxui-wk" data-noi18n>
-    <div class="hd">NEXORA SCORE${w.off ? "" : " · #" + w.rank}</div>
-    <div class="top">${nxUiRingH(w)}<div class="id">${nxUiTag(w)}<small>${sh ? T(`A short record. Read it as early until it has ${NXUI.short} closed trades.`, `Histórico curto. Leia como cedo até ela ter ${NXUI.short} operações fechadas.`) : T("A record long enough to read.", "Histórico longo o bastante para ler.")}</small></div></div>
+    <div class="hd">${nxUiFew(w) ? T("UNDER OBSERVATION · NO SCORE", "EM OBSERVAÇÃO · SEM NOTA") : "NEXORA SCORE" + (w.off ? "" : " · #" + w.rank)}</div>
+    <div class="top">${nxUiRingH(w)}<div class="id">${nxUiTag(w)}<small>${nxUiFew(w) ? T("It is not on the map: its record does not reach the bar yet.", "Ela não está no mapa: o histórico ainda não alcança a régua.") : sh ? T(`A short record. Read it as early until it has ${NXUI.short} closed trades.`, `Histórico curto. Leia como cedo até ela ter ${NXUI.short} operações fechadas.`) : T("A record long enough to read.", "Histórico longo o bastante para ler.")}</small></div></div>
     <div class="hd">${T("ITS RECORD · 30 DAYS", "O HISTÓRICO DELA · 30 DIAS")}</div>
     ${nxUiBarsH(w)}${note}
-    ${nxUiFive(1)}
+    ${nxUiFew(w) ? "" : nxUiFive(1)}
     ${typeof nxWcVault === "function" ? `<div data-nx-wc="${w.id}">${nxWcVault(w)}</div>` : ""}
     <div class="cv"><b>${T("WHAT WE CANNOT VERIFY", "O QUE NÃO DÁ PARA VERIFICAR")}</b><p>${T("Whether this wallet acts alone. Public data does not show who is behind it.", "Se esta carteira age sozinha. Dado público não mostra quem está por trás dela.")}</p></div>
     <div class="dt">${st(T("NETWORKS", "REDES"), `<span class="nx-wc-net">${nxResearchNets(w)}</span>`)}
