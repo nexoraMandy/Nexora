@@ -96,7 +96,7 @@ def take(work, got, now, places, room, shown=()):
     """A reading goes into the list. A name nobody proved does not fail the token: it waits under observation (top10.watched). New ones enter while there is room.
     One the page was published with (`shown`) and that fails goes to the refused ones with its reason: the page still shows it as passed. Returns who was read and counts. Pure."""
     ts, seen, done, left = work['tokens'], work['seen'], [], room
-    for tok, r in sorted(got.items(), key=lambda x: places.get(x[0], 1e9)):
+    for tok, r in sorted(got.items(), key=lambda x: (x[0] not in shown, places.get(x[0], 1e9))):      # the ones the page has already keep their place
         why = [c for c in r['gateReasons'] if c != 'NAME_UNPROVEN']
         new = tok not in ts
         if new and tok in shown and outcome(why) != 'unread' and why:

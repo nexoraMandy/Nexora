@@ -131,6 +131,12 @@ class List(unittest.TestCase):
         self.assertEqual({x['row']['symbol'] for x in w['tokens'].values()}, {'BEST', 'MID'})
         self.assertEqual(w['seen'][A(21)]['k'], 'no')        # good, and looked at again when there is a place
 
+    def test_a_better_one_does_not_take_the_place_of_one_the_page_shows(self):
+        """02/01/2027, the first real turn: $486 had just been found and pushed $HATCHROOM out"""
+        w, now = self.work(), time.time()
+        L.take(w, {A(21): row(A(21), 'SHOWN'), A(22): row(A(22), 'NEWER')}, now, {A(21): 9, A(22): 1}, 1, {A(21)})
+        self.assertEqual({x['row']['symbol'] for x in w['tokens'].values()}, {'SHOWN'})
+
     def test_one_of_the_list_that_fails_goes_to_the_refused_ones(self):
         w, now = self.work(), time.time()
         L.take(w, {A(21): row(A(21))}, now, {}, 5)

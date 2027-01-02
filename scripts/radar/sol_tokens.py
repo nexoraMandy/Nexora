@@ -483,8 +483,9 @@ def read_dev(r, c, b, pool, jup):
                             return {'dev': dev, 'seeds': seeds, 'group': group, 'ev': ev, 'sold': sold, 'side': side, 'why': ['DEV_CLUSTER_TOO_WIDE'], 'made': made}
                         ev[o] = steps(o, mint, token_history(o, mint, c['program'], b['at']), px, b['tx'], own)
                         hand.append((o, hop + 1))
-    for w in [w for w in group if w not in ev]:
-        ev[w] = steps(w, mint, token_history(w, mint, c['program'], b['at']), px, b['tx'], own)
+    left = [w for w in group if w not in ev]
+    for w, H in zip(left, S.many(lambda w: token_history(w, mint, c['program'], b['at']), left, 6)):      # a dev with forty wallets around him took 13 minutes, one after the other
+        ev[w] = steps(w, mint, H, px, b['tx'], own)
     for w, g in group.items():
         for e in ev[w]:
             if e['k'] == 'sell' and not (g['via'] == 'token' and e['ts'] < g['ts']):

@@ -128,8 +128,8 @@ def seek(most=14):
 
 # ---------------------------------------------------------------- their last 30 days
 def order(cand):
-    """the ones that were early in more risen tokens first, then the ones that hold more of them"""
-    return sorted(cand, key=lambda o: (-len(cand[o]['early']), -min(len(cand[o]['holds']), 8), -sum(math.log(x) for x in cand[o]['early'].values()), o))
+    """who shows up in more of these tokens first. To hold three of them now says more than one lucky early buy"""
+    return sorted(cand, key=lambda o: (-1.5 * len(cand[o]['early']) - min(len(cand[o]['holds']), 8), -sum(math.log(x) for x in cand[o]['early'].values()), o))
 
 
 def events(w, R, px):
@@ -155,7 +155,7 @@ def quick(evs):
 
 def read(minutes=25):
     cand, got, px, end = load('cand.pkl', {}), load('got.pkl', {}), S.sol_price(), time.time() + 60 * float(minutes)
-    todo = [w for w in order(cand) if w not in got and T.on_curve(T.raw(w))]
+    todo = [w for w in order({o: c for o, c in cand.items() if c['early'] or len(c['holds']) >= 3}) if w not in got and T.on_curve(T.raw(w))]
     log(len(todo), 'to read ·', len(got), 'read before')
     since = int(time.time()) - DAYS * DAY
 

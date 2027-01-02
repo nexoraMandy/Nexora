@@ -39,6 +39,8 @@ function nxShBoot() {
   const t0 = Date.now(), end = () => { NXSH.ask = null; try { history.replaceState(null, "", nxShTo()); } catch (e) {} }, go = () => {
     if (ut.view !== "wallets" && ut.view !== "tokens") return end();                  // the person already opened something else
     if (nxShOpen(k, a)) return end();
+    // an address of Solana: its list only fills in while its world is on the map, and a token that came in after the last build is in no other place
+    if (!/^0x/.test(a) && typeof nxSoGo === "function" && !nxSoIs()) { if (k === "t") ut.view = ut.list = "tokens"; nxSoGo("sol"); }
     // not on the list: the newest scan of that address, if there is one (28/12/2026)
     if (!NXSH.sc && Date.now() - t0 > 2500 && self.NXSC && NXSC.openOf) NXSH.sc = NXSC.openOf(a).then(ok => { if (ok) { clearTimeout(NXSH.t); end(); } }).catch(() => 0);
     if (Date.now() - t0 < 12000) return void (NXSH.t = setTimeout(go, 400));          // a token that came in after the last build: it comes with the live list
