@@ -7441,6 +7441,7 @@ try { nxGo(nxWiF() && !(typeof nxLkOn === "function" && nxLkOn("wallets")) ? nxW
 nxUiBar(); nxV3Sections(); X("#side").innerHTML = q();
 }
 function nxUiFew(w) { return !!w && w.off === "few"; }
+function nxUiTokW(t) { let m = 0, o = 0; for (const e of t.e || []) nxUiFew(ae[e.w]) ? o++ : m++; return {m, o}; }
 function nxUiSel() {
 const L = nxUiWList(), w = NXUI.sel && ae[NXUI.sel];
 return w && (L.includes(w) || typeof nxSoFewOn === "function" && nxSoFewOn(w)) ? w : L[0] || null;
@@ -7513,7 +7514,7 @@ if (f.tnet && t.chain !== f.tnet) return false;
 if (f.t3 && !(t.born && Date.now() / 1e3 - t.born < 3 * 86400)) return false;
 if (f.fresh && !(Date.now() / 1e3 - ((t.kr || {}).in || t.kin || 0) < NXUI.fresh)) return false;
 if (f.vol && nxV3VolLevel(t) !== 2) return false;
-if (f.hold) { const c = typeof nxWiToken === "function" ? nxWiToken(t) : null; if (!(c && c.live ? c.i > 0 : t.e.some(e => e.rc > .5))) return false; }
+if (f.hold) { const c = typeof nxWiToken === "function" ? nxWiToken(t) : null; if (!(c && c.live ? c.i > 0 : t.e.some(e => e.rc > .5 && !nxUiFew(ae[e.w])))) return false; }
 return true;
 }
 function nxUiTAny() { const f = NXUI.f; return !!(f.tnet || f.t3 || f.vol || f.hold || f.fresh); }
@@ -7800,7 +7801,7 @@ const T = nxUiT, w = nxUiTokWhat(t), a = t.full || "";
 return `${_(nxNet(t.chain).n)} · ${nxV3Age(t.born)} ${T("old", "de vida")}${a ? ` · <button type="button" class="ca" data-ui="copy" data-v="${_(a)}" title="${T("Copy the contract address", "Copiar o endereço do contrato")}">${a.slice(0, 6)}…${a.slice(-4)} ⧉</button>` : ""}${w && w.line ? ` · <span class="wt">${w.line}</span>` : ""}`;
 }
 function nxUiTokChipsL(t) {
-const T = nxUiT, C = nxUiChecks(t), rj = nxV3Rej(t), R = nxUiReds(t), H = nxUiHolders(t), n = t.e.length, kn = H.in.length + H.out.length;
+const T = nxUiT, C = nxUiChecks(t), rj = nxV3Rej(t), R = nxUiReds(t), H = nxUiHolders(t), n = t.e.length, kn = H.in.length + H.out.length, W = nxUiTokW(t);
 const a = rj ? [rj.k === "obs" ? "care" : "no", rj.k === "obs" ? T("UNDER OBSERVATION", "EM OBSERVAÇÃO") : T("REJECTED", "REJEITADO")]
 : nxV3LiveFail(t) ? ["no", T("OUT OF THE FILTER[ NOW]", "FORA DO FILTRO[ AGORA]")]
 : nxV3Unseen(t) ? ["care", nxV3Unseen(t) === "wait" ? T("WAITING[ FOR THE LIVE LIST]{…}", "ESPERANDO[ A LISTA AO VIVO]{…}") : T("OFF THE LIST[ NOW]", "FORA DA LISTA[ AGORA]")]
@@ -7809,7 +7810,8 @@ const b = R.length ? ["no", T(`${R.length} RED ${R.length === 1 ? "FLAG" : "FLAG
 : ["", nxUiRedsReady(t) ? T("NO RED FLAG[ FOUND SO FAR]", "[NENHUMA]{SEM} RED FLAG[ ACHADA ATÉ AGORA]") : T("READING[ THE RED FLAGS]…", "LENDO[ AS RED FLAGS]…")];
 const c = !n ? ["", T("NO[ TOP] WALLET[ TRADED IT]", "[NENHUMA CARTEIRA DO MAPA NEGOCIOU]{SEM CARTEIRAS}")]
 : H.live && kn ? ["bl", T(`${H.in.length} OF ${kn}[ TOP WALLETS${kn < n ? " READ" : ""} STILL] HOLD`, `${H.in.length} DE ${kn}[ CARTEIRAS DO MAPA${kn < n ? " LIDAS" : ""} AINDA] SEGURAM`)]
-: ["bl", T(`${n}[ TOP] ${n === 1 ? "WALLET" : "WALLETS"}[ TRADED IT]`, `${n} ${n === 1 ? "CARTEIRA[ DO MAPA NEGOCIOU]" : "CARTEIRAS[ DO MAPA NEGOCIARAM]"}`)];
+: W.m ? ["bl", T(`${W.m}[ TOP] ${W.m === 1 ? "WALLET" : "WALLETS"}[ TRADED IT]`, `${W.m} ${W.m === 1 ? "CARTEIRA[ DO MAPA NEGOCIOU]" : "CARTEIRAS[ DO MAPA NEGOCIARAM]"}`) + (W.o ? T(`[ · +${W.o} UNDER OBSERVATION]`, `[ · +${W.o} EM OBSERVAÇÃO]`) : "")]
+: ["bl", T(`${W.o} ${W.o === 1 ? "WALLET" : "WALLETS"}[ UNDER OBSERVATION TRADED IT]{ OBS}`, `${W.o} ${W.o === 1 ? "CARTEIRA" : "CARTEIRAS"}[ EM OBSERVAÇÃO ${W.o === 1 ? "NEGOCIOU" : "NEGOCIARAM"}]{ OBS}`)];
 return [[a, "checks"], [b, "flags"], [c, "hold"]];
 }
 function nxUiTokChips(t) {
@@ -8141,10 +8143,12 @@ c.globalAlpha = 1; c.lineCap = "butt";
 return busy;
 }
 function nxUiPkSay(n) {
-const T = nxUiT, S = nxUiPkSats(n), w = n.k === "w";
+const T = nxUiT, S = nxUiPkSats(n), w = n.k === "w", W = w ? null : nxUiTokW(n.d);
 if (!S.n) return w ? T("None of its tokens is on the site right now.", "Nenhum token dela está no site agora.") : T("No wallet of the map traded it.", "Nenhuma carteira do mapa negociou ele.");
 return w ? T(`On the map: ${S.n} ${S.n === 1 ? "token" : "tokens"} of the site`, `No mapa: ${S.n} ${S.n === 1 ? "token" : "tokens"} do site`) + (S.held ? T(`, it still holds ${S.held}.`, `, ainda segura ${S.held}.`) : T(", it holds none of them now.", ", não segura nenhum agora."))
-: T(`On the map: ${S.n} ${S.n === 1 ? "wallet" : "wallets"} of the map traded it`, `No mapa: ${S.n} ${S.n === 1 ? "carteira do mapa negociou" : "carteiras do mapa negociaram"} ele`) + (S.held ? T(`, ${S.held} still ${S.held === 1 ? "holds" : "hold"}.`, `, ${S.held} ainda ${S.held === 1 ? "segura" : "seguram"}.`) : ".");
+: (W.o && !W.m ? T(`On the map: ${W.o} ${W.o === 1 ? "wallet" : "wallets"} under observation traded it`, `No mapa: ${W.o} ${W.o === 1 ? "carteira em observação negociou" : "carteiras em observação negociaram"} ele`)
+: W.o ? T(`On the map: ${W.m} ${W.m === 1 ? "wallet" : "wallets"} of the map and ${W.o} under observation traded it`, `No mapa: ${W.m} ${W.m === 1 ? "carteira" : "carteiras"} do mapa e ${W.o} em observação negociaram ele`)
+: T(`On the map: ${S.n} ${S.n === 1 ? "wallet" : "wallets"} of the map traded it`, `No mapa: ${S.n} ${S.n === 1 ? "carteira do mapa negociou" : "carteiras do mapa negociaram"} ele`)) + (S.held ? T(`, ${S.held} still ${S.held === 1 ? "holds" : "hold"}.`, `, ${S.held} ainda ${S.held === 1 ? "segura" : "seguram"}.`) : ".");
 }
 function nxUiOver() { return NXUI.on && ut.view === "wallet" ? X("#nxuitb .nxui-seg") : null; }
 function nxUiTap2(id) {
@@ -8169,7 +8173,7 @@ return t && L.includes(t) ? t : L[0] || null;
 function nxUiTSide() {
 const T = nxUiT, t = nxUiTSel();
 if (!t) return `<div class="nxui-sel"><div class="hd">${T("NO TOKEN", "NENHUM TOKEN")}</div><p class="nt">${nxUiTAny() ? T("No token of the list passes these filters right now. Take one filter off.", "Nenhum token da lista passa nesses filtros agora. Tire um filtro.") : T("No token on the list right now.", "Nenhum token na lista agora.")}</p></div>`;
-const rank = nxV3Rank(t), q = typeof nxMarket === "object" && nxMarket.quotes[nxMarketKey(t)] || {}, c = Number.isFinite(q.change24h) ? q.change24h : t.chg24, v = nxV3Value(t), w = typeof nxUiTokWhat === "function" ? nxUiTokWhat(t) : null, on = nxUiWatchOn(t), open = nxUiPk() && NXUI.pk.id === t.id;
+const rank = nxV3Rank(t), q = typeof nxMarket === "object" && nxMarket.quotes[nxMarketKey(t)] || {}, c = Number.isFinite(q.change24h) ? q.change24h : t.chg24, v = nxV3Value(t), w = typeof nxUiTokWhat === "function" ? nxUiTokWhat(t) : null, on = nxUiWatchOn(t), open = nxUiPk() && NXUI.pk.id === t.id, W = nxUiTokW(t);
 return `<div class="nxui-sel nxui-ts" data-noi18n>
 <div class="hd">${T("SELECTED", "ESCOLHIDO")}${rank ? " · #" + rank : ""}</div>
 <div class="top"><span class="lg">${typeof nxLgImg === "function" ? nxLgImg(t) : ""}</span>
@@ -8177,7 +8181,7 @@ return `<div class="nxui-sel nxui-ts" data-noi18n>
 <div class="vl">${v > 0 ? `<b>${nxV3Usd(v)}</b>` : ""}${Number.isFinite(c) ? `<i class="${c >= 0 ? "up" : "dn"}">${nxPxPct(c)} 24h</i>` : ""}</div></div>
 <div class="ch">${nxUiTokChipsL(t).map(([x, k]) => `<button type="button" class="c ${x[0]}" data-ui="topen" data-id="${t.id}" data-v="${k}">${x[1].replace(/\[([^\]]*)\]/g, "$1").replace(/\{[^}]*\}/g, "")}</button>`).join("")}</div>
 ${w && w.line ? `<p class="wt">${w.line}</p>` : ""}
-<div class="dt">${typeof nxV3FoundRows === "function" ? nxV3FoundRows(t) : ""}${st(T("LIQUIDITY", "LIQUIDEZ"), nxV3Usd(t.liq || null))}${st(T("TOP WALLETS IN IT", "CARTEIRAS DO MAPA NELE"), t.e.length || "—")}</div>
+<div class="dt">${typeof nxV3FoundRows === "function" ? nxV3FoundRows(t) : ""}${st(T("LIQUIDITY", "LIQUIDEZ"), nxV3Usd(t.liq || null))}${W.o && !W.m ? st(T("UNDER OBSERVATION IN IT", "EM OBSERVAÇÃO NELE"), W.o) : st(T("TOP WALLETS IN IT", "CARTEIRAS DO MAPA NELE"), (W.m || "—") + (W.o ? " · +" + W.o + " OBS" : ""))}</div>
 <p class="nt">${open ? `<b class="pk">${nxUiPkSay(je[t.id])}</b> ` + T("Tap the bubble again, or OPEN, to see its whole map.", "Toque na bolha de novo, ou em ABRIR, para ver o mapa inteiro dele.") : T("Tap a bubble: the map opens lightly around it.", "Toque numa bolha: o mapa se abre de leve em volta dela.")} ${T("Observation only, not a signal to buy.", "Só observação, não é sinal de compra.")}</p>
 <div class="ac"><button type="button" class="nxui-b" data-ui="twatch2" data-id="${t.id}" aria-pressed="${on}">${on ? T("ALERT ON ✓", "ALERTA LIGADO ✓") : T("ALERT ME", "ME AVISE")}</button><button type="button" class="nxui-g" data-open="t:${t.id}" data-nav>${T("OPEN ›", "ABRIR ›")}</button></div>
 </div>`;

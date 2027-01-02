@@ -168,6 +168,9 @@ function nxUiWSet() {
 }
 // (a wallet under observation of Solana, off: "few", can be picked while it is on the map: with the filter of networks on Solana)
 function nxUiFew(w) { return !!w && w.off === "few"; }
+// the wallets that traded a token: how many are of the map (m) and how many are under observation (o). The second ones are not "wallets of
+// the map": the page says of them that they are not on it yet, so no sentence counts them as such
+function nxUiTokW(t) { let m = 0, o = 0; for (const e of t.e || []) nxUiFew(ae[e.w]) ? o++ : m++; return {m, o}; }
 function nxUiSel() {
   const L = nxUiWList(), w = NXUI.sel && ae[NXUI.sel];
   return w && (L.includes(w) || typeof nxSoFewOn === "function" && nxSoFewOn(w)) ? w : L[0] || null;
@@ -246,7 +249,7 @@ function nxUiTOk(t) {
   if (f.t3 && !(t.born && Date.now() / 1e3 - t.born < 3 * 86400)) return false;
   if (f.fresh && !(Date.now() / 1e3 - ((t.kr || {}).in || t.kin || 0) < NXUI.fresh)) return false;
   if (f.vol && nxV3VolLevel(t) !== 2) return false;
-  if (f.hold) { const c = typeof nxWiToken === "function" ? nxWiToken(t) : null; if (!(c && c.live ? c.i > 0 : t.e.some(e => e.rc > .5))) return false; }
+  if (f.hold) { const c = typeof nxWiToken === "function" ? nxWiToken(t) : null; if (!(c && c.live ? c.i > 0 : t.e.some(e => e.rc > .5 && !nxUiFew(ae[e.w])))) return false; }
   return true;
 }
 function nxUiTAny() { const f = NXUI.f; return !!(f.tnet || f.t3 || f.vol || f.hold || f.fresh); }

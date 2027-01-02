@@ -75,7 +75,7 @@ function nxUiTokLine(t) {
   return `${_(nxNet(t.chain).n)} · ${nxV3Age(t.born)} ${T("old", "de vida")}${a ? ` · <button type="button" class="ca" data-ui="copy" data-v="${_(a)}" title="${T("Copy the contract address", "Copiar o endereço do contrato")}">${a.slice(0, 6)}…${a.slice(-4)} ⧉</button>` : ""}${w && w.line ? ` · <span class="wt">${w.line}</span>` : ""}`;
 }
 function nxUiTokChipsL(t) {
-  const T = nxUiT, C = nxUiChecks(t), rj = nxV3Rej(t), R = nxUiReds(t), H = nxUiHolders(t), n = t.e.length, kn = H.in.length + H.out.length;
+  const T = nxUiT, C = nxUiChecks(t), rj = nxV3Rej(t), R = nxUiReds(t), H = nxUiHolders(t), n = t.e.length, kn = H.in.length + H.out.length, W = nxUiTokW(t);
   const a = rj ? [rj.k === "obs" ? "care" : "no", rj.k === "obs" ? T("UNDER OBSERVATION", "EM OBSERVAÇÃO") : T("REJECTED", "REJEITADO")]
     : nxV3LiveFail(t) ? ["no", T("OUT OF THE FILTER[ NOW]", "FORA DO FILTRO[ AGORA]")]
     : nxV3Unseen(t) ? ["care", nxV3Unseen(t) === "wait" ? T("WAITING[ FOR THE LIVE LIST]{…}", "ESPERANDO[ A LISTA AO VIVO]{…}") : T("OFF THE LIST[ NOW]", "FORA DA LISTA[ AGORA]")]
@@ -84,7 +84,9 @@ function nxUiTokChipsL(t) {
     : ["", nxUiRedsReady(t) ? T("NO RED FLAG[ FOUND SO FAR]", "[NENHUMA]{SEM} RED FLAG[ ACHADA ATÉ AGORA]") : T("READING[ THE RED FLAGS]…", "LENDO[ AS RED FLAGS]…")];
   const c = !n ? ["", T("NO[ TOP] WALLET[ TRADED IT]", "[NENHUMA CARTEIRA DO MAPA NEGOCIOU]{SEM CARTEIRAS}")]
     : H.live && kn ? ["bl", T(`${H.in.length} OF ${kn}[ TOP WALLETS${kn < n ? " READ" : ""} STILL] HOLD`, `${H.in.length} DE ${kn}[ CARTEIRAS DO MAPA${kn < n ? " LIDAS" : ""} AINDA] SEGURAM`)]
-    : ["bl", T(`${n}[ TOP] ${n === 1 ? "WALLET" : "WALLETS"}[ TRADED IT]`, `${n} ${n === 1 ? "CARTEIRA[ DO MAPA NEGOCIOU]" : "CARTEIRAS[ DO MAPA NEGOCIARAM]"}`)];
+    : W.m ? ["bl", T(`${W.m}[ TOP] ${W.m === 1 ? "WALLET" : "WALLETS"}[ TRADED IT]`, `${W.m} ${W.m === 1 ? "CARTEIRA[ DO MAPA NEGOCIOU]" : "CARTEIRAS[ DO MAPA NEGOCIARAM]"}`) + (W.o ? T(`[ · +${W.o} UNDER OBSERVATION]`, `[ · +${W.o} EM OBSERVAÇÃO]`) : "")]
+    // (only wallets under observation traded it: they are not "of the map" yet)
+    : ["bl", T(`${W.o} ${W.o === 1 ? "WALLET" : "WALLETS"}[ UNDER OBSERVATION TRADED IT]{ OBS}`, `${W.o} ${W.o === 1 ? "CARTEIRA" : "CARTEIRAS"}[ EM OBSERVAÇÃO ${W.o === 1 ? "NEGOCIOU" : "NEGOCIARAM"}]{ OBS}`)];
   return [[a, "checks"], [b, "flags"], [c, "hold"]];
 }
 // on the phone the three must fit in one row: the words in [brackets] are left out there, and the ones in {braces} only show there

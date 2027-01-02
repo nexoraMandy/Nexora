@@ -68,6 +68,21 @@ test('a token that just passed the scan has its picture at once, and "no picture
     img = 'Other98765'; t += 16000; r = await call('../api/logo.js', {t: TOK, v: 'Other98765'}); assert.equal(r.code, 200); assert.match(r.h['Cache-Control'], /max-age=604800/, 'the new picture, not the old one');
   } finally { Date.now = now; global.fetch = was; w.back(); }
 });
+test('a token of the page keeps its name on the card when the price source does not answer', async () => {
+  // (seen on the test site on 02/01/2027: the card of a token of Solana came out with its address for a name; its robot does not run there, and DEX Screener did not answer)
+  const S = require('../api/_share_tokens.json'), M = require('../api/_market_tokens.json');
+  assert.ok(S.sy && Object.keys(S.sy).length >= M.length - 1, 'the build writes the name of every token of the page');
+  const pick = chain => { const t = M.find(t => t.chain === chain && S.sy[t.chain === 'solana' ? t.address : t.address.toLowerCase()]); return t && (t.chain === 'solana' ? t.address : t.address.toLowerCase()); };
+  const w = world([]);          // the lists of the robots are empty and DEX Screener answers nothing
+  try {
+    const {info} = require('../api/_share.cjs');
+    for (const a of [pick('robinhood'), pick('solana')].filter(Boolean)) {
+      const d = await info('t', a);
+      assert.ok(d, a); assert.equal(d.name, '$' + S.sy[a]); assert.equal(d.fdv, null, 'and no number is made up');
+    }
+  } finally { w.back(); }
+});
+
 test('a wrong request is refused', async () => {
   for (const q of [{t: 'x'}, {}, {t: TOK, url: 'https://evil.example'}]) { assert.equal((await call('../api/logo.js', q)).code, 400); assert.equal((await call('../api/chart.js', q)).code, 400); }
   for (const q of [{k: 'x', a: TOK}, {k: 't', a: '0x1'}, {k: 't', a: TOK, d: '<svg>'}, {k: 't', a: TOK, u: '1'}]) assert.equal((await call('../api/card.js', q)).code, 400);

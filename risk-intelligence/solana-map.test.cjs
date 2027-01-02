@@ -108,3 +108,20 @@ test('the robot that reads the state of the wallets never takes a wallet of Sola
   const list = JSON.parse(read('api/_share_wallets.json')).list, evm = /^0x[0-9a-f]{40}$/;
   if (list.some(w => w[2] === 'solana')) assert.ok(list.filter(w => w[2] === 'solana').every(w => !evm.test(w[0])) && list.some(w => evm.test(w[0])));
 });
+
+test('a wallet under observation that traded a token is never called a wallet of the map', () => {
+  const game = read('scripts/redesign_game.js'), pages = read('scripts/redesign_pages.js');
+  const mk = lang => new Function('ae', 'nxUiT', 'nxUiPkSats', fn(ui, 'nxUiFew') + ';' + fn(game, 'nxUiPkSay') + '; return {W: nxUiTokW, say: nxUiPkSay};')(
+    {a: {}, b: {off: 'few'}, c: {off: 'few'}, d: {off: 'zero'}}, (en, pt) => lang === 'pt' ? pt : en, n => ({n: n.d.e.length, held: 0}));
+  const en = mk('en'), pt = mk('pt'), tok = (...ws) => ({k: 't', d: {e: ws.map(w => ({w}))}});
+  assert.deepStrictEqual(en.W(tok('a', 'b', 'c').d), {m: 1, o: 2});
+  assert.deepStrictEqual(en.W(tok('a', 'd').d), {m: 2, o: 0});      // emptied, idle...: a wallet of the map that is out for now, not one that never reached it
+  assert.strictEqual(en.say(tok('b')), 'On the map: 1 wallet under observation traded it.');
+  assert.strictEqual(pt.say(tok('b', 'c')), 'No mapa: 2 carteiras em observação negociaram ele.');
+  assert.strictEqual(pt.say(tok('a', 'b')), 'No mapa: 1 carteira do mapa e 1 em observação negociaram ele.');
+  assert.strictEqual(pt.say(tok('a')), 'No mapa: 1 carteira do mapa negociou ele.');
+  // the answer on top of the token page, the row of the card at the side, and the filter "held by top wallets"
+  assert.match(pages, /UNDER OBSERVATION TRADED IT\]\{ OBS\}/);
+  assert.match(game, /W\.o && !W\.m \? st\(T\("UNDER OBSERVATION IN IT", "EM OBSERVAÇÃO NELE"\), W\.o\)/);
+  assert.match(ui, /t\.e\.some\(e => e\.rc > \.5 && !nxUiFew\(ae\[e\.w\]\)\)/);
+});

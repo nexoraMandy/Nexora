@@ -51,7 +51,7 @@ async function token(a, full) {
   if (line && px) { const now = Date.now() / 1000; while (line.length && line[line.length - 1][0] >= now) line.pop(); line.push([now, px]); }
   const more = full && {p: S ? since(seen, out, line, px) : null, S, line, out: !!out, no: !!out && out.rk !== 'obs', st: out ? {perm: 'perm', obs: 'obs', mkt: 'mkt'}[out.rk] || 'perm' : on ? 'on' : 'map', why: (out && out.why) || [], g: row.g || {}, at: Date.now() / 1000,
     hd: (on || out && out.rk === 'obs') && row.hd && row.hd.lv === 'alert' && Array.isArray(row.hd.it) && row.hd.it[0] || null, th: said.th[a] || null, ds: row.pj && typeof row.pj.d === 'string' ? row.pj.d : null, nw: Math.max(said.nw[a] || 0, Array.isArray(row.lk) ? row.lk.length : 0)};
-  return {...more, k: 't', a, chain, name: name(row.sym || p && p.baseToken.symbol, a), state: st[0], tone: st[1], fdv: num(q.fdv) ?? num(row.fdv), liq: num(q.liquidityUsd) ?? num(row.liq), c24: num(q.change24h) ?? num(row.chg24), c6: num(q.change6h), c1: num(q.change1h), born: q.pairCreatedAt || null, ten: on ? state.list.indexOf(on) < 10 : false};
+  return {...more, k: 't', a, chain, name: name(row.sym || p && p.baseToken.symbol || said.sy && said.sy[a], a), state: st[0], tone: st[1], fdv: num(q.fdv) ?? num(row.fdv), liq: num(q.liquidityUsd) ?? num(row.liq), c24: num(q.change24h) ?? num(row.chg24), c6: num(q.change6h), c1: num(q.change1h), born: q.pairCreatedAt || null, ten: on ? state.list.indexOf(on) < 10 : false};
 }
 // the wallets of the map in the order of now: the ones read again and the changes of the night, as the page does it (nxV3ApplyWallets in scripts/wallets_v3.js)
 function mapNow(built, rot, life) {
