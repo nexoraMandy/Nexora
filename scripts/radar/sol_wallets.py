@@ -234,7 +234,7 @@ def read(minutes=25, most=400):
             save('got.pkl', got)
 
     def count(w):
-        if w in lists or time.time() > end:
+        if len(lists.get(w) or ()) == 4 or time.time() > end:
             return
         try:
             L = S.sigs(w, since=since, most=1000, end=end)
@@ -247,15 +247,19 @@ def read(minutes=25, most=400):
         if len(L) > MAX_TXS or len(L) < MIN_TXS:
             return keep(w, {'why': 'BOT_HIGH_FREQUENCY' if len(L) > MAX_TXS else 'FEW', 'n': len(L)})
         with lock:
-            lists[w] = (len(L), [x[0] for x in L if not x[3]], L[-1][2])
+            # strangers write in this list too (dust), so a list without a pause proves nothing by itself: it only sends the wallet to the end of the row
+            lists[w] = (len(L), [x[0] for x in L if not x[3]], L[-1][2], awake([x[2] for x in L if not x[3]]))
 
     def one(w):
-        n, ok, at = lists[w]
+        n, ok, at = lists[w][:3]
         if time.time() > end:
             return
         try:
             R = S.read(ok[:FIRST_LOOK], end=end, strict=False)
             k, made = quick(events(w, R, px))
+            own = [r['t'] for r in R.values() if w in r['g']]
+            if awake(own) >= AWAKE or max(crumbs(w, R).values(), default=0) >= CRUMBS:
+                return keep(w, {'why': 'BOT_HIGH_FREQUENCY', 'n': n})
             if len(ok) > FIRST_LOOK:
                 if k >= 2 and made <= 0 or k < 2:
                     return keep(w, {'why': 'LOOKED', 'n': n, 'made': round(made), 'tokens': k})
@@ -268,8 +272,8 @@ def read(minutes=25, most=400):
             log('  ', w[:6], type(e).__name__, str(e)[:80])
     S.many(count, [w for w in todo if w not in got], 6)
     save('lists.pkl', lists)
-    left = sorted((w for w in todo if w in lists and w not in got), key=lambda w: len(lists[w][1]) / (1 + max(0, promise(cand[w]))))
-    log('counted:', dict(collections.Counter(x.get('why') or 'READ' for x in got.values())), '·', len(left), 'to open, of', [len(lists[w][1]) for w in left[::max(1, len(left) // 10)]], 'transactions')
+    left = sorted((w for w in todo if w in lists and w not in got), key=lambda w: (len(lists[w]) > 3 and lists[w][3] >= AWAKE, len(lists[w][1]) / (1 + max(0, promise(cand[w])))))
+    log('counted:', dict(collections.Counter(x.get('why') or 'READ' for x in got.values())), '·', len(left), 'to open, of', [len(lists[w][1]) for w in left[::max(1, len(left) // 10)]], 'transactions ·', sum(len(lists[w]) > 3 and lists[w][3] >= AWAKE for w in left), 'whose list never rests')
     S.many(one, left, 5)
     log(len(got), dict(collections.Counter(x.get('why') or 'READ' for x in got.values())), S.stat)
 
