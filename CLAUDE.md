@@ -3440,7 +3440,7 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 |---|---|---|---|---|
 | 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, The Suitcase, The Double, I Was Wrong |
 | 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open, Fourteen Files |
-| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Last Show, Thirteen Wallets |
+| 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Last Show, Thirteen Wallets, You Didn't See That |
 | 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase, Thirteen Wallets |
 | 2 | Let me check this dev's wallet. | Deixa eu ver a carteira desse dev. | começar a olhar uma carteira | Eighteen Seconds, The Suspect, Who Holds It, I Was Wrong |
 | 2 | The dev sold through a side wallet. Out. | O dev vendeu por uma carteira lateral. Tá fora. | carteira abastecida pelo dev vendeu | Dev Wallet Map, Scan Queue |
@@ -3451,7 +3451,7 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 | 3 | Open one and follow the money. | Abra uma e siga o dinheiro. | convite para abrir um caso | — |
 | 3 | Follow the money. | Siga o dinheiro. | o rastro do dinheiro começa | The Boss, The Suitcase, The Double |
 | 3 | Back already? | Já voltou? | alguém que volta: a pessoa, ou o culpado | The Repeat Offender |
-| 3 | Let's find something interesting. | Bora achar alguma coisa interessante. | antes de mexer nos arquivos | Mandy Files, Mandy Picks, You Check, The Double |
+| 3 | Let's find something interesting. | Bora achar alguma coisa interessante. | antes de mexer nos arquivos | Mandy Files, Mandy Picks, You Check, The Double, You Didn't See That |
 
 - A contagem veio do som dos próprios vídeos, comparado com cada gravação. As que o dono tirou da lista ("Only clean devs…", "Good news…", "He spread tokens…", "There you are.", "Scanning the dev's moves.") continuam no site como falas normais.
 - As outras gravações usadas nos filmes (`FILMS`, no mesmo arquivo) também nunca são apagadas.
@@ -3714,6 +3714,11 @@ Pedido do dono: "vamos fazer um novo video, mude a musica se preciso, video bem 
 - `out/the-house/`: `NEXORA-The-House-10s.mp4`, o `README.md` (como refazer) e o `ROTEIRO.md` (o filme inteiro, proposta). Sem o nome dos tokens nem do launchpad: ele diz em público que robôs negociam os tokens dele.
 - **Música nova, GOING, GOING** (`music.py`): 120 batidas por minuto, uma batida = 15 quadros; instrumentos gravados de verdade. Corte, mão que sobe e palavra forte caem na batida; a lista das mãos é uma só, para a imagem e para o som.
 - **A boca não abre mais antes da frase** (`perform.py`, a janela de cada fala); vale para todo filme novo com ela.
+
+### Teaser da Solana "You Didn't See That" (02/01/2027; fora do site)
+Pedido do dono: "Faz um teaser de mistério da Mandy mexendo no computador e a câmera mostra de leve $SOLANA com o token da Solana e etc"; e, perguntado qual Mandy: "A de moletom azul" (a original, não a detetive). `out/solana-teaser/` (20,5 s, em pé, inglês, com a voz dela; o `README.md` diz como refazer).
+- É só mistério: sem data, sem "soon", sem compra. **O site ainda não lê a Solana:** postar é avisar que ela vem.
+- A mesa dela em 3D (notebook, mãos sem luva, manga do moletom, moeda: `laptop.js`, `sign.js`) serve para outros vídeos da Mandy original no computador. O motor do rosto e do quarto dela continua só na branch `claude/brave-wozniak-lb3za0` (`out/mandy-series`).
 
 ### Caso 014 do MANDY FILES: "The Double" / "A Sósia" (31/12/2026; PREMIUM, aberto)
 Pedido do dono, antes de dormir: "gere um arquivo, né? Dá uma investigada aí no que você viu. Faça o arquivo, lance no site". O que tinha sido visto: o golpe do endereço parecido do $HYDRA.
@@ -4225,6 +4230,7 @@ out/the-double/                           → o filme "The Double" (caso 014): o
 out/i-was-wrong/                          → o vídeo "I Was Wrong": a Mandy na frente do mapa 3D, os 44 tokens com o mesmo nome e o original
 out/ooze-video/                           → o vídeo "Thirteen Wallets": o mapa de um token em 3D, com a câmera correndo pelas ligações, e o Ano-Novo da Mandy em roxo
 out/fourteen-files/                       → o vídeo de Ano-Novo "Fourteen Files": o computadorzinho, os catorze casos na mesa, o swing de Auld Lang Syne
+out/solana-teaser/                        → o teaser "You Didn't See That": a Mandy de moletom azul no computador, a mesa em 3D e a logo da Solana nos olhos dela
 out/the-house/                            → o filme "The House" (em preparação): os dez segundos, o roteiro e a música nova
 out/mandy-3d/                              → a Mandy detetive em 3D: o modelo de referência, a bancada, as medidas, os clipes da página (site/) e as cenas da abertura (opening/)
 scripts/mandy_noir.py, mandy_files_act.js → a Mandy detetive na mesa do MANDY FILES: dos quadros de out/mandy-site aos clipes (assets/noir/) e o tocador
