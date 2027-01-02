@@ -3861,9 +3861,11 @@ O dono mandou o conceito "Nexora full redesign concept · by Paparazzi" (18 pág
     páginas; a FILA DO SCAN não mudou). Um toque numa bolha abre o mapa de leve em volta dela (`nxUiTap2`, `nxUiPeek`, `nxUiPkDraw`: as vizinhas se afastam, saem dela até 8 ligações que o site já tem, e o cartão ao lado diz o
     que é); ABRIR, ou o segundo toque, abre a página inteira. O cartão do token escolhido: `nxUiTSide`. Os filtros dos tokens valem também no mapa (`nxUiTMap`).
   - **MENU DE JOGO, SONS E FASE 1** ("O menu volta a ideia de parecer um menu de vídeo game… Efeitos sonoros ligados de fábrica. Mandy e música desligado… Troque beta por fase 1"): o item **06 OPTIONS** abre as opções (efeitos,
-    música, voz da Mandy, idioma, alertas, carteira, gráficos, telas ao vivo; no celular, dentro da folha MAIS), as teclas ficam escritas embaixo do menu, e FASE 1 aparece ao lado do nome e no rodapé (com `?ui=old` continua BETA 1.1).
+    música, voz da Mandy, idioma, alertas, carteira, gráficos, telas ao vivo; no celular, dentro da folha MAIS), e FASE 1 aparece ao lado do nome e no rodapé (com `?ui=old` continua BETA 1.1).
     Três chaves de som (`NXUIS`; `nx_sfx`, `nx_mus`, `nx_voz` no navegador): efeitos ligados, música e voz desligadas. O botão do topo e a tecla M calam tudo e devolvem o que estava ligado. Dentro do MANDY FILES a banda toca,
     a não ser que a pessoa tenha desligado a música à mão. As TVs laterais são uma opção (TELAS AO VIVO; o dono: "TVs laterais opcionais ficou interessante").
+  - **SEM ESCOLHER O MENU PELAS TECLAS** (o dono, no mesmo dia, depois de ver a linha "↑ ↓ ESCOLHER · ENTER ABRIR · M MUDO" embaixo do menu: "Tire isso de selecionar menu com teclas"): a linha saiu, e no desenho novo
+    as setas não andam mais pelo menu nem pelas listas (`nxUiKeysOff`, remendo no `redesign.py`): elas rolam a página, como em qualquer site. Tab e Enter continuam, e a tecla M ainda cala tudo. Com `?ui=old` vale o de antes.
   - **O MENU FICA COMO ESTÁ.** O dono viu seis ideias de menu de jogo grande na página privada "Menu de jogo da Nexora" (prévia ao vivo, tela de título com CONTINUAR, roda de atalhos, abas de ombro, ficha do jogador com
     missões, controle de videogame) e respondeu: "O menu do jogo não ficou bom, permanece no menu que está". Nenhuma entra; não propor de novo sem ele pedir.
   - **ALERTAS COM NOTIFICAÇÃO** ("Ao ligar o alerta ligue a notificação… em breve terá também alertas no Telegram com base nas wallets que a pessoa segue"): VIGIAR (carteira) e ME AVISE (token) pedem a permissão de
@@ -3905,7 +3907,7 @@ O dono mandou o conceito "Nexora full redesign concept · by Paparazzi" (18 pág
 - **Testado (02/01):** computador 1440×900 e iPhone 13, inglês e português, sem erros de página: etapa 1, 42 + 33 conferências de uso; etapa 2, 58 + 60 no computador e 57 + 59 no celular (token, carteira, mapa do dev, menu
   de compra, premium, a visita guiada e o `?ui=old`); os 25 alvos da visita guiada nos dois aparelhos; tudo de novo na página minificada do deploy; `node --test risk-intelligence/*.test.*` (381). Os testes ficam no rascunho
   (`t_ui.js`, `t_ui2.js`, `tour.js`). Não visto num aparelho de verdade.
-- **Testado na etapa 3 (02/01):** as conferências das etapas 1 e 2 refeitas com os padrões novos (85 e 119); 188 da etapa 3 (`t_ui3.js`: o mapa em dois tempos com toques de verdade, menu, FASE 1, as cinco perguntas, SINAIS,
+- **Testado na etapa 3 (02/01):** as conferências das etapas 1 e 2 refeitas com os padrões novos (85 e 119); 194 da etapa 3 (`t_ui3.js`: o mapa em dois tempos com toques de verdade, menu, FASE 1, as cinco perguntas, SINAIS,
   RECÉM-ADICIONADOS, o GUIA com os 14 botões um por um, o roadmap), computador e celular, inglês e português; 52 da análise grátis (`t_free.js`, com a carteira, o saldo e a fila simulados); o mapa de fases nos dois aparelhos e
   idiomas (`t_road.js`); as notificações (`t_nt.js`); os 25 alvos da visita guiada; a página minificada do deploy; as versões com cada chave desligada (só param as duas que já paravam no `main`); `node --test
   risk-intelligence/*.test.*` (391) e os testes dos robôs (`test_record`, `test_top10`, `test_base`, `test_ink`, `test_search`, `test_stories`). Sem erros de página. Não visto num aparelho de verdade; o som não foi ouvido.

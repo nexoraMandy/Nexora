@@ -262,6 +262,10 @@ def apply(html: str) -> str:
         if foot in html:
             once(foot, foot.replace('<span>', '<span id="nxuiph" data-noi18n>'))
             break
+    # as setas do teclado não escolhem mais o menu (o dono, 02/01/2027: "Tire isso de selecionar menu com teclas"): no desenho novo elas fazem o que fazem
+    # em qualquer página (rolar). Tab e Enter continuam, como em todo site; com ?ui=old vale o de antes
+    once('if("ArrowDown"===e.key||"ArrowUp"===e.key){e.preventDefault();const t=Q("[data-nav]")',
+         'if(("ArrowDown"===e.key||"ArrowUp"===e.key)&&!nxUiKeysOff()){e.preventDefault();const t=Q("[data-nav]")')
     # o código novo entra por último: os remendos de cima não podem casar com ele
     at = 'function R(){const e=ut.view,t=ut.id,n=500,a=280;'
     once(at, cfg + js_source('redesign.js') + '\n' + js_source('redesign_pages.js') + '\n' + js_source('redesign_game.js') + '\n' + js_source('redesign_more.js') + '\n' + at)

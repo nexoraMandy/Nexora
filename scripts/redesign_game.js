@@ -297,7 +297,9 @@ function nxUiOptSet(k) {
   if (k === "gfx") { const f = X("#fxb"); f && f.click(); NXUIS.sfx && i("metal"); return void setTimeout(nxUiOptPaint, 60); }
   if (k === "tv") { const on = !nxUiHtml.classList.contains("nxui-tv"); nxUiHtml.classList.toggle("nxui-tv", on); nxUiLS("nx_tv", on ? "1" : "0"); NXUIS.sfx && i("metal"); nxUiOptPaint(); }
 }
-// the menu: 06 OPTIONS, the phase of the project under the name, and the keys that work, as a game says them
+// the menu: 06 OPTIONS and the phase of the project under the name. (The line of keys under the menu, "↑ ↓ SELECT · ENTER OPEN · M MUTE", and the choosing of
+// the menu with the arrow keys left at the owner's word, 02/01/2027: "Tire isso de selecionar menu com teclas".)
+function nxUiKeysOff() { return !!NXUI.on; }          // the arrow keys do not walk the menu in the new design (they scroll, as on any page)
 function nxUiMenu2() {
   const T = nxUiT, ul = X("#menu"), ph = T("PHASE 1", "FASE 1");
   if (!ul) return;
@@ -307,13 +309,11 @@ function nxUiMenu2() {
     li.innerHTML = '<button class="mi" id="nxuiob" type="button" data-nav data-ui="opts" data-noi18n aria-haspopup="dialog" aria-expanded="false"></button>';
     ul.appendChild(li); b = li.firstChild;
     const pop = document.createElement("div"); pop.id = "nxuiop"; pop.className = "nxui-op"; pop.setAttribute("role", "dialog"); pop.setAttribute("data-noi18n", ""); document.body.appendChild(pop);
-    const hud = X("#hud"); if (hud) { const p2 = document.createElement("div"); p2.id = "nxuiop2"; p2.className = "nxui-op in"; p2.setAttribute("data-noi18n", ""); hud.appendChild(p2);
-      const k = document.createElement("p"); k.id = "nxuikh"; k.setAttribute("data-noi18n", ""); k.setAttribute("aria-hidden", "true"); hud.appendChild(k); }
+    const hud = X("#hud"); if (hud) { const p2 = document.createElement("div"); p2.id = "nxuiop2"; p2.className = "nxui-op in"; p2.setAttribute("data-noi18n", ""); hud.appendChild(p2); }
     const lp = X(".logo p"); if (lp) { const s = document.createElement("span"); s.id = "nxuipb"; s.className = "nxui-ph"; s.setAttribute("data-noi18n", ""); lp.after(s); }
   }
   ul.appendChild(b.parentNode);
   b.innerHTML = `<span class="bul"></span><span class="no">0${ul.querySelectorAll(".mi").length}</span>${T("OPTIONS", "OPÇÕES")}`;
-  const kh = X("#nxuikh"); kh && (kh.innerHTML = `<b>↑ ↓</b> ${T("SELECT", "ESCOLHER")} <b>ENTER</b> ${T("OPEN", "ABRIR")} <b>M</b> ${T("MUTE", "MUDO")}`);
   const pb = X("#nxuipb"); pb && (pb.textContent = ph);
   const ft = X("#nxuiph"); ft && (ft.textContent = "NEXORA · " + ph);
   nxUiOptPaint();
