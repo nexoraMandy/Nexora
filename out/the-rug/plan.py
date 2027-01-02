@@ -4,7 +4,7 @@ import json, math, os, sys, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) + '/../good-cop/eps'); from put import M, ss, mix, spring, out, save_day, save_night
 DUR = 38.; TY = -8.15; RX, RZ, RR, RH = 1.42, 7.2, .875, 3.5
 TIP, FLOP = 1.02, 1.25; GRAB, DROP = 14.75, 16.5; BUT, BUT1 = 15.25, 15.52; SOCK, SOCK1 = 15.74, 16.06; TUG = (25.5, 26.0); YANK = 28.06; SLIP, THUD, HATU, HATL = 28.84, 29.30, 29.62, 30.0
-DAY = [(0, 3), (13.5, 17.5), (23, 25), (30.5, 32)]; NIGHT = [(3, 6.5), (9, 13.5), (19, 23), (26.5, 28), (28.6, 30.5), (33.5, 35.5)]; FLOOR = [(25, 26.5), (28, 28.6)]; VIEW = dict(p=[0, -9.5, 13.5], to=[0, .42, 0], fov=36)
+DAY = [(0, 3), (13.5, 17.5), (23, 25), (30.5, 32)]; NIGHT = [(3, 6.5), (9, 13.5), (19, 23), (26.5, 28), (856 / 30, 30.5), (33.5, 35.5)]; FLOOR = [(25, 26.5), (28, 856 / 30)]; VIEW = dict(p=[0, -9.5, 13.5], to=[0, .42, 0], fov=36)
 
 
 def look(t):
@@ -73,7 +73,7 @@ def world(t):
     if b is not None: o['button'] = ['', b]
     if s is not None: o['sock'] = ['', s if t < 19 else M(-.55, TY, 9.9, -.5) if 23 <= t < 26 or 30.5 <= t < 32 else M(-.35, TY, 10.9, -.5)]
     if 19 <= t < 25 or 26.5 <= t < 32 or t >= 33.5: o['mat'] = mat(t); o['case'] = ['', M(-3.05, TY, 9.1, .45, s=.72)]
-    if 28.6 <= t < 30.5:
+    if 28.5 <= t < 30.5:
         q = legs(t); v = t - THUD
         if q is not None: o['boots'] = ['', q]
         if v > 0: j = math.exp(-v * 6.5) * abs(math.sin(v * 13)); [o.__setitem__(k, [o[k][0], M(0, h * j, 0) @ o[k][1]]) for k, h in (('mat', .62), ('sock', .95), ('button', 1.2), ('case', .5)) if k in o]      # the table jumps

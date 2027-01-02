@@ -1,6 +1,6 @@
 """THE RUG: the pictures of the good cop, the black cards (../good-cop/eps/day.py), and the floor under both of them: one rug, the night on its far end and the morning on the near one. The pictures of the bad cop come finished from cop.js."""
 import sys; sys.path.insert(0, __file__.rsplit('/', 2)[0] + '/good-cop/eps'); import act, plan, day as D, cv2; from day import C, W, H, ss, np, BB, f32
-CARDS = dict(c1=(6.5, 9.), c2=(17.5, 19.), fl1=(25., 26.5), fl2=(28., 28.6), c3=(32., 33.5), end=(35.5, 38.)); DUR, HER, SPAN, CUTS, shot = D.setup(act, CARDS); VIEW = dict(u1=(0., 1.), u2=(1.2, 1.), u3=(-1.2, 1.05), u4=(.4, 1.)); w_ = D.WHITE
+CARDS = dict(c1=(6.5, 9.), c2=(17.5, 19.), fl1=(25., 26.5), fl2=(28., 856 / 30), c3=(32., 33.5), end=(35.5, 38.)); DUR, HER, SPAN, CUTS, shot = D.setup(act, CARDS); VIEW = dict(u1=(0., 1.), u2=(1.2, 1.), u3=(-1.2, 1.05), u4=(.4, 1.)); w_ = D.WHITE
 
 
 def half(key, top=False):
