@@ -297,7 +297,7 @@ function nxUiHead() {
   nxUiPgSee();
   const v = ut.view, n = nxV3In().length, all = nxV3.universe + (nxV3.base ? nxV3.base.checked : 0) + ((nxV3.ink || {}).wallets || 0), sub = X("#tsub"), rj = typeof nxRjOn === "function" && nxRjOn();
   // what was open lightly on a map closes when the person leaves it
-  if (NXUI.pk && (!dt(v) || rj || je[NXUI.pk.id] && je[NXUI.pk.id].k !== (v === "wallets" ? "w" : "t"))) { NXUI.pk = null; NXPH.pk = null; }
+  if (NXUI.pk && (!dt(v) || rj || je[NXUI.pk.id] && je[NXUI.pk.id].k !== (v === "wallets" ? "w" : "t"))) { NXUI.pk = null; nxUiPh().pk = null; }
   if (v === "wallets") sub.textContent = nxUiT(`${n} wallets kept out of ${nxV3Num(all)} checked. Bots, contracts, groups and losing wallets are removed.`, `${n} carteiras ficaram de ${nxV3Num(all)} analisadas. Robôs, contratos, grupos e carteiras no prejuízo saem.`);
   else if (v === "tokens" && !rj) sub.textContent = nxUiT("Tokens that pass every check right now. When one fails, it leaves the list and the reason is said.", "Tokens que passam em todas as checagens agora. Quando um falha, sai da lista e o motivo é dito.");
   dt(v) && sub.setAttribute("data-noi18n", ""); dt(v) || sub.removeAttribute("data-noi18n");

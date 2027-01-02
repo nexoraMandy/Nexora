@@ -85,6 +85,11 @@ def write_server(on):
     data = {'on': bool(on)}
     if on:
         data.update({k: CFG[k] for k in ('token', 'sym', 'dec', 'min', 'chain')})
+        import features
+        if features.on('redesenho'):
+            # ONE FREE SCAN A DAY for a connected wallet without the minimum (the owner, 02/01/2027: "Deixe a parte grátis por 1 pesquisa com a
+            # pessoa tendo que conectar"): api/scan.js, api/_scan_queue.cjs (freeLook / freeTake)
+            data['freeScan'] = 1
     SERVER_CFG.write_text(json.dumps(data, indent=1) + '\n')
 
 

@@ -12,6 +12,9 @@
 // closer, a few of its links come out of it (its tokens, or the wallets that traded it) and the card at the side says what it is. OPEN, or a second tap,
 // reveals the rest: the page of the wallet or of the token, with its whole map. Only what the page already knows is drawn: the links of the site.
 const NXUIK = {max: 8, maxS: 6, ms: 420, arc: 4.19};
+// (the physics of the map is a key of its own, `fisica_bolhas`: without it the map still opens, the neighbours just do not move away)
+const NXUIPH0 = {pk: null, pkk: 0, on: 0};
+function nxUiPh() { return typeof NXPH === "object" ? NXPH : NXUIPH0; }
 function nxUiPk() {
   const p = NXUI.pk, n = p && je[p.id];
   return NXUI.on && n && n.to > 0 && dt(ut.view) && nxUiMode() === "map" && !(typeof nxRjOn === "function" && nxRjOn()) ? p : null;
@@ -34,13 +37,13 @@ function nxUiPeek(id) {
   const n = id && je[id], S = NXCV, was = NXUI.pk;
   if (!n || !(n.to > 0)) {
     if (!was) return;
-    NXUI.pk = null; NXPH.pk = null; NXPH.on = 1;
+    NXUI.pk = null; nxUiPh().pk = null; nxUiPh().on = 1;
     if (dt(ut.view)) { try { nxGo(nxIV(ut.view), 420); NXusr = 0; } catch (e) {} nxCvHl(null); }
     return;
   }
   NXUI.pk = {id, at: performance.now(), s: null};
   NXUI.pq = [NXUI.mx || 0, NXUI.my || 0];
-  NXPH.pk = n; NXPH.pkk = 2.2; NXPH.on = 1;
+  nxUiPh().pk = n; nxUiPh().pkk = 2.2; nxUiPh().on = 1;
   // the map comes closer, lightly: the bubble at a size one can read, in the middle
   try {
     const k0 = Math.min((S.gw || 631) / 1e3, (S.gh || 500) / 560) || 1, slim = (S.gw || 631) < 520, R0 = n.r * n.ts * k0 * (n.k === "w" ? 1 : .8);
@@ -50,11 +53,11 @@ function nxUiPeek(id) {
   nxCvHl(id); typeof nxCvWake === "function" && nxCvWake(1200);
 }
 // how much room the neighbours leave around a bubble (the physics of the map asks): the open one keeps a clearing for what comes out of it
-function nxUiPkK(a, hv) { return a === NXPH.pk ? NXPH.pkk || 2.2 : a === hv ? 1.25 : 1; }
+function nxUiPkK(a, hv) { return a === nxUiPh().pk ? nxUiPh().pkk || 2.2 : a === hv ? 1.25 : 1; }
 // painted over the bubbles, in the frame of the map (x, y, radii in px). Returns 1 while something is still moving
 function nxUiPkDraw(c, t, k, ox, oy, d) {
   const p = nxUiPk();
-  if (!p) { if (NXPH.pk && !NXUI.pk) NXPH.pk = null; return 0; }
+  if (!p) { if (nxUiPh().pk && !NXUI.pk) nxUiPh().pk = null; return 0; }
   const n = je[p.id];
   if (n.dx == null || n.o < .05) return 0;
   const w = n.k === "w", sk = n.s * k, R = Math.max(NXCVR.min, n.r * sk * (w ? 1 : .8) * (n.ch || 1)), x = ox + n.dx * k, y = oy + n.dy * k;
@@ -62,7 +65,7 @@ function nxUiPkDraw(c, t, k, ox, oy, d) {
   if (!m) return 0;
   const slim = (NXCV.gw || 631) < 520, rs = Math.max(slim ? 9 : 10.5, Math.min(slim ? 16 : 23, R * .42)), step = m > 1 ? NXUIK.arc / (m - 1) : 0;
   const orbit = Math.max(R + rs + Math.max(10, R * .32), m > 1 ? (2 * rs + (slim ? 5 : 8)) / (2 * Math.sin(Math.min(1.5, step / 2))) : 0), kk = (orbit + rs + (slim ? 18 : 30)) / R;
-  if (Math.abs(kk - (NXPH.pkk || 0)) > .04 * kk) { NXPH.pkk = kk; NXPH.on = 1; }
+  if (Math.abs(kk - (nxUiPh().pkk || 0)) > .04 * kk) { nxUiPh().pkk = kk; nxUiPh().on = 1; }
   const el = t - p.at, f = slim ? 9 : 10.5, hc = "rgba(3,5,16,.86)";
   let busy = 0;
   // a soft clearing behind what comes out

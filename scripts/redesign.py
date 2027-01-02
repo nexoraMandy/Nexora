@@ -73,6 +73,38 @@ def bad_case():
     return None
 
 
+# UMA ANÁLISE GRÁTIS POR DIA (etapa 3): o que entra no código do premium (scripts/premium.js), só com o desenho novo
+FREE_JS = r'''  // ---- ONE FREE SCAN A DAY with the wallet connected (02/01/2027; only with the new design). The server counts it (api/scan.js); the page
+  // only remembers when the next one comes, so it does not send a scan that will be refused.
+  function freeOn() { return document.documentElement.classList.contains("nxui"); }
+  function freePt() { return /^pt/i.test(document.documentElement.lang || ""); }
+  function freeMem() { try { var m = JSON.parse(localStorage.getItem("nx_free") || "null"); return m && S.addr && m.a === S.addr && m.next > Date.now() ? m : null; } catch (e) { return null; } }
+  function freeSet(next) { try { S.addr && localStorage.setItem("nx_free", JSON.stringify({ a: S.addr, next: next })); } catch (e) {} }
+  function freeOk() { return freeOn() && !!S.addr && S.st === "low" && !freeMem(); }
+  function freeWhen(ms) { return new Date(ms).toLocaleTimeString(freePt() ? "pt-BR" : "en-US", { hour: "2-digit", minute: "2-digit", hour12: false }); }
+  function freeBox() {
+    if (!freeOn() || S.ok || S.why !== "queue") return "";
+    var m = freeMem(), pt = freePt();
+    var say = m ? (pt ? "A análise grátis de hoje já foi usada. A próxima libera às " + freeWhen(m.next) + "." : "Today's free scan is used. The next one opens at " + freeWhen(m.next) + ".")
+      : S.addr ? (pt ? "Você tem 1 análise grátis por dia com esta carteira conectada." : "You have 1 free scan a day with this wallet connected.")
+      : (pt ? "Conecte a carteira e ganhe 1 análise grátis por dia." : "Connect a wallet and get 1 free scan a day.");
+    return '<div class="nxpr-free' + (m ? " used" : "") + '"><b>' + (pt ? "GRÁTIS" : "FREE") + "</b><span>" + esc(say) + "</span></div>";
+  }
+  self.nxPrFreeSeen = function (r) {               // what the server answered to a scan that was sent
+    if (!r || !r.free || !r.free.next || !freeOn()) return;
+    freeSet(r.free.next);
+    r.ok && r.free.used && typeof nxToast === "function" && nxToast(freePt() ? "ANÁLISE GRÁTIS DE HOJE USADA · A PRÓXIMA LIBERA ÀS " + freeWhen(r.free.next) : "TODAY'S FREE SCAN USED · THE NEXT ONE OPENS AT " + freeWhen(r.free.next));
+  };
+  self.nxPrWhyQ = function () {                    // the sentence of the queue when it says no
+    if (!freeOn() || S.ok) return null;
+    var m = freeMem(), pt = freePt();
+    return m ? (pt ? "A análise grátis de hoje já foi usada: a próxima libera às " + freeWhen(m.next) + ". Com 250 mil $NEXORA na carteira você analisa sem limite." : "Today's free scan is used: the next one opens at " + freeWhen(m.next) + ". With 250,000 $NEXORA in the wallet you scan without a limit.")
+      : !S.addr ? (pt ? "Conecte a carteira: você tem 1 análise grátis por dia. Com 250 mil $NEXORA, sem limite." : "Connect a wallet: you get 1 free scan a day. With 250,000 $NEXORA, no limit.") : null;
+  };
+  self.nxPrFree = function () { return freeOn() && !S.ok ? { wallet: !!S.addr, ok: freeOk(), next: (freeMem() || {}).next || 0 } : null; };
+'''
+
+
 def apply(html: str) -> str:
     if MARK in html:
         return html
@@ -153,6 +185,19 @@ def apply(html: str) -> str:
         once('aria-label="Close">✕</button></div><button class="ca" type="button" data-copy', 'aria-label="Close">✕</button></div>${nxUiBefore(t)}<button class="ca" type="button" data-copy')
     if features.on('premium'):
         once("var perks = '<div class=\"nxpr-pk\"><small>'", "var perks = typeof nxUiPrem === \"function\" && nxUiPrem(S.why, C.free) || '<div class=\"nxpr-pk\"><small>'")
+        # ---- UMA ANÁLISE GRÁTIS POR DIA com a carteira conectada (02/01/2027, o dono: "Deixe a parte grátis por 1 pesquisa com a pessoa tendo
+        # que conectar"). Quem conta é o servidor (api/scan.js, api/_scan_queue.cjs); a página só lembra de quando volta a próxima.
+        once('  self.nxPrShow = show;\n', FREE_JS + '  self.nxPrShow = show;\n')
+        once('    if (S.ok) return false;\n    gate(why, info, retry);', '    if (S.ok) return false;\n    if (why === "queue" && freeOk()) return false;\n    gate(why, info, retry);')
+        once('      setOk(S.st === "ok");\n', '      setOk(S.st === "ok");\n      if (S.st === "low" && S.open && S.retry && S.why === "queue" && freeOk()) { var fr = S.retry; S.retry = null; close(); setTimeout(fr, 80); }\n')
+        once('  self.nxPrDenied = function (why, retry) {\n', '  self.nxPrDenied = function (why, retry, r) {\n    if (r && r.free && r.free.next && freeOn()) { freeSet(r.free.next); return show(why, null, retry); }\n')
+        once("main.innerHTML = head + (S.ok ? status : need + perks + status) + '<div class=\"nxpr-acts\">'", "main.innerHTML = head + (S.ok ? status : need + freeBox() + perks + status) + '<div class=\"nxpr-acts\">'")
+        if features.on('scan_real'):
+            once('holder: self.nxPrHolder ? nxPrHolder() : null }) });', 'holder: self.nxPrHolder ? nxPrHolder() : null }) }).then(function (r) { self.nxPrFreeSeen && nxPrFreeSeen(r); return r; });')
+            once('nxPrDenied("queue", again)', 'nxPrDenied("queue", again, r)', count=2)
+            once('{ msg.textContent = premiumMsg; self.nxPrDenied && nxPrDenied("queue", resend); }', '{ self.nxPrDenied && nxPrDenied("queue", resend, r); msg.textContent = self.nxPrWhyQ && nxPrWhyQ() || premiumMsg; }')
+            once('      show(T("Colocar na fila do scan é premium:', '      show(self.nxPrWhyQ && nxPrWhyQ() || T("Colocar na fila do scan é premium:')
+            once('var premiumMsg = T("Colocar na fila é premium:', 'var premiumMsg = self.nxPrWhyQ && nxPrWhyQ() || T("Colocar na fila é premium:')
     # o lugar aceso no menu (e na barra do celular): um token é de TOP TOKENS e uma carteira é de TOP WALLETS, de onde quer que a pessoa tenha vindo
     once('Q(".mi[data-menu]").forEach(e=>e.classList.toggle("act",e.dataset.menu===ut.list))',
          'Q(".mi[data-menu]").forEach(e=>e.classList.toggle("act",e.dataset.menu===nxUiAt()))', count=2)
@@ -195,11 +240,12 @@ def apply(html: str) -> str:
         a = 'c.globalAlpha = 1;\nif (Qe.length) {'
     once(a, 'nxUiPkDraw(c, t, k, ox, oy, d) && (busy = 1);\n' + a)
     # as vizinhas abrem espaço para ela (a física do mapa), e o espaço fica aberto enquanto ela estiver aberta
-    once('ra=a.r*a.ts*(a===hv?1.25:1)', 'ra=a.r*a.ts*nxUiPkK(a,hv)')
-    once('m=ra+b.r*b.ts*(b===hv?1.25:1)+G', 'm=ra+b.r*b.ts*nxUiPkK(b,hv)+G')
-    once('fa=a===dg||a===hv||a===c?0:1', 'fa=a===dg||a===hv||a===c||a===NXPH.pk?0:1')
-    once('fb=b===dg||b===hv||b===c?0:1', 'fb=b===dg||b===hv||b===c||b===NXPH.pk?0:1')
-    once('if(!hv)for(const e of L)e.px=e.py=e.vx=e.vy=0;NXPH.on=0', 'if(!hv&&!NXPH.pk)for(const e of L)e.px=e.py=e.vx=e.vy=0;NXPH.on=0')
+    if features.on('fisica_bolhas'):
+        once('ra=a.r*a.ts*(a===hv?1.25:1)', 'ra=a.r*a.ts*nxUiPkK(a,hv)')
+        once('m=ra+b.r*b.ts*(b===hv?1.25:1)+G', 'm=ra+b.r*b.ts*nxUiPkK(b,hv)+G')
+        once('fa=a===dg||a===hv||a===c?0:1', 'fa=a===dg||a===hv||a===c||a===NXPH.pk?0:1')
+        once('fb=b===dg||b===hv||b===c?0:1', 'fb=b===dg||b===hv||b===c||b===NXPH.pk?0:1')
+        once('if(!hv)for(const e of L)e.px=e.py=e.vx=e.vy=0;NXPH.on=0', 'if(!hv&&!NXPH.pk)for(const e of L)e.px=e.py=e.vx=e.vy=0;NXPH.on=0')
     # com uma bolha aberta de leve, o resto do mapa recua mais; e nenhum nome do mapa fica embaixo da chave MAPA | LUCRO da ficha
     once('const dimN = 1 - (1 - (ov ? NXCVR.dimO : NXCVR.dim)) * S.fo', 'const dimN = 1 - (1 - (ov ? nxUiPk() ? .34 : NXCVR.dimO : NXCVR.dim)) * S.fo')
     once('X("#nxnav .pad"), X("#nxhint.on")]', 'X("#nxnav .pad"), X("#nxhint.on"), nxUiOver()]')
@@ -211,7 +257,11 @@ def apply(html: str) -> str:
     once('function i(e){if(we.ctx&&we.on)try{', 'function i(e){if(we.ctx&&we.on&&nxUiSfx())try{')
     once('if("m"===e.key||"M"===e.key)return n(),o(!we.on),void(we.on&&i("metal"));', 'if("m"===e.key||"M"===e.key)return NXUI.on?void nxUiMute():(n(),o(!we.on),void(we.on&&i("metal")));')
     once('function y(e,t){Oe.voice=e&&!0;', 'function y(e,t){Oe.voice=e&&!0;nxUiVozSeen();')
-    once('<span>NEXORA · BETA 1.1</span>', '<span id="nxuiph" data-noi18n>NEXORA · BETA 1.1</span>')
+    # (o texto do rodapé é o da chave `intro_beta`; sem ela, o de antes)
+    for foot in ('<span>NEXORA · BETA 1.1</span>', '<span>NEXORA v0.5 · CINEMATIC BUILD</span>'):
+        if foot in html:
+            once(foot, foot.replace('<span>', '<span id="nxuiph" data-noi18n>'))
+            break
     # o código novo entra por último: os remendos de cima não podem casar com ele
     at = 'function R(){const e=ut.view,t=ut.id,n=500,a=280;'
     once(at, cfg + js_source('redesign.js') + '\n' + js_source('redesign_pages.js') + '\n' + js_source('redesign_game.js') + '\n' + js_source('redesign_more.js') + '\n' + at)

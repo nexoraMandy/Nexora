@@ -4,5 +4,6 @@
  "sym": "NEXORA",
  "dec": 18,
  "min": 250000,
- "chain": 4663
+ "chain": 4663,
+ "freeScan": 1
 }

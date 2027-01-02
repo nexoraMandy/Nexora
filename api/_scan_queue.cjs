@@ -16,6 +16,8 @@ const REFUSED = require('./_scan_refused.cjs');
 const MOD = { token: TOKEN, wallet: WALLET };
 const MAX_WAITING = Number(process.env.SCAN_MAX_WAITING || 40);
 const PER_IP_HOUR = Number(process.env.SCAN_PER_IP_HOUR || 20);     // it was 6 until every pasted address was scanned again (28/12/2026)
+const FREE_S = 86400;                                               // the free scan of a connected wallet comes back after this long
+const FREE_DAILY = Number(process.env.SCAN_FREE_DAILY || 150);      // and all the free scans of a day, of everybody, never pass this
 const JOB_MAX_MS = Number(process.env.SCAN_JOB_MAX_MS || 40 * 60 * 1000);   // owner, 22/12/2026 (it was 16)
 const maxOf = job => JOB_MAX_MS * (job.s && job.s.old ? 2 : 1);          // a launch of Bankr older than the public nodes keep: its months are read one by one (api/_scan_old.cjs)
 const IDLE_MS = 90 * 1000;                // no tick for this long = nobody was working on the job: not counted in its time
@@ -102,6 +104,27 @@ class Queue {
       ['DEL', this.k('tv')],               // the side TVs and the terminal panel show the new job on the next look
     ]);
     return { job, reused: false };
+  }
+
+  // ONE FREE SCAN A DAY for a connected wallet that does not hold the premium minimum (02/01/2027, the owner: "Deixe a parte grátis por 1
+  // pesquisa com a pessoa tendo que conectar"). Nobody signs anything, so an address proves nothing: the pass is counted three ways, by the
+  // wallet, by the visitor (so typing other addresses gives nothing more) and for everybody in the day (so the queue and the store are safe).
+  // freeLook = may this one go? (one command); freeTake = it went: the pass is spent (one pipeline). A scan that did not enter the queue
+  // (already being read, a contract, an empty wallet) spends nothing.
+  async freeLook(holder, ip, now = Date.now()) {
+    const day = Math.floor(now / 86400000), who = this.ipKey(ip);
+    const [w, v, n] = await this.cmd('MGET', this.k('free:w:' + holder), this.k('free:v:' + who), this.k('free:d:' + day));
+    const used = Math.max(Number(w) || 0, Number(v) || 0);
+    if (used) return { ok: false, reason: 'free_used', next: used + FREE_S * 1000 };
+    if (Number(n) >= FREE_DAILY) return { ok: false, reason: 'free_full', next: (day + 1) * 86400000 };
+    return { ok: true, next: now + FREE_S * 1000 };
+  }
+
+  async freeTake(holder, ip, now = Date.now()) {
+    const day = Math.floor(now / 86400000), who = this.ipKey(ip);
+    await this.pipe([['SET', this.k('free:w:' + holder), String(now), 'EX', FREE_S], ['SET', this.k('free:v:' + who), String(now), 'EX', FREE_S],
+      ['INCR', this.k('free:d:' + day)], ['EXPIRE', this.k('free:d:' + day), 2 * 86400]]);
+    return { used: 1, next: now + FREE_S * 1000 };
   }
 
   // Is the 12-hour round on? It starts by itself the first time the queue is found empty after this code goes live (one key per round).

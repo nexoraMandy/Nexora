@@ -221,7 +221,7 @@ function nxUiMoreClick(k, v, b, e) {
   if (k === "sgopen") { if (e.target.closest("a")) return true; const id = b.dataset.id; if (se[id]) { nxUiPg(null); P("t", id); } return true; }
   if (k === "newmore") { NXUI.newN = (NXUI.newN || 24) + 24; nxUiNewPaint(); return true; }
   if (k === "gd") { i("tick"); nxUiGdGo(v); return true; }
-  if (k === "gdrd") { S.rd = +v; i("metal"); const el = X("#nxuipg .rd"); el && (el.outerHTML = nxUiGdRoadHtml()); return true; }
+  if (k === "gdrd") { S.rd = +v; i("metal"); const el = X("#nxuipg .rd"), kb = document.activeElement === b; el && (el.outerHTML = nxUiGdRoadHtml()); if (kb) { const n = X(`#nxuipg .rd [data-ui="gdrd"][data-v="${+v}"]`); n && n.focus({preventScroll: true}); } return true; }
   if (k === "gdgo") { const el = document.getElementById(v); el && el.scrollIntoView({behavior: j ? "auto" : "smooth", block: "start"}); return true; }
   if (k === "alerts") { nxUiAlertsOpen(); return true; }
   return false;
@@ -275,7 +275,7 @@ function nxUiGdTopics() {
     ["neurons", T("NEURONS AND LIVE SCREENS", "NEURÔNIOS E TELAS AO VIVO"), T("The wallets of the map trading in real time, as neurons that light up. The live screens on the side show the robots at work: they are optional.", "As carteiras do mapa operando em tempo real, como neurônios que acendem. As telas ao vivo na lateral mostram os robôs trabalhando: são opcionais."), T("OPEN THE NEURONS", "ABRIR OS NEURÔNIOS")],
     ["mandy", "MANDY", T("Ask her about a token, a wallet or the site. The ready questions are free; typing is for premium.", "Pergunte a ela sobre um token, uma carteira ou o site. As perguntas prontas são grátis; digitar é premium."), T("TALK TO MANDY", "FALAR COM A MANDY")],
     ["files", "MANDY FILES", T("Real cases read on the chain, told step by step, each with a scene to play. Some are free.", "Casos reais lidos na blockchain, contados passo a passo, cada um com uma cena para jogar. Alguns são grátis."), T("OPEN THE FILES", "ABRIR OS ARQUIVOS")],
-    ["premium", "PREMIUM", T("250 thousand $NEXORA in the connected wallet. No payment and no signature: only the balance is read. With a wallet connected you get one free scan.", "250 mil $NEXORA na carteira conectada. Sem pagamento e sem assinatura: só o saldo é lido. Com a carteira conectada você ganha uma análise grátis."), T("SEE WHAT IT OPENS", "VER O QUE LIBERA")],
+    ["premium", "PREMIUM", T("250 thousand $NEXORA in the connected wallet. No payment and no signature: only the balance is read. With any wallet connected you get one free scan a day.", "250 mil $NEXORA na carteira conectada. Sem pagamento e sem assinatura: só o saldo é lido. Com qualquer carteira conectada você ganha uma análise grátis por dia."), T("SEE WHAT IT OPENS", "VER O QUE LIBERA")],
     ["options", T("SOUND AND OPTIONS", "SOM E OPÇÕES"), T("Sound effects come on; the music and Mandy's voice are yours to turn on. Language, graphics and the live screens are there too.", "Os efeitos sonoros vêm ligados; a música e a voz da Mandy são você quem liga. Idioma, gráficos e as telas ao vivo também ficam lá."), T("OPEN THE OPTIONS", "ABRIR AS OPÇÕES")],
   ].filter(x => x[0] !== "dev" || typeof nxDvOpen === "function").filter(x => x[0] !== "scan" || typeof NXSC === "object").filter(x => x[0] !== "neurons" || typeof nxNuOpen === "function")
     .filter(x => x[0] !== "files" || X("#menu [data-mf]")).filter(x => x[0] !== "premium" || typeof nxPrShow === "function").filter(x => x[0] !== "rejected" || typeof nxRjSet === "function");
@@ -331,11 +331,19 @@ function nxUiGdRoad() {
     {k: 3, st: "later", n: T("PHASE 3", "FASE 3"), t: T("NOT ANNOUNCED", "AINDA NÃO ANUNCIADA"), s: T("LATER", "DEPOIS"), d: T("It is announced when phase 2 is live. Nothing is promised before that.", "É anunciada quando a fase 2 estiver no ar. Nada é prometido antes disso."), it: []},
   ];
 }
+// THE MAP OF PHASES (the owner, 02/01/2027, after trying four roadmaps: "Do roadmap eu quero a opção B (Mapa de fases)"): a path as in the level map
+// of a game. Phase 1 is lit, with Mandy's pin saying WE ARE HERE; phase 2 is locked and says what comes inside; phase 3 is in the fog.
+const NXUIRD = [[17, 74], [48, 48], [82, 23]];      // where each phase sits on the map (% of its box)
 function nxUiGdRoadHtml() {
   const T = nxUiT, R = nxUiGdRoad(), open = NXUI.pg.rd || 1, p = R.find(x => x.k === open) || R[0], ic = {ok: "✓", next: "▸"};
-  return `<div class="rd" data-ph="${p.k}"><div class="rail" role="tablist" aria-label="Roadmap">${R.map(x => `<button type="button" role="tab" class="stop ${x.st}" aria-selected="${x.k === p.k}" data-ui="gdrd" data-v="${x.k}"><i>${x.k}</i><b>${x.n}</b><span>${x.t}</span><em>${x.s}</em></button>`).join("")}</div>
-    <div class="pn ${p.st}" role="tabpanel"><h4>${p.n} · ${p.t}<em>${p.s}</em></h4><p>${p.d}</p>${p.it.length ? `<ul>${p.it.map(x => `<li class="${x[0]}"><i>${ic[x[0]] || "·"}</i>${x[1]}</li>`).join("")}</ul>` : ""}
-      ${p.k === 1 ? `<div class="bar"><i style="width:100%"></i></div><small>${T(`${p.it.length} of ${p.it.length} live. Phase 1 goes on being improved while phase 2 is built.`, `${p.it.length} de ${p.it.length} no ar. A fase 1 continua sendo melhorada enquanto a fase 2 é construída.`)}</small>` : ""}</div></div>`;
+  const lock = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 10.5V7.8a4.5 4.5 0 0 1 9 0v2.7"/><rect x="5" y="10.5" width="14" height="9.5" rx="2"/></svg>';
+  const at = i => `left:${NXUIRD[i][0]}%;top:${NXUIRD[i][1]}%`;
+  return `<div class="rd" data-ph="${p.k}"><div class="mp" role="tablist" aria-label="Roadmap">
+      <svg class="way" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="w1" d="M17 74 C 27 92, 32 51, 48 48"/><path class="w2" d="M48 48 C 59 45, 65 27, 82 23"/></svg><span class="fog" aria-hidden="true"></span>
+      ${R.map((x, i) => `<button type="button" role="tab" class="nd ${x.st}" style="${at(i)}" aria-selected="${x.k === p.k}" data-ui="gdrd" data-v="${x.k}"><i>${x.st === "next" ? lock : x.st === "later" ? "?" : x.k}</i><b>${x.n}</b><span>${x.t}</span></button>`).join("")}
+      <span class="pin" style="${at(0)}" aria-hidden="true"><em>${R[0].s}</em><span class="fc"><img src="${NXUIC.art}" alt="" decoding="async"></span></span></div>
+    <div class="pn ${p.st}" role="tabpanel"><h4>${p.n} · ${p.t}<em>${p.s}</em></h4><p>${p.k === 2 ? T("Still locked. What comes inside:", "Ainda trancada. O que vem dentro:") : p.d}</p>${p.it.length ? `<ul>${p.it.map(x => `<li class="${x[0]}"><i>${ic[x[0]] || "·"}</i>${x[1]}</li>`).join("")}</ul>` : ""}
+      ${p.k === 1 ? `<div class="bar"><i style="width:100%"></i></div><small>${T(`${p.it.length} of ${p.it.length} live. Phase 1 goes on being improved while phase 2 is built.`, `${p.it.length} de ${p.it.length} no ar. A fase 1 continua sendo melhorada enquanto a fase 2 é construída.`)}</small>` : p.k === 2 ? `<small>${T("No date set.", "Sem data marcada.")}</small>` : ""}</div></div>`;
 }
 function nxUiGdHtml() {
   const T = nxUiT, tp = nxUiGdTopics(), how = nxUiGdHow(), S = NXUI.pg;
@@ -369,6 +377,6 @@ function nxUiGdGo(v) {
   if (v === "neurons") return void nxNuOpen();
   if (v === "mandy") return void X("#mtopen").click();
   if (v === "files") return void X("#menu [data-mf]").click();
-  if (v === "premium") return void nxPrShow("scan");
+  if (v === "premium") return void nxPrShow("queue");
   if (v === "options") { if (innerWidth <= 860) { nxApMenu(true); setTimeout(() => { const o = X("#nxuiop2"); o && o.scrollIntoView({block: "center"}); }, 260); } else nxUiOpt(true); }
 }

@@ -1,7 +1,8 @@
 'use strict';
 // NEXORA scan queue (Fase AG).
 //   POST /api/scan  {address, kind?: 'token' | 'wallet', holder}  -> puts the address in the queue (or returns the job already there);
-//                                                              PREMIUM: holder = the connected wallet, with the $NEXORA minimum
+//                                                              PREMIUM: holder = the connected wallet, with the $NEXORA minimum;
+//                                                              without the minimum, a connected wallet sends ONE FREE SCAN A DAY (`free` in the answer)
 //   GET  /api/scan?id=<job>                                -> where the job stands, and the full result when done
 //   GET  /api/scan                                         -> the queue: analysing now, waiting, latest results
 //   GET  /api/scan?tv=1                                    -> a small copy of the queue for the side TVs (cheap: cached)
@@ -137,9 +138,16 @@ module.exports = async function handler(req, res) {
       const want = body.kind === 'token' || body.kind === 'wallet' ? body.kind : null;
       // PREMIUM (21/12/2026): only a wallet with the $NEXORA minimum puts addresses in the queue (api/_premium.cjs)
       const p = await Premium.check(body.holder);
+      // ONE FREE SCAN A DAY (02/01/2027): a connected wallet without the minimum sends one scan a day (Premium.FREE; counted in _scan_queue.cjs)
+      let free = null;
       if (!p.ok) {
         if (p.reason === 'unavailable') return send(res, 503, { error: 'unavailable' });
-        return send(res, 403, { error: 'premium_required', reason: p.reason, min: Premium.CFG.min, have: p.tokens == null ? null : p.tokens });
+        const denied = extra => send(res, 403, { error: 'premium_required', reason: p.reason, min: Premium.CFG.min, have: p.tokens == null ? null : p.tokens, ...extra });
+        if (!Premium.FREE || p.reason !== 'low_balance') return denied(Premium.FREE ? { free: { day: Premium.FREE } } : {});
+        const holder = String(body.holder).trim().toLowerCase();
+        const look = await queue.freeLook(holder, clientIp(req));
+        if (!look.ok) return denied({ reason: look.reason, free: { day: Premium.FREE, next: look.next } });
+        free = holder;
       }
       const c = await locate(a, L.CHAINS.includes(body.chain) ? body.chain : null);
       if (c.error) return send(res, 503, { error: 'unavailable' });
@@ -151,9 +159,10 @@ module.exports = async function handler(req, res) {
       const r = await queue.submit({ address: a, kind: c.kind, chain: c.chain, symbol: null, ip: clientIp(req) });
       if (r.error) return send(res, 429, { error: r.error });
       if (!r.reused) TVMEM.tv = null;          // this instance's copy of the TV data is old now
+      const spent = free && !r.reused ? await queue.freeTake(free, clientIp(req)) : null;      // the pass is spent only by a scan that really entered the queue
       const status = await queue.status(r.job.id);
       later(work(queue, req, t0));
-      return send(res, 200, { ok: true, reused: r.reused, asked: want, job: status });
+      return send(res, 200, { ok: true, reused: r.reused, asked: want, job: status, ...(spent ? { free: { day: Premium.FREE, ...spent } } : {}) });
     }
     if (q.id) {
       const status = await queue.status(String(q.id).replace(/[^0-9a-f]/g, '').slice(0, 24));

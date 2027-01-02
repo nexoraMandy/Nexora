@@ -23,4 +23,8 @@ async function check(holder) {
   return { ok: raw >= min, reason: raw >= min ? null : 'low_balance', tokens };
 }
 
-module.exports = { CFG, check };
+// ONE FREE SCAN A DAY (02/01/2027): how many scans a day a connected wallet WITHOUT the minimum may send (0 = none, as before).
+// The wallet only has to be connected: there is still no signature, so the count is kept by wallet, by visitor and for the whole day (_scan_queue.cjs).
+const FREE = CFG.on && Number(CFG.freeScan) > 0 ? Number(CFG.freeScan) : 0;
+
+module.exports = { CFG, check, FREE };

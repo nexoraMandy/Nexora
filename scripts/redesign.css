@@ -148,6 +148,8 @@ html.nxui .sh .demo[data-nx-live] { color: var(--ui-ok); }
 html.nxui .sb { padding: 14px 18px 18px; }
 html.nxui .kv { border-bottom-color: var(--ui-line2); }
 html.nxui #nxtoast { border-radius: 10px; border-color: rgba(232, 168, 92, .6); }
+/* a long notice (the free scan of the day, the alerts) breaks the line on a narrow screen and sits above the bar of the phone */
+@media (max-width: 860px) { html.nxui #nxtoast { width: max-content; max-width: calc(100vw - 24px); white-space: normal; text-align: center; line-height: 1.45; bottom: calc(96px + env(safe-area-inset-bottom)); } }
 
 /* ---- the row of the view: Map | List and the filters */
 #nxuif { display: none; }

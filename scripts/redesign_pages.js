@@ -272,7 +272,7 @@ function nxUiPrem(why, free) {
   const T = nxUiT, ok = "✓", no = "–", row = (k, a, b, c) => `<div class="r${why === k ? " hl" : ""}" role="row"><span role="cell">${a}</span><span role="cell">${b}</span><span role="cell">${c}</span></div>`;
   return `<div class="nxpr-pk nxui-pm" data-noi18n><div class="g" role="table"><div class="r h" role="row"><span></span><span role="columnheader">${T("FREE", "GRÁTIS")}</span><span role="columnheader">PREMIUM</span></div>
     ${row("", T("Mandy, tap a question", "Mandy, tocar numa pergunta"), ok, ok)}${row("type", T("Mandy, type anything", "Mandy, digitar o que quiser"), no, ok)}
-    ${row("dev", T("Dev wallet maps", "Mapas da carteira do dev"), free, T("All", "Todos"))}${row("queue", T("Scan your own token or wallet", "Escanear o seu token ou carteira"), no, ok)}
+    ${row("dev", T("Dev wallet maps", "Mapas da carteira do dev"), free, T("All", "Todos"))}${row("queue", T("Scan your own token or wallet", "Escanear o seu token ou carteira"), T("1 a day, wallet connected", "1 por dia, carteira conectada"), T("No limit", "Sem limite"))}
     ${typeof nxMfOpen === "function" ? row("files", "Mandy Files", T("free cases, rest preview", "casos grátis, prévia do resto"), T("All", "Todos")) : ""}</div>
     <p class="hw"><small>${T("HOW IT WORKS", "COMO FUNCIONA")}</small><span><b>1</b> ${T("Connect", "Conecte")}</span><span><b>2</b> ${T("We read your balance", "Lemos o seu saldo")}</span><span><b>3</b> ${T("Done. No payment, no signature.", "Pronto. Sem pagamento, sem assinatura.")}</span></p></div>`;
 }
