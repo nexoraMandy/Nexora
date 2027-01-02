@@ -33,3 +33,11 @@ Precisa do mesmo que o primeiro filme (`../README.md`, parte "Refazer"). `EPD` =
 - **O papagaio:** cabeça, bico, asas e topete separados. O bico segue a voz (`bird.py`), e a voz dele é a da própria Mandy, mais aguda: ele só pode dizer o que alguém já disse.
 - **A torradeira:** com rosto no esmalte, e a torrada com qualquer palavra queimada nela.
 - **Um plano só nos dois mundos** (`the-rug/scene.py`): o mesmo tapete, com a noite numa ponta e a manhã na outra.
+
+## O que o puxão do tapete ensinou
+O dono, da primeira versão: "além de ficar esquisito a queda o chapéu ficou bugado e atravessando o objeto". O que ficou valendo:
+- **Queda tem peso:** um instante parada, e então para trás (`body` no `the-rug/cop.js`), nunca reta para baixo. O que é rápido leva o triplo de amostras (`n` na cena), senão a boca aparece duas vezes.
+- **Nada atravessa nada:** atrás da mesa quer dizer atrás da borda dela (z menor que -1,5), com a aba do chapéu inteira também atrás. Antes de filmar, olhar de perto cada coisa que passa por outra.
+- **O chapéu não sai do lugar na cabeça:** entortado sozinho, o cabelo fura ele na sombra e deixa uma mancha na fita. Inclina-se a cabeça inteira.
+- **Movimento rápido na mesa clara ou no chão** é borrado pela própria câmera do Blender (`move`, no `bl.py`); `bend` faz uma onda correr por uma coisa deitada.
+- **O que fica colado num rosto redondo** (sobrancelha) acompanha a curva dele: visto de lado, o que flutua aparece solto no ar.

@@ -1,6 +1,6 @@
 # GOOD COP, BAD COP: os próximos três episódios (roteiros, 01/01/2027)
 
-O dono: "Daqui meia hora irei pagar o eleven labs, aí você faz mais vídeos do policial bom e policial mal, pense em algo enquanto isso e crie os diálogos". Ainda não filmados. Em inglês, em pé, como o primeiro (`README.md`).
+O dono: "Daqui meia hora irei pagar o eleven labs, aí você faz mais vídeos do policial bom e policial mal, pense em algo enquanto isso e crie os diálogos". **Filmados em 01 e 02/01/2027:** `out/too-early/`, `out/the-rug/` e `out/who-paid-you/`; o que foi ao filme está nas pastas deles, e este é o roteiro de antes. Em inglês, em pé, como o primeiro (`README.md`).
 
 **O que vale em todos:** as duas salas, a mesa e o enquadramento não mudam; o suspeito é um objeto com cara, que mostra um golpe de cripto; os cartões pretos são o *bumper*; quem faz o estrago é sempre a **boa**; a má nunca perde a cara fria. Nenhum token, pessoa ou preço é citado.
 
