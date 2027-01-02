@@ -2908,6 +2908,7 @@ Pedido do dono: os que mais subiram em 24 horas, "dando destaque para os princip
 `out/what-went-up/NEXORA-What-Went-Up.mp4` (68 s, 1920×1080, inglês). O `README.md` de lá diz como refazer com os números de outro dia: o filme inteiro sai de uma leitura só do site no ar.
 - **Regra:** token achado há menos de 24 h conta desde a hora em que a NEXORA achou ele, nunca desde o lançamento (a coluna de 24 h do site mostra a subida do lançamento). O topo sempre com o valor de agora ao lado, e quantos caíram junto com quantos subiram.
 - **Os critérios mostrados** são as verificações públicas, com o que o robô leu no minuto em que achou o token (histórico do branch de estado). Nenhum corte nem peso.
+- **Legenda de post (o dono, 02/01/2027):** cada token com o ticker **e a arroba do projeto**; o CA do $NEXORA no fim, nunca o link do site.
 
 ### Vídeo "Thirteen Wallets": o $OOZE e a viagem pelas ligações (31/12/2026; fora do site)
 Pedido do dono: "Faça um vídeo desse token… mostrando que o mcap está baixo e tem muitas smart wallets segurando ele no site… quais tem mais acertos e pnl… uma animação em 3d viajando entre as conexões… no final coloque que Nexora tem rede ink com a identidade roxa e desejando feliz ano novo com a Mandy".
