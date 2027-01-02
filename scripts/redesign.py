@@ -1,4 +1,4 @@
-"""O DESENHO NOVO, etapa 1 (02/01/2027). O dono mandou o conceito "Nexora full redesign concept" e pediu: "quero que você comece a alterar o site,
+"""O DESENHO NOVO, etapas 1 e 2 (02/01/2027). O dono mandou o conceito "Nexora full redesign concept" e pediu: "quero que você comece a alterar o site,
 aqui está a imagem de como deve ficar", sem mexer no site publicado.
 
 O que esta etapa traz (chave `redesenho`):
@@ -11,6 +11,14 @@ O que esta etapa traz (chave `redesenho`):
   CEDO (anel tracejado no mapa) em quem tem menos de 20 operações fechadas;
 - TOP TOKENS: a lista primeiro, simples, com filtros, Na lista | Rejeitados e as mudanças ao vivo numa linha;
 - celular: o nome da página e a idade dos dados em cima; embaixo, cinco lugares, o último é MAIS.
+
+Etapa 2 (mesmo dia; `redesign_pages.js` e `.css`), a resposta primeiro nas telas de dentro:
+- página do token: três respostas em cima (checagens, red flags, quem segura), o gráfico de valor primeiro, as red flags à vista, as
+  checagens em cinco grupos e o que não foi checado;
+- ficha da carteira: uma frase com os números públicos dela, lucro ou mapa de ligações, token por token, VIGIAR e o que não dá para verificar;
+- carteira do dev: uma frase em cima do mapa (o mesmo veredito do mapa), a linha do tempo curta e "como é um ruim" (o caso grátis do MANDY FILES);
+- menu de compra: "antes de ir"; premium: grátis e premium lado a lado;
+- a visita guiada aponta para onde cada coisa mora no desenho novo e leva a página ao mapa quando fala do mapa.
 
 Nenhum número, regra do filtro ou robô muda. O método da nota continua interno (Fase V): o painel da carteira mostra só fatos públicos.
 Com `?ui=old` no endereço a mesma página abre com o desenho de antes (para comparar). Desligada a chave, nada disto vai para a página.
@@ -49,6 +57,22 @@ def art():
     return '/assets/mt/' + os.path.basename(f[0])
 
 
+def bad_case():
+    """O caso grátis do MANDY FILES em que o dev vendeu em segundos (o 002, de clones), para o "como é um ruim" do mapa do dev:
+    os números saem do arquivo do caso, nunca escritos à mão. Sem o caso, sem o quadro."""
+    try:
+        with open(os.path.join(ROOT, 'data', 'nexora_mandy_files.json'), encoding='utf-8') as f:
+            cases = json.load(f).get('cases', [])
+    except (OSError, ValueError):
+        return None
+    for c in cases:
+        if c.get('kind') == 'clones' and c.get('free'):
+            m = next((r for r in c.get('rows', []) if r.get('t') == c.get('token')), None)
+            if m and m.get('sold', 0) >= 1 and 0 < m.get('ss', 0) <= 120:
+                return {'id': c['id'], 'pct': round(m['sold']), 's': m['ss']}
+    return None
+
+
 def apply(html: str) -> str:
     if MARK in html:
         return html
@@ -60,8 +84,9 @@ def apply(html: str) -> str:
             raise SystemExit(f'redesign: ponto de inserção inválido ({n}x): {old[:90]}')
         html = html.replace(old, new)
 
-    cfg = 'const NXUIC = ' + json.dumps({'art': art(), 'mag': MAG, 'spk': SPK}) + ';\n'
-    once('</head>', HEAD + '<style id="nxui-css">' + css_source('redesign.css') + '</style></head>')
+    import features
+    cfg = 'const NXUIC = ' + json.dumps({'art': art(), 'mag': MAG, 'spk': SPK, 'bad': features.on('mandy_files') and bad_case() or None}) + ';\n'
+    once('</head>', HEAD + '<style id="nxui-css">' + css_source('redesign.css') + css_source('redesign_pages.css') + '</style></head>')
     # a página: a barra de cima e a primeira visita
     once('<div id="topr">', '<div id="topr">' + TOP)
     once('<header id="hud">', '<div id="nxuih" data-noi18n></div><header id="hud">')
@@ -89,11 +114,69 @@ def apply(html: str) -> str:
          'if (NXUI.on) return nxUiTokens(list, cut);\nreturn `<div class="nxrd"><div class="nxrd-g">${list.slice(0, 3).map(nxRdCard).join("")}</div>')
     once('return nxV3TopBar() + nxRdTable(100, 1);', 'return (NXUI.on ? nxUiLive() : nxV3TopBar()) + nxRdTable(100, 1);')
     # o menu de compra: o link que leva o nosso código de indicação diz isso, e a frase embaixo explica
-    once('<em>${b.app?"APP · COPIES THE CA":"TELEGRAM · COPIES THE CA"}</em>', '<em>${b.app?"APP · COPIES THE CA":"TELEGRAM · COPIES THE CA"}${nxUiPartner(b)}</em>')
-    once('DYOR, not financial advice.</p>`;p.innerHTML=h;', 'DYOR, not financial advice.</p>`+nxUiPartnerNote();p.innerHTML=h;')
+    if features.on('trade'):
+        once('<em>${b.app?"APP · COPIES THE CA":"TELEGRAM · COPIES THE CA"}</em>', '<em>${b.app?"APP · COPIES THE CA":"TELEGRAM · COPIES THE CA"}${nxUiPartner(b)}</em>')
+        once('DYOR, not financial advice.</p>`;p.innerHTML=h;', 'DYOR, not financial advice.</p>`+nxUiPartnerNote();p.innerHTML=h;')
     # o scan: o que cada palavra do resultado quer dizer
-    once('(r.phase2 ? phase2Box(j, r) : mapBtn(j, r));', '(r.phase2 ? phase2Box(j, r) : mapBtn(j, r));\n    out += self.nxUiWords ? nxUiWords(j.kind) : "";')
+    if features.on('scan_real'):
+        once('(r.phase2 ? phase2Box(j, r) : mapBtn(j, r));', '(r.phase2 ? phase2Box(j, r) : mapBtn(j, r));\n    out += self.nxUiWords ? nxUiWords(j.kind) : "";')
+    # ---- etapa 2: a página de um token (a resposta primeiro)
+    once('function W(){', 'function W(){nxUiTokPre();')
+    # as linhas do filtro saem também como lista, para a página pôr em grupos
+    once('const row = (ok, en, pt, extra = "", soft = 0) => `<li class="${ok ?',
+         'const row = (ok, en, pt, extra = "", soft = 0) => (nxV3Checks.rows && nxV3Checks.rows.push({ok: !!ok, en, pt}), "") + `<li class="${ok ?')
+    once('const t = se[ut.id], rank = nxV3Rank(t);', 'const t = se[ut.id], rank = nxV3Rank(t);\nif (NXUI.on) return nxUiTokSide(t);')
+    # o topo, as três linhas e os quadros seguem cada leitura da página
+    once('nxThHead(); nxTyLoad(se[ut.id]);', 'nxThHead(); nxTyLoad(se[ut.id]); nxUiTok();')
+    once('L.wait = 0; nxThOn() && nxThDraw(); });', 'L.wait = 0; nxThOn() && nxThDraw(); ut.view === "token" && nxUiTok(); });')
+    once('nxThOn() ? nxThDraw() : ut.view === "token" && nxPxSync();\n', 'nxThOn() ? (nxThDraw(), nxUiTok()) : ut.view === "token" && nxPxSync();\n')
+    # as abas: RESUMO (o valor desde o lançamento) primeiro, CARTEIRAS (o mapa) depois
+    tabs = ('`<button type="button" data-px="0" aria-pressed="${!on}">${nxV3T("MAP", "MAPA")}</button>'
+            '<button type="button" data-px="1" aria-pressed="${!!on}">${nxV3T("PRICE", "PREÇO")}</button>`;')
+    once('const h = ' + tabs, 'const h = NXUI.on ? nxUiTabs(on) : ' + tabs)
+    # ---- etapa 2: a ficha de uma carteira (uma frase primeiro, o lucro e os tokens à vista)
+    once('if (typeof nxWcSide === "function") return nxWcSide(w);', 'if (NXUI.on) return nxUiWalSide(w);\nif (typeof nxWcSide === "function") return nxWcSide(w);')
+    once('sections.innerHTML = (typeof nxWcSection === "function" ? nxWcSection(w) : "") + it(nxV3T("TRADES · LAST 30 DAYS"',
+         'sections.innerHTML = (typeof nxWcSection === "function" ? NXUI.on ? (nxUiWal(), "") : nxWcSection(w) : "") + it(nxV3T("TRADES · LAST 30 DAYS"')
+    once('if (w) { const h = nxWcVault(w); if (el.innerHTML !== h) el.innerHTML = h; }', 'if (w) { const h = nxWcVault(w); if (el.innerHTML !== h) el.innerHTML = h; }\nnxUiWal();')
+    # ---- etapa 2: a carteira do dev (uma frase primeiro; a lista longa a um toque; como é um ruim), o menu de compra (antes de ir) e o
+    # premium (grátis e premium lado a lado). Cada um só existe com a chave da tela dele.
+    if features.on('mapa_dev'):
+        once('el.querySelector(".nxdv-body").innerHTML = `<div class="nxdv-lead">${nxDvMRow()}', 'el.querySelector(".nxdv-body").innerHTML = `${nxUiDevSay(m)}<div class="nxdv-lead">${nxDvMRow()}')
+        once('<ol class="nxdv-tl">${more}${rows}</ol>`;', '<ol class="nxdv-tl">${more}${rows}</ol>${nxUiDevMore(ev.length)}`;')
+        once('</div>${nxDvTimeline(m, g)}', '</div>${nxDvTimeline(m, g)}${nxUiDevBad(m)}')
+    if features.on('trade'):
+        once('aria-label="Close">✕</button></div><button class="ca" type="button" data-copy', 'aria-label="Close">✕</button></div>${nxUiBefore(t)}<button class="ca" type="button" data-copy')
+    if features.on('premium'):
+        once("var perks = '<div class=\"nxpr-pk\"><small>'", "var perks = typeof nxUiPrem === \"function\" && nxUiPrem(S.why, C.free) || '<div class=\"nxpr-pk\"><small>'")
+    # o lugar aceso no menu (e na barra do celular): um token é de TOP TOKENS e uma carteira é de TOP WALLETS, de onde quer que a pessoa tenha vindo
+    once('Q(".mi[data-menu]").forEach(e=>e.classList.toggle("act",e.dataset.menu===ut.list))',
+         'Q(".mi[data-menu]").forEach(e=>e.classList.toggle("act",e.dataset.menu===nxUiAt()))', count=2)
+    once('const on = b.dataset.ap === (r ? "radio" : ut.list);', 'const on = b.dataset.ap === (r ? "radio" : nxUiAt());')
+    # ---- a visita guiada (GUIDE) no desenho novo: as mesmas falas, apontadas para onde cada coisa mora agora; e, quando a fala é sobre o mapa,
+    # a página vai para o mapa (lista, lucro da carteira ou preço do token) e volta ao que a pessoa tinha escolhido quando a visita fecha
+    if features.on('roadmap_mandy'):
+        for k, old in (
+            ('talk_btn', 'nxrtQ("#mtopen")'),
+            ('score_where', 'ut.view === "wallet" ? nxrtQ("#side .kv").slice(0, 1) : nxrtScoreCol()'),
+            ('wallet_tokens', 'nxrtQ("#secs > .sec .frame").slice(0, 1)'),
+            ('net_label', 'nxrtQ("#side .note")'),
+            ('trade_btn', '{ const a = nxrtQ("#nxgal .nxtrb"); return a.length ? a : nxrtQ("#side .nxbots") }'),
+            ('status', '[...nxrtQ(".tbar .demo:not([data-nx-live])"), ...nxrtQ(".tbar .live").filter(e => !/\\bLIVE\\b|AO VIVO/i.test(e.textContent))]'),
+        ):
+            n = html.count('\n  ' + k + ': {')
+            if n != 1:
+                raise SystemExit(f'redesign: alvo da visita guiada inválido ({n}x): {k}')
+            i = html.index('\n  ' + k + ': {')
+            j = html.find('sel: () => ' + old, i)
+            if j < 0 or j - i > 90:
+                raise SystemExit(f'redesign: alvo da visita guiada fora do lugar: {k}')
+            html = html[:j] + 'sel: () => nxUiTourSel("' + k + '", () => ' + old + ')' + html[j + len('sel: () => ' + old):]
+        once('const b = document.querySelector("#nxgal .nxtrb[data-tr]") || document.querySelector("button.nxtrp[data-tr]");',
+             'const b = NXUI.on && nxrtQ("#nxuitr .nx-v3-shop[data-tr], #nxuita .nx-v3-shop[data-tr]")[0] || document.querySelector("#nxgal .nxtrb[data-tr]") || document.querySelector("button.nxtrp[data-tr]");')
+        once('if (A.run) { try { A.run() } catch (e) {} }', 'nxUiTourPre(a);\n  if (A.run) { try { A.run() } catch (e) {} }')
+        once('NXRT.mode = ""; self.nxRtCon = false; nxrtBlock(0); nxrtSave();', 'NXRT.mode = ""; self.nxRtCon = false; nxrtBlock(0); nxrtSave(); nxUiTourEnd();')
     # o código novo entra por último: os remendos de cima não podem casar com ele
     at = 'function R(){const e=ut.view,t=ut.id,n=500,a=280;'
-    once(at, cfg + js_source('redesign.js') + '\n' + at)
+    once(at, cfg + js_source('redesign.js') + '\n' + js_source('redesign_pages.js') + '\n' + at)
     return html
