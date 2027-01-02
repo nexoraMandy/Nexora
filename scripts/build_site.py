@@ -396,6 +396,8 @@ if v3_meta and features.on('celular_app') and features.on('visual_novo'): s=app_
 if v3_meta and features.on('entrada_secoes'): s=enter.apply(s)  # as partes da página entram em sequência, uma vez (26/12/2026)
 if v3_meta and features.on('link_cartao'): s=share_link.apply(s)  # compartilhar um token ou uma carteira, com a imagem dele (26/12/2026)
 if v3_meta and features.on('carta_token'): s=token_card.apply(s)  # a carta de cada token, frente e verso (28/12/2026)
+import redesign
+if v3_meta and features.on('redesenho'): s=redesign.apply(s)  # o desenho novo, etapa 1: busca no topo, primeira visita, Mapa | Lista, filtros (02/01/2027)
 import perf_pc
 if features.on('computador_leve'): s=perf_pc.apply(s)  # telas de carregamento escondidas e animações infinitas a ~15 qps (21/12/2026)
 if features.on('mapa_canvas') and not features.on('identidade_wallets'): s=map_canvas.apply_late(s)  # o mapa em movimento segue a taxa da tela, também no celular (26/12/2026)
