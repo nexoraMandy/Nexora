@@ -136,6 +136,15 @@ class Noise(unittest.TestCase):
         w, friend = A(31), A(33)
         self.assertEqual(W.crumbs(w, {'a': self.tx(w, friend, -1050.0, 0), 'b': self.tx(w, friend, 1050.0, 34000, signer=friend)}), {})
 
+    def test_tokens_handed_over_to_be_sold(self):
+        w, hand, other = A(31), A(33), A(34)
+        gift = lambda tok, to: {'g': [hand], 'd': {hand: {tok: -5.0 * len(to)}, **{o: {tok: 5.0} for o in to}}}      # noqa: E731
+        ev = [(100, 1, 'a', 'M', 5.0, 'tin', None, 0), (106, 1, 'x', 'M', -5.0, 'sell', 3.0, 0), (900, 1, 'b', 'N', 5.0, 'tin', None, 0), (910, 1, 'y', 'N', -5.0, 'sell', 3.0, 0)]
+        self.assertEqual(W.other_hand(w, ev, {'a': gift('M', [w]), 'b': gift('N', [w])}), hand)
+        self.assertIsNone(W.other_hand(w, ev, {'a': gift('M', [w])}), 'once is not a habit')
+        self.assertIsNone(W.other_hand(w, ev, {'a': gift('M', [w, other]), 'b': gift('N', [w, other])}), 'thrown at many: advertising')
+        self.assertIsNone(W.other_hand(w, [ev[0], ev[2]], {'a': gift('M', [w]), 'b': gift('N', [w])}), 'kept, not sold')
+
     def test_who_never_stops_is_a_machine(self):
         h = 3600
         self.assertEqual(W.awake([]), 0)

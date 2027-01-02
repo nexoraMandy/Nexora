@@ -35,6 +35,7 @@ MIN_TXS = 15
 RUSH_S, EVERYWHERE = 5 * DAY, 12
 CRUMBS = 40                # trades of less than a few cents in one token: who does that is a machine making noise. Of 165 wallets read, one had 81 and the next one 11
 REST, AWAKE = 4 * 3600, 48 * 3600        # nobody trades two days and two nights without stopping for four hours. On the map of the other networks the longest stretch is 18 hours
+HANDED = 600                # tokens that came from another wallet and were on sale this soon
 DOLLARS = ('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB')      # USDC, USDT
 FIRST_LOOK = 160                        # the newest transactions read before deciding whether the whole month is worth reading
 SYNC_MIN, SYNC_SHARE = 3, .25
@@ -195,6 +196,23 @@ def crumbs(w, R):
     return dict(out)
 
 
+def other_hand(w, ev, R):
+    """the wallet that hands it tokens to sell, or None: twice, with two different tokens, the same wallet sent one to it alone and it began to sell within minutes (CMFo4k, 02/01/2027: six and ten seconds later).
+    One person, or one group, trades with both, and the record of this one alone does not tell the story. Tokens thrown at many wallets at once are advertising, and say nothing"""
+    sold, by = collections.defaultdict(list), collections.defaultdict(set)
+    for e in ev:
+        if e[5] in ('sell', 'tout'):
+            sold[e[3]].append(e[0])
+    for t, _, h, tok, _, k, _, _ in ev:
+        r = R.get(h)
+        if k != 'tin' or not r or w in r['g'] or not any(0 <= x - t <= HANDED for x in sold[tok]):
+            continue
+        give, get = [o for o, d in r['d'].items() if d.get(tok, 0) < 0], [o for o, d in r['d'].items() if d.get(tok, 0) > 0]
+        if len(give) == 1 and get == [w]:
+            by[give[0]].add(tok)
+    return max((o for o in by if len(by[o]) >= 2), key=lambda o: len(by[o]), default=None)
+
+
 def awake(times):
     """the longest time a wallet went on trading without a pause of REST seconds"""
     L, best = sorted(set(times)), 0
@@ -349,6 +367,7 @@ def score():
             why.append('HEAVY_LOSSES')
         out.append({'w': w, 'ps': ps, 'st': st, 'gas': gas, 'last': last, 't24': t24, 't7': t7, 'sc': sc, 'parts': parts, 'why': why})
     hope = [r['w'] for r in out if r['sc'] is not None and not r['why'] and r['st']['realized_pnl_usd'] > 0 and r['st']['closed'] >= 3]
+    given = {w: other_hand(w, sorted(whole[w]['ev']), S.read(list(dict.fromkeys(e[2] for e in whole[w]['ev'] if e[5] == 'tin')), strict=False)) for w in hope}      # kept on this machine since they were read
     fund = load('fund.pkl', {})
     for w, f in zip([w for w in hope if w not in fund], S.many(lambda w: payer(w), [w for w in hope if w not in fund], 4)):
         fund[w] = f
@@ -364,11 +383,13 @@ def score():
         w, st = r['w'], r['st']
         if w in others:
             r['why'].append('COORDINATED_ELSEWHERE')
+        if given.get(w):
+            r['why'].append('SAME_HAND')
         if w in group:
             r['why'].append('SHARED_FUNDING_GROUP:' + group[w])
         crit = {'distinct_tokens': st['positions_paid'] >= policy['min_distinct_tokens'], 'closed_positions': st['closed'] >= policy['min_verified_closed_positions'], 'realized_2x': len(set(st['tokens_2x'])) >= policy['min_realized_2x_tokens'],
                 'win_rate': (st['win_rate'] or 0) >= policy['min_closed_win_rate'], 'net_pnl_positive': st['realized_pnl_usd'] > policy['min_net_realized_pnl_usd_exclusive'], 'history_days': DAYS >= policy['min_history_days'], 'independence_verified': False}
-        hard = ('COORDINATED_ELSEWHERE', 'BOT_HIGH_FREQUENCY', 'LAUNCH_SNIPER', 'SHARED_FUNDING_GROUP', 'NET_LOSS_LOW_WIN_RATE', 'HEAVY_LOSSES')
+        hard = ('COORDINATED_ELSEWHERE', 'SAME_HAND', 'BOT_HIGH_FREQUENCY', 'LAUNCH_SNIPER', 'SHARED_FUNDING_GROUP', 'NET_LOSS_LOW_WIN_RATE', 'HEAVY_LOSSES')
         status = 'REJECTED' if any(y.split(':')[0] in hard for y in r['why']) else 'NO_DATA' if r['sc'] is None else 'WATCHLIST'
         r['ps'].sort(key=lambda p: (-(p['buyUsd'] + (p['openUsd'] or 0)), -(p['lastAt'] or 0)))
         done.append({'address': w, 'chain': CHAIN, 'sources': ['sol_early' if cand.get(w, {}).get('early') else 'sol_holder'], 'status': status, 'reasons': r['why'], 'score': r['sc'], 'parts': r['parts'],
