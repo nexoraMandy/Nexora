@@ -333,8 +333,8 @@ function nxDvStory(m, g) {
     `<b>${bots.length} robôs do lançamento</b> ganharam parte da oferta quando o token nasceu. Venderam ${nxDvPct(sum(bots, "sell"))} da oferta, compraram ${nxDvPct(sum(bots, "buy"))} e seguram <b>${nxDvPct(sum(bots, "pct"))}</b> agora.`)]);
   const dl = m.devLaunches || {};
   const dls = (dl.sym || []).length ? ` (${dl.sym.map(x => _(x)).join(", ")})` : "";
-  if (dl.n) li.push(["tok", nxDvT(`The dev wallet also launched <b>${dl.n} other ${dl.n === 1 ? "token" : "tokens"}</b> on Pons${dls}.`,
-    `A carteira do dev também lançou <b>${dl.n} ${dl.n === 1 ? "outro token" : "outros tokens"}</b> na Pons${dls}.`)]);
+  if (dl.n) li.push(["tok", nxDvT(`The dev wallet also launched <b>${dl.n} other ${dl.n === 1 ? "token" : "tokens"}</b>${m.chain === "solana" ? "" : " on Pons"}${dls}.`,
+    `A carteira do dev também lançou <b>${dl.n} ${dl.n === 1 ? "outro token" : "outros tokens"}</b>${m.chain === "solana" ? "" : " na Pons"}${dls}.`)]);
   const auto = ev.filter(e => e.k === "sell" && e.auto), sold = ev.filter(e => e.k === "sell" && !e.auto);
   if (auto.length) {
     const s = {};

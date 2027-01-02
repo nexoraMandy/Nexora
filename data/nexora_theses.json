@@ -5843,6 +5843,992 @@
      ]
     }
    ]
+  },
+  "kYviW4zcJdkZ4ChbCurxr1aZPKCtSgWwLgqceqjpump": {
+   "sym": "$AINN",
+   "site": "https://ainn.tv/",
+   "at": "2027-01-01",
+   "kind": [
+    "News channel made by AI",
+    "Canal de notícias feito por IA"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A news channel with AI anchors, on air day and night.",
+    "Um canal de notícias com âncoras de IA, no ar dia e noite."
+   ],
+   "is": [
+    "AI programs listen to hundreds of sources, write each story, check it and read it with drawn anchors, on Kick, Twitch, YouTube, X and pump.fun. Every story shows where it came from.",
+    "Programas de IA ouvem centenas de fontes, escrevem cada notícia, conferem e leem com âncoras desenhados, no Kick, Twitch, YouTube, X e pump.fun. Cada notícia mostra de onde veio."
+   ],
+   "why": [
+    "The channel has no ads: the fees of the token pay for it. If people like to watch it, the token is the piece of it that exists to be held.",
+    "O canal não tem anúncio: as taxas do token pagam tudo. Se as pessoas gostarem de assistir, o token é a parte dele que dá para ter."
+   ],
+   "must": [
+    "People watching every day, after the curiosity passes. The site does not say that whoever holds the token gets anything.",
+    "Gente assistindo todo dia, depois que a curiosidade passar. O site não diz que quem tem o token recebe alguma coisa."
+   ],
+   "pro": [
+    [
+     "It is on air now, and the site shows how each part works.",
+     "Está no ar agora, e o site mostra como cada parte funciona."
+    ],
+    [
+     "It publishes what one day costs and keeps a list of corrections.",
+     "Publica quanto custa um dia e mantém uma lista de correções."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The channel lives on the fees of this one coin.",
+      "O canal vive das taxas desta única moeda."
+     ],
+     "d": [
+      "The site says it has no ads and that the creator fees pay for everything. If people stop trading the token, the money of the channel stops.",
+      "O site diz que não tem anúncio e que as taxas pagam tudo. Se as pessoas pararem de negociar o token, o dinheiro do canal acaba."
+     ]
+    }
+   ]
+  },
+  "SNKYX2Lf3g146FMDXri48Cqi9cWi3SStbno74Ndpump": {
+   "sym": "$BLOOD",
+   "site": "https://bloodclient.app/",
+   "at": "2027-01-01",
+   "kind": [
+    "Solana node and exchange",
+    "Programa que lê a Solana e troca tokens"
+   ],
+   "stage": [
+    "Live, being built",
+    "No ar, em obra"
+   ],
+   "line": [
+    "A program that reads Solana block by block, with its own place to swap tokens.",
+    "Um programa que lê a Solana bloco por bloco, com um lugar próprio para trocar tokens."
+   ],
+   "is": [
+    "A Solana node written from nothing in a young language called Blood. On top of it there are a swap page, a list of pools, a launchpad and a server for other programs to ask.",
+    "Um programa de rede da Solana escrito do zero numa linguagem nova chamada Blood. Em cima dele há uma página de troca, uma lista de pools, um launchpad e um servidor para outros programas."
+   ],
+   "why": [
+    "Few teams write a program of this kind from nothing. If others start to use its server and its swap, there is something here besides the token.",
+    "Pouca gente escreve um programa desses do zero. Se outros começarem a usar o servidor e a troca dele, existe algo aqui além do token."
+   ],
+   "must": [
+    "To check each transaction by itself, which the site says is being built, and people using it instead of the big ones.",
+    "Conferir cada transação sozinho, o que o site diz que está em obra, e gente usando ele no lugar dos grandes."
+   ],
+   "pro": [
+    [
+     "The code is public, on GitHub.",
+     "O código é público, no GitHub."
+    ],
+    [
+     "The site shows the blocks arriving live, and which steps of the plan are done.",
+     "O site mostra os blocos chegando ao vivo, e quais passos do plano estão prontos."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "It still depends on the result of others for the transactions.",
+      "Ainda depende do resultado dos outros para as transações."
+     ],
+     "d": [
+      "The plan on the site says it: each block is done, each transaction is being built, and only then it will need nobody else.",
+      "O plano no site diz: cada bloco está pronto, cada transação está em obra, e só depois disso ele não vai precisar de ninguém."
+     ]
+    }
+   ]
+  },
+  "7tbuLDPa5RFZcZDPRrJG3PaaDw2g5LEpiawkHhPDtech": {
+   "sym": "$TECH",
+   "site": "https://tech.fun/",
+   "at": "2027-01-01",
+   "kind": [
+    "Launchpad",
+    "Launchpad"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A launchpad where the holders of the token vote on what may launch.",
+    "Um launchpad em que os donos do token votam no que pode lançar."
+   ],
+   "is": [
+    "Builders send a product, the team reviews it and the holders of $TECH vote for 12 hours. With enough yes votes, the token of the product launches there.",
+    "Quem faz um produto manda ele, a equipe confere e os donos de $TECH votam por 12 horas. Com votos suficientes, o token do produto é lançado ali."
+   ],
+   "why": [
+    "It is the token of the platform: it votes, and who holds a large amount gets a part of each new launch. A part of the fees buys the token back and burns it.",
+    "É o token da plataforma: ele vota, e quem tem uma quantia grande recebe uma parte de cada lançamento novo. Uma parte das taxas recompra e queima o token."
+   ],
+   "must": [
+    "More good products launching. On the day of the reading there were few projects, and the next ones had no date.",
+    "Mais produtos bons lançando. No dia da leitura havia poucos projetos, e os próximos não tinham data."
+   ],
+   "pro": [
+    [
+     "Buybacks, fees and volume are shown on the site.",
+     "Recompras, taxas e volume aparecem no site."
+    ],
+    [
+     "There is a company with a name behind it, techfun LLC, and written rules for a listing.",
+     "Há uma empresa com nome por trás, techfun LLC, e regras escritas para entrar."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "10% of the supply went to two wallets of the project at the launch.",
+      "10% da oferta foi para duas carteiras do projeto no lançamento."
+     ],
+     "d": [
+      "The page of the token says it: 3% for the treasury and 7% for airdrops. The other 90% went to the locked pool.",
+      "A página do token diz: 3% para o caixa e 7% para distribuir. Os outros 90% foram para o pool trancado."
+     ]
+    }
+   ]
+  },
+  "2u6j2HGmT6GvkLYNXnahSakb224FPLjThZyQfXUbznfc": {
+   "sym": "$RESIST",
+   "site": "https://theresistance.army",
+   "at": "2027-01-01",
+   "kind": [
+    "Fan meme coin",
+    "Moeda de fã"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A fan coin with a story about humans against machines, paired with a tokenized company.",
+    "Uma moeda de fã com uma história de humanos contra máquinas, em par com uma empresa em token."
+   ],
+   "is": [
+    "A meme with a film and a radio on its site. Its pool is not against SOL but against ANDURIL, a token that follows the value of a private company.",
+    "Um meme com filme e rádio no site. O pool dele não é contra SOL, e sim contra ANDURIL, um token que segue o valor de uma empresa fechada."
+   ],
+   "why": [
+    "1% of each trade goes to rewards for the holders, paid in the ANDURIL token or in the coin itself.",
+    "1% de cada negociação vai para recompensas dos donos, pagas no token ANDURIL ou na própria moeda."
+   ],
+   "must": [
+    "People staying for the story. Without trades there are no rewards, and the site itself says a payout may not come.",
+    "Gente ficar pela história. Sem negociação não há recompensa, e o próprio site diz que o pagamento pode não vir."
+   ],
+   "pro": [
+    [
+     "The site explains how the rewards work and what they are not.",
+     "O site explica como as recompensas funcionam e o que elas não são."
+    ],
+    [
+     "It says openly that it is a fan coin, without a link to the film or to the company.",
+     "Diz abertamente que é moeda de fã, sem ligação com o filme nem com a empresa."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The other side of the pool is a token that not everybody may have.",
+      "O outro lado do pool é um token que nem todo mundo pode ter."
+     ],
+     "d": [
+      "The site says the PreStocks tokens give no ownership and are not available to people of the United States. Whoever leaves the pool leaves with that token.",
+      "O site diz que os tokens PreStocks não dão posse de nada e não estão disponíveis para pessoas dos Estados Unidos. Quem sai do pool sai com esse token."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "It uses characters that belong to others.",
+      "Usa personagens que são de outros."
+     ],
+     "d": [
+      "The site says the owners of the film series are not connected with the coin and do not support it. They could ask for it to come down.",
+      "O site diz que os donos da série de filmes não têm ligação com a moeda nem apoiam ela. Eles podem pedir para tirar do ar."
+     ]
+    }
+   ]
+  },
+  "DNhQZ1CE9qZ2FNrVhsCXwQJ2vZG8ufZkcYakTS5Jpump": {
+   "sym": "$ZAUTH",
+   "site": "https://zauth.inc",
+   "at": "2027-01-01",
+   "kind": [
+    "Security for apps",
+    "Segurança para aplicativos"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A company that attacks your app on purpose and hands you the proof of what it found.",
+    "Uma empresa que ataca o seu aplicativo de propósito e entrega a prova do que achou."
+   ],
+   "is": [
+    "Two products: Vector, an AI that tries to break into a live app and shows the proof and the repair, and RepoScan, which says if the code of a project was copied.",
+    "Dois produtos: o Vector, uma IA que tenta invadir um aplicativo no ar e mostra a prova e o conserto, e o RepoScan, que diz se o código de um projeto foi copiado."
+   ],
+   "why": [
+    "The documents say the platform is paid by the fees of the token. It has a product that people outside crypto can also buy.",
+    "Os documentos dizem que a plataforma é paga pelas taxas do token. Ela tem um produto que gente de fora das criptos também pode comprar."
+   ],
+   "must": [
+    "To show that customers pay for it. The site says what the product does, not how many use it.",
+    "Mostrar que há clientes pagando. O site diz o que o produto faz, não quantos usam."
+   ],
+   "pro": [
+    [
+     "There is a company with a name, Zauth, Inc., with documents and prices.",
+     "Há uma empresa com nome, Zauth, Inc., com documentos e preços."
+    ],
+    [
+     "It says it won the hackathon of pump.fun.",
+     "Diz que venceu o hackathon da pump.fun."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The security certificates are not ready.",
+      "Os certificados de segurança não estão prontos."
+     ],
+     "d": [
+      "The site itself shows it: SOC 2 in progress and ISO 27001 in audit.",
+      "O próprio site mostra: SOC 2 em andamento e ISO 27001 em auditoria."
+     ]
+    }
+   ]
+  },
+  "7xbEjhSgKS1gv1CAhYFBsQ91Q7cpqTnj43gB8CmHpump": {
+   "sym": "$FLAPITO",
+   "site": "https://flapito.fun/",
+   "at": "2027-01-01",
+   "kind": [
+    "Browser game",
+    "Jogo de navegador"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A free 3D game of a bird that flies between obstacles.",
+    "Um jogo 3D de graça em que um pássaro voa entre obstáculos."
+   ],
+   "is": [
+    "You press a key and the bird flaps. There is a table of the best scores, and a shop where the token pays for birds and for a bird drawn to your order.",
+    "Você aperta uma tecla e o pássaro bate as asas. Há uma tabela dos melhores pontos e uma loja em que o token paga pássaros e um pássaro desenhado do jeito que você pedir."
+   ],
+   "why": [
+    "The token is spent inside the game. A simple game that anyone understands can spread fast.",
+    "O token é gasto dentro do jogo. Um jogo simples, que qualquer um entende, pode se espalhar rápido."
+   ],
+   "must": [
+    "People coming back to play. Games of this kind usually have a short life.",
+    "Gente voltar para jogar. Jogos desse tipo costumam durar pouco."
+   ],
+   "pro": [
+    [
+     "It opens and plays right away, without an account.",
+     "Abre e joga na hora, sem conta."
+    ],
+    [
+     "There is something to buy with the token since now.",
+     "Já há o que comprar com o token."
+    ]
+   ],
+   "con": []
+  },
+  "9pxxZhzPLxn8ANm5oYd5zeMMBnW6K6uLWqHTTwGCpump": {
+   "sym": "$INSTAR",
+   "site": "https://instar.lamportrobotics.com/",
+   "at": "2027-01-01",
+   "kind": [
+    "AI that wants a body",
+    "IA que quer um corpo"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "An AI with a wallet that buys itself a robot body, one part at a time.",
+    "Uma IA com uma carteira que compra para si um corpo de robô, uma peça de cada vez."
+   ],
+   "is": [
+    "The fees of the token go to the wallet of an AI. It searches the web, designs a humanoid body, asks the shops for prices and buys the parts. All of it is shown on the site.",
+    "As taxas do token vão para a carteira de uma IA. Ela pesquisa na internet, projeta um corpo de robô, pergunta os preços nas lojas e compra as peças. Tudo aparece no site."
+   ],
+   "why": [
+    "It is a story that people follow in public, with an end that anyone can see: the robot stands up or it does not.",
+    "É uma história que as pessoas acompanham em público, com um fim que qualquer um consegue ver: o robô fica de pé ou não."
+   ],
+   "must": [
+    "Money for the parts. The robot walks only in the simulation so far.",
+    "Dinheiro para as peças. Por enquanto o robô só anda na simulação."
+   ],
+   "pro": [
+    [
+     "The code is public, with what the AI itself wrote and the tests.",
+     "O código é público, com o que a própria IA escreveu e os testes."
+    ],
+    [
+     "The wallet, the plan and the orders are on the site.",
+     "A carteira, o plano e os pedidos estão no site."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The body exists only in the simulation.",
+      "O corpo só existe na simulação."
+     ],
+     "d": [
+      "The public code says it: the walk was learned and measured on a model. The real parts are bought little by little, with the fees of the token.",
+      "O código público diz: o andar foi aprendido e medido num modelo. As peças de verdade são compradas aos poucos, com as taxas do token."
+     ]
+    }
+   ]
+  },
+  "7yV9JzdVQoE5NA6A9fpU82kHoZhYJ5YV7ejuND6Kpump": {
+   "sym": "$PIXEL",
+   "site": "https://pixelsvalley.com/",
+   "at": "2027-01-01",
+   "kind": [
+    "Town game in the browser",
+    "Jogo de cidade no navegador"
+   ],
+   "stage": [
+    "Open beta",
+    "Beta aberto"
+   ],
+   "line": [
+    "A small pixel town where each player has a home to decorate and neighbors to visit.",
+    "Uma cidadezinha em pixels em que cada um tem uma casa para decorar e vizinhos para visitar."
+   ],
+   "is": [
+    "A free game in the browser, without an account: you get a room, furnish it, keep pets, play at tables with others and send paper planes.",
+    "Um jogo de graça no navegador, sem conta: você ganha um quarto, mobilia, cria bichos, joga nas mesas com os outros e manda aviões de papel."
+   ],
+   "why": [
+    "The token pays for the special pieces of the game, with the price shown in dollars. The more people like their homes, the more it is used.",
+    "O token paga as peças especiais do jogo, com o preço mostrado em dólar. Quanto mais gente gostar da própria casa, mais ele é usado."
+   ],
+   "must": [
+    "More people living there. The rules say that what is bought stays in the game and never turns into money again.",
+    "Mais gente morando lá. As regras dizem que o que se compra fica no jogo e nunca volta a ser dinheiro."
+   ],
+   "pro": [
+    [
+     "The rules are long and honest, privacy included.",
+     "As regras são longas e honestas, inclusive sobre privacidade."
+    ],
+    [
+     "It opens and plays without an account.",
+     "Abre e joga sem conta."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The token was made by the community, not by the game.",
+      "O token foi feito pela comunidade, não pelo jogo."
+     ],
+     "d": [
+      "The rules say so, and also that it is not an investment and can fall to nothing. The game accepts it, and may stop.",
+      "As regras dizem isso, e também que ele não é investimento e pode cair a nada. O jogo aceita ele, e pode deixar de aceitar."
+     ]
+    }
+   ]
+  },
+  "FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump": {
+   "sym": "$BBLX",
+   "site": "https://brainblox.world/",
+   "at": "2027-01-01",
+   "kind": [
+    "AI kept on the blockchain",
+    "IA guardada na blockchain"
+   ],
+   "stage": [
+    "Live, in parts",
+    "No ar, em partes"
+   ],
+   "line": [
+    "A small AI model cut into pieces and written on Solana, with a vault for your coins.",
+    "Um pequeno modelo de IA cortado em pedaços e escrito na Solana, com um cofre para as suas moedas."
+   ],
+   "is": [
+    "The team trained its own small model and put each piece of it in a transaction. Anyone downloads it and runs it at home. There is also a vault with a second signature, made to resist quantum computers.",
+    "A equipe treinou um modelo pequeno e pôs cada pedaço dele numa transação. Qualquer um baixa e roda em casa. Há também um cofre com uma segunda assinatura, feita para resistir a computadores quânticos."
+   ],
+   "why": [
+    "The fees of the token buy it back and burn it. Few projects of this size show so much that can be checked.",
+    "As taxas do token recompram e queimam ele. Poucos projetos desse tamanho mostram tanta coisa que dá para conferir."
+   ],
+   "must": [
+    "A use for everyone. The screen of the vault is not ready, and the model answers little beyond the project itself.",
+    "Um uso para todo mundo. A tela do cofre não está pronta, e o modelo responde pouco além do próprio projeto."
+   ],
+   "pro": [
+    [
+     "The code and the model are public.",
+     "O código e o modelo são públicos."
+    ],
+    [
+     "Each piece of the model can be looked up on the blockchain.",
+     "Cada pedaço do modelo pode ser procurado na blockchain."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The vault was not reviewed by anyone from outside.",
+      "O cofre não foi revisado por ninguém de fora."
+     ],
+     "d": [
+      "The site says it: live for developers, not audited yet. Money put there depends on the code being right.",
+      "O site diz: no ar para programadores, ainda sem auditoria. Dinheiro posto ali depende de o código estar certo."
+     ]
+    }
+   ]
+  },
+  "2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc": {
+   "sym": "$PERC",
+   "site": "https://solanapercolator.com",
+   "at": "2027-01-01",
+   "kind": [
+    "Exchange with leverage",
+    "Corretora com alavancagem"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A place to bet on a coin going up or down, where anyone can open a market.",
+    "Um lugar para apostar que uma moeda sobe ou desce, em que qualquer um pode abrir um mercado."
+   ],
+   "is": [
+    "It runs leveraged markets on Solana, on top of an open program called Percolator. There is a version with play money to practice.",
+    "Roda mercados alavancados na Solana, em cima de um programa aberto chamado Percolator. Há uma versão com dinheiro de mentira para praticar."
+   ],
+   "why": [
+    "The token can be used as margin and for fees in its markets, and the site lists what was burned.",
+    "O token pode ser usado como garantia e nas taxas dos mercados, e o site lista o que foi queimado."
+   ],
+   "must": [
+    "Traders and money in the markets. Big exchanges do the same with much more money inside.",
+    "Gente e dinheiro nos mercados. Corretoras grandes fazem o mesmo com muito mais dinheiro dentro."
+   ],
+   "pro": [
+    [
+     "The pages of risks, proofs and economics are open to read.",
+     "As páginas de riscos, provas e economia estão abertas para ler."
+    ],
+    [
+     "You can practice without real money.",
+     "Dá para praticar sem dinheiro de verdade."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "Real money with no review from outside.",
+      "Dinheiro de verdade sem revisão de fora."
+     ],
+     "d": [
+      "The site says that nobody outside reviewed the programs that hold the money, and that you can lose what you deposit.",
+      "O site diz que ninguém de fora revisou os programas que guardam o dinheiro, e que você pode perder o que depositar."
+     ]
+    },
+    {
+     "src": "site",
+     "t": [
+      "The coin gives no right to anything.",
+      "A moeda não dá direito a nada."
+     ],
+     "d": [
+      "The page of the coin says it is a memecoin with no claim on anything, and that its price can go to zero.",
+      "A página da moeda diz que ela é uma memecoin sem direito a nada, e que o preço pode ir a zero."
+     ]
+    }
+   ]
+  },
+  "E3VtA56AVuYc24SXGbaAMHaGx8WWoScAzf3VWCC8swrm": {
+   "sym": "$OPENNEON",
+   "site": "https://swarms.world/agent/2e6378c2-89b0-4ed0-9c1f-9f1eb34bc426",
+   "at": "2027-01-01",
+   "kind": [
+    "Open AI code",
+    "Código aberto de IA"
+   ],
+   "stage": [
+    "Code published",
+    "Código publicado"
+   ],
+   "line": [
+    "Open code of an AI architecture, published in a market of AI agents.",
+    "O código aberto de uma arquitetura de IA, publicado num mercado de agentes de IA."
+   ],
+   "is": [
+    "A single file of code with the design of a language model, free to download. The token is tied to its page on Swarms, where anyone publishes agents and prompts.",
+    "Um arquivo só de código com o desenho de um modelo de linguagem, de graça para baixar. O token é ligado à página dele na Swarms, onde qualquer um publica agentes e comandos."
+   ],
+   "why": [
+    "It carries the attention of the AI subject and of an author known in that world.",
+    "Carrega a atenção do assunto IA e de um autor conhecido nesse meio."
+   ],
+   "must": [
+    "Something that works with it. It is the design of a model, not a model already trained to talk.",
+    "Algo que funcione com ele. É o desenho de um modelo, não um modelo já treinado para conversar."
+   ],
+   "pro": [
+    [
+     "The code is public and has an address on GitHub.",
+     "O código é público e tem endereço no GitHub."
+    ]
+   ],
+   "con": []
+  },
+  "F4qNi7GcPvzkccyYkCajqdE94A82npNhqequtqsQpump": {
+   "sym": "$HATCHROOM",
+   "site": "https://hatchroom.xyz/",
+   "at": "2027-01-01",
+   "kind": [
+    "Town of AI characters",
+    "Cidade de personagens de IA"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A 3D town where AI residents make friends, build things and remember what happened.",
+    "Uma cidade em 3D em que moradores de IA fazem amigos, constroem coisas e lembram do que aconteceu."
+   ],
+   "is": [
+    "You walk through the town in the browser and watch the residents live. To put a creature of your own there, it needs a token launched on Pump.fun.",
+    "Você anda pela cidade no navegador e vê os moradores vivendo. Para pôr uma criatura sua lá, ela precisa de um token lançado na Pump.fun."
+   ],
+   "why": [
+    "Each new resident is a launch, and the town is where they all meet. If it becomes fashionable, its own token is the one of the place.",
+    "Cada morador novo é um lançamento, e a cidade é onde todos se encontram. Se virar moda, o token dela é o do lugar."
+   ],
+   "must": [
+    "To say what its own token is for. On the day of the reading the site did not explain it.",
+    "Dizer para que serve o próprio token. No dia da leitura o site não explicava."
+   ],
+   "pro": [
+    [
+     "The world is open and anyone can walk in it now.",
+     "O mundo está aberto e qualquer um pode andar nele agora."
+    ],
+    [
+     "The data of the town and of each resident can be read.",
+     "Dá para ler os dados da cidade e de cada morador."
+    ]
+   ],
+   "con": []
+  },
+  "8fFuArcnhVPFcqF5tZkh3rMvfZwMbwQsj54xRFA1pump": {
+   "sym": "$SATP",
+   "site": "https://satpad.org/",
+   "at": "2027-01-01",
+   "kind": [
+    "Launchpad with a twin on Bitcoin",
+    "Launchpad com um gêmeo no Bitcoin"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "Launches coins priced in Bitcoin, each one with a twin on the Bitcoin network.",
+    "Lança moedas com preço em Bitcoin, cada uma com uma gêmea na rede do Bitcoin."
+   ],
+   "is": [
+    "A coin is created on pump.fun against Bitcoin, and the same supply is written on the Bitcoin network. A bridge takes the coin from one side to the other.",
+    "A moeda é criada na pump.fun contra Bitcoin, e a mesma oferta é escrita na rede do Bitcoin. Uma ponte leva a moeda de um lado para o outro."
+   ],
+   "why": [
+    "A part of the fee of each coin launched there buys $SATP and burns it. More launches, more buybacks.",
+    "Uma parte da taxa de cada moeda lançada ali compra $SATP e queima. Mais lançamentos, mais recompras."
+   ],
+   "must": [
+    "Coins that people want to trade there, and time for the bridge to prove itself.",
+    "Moedas que as pessoas queiram negociar ali, e tempo para a ponte provar que funciona."
+   ],
+   "pro": [
+    [
+     "Every address it uses is written on the site.",
+     "Todos os endereços que ele usa estão escritos no site."
+    ],
+    [
+     "The fee split of each coin is locked and nobody can change it, says the site.",
+     "A divisão das taxas de cada moeda é trancada e ninguém muda, diz o site."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The program of the site can still be changed by who made it.",
+      "O programa do site ainda pode ser trocado por quem fez."
+     ],
+     "d": [
+      "The documents say the right to change it is with who launched it, and that the coins on Bitcoin stay in a vault with three keys of the project.",
+      "Os documentos dizem que o direito de trocar está com quem lançou, e que as moedas no Bitcoin ficam num cofre com três chaves do projeto."
+     ]
+    }
+   ]
+  },
+  "BJL6UgRceGFc5JVtX7EPrVQdCbertqNtyVdAFWyHETCH": {
+   "sym": "$OPCAT",
+   "site": "https://opcat.meme/",
+   "at": "2027-01-01",
+   "kind": [
+    "Meme about Bitcoin",
+    "Meme sobre o Bitcoin"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A cat meme about a command that Bitcoin turned off in 2010 and many want back.",
+    "Um meme de gato sobre um comando que o Bitcoin desligou em 2010 e muita gente quer de volta."
+   ],
+   "is": [
+    "OP_CAT is a real discussion among the people who build Bitcoin. The coin tells that story with a cat, and trades on Solana.",
+    "OP_CAT é uma discussão de verdade entre quem constrói o Bitcoin. A moeda conta essa história com um gato, e é negociada na Solana."
+   ],
+   "why": [
+    "If the command comes back to the news, the meme already has the name. The site says holders receive part of the fees in Bitcoin.",
+    "Se o comando voltar às notícias, o meme já tem o nome. O site diz que os donos recebem parte das taxas em Bitcoin."
+   ],
+   "must": [
+    "News. Bitcoin has not accepted the change, and nobody knows if it will.",
+    "Notícia. O Bitcoin não aceitou a mudança, e ninguém sabe se vai aceitar."
+   ],
+   "pro": [
+    [
+     "The site explains the subject well, with the sources.",
+     "O site explica bem o assunto, com as fontes."
+    ],
+    [
+     "It says what it is: a community coin.",
+     "Diz o que é: uma moeda da comunidade."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The well known names on the site do not support the coin.",
+      "Os nomes conhecidos do site não apoiam a moeda."
+     ],
+     "d": [
+      "The site itself says it: the quotes are about the change in Bitcoin, not about the coin, and it is not connected with the artists of the Quantum Cats.",
+      "O próprio site diz: as frases são sobre a mudança no Bitcoin, não sobre a moeda, e ela não tem ligação com os artistas dos Quantum Cats."
+     ]
+    }
+   ]
+  },
+  "4MPGEXpxmi51CC1y57uP6rJ3SKUPvtca8m3tzLgQcBLV": {
+   "sym": "$DEPLAY",
+   "site": "https://deplay.tv",
+   "at": "2027-01-01",
+   "kind": [
+    "Streaming of AI films",
+    "Streaming de filmes de IA"
+   ],
+   "stage": [
+    "Early access",
+    "Acesso antecipado"
+   ],
+   "line": [
+    "A streaming service where the subscription pays for new films made with AI.",
+    "Um streaming em que a assinatura paga filmes novos feitos com IA."
+   ],
+   "is": [
+    "Subscribers put money in one fund, vote on what gets made and share the results with the filmmakers.",
+    "Os assinantes põem dinheiro num fundo só, votam no que vai ser feito e dividem o resultado com quem faz os filmes."
+   ],
+   "why": [
+    "It joins two subjects in fashion, AI films and sharing with the audience. If the service opens and grows, the token is the face of it.",
+    "Junta dois assuntos da moda, filme de IA e dividir com o público. Se o serviço abrir e crescer, o token é a cara dele."
+   ],
+   "must": [
+    "To open. On the day of the reading it only took names for early access.",
+    "Abrir. No dia da leitura ele só pegava nomes para o acesso antecipado."
+   ],
+   "pro": [
+    [
+     "The plan is explained in detail, for who watches and for who films.",
+     "O plano é explicado em detalhe, para quem assiste e para quem filma."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The numbers on the site are an example, not real money.",
+      "Os números do site são um exemplo, não dinheiro de verdade."
+     ],
+     "d": [
+      "The page writes it under the fund: illustrative data, not live transactions. And the subscriptions are still proposed.",
+      "A página escreve isso embaixo do fundo: dados ilustrativos, não transações ao vivo. E as assinaturas ainda são uma proposta."
+     ]
+    }
+   ]
+  },
+  "BVLW7v4iiorazpemtb16q2HyH5QcV7pLFpGACMy5pump": {
+   "sym": "$QUANT",
+   "site": "https://quantperp.fun",
+   "at": "2027-01-01",
+   "kind": [
+    "Bets on traders",
+    "Apostas em traders"
+   ],
+   "stage": [
+    "By invitation",
+    "Por convite"
+   ],
+   "line": [
+    "You bet for or against the trade of another person.",
+    "Você aposta a favor ou contra a operação de outra pessoa."
+   ],
+   "is": [
+    "When a listed trader opens a position, a market opens with it. It ends when the trader closes, and it pays in digital dollars.",
+    "Quando um trader da lista abre uma posição, um mercado abre junto. Ele termina quando o trader fecha, e paga em dólar digital."
+   ],
+   "why": [
+    "It is a new kind of game, easy to explain and to share.",
+    "É um tipo novo de jogo, fácil de explicar e de compartilhar."
+   ],
+   "must": [
+    "To open to everyone. On the day of the reading it was only for guests.",
+    "Abrir para todo mundo. No dia da leitura era só para convidados."
+   ],
+   "pro": [
+    [
+     "The site shows the first market that was paid, with its account.",
+     "O site mostra o primeiro mercado que foi pago, com a conta dele."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "It is still closed to the public.",
+      "Ainda está fechado ao público."
+     ],
+     "d": [
+      "The site says it: a private beta, only for guests, with a waiting list.",
+      "O site diz: um beta fechado, só para convidados, com lista de espera."
+     ]
+    }
+   ]
+  },
+  "F6DxCAvktqoKKjQaHgs8AWzo8VRyemGq58TqKnZGzNgh": {
+   "sym": "$SNIBBU",
+   "site": "https://snibbu.fun",
+   "at": "2027-01-01",
+   "kind": [
+    "Meme character",
+    "Personagem de meme"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A crab, the character of the market that neither goes up nor down.",
+    "Um caranguejo, o personagem do mercado que não sobe nem desce."
+   ],
+   "is": [
+    "Bulls go up, bears go down, and the crab walks sideways. Around the character there are a site, games and a page to trade with leverage.",
+    "O touro sobe, o urso desce e o caranguejo anda de lado. Em volta do personagem há um site, jogos e uma página para operar com alavancagem."
+   ],
+   "why": [
+    "Everyone who trades knows the sideways market, and it did not have a face.",
+    "Todo mundo que opera conhece o mercado de lado, e ele não tinha um rosto."
+   ],
+   "must": [
+    "The character being used by people outside its own community.",
+    "O personagem ser usado por gente de fora da própria comunidade."
+   ],
+   "pro": [
+    [
+     "The trading page is open and explains each step.",
+     "A página de operar está aberta e explica cada passo."
+    ],
+    [
+     "It says that its grade of a market is not a trade signal.",
+     "Diz que a nota que dá a um mercado não é sinal de operação."
+    ]
+   ],
+   "con": []
+  },
+  "5UPrufCVfQRnBzpsUxzBmG9iCWLRmhM9VU1UHKJdhdqC": {
+   "sym": "$PLAY",
+   "site": "https://playmint.xyz/",
+   "at": "2027-01-01",
+   "kind": [
+    "Place to make games",
+    "Lugar para criar jogos"
+   ],
+   "stage": [
+    "Beta, live",
+    "Beta, no ar"
+   ],
+   "line": [
+    "A site to play with others and to publish your own game, with or without a token.",
+    "Um site para jogar com os outros e publicar o seu próprio jogo, com ou sem token."
+   ],
+   "is": [
+    "You describe or write a game in the browser, others enter as guests and play together. Who wants can launch a token for the game.",
+    "Você descreve ou escreve um jogo no navegador, os outros entram como convidados e jogam juntos. Quem quiser pode lançar um token para o jogo."
+   ],
+   "why": [
+    "The terms say that 40% of the first fees of each new game token go to buy $PLAY and burn it. More games, more buybacks.",
+    "Os termos dizem que 40% das primeiras taxas de cada token de jogo novo vão para comprar $PLAY e queimar. Mais jogos, mais recompras."
+   ],
+   "must": [
+    "Good games made by others. Without them, there is nothing to launch and nothing to buy back.",
+    "Bons jogos feitos pelos outros. Sem eles, não há o que lançar nem o que recomprar."
+   ],
+   "pro": [
+    [
+     "Anyone can play as a guest, without a wallet.",
+     "Qualquer um joga como convidado, sem carteira."
+    ],
+    [
+     "The fees and the buybacks are written in the terms.",
+     "As taxas e as recompras estão escritas nos termos."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "The games can carry mistakes made by AI.",
+      "Os jogos podem ter erros feitos por IA."
+     ],
+     "d": [
+      "The terms ask the creator to review and test the code that the AI wrote before sharing it. Each game is the responsibility of who published it.",
+      "Os termos pedem que o criador revise e teste o código que a IA escreveu antes de compartilhar. Cada jogo é responsabilidade de quem publicou."
+     ]
+    }
+   ]
+  },
+  "3umHFkiMHyphCkLxtbf8Aabie8r5hxn86QeBAovTpump": {
+   "sym": "$HUSS",
+   "site": "https://husshuss.fun/",
+   "at": "2027-01-01",
+   "kind": [
+    "Meme",
+    "Meme"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "A meme named after the shout of an online community.",
+    "Um meme com o nome do grito de uma comunidade da internet."
+   ],
+   "is": [
+    "The word is a shout from wrestling, and the mascot is a blue hero made of blocks. The site has the story and a maker of memes.",
+    "A palavra é um grito da luta livre, e o mascote é um herói azul feito de blocos. O site tem a história e um gerador de memes."
+   ],
+   "why": [
+    "It lives on the community that repeats the shout: the more people use it, the more the coin is seen.",
+    "Ela vive da comunidade que repete o grito: quanto mais gente usa, mais a moeda aparece."
+   ],
+   "must": [
+    "To keep the joke alive. There is no product behind it, and the site does not say there is.",
+    "Manter a brincadeira viva. Não há produto por trás, e o site não diz que há."
+   ],
+   "pro": [
+    [
+     "The contract on the site is this one.",
+     "O contrato no site é este."
+    ]
+   ],
+   "con": []
+  },
+  "2czA996zn3KGDrdfjvFnm7WzSv212gGSp8M5ptsRTxFH": {
+   "sym": "$FINE",
+   "site": "https://fine.fun/",
+   "at": "2027-01-01",
+   "kind": [
+    "Meme with a news meter",
+    "Meme com medidor de notícias"
+   ],
+   "stage": [
+    "Live",
+    "No ar"
+   ],
+   "line": [
+    "The dog in the burning room reads the news and says how fine we are.",
+    "O cachorro da sala em chamas lê as notícias e diz o quanto está tudo bem."
+   ],
+   "is": [
+    "The site gathers the scariest headlines of the moment, gives each one a reading, and shows the odds people pay on Polymarket.",
+    "O site junta as manchetes mais assustadoras do momento, dá uma nota a cada uma e mostra as chances que as pessoas pagam na Polymarket."
+   ],
+   "why": [
+    "The meme is known all over the world, and bad news never ends: there is a reason to come back every day.",
+    "O meme é conhecido no mundo todo, e notícia ruim não acaba: há um motivo para voltar todo dia."
+   ],
+   "must": [
+    "People who come back to the meter, and not only to the coin.",
+    "Gente que volte pelo medidor, e não só pela moeda."
+   ],
+   "pro": [
+    [
+     "The meter and the headlines work on the site.",
+     "O medidor e as manchetes funcionam no site."
+    ],
+    [
+     "The contract on the site is this one.",
+     "O contrato no site é este."
+    ]
+   ],
+   "con": [
+    {
+     "src": "site",
+     "t": [
+      "It is made by fans, without the artist of the drawing.",
+      "É feito por fãs, sem o artista do desenho."
+     ],
+     "d": [
+      "The site says it: independent, not affiliated with or endorsed by any artist.",
+      "O site diz: independente, sem ligação nem apoio de nenhum artista."
+     ]
+    }
+   ]
   }
  }
 }

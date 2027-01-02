@@ -27,7 +27,7 @@ OUT = ROOT / 'data/nexora_wallet_scores_sol.json'
 CHAIN, DAYS, DAY = 'solana', 30, 86400
 RISEN = 100_000                         # a winner: worth this much now or more, from a launch at a few thousand dollars, born in the window
 EARLY_SHARE, MIN_BUY = 4, 20            # early = paid a quarter of what it is worth now, or less; US$ 20 or more
-LOOK, TAKE = 15 * 60, 900               # the first minutes of each winner, and how many of its transactions are read
+LOOK, SHORT, TAKE = 15 * 60, 100, 600               # the first minutes of each winner, and how many of its transactions are read
 SNIPE_S = 2
 MAX_TXS = 3000                          # transactions in 30 days: more than this is a robot (wallet_history.BOT_TXS)
 MIN_TXS = 15
@@ -68,15 +68,41 @@ def seek(most=14):
     win.sort(key=lambda a: -((rows[a].get('volume') or {}).get('h24') or 0))
     cand = load('cand.pkl', {})
     seen = load('seen.pkl', {'win': {}, 'hold': set()})
-    for a in win[:most]:
+    # who holds several of the tokens that trade now: the lists of holders are read whole
+    live = [a for a, r in rows.items() if 50_000 <= (r.get('fdv') or 0) <= 30e6 and (r.get('liquidity') or 0) >= 10_000 and born.get(a) and now - born[a] < DAYS * DAY and a not in seen['hold']]
+
+    def who(a):
+        try:
+            bad, c = T.contract(a)
+            H = T.holders(a, c['program']) if c else {}
+        except (RuntimeError, ValueError):
+            return a, {}
+        u = (rows[a]['priceUsd'] or 0) / 10 ** (c or {'decimals': 6})['decimals']
+        return a, {o: v * u for o, v in H.items() if 100 <= v * u <= .02 * rows[a]['fdv']}
+    for a, H in S.many(who, live[:90], 3):
+        seen['hold'].add(a)
+        for o, u in H.items():
+            cand.setdefault(o, {'early': {}, 'holds': {}})['holds'][a] = round(u)
+    save('cand.pkl', cand)
+    save('seen.pkl', seen)
+    done = 0
+    for a in win:
+        if done >= most:
+            break
         if a in seen['win']:
+            done += seen['win'][a]['w'] >= SHORT
             continue
         L, w = [], LOOK
-        while w >= 30:                                   # a hot one makes a thousand transactions a second: the window gets shorter until it can be read
+        while w >= SHORT:                                # the window gets shorter until it can be read. A launch that cannot be read for two minutes is a fight of robots: nobody to follow there
             L = S.sigs(a, before=S.sig_at(born[a] + w), most=12_001)
             if len(L) <= 12_000:
                 break
             w //= 3
+        if w < SHORT:
+            seen['win'][a] = {'sym': rows[a]['symbol'], 'fdv': rows[a]['fdv'], 'born': born[a], 'w': w, 'n': len(L), 'early': 0}
+            save('seen.pkl', seen)
+            continue
+        done += 1
         ok = [x for x in L if not x[3]]
         random.Random(7).shuffle(ok)
         R = S.read([x[0] for x in ok[:TAKE]], strict=False)
@@ -94,21 +120,6 @@ def seek(most=14):
         log(f"${rows[a]['symbol'][:12]} worth {rows[a]['fdv'] / 1e3:.0f}k: {len(L)} transactions in {w}s, {len(R)} read, {n} early buys")
         save('cand.pkl', cand)
         save('seen.pkl', seen)
-    # who holds several of the tokens that trade now: the lists of holders are read whole
-    live = [a for a, r in rows.items() if 50_000 <= (r.get('fdv') or 0) <= 30e6 and (r.get('liquidity') or 0) >= 10_000 and born.get(a) and now - born[a] < DAYS * DAY and a not in seen['hold']]
-
-    def who(a):
-        try:
-            bad, c = T.contract(a)
-            H = T.holders(a, c['program']) if c else {}
-        except (RuntimeError, ValueError):
-            return a, {}
-        u = (rows[a]['priceUsd'] or 0) / 10 ** (c or {'decimals': 6})['decimals']
-        return a, {o: v * u for o, v in H.items() if 100 <= v * u <= .02 * rows[a]['fdv']}
-    for a, H in S.many(who, live[:90], 3):
-        seen['hold'].add(a)
-        for o, u in H.items():
-            cand.setdefault(o, {'early': {}, 'holds': {}})['holds'][a] = round(u)
     few = {o: c for o, c in cand.items() if c['early'] or len(c['holds']) >= 3}
     save('cand.pkl', few)
     save('seen.pkl', seen)

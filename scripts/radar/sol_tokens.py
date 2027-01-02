@@ -23,6 +23,7 @@ import hashlib
 import json
 import math
 import os
+import pickle
 import re
 import statistics
 import struct
@@ -147,8 +148,8 @@ def moves(account, most=3000, since=0):
 
 
 # ---------------------------------------------------------------- 0. who to look at
-def find():
-    """{mint: what Jupiter says of it}: what people trade now (Jupiter, 1 h to 24 h), what pays to be seen and what is rising (DEX Screener, GeckoTerminal)"""
+def find(known=()):
+    """{mint: what Jupiter says of it}: what people trade now (Jupiter, 1 h to 24 h), what pays to be seen and what is rising (DEX Screener, GeckoTerminal), and the ones we know already"""
     def jupiter():
         return [t for k in ('toptrending', 'toptraded', 'toporganicscore') for w in ('1h', '6h', '24h') for t in S.get(f'https://lite-api.jup.ag/tokens/v2/{k}/{w}?limit=100', gap=1.1) or []]
 
@@ -160,7 +161,7 @@ def find():
         return [x['relationships']['base_token']['data']['id'].split('_', 1)[1] for d in L for x in d]
     with cf.ThreadPoolExecutor(3) as ex:
         j, d, g = [ex.submit(f) for f in (jupiter, dex, gecko)]
-        out, extra = {t['id']: t for t in j.result()}, d.result() + g.result()
+        out, extra = {t['id']: t for t in j.result()}, list(known) + d.result() + g.result()
     extra = [a for a in dict.fromkeys(extra) if a not in out and S.valid(a) and a not in S.MONEY]
     for i in range(0, len(extra), 100):
         for t in S.get('https://lite-api.jup.ag/tokens/v2/search?query=' + ','.join(extra[i:i + 100]), gap=1.1) or []:
@@ -815,7 +816,7 @@ def dev_map(r):
     return {'v': 1, 'chain': CHAIN, 'token': r['token'], 'sym': '$' + r['symbol'], 'dev': d, 'builtAt': int(time.time()), 'head': b['slot'], 'launch': {'b': b['slot'], 'ts': b['at'], 'tx': b['tx'], 'factory': pool['prog']},
             'win': {'loTs': b['at'] - PRE_S, 'hiTs': b['at'] + POST_S, 'pre': PRE_S // 3600, 'post': POST_S // 3600}, 'now': {'eth': round((acc or {}).get('lamports', 0) / 1e9, 6), 'nonce': busy(d)[1], 'pct': (r.get('pct') or {}).get(d, 0)},
             'deep': {'status': 'CLEAN' if not dev['why'] else 'SOLD', 'holdPct': (r.get('deep') or {}).get('holdPct', 0), 'linked': len(dev['group'])}, 'sold': len(dev['sold']), 'sideSold': len(dev['side']), 'dropped': max(0, len(ev) - 200), 'rd': 2,
-            'events': ev[-200:], 'side': side[:40], 'nodes': nodes, 'devLaunches': {'n': dev.get('made') or 0, 'sym': []}}
+            'events': ev[-200:], 'side': side[:40], 'nodes': nodes, 'devLaunches': {'n': max(0, (dev.get('made') or 0) - 1), 'sym': []}}      # Jupiter counts this token too
 
 
 def buys_more(r):
@@ -826,7 +827,7 @@ def buys_more(r):
 def main():
     policy = json.loads((ROOT / 'risk-intelligence/policy.json').read_text())
     asked = [a for a in sys.argv[1:] if S.valid(a)]
-    jup = {t['id']: t for t in S.get('https://lite-api.jup.ag/tokens/v2/search?query=' + ','.join(asked)) or []} if asked else find()
+    jup = {t['id']: t for t in S.get('https://lite-api.jup.ag/tokens/v2/search?query=' + ','.join(asked)) or []} if asked else find([a for a, v in kept().items() if not v['r']['gateReasons']])
     rows = quotes(asked or list(jup))
     gate.CHAIN = CHAIN
     std = gate.mark_market(rows.values(), policy, measure=not asked)
@@ -852,10 +853,15 @@ KEEP_H = {'passed': 2, 'soft': 3, 'hard': 72}      # hours a reading is worth in
 HARD = {'DEV_SOLD', 'DEV_SIDE_WALLET_SOLD', 'DEV_SIBLING_SOLD', 'DEV_SAME_HAND', 'DEV_SHARED_DEPLOYER', 'DEV_CLUSTER_TOO_WIDE', 'DEV_REMOVED_LIQUIDITY', 'MINTABLE_BY_OWNER', 'FREEZE_AUTHORITY', 'TAX_MODIFIABLE', 'TRANSFER_TAX_HIGH', 'OWNER_CAN_CHANGE_BALANCE', 'TRANSFER_HOOK'}
 
 
-def run(ok, jup, policy, workers=12, end=None):
-    import pickle
+def kept():
+    """{mint: {at, r}}: the tokens this study already read (a token stays known after it leaves the lists of the day)"""
     f = S.DIR / 'checked.pkl'
-    seen, lock = pickle.loads(f.read_bytes()) if f.exists() else {}, S.threading.Lock()
+    return pickle.loads(f.read_bytes()) if f.exists() else {}
+
+
+def run(ok, jup, policy, workers=12, end=None):
+    f = S.DIR / 'checked.pkl'
+    seen, lock = kept(), S.threading.Lock()
 
     def one(r):
         old = seen.get(r['token'])
@@ -877,9 +883,14 @@ def run(ok, jup, policy, workers=12, end=None):
 
 
 def write(out, checked, std):
-    passed, maps = [r for r in out if not r['gateReasons']], {}
-    for r in passed:
-        maps[r['token']] = dev_map(r)
+    passed = [r for r in out if not r['gateReasons']]
+
+    def drawn(r):
+        try:
+            return dev_map(r)
+        except (S.Late, RuntimeError, ValueError) as e:      # the map is a drawing of what was read: without it the token only has no map
+            log('no dev map', r['symbol'], str(e)[:80])
+    maps = {r['token']: m for r, m in zip(passed, S.many(drawn, passed, 8)) if m}
     keep = []
     for r in out:
         r.pop('map', None)

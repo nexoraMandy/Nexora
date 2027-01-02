@@ -11,8 +11,10 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-import wallets_v3 as V
-from token_logo import css_source, js_source
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'radar'))
+import hands  # noqa: E402
+import wallets_v3 as V  # noqa: E402
+from token_logo import css_source, js_source  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 MARK = '/*nx-so*/'
@@ -45,7 +47,8 @@ def room(now, start=(12, 2), most=60):
 
 
 def passed(radar):
-    return [r for r in radar['tokens'] if r['status'] == 'QUARANTINE' and r.get('gate') and r.get('gateReasons') == [] and (r.get('deep') or {}).get('status') == 'CLEAN' and ADDR.fullmatch(r['token'])]
+    """passed everything, and no single hand holds so much of it that the token would be under observation (hands.heavy, the owner's rule of 29/12/2026)"""
+    return [r for r in radar['tokens'] if not hands.heavy(r) and r['status'] == 'QUARANTINE' and r.get('gate') and r.get('gateReasons') == [] and (r.get('deep') or {}).get('status') == 'CLEAN' and ADDR.fullmatch(r['token'])]
 
 
 def graph(d, ring_layout):
@@ -67,8 +70,6 @@ def graph(d, ring_layout):
     ok.sort(key=lambda r: -V.relevance(r, now))
     del ok[room(now):]
     high = V.volume_tags({CHAIN: radar['tokens']}) if len(radar['tokens']) >= 30 else set()
-    sys.path.insert(0, str(ROOT / 'scripts/radar'))
-    import hands
     num, tokens, ids, seen = V.num, [], {}, {}
     for i, r in enumerate(ok):
         tid, tok, h1 = f'st{i + 1}', r['token'], (r.get('txns') or {}).get('h1') or {}

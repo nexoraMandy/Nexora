@@ -18,7 +18,7 @@ test('the newest reading of each part answers, and an unknown token has an empty
   const o = story(tok, {at: 9e9, tokens: {[tok]: {pay: {at: 9e9, o: []}, site: {...s.site, at: 1}}}});
   assert.equal(o.pay.at, 9e9); assert.equal(o.site.at, s.site.at); assert.equal(o.token, tok);
   assert.deepEqual(Object.keys(story(A(1), null)).sort(), ['at', 'token']); assert.deepEqual(Object.keys(story('constructor', {tokens: {}})).sort(), ['at', 'token']);
-  for (const [t, x] of Object.entries(seed.tokens)) assert.ok(/^0x[0-9a-f]{40}$/.test(t) && (!x.site || clean({site: x.site}).site.f.length === x.site.f.length), t + ': a sentence of the seed would not be shown');
+  for (const [t, x] of Object.entries(seed.tokens)) assert.ok((x.c === 'solana' ? /^[1-9A-HJ-NP-Za-km-z]{32,44}$/ : /^0x[0-9a-f]{40}$/).test(t) && (!x.site || clean({site: x.site}).site.f.length === x.site.f.length), t + ': a sentence of the seed would not be shown');
 });
 
 const box = vm.createContext({Map, Math, Number, Date, encodeURIComponent});
