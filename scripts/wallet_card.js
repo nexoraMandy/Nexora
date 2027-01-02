@@ -20,19 +20,21 @@ async function nxWcAsk(net, a) {
   }
   return null;
 }
-// a Solana wallet: its SOL, and the dollars (USDC and USDT) in its token accounts
-async function nxWcSol(a) {
-  const ask = (method, params) => fetch("https://solana-rpc.publicnode.com", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({jsonrpc: "2.0", id: 1, method, params}), signal: AbortSignal.timeout(8000)})
-    .then(r => r.json()).then(d => { if (!d || !d.result) throw Error("no answer"); return d.result.value; });
-  const usd = m => ask("getTokenAccountsByOwner", [a, {mint: m}, {encoding: "jsonParsed"}]).then(L => L.reduce((s, x) => s + (x.account.data.parsed.info.tokenAmount.uiAmount || 0), 0));
-  try { const [sol, c, t] = await Promise.all([ask("getBalance", [a]), usd("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"), usd("Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB")]); return {sol: sol / 1e9, usd: c + t}; } catch { return null; }
+// a Solana wallet: its SOL, and the dollars (USDC and USDT) in its two usual accounts, which the build works out (ua). No public server tells a page everything a wallet holds
+async function nxWcSol(w) {
+  for (const u of ["https://solana-rpc.publicnode.com", "https://solana.api.pocket.network"]) try {
+    const d = await (await fetch(u, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({jsonrpc: "2.0", id: 1, method: "getMultipleAccounts", params: [[w.full, ...w.ua || []], {encoding: "jsonParsed"}]}), signal: AbortSignal.timeout(8000)})).json();
+    const [me, ...usd] = d.result.value;
+    return {sol: (me ? me.lamports : 0) / 1e9, usd: usd.reduce((s, x) => s + (x ? x.data.parsed.info.tokenAmount.uiAmount || 0 : 0), 0)};
+  } catch {}
+  return null;
 }
 async function nxWcRead(w) {
   const l = NXWC.live[w.full];
   if (NXWC.busy[w.full] || l && Date.now() - l.at < 45e3) return;
   NXWC.busy[w.full] = 1;
   try {
-    if (w.net === "solana") { const s = await nxWcSol(w.full); if (s) NXWC.live[w.full] = {at: Date.now(), s}; }
+    if (w.net === "solana") { const s = await nxWcSol(w); if (s) NXWC.live[w.full] = {at: Date.now(), s}; }
     else {
     const [r, b, k] = await Promise.all([nxWcAsk("robinhood", w.full), nxWcAsk("base", w.full), NXNETS.ink ? nxWcAsk("ink", w.full) : {eth: 0, usd: 0}]);
     if (r && b && k) NXWC.live[w.full] = {at: Date.now(), r, b, k};

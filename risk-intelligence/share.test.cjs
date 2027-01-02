@@ -83,8 +83,10 @@ test('the wallets of a card are the ones of the map now: read again and changed 
 });
 test('the file of the wallets has only what the page shows, in the order of the page', () => {
   assert.deepEqual(Object.keys(W).sort(), ['list', 'scoresAt', 'styles']);
-  assert.ok(W.list.length && W.list.every(w => w.length === 7 && /^0x[0-9a-f]{40}$/.test(w[0])));
-  for (let i = 1; i < W.list.length; i++) assert.ok(W.list[i - 1][1] >= W.list[i][1]);
+  const {ADDR, isSol} = require('../api/_addr.cjs');
+  assert.ok(W.list.length && W.list.every(w => w.length === 7 && ADDR.test(w[0]) && isSol(w[0]) === (w[2] === 'solana')));
+  // the two sides of the map have an order of their own each
+  for (const L of [W.list.filter(w => !isSol(w[0])), W.list.filter(w => isSol(w[0]))]) for (let i = 1; i < L.length; i++) assert.ok(L[i - 1][1] >= L[i][1]);
 });
 test('a name with code in it is written as text, in the page and in the picture', async () => {
   const w = world([{token: TOK, sym: '"><svg/a=1>', fdv: 26300, liq: 12000, chg24: -13.5}]);

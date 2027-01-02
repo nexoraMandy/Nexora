@@ -12,6 +12,7 @@ import math
 import pickle
 import random
 import sys
+import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
@@ -27,10 +28,12 @@ OUT = ROOT / 'data/nexora_wallet_scores_sol.json'
 CHAIN, DAYS, DAY = 'solana', 30, 86400
 RISEN = 100_000                         # a winner: worth this much now or more, from a launch at a few thousand dollars, born in the window
 EARLY_SHARE, MIN_BUY = 4, 20            # early = paid a quarter of what it is worth now, or less; US$ 20 or more
-LOOK, SHORT, TAKE = 15 * 60, 100, 600               # the first minutes of each winner, and how many of its transactions are read
+LOOK, SHORT, TAKE = 15 * 60, 100, 500               # the first minutes of each winner, and how many of its transactions are read
 SNIPE_S = 2
 MAX_TXS = 3000                          # transactions in 30 days: more than this is a robot (wallet_history.BOT_TXS)
 MIN_TXS = 15
+RUSH_S, EVERYWHERE = 5 * DAY, 12
+DOLLARS = ('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB')      # USDC, USDT
 FIRST_LOOK = 160                        # the newest transactions read before deciding whether the whole month is worth reading
 SYNC_MIN, SYNC_SHARE = 3, .25
 log = S.log
@@ -54,7 +57,7 @@ def coordinated():
 
 
 # ---------------------------------------------------------------- who to look at
-def seek(most=14):
+def seek(most=30):
     """cand.pkl: {wallet: {early: {mint: how much it rose since}, holds: {mint: US$}}}"""
     found = load('found.pkl') or {}
     if time.time() - found.get('at', 0) > 6 * 3600:
@@ -85,27 +88,26 @@ def seek(most=14):
             cand.setdefault(o, {'early': {}, 'holds': {}})['holds'][a] = round(u)
     save('cand.pkl', cand)
     save('seen.pkl', seen)
-    done = 0
-    for a in win:
-        if done >= most:
-            break
-        if a in seen['win']:
-            done += seen['win'][a]['w'] >= SHORT
-            continue
+    # the first minutes of every token that rose: the quiet launches first, where there are people and not only machines. To be early in two of them is what we look for
+    def first(a):
         L, w = [], LOOK
-        while w >= SHORT:                                # the window gets shorter until it can be read. A launch that cannot be read for two minutes is a fight of robots: nobody to follow there
-            L = S.sigs(a, before=S.sig_at(born[a] + w), most=12_001)
-            if len(L) <= 12_000:
-                break
-            w //= 3
-        if w < SHORT:
-            seen['win'][a] = {'sym': rows[a]['symbol'], 'fdv': rows[a]['fdv'], 'born': born[a], 'w': w, 'n': len(L), 'early': 0}
-            save('seen.pkl', seen)
-            continue
-        done += 1
-        ok = [x for x in L if not x[3]]
-        random.Random(7).shuffle(ok)
-        R = S.read([x[0] for x in ok[:TAKE]], strict=False)
+        try:
+            while w >= SHORT:                            # the window gets shorter until it can be read. A launch that cannot be read for two minutes is a fight of robots: nobody to follow there
+                L = S.sigs(a, before=S.sig_at(born[a] + w), most=12_001)
+                if len(L) <= 12_000:
+                    break
+                w //= 3
+        except (S.Late, RuntimeError, ValueError, TypeError) as e:
+            return log('  ', rows[a]['symbol'], type(e).__name__, str(e)[:80])
+        return w, [x[0] for x in L if not x[3]] if w >= SHORT else []
+    new = [a for a in win if a not in seen['win']]
+    lists = {a: x for a, x in zip(new, S.many(first, new, 6)) if x}
+    log(len(win), 'winners ·', sum(w >= SHORT for w, _ in lists.values()), 'launches that can be read, of', sorted(len(ok) for w, ok in lists.values() if w >= SHORT)[::4], 'transactions')
+    for a in sorted((a for a in lists if lists[a][1]), key=lambda a: len(lists[a][1]))[:int(most)]:
+        w, ok = lists[a]
+        pick = list(ok)
+        random.Random(7).shuffle(pick)
+        R = S.read(pick[:TAKE], strict=False)
         n = 0
         for h, r in R.items():
             for o in r['g']:
@@ -116,8 +118,8 @@ def seek(most=14):
                             c = cand.setdefault(o, {'early': {}, 'holds': {}})
                             c['early'][a] = max(c['early'].get(a, 0), round(x, 1))
                             n += 1
-        seen['win'][a] = {'sym': rows[a]['symbol'], 'fdv': rows[a]['fdv'], 'born': born[a], 'w': w, 'n': len(L), 'early': n}
-        log(f"${rows[a]['symbol'][:12]} worth {rows[a]['fdv'] / 1e3:.0f}k: {len(L)} transactions in {w}s, {len(R)} read, {n} early buys")
+        seen['win'][a] = {'sym': rows[a]['symbol'], 'fdv': rows[a]['fdv'], 'born': born[a], 'w': w, 'n': len(ok), 'early': n}
+        log(f"${rows[a]['symbol'][:12]} worth {rows[a]['fdv'] / 1e3:.0f}k: {len(ok)} transactions in {w}s, {len(R)} read, {n} early buys")
         save('cand.pkl', cand)
         save('seen.pkl', seen)
     few = {o: c for o, c in cand.items() if c['early'] or len(c['holds']) >= 3}
@@ -126,10 +128,47 @@ def seek(most=14):
     log(len(win), 'winners ·', len(few), 'wallets ·', sum(len(c['early']) >= 2 for c in few.values()), 'early in two or more ·', sum(len(c['holds']) >= 3 for c in few.values()), 'holding three or more')
 
 
+def traders(most=240):
+    """who buys and sells several of these tokens, from the public list of the last trades of each pool (GeckoTerminal, US$ 100 or more). It asks nothing of the servers of Solana, so it can run
+    while `read` is working. cand.pkl gets {trades: {mint: [bought, sold]}}"""
+    found = load('found.pkl')
+    rows = sorted((r for r in found['rows'].values() if 30_000 <= (r.get('fdv') or 0) <= 30e6 and (r.get('liquidity') or 0) >= 10_000), key=lambda r: -((r.get('volume') or {}).get('h24') or 0))[:most]
+    seen = load('traded.pkl', {})
+    for i, r in enumerate(rows):
+        a = r['token']
+        if a in seen:
+            continue
+        d = S.get(f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{r['pool']}/trades?trade_volume_in_usd_greater_than=100", gap=2.4)
+        if d is None:
+            continue
+        v = seen[a] = {}
+        for x in (y['attributes'] for y in d.get('data') or []):
+            side = (x['kind'] == 'buy') if x.get('to_token_address' if x['kind'] == 'buy' else 'from_token_address') == a else (x['kind'] != 'buy')      # the pool may have the token on either side
+            t = v.setdefault(x['tx_from_address'], [0, 0])
+            t[0 if side else 1] += float(x['volume_in_usd'] or 0)
+        if i % 20 == 0:
+            save('traded.pkl', seen)
+    save('traded.pkl', seen)
+    by = collections.defaultdict(dict)
+    for a, v in seen.items():
+        for w, t in v.items():
+            by[w][a] = [round(t[0]), round(t[1])]
+    good = lambda T_: len(T_) >= 2 or any(b >= 50 and s_ >= 1.5 * b for b, s_ in T_.values())      # noqa: E731
+    log(len(seen), 'pools ·', len(by), 'traders ·', sum(len(x) >= 2 for x in by.values()), 'in two or more ·', sum(len(x) >= 3 for x in by.values()), 'in three or more ·', sum(good(x) for x in by.values()), 'worth a look')
+    save('by.pkl', {w: x for w, x in by.items() if good(x)})
+
+
 # ---------------------------------------------------------------- their last 30 days
+def promise(c):
+    """who was in several of the risen tokens in their first minutes comes first: of the first 77 wallets read whole (02/01/2027), chosen for what they hold and trade now, none reached the bar,
+    and all of them had come in days after the launch. Then who sold for more than it paid in what could be seen, and who shows up in more of these tokens"""
+    T_ = c.get('trades') or {}
+    won, lost = sum(b >= 50 and v >= 1.2 * b for b, v in T_.values()), sum(b >= 50 and 0 < v < .8 * b for b, v in T_.values())
+    return 4 * len(c['early']) + 1.5 * won - lost + .5 * min(len(c['holds']), 6) + .3 * min(len(T_), 5)
+
+
 def order(cand):
-    """who shows up in more of these tokens first. To hold three of them now says more than one lucky early buy"""
-    return sorted(cand, key=lambda o: (-1.5 * len(cand[o]['early']) - min(len(cand[o]['holds']), 8), -sum(math.log(x) for x in cand[o]['early'].values()), o))
+    return sorted(cand, key=lambda o: (-round(promise(cand[o]), 2), o))
 
 
 def events(w, R, px):
@@ -153,42 +192,61 @@ def quick(evs):
     return len(both), sum(s[t] - b[t] for t in both)
 
 
-def read(minutes=25):
+def read(minutes=25, most=400):
+    """First how many transactions each one has in the month, which is quick and drops the robots; then what is inside them, the shortest months first: what is older than a day comes at a few
+    transactions a second, and one wallet with three thousand of them would hold all the others."""
     cand, got, px, end = load('cand.pkl', {}), load('got.pkl', {}), S.sol_price(), time.time() + 60 * float(minutes)
-    todo = [w for w in order({o: c for o, c in cand.items() if c['early'] or len(c['holds']) >= 3}) if w not in got and T.on_curve(T.raw(w))]
+    for w, t in load('by.pkl', {}).items():
+        cand.setdefault(w, {'early': {}, 'holds': {}})['trades'] = t      # in the last trades of a dozen tokens at the same time: a machine
+    cand = {o: c for o, c in cand.items() if len(c.get('trades') or {}) <= EVERYWHERE}
+    todo = [w for w in order({o: c for o, c in cand.items() if c['early'] or len(c['holds']) >= 3 or c.get('trades')}) if w not in got and T.on_curve(T.raw(w))][:int(most)]
     log(len(todo), 'to read ·', len(got), 'read before')
-    since = int(time.time()) - DAYS * DAY
+    since, lists, lock = int(time.time()) - DAYS * DAY, load('lists.pkl', {}), threading.Lock()
+
+    def keep(w, x):
+        with lock:
+            got[w] = x
+            save('got.pkl', got)
+
+    def count(w):
+        if w in lists or time.time() > end:
+            return
+        try:
+            L = S.sigs(w, since=since, most=1000, end=end)
+            if len(L) >= 1000 and L[0][2] - L[-1][2] < RUSH_S:          # a thousand in five days: nobody does that by hand, and one question is enough to know it
+                return keep(w, {'why': 'BOT_HIGH_FREQUENCY', 'n': len(L)})
+            if len(L) >= 1000:
+                L = S.sigs(w, since=since, most=MAX_TXS + 1, end=end)
+        except (S.Late, RuntimeError, ValueError) as e:
+            return log('  ', w[:6], type(e).__name__, str(e)[:80])
+        if len(L) > MAX_TXS or len(L) < MIN_TXS:
+            return keep(w, {'why': 'BOT_HIGH_FREQUENCY' if len(L) > MAX_TXS else 'FEW', 'n': len(L)})
+        with lock:
+            lists[w] = (len(L), [x[0] for x in L if not x[3]], L[-1][2])
 
     def one(w):
+        n, ok, at = lists[w]
         if time.time() > end:
-            return w, None
+            return
         try:
-            L = S.sigs(w, since=since, most=MAX_TXS + 1, end=end)
-            if len(L) > MAX_TXS:
-                return w, {'why': 'BOT_HIGH_FREQUENCY', 'n': len(L)}
-            if len(L) < MIN_TXS:
-                return w, {'why': 'FEW', 'n': len(L)}
-            ok = [x[0] for x in L if not x[3]]
             R = S.read(ok[:FIRST_LOOK], end=end, strict=False)
-            n, made = quick(events(w, R, px))
+            k, made = quick(events(w, R, px))
             if len(ok) > FIRST_LOOK:
-                if n >= 2 and made <= 0 or n < 2 and len(ok) > 900:
-                    return w, {'why': 'LOOKED', 'n': len(L), 'made': round(made), 'tokens': n}
+                if k >= 2 and made <= 0 or k < 2:
+                    return keep(w, {'why': 'LOOKED', 'n': n, 'made': round(made), 'tokens': k})
                 R = S.read(ok, end=end, strict=False)
             hole = len(ok) - len(R)
-            return w, {'n': len(L), 'hole': hole, 'ev': events(w, R, px), 'from': L[-1][2]} if hole <= max(3, .02 * len(ok)) else None
+            if hole <= max(3, .02 * len(ok)):
+                keep(w, {'n': n, 'hole': hole, 'ev': events(w, R, px), 'from': at})
+                log(f'   {w[:6]} {n} transactions, {k} tokens bought and sold, {made:+,.0f} in the first look')
         except (S.Late, RuntimeError, ValueError) as e:
             log('  ', w[:6], type(e).__name__, str(e)[:80])
-            return w, None
-    for i in range(0, len(todo), 12):
-        if time.time() > end:
-            break
-        for w, x in S.many(one, todo[i:i + 12], 4):
-            if x:
-                got[w] = x
-        save('got.pkl', got)
-        k = collections.Counter(x.get('why') or 'READ' for x in got.values())
-        log(len(got), dict(k), S.stat)
+    S.many(count, [w for w in todo if w not in got], 6)
+    save('lists.pkl', lists)
+    left = sorted((w for w in todo if w in lists and w not in got), key=lambda w: len(lists[w][1]) / (1 + max(0, promise(cand[w]))))
+    log('counted:', dict(collections.Counter(x.get('why') or 'READ' for x in got.values())), '·', len(left), 'to open, of', [len(lists[w][1]) for w in left[::max(1, len(left) // 10)]], 'transactions')
+    S.many(one, left, 5)
+    log(len(got), dict(collections.Counter(x.get('why') or 'READ' for x in got.values())), S.stat)
 
 
 # ---------------------------------------------------------------- the score
@@ -283,6 +341,7 @@ def score():
                      'meetsNumericCriteria': all(v for k, v in crit.items() if k != 'independence_verified'), 'criteria': crit, 'stats': {k: round(v, 2) if isinstance(v, float) else v for k, v in st.items() if k != 'delays'},
                      'gasUsd': round(r['gas'], 2), 'lastTradeAt': r['last'], 'trades24h': r['t24'], 'trades7d': r['t7'], 'syncWith': sorted(sync.get(w, []))[:20],
                      'earlyIn': [{'token': t, 'sym': seen['win'][t]['sym'], 'room': x} for t, x in sorted((cand.get(w) or {'early': {}})['early'].items(), key=lambda y: -y[1]) if t in seen['win']],
+                     'usdAccounts': [T.ata(w, m, T.TOKEN) for m in DOLLARS],        # where its dollars sit: the page asks the chain for these, because no public server tells a page what a wallet holds
                      'funder': fund.get(w) or None, 'positions': r['ps'][:60], 'positionsTotal': len(r['ps'])})
     done += [{'address': w, 'chain': CHAIN, 'sources': ['sol'], 'status': 'REJECTED', 'reasons': ['BOT_HIGH_FREQUENCY' if x['why'] == 'BOT_HIGH_FREQUENCY' else 'NO_PROFIT_IN_THE_FIRST_LOOK'], 'score': None, 'stats': {}, 'positions': []}
              for w, x in got.items() if x.get('why') in ('BOT_HIGH_FREQUENCY', 'LOOKED')]
@@ -310,4 +369,4 @@ def payer(w):
 
 
 if __name__ == '__main__':
-    {'seek': seek, 'read': read, 'score': score}[sys.argv[1]](*sys.argv[2:])
+    {'seek': seek, 'traders': traders, 'read': read, 'score': score}[sys.argv[1]](*sys.argv[2:])

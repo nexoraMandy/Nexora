@@ -134,7 +134,7 @@ def graph(d, ring_layout):
         ee.append(dict(id=wid, a=short(w['address']), full=w['address'], s=round(w['score'], 1), c=0, win=round(best, 1), pnl=round(st.get('realized_pnl_usd') or 0), ae=0, risk='UNREVIEWED', early=n, age=f"{w.get('trades7d') or 0} TRADES 7D",
                        cat='Solana', net=CHAIN, status='WATCHLIST', v3=1, rank=i + 1, evidence=evidence, performanceScore=round(w['score']), pairedTrades=st.get('closed') or 0, closed=st.get('closed') or 0, wr=st.get('win_rate'), x2=st.get('x2') or 0,
                        rpnl=round(st.get('realized_pnl_usd') or 0), openUsd=round(whole), paid=st.get('positions_paid') or 0, delay=st.get('entry_delay_min'), hd=V.hold_minutes(w), lastAt=w.get('lastTradeAt'), t24=w.get('trades24h') or 0,
-                       t7=w.get('trades7d') or 0, sync=0, meets=0, src=['solana'], npos=w.get('positionsTotal') or len(ps), explorer=f"{SCAN}/address/{w['address']}", **({'ein': [V.symbol(x.get('sym')) for x in w['earlyIn'][:6]]} if w.get('earlyIn') else {})))
+                       t7=w.get('trades7d') or 0, sync=0, meets=0, src=['solana'], npos=w.get('positionsTotal') or len(ps), explorer=f"{SCAN}/address/{w['address']}", ua=[x for x in w.get('usdAccounts') or [] if ADDR.fullmatch(x)], **({'ein': [V.symbol(x.get('sym')) for x in w['earlyIn'][:6]]} if w.get('earlyIn') else {})))
     for t, (x, y) in zip(tokens, ring_layout(len(tokens)) if tokens else []):
         t.update(x=x, y=y)
     if ee:
