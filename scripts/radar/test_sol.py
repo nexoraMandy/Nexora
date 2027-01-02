@@ -136,6 +136,12 @@ class Noise(unittest.TestCase):
         w, friend = A(31), A(33)
         self.assertEqual(W.crumbs(w, {'a': self.tx(w, friend, -1050.0, 0), 'b': self.tx(w, friend, 1050.0, 34000, signer=friend)}), {})
 
+    def test_who_never_stops_is_a_machine(self):
+        h = 3600
+        self.assertEqual(W.awake([]), 0)
+        self.assertGreaterEqual(W.awake(range(0, 60 * h, 2 * h)), W.AWAKE)                                      # CxsTfr: sixty hours, never more than 2.6 without a trade
+        self.assertLess(W.awake([d * 24 * h + k * h for d in range(9) for k in range(16)]), W.AWAKE)            # a person: sixteen hours a day, and sleeps
+
 
 class List(unittest.TestCase):
     def work(self):

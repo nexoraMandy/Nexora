@@ -34,6 +34,7 @@ MAX_TXS = 3000                          # transactions in 30 days: more than thi
 MIN_TXS = 15
 RUSH_S, EVERYWHERE = 5 * DAY, 12
 CRUMBS = 40                # trades of less than a few cents in one token: who does that is a machine making noise. Of 165 wallets read, one had 81 and the next one 11
+REST, AWAKE = 4 * 3600, 48 * 3600        # nobody trades two days and two nights without stopping for four hours. On the map of the other networks the longest stretch is 18 hours
 DOLLARS = ('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB')      # USDC, USDT
 FIRST_LOOK = 160                        # the newest transactions read before deciding whether the whole month is worth reading
 SYNC_MIN, SYNC_SHARE = 3, .25
@@ -194,6 +195,16 @@ def crumbs(w, R):
     return dict(out)
 
 
+def awake(times):
+    """the longest time a wallet went on trading without a pause of REST seconds"""
+    L, best = sorted(set(times)), 0
+    a = L[0] if L else 0
+    for x, y in zip(L, L[1:] + [float('inf')]):
+        if y - x >= REST:
+            best, a = max(best, x - a), y
+    return best
+
+
 def quick(evs):
     """money that came back minus money that went, of the tokens it both bought and sold in what was read: is there anything here?"""
     b, s = collections.Counter(), collections.Counter()
@@ -302,7 +313,7 @@ def score():
             save('got.pkl', got)
         for tok, n in x['mini'].items():
             per[w, tok] += n
-    robots = {w for (w, _), n in per.items() if n > wh.BOT_SWAPS_ONE_TOKEN} | {w for w, x in whole.items() if max(x['mini'].values(), default=0) >= CRUMBS}
+    robots = {w for (w, _), n in per.items() if n > wh.BOT_SWAPS_ONE_TOKEN} | {w for w, x in whole.items() if max(x['mini'].values(), default=0) >= CRUMBS or awake([e[0] for e in x['ev'] if e[5] in ('buy', 'sell')]) >= AWAKE}
     # who enters together: the same slot (0.4 s), again and again
     at, pair, sync = collections.defaultdict(set), collections.Counter(), collections.defaultdict(set)
     for w, f in first.items():
