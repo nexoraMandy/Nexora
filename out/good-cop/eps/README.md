@@ -41,3 +41,4 @@ O dono, da primeira versão: "além de ficar esquisito a queda o chapéu ficou b
 - **O chapéu não sai do lugar na cabeça:** entortado sozinho, o cabelo fura ele na sombra e deixa uma mancha na fita. Inclina-se a cabeça inteira.
 - **Movimento rápido na mesa clara ou no chão** é borrado pela própria câmera do Blender (`move`, no `bl.py`); `bend` faz uma onda correr por uma coisa deitada.
 - **O que fica colado num rosto redondo** (sobrancelha) acompanha a curva dele: visto de lado, o que flutua aparece solto no ar.
+- **A fita do chapéu não recebe a sombra do cabelo** (`night.js`): a aba tem uma sombra calculada à parte, e a luz de baixo passava por ela e desenhava um dente preto na fita.

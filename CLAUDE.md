@@ -3447,7 +3447,7 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 
 | Prioridade | Bordão | Em português | Quando | Vídeos |
 |---|---|---|---|---|
-| 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, The Suitcase, The Double, I Was Wrong |
+| 1 | Names can be faked. Addresses can't. | Nomes podem ser falsificados. Endereços, não. | nome copiado, token clonado, qualquer prova de endereço | Eighteen Seconds, The Music Box, Four Signatures, The Naughty List, The Suitcase, The Double, I Was Wrong, Who Paid You? |
 | 1 | Red flag: the dev sold. | Alerta: o dev vendeu. | a prova da venda aparece | Dev Wallet Map, Eighteen Seconds, Mandy Files, Case Still Open, Fourteen Files, Too Early |
 | 1 | Here's what I found. | Aqui está o que eu encontrei. | abrir ou fechar a investigação; sem "the details are on the screen" | The Repeat Offender, The Coin in the Bread, Case Still Open, One Pocket, Who Bought First, The Fastest Hand, The Last Show, Thirteen Wallets, Good Cop, Bad Cop |
 | 1 | The dev never sold. (+ Not one cent., opcional) | O dev nunca vendeu. | dev inocentado; "Not one cent." é opcional | Dev Wallet Map, Scan Queue, The Suspect, Mandy Picks, You Check, Who Holds It, The Suitcase, Thirteen Wallets, Coffee First, The Rug |
@@ -3458,7 +3458,7 @@ site nem tanto"; e, escolhendo um a um: "Alguns são mais usados nos vídeos, ma
 | 3 | Happy hunting, detective. | Boa investigação, detetive. | despedida, no fim do filme | Eighteen Seconds, Case Closed, Who Bought First, Fourteen Files |
 | 3 | Good to see you again, detective. | Que bom te ver de novo, detetive. | abertura, falando com quem assiste | Mandy Files, The Last Show |
 | 3 | Open one and follow the money. | Abra uma e siga o dinheiro. | convite para abrir um caso | — |
-| 3 | Follow the money. | Siga o dinheiro. | o rastro do dinheiro começa | The Boss, The Suitcase, The Double |
+| 3 | Follow the money. | Siga o dinheiro. | o rastro do dinheiro começa | The Boss, The Suitcase, The Double, Who Paid You? |
 | 3 | Back already? | Já voltou? | alguém que volta: a pessoa, ou o culpado | The Repeat Offender, Good Cop, Bad Cop |
 | 3 | Let's find something interesting. | Bora achar alguma coisa interessante. | antes de mexer nos arquivos | Mandy Files, Mandy Picks, You Check, The Double, Coffee First, Too Early |
 
