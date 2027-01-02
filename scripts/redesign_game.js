@@ -54,6 +54,15 @@ function nxUiPeek(id) {
 }
 // how much room the neighbours leave around a bubble (the physics of the map asks): the open one keeps a clearing for what comes out of it
 function nxUiPkK(a, hv) { return a === nxUiPh().pk ? nxUiPh().pkk || 2.2 : a === hv ? 1.25 : 1; }
+// the name of the bubble that is open lightly goes under it: what comes out of it fans over its top and its sides, and a name
+// that was up there ended under the first of them (seen with a wallet under observation, small, with its name above). A name
+// inside the bubble stays inside, and one with no room under it (the foot of the map) stays where it was
+function nxUiPkAt(n, s) {
+  const p = nxUiPk();
+  if (!p || p.id !== n.id || s === "c" || s === "b") return s;
+  const S = NXCV, h = n.cl && n.cl.h || 0;
+  return S.oy + n.dy * S.k + n.r * n.s * S.k + 3 + h > S.H - 2 ? s : "b";
+}
 // painted over the bubbles, in the frame of the map (x, y, radii in px). Returns 1 while something is still moving
 function nxUiPkDraw(c, t, k, ox, oy, d) {
   const p = nxUiPk();

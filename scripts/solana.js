@@ -26,6 +26,23 @@ const NXSOW = {
   UNREAD: ["the blockchain servers did not answer: read again later", "os servidores da blockchain não responderam: lido de novo depois"],
   DEV_UNKNOWN: ["nobody knows who launched it", "não dá para saber quem lançou"],
 };
+// the same reasons in the words of the map of the rejected (its table, NXRJW: how grave, two or three words under the bubble, one sentence in the
+// card). Only the ones of the contract: a reading that did not come never sends a token there
+const NXSOR = {
+  OWNER_CAN_CHANGE_BALANCE: [2, "CAN TAKE TOKENS", "PODE TIRAR TOKENS", "Somebody can take the tokens out of any wallet.", "Alguém pode tirar os tokens de qualquer carteira."],
+  FREEZE_AUTHORITY: [3, "CAN FREEZE YOU", "PODE CONGELAR", "Somebody can freeze the tokens in your wallet, and then you cannot sell.", "Alguém pode congelar os tokens da sua carteira, e aí você não vende."],
+  WHITELIST: [3, "STARTS FROZEN", "NASCE CONGELADA", "A new wallet starts frozen: somebody decides who can trade.", "Carteira nova já nasce congelada: alguém decide quem pode negociar."],
+  TRANSFER_HOOK: [3, "A PROGRAM DECIDES", "UM PROGRAMA DECIDE", "Another program decides whether each transfer goes through, and it can say no.", "Outro programa decide se cada transferência passa, e ele pode dizer não."],
+  TAX_MODIFIABLE: [3, "FEE CAN RISE", "TAXA PODE SUBIR", "Somebody can raise the fee that every trade pays.", "Alguém pode aumentar a taxa que cada troca paga."],
+  TRANSFER_TAX_HIGH: [3, "HIGH FEE", "TAXA ALTA", "Every trade pays a high fee.", "Cada troca paga uma taxa alta."],
+};
+// joined to the table of that map, when the map is on the page (the key rejeitados_mapa). Both pieces live in the same block of the page and
+// the order of the two is not ours to choose: a table that is not ready yet throws, so this is tried when the page loads and again at each
+// painting of the sections (writing the join next to the table broke the whole page: NXSOR was not ready there)
+function nxSoRj() {
+  try { if (typeof NXRJW === "object" && !nxSoRj.ok) { for (const c in NXSOR) NXRJW[c] || (NXRJW[c] = NXSOR[c]); nxSoRj.ok = 1; } } catch (e) {}
+}
+nxSoRj();
 // what the map of the dev says of the EVM networks, in the words of this one
 function nxSoSay(s) {
   return s.replace(/ETH, WETH (or|nem) /g, "SOL $1 ").replace(/WETH \/ /g, "").replace(/, WETH (and|e) /g, " $1 ").replace(/(^|[^$\w])W?ETH(?!\w)/g, "$1SOL").replace(/DeBank/g, "Solscan").replace(/ on Pons| na Pons/g, "");
@@ -57,6 +74,7 @@ function nxSoAsk(question, show) {
 }
 // ---- what the page says of Solana, under the lists: the wallets under observation (with the wallets) and how its list is made (with the tokens)
 function nxSoSections() {
+  nxSoRj();
   const box = X("#secs"), m = nxV3 && nxV3.sol;
   nxSoLegend();
   if (!box || !m || !dt(ut.view)) return;

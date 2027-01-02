@@ -31,6 +31,7 @@ An address is not a person: the page says "may belong to the same owner", never 
 """
 import json
 import queue
+import re
 import sys
 import threading
 import time
@@ -46,6 +47,7 @@ import rpc  # noqa: E402
 DATA = ROOT / 'data/nexora_wallet_life.json'
 UA = {'content-type': 'application/json', 'user-agent': 'nexora-research/0.1'}
 CHAINS = ('robinhood', 'base', 'ink')          # the same address is the same wallet on all of them
+EVM = re.compile(r'0x[0-9a-f]{40}')            # the addresses these networks have (the map also has wallets of Solana)
 QUOTES = {'robinhood': (('0x0bd7d308f8e1639fab988df18a8011f41eacad73', 18, 'eth'), ('0x5fc5360d0400a0fd4f2af552add042d716f1d168', 6, 'usd')),
           'base': (('0x4200000000000000000000000000000000000006', 18, 'eth'), ('0x833589fcd6edb6e08f4c7c32d4f71b54bda02913', 6, 'usd')),
           'ink': (('0x4200000000000000000000000000000000000006', 18, 'eth'), ('0x2d270e6886d130d724215a266106e6832161eaed', 6, 'usd'), ('0xe343167631d89b6ffc58b88d6b7fb0228795491d', 6, 'usd'),
@@ -211,6 +213,7 @@ def fell(before, now_, bought):
 def read_money(addresses, eth):
     """{address: {chain: (cash US$, transactions signed)}}. A chain that does not answer is missing, never zero."""
     out = {a: {} for a in addresses}
+    addresses = [a for a in addresses if EVM.fullmatch(str(a))]      # an address of another kind is never sent: the servers refuse the whole batch
 
     def one(chain):
         n = len(QUOTES[chain])
@@ -357,8 +360,11 @@ def who_is(chain, address, tx, eth, end):
 
 # ---------------------------------------------------------------- the inputs of the map
 def roster(state):
-    """The wallets of the map: [(address, score, chain)], with the changes of the live rotation."""
-    rows = {w[0]: (w[0], w[1], w[2]) for w in (load(ROOT / 'api/_share_wallets.json') or {}).get('list', [])}
+    """The wallets of the map: [(address, score, chain)], with the changes of the live rotation.
+    Only the ones this robot can read: a wallet of Solana is on the same list of the page (one map), and its address means nothing to an EVM
+    server. One of them in the questions made the whole reading of the money fail, for every wallet (seen on 02/01/2027, before it was published).
+    A wallet with no row here counts as active on the page."""
+    rows = {w[0]: (w[0], w[1], w[2]) for w in (load(ROOT / 'api/_share_wallets.json') or {}).get('list', []) if EVM.fullmatch(str(w[0]))}
     rot, watch = load(state / 'wallets.json', {}) if state else {}, load(ROOT / 'data/nexora_watchlist.json', {})
     if rot and rot.get('scoresAt') == watch.get('scoresAt') and rot.get('rule', 1) == watch.get('rule', 1):
         for x in rot.get('swaps', []):

@@ -248,6 +248,8 @@ def apply(html: str) -> str:
         once('if(!hv)for(const e of L)e.px=e.py=e.vx=e.vy=0;NXPH.on=0', 'if(!hv&&!NXPH.pk)for(const e of L)e.px=e.py=e.vx=e.vy=0;NXPH.on=0')
     # com uma bolha aberta de leve, o resto do mapa recua mais; e nenhum nome do mapa fica embaixo da chave MAPA | LUCRO da ficha
     once('const dimN = 1 - (1 - (ov ? NXCVR.dimO : NXCVR.dim)) * S.fo', 'const dimN = 1 - (1 - (ov ? nxUiPk() ? .34 : NXCVR.dimO : NXCVR.dim)) * S.fo')
+    # o nome da bolha aberta de leve vai para baixo dela (o que sai dela se abre por cima e pelos lados)
+    once('const s = nm && !cl.hide ? cl.s : "t", inn = s === "c"', 'const s = nxUiPkAt(n, nm && !cl.hide ? cl.s : "t"), inn = s === "c"')
     once('X("#nxnav .pad"), X("#nxhint.on")]', 'X("#nxnav .pad"), X("#nxhint.on"), nxUiOver()]')
     # os filtros dos tokens valem também no mapa (agora ele é o primeiro); o número da bolha continua sendo o lugar de verdade na lista
     once('return nxV3Map.list = top.concat(acc, obs);', 'return nxV3Map.list = nxUiTMap(top.concat(acc, obs));')

@@ -64,8 +64,10 @@ def rotation(prev, scores, kept, why=None):
 def renewed(before, v3, off):
     """The same for a renewal of the whole map (renew_map.py): the three networks, each wallet with its own (c), and why each one that left was left out.
     before = api/_share_wallets.json, the map of the last build; v3 = the readings of now."""
-    was, now, by = {x[0]: (x[1], x[2]) for x in before['list']}, {}, {}
-    for chain, d in (('robinhood', v3['scores']), ('base', (v3.get('base') or {}).get('scores')), ('ink', (v3.get('ink') or {}).get('scores'))):
+    read = (('robinhood', v3['scores']), ('base', (v3.get('base') or {}).get('scores')), ('ink', (v3.get('ink') or {}).get('scores')))
+    # a wallet of a network this renewal does not read (Solana has its own readings) did not leave the map: it is not compared
+    was, now, by = {x[0]: (x[1], x[2]) for x in before['list'] if x[2] in {c for c, _ in read}}, {}, {}
+    for chain, d in read:
         for w in (d or {}).get('wallets', []):
             by.setdefault(w['address'], {})[chain] = w
         for w in wallets_v3.kept_wallets(d) if d else []:

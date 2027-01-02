@@ -190,6 +190,32 @@ class Eyes(unittest.TestCase):
         self.assertEqual((eyes[A]['w'][A]['n']['robinhood'], eyes[A]['w'][A]['b'], len(eyes[A]['log'])), (8, 300, 1))
 
 
+class OneMap(unittest.TestCase):
+    """The page has one list of wallets for every network; this robot reads the EVM ones."""
+    SOL = '9duE21Pvu1j2fbnHB378encL9NtkaStkedLMGJiR52CJ'
+
+    def test_a_wallet_of_solana_is_not_on_the_list_of_this_robot(self):
+        import json
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'api').mkdir()
+            (Path(d) / 'api/_share_wallets.json').write_text(json.dumps({'scoresAt': 'A', 'list': [[A, 80, 'robinhood'], [self.SOL, 65.1, 'solana'], [B, 70, 'ink']]}))
+            with mock.patch.object(wl, 'ROOT', Path(d)):
+                self.assertEqual(wl.roster(None), [(A, 80, 'robinhood'), (B, 70, 'ink')])
+
+    def test_an_address_of_another_kind_is_never_sent_to_an_evm_server(self):
+        asked = []
+        batch, multi = rpc.batch, rpc.multicall
+        self.addCleanup(lambda: (setattr(rpc, 'batch', batch), setattr(rpc, 'multicall', multi)))
+        rpc.batch = lambda chain, calls, **k: asked.extend(c[1][0] for c in calls) or ['0x1'] * len(calls)
+        rpc.multicall = lambda chain, calls: asked.extend(c[1] for c in calls) or ['0x' + '0' * 64] * len(calls)
+        got = wl.read_money([A, self.SOL], 3000.0)
+        self.assertEqual(sorted(got[A]), sorted(wl.CHAINS), 'the wallet that can be read is read on every network')
+        self.assertEqual(got[self.SOL], {}, 'the other one has no reading, which is not the same as zero')
+        self.assertFalse([x for x in asked if self.SOL in x or self.SOL[2:].lower() in x])
+
+
 class Turn(unittest.TestCase):
     def test_an_emptied_wallet_waits_two_weeks_and_a_shared_box_does_not(self):
         cur = {A: {'s': 83.7, 'tokens': ['x']}, B: {'s': 66.0, 'tokens': ['x']}, C: {'s': 90.0, 'tokens': ['x']}}

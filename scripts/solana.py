@@ -247,6 +247,7 @@ def apply(html, g):
     once('by ETH or token transfers, none sold', 'by ${token.chain === "solana" ? "SOL" : "ETH"} or token transfers, none sold')
     once('por envios de ETH ou de token, nenhuma vendeu', 'por envios de ${token.chain === "solana" ? "SOL" : "ETH"} ou de token, nenhuma vendeu')
     once('const nxV3Why = {\n', 'const nxV3Why = {\n  ...NXSOW,\n')
+    # (the map of the rejected has its own table of words, NXRJW: solana.js joins its own to it by itself, nxSoRj)
     # 5. Mandy answers an address of Solana: what is on the site opens, what is not is told as it is (the scan queue reads the EVM networks)
     once('function nxMandyLookup(question, show) {\n', 'function nxMandyLookup(question, show) {\n  if (nxSoAsk(question, show)) return true;\n')
     once('case"lookup":return nxMandyLookupLinks(n.results);', 'case"lookup":return nxMandyLookupLinks(n.results);case"links":return n.links;')

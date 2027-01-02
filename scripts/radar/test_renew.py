@@ -93,7 +93,8 @@ class Map(unittest.TestCase):
     def test_the_page_says_who_left_and_why_on_every_network(self):
         import export_watchlist as X
         self.renewal(scoresAt={'robinhood': 'B', 'ink': 'B'}, off={W(1): 'EMPTY'})
-        before = {'scoresAt': 'A', 'list': [[W(1), 80, 'robinhood'], [W(2), 70, 'robinhood'], [W(3), 75, 'ink'], [W(4), 66, 'ink']]}
+        # (a wallet of Solana is on the same map; this renewal does not read its network, so it did not "leave")
+        before = {'scoresAt': 'A', 'list': [[W(1), 80, 'robinhood'], [W(2), 70, 'robinhood'], [W(3), 75, 'ink'], [W(4), 66, 'ink'], ['9duE21Pvu1j2fbnHB378encL9NtkaStkedLMGJiR52CJ', 65.1, 'solana']]}
         v3 = {'scores': {'chain': 'robinhood', 'observedAt': 'B', 'wallets': [row(1, 81), row(2, 71)]},
               'ink': {'scores': {'chain': 'ink', 'observedAt': 'B', 'wallets': [row(3, 40), row(5, 90), row(2, 88), {'address': W(4), 'status': 'NO_DATA', 'reasons': []}]}}}
         got = X.renewed(before, v3, V.renewal()['off'])

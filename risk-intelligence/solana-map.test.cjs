@@ -73,3 +73,38 @@ test('the robot of Solana puts its tokens on the order all the lists share, and 
   assert.match(flow, /record_sol\.json/);
   assert.match(read('api/activity.js'), /\['top10', 'base', 'ink', 'sol'\]\.map\(f => readState\('record_'/);
 });
+
+test('the reasons only Solana has are said on the map of the rejected too, with its two or three words', () => {
+  const vm = require('node:vm'), box = vm.createContext({});
+  const cut = (src, a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); assert.ok(i >= 0 && j > i, a); return src.slice(i, j); };
+  vm.runInContext(cut(sol, 'const NXSOW = {', '\n};') + '\n};\n' + cut(sol, 'const NXSOR = {', '\n};') + '\n};this.W = NXSOW; this.R = NXSOR;', box);
+  // every finding of the contract that only Solana has (a reading that did not come is not a reason to be there)
+  const contract = Object.keys(box.W).filter(c => !/UNREAD|ERROR|UNKNOWN/.test(c) && c !== 'TRANSFER_PAUSABLE');
+  assert.ok(contract.length >= 6);
+  for (const c of contract) {
+    const r = box.R[c];
+    assert.ok(Array.isArray(r) && r.length === 5 && r[0] > 0 && r[0] < 9, c + ' has no words for the map of the rejected');
+    for (const x of r.slice(1)) assert.ok(typeof x === 'string' && x.length > 3, c);
+    assert.ok(r[1].length <= 24 && r[2].length <= 24, c + ': two or three words under a bubble');
+    assert.strictEqual(r[1], r[1].toUpperCase()); assert.strictEqual(r[2], r[2].toUpperCase());
+  }
+  assert.ok(read('scripts/rejected_map.js').includes('TRANSFER_PAUSABLE:'), 'the one both worlds have is in the table of the map itself');
+  // the page joins them to the table of the map by itself: never over a word the map already has, and a table that is not ready does not break it
+  assert.ok(!page.includes('Object.assign(NXRJW, NXSOR)'), 'written next to the table, the join ran before NXSOR existed and stopped the whole page');
+  assert.match(page, /\nnxSoRj\(\);\n/); assert.match(fn(sol, 'nxSoSections'), /nxSoRj\(\);/);
+  const join = (W, R) => { new Function('NXRJW', 'NXSOR', fn(sol, 'nxSoRj') + '; nxSoRj(); nxSoRj();')(W, R); return W; };
+  const W = join({TRANSFER_PAUSABLE: [3, 'CAN BE PAUSED'], WHITELIST: ['mine']}, box.R);
+  assert.deepStrictEqual(W.FREEZE_AUTHORITY, box.R.FREEZE_AUTHORITY); assert.deepStrictEqual(W.WHITELIST, ['mine']); assert.strictEqual(W.TRANSFER_PAUSABLE[1], 'CAN BE PAUSED');
+  assert.doesNotThrow(() => new Function('NXSOR', fn(sol, 'nxSoRj') + '; nxSoRj();')(box.R), 'no map of the rejected on the page');
+  assert.doesNotThrow(() => new Function('NXSOR', fn(sol, 'nxSoRj') + '; nxSoRj(); const NXRJW = {};')(box.R), 'the table comes later in the block');
+});
+
+test('the robot that reads the state of the wallets never takes a wallet of Solana: one in its questions stopped the reading of all', () => {
+  const life = read('scripts/radar/wallet_life.py'), exp = read('scripts/radar/export_watchlist.py');
+  assert.match(life, /get\('list', \[\]\) if EVM\.fullmatch\(str\(w\[0\]\)\)\}/, 'the list of the robot');
+  assert.match(life, /addresses = \[a for a in addresses if EVM\.fullmatch\(str\(a\)\)\]/, 'and the questions about the money');
+  assert.match(exp, /for x in before\['list'\] if x\[2\] in \{c for c, _ in read\}/, 'a renewal of the map does not say that the wallet of Solana left');
+  // the page gives that robot the wallets of every network in one list
+  const list = JSON.parse(read('api/_share_wallets.json')).list, evm = /^0x[0-9a-f]{40}$/;
+  if (list.some(w => w[2] === 'solana')) assert.ok(list.filter(w => w[2] === 'solana').every(w => !evm.test(w[0])) && list.some(w => evm.test(w[0])));
+});
